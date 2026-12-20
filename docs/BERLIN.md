@@ -54,6 +54,8 @@ updates this table. Buildings take precedence over the line of a railway, which 
 | Westhafen                       | 15  | 17 | seaport           | West  |
 | Osthafen                        | 110 | 64 | seaport           | East  |
 | Heizkraftwerk Moabit            | 22  | 15 | coal power plant  | West  |
+| Heizkraftwerk Charlottenburg    | 3   | 29 | coal power plant  | West  |
+| Heizkraftwerk Wilmersdorf       | 3   | 84 | coal power plant  | West  |
 | Heizkraftwerk Mitte             | 79  | 51 | coal power plant  | East  |
 | Heizkraftwerk Klingenberg       | 117 | 78 | coal power plant  | East  |
 | Poststadion                     | 30  | 25 | stadium           | West  |
@@ -67,6 +69,8 @@ updates this table. Buildings take precedence over the line of a railway, which 
 | Volkspark Humboldthain          | 52  | 5  | park              | West  |
 | Volkspark Hasenheide            | 76  | 85 | park              | West  |
 | Volkspark Friedrichshain        | 88  | 28 | park              | East  |
+
+A coal plant supplies 700 tiles, so West has three; Charlottenburg and Wilmersdorf stand on the western edge.
 
 The two railways, as polylines of tiles (both halves; in 1990 they are interrupted by the Wall):
 

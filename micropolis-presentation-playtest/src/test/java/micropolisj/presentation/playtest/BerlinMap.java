@@ -1,176 +1,95 @@
 package micropolisj.presentation.playtest;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.awt.Point;
-import java.awt.geom.Line2D;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.playtest.protocol.Protocol;
 import tools.jackson.databind.JsonNode;
 
 /** The city of Berlin that the playtest scripts build, as the answers of a session describe it. */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@RequiredArgsConstructor
 final class BerlinMap {
 
-  private static final Path FOLDER = Path.of("src/test/resources/berlin");
-  private static final List<String> SCRIPTS = List.of("1990-network.jsonl");
+  static final int WIDTH = 120;
+  static final int HEIGHT = 100;
 
-  private static final int WIDTH = 120;
-  private static final int HEIGHT = 100;
-  private static final int SECTION = 40;
+  /** The side of the part of the map that one command asks for. */
+  static final int SECTION = 40;
+
+  private static final int SECTIONS = WIDTH / SECTION * ((HEIGHT + SECTION - 1) / SECTION);
 
   /** Road, rail and power line in the answers of the command {@code map}. */
-  private static final String LINE_SYMBOLS = "=+-";
+  static final String LINE_SYMBOLS = "=+-";
 
-  /** The course of the Wall (docs/BERLIN.md). */
-  private static final List<Point> WALL =
-      List.of(
-          new Point(63, 0),
-          new Point(65, 6),
-          new Point(64, 9),
-          new Point(58, 15),
-          new Point(50, 21),
-          new Point(43, 12),
-          new Point(37, 25),
-          new Point(41, 33),
-          new Point(44, 41),
-          new Point(44, 52),
-          new Point(49, 55),
-          new Point(62, 54),
-          new Point(73, 57),
-          new Point(77, 60),
-          new Point(85, 52),
-          new Point(99, 62),
-          new Point(103, 71),
-          new Point(98, 80),
-          new Point(110, 91),
-          new Point(111, 99));
+  /** What a script builds, lines and buildings. */
+  static final String BUILT_SYMBOLS = LINE_SYMBOLS + "RCIB";
 
-  private static final double HALF_STRIP = 1.5;
+  private static final char ROAD_SYMBOL = '=';
+
+  /** The distance of the roads around a zone from its centre. */
+  private static final int ROAD_DISTANCE = 2;
 
   private final List<String> answers;
-
-  /** Plays the scripts and then asks for the whole map. */
-  static BerlinMap play() throws IOException {
-    StringBuilder commands = new StringBuilder(32_768);
-    for (String script : SCRIPTS) {
-      commands.append(Files.readString(FOLDER.resolve(script)));
-    }
-    for (int y = 0; y < HEIGHT; y += SECTION) {
-      for (int x = 0; x < WIDTH; x += SECTION) {
-        appendMapCommand(commands, x, y);
-      }
-    }
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    Playtest.run(
-        new String[0],
-        new ByteArrayInputStream(commands.toString().getBytes(UTF_8)),
-        new PrintStream(out, true, UTF_8));
-    return new BerlinMap(out.toString(UTF_8).lines().toList());
-  }
-
-  private static void appendMapCommand(StringBuilder commands, int x, int y) {
-    commands
-        .append("{\"command\":\"map\",\"x\":")
-        .append(x)
-        .append(",\"y\":")
-        .append(y)
-        .append(",\"width\":")
-        .append(SECTION)
-        .append(",\"height\":")
-        .append(Math.min(SECTION, HEIGHT - y))
-        .append("}\n");
-  }
+  private final List<Point> zones;
 
   /** The last line of the session, which sums it up. */
   String summary() {
     return answers.getLast();
   }
 
-  /** The tiles with road, rail or power line. */
-  Set<Point> lines() {
-    List<String> rows = rows();
-    Set<Point> lines = new HashSet<>();
-    for (int y = 0; y < rows.size(); y++) {
-      for (int x = 0; x < rows.get(y).length(); x++) {
-        if (LINE_SYMBOLS.indexOf(rows.get(y).charAt(x)) >= 0) {
-          lines.add(new Point(x, y));
-        }
-      }
-    }
-    return lines;
+  int population() {
+    return result(answers.size() - SECTIONS - zones.size() - 2).get("population").asInt();
   }
 
-  static boolean isOnWallStrip(Point tile) {
-    return IntStream.range(1, WALL.size())
+  List<Point> zonesWithoutRoad() {
+    Set<Point> roads = tilesWith(String.valueOf(ROAD_SYMBOL));
+    return zones.stream().filter(zone -> !hasRoadAround(zone, roads)).toList();
+  }
+
+  List<Point> zonesWithoutPower() {
+    int first = answers.size() - SECTIONS - zones.size() - 1;
+    return IntStream.range(0, zones.size())
+        .filter(i -> !result(first + i).get("powered").asBoolean())
+        .mapToObj(zones::get)
+        .toList();
+  }
+
+  /** Whether a road touches one of the sides of the zone, corners not counted. */
+  private static boolean hasRoadAround(Point zone, Set<Point> roads) {
+    return IntStream.rangeClosed(-1, 1)
         .anyMatch(i ->
-            Line2D.ptSegDist(
-                    WALL.get(i - 1).x,
-                    WALL.get(i - 1).y,
-                    WALL.get(i).x,
-                    WALL.get(i).y,
-                    tile.x,
-                    tile.y)
-                <= HALF_STRIP);
+            roads.contains(new Point(zone.x + i, zone.y - ROAD_DISTANCE))
+                || roads.contains(new Point(zone.x + i, zone.y + ROAD_DISTANCE))
+                || roads.contains(new Point(zone.x - ROAD_DISTANCE, zone.y + i))
+                || roads.contains(new Point(zone.x + ROAD_DISTANCE, zone.y + i)));
   }
 
-  /** The groups of neighbouring line tiles. */
-  List<Set<Point>> networks() {
-    Set<Point> left = lines();
-    List<Set<Point>> networks = new ArrayList<>();
-    while (!left.isEmpty()) {
-      networks.add(takeNetwork(left, left.iterator().next()));
-    }
-    return networks;
+  private JsonNode result(int answer) {
+    return Protocol.JSON.readTree(answers.get(answer)).get("result");
   }
 
-  /** Removes the tiles connected to {@code start} from {@code left} and returns them. */
-  private static Set<Point> takeNetwork(Set<Point> left, Point start) {
-    Set<Point> network = new HashSet<>();
-    Deque<Point> open = new ArrayDeque<>(List.of(start));
-    while (!open.isEmpty()) {
-      Point tile = open.pop();
-      if (left.remove(tile)) {
-        network.add(tile);
-        addNeighbours(open, tile);
-      }
-    }
-    return network;
+  /** The tiles that the map shows with one of the symbols. */
+  Set<Point> tilesWith(String symbols) {
+    Set<Point> tiles = new HashSet<>();
+    int first = answers.size() - SECTIONS - 1;
+    IntStream.range(0, SECTIONS).forEach(section -> addSection(tiles, first, section, symbols));
+    return tiles;
   }
 
-  private static void addNeighbours(Deque<Point> open, Point tile) {
-    open.add(new Point(tile.x + 1, tile.y));
-    open.add(new Point(tile.x - 1, tile.y));
-    open.add(new Point(tile.x, tile.y + 1));
-    open.add(new Point(tile.x, tile.y - 1));
+  private void addSection(Set<Point> tiles, int first, int section, String symbols) {
+    int left = section % (WIDTH / SECTION) * SECTION;
+    int top = section / (WIDTH / SECTION) * SECTION;
+    JsonNode rows = result(first + section).get("rows");
+    IntStream.range(0, rows.size())
+        .forEach(y -> addTiles(tiles, rows.get(y).asString(), symbols, new Point(left, top + y)));
   }
 
-  private List<String> rows() {
-    int sections = (WIDTH / SECTION) * ((HEIGHT + SECTION - 1) / SECTION);
-    List<String> maps = answers.subList(answers.size() - 1 - sections, answers.size() - 1);
-    List<StringBuilder> rows =
-        IntStream.range(0, HEIGHT).mapToObj(y -> new StringBuilder()).toList();
-    for (int section = 0; section < maps.size(); section++) {
-      int top = section / (WIDTH / SECTION) * SECTION;
-      JsonNode lines = Protocol.JSON.readTree(maps.get(section)).get("result").get("rows");
-      for (int y = 0; y < lines.size(); y++) {
-        rows.get(top + y).append(lines.get(y).asString());
-      }
-    }
-    return rows.stream().map(StringBuilder::toString).toList();
+  private static void addTiles(Set<Point> tiles, String row, String symbols, Point start) {
+    IntStream.range(0, row.length())
+        .filter(x -> symbols.indexOf(row.charAt(x)) >= 0)
+        .forEach(x -> tiles.add(new Point(start.x + x, start.y)));
   }
 }
