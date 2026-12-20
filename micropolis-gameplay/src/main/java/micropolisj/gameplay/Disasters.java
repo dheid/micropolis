@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
+import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.disaster.AirCrash;
@@ -49,7 +50,7 @@ public final class Disasters {
   private final AirCrash airplaneCrash;
 
   /** The number of turns the flood will last. */
-  @Getter private int floodCnt;
+  @Getter @Setter private int floodCnt;
 
   Disasters(CityParts parts) {
     map = parts.getMap();

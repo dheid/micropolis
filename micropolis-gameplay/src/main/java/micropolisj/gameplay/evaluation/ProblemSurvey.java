@@ -8,6 +8,8 @@
 
 package micropolisj.gameplay.evaluation;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -16,10 +18,12 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.view.CityAverages;
 
 /** Asks the citizens which problems of the city bother them most. */
-final class ProblemSurvey {
+final class ProblemSurvey implements Checkpointed {
   private static final CityProblem[] NO_CITY_PROBLEMS = new CityProblem[0];
   private static final int MAX_ATTEMPTS = 600;
   private static final int MAX_VOTES = 100;
@@ -121,5 +125,27 @@ final class ProblemSurvey {
 
     double r = (double) census.get(CensusCounter.RESIDENTIAL_POPULATION) / b;
     return Math.min(MAX_SEVERITY, (int) Math.floor((r - 1.0) * MAX_SEVERITY));
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    CityProblem[] order = Arrays.copyOf(problemOrder, state.sync(problemOrder.length));
+    for (int i = 0; i < order.length; i++) {
+      order[i] = checkNotNull(state.sync(order[i], CityProblem.class));
+    }
+    problemOrder = order;
+    syncVotes(problemTable, state);
+    syncVotes(problemVotes, state);
+  }
+
+  private static void syncVotes(Map<CityProblem, Integer> votes, StateCursor state) {
+    for (CityProblem problem : CityProblem.values()) {
+      Integer count = votes.get(problem);
+      if (state.sync(count != null)) {
+        votes.put(problem, state.sync(count != null ? count : 0));
+      } else {
+        votes.remove(problem);
+      }
+    }
   }
 }

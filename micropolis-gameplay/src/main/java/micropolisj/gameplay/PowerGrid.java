@@ -15,13 +15,16 @@ import static micropolisj.foundation.map.TileConstants.isConductive;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** Distributes the power of the plants along the conducting tiles. */
-public final class PowerGrid {
+public final class PowerGrid implements Checkpointed {
   private static final int NORTH = 0;
   private static final int STAY = 4;
 
@@ -174,5 +177,26 @@ public final class PowerGrid {
     }
     char tile = map.getTile(x, y);
     return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
+  }
+
+  /** What the last scan powered and the plants the map scan has found since. */
+  @Override
+  public void sync(StateCursor state) {
+    int count = state.sync(plants.size());
+    if (state.isReading()) {
+      plants.clear();
+      IntStream.range(0, count)
+          .forEach(i -> plants.add(new CityLocation(state.sync(0), state.sync(0))));
+    } else {
+      for (CityLocation plant : plants) {
+        state.sync(plant.getX());
+        state.sync(plant.getY());
+      }
+    }
+    for (boolean[] row : powered) {
+      for (int x = 0; x < row.length; x++) {
+        row[x] = state.sync(row[x]);
+      }
+    }
   }
 }

@@ -872,7 +872,8 @@ once they turn into a general rule; delete them once fixed.
 - 2026-12-15 – A city file is not a complete copy of the state: the cycles of `SimulationClock`, the density maps and
   the sprites are missing, so a city loaded from bytes goes on differently from the one saved (a forecast from a copy
   of the file lost 1 powered zone in 300 steps) – copy a played city by playing its commands again on a new session
-  (`CityHistory`), until the engine can copy itself (#380).
+  (`CityHistory`). Since #450 `CityStorage.getCheckpoints()` copies a city exactly (`CityCheckpoint`), which the playtest
+  does not use yet (#380).
 - 2026-12-15 – A release published with `GITHUB_TOKEN` does not trigger the `release` event of other workflows, so `release.yml`
   starts `website.yml` itself with `gh workflow run` (`workflow_dispatch` is the exception to that rule); and `npm audit` findings
   of transitive packages break `dependency-review` (`fail-on-severity: moderate`), so `website/package.json` pins fixed versions

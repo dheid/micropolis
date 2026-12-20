@@ -27,6 +27,9 @@ public final class MiniMapModel {
   /** What the zone filter map lets through; it is not saved. */
   @Getter private ZoneFilter filter = ZoneFilter.open();
 
+  /** Whether vehicles and moving disasters are marked. */
+  @Getter private boolean showingVehicles;
+
   public MiniMapModel(MapSource city, MiniMapViewport viewport) {
     this.city = checkNotNull(city);
     this.viewport = checkNotNull(viewport);
@@ -75,6 +78,14 @@ public final class MiniMapModel {
   /** Moves the main map by a step or a screen in a direction, as the keys of the map do. */
   public void pan(int directionX, int directionY, boolean wholeScreen) {
     viewport.pan(directionX, directionY, wholeScreen);
+  }
+
+  /** Marks vehicles and moving disasters, or not. */
+  public void showVehicles(boolean shown) {
+    if (showingVehicles != shown) {
+      showingVehicles = shown;
+      changed();
+    }
   }
 
   /** Calls the listener whenever the state, the city or the frame changes; the result stops it. */

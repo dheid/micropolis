@@ -12,12 +12,14 @@ import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Implements the airplane. The airplane appears if the city contains an airport. It first takes
  * off, then flies around randomly, occassionally crashing.
  */
-public final class AirplaneSprite extends Sprite {
+public final class AirplaneSprite extends Sprite implements Checkpointed {
   private final CitySettings settings;
   // Note: frames 1-8 used for regular movement
   //    9-11 used for Taking off
@@ -101,5 +103,11 @@ public final class AirplaneSprite extends Sprite {
     if (explode) {
       explodeSprite();
     }
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    destX = state.sync(destX);
+    destY = state.sync(destY);
   }
 }

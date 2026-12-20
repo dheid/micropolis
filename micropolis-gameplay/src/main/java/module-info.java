@@ -8,6 +8,7 @@ module micropolis.gameplay {
 
   exports micropolisj.gameplay;
   exports micropolisj.gameplay.build;
+  exports micropolisj.gameplay.checkpoint;
   exports micropolisj.gameplay.economy;
   exports micropolisj.gameplay.evaluation;
   exports micropolisj.gameplay.event;
@@ -16,6 +17,7 @@ module micropolis.gameplay {
   exports micropolisj.gameplay.scenario;
   exports micropolisj.gameplay.setting;
   exports micropolisj.gameplay.simulation;
+  exports micropolisj.gameplay.state;
   exports micropolisj.gameplay.statistics;
   exports micropolisj.gameplay.tool;
   exports micropolisj.gameplay.view;

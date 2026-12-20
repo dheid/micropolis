@@ -16,9 +16,11 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** Implements a monster (one of the Micropolis disasters). */
-public final class MonsterSprite extends Sprite {
+public final class MonsterSprite extends Sprite implements Checkpointed {
   private final OverlayScans scans;
   // movement deltas
   private static final int[] G_X = {2, 2, -2, -2, 0};
@@ -39,8 +41,8 @@ public final class MonsterSprite extends Sprite {
   private static final int TRANSITION_HEADING = BASIC_HEADINGS; // turning between two headings
   private static final int HIDDEN_FRAME = 0;
   private static final int ARRIVAL_DISTANCE = 60;
-  private final int origX;
-  private final int origY;
+  private int origX;
+  private int origY;
 
   // GODZILLA FRAMES
   //   1...3 : northeast
@@ -195,5 +197,17 @@ public final class MonsterSprite extends Sprite {
 
   private static int frameOf(int heading, int stepIndex) {
     return heading * STEPS_PER_HEADING + stepIndex + 1;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    origX = state.sync(origX);
+    origY = state.sync(origY);
+    count = state.sync(count);
+    soundCount = state.sync(soundCount);
+    destX = state.sync(destX);
+    destY = state.sync(destY);
+    flag = state.sync(flag);
+    step = state.sync(step);
   }
 }
