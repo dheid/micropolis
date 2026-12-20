@@ -120,6 +120,7 @@ public final class CityFileCodec {
         roadPercent,
         TaxYear.unbooked(cityTax),
         /* scenario= */ null,
+        /* chronicle= */ null,
         ClassicHeader.NONE);
   }
 

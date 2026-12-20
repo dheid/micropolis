@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import java.util.function.IntSupplier
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.evaluation.EvaluationView
+import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
@@ -25,8 +26,8 @@ internal const val SIDE_PANEL_WIDTH: Int = 340
 
 /**
  * The panel right of the map: the mini map of [miniMap], the messages of [messages], the evaluation
- * given to [setCity], and the notification of [board], at the interface size [zoom]; the window
- * lays it out beside the map, [SIDE_PANEL_WIDTH] wide.
+ * and the chronicle given to [setCity], and the notification of [board], at the interface size
+ * [zoom]; the window lays it out beside the map, [SIDE_PANEL_WIDTH] wide.
  */
 public class SidePanel(
   private val miniMap: MiniMapModel,
@@ -36,7 +37,7 @@ public class SidePanel(
   zoom: Float,
 ) : Appearance {
   private val state = SidePanelState()
-  private var shown by mutableStateOf<ShownEvaluation?>(null)
+  private var shown by mutableStateOf<ShownCity?>(null)
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
@@ -50,9 +51,17 @@ public class SidePanel(
     }
   }
 
-  /** Shows the evaluation of another city; the table stops listening to the previous one. */
-  public fun setCity(evaluation: EvaluationView, gameLevel: IntSupplier, events: CityEventSource) {
-    shown = ShownEvaluation(EvaluationModel(evaluation, gameLevel), events)
+  /**
+   * Shows the evaluation and the chronicle of another city; the views stop listening to the
+   * previous one.
+   */
+  public fun setCity(
+    evaluation: EvaluationView,
+    gameLevel: IntSupplier,
+    events: CityEventSource,
+    chronicle: Chronicle,
+  ) {
+    shown = ShownCity(EvaluationModel(evaluation, gameLevel), events, chronicle)
   }
 
   /** Unfolds the evaluation, if it is folded. */
@@ -67,4 +76,9 @@ public class SidePanel(
   }
 }
 
-internal class ShownEvaluation(val model: EvaluationModel, val events: CityEventSource)
+/** What the panel shows of the city: its evaluation and, below it, its chronicle. */
+internal class ShownCity(
+  val model: EvaluationModel,
+  val events: CityEventSource,
+  val chronicle: Chronicle? = null,
+)

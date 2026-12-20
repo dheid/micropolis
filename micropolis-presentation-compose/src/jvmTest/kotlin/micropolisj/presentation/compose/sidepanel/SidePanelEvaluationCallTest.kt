@@ -37,7 +37,7 @@ class SidePanelEvaluationCallTest {
           state,
           MiniMapModel(city.mapSource, FakeViewport()),
           MessageLog(),
-          ShownEvaluation(EvaluationModel(city.evaluation) { 0 }, city.cityEvents),
+          ShownCity(EvaluationModel(city.evaluation) { 0 }, city.cityEvents),
           NotificationBoard(city.mapSource),
         ) {
           InterfaceTheme.LIGHT

@@ -51,6 +51,11 @@ final class SectionedCity {
     return section("BDGT", length, content.toByteArray());
   }
 
+  /** A city whose only section is a chronicle with the given content. */
+  static byte[] chronicled(byte[] content) throws IOException {
+    return sectioned(1, section("CHRN", content.length, content));
+  }
+
   /** A section with a tag, the length it claims and its content. */
   static byte[] section(String tag, int length, byte[] content) throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();

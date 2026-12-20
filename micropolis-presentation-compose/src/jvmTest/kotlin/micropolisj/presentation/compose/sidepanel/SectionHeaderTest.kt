@@ -44,7 +44,7 @@ class SectionHeaderTest {
         state,
         MiniMapModel(city.mapSource, FakeViewport()),
         messages,
-        ShownEvaluation(
+        ShownCity(
           EvaluationModel(city.evaluation) { city.settings.options.gameLevel() },
           city.cityEvents,
         ),

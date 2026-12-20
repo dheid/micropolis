@@ -34,7 +34,9 @@ class TextStyleTest {
           "map.cursor",
           // values of the status bar below a caption
           "main.progress_value",
-          "main.progress_reached");
+          "main.progress_reached",
+          "chronicle.citizens",
+          "chronicle.count");
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 

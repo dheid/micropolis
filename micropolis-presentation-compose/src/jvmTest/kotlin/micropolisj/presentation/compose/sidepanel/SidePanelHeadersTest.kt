@@ -36,7 +36,7 @@ class SidePanelHeadersTest {
         SidePanelState(),
         MiniMapModel(city.mapSource, FakeViewport()),
         MessageLog(),
-        ShownEvaluation(model, city.cityEvents),
+        ShownCity(model, city.cityEvents),
         NotificationBoard(city.mapSource),
       ) {
         InterfaceTheme.LIGHT

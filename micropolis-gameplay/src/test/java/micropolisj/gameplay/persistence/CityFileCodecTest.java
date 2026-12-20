@@ -40,6 +40,7 @@ class CityFileCodecTest {
           1.0,
           TaxYear.unbooked(9),
           /* scenario= */ null,
+          /* chronicle= */ null,
           ClassicHeader.NONE);
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {

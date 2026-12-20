@@ -12,14 +12,17 @@ import lombok.With;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.gameplay.statistics.ChronicleContent;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The values of a city file besides the history and the map. The tax year and the scenario are kept
  * in sections after the classic layout; a file without them starts an unbooked year and plays no
- * scenario. The file header is the one that a classic edition wrote in front of the city.
+ * scenario. The chronicle is kept in a section too. The file header is the one that a classic
+ * edition wrote in front of the city.
  *
  * @param scenario the scenario being played, {@code null} for an ordinary city
+ * @param chronicle the important moments of the city, {@code null} for a file that keeps none
  */
 @With
 public record CityRecord(
@@ -49,4 +52,5 @@ public record CityRecord(
     double roadPercent,
     TaxYear taxYear,
     @Nullable ScenarioProgress scenario,
+    @Nullable ChronicleContent chronicle,
     ClassicHeader fileHeader) {}

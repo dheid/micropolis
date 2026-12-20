@@ -14,6 +14,7 @@ import java.io.OutputStream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.census.Census;
+import micropolisj.gameplay.census.ChronicleRecorder;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.economy.TaxYear;
@@ -26,6 +27,7 @@ import micropolisj.gameplay.persistence.Dozeable;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.gameplay.statistics.ChronicleContent;
 import micropolisj.gameplay.tool.CityToolTarget;
 import micropolisj.gameplay.tool.ToolEffect;
 import micropolisj.gameplay.tool.ToolTarget;
@@ -54,8 +56,9 @@ public final class CityStorage {
    * @throws IOException if the stream cannot be read
    */
   public void open(InputStream source) throws IOException {
-    restore(read(source));
-    opened();
+    CityRecord city = read(source);
+    restore(city);
+    opened(city);
   }
 
   /**
@@ -69,20 +72,27 @@ public final class CityStorage {
   public void openScenario(InputStream source, Scenario toPlay) throws IOException {
     CityRecord started = startingScenario(read(source), toPlay, parts.getSettings().getOptions());
     restore(started);
-    opened();
+    opened(started);
     // the files of the scenarios store a class that does not fit their population
     evaluation.setCityClass(SizeClass.forPopulation(evaluation.getCityPop()));
     parts.getCityEvents().evaluationChanged();
   }
 
   /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
-  private void opened() {
+  private void opened(CityRecord city) {
     parts.getPowerGrid().restore();
     parts.getRecorder().restorePopulation(parts.getAdvisor());
     // the original scans when it opens a city; the center and the commerce rates are not saved
     parts.getScans().scanPopulationDensity();
     evaluation.forgetProgress();
     evaluation.showLoadedCity();
+    // a city without a chronicle must not record what it has already
+    if (city.chronicle() == null) {
+      ChronicleRecorder.takeStock(
+          parts.getHistory().getChronicle(),
+          parts.getMap(),
+          Math.max(evaluation.getCityClass(), SizeClass.forPopulation(evaluation.getCityPop())));
+    }
 
     parts.getMapEvents().wholeMapChanged();
     parts.getCityEvents().demandChanged();
@@ -152,6 +162,7 @@ public final class CityStorage {
         budget.getRoadPercent(),
         budget.getTaxYear(),
         evaluation.getScenario().getProgress().orElse(null),
+        parts.getHistory().getChronicle().getContent(),
         parts.getSettings().getFileHeader());
   }
 
@@ -171,6 +182,11 @@ public final class CityStorage {
     evaluation.setCityScore(city.cityScore());
     parts.getSettings().restore(city);
     evaluation.getScenario().setProgress(city.scenario());
+    ChronicleContent chronicle = city.chronicle();
+    parts
+        .getHistory()
+        .getChronicle()
+        .restore(chronicle != null ? chronicle : ChronicleContent.EMPTY);
 
     CityBudget budget = parts.getFinances().getBudget();
     budget.setTotalFunds(city.totalFunds());

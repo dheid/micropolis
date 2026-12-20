@@ -37,6 +37,8 @@ import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.sidepanel.SidePanelState
+import micropolisj.presentation.compose.chronicle.ChronicleCount
+import micropolisj.presentation.compose.chronicle.ChronicleScreen
 import micropolisj.presentation.compose.evaluation.EvaluationScore
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
 import micropolisj.presentation.compose.messages.MessagesScreen
@@ -52,17 +54,18 @@ private val CARD_SHAPE = RoundedCornerShape(10.dp)
 private const val POINTED_AT_MILLIS = 1_500L
 
 /**
- * The side panel: cards on the panel color with the mini map on top, below it the messages, and the
- * evaluation under them. A notification takes the place of the messages while it is open, and
- * unfolds them. Each card folds away with its [SectionHeader]; [state] keeps which are folded. The
- * panel scrolls as a whole when the window has no room for all of it, so that nothing is cut.
+ * The side panel: cards on the panel color with the mini map on top, below it the messages, the
+ * evaluation under them and the chronicle of the city at the bottom. A notification takes the place
+ * of the messages while it is open, and unfolds them. Each card folds away with its
+ * [SectionHeader]; [state] keeps which are folded. The panel scrolls as a whole when the window has
+ * no room for all of it, so that nothing is cut.
  */
 @Composable
 internal fun SidePanelScreen(
   state: SidePanelState,
   miniMap: MiniMapModel,
   messages: MessageLog,
-  evaluation: ShownEvaluation?,
+  evaluation: ShownCity?,
   board: NotificationBoard,
   theme: () -> InterfaceTheme,
 ) {
@@ -122,6 +125,16 @@ internal fun SidePanelScreen(
         }
         if (!view.evaluationFolded) {
           evaluation?.let { EvaluationScreen(it.model, it.events) }
+        }
+      }
+      evaluation?.chronicle?.let { chronicle ->
+        Card {
+          SectionHeader("side.chronicle", view.chronicleFolded, state::toggleChronicle) {
+            ChronicleCount(chronicle, evaluation.events)
+          }
+          if (!view.chronicleFolded) {
+            ChronicleScreen(chronicle, evaluation.events)
+          }
         }
       }
     }

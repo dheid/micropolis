@@ -6,6 +6,9 @@ import lombok.Setter;
 /** Time series of the city statistics shown in the graphs. */
 public class History implements HistoryView {
 
+  /** The important moments of the city, which belong to its history. */
+  @Getter private final Chronicle chronicle = new Chronicle();
+
   /**
    * The short-term history gets an entry at every census, every four weeks ({@code CENSUSRATE}).
    */
