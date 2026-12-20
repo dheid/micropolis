@@ -31,6 +31,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRingRoom
@@ -50,7 +51,8 @@ private val FOOTER_PADDING = 14.dp
  * The primary button is the default one: it has the focus and Enter presses it, unless the focused
  * control uses Enter itself. Escape runs [onEscape], which presses [cancel], or [primary] in a
  * dialog without it. [footerStart] holds options that hold for the whole dialog, such as check
- * boxes; they take the start of the footer, and [cancel] then stands with the other buttons.
+ * boxes; they take the start of the footer, and [cancel] then stands with the other buttons. A
+ * dialog of a set [width] grows beyond it where its buttons need more room.
  */
 @Composable
 public fun DialogButtons(
@@ -61,6 +63,7 @@ public fun DialogButtons(
   onEscape: () -> Unit = cancel?.onClick ?: primary.onClick,
   verticalArrangement: Arrangement.Vertical = Arrangement.Top,
   footerStart: (@Composable RowScope.() -> Unit)? = null,
+  width: Dp = Dp.Unspecified,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val focus = remember { FocusRequester() }
@@ -71,6 +74,7 @@ public fun DialogButtons(
       ScrollingForm(verticalArrangement, MicropolisTheme.spacing.l, content)
     },
     footer = { Footer(primary, cancel, secondary, focus, footerStart) },
+    width = width,
     modifier =
       modifier
         .onPreviewKeyEvent { event ->

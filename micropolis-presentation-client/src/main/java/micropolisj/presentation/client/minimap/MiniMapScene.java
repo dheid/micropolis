@@ -31,8 +31,8 @@ public final class MiniMapScene {
   /** The edge of a tile on the small map, in pixels at 100 %. */
   public static final int TILE_SIZE = 3;
 
-  private static final int UNPOWERED = 0xff6666e6; // light blue
-  private static final int POWERED = 0xffff0000; // red
+  private static final int UNPOWERED = 0xff1c1c9c; // dark blue
+  private static final int POWERED = 0xfffff27a; // light yellow
   private static final int CONDUCTIVE = 0xffbfbfbf; // light gray
   private static final int LAST_UNDEVELOPED_TILE = 63;
   // makes weak pollution visible

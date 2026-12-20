@@ -146,13 +146,22 @@ private fun DisplayRows(
     SettingsChoices.UI_SCALES,
     { SettingsChoices.uiScaleName(it, locale) },
     enabled = SettingsChoices.UI_SCALES.size > 1,
+    hintKey = "settings.ui_scale_hint",
   ) {
     change { setUiScale(it) }
   }
-  DropdownRow("settings.zoom", options.zoom(), SettingsChoices.ZOOM_LEVELS, Int::toString) {
+  DropdownRow(
+    "settings.zoom",
+    options.zoom(),
+    SettingsChoices.ZOOM_LEVELS,
+    Int::toString,
+    hintKey = "settings.zoom_hint",
+  ) {
     change { setZoom(it) }
   }
-  SwitchRow("settings.smooth_scaling", smooth) { change { setSmoothScaling(it) } }
+  SwitchRow("settings.smooth_scaling", smooth, "settings.smooth_scaling_hint") {
+    change { setSmoothScaling(it) }
+  }
   SwitchRow("settings.mini_map_vehicles", options.miniMapVehicles()) {
     change { setMiniMapVehicles(it) }
   }
@@ -169,10 +178,13 @@ private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit)
     options.batterySaver(),
     SettingsChoices.BATTERY_SAVERS,
     SettingsChoices::batterySaverName,
+    hintKey = "settings.battery_saver_hint",
   ) {
     change { setBatterySaver(it) }
   }
-  SwitchRow("settings.explanations", options.explanations()) { change { setExplanations(it) } }
+  SwitchRow("settings.explanations", options.explanations(), "settings.explanations_hint") {
+    change { setExplanations(it) }
+  }
   SwitchRow("settings.praise", options.praise()) { change { setPraise(it) } }
   // a safety net like the explanations, found by the player who made a large mistake
   SwitchRow("settings.checkpoint", options.checkpoint()) { change { setCheckpoint(it) } }
@@ -189,6 +201,7 @@ private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() ->
     options.wheel(),
     SettingsChoices.WHEEL_MODES,
     SettingsChoices::wheelName,
+    hintKey = "settings.wheel_hint",
   ) {
     change { setWheel(it) }
   }
