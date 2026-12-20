@@ -14,6 +14,8 @@ import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * A scenario saved halfway continues where it stopped, because the city file keeps its progress in
@@ -74,14 +76,15 @@ class SavedScenarioTest {
     throw new IllegalStateException("The city file has no scenario section");
   }
 
-  @Test
-  void keepsTheProgressOfAScenarioOverSavingAndLoading() throws IOException {
+  @ParameterizedTest
+  @EnumSource(names = {"RIO_DE_JANEIRO", "BERLIN"})
+  void keepsTheProgressOfAScenarioOverSavingAndLoading(Scenario scenario) throws IOException {
     City city = TownFixture.flatCity(3);
     ScenarioProgress halfway =
         new ScenarioProgress(
-            Scenario.RIO_DE_JANEIRO,
+            scenario,
             /* eventRunning= */ true,
-            WEEKS_OF_THE_EVENT_LEFT,
+            scenario.getEventWeeks(),
             WEEKS_TO_THE_DEADLINE_LEFT);
     city.getEvaluation().getScenario().setProgress(halfway);
 

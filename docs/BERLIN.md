@@ -102,7 +102,7 @@ A new value `BERLIN` of the `Scenario` enum:
 | title      | "Berlin"                                               |
 | start year | 1990                                                   |
 | funds      | 20,000                                                 |
-| event      | `ScenarioEvent.NONE`, event weeks 0                    |
+| event      | `ScenarioEvent.NONE`, event weeks 2                    |
 | deadline   | 10 years                                               |
 | goal       | `ScenarioGoal.GOOD_CITY_RATING` (city score above 500) |
 

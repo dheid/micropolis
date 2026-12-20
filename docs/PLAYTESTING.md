@@ -42,7 +42,7 @@ a year 768; the budget is due once a year.
 ## Scenarios of the game
 
 The command `scenario` starts a scenario as the Scenarios dialog does, with `name` as `DULLSVILLE`, `SAN_FRANCISCO`,
-`BERN`, `TOKYO`, `DETROIT`, `BOSTON` or `RIO_DE_JANEIRO`, for example
+`BERN`, `TOKYO`, `DETROIT`, `BOSTON`, `RIO_DE_JANEIRO` or `BERLIN`, for example
 `{"command":"scenario","seed":1,"name":"BERN"}`. While a scenario runs, `status` has a member `scenario` with `name`
 and `weeksLeft` and, once the city is judged, `verdict` (`won` or `lost`). This is not the option `--scenario`, which
 plays one of the playtest scenarios below.

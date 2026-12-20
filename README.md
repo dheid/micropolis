@@ -32,7 +32,7 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
   population milestones, disasters and solved problems.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
-- **Start anywhere:** 23 sample cities and seven scenarios of the original, and your own saves.
+- **Start anywhere:** 23 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
   back to a new year or to just before a disaster.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
@@ -159,7 +159,7 @@ it is.
 
 ### Scenarios
 
-**Scenarios…** in the Game menu and in the start window starts one of the seven scenarios of the original: a city in
+**Scenarios…** in the Game menu and in the start window starts one of eight scenarios, seven of the original plus Berlin: a city in
 trouble, often a disaster on its way, and a deadline by which you have to have solved the problem. At the deadline the
 city is judged by the rule of the original and you win or are voted out of office; a scenario can be saved and
 continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal.
@@ -173,6 +173,7 @@ continued like any other city. The original announces nothing when a scenario st
 | Detroit, MI       | 1972 | Recession, falling land values and crime     | 10 years |
 | Boston, MA        | 2010 | A nuclear meltdown in the middle of the city | 5 years  |
 | Rio de Janeiro    | 2047 | A coast flooded by the rising sea            | 10 years |
+| Berlin            | 1990 | Two cities to reunite after the Wall         | 10 years |
 
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 

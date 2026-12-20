@@ -23,8 +23,11 @@ class ShippedScenarioTest {
     return city;
   }
 
+  /**
+   * Berlin is not of the original and is saved by this game, with sections after the classic data.
+   */
   @ParameterizedTest
-  @EnumSource(Scenario.class)
+  @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "BERLIN")
   void isAFileOfTheClassicSize(Scenario scenario) throws IOException {
     try (InputStream in = ShippedScenario.shippedFile(scenario)) {
       assertThat(in.readAllBytes()).hasSize(27_120);
