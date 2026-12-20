@@ -1,13 +1,18 @@
 package micropolisj.presentation.compose.settings
 
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -23,6 +28,9 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 // section
 private val LIST_MAX_HEIGHT = 210.dp
 
+// the scrollbar does not cover the switches
+private val SCROLLBAR_ROOM = 12.dp
+
 /**
  * One switch for every [MapEffect], in the order of the constants, so that a new effect shows up
  * here by itself. They are disabled, with a note above them, while no [effectsOn] (the modern mode
@@ -35,13 +43,20 @@ internal fun EffectRows(
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
   val gpu = LocalGpuRendering.current
-  // the list is long, so it scrolls in its own part; a focused switch scrolls into view
-  Column(
-    Modifier.heightIn(max = LIST_MAX_HEIGHT)
-      .verticalScroll(rememberScrollState())
-      .testTag("effects")
-  ) {
-    EffectSwitches(options, effectsOn, gpu, change)
+  val scroll = rememberScrollState()
+  // the list is long, so it scrolls in its own part, with a scrollbar that shows that there is
+  // more;
+  // a focused switch scrolls into view
+  Box(Modifier.heightIn(max = LIST_MAX_HEIGHT).testTag("effects")) {
+    Column(Modifier.verticalScroll(scroll).padding(end = SCROLLBAR_ROOM)) {
+      EffectSwitches(options, effectsOn, gpu, change)
+    }
+    if (scroll.maxValue > 0) {
+      VerticalScrollbar(
+        rememberScrollbarAdapter(scroll),
+        Modifier.align(Alignment.CenterEnd).fillMaxHeight().testTag("effects-scrollbar"),
+      )
+    }
   }
 }
 

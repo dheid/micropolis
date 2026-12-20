@@ -6,8 +6,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.gameplay.setting.GameMode
@@ -137,6 +139,22 @@ class SettingsEffectsTest {
     show(cityMode = GameMode.MODERN)
 
     assertThat(onNodeWithText("Night Look").showsFocusRing()).isTrue()
+  }
+
+  @Test
+  fun letsTheLastSwitchBeScrolledToAndSwitchedOn() = runComposeUiTest {
+    show(cityMode = GameMode.MODERN)
+    onNodeWithText(effectName(MapEffect.entries.last())).performScrollTo().performClick()
+    onNodeWithText("Save").performClick()
+
+    assertThat(saved?.effectsOn()).containsExactly(MapEffect.entries.last())
+  }
+
+  @Test
+  fun showsAScrollbarWhileTheRowsDoNotFit() = runComposeUiTest {
+    show(cityMode = GameMode.MODERN)
+
+    onNodeWithTag("effects-scrollbar").assertExists()
   }
 
   private fun effectName(effect: MapEffect): String =
