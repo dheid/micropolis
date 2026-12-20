@@ -46,6 +46,13 @@ public fun NotificationScreen(board: NotificationBoard, theme: () -> InterfaceTh
       colors = colors,
       onDismiss = board::dismiss,
       excerpt = place?.let { { MapExcerpt(open.city(), it) } },
+      action =
+        notice
+          .link()
+          .takeIf { it.isNotEmpty() }
+          ?.let {
+            NotificationAction(guiText("update.open"), board::openLink)
+          },
     )
   }
 }

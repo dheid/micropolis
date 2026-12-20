@@ -11,6 +11,7 @@ package micropolisj.presentation.window;
 import static micropolisj.presentation.client.game.ManualOpening.openManual;
 import static micropolisj.presentation.client.game.UpdateAnnouncement.announce;
 import static micropolisj.presentation.client.game.UpdateAnnouncement.check;
+import static micropolisj.presentation.client.game.UpdateAtStart.run;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
@@ -19,6 +20,7 @@ import static micropolisj.presentation.compose.report.ReportDialogKt.showProblem
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.awt.EventQueue;
+import java.time.Clock;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
@@ -102,6 +104,7 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
+import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
@@ -417,9 +420,28 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         EventQueue::invokeLater);
   }
 
+  private void checkForUpdatesAtStart() {
+    run(
+        new StartupUpdates(
+            JavaPreferenceStore.ofPlayer(),
+            Clock.systemUTC(),
+            () -> settings.getOptions().updateCheck(),
+            UpdateCheck.ofGame()),
+        new DialogReleasePrompts(spec -> simulation.pausedUntil(() -> promptDialog.ask(spec))),
+        allow -> preferences.apply(preferences.currentOptions().withUpdateCheck(allow)),
+        backgroundThread(),
+        EventQueue::invokeLater,
+        result ->
+            notificationBoard.announceRelease(
+                result.version(), result.address(), new DesktopBrowser()::open));
+  }
+
   private WindowReactions windowEvents(GameKeys keys, MapDragKey drag) {
     return new WindowReactions(
-        () -> new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true)),
+        () -> {
+          new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
+          checkForUpdatesAtStart();
+        },
         files::mayDiscard,
         this::closeWindow,
         () -> {

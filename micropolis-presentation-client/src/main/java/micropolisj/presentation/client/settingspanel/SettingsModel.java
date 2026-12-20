@@ -43,6 +43,10 @@ public final class SettingsModel {
     options = options.withSound(on);
   }
 
+  public void setUpdateCheck(boolean on) {
+    options = options.withUpdateCheck(on);
+  }
+
   public void setToolSounds(boolean on) {
     options = options.withToolSounds(on);
   }

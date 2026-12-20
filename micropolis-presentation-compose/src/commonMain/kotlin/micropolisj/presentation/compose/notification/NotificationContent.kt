@@ -39,6 +39,9 @@ public data class NotificationRow(val label: String, val value: String)
 /** The colors of the heading, which tell praise from alarm and from a query. */
 public data class NotificationColors(val heading: Color, val onHeading: Color)
 
+/** A button of the notice with its [label], which calls [onClick], such as opening a page. */
+public data class NotificationAction(val label: String, val onClick: () -> Unit)
+
 /**
  * The notification pane: the [title] in the [colors] of its kind, the [excerpt] of the map in a
  * frame (none for a notice without a place), then the [detail] text or the table of [rows], and a
@@ -54,6 +57,7 @@ public fun NotificationContent(
   colors: NotificationColors,
   onDismiss: () -> Unit,
   excerpt: (@Composable () -> Unit)?,
+  action: NotificationAction? = null,
 ) {
   Column(Modifier.fillMaxSize()) {
     Text(
@@ -80,6 +84,15 @@ public fun NotificationContent(
         )
       }
       Table(rows)
+    }
+    if (action != null) {
+      OutlinedButton(
+        action.onClick,
+        Modifier.fillMaxWidth().buttonFocusRing(),
+        shape = MicropolisTheme.shapes.button,
+      ) {
+        Text(action.label)
+      }
     }
     OutlinedButton(
       onDismiss,

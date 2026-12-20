@@ -32,7 +32,7 @@ public final class NotificationModel {
   public static Notice ofMessage(MicropolisMessage message, @Nullable CityLocation place) {
     String detail = MESSAGE_STRINGS.getString(message.name() + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
-        MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place);
+        MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place, "");
   }
 
   static NoticeKind kindOf(MicropolisMessage message) {

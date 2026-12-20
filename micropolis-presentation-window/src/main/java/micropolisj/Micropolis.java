@@ -10,7 +10,6 @@ package micropolisj;
 
 import java.awt.GraphicsEnvironment;
 import java.util.Random;
-import java.util.prefs.Preferences;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.DisplayRequirement;
 import micropolisj.presentation.client.persistence.PlayerFolder;
@@ -25,12 +24,6 @@ import micropolisj.subsystem.platform.IntegratedGraphics;
 
 /** Entry point of the game: runs the Compose application with the main window until it closes. */
 public final class Micropolis {
-  /**
-   * Where the settings of players are stored. It is the node of the package the settings class
-   * lived in until 2.3.0; a fixed path keeps existing settings when the class moves.
-   */
-  private static final String PREFERENCES_NODE = "/micropolisj/gui";
-
   private Micropolis() {}
 
   public static void main(String[] args) {
@@ -38,8 +31,7 @@ public final class Micropolis {
     PlayerFolder.ensureExists(System.getProperties());
     new DisplayRequirement(GraphicsEnvironment.isHeadless(), GuiStrings.STRINGS)
         .exitUnlessMet(System::exit);
-    UserSettings settings =
-        new UserSettings(new JavaPreferenceStore(Preferences.userRoot().node(PREFERENCES_NODE)));
+    UserSettings settings = new UserSettings(JavaPreferenceStore.ofPlayer());
     float zoom = DisplayScaling.system().apply(settings.getOptions().uiScale());
     settings.applyLanguage();
     AppIcon.installTaskbarIcon();

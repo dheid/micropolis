@@ -19,9 +19,10 @@ import org.jspecify.annotations.Nullable;
  *     (the table of a queried zone)
  * @param kind the sort of the notice
  * @param location the place to show on the map, or null for a notice without a place
+ * @param link the address the notice offers to open, empty for a notice without one
  */
 public record Notice(
-    String title, String detail, NoticeKind kind, @Nullable CityLocation location) {
+    String title, String detail, NoticeKind kind, @Nullable CityLocation location, String link) {
   // keeps a copy of the place, because a location can be moved
   public Notice {
     location = copyOf(location);

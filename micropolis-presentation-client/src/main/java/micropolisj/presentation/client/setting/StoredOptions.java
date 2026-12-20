@@ -33,6 +33,7 @@ public final class StoredOptions {
 
   private static final String UNDO_KEY = "undo";
   private static final String PIE_MENU_KEY = "pie_menu";
+  private static final String UPDATE_CHECK_KEY = "update_check";
 
   private StoredOptions() {}
 
@@ -59,6 +60,7 @@ public final class StoredOptions {
         preferences.getBoolean(UNDO_KEY, defaults.undo()),
         preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
         preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
+        preferences.getBoolean(UPDATE_CHECK_KEY, defaults.updateCheck()),
         readSwitchedOff(preferences));
   }
 
@@ -96,6 +98,7 @@ public final class StoredOptions {
     preferences.storeBoolean(UNDO_KEY, options.undo());
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
+    preferences.storeBoolean(UPDATE_CHECK_KEY, options.updateCheck());
     for (DisplaySwitch part : DisplaySwitch.values()) {
       preferences.storeBoolean(part.getKey(), options.isOn(part));
     }
