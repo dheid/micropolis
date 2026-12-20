@@ -133,6 +133,38 @@ internal const val SPRITE_SHADOW =
   """
 
 /**
+ * The haze over polluted places: the picture `haze`, one pixel per `cell` sheet pixels of the map,
+ * thinned by clouds `grain` sheet pixels large that are fixed to the map. The thinnest place keeps
+ * the share `thinnest` of the haze, and no place gets denser than the picture.
+ */
+internal const val SMOG_SHADER =
+  """
+  uniform shader haze;
+  uniform float2 cell;
+  uniform float grain;
+  uniform float thinnest;
+
+  float hash(float2 p) {
+    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float noise(float2 p) {
+    float2 i = floor(p);
+    float2 f = fract(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + float2(1.0, 0.0)), u.x),
+      mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x),
+      u.y);
+  }
+
+  half4 main(float2 position) {
+    float clouds = 0.65 * noise(position / grain) + 0.35 * noise(position / grain * 2.7);
+    return haze.eval(position / cell) * half(mix(thinnest, 1.0, clouds));
+  }
+  """
+
+/**
  * The miniature look of a tilt-shift lens: the `band` of the height at the top and the bottom of
  * the map of `size` screen pixels melts into a lens blur of at most `radius` pixels, the middle
  * stays sharp, and `vivid` strengthens the colors (1 keeps them).
@@ -175,5 +207,6 @@ internal val MAP_SHADERS: Map<String, String> =
     "nearestPixel" to NEAREST_PIXEL,
     "identity" to IDENTITY_EFFECT,
     "spriteShadow" to SPRITE_SHADOW,
+    "smog" to SMOG_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
   )

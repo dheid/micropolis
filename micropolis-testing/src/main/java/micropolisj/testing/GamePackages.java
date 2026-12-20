@@ -94,13 +94,14 @@ public final class GamePackages {
           SAVE_FORMAT);
 
   /**
-   * What the rules of the simulation measure and move: census and demand, overlays, sprites and the
-   * read-only views of a running city. They read the city model and know no rule.
+   * What the rules of the simulation measure and move: census and demand, overlays, route search,
+   * sprites and the read-only views of a running city. They read the city model and know no rule.
    */
   public static final List<String> SIMULATION_SERVICES =
       List.of(
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..",
           "micropolisj.gameplay.view..");
 
@@ -118,7 +119,8 @@ public final class GamePackages {
 
   /**
    * The parts of the simulation that only the simulation itself uses: tile behaviors, overlays,
-   * sprites, census and demand, and disasters. {@code module-info.java} does not export them.
+   * route search, sprites, census and demand, and disasters. {@code module-info.java} does not
+   * export them.
    */
   public static final List<String> SIMULATION_INTERNALS =
       List.of(
@@ -126,6 +128,7 @@ public final class GamePackages {
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.disaster..",
           "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..");
 
   /**
@@ -139,6 +142,7 @@ public final class GamePackages {
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.disaster..",
           "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..",
           "micropolisj.gameplay.tool..",
           "micropolisj.gameplay.evaluation..",

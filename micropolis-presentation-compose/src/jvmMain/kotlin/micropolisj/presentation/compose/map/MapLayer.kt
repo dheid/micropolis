@@ -88,6 +88,10 @@ internal class MapLayer(
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
 
+  /** Counts the changes of the overlays, so that the map makes its haze anew. */
+  var overlaysVersion: Int by mutableIntStateOf(0)
+    private set
+
   /** Counts the next images of the loops. */
   private var loopFrame = 0
 
@@ -224,7 +228,7 @@ internal class MapLayer(
   }
 
   override fun mapOverlayDataChanged() {
-    // the large map shows no overlay
+    overlaysVersion++
   }
 
   // the chunks that hold the tile, or the pixel beside it that smooth scaling mixes with it

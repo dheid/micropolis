@@ -101,6 +101,9 @@ Rules:
   - The overlay of the small map is one picture made when the overlay changes.
   - Post effects over the map (`MapPostEffect`, GPU only) are chained in the fixed order of
     `CityMapState.arrangeEffects` and run in one pass over the layer of tiles and sprites.
+  - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
+    when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
+    the map.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

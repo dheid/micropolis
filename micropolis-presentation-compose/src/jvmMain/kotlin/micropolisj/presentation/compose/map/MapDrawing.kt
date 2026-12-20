@@ -20,6 +20,8 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.compose.effect.drawSmogByShader
+import micropolisj.presentation.compose.effect.drawSmogPicture
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
@@ -39,6 +41,7 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawSmog(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawNotes(scene)
@@ -53,6 +56,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
 internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawSmog(scene)
     drawMovers(scene, pictures)
   }
 }
@@ -104,6 +108,18 @@ private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
     ceil((scene.originX + width) * toPicture).toInt(),
     ceil((scene.originY + height) * toPicture).toInt(),
   )
+}
+
+// over the tiles, under the sprites
+private fun DrawScope.drawSmog(scene: MapScene) {
+  val smog = scene.smog ?: return
+  val columns = scene.layer.image.width / SHEET_TILE
+  val rows = scene.layer.image.height / SHEET_TILE
+  if (scene.smogByShader) {
+    drawSmogByShader(smog, columns, rows, scene.tileSize)
+  } else {
+    drawSmogPicture(smog, columns, rows, scene.tileSize)
+  }
 }
 
 // only the chunks in view, so that no other chunk is copied or reaches the GPU

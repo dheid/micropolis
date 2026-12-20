@@ -19,6 +19,7 @@ class MapShadersTest {
         "identity",
         "spriteShadow",
         "tiltShift",
+        "smog",
       )
   }
 
