@@ -23,12 +23,15 @@ class TiltShiftEffectTest {
   @Test
   fun `keeps the middle sharp with natural colors`() {
     val natural =
-      MapPostEffect(TILT_SHIFT_EFFECT) { builder, size ->
-        builder.uniform("size", size.width, size.height)
-        builder.uniform("band", 0.24f)
-        builder.uniform("radius", 5f)
-        builder.uniform("vivid", 1f)
-      }
+      MapPostEffect(
+        TILT_SHIFT_EFFECT,
+        uniforms = { builder, size ->
+          builder.uniform("size", size.width, size.height)
+          builder.uniform("band", 0.24f)
+          builder.uniform("radius", 5f)
+          builder.uniform("vivid", 1f)
+        },
+      )
 
     assertThat(stripes(listOf(natural)).row(COLOR_ROW)).isEqualTo(plain.row(COLOR_ROW))
   }
