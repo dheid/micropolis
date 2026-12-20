@@ -20,6 +20,7 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.SpriteGlide
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
@@ -90,8 +91,15 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.tileSize,
     scene.scaling,
     scene.spriteShadows,
+    scene.glidePermille,
   )
-  drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
+  drawSprites(
+    scene.sprites,
+    pictures.sprites,
+    scene.tileSize,
+    scene.scaling,
+    scene.glidePermille,
+  )
 }
 
 private fun DrawScope.drawNotes(scene: MapScene) {
@@ -217,15 +225,23 @@ private fun DrawScope.drawOpenSides(
   if (preview.getTile(x + 1, y) == CLEAR) fill(color, left + size - 1, top, 1, size)
 }
 
-/** Where the picture [image] of [sprite] lies on a map of tiles [tile] pixels large. */
-internal fun spriteArea(sprite: SpriteView, image: ImageBitmap, tile: Int): IntRect =
-  IntRect(
-    IntOffset(
-      mapPixels(sprite.x + sprite.offx, tile),
-      mapPixels(sprite.y + sprite.offy, tile),
-    ),
+/**
+ * Where the picture [image] of [sprite] lies on a map of tiles [tile] pixels large, the sprite
+ * [glidePermille] thousandths of the way from its last position to the new one.
+ */
+internal fun spriteArea(
+  sprite: SpriteView,
+  image: ImageBitmap,
+  tile: Int,
+  glidePermille: Int = 1000,
+): IntRect {
+  val x = SpriteGlide.between(sprite.lastX, sprite.x, glidePermille) + sprite.offx
+  val y = SpriteGlide.between(sprite.lastY, sprite.y, glidePermille) + sprite.offy
+  return IntRect(
+    IntOffset(mapPixels(x, tile), mapPixels(y, tile)),
     IntSize(mapPixels(image.width, tile), mapPixels(image.height, tile)),
   )
+}
 
 /** [units] of a sprite in pixels of a map of tiles [tile] pixels large. */
 internal fun mapPixels(units: Int, tile: Int): Int = units * tile / SPRITE_UNITS_PER_TILE
@@ -236,11 +252,12 @@ internal fun DrawScope.drawSprites(
   images: SpriteImages,
   tile: Int,
   scaling: MapScaling,
+  glidePermille: Int = 1000,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
-    val area = spriteArea(sprite, image, tile)
+    val area = spriteArea(sprite, image, tile, glidePermille)
     drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
   }
 }

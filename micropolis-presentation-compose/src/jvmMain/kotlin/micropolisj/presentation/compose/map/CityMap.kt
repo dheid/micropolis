@@ -62,6 +62,7 @@ import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
+import micropolisj.presentation.compose.effect.rememberSpriteGlide
 import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
@@ -132,6 +133,12 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     remember(layer, layer.overlaysVersion, state.smog) {
       if (state.smog) smogPicture(city.overlays().pollution()) else null
     }
+  val glide =
+    rememberSpriteGlide(
+      layer,
+      { layer.spritesVersion },
+      state.smoothSprites && !state.isMotionReduced,
+    )
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
   ShockWaveLoop(
@@ -164,7 +171,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.spritesVersion
           shake.value
           traffic?.moves?.intValue
-          sceneOf(state, layer, view, tools, chalk, gpu, smog, traffic?.flow)
+          sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value, traffic?.flow)
         }
         ParticleLayer(
           state.particles.takeUnless { state.isMotionReduced },
@@ -353,6 +360,7 @@ private fun sceneOf(
   chalk: State<List<ChalkLine>>,
   gpu: Boolean,
   smog: ImageBitmap?,
+  glidePermille: Int,
   cars: TrafficFlow?,
 ): MapScene {
   val shown = view.value
@@ -374,6 +382,7 @@ private fun sceneOf(
     night = state.tint === NightTint.night(),
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
+    glidePermille = glidePermille,
   )
 }
 
