@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.3.0",
+    "title": "Look back and try again",
+    "points": [
+      { "benefit": "Take another path", "text": "go back to a new year or to just before a disaster and decide differently." },
+      { "benefit": "Remember your city's story", "text": "the chronicle lists its founding, population milestones, disasters and solved problems." },
+      { "benefit": "Find trouble at once", "text": "notices appear as cards on the map, and Show takes you to the place." }
+    ]
+  },
+  {
     "version": "3.2.1",
     "title": "Play longer on battery",
     "points": [
