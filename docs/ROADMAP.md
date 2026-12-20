@@ -27,6 +27,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 
 - [x] The seven scenarios of the original, with their events, deadlines and win conditions as data
   ([#278](https://github.com/dheid/micropolis/issues/278)); own scenarios in data files are still open.
+- [ ] Berlin as scenario and sample city ([milestone](https://github.com/dheid/micropolis/milestone/28), design in
+  [BERLIN.md](BERLIN.md)).
 - [ ] Advisors that explain the top city problems with concrete, clickable suggestions
   (based on `CityEval`/`CityProblem`).
 - [x] Query card explaining why a zone does not grow or a place is polluted (power, demand, traffic,
