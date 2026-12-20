@@ -20,6 +20,7 @@ import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.MapPostEffect
+import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
 
 /**
@@ -71,6 +72,17 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   private val tiltShiftLens by lazy { tiltShiftEffect() }
   private var isTiltShiftOn by mutableStateOf(false)
 
+  private val bloom by lazy { glowEffect() }
+  private var isGlowOn by mutableStateOf(false)
+
+  /** Whether the bright pixels of the map bloom. */
+  public var glow: Boolean
+    get() = isGlowOn
+    set(value) {
+      isGlowOn = value
+      arrangeEffects()
+    }
+
   /** Whether the map looks like a model seen through a tilt-shift lens. */
   public var tiltShift: Boolean
     get() = isTiltShiftOn
@@ -84,7 +96,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    * shift. Every switch calls it.
    */
   private fun arrangeEffects() {
-    postEffects = listOfNotNull(tiltShiftLens.takeIf { isTiltShiftOn })
+    postEffects = listOfNotNull(bloom.takeIf { isGlowOn }, tiltShiftLens.takeIf { isTiltShiftOn })
   }
 
   /** How the tiles and sprites are scaled to the zoom level. */

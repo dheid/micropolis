@@ -10,11 +10,13 @@ import org.jetbrains.skia.RuntimeShaderBuilder
 /**
  * A shader that runs over the finished picture of tiles and sprites of the map, such as a blur or a
  * glow. [sksl] reads that picture from its `uniform shader content`; [uniforms] sets whatever else
- * it declares, for a map of the given size.
+ * it declares, for a map of the given size. [finish] makes further steps out of what the shader
+ * returned and what it read (null: the picture of the map).
  */
 internal class MapPostEffect(
   val sksl: String,
   val uniforms: (RuntimeShaderBuilder, Size) -> Unit = { _, _ -> },
+  val finish: (shaded: ImageFilter, input: ImageFilter?) -> ImageFilter = { shaded, _ -> shaded },
 ) {
   // compiled once, not for every frame
   private val effect by lazy { RuntimeEffect.makeForShader(sksl) }
@@ -26,7 +28,7 @@ internal class MapPostEffect(
   fun filter(size: Size, input: ImageFilter?): ImageFilter {
     val builder = RuntimeShaderBuilder(effect)
     uniforms(builder, size)
-    return ImageFilter.makeRuntimeShader(builder, "content", input)
+    return finish(ImageFilter.makeRuntimeShader(builder, "content", input), input)
   }
 }
 

@@ -20,6 +20,7 @@ class MapShadersTest {
         "spriteShadow",
         "tiltShift",
         "smog",
+        "glowBright",
       )
   }
 

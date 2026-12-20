@@ -199,6 +199,25 @@ internal const val TILT_SHIFT_EFFECT =
   }
   """
 
+/**
+ * The first step of the glow: keeps what is bright, from `threshold` on the luminance with a soft
+ * edge of `knee` to both sides, so that nothing pops in and out, and tints it with `warmth`.
+ */
+internal const val GLOW_BRIGHT_EFFECT =
+  """
+  uniform shader content;
+  uniform float threshold;
+  uniform float knee;
+  uniform half3 warmth;
+
+  half4 main(float2 position) {
+    half4 color = content.eval(position);
+    half luminance = dot(color.rgb, half3(0.299, 0.587, 0.114));
+    half kept = smoothstep(half(threshold - knee), half(threshold + knee), luminance);
+    return half4(color.rgb * warmth * kept, color.a * kept);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -209,4 +228,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
+    "glowBright" to GLOW_BRIGHT_EFFECT,
   )
