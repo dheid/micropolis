@@ -77,6 +77,14 @@ private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
 }
 
 private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
+  // every shadow lies under every sprite
+  drawSpriteShadows(
+    scene.sprites,
+    pictures.sprites,
+    scene.tileSize,
+    scene.scaling,
+    scene.spriteShadows,
+  )
   drawSprites(scene.sprites, pictures.sprites, scene.tileSize, scene.scaling)
 }
 
@@ -191,6 +199,19 @@ private fun DrawScope.drawOpenSides(
   if (preview.getTile(x + 1, y) == CLEAR) fill(color, left + size - 1, top, 1, size)
 }
 
+/** Where the picture [image] of [sprite] lies on a map of tiles [tile] pixels large. */
+internal fun spriteArea(sprite: SpriteView, image: ImageBitmap, tile: Int): IntRect =
+  IntRect(
+    IntOffset(
+      mapPixels(sprite.x + sprite.offx, tile),
+      mapPixels(sprite.y + sprite.offy, tile),
+    ),
+    IntSize(mapPixels(image.width, tile), mapPixels(image.height, tile)),
+  )
+
+/** [units] of a sprite in pixels of a map of tiles [tile] pixels large. */
+internal fun mapPixels(units: Int, tile: Int): Int = units * tile / SPRITE_UNITS_PER_TILE
+
 /** Draws the visible [sprites] on a map of tiles [tile] pixels large. */
 internal fun DrawScope.drawSprites(
   sprites: Array<SpriteView>,
@@ -201,20 +222,8 @@ internal fun DrawScope.drawSprites(
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
-    drawPixels(
-      image,
-      scaling,
-      dstOffset =
-        IntOffset(
-          (sprite.x + sprite.offx) * tile / SPRITE_UNITS_PER_TILE,
-          (sprite.y + sprite.offy) * tile / SPRITE_UNITS_PER_TILE,
-        ),
-      dstSize =
-        IntSize(
-          image.width * tile / SPRITE_UNITS_PER_TILE,
-          image.height * tile / SPRITE_UNITS_PER_TILE,
-        ),
-    )
+    val area = spriteArea(sprite, image, tile)
+    drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
   }
 }
 
