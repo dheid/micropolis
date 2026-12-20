@@ -113,7 +113,8 @@ jobs:
             echo "The Gradle home $KEEP_KEY is not in the cache, so nothing is deleted."
             exit 0
           fi
-          jq -r --arg key "$KEEP_KEY" '.[] | select(.key != $key) | .id' <<< "$caches" |
+          # On Windows jq ends its lines with CR LF, and gh finds no cache for an ID with a CR.
+          jq -r --arg key "$KEEP_KEY" '.[] | select(.key != $key) | .id' <<< "$caches" | tr -d '\r' |
             while read -r id; do
               # A concurrent run may have deleted it already; that is no reason to fail the job.
               gh cache delete "$id" || echo "Cache $id is already gone."
