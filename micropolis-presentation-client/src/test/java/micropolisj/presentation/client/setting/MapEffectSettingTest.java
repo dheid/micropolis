@@ -13,8 +13,8 @@ class MapEffectSettingTest {
   private final UserSettings settings = new UserSettings(store);
 
   @Test
-  void switchesNoEffectOnAtFirst() {
-    assertThat(GameOptions.defaults().effectsOn()).isEmpty();
+  void switchesTheNightLookOffAtFirst() {
+    assertThat(GameOptions.defaults().effectsOn()).doesNotContain(MapEffect.NIGHT_LOOK);
   }
 
   @ParameterizedTest
@@ -40,7 +40,7 @@ class MapEffectSettingTest {
   void forgetsAnEffectSwitchedOffAgain() {
     settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of(MapEffect.SMOG)));
     settings.store();
-    settings.setOptions(GameOptions.defaults());
+    settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of()));
     settings.store();
 
     assertThat(new UserSettings(store).getOptions().effectsOn()).isEmpty();
@@ -56,7 +56,7 @@ class MapEffectSettingTest {
 
   @Test
   void switchesAnEffectOnInTheSettingsForm() {
-    SettingsModel model = new SettingsModel(GameOptions.defaults());
+    SettingsModel model = new SettingsModel(GameOptions.defaults().withEffectsOn(Set.of()));
     model.setEffect(MapEffect.TILT_SHIFT, /* on= */ true);
 
     assertThat(model.getOptions().effectsOn()).containsExactly(MapEffect.TILT_SHIFT);

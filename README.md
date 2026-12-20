@@ -230,7 +230,7 @@ superset with its own graphics (none are drawn yet, so it looks the same) and ch
 that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
 **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
-Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, off at first, which
+Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look and the light of the time of day, which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft

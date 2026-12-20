@@ -1,5 +1,9 @@
 package micropolisj.presentation.client.setting;
 
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -71,9 +75,27 @@ public enum MapEffect {
   /** A soft shade at the foot of buildings and along the shores (#1241). */
   CONTACT_SHADOWS("contact_shadows", GpuUse.REQUIRED, /* animates= */ false);
 
+  /** The night look and the change of the time of day change how the whole city looks. */
+  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
+
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
+
+  /** The effects that are on until the player switches them off. */
+  public static Set<MapEffect> onByDefault() {
+    return Arrays.stream(values())
+        .filter(MapEffect::isOnByDefault)
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  /**
+   * Whether the effect is on until the player switches it off: every effect in the modern mode,
+   * except the ones named in {@link #OFF_BY_DEFAULT}. A new constant is on without further code.
+   */
+  public boolean isOnByDefault() {
+    return !OFF_BY_DEFAULT.contains(this);
+  }
 
   /** The key of the text that names the switch of the effect. */
   public String textKey() {

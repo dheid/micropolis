@@ -87,7 +87,7 @@ public record GameOptions(
         /* miniMapVehicles= */ false,
         GameMode.CLASSIC,
         /* switchedOff= */ Set.of(),
-        /* effectsOn= */ Set.of());
+        /* effectsOn= */ MapEffect.onByDefault());
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {

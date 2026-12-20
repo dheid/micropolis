@@ -85,7 +85,7 @@ public final class StoredOptions {
 
   private static Set<MapEffect> readEffectsOn(PreferenceStore preferences) {
     return Arrays.stream(MapEffect.values())
-        .filter(effect -> preferences.getBoolean(effectKey(effect), false))
+        .filter(effect -> preferences.getBoolean(effectKey(effect), effect.isOnByDefault()))
         .collect(Collectors.toSet());
   }
 

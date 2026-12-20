@@ -40,7 +40,7 @@ class SettingsEffectsTest {
   }
 
   private fun ComposeUiTest.show(
-    options: GameOptions = GameOptions.defaults(),
+    options: GameOptions = GameOptions.defaults().withEffectsOn(emptySet()),
     cityMode: GameMode = GameMode.CLASSIC,
     gpu: Boolean = true,
   ) {

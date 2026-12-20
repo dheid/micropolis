@@ -112,7 +112,7 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 ## Add an effect of the map
 
 An effect of the modern mode that only changes the look (a shader, a layer, a tint) is no rule and gets a switch of its
-own in **Settings → Modern Mode Effects**, off at first. All switches share one list, so a new effect adds one entry
+own in **Settings → Modern Mode Effects**, on at first. All switches share one list, so a new effect adds one entry
 per place and the settings, the stored preferences and the gate need no further code:
 
 1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
@@ -121,7 +121,9 @@ per place and the settings, the stored preferences and the gate need no further 
    animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
    and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
    that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
-   the stored preference `effect_<key>` and the text.
+   the stored preference `effect_<key>` and the text. A new effect is on by default (`MapEffect.isOnByDefault`, which
+   lists the two exceptions, the night look and the day light, in one place); an effect that changes how the whole city
+   looks needs a reason to be added there.
 3. **The branch** in `CityMapState.show` (a `when` over `MapEffect`, which the compiler demands) that sets the property.
    The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
 4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant
