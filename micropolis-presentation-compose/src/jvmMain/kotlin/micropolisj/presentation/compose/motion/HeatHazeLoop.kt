@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import micropolisj.presentation.client.maplook.effect.HeatHaze
+import micropolisj.presentation.compose.effect.rememberLoopClock
 import org.jetbrains.skia.Image
 
 /**
@@ -27,7 +28,7 @@ internal fun HeatHazeLoop(
   show: (Boolean) -> Unit,
 ) {
   val millis =
-    rememberCycleClock(
+    rememberLoopClock(
       isHot,
       isOn,
       isReduced,

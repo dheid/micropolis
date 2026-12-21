@@ -15,8 +15,8 @@ import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapPulse
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.presentation.client.minimap.VehicleMarker
+import micropolisj.presentation.compose.effect.rememberLoopClock
 import micropolisj.presentation.compose.map.LocalGpuRendering
-import micropolisj.presentation.compose.motion.rememberCycleClock
 
 private val DISASTERS = setOf(SpriteKind.GOD, SpriteKind.TOR)
 
@@ -59,12 +59,12 @@ internal fun VehicleLayer(
   // the ring only moves with a look that moves, and its clock runs only while a disaster is there
   val pulses = look != null && look.isMoving() && LocalGpuRendering.current
   val millis by
-    rememberCycleClock(
-      active = { markers.value.any { it.kind() in DISASTERS } },
+    rememberLoopClock(
+      lit = { markers.value.any { it.kind() in DISASTERS } },
       isOn = pulses,
       isReduced = false,
       framesPerSecond = MiniMapPulse.PULSE_FRAMES_PER_SECOND,
-      cycleMillis = MiniMapPulse.PULSE_MILLIS,
+      periodMillis = MiniMapPulse.PULSE_MILLIS,
     )
 
   Canvas(modifier) {
