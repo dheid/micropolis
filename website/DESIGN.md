@@ -27,13 +27,13 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
 - **Screenshots** of the main window and its dialogs are committed in `src/screenshots/`, because the playtest cannot
   draw them and a player should see the real interface. Take them from the running game (`/play-check`) at twice the
   resolution (`-Dsun.java2d.uiScale=2`), in English (the language pictures of the start page in German and Japanese),
-  and save them as lossless WebP after a change to the interface. The captions of the manual are in `src/lib/shots.mjs`
+  and save them as lossless WebP after a change to the interface. The pictures of the map effects in the *modern-mode* chapter come from the real map composable drawn off screen with the GPU path forced on (the headless test setup of the `CityMap` tests: one scene per picture, Yokohama, effects switched on by `MapEffects.showOptions`), at twice the resolution, because Xvfb has no GL context for Skiko and the game then hides the GPU effects. The captions of the manual are in `src/lib/shots.mjs`
   and `src/components/Shot.astro` shows them. The numbered markers on the main window are not in the committed
   `window.webp`: `scripts/generate-pictures.mjs` draws them on a copy (`window-annotated.png`, shared by all languages)
   from the positions in `src/lib/windowMarkers.mjs`, and the legend per language is `LEGENDS` in `src/lib/shots.mjs`
   (English where a language has none). After retaking `window.webp`, move the markers and run `npm run pictures --
   --placeholders` to look at the result. Keep the screenshots lossless WebP, no other binary files.
-- **Manual**: a hub and five chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
+- **Manual**: a hub and six chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
   is the Astro file `src/manual/<language>/<chapter>.astro`; `src/pages/` only holds the routes, and `src/lib/manual.mjs` the chapter and
   language lists. English is the source and the fallback, and `npm test` fails when a language lacks a chapter or changes a heading,
   table, link or picture. The chapters are written from the engine code and reached from the *Guide* link of the header. The tool icons are the

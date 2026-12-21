@@ -6,12 +6,13 @@ import { CAPTIONS, LEGENDS } from '../lib/shots.mjs';
 import { SOURCE_LANGUAGE } from '../lib/manual.mjs';
 
 interface Props {
-  name: 'newCity' | 'window' | 'sampleCities' | 'settings' | 'scenario';
+  name: 'newCity' | 'window' | 'sampleCities' | 'settings' | 'scenario' | 'effNight' | 'effDaylight' | 'effWater' | 'effFlood' | 'effTerrain' | 'effShadows' | 'effSprites' | 'effCars' | 'effWildlife' | 'effFire' | 'effDisaster' | 'effPreview' | 'effTilt' | 'effFarOut' | 'effMood';
   lang: string;
 }
 
 const { name, lang } = Astro.props;
-const caption = (CAPTIONS[lang] ?? CAPTIONS[SOURCE_LANGUAGE])[name];
+// a picture that a language has no caption for shows the English one
+const caption = CAPTIONS[lang]?.[name] ?? CAPTIONS[SOURCE_LANGUAGE][name];
 const picture = pictures[name];
 const legend = name === 'window' ? (LEGENDS[lang] ?? LEGENDS[SOURCE_LANGUAGE]) : [];
 ---

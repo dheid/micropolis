@@ -33,6 +33,12 @@ export default {
       description:
         'Terräng, markvärde, förorening, brott, trafik, brand och katastrofer i Micropolis samt vad som händer i varje scenario. Kontrollerat mot spelets kod.',
     },
+    'modern-mode': {
+      title: 'Det moderna läget och dess effekter',
+      summary: 'Ljus, skuggor, vatten, eld och de andra karteffekterna i det moderna läget, och hur man slår på dem.',
+      description:
+        'Karteffekterna i Micropolis moderna läge: ljus som följer klockan, skuggor, vatten, eld- och katastrofeffekter, effektkvaliteten, vad som kräver grafikkort, fotoläget och den levande titelskärmen.',
+    },
     tips: {
       title: 'Tips, vanliga frågor och medverkande',
       summary: 'Nybörjartips, felsökning, svar, support och de medverkande.',

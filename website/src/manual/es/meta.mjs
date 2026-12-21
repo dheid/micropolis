@@ -33,6 +33,12 @@ export default {
       description:
         "Terreno, valor del suelo, contaminación, delincuencia, tráfico, incendios y catástrofes de Micropolis, y qué ocurre en cada escenario. Comprobado con el código del juego.",
     },
+    'modern-mode': {
+      title: 'El modo moderno y sus efectos',
+      summary: 'Luz, sombras, agua, fuego y los demás efectos del mapa del modo moderno, y cómo activarlos.',
+      description:
+        'Los efectos del mapa del modo moderno de Micropolis: luz según el reloj, sombras, agua, efectos de fuego y catástrofes, la calidad de los efectos, qué necesita una tarjeta gráfica, el modo foto y la pantalla de título viva.',
+    },
     tips: {
       title: 'Consejos, preguntas frecuentes y créditos',
       summary: 'Consejos para principiantes, solución de problemas, respuestas, ayuda y créditos.',
