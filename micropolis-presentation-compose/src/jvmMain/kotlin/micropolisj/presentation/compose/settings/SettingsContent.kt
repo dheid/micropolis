@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,8 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.gameplay.setting.GameMode
@@ -62,6 +59,8 @@ public fun SettingsContent(
   val reset = guiText("settings.reset")
   val cancel = guiText("settings.cancel")
   val save = guiText("settings.save")
+  val sectionsLabel = guiText("settings.sections")
+  val sectionNames = SettingsSection.entries.map { guiText(it.key) }
   // Escape first clears the filter of the effects, then it closes the dialog
   val escape = {
     if (effectQuery.isNotEmpty()) {
@@ -88,15 +87,13 @@ public fun SettingsContent(
           onEscape = escape,
           secondary = listOf(DialogAction(reset) { change { reset() } }),
         ) {
-          val divider = MaterialTheme.colorScheme.outlineVariant
-          val line = MicropolisTheme.sizes.divider
           Row {
-            SectionList(section) { section = it }
+            SectionList(sectionsLabel, sectionNames, section.ordinal) {
+              section = SettingsSection.entries[it]
+            }
             Column(
               Modifier.width(sectionWidth)
-                .drawBehind {
-                  drawLine(divider, Offset.Zero, Offset(0f, size.height), line.toPx())
-                }
+                .startDivider()
                 .heightIn(min = SECTION_MIN_HEIGHT)
                 .padding(start = MicropolisTheme.spacing.l),
               verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),

@@ -6,6 +6,8 @@ public interface MenuWindows {
 
   void settings();
 
+  void rules();
+
   void about();
 
   void budget();

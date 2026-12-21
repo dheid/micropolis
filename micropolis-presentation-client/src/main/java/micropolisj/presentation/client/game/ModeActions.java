@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.game;
 
+import java.util.Set;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +24,22 @@ public final class ModeActions {
     choices.get().setMode(mode);
   }
 
-  public void toggleRule(CityRule rule) {
+  /**
+   * Takes over the rules the player chose in the rules dialog, and tells that the city needs saving
+   * if they differ from those it has.
+   */
+  public void applyRules(Set<CityRule> rules) {
+    CitySettings settings = choices.get();
+    Set<CityRule> current = settings.getOptions().rules();
+    if (current.equals(rules)) {
+      return;
+    }
     changes.playerActed();
-    choices.get().switchRule(rule, !choices.get().has(rule));
+    for (CityRule rule : CityRule.values()) {
+      boolean on = rules.contains(rule);
+      if (current.contains(rule) != on) {
+        settings.switchRule(rule, on);
+      }
+    }
   }
 }

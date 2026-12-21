@@ -4,7 +4,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.HashMap;
 import java.util.Map;
-import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.game.GameActions;
@@ -38,9 +37,7 @@ final class MenuActions {
     for (GameMode mode : GameMode.values()) {
       actions.put(ModeMenu.keyOf(mode), () -> game.getModes().chooseMode(mode));
     }
-    for (CityRule rule : CityRule.values()) {
-      actions.put(ModeMenu.keyOf(rule), () -> game.getModes().toggleRule(rule));
-    }
+    actions.put(ModeMenu.RULES_KEY, windows::rules);
     actions.put("menu.options.sound", preferences::toggleSound);
     for (DisplaySwitch part : DisplaySwitch.values()) {
       actions.put("menu.view." + part.getKey(), () -> preferences.toggle(part));
