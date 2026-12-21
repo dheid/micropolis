@@ -22,6 +22,7 @@ import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.effect.CityMood
 import micropolisj.presentation.client.maplook.effect.EffectScreen
 import micropolisj.presentation.client.maplook.effect.MapEffects
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
@@ -45,6 +46,7 @@ import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.ColorGradeEffect
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ShockWaveEffect
 import micropolisj.presentation.compose.effect.glowEffect
@@ -165,6 +167,7 @@ constructor(
         bloom.takeIf { isGlowOn },
         tiltShiftLens.takeIf { isTiltShiftOn },
         heatHazeEffect.effect.takeIf { isHazeShown },
+        colorGrade.effect.takeIf { isMoodOn },
       )
   }
 
@@ -555,6 +558,7 @@ constructor(
       MapEffect.DARK_WITHOUT_POWER -> showDarkWithoutPower(shown)
       MapEffect.GPU_MINI_MAP -> gpuMiniMap = shown
       MapEffect.HEAT_HAZE -> heatHaze = shown
+      MapEffect.MOOD_COLORS -> moodColors = shown
     }
   }
 
@@ -765,6 +769,27 @@ constructor(
       isHazeShown = shown
       arrangeEffects()
     }
+  }
+
+  /** The color grade of the map: the look shown now and the look it eases toward. */
+  internal val colorGrade by lazy { ColorGradeEffect() }
+  private var isMoodOn by mutableStateOf(false)
+
+  /** Whether the colors of the map follow the mood of the city; it needs a GPU. */
+  public var moodColors: Boolean
+    get() = isMoodOn
+    set(value) {
+      isMoodOn = value
+      arrangeEffects()
+    }
+
+  /** The look the colors of the map ease toward, which follows the last score shown. */
+  public val moodTarget: CityMood
+    get() = colorGrade.target
+
+  /** Tells the map the city score of the evaluation, from 0 to 1000, which sets the mood. */
+  public fun showMood(score: Int) {
+    colorGrade.target = CityMood.forScore(score)
   }
 
   private companion object {

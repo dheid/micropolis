@@ -224,6 +224,10 @@ keys.
 - No more than three flashes per second; no large saturated red flashes; no high-contrast stripe patterns over
   about 20 % of the screen (XAG 118).
 - Blinking, moving and shaking elements (for example the earthquake shake) need an off switch (XAG 117).
+- A color grade over the map (the mood colors, `COLOR_GRADE_EFFECT`) stays within 15 % saturation and 3 % warmth, moves
+  at most 0.02 saturation a second and never changes a hue. It grades the large map only: the mini map and its
+  overlays are drawn without it, because their legends name exact colors, and the cursor, the preview and the chalk lie
+  above it. Colors that carry meaning are told apart by shape or label as before (XAG 103).
 
 ## Input and navigation
 

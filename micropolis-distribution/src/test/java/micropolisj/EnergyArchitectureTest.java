@@ -57,7 +57,11 @@ class EnergyArchitectureTest {
           // Step of ten a second that moves the view over the title city by 0.5 tiles a second,
           // only while the dialog is open, the window is in front and motion is not reduced, the
           // battery not saved and a GPU draws (TitleDrift); a still picture schedules nothing.
-          "micropolisj.presentation.compose.title.TitleBackdrop");
+          "micropolisj.presentation.compose.title.TitleBackdrop",
+          // Frame loop that runs only on the way of the colors of the map to a new mood (about 13
+          // seconds at most), while the game runs and motion is not reduced; otherwise the mood is
+          // set at once.
+          "micropolisj.presentation.compose.effect.ColorGradeLoop");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

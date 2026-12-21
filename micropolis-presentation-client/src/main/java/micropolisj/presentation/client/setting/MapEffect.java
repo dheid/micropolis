@@ -106,7 +106,13 @@ public enum MapEffect {
   /**
    * The air above fires and power plants shimmers: the picture behind it wobbles faintly (#1221).
    */
-  HEAT_HAZE("heat_haze", GpuUse.REQUIRED, /* animates= */ true);
+  HEAT_HAZE("heat_haze", GpuUse.REQUIRED, /* animates= */ true),
+  /**
+   * The colors of the map follow the mood of the city: a little more vivid and warm when it
+   * thrives, paler and cooler in a crisis, with a soft vignette (#1209). The map eases the change
+   * itself and shows the new look at once while nothing moves, so {@code animates} is false.
+   */
+  MOOD_COLORS("mood_colors", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

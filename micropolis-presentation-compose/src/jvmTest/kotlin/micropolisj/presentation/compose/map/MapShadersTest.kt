@@ -35,6 +35,7 @@ class MapShadersTest {
         "cloudShadow",
         "miniMap",
         "heatHaze",
+        "colorGrade",
       )
   }
 

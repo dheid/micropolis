@@ -597,4 +597,33 @@ internal val MAP_SHADERS: Map<String, String> =
     "cloudShadow" to CLOUD_SHADOW_SHADER,
     "miniMap" to MINI_MAP_SHADER,
     "heatHaze" to HEAT_HAZE_EFFECT,
+    "colorGrade" to COLOR_GRADE_EFFECT,
   )
+
+/**
+ * The mood of the city over the map of `size` screen pixels: `saturation` strengthens (above 1) or
+ * weakens (below 1) the colors around their gray, `warmth` raises red and lowers blue by that share
+ * (a negative one cools), and `vignette` darkens the corners by at most that share. The middle
+ * stays as it is, and a gray only takes the warmth, never a new hue from the saturation.
+ */
+internal const val COLOR_GRADE_EFFECT =
+  """
+  uniform shader content;
+  uniform float2 size;
+  uniform float saturation;
+  uniform float warmth;
+  uniform float vignette;
+
+  half4 main(float2 position) {
+    half4 color = content.eval(position);
+    half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
+    half3 rgb = mix(half3(grey), color.rgb, half(saturation));
+    rgb *= half3(1.0 + warmth, 1.0, 1.0 - warmth);
+    // 0 in the middle, 1 in the corners
+    float2 offset = position / size - 0.5;
+    float edge = clamp(dot(offset, offset) * 2.0, 0.0, 1.0);
+    rgb *= half(1.0 - vignette * edge);
+    color.rgb = clamp(rgb, half3(0.0), half3(color.a));
+    return color;
+  }
+  """

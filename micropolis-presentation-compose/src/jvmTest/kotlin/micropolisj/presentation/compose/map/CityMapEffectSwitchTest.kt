@@ -54,6 +54,7 @@ class CityMapEffectSwitchTest {
       MapEffect.DARK_WITHOUT_POWER -> state.darkWithoutPower
       MapEffect.GPU_MINI_MAP -> state.gpuMiniMap
       MapEffect.HEAT_HAZE -> state.heatHaze
+      MapEffect.MOOD_COLORS -> state.moodColors
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

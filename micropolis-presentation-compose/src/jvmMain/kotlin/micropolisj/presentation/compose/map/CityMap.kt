@@ -63,6 +63,7 @@ import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.effect.ColorGradeLoop
 import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
@@ -202,6 +203,10 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     isOn = state.shockWaves && !state.isMotionReduced && gpu,
     pixelScale,
     state::showShockWave,
+  )
+  ColorGradeLoop(
+    state.colorGrade,
+    isGradual = state.moodColors && gpu && state.particlesRunning && !state.isMotionReduced,
   )
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
