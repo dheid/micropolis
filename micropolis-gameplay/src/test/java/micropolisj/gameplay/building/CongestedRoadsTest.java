@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.route.RouteGrid;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class CongestedRoadsTest {
@@ -30,7 +31,7 @@ class CongestedRoadsTest {
       };
 
   private final CongestedRoads congested =
-      new CongestedRoads(roads, parts.getMap(), parts.getScans());
+      new CongestedRoads(roads, parts.getMap(), parts.getScans(), parts.getSettings());
 
   private int costOfJammedTile(char tile, int x) {
     parts.getMap().setTile(x, 2, tile);
@@ -55,6 +56,13 @@ class CongestedRoadsTest {
   @Test
   void aRailBesideAJamCostsTheBaseCost() {
     assertThat(costOfJammedTile(LHRAIL, 2)).isEqualTo(BASE_COST);
+  }
+
+  @Test
+  void aJammedRailCostsFourTimesAnEmptyOneWithRailCapacity() {
+    parts.getSettings().setMode(GameMode.MODERN);
+
+    assertThat(costOfJammedTile(LHRAIL, 2)).isEqualTo(4 * BASE_COST);
   }
 
   @Test

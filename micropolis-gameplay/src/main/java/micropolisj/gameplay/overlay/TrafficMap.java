@@ -22,6 +22,13 @@ import micropolisj.gameplay.state.StateCursor;
 public final class TrafficMap implements Checkpointed {
 
   private static final int TRIP = 50;
+
+  /**
+   * What a train adds to a cell: a quarter of a car trip, rounded down, because a rail carries
+   * about four times what a road does (#1303).
+   */
+  private static final int RAIL_TRIP = 12;
+
   private static final int JAM = 240;
   private static final int JAM_ODDS = 6;
   private static final int HEAVY = 200;
@@ -49,6 +56,11 @@ public final class TrafficMap implements Checkpointed {
     // the original caps only when jammed and lets its byte wrap around, so jams looked empty
     density.setValue(xpos, ypos, Math.min(value, JAM));
     return jammed;
+  }
+
+  /** Counts a trip over a rail through this place; a rail never calls the police helicopter. */
+  public void addRailTrip(int xpos, int ypos) {
+    density.setValue(xpos, ypos, Math.min(density.valueAt(xpos, ypos) + RAIL_TRIP, JAM));
   }
 
   void decay() {

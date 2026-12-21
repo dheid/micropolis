@@ -106,7 +106,8 @@ class CheapestRouteTrafficTest {
   }
 
   @Test
-  void aTripByRailLoadsNoRoad() {
+  void aTripByRailLoadsNoRoadWithoutRailCapacity() {
+    parts.getSettings().switchRule(CityRule.RAIL_CAPACITY, /* on= */ false);
     buildColumn(ROAD_X, 20, START_Y, LHRAIL);
     parts.getMap().setTile(ROAD_X, 19, COMBASE);
 

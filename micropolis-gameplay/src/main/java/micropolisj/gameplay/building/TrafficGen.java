@@ -77,7 +77,7 @@ final class TrafficGen {
     congestedRoads =
         Maps.toMap(
             EnumSet.allOf(ZoneType.class),
-            source -> new CongestedRoads(roads.gridFor(source), map, parts.getScans()));
+            source -> new CongestedRoads(roads.gridFor(source), map, parts.getScans(), settings));
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
@@ -145,8 +145,15 @@ final class TrafficGen {
       int tile = map.getTile(mapX, mapY);
       if (CongestedRoads.carriesTraffic(tile)) {
         addTrip();
+      } else if (CongestedRoads.isRail(tile) && hasRailCapacity()) {
+        traffic.addRailTrip(mapX, mapY);
       }
     }
+  }
+
+  /** The rule has an effect only with cheapest routes, not after the random walk. */
+  private boolean hasRailCapacity() {
+    return settings.has(CityRule.RAIL_CAPACITY) && settings.has(CityRule.CHEAPEST_ROUTES);
   }
 
   /** Counts a trip at the current position; a jam calls the police helicopter. */

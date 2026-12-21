@@ -40,7 +40,13 @@ public enum CityRule {
   RAILS_COUNT_AS_ROADS(8),
 
   /** A city can borrow money and pays interest on the debt; repaying always works (#1186). */
-  MUNICIPAL_LOAN(9);
+  MUNICIPAL_LOAN(9),
+
+  /**
+   * A rail has a capacity: trips fill it and a busy line costs more; needs {@link #CHEAPEST_ROUTES}
+   * (#1303).
+   */
+  RAIL_CAPACITY(10);
 
   @Getter private final int bit;
 }

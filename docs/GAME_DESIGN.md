@@ -65,6 +65,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     interest the funds cannot cover is added to the debt, and the funds never drop below zero. Repaying works at any
     time and with the rule off, a debt left over stays and keeps costing interest, so that switching the rule is no way
     to cancel it. A way out for a player short of funds that costs something later.
+  - A rail has a capacity (`CityRule.RAIL_CAPACITY`, only with cheapest routes,
+    [#1303](https://github.com/dheid/micropolis/issues/1303)): every trip adds 12 to the traffic of the rail tiles it
+    saves, a quarter of the 50 of a road trip, so a rail carries about four times what a road does. With congestion
+    costs a busy line costs further trips more, like a busy road, and a rail never calls the police helicopter. The
+    original lets a rail carry any number of trips at no cost, so that a single track between the zones beats a city of
+    roads; here it stays the answer to a jammed corridor, but not to a whole city.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
