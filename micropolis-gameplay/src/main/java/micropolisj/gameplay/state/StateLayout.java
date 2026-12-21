@@ -22,10 +22,13 @@ public enum StateLayout {
   STATION_LISTS(2),
 
   /** Adds the visits of the trips (#1242). */
-  VISITS(3);
+  VISITS(3),
+
+  /** Adds the loan of the city (#1186). */
+  LOAN(4);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = VISITS;
+  public static final StateLayout CURRENT = LOAN;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

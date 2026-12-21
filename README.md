@@ -282,6 +282,7 @@ Trips take the cheapest route over roads and rails to their destination instead 
 jams show the bottlenecks of your network and a shorter way relieves them. A busy road costs a trip up to four times as
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
 Shops and industry that trips actually reach grow more readily, so a good road connection is worth it; the query card of a shop or a factory says how many visits it has.
+The city can borrow up to $10,000 and pays 10 % interest a year on the debt, which falls due with the yearly settlement of the taxes (the rule "Loans with interest").
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message

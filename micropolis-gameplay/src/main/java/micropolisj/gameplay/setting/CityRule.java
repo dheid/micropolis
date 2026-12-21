@@ -37,7 +37,10 @@ public enum CityRule {
   VISITS_DRIVE_GROWTH(7),
 
   /** Rails count as roads in the advice "More roads required" (#1257). */
-  RAILS_COUNT_AS_ROADS(8);
+  RAILS_COUNT_AS_ROADS(8),
+
+  /** A city can borrow money and pays interest on the debt; repaying always works (#1186). */
+  MUNICIPAL_LOAN(9);
 
   @Getter private final int bit;
 }

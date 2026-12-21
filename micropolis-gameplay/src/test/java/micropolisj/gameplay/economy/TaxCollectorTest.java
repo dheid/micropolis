@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 class TaxCollectorTest {
 
   private final CityBudget budget = new CityBudget();
-  private final TaxCollector collector = new TaxCollector(budget);
+  private final CityLoan loan = new CityLoan(budget, () -> true, () -> {});
+  private final TaxCollector collector = new TaxCollector(budget, loan);
 
   private static BudgetNumbers numbers() {
     BudgetNumbers numbers = new BudgetNumbers();
