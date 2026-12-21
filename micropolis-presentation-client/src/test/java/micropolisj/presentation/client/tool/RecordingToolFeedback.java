@@ -19,6 +19,9 @@ class RecordingToolFeedback implements ToolFeedback {
 
   @Getter private final List<String> events = new ArrayList<>();
 
+  /** How often the player was reported to have acted with a tool. */
+  @Getter private int playerActions;
+
   /** The tools that were reported as used, each with its area, apart from the other events. */
   @Getter private final List<String> applications = new ArrayList<>();
 
@@ -49,6 +52,11 @@ class RecordingToolFeedback implements ToolFeedback {
   @Override
   public void sound(Sound sound, CityLocation location) {
     events.add(sound.name());
+  }
+
+  @Override
+  public void playerActed() {
+    playerActions++;
   }
 
   @Override

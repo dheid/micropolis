@@ -23,6 +23,7 @@ public final class ToolReactions implements ToolFeedback {
   private final Consumer<MicropolisMessage> messageShown;
   private final BiConsumer<Sound, CityLocation> soundPlayed;
   private final BiConsumer<MicropolisTool, CityRect> toolAnswered;
+  private final Runnable actionNoted;
 
   @Override
   public CompletionStage<Boolean> confirmDemolition() {
@@ -52,5 +53,10 @@ public final class ToolReactions implements ToolFeedback {
   @Override
   public void applied(MicropolisTool tool, CityRect area) {
     toolAnswered.accept(tool, area);
+  }
+
+  @Override
+  public void playerActed() {
+    actionNoted.run();
   }
 }

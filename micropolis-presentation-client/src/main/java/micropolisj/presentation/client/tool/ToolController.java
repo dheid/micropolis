@@ -54,6 +54,9 @@ public final class ToolController implements PointerTools {
 
   /** Takes up the tool that the player chose, or none. */
   public void setTool(@Nullable MicropolisTool chosen) {
+    if (chosen != tool) {
+      outcome.playerActed();
+    }
     tool = chosen;
     pen.take(chosen);
   }
@@ -122,6 +125,9 @@ public final class ToolController implements PointerTools {
     MicropolisTool current = bulldozing ? MicropolisTool.BULLDOZER : tool;
     if (current == null) {
       return;
+    }
+    if (current != MicropolisTool.QUERY || pen.isInHand()) {
+      outcome.playerActed();
     }
     if (!bulldozing && pen.isInHand()) {
       pen.down(ChalkPoint.centreOf(x, y));

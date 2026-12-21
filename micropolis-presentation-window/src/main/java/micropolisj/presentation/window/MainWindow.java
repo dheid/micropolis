@@ -721,7 +721,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         },
         message -> messages.appendCityMessage(message, null),
         this::citySound,
-        (tool, area) -> map.getState().toolApplied(tool, area));
+        (tool, area) -> map.getState().toolApplied(tool, area),
+        () -> map.getState().getQuery().playerActed());
   }
 
   private MenuWindows openedWindows() {

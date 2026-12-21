@@ -29,4 +29,12 @@ public interface ToolFeedback {
   default void applied(MicropolisTool tool, CityRect area) {
     // most front ends have nothing to show for it
   }
+
+  /**
+   * The player took an action of their own with a tool: chose another one or began to use one on
+   * the map (a query excepted, which answers itself), so that what a query left open can close.
+   */
+  default void playerActed() {
+    // most front ends have nothing to close
+  }
 }
