@@ -92,7 +92,9 @@ internal class MapPhotos(
         )
       return renderPng(frame.pixelWidth(), frame.pixelHeight()) {
         CompositionLocalProvider(LocalGpuRendering provides true) {
-          MapCanvases(Modifier.fillMaxSize(), state.postEffects, state.pictures, 1f) { scene }
+          // the haze lies over the places of the window, not of this picture
+          val effects = state.postEffects.filterNot { it === state.heatHazeEffect.effect }
+          MapCanvases(Modifier.fillMaxSize(), effects, state.pictures, 1f) { scene }
         }
       }
     } finally {

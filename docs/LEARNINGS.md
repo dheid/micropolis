@@ -395,3 +395,10 @@ a general rule, and delete it once it is fixed or no longer true.
   (`MapLayer.blendShare`, a clock passed in); a rendering test gives the share to the scene and compares pictures by
   what they have in common (colors between the two images), not by pixels at hand-picked spots. `MapScaling.kt` binds
   no blend with reduced motion, because `MapLayer` reports it.
+- 2026-12-21 – A post effect that needs a picture per tile (`HeatHazeEffect`) gets the `Image` as a child shader whose local
+  matrix scales a pixel to a tile and moves it to the corner of the map on the screen (`-origin * pixelScale`), so the
+  shader reads the heat at `position` directly; the look (`HazeLook`) is a state of the effect that `HeatHazeLoop` writes
+  from the view, so a scroll draws the layer again without composing. The old `Image` is not closed when the picture is
+  made anew, because the layer may still draw with it until the look changes. Photo mode leaves the haze out, its look
+  belongs to the view of the window. A test that waits for the effect to leave the list needs one more frame after the
+  change (`advanceTimeBy`), because the loop reacts in the next one.

@@ -50,6 +50,7 @@ import micropolisj.presentation.compose.effect.ShockWaveEffect
 import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
 import micropolisj.presentation.compose.motion.FrameCountingSource
+import micropolisj.presentation.compose.motion.HeatHazeEffect
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -155,7 +156,7 @@ constructor(
 
   /**
    * Lists the effects that are switched on, in their fixed order: shock wave, ripple, moonlight,
-   * glow, tilt shift. Every switch calls it.
+   * glow, tilt shift, heat haze. Every switch calls it.
    */
   private fun arrangeEffects() {
     postEffects =
@@ -163,6 +164,7 @@ constructor(
         shockWave.effect.takeIf { isWaveRunning },
         bloom.takeIf { isGlowOn },
         tiltShiftLens.takeIf { isTiltShiftOn },
+        heatHazeEffect.effect.takeIf { isHazeShown },
       )
   }
 
@@ -552,6 +554,7 @@ constructor(
       MapEffect.BLENDED_ANIMATIONS -> blendedAnimations = shown
       MapEffect.DARK_WITHOUT_POWER -> showDarkWithoutPower(shown)
       MapEffect.GPU_MINI_MAP -> gpuMiniMap = shown
+      MapEffect.HEAT_HAZE -> heatHaze = shown
     }
   }
 
@@ -742,6 +745,25 @@ constructor(
     darkWithoutPower = shown
     if (shown) {
       layer?.windows?.markAll()
+    }
+  }
+
+  /**
+   * Whether the air above fires and power plants shimmers: the picture behind it wobbles faintly,
+   * as over a hot road. It needs a GPU, bends the map only (never the interface), runs at 15 frames
+   * a second while a hot tile is in view and the game runs, and is left out with reduced motion.
+   */
+  public var heatHaze: Boolean by mutableStateOf(false)
+
+  /** The haze over the hot tiles, which the effects list holds while one is in view. */
+  internal val heatHazeEffect by lazy { HeatHazeEffect() }
+  private var isHazeShown by mutableStateOf(false)
+
+  /** Puts the haze into the effects while a hot tile is in view, or takes it out. */
+  internal fun showHeatHaze(shown: Boolean) {
+    if (shown != isHazeShown) {
+      isHazeShown = shown
+      arrangeEffects()
     }
   }
 

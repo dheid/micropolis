@@ -9,6 +9,7 @@ import micropolisj.presentation.compose.light.CONTACT_SHADE_SHADER
 import micropolisj.presentation.compose.light.NIGHT_LIGHT_SHADER
 import micropolisj.presentation.compose.light.WATER_MIRROR_SHADER
 import micropolisj.presentation.compose.motion.FIRE_GLOW_SHADER
+import micropolisj.presentation.compose.motion.HEAT_HAZE_EFFECT
 import micropolisj.presentation.compose.motion.RADIATION_SHADER
 import micropolisj.presentation.compose.motion.TOOL_PREVIEW_SHADER
 
@@ -595,4 +596,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "waterDepth" to WATER_DEPTH_SHADER,
     "cloudShadow" to CLOUD_SHADOW_SHADER,
     "miniMap" to MINI_MAP_SHADER,
+    "heatHaze" to HEAT_HAZE_EFFECT,
   )

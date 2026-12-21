@@ -15,8 +15,13 @@ import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.StoppedTimer
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.map.builtCity
+import micropolisj.presentation.compose.motion.HazeLook
 import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.ImageInfo
 import org.junit.jupiter.api.Test
 
 /** The picture of the city that photo mode saves, drawn off screen with the effects switched on. */
@@ -59,6 +64,21 @@ class MapPhotosTest {
     state.tiltShift = true
 
     assertThat(pixels(shot())).isNotEqualTo(without)
+  }
+
+  @Test
+  fun `leaves out the heat haze of the window, which lies over the places of its own view`() {
+    val without = pixels(shot())
+    val hot =
+      Image.makeRaster(
+        ImageInfo(1, 1, ColorType.ALPHA_8, ColorAlphaType.PREMUL),
+        byteArrayOf(-1),
+        1,
+      )
+    state.heatHazeEffect.look = HazeLook(hot, 0f, 0f, 16f, 0)
+    state.showHeatHaze(true)
+
+    assertThat(pixels(shot())).isEqualTo(without)
   }
 
   @Test

@@ -117,11 +117,11 @@ Rules:
 - Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
   only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
   animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
-  light of the time of day, wakes and trails, street lamps, dark windows without power, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations. A GPU only improves (`IMPROVES`):
+  light of the time of day, wakes and trails, street lamps, dark windows without power, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations, heat haze. A GPU only improves (`IMPROVES`):
   night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
   hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
   waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,
-  wildlife, dust when building and disaster effects (debris of the tornado, steps of the monster, the pulse of the radiation glow); the ripple of the water mirror asks `particlesRunning` too.
+  wildlife, dust when building and disaster effects (debris of the tornado, steps of the monster, the pulse of the radiation glow), heat haze; the ripple of the water mirror asks `particlesRunning` too.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

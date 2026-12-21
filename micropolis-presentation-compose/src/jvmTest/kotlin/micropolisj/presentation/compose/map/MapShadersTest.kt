@@ -34,6 +34,7 @@ class MapShadersTest {
         "waterDepth",
         "cloudShadow",
         "miniMap",
+        "heatHaze",
       )
   }
 

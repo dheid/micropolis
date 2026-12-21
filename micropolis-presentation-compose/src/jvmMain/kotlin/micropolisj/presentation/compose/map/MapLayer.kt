@@ -35,6 +35,7 @@ import micropolisj.presentation.compose.light.LightPicture
 import micropolisj.presentation.compose.light.WindowPicture
 import micropolisj.presentation.compose.light.heightPicture
 import micropolisj.presentation.compose.motion.FirePicture
+import micropolisj.presentation.compose.motion.HeatPicture
 import micropolisj.presentation.compose.motion.RadiationPicture
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -136,6 +137,9 @@ internal class MapLayer(
   /** Which place is radioactive, as the picture the radiation shader reads. */
   val radiation = RadiationPicture(city.tiles())
 
+  /** How hot each place is, as the picture the heat haze reads (#1221). */
+  val heat = HeatPicture(city.tiles())
+
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
@@ -192,6 +196,7 @@ internal class MapLayer(
     windows.restart()
     heights.markAll()
     radiation.markAll()
+    heat.markAll()
     shownLoopFrames.fill(loopFrame)
     stale.fill(false)
     staleChunks.fill(false)
@@ -209,6 +214,7 @@ internal class MapLayer(
       windows.mark(x, y)
       heights.mark(x, y)
       radiation.mark(x, y)
+      heat.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
@@ -269,6 +275,7 @@ internal class MapLayer(
     windows.release()
     heights.release()
     radiation.release()
+    heat.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {

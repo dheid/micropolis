@@ -91,3 +91,38 @@ internal const val RADIATION_SHADER =
     return half4(half3(0.35, 1.0, 0.25) * half(amount), half(amount));
   }
   """
+
+/**
+ * The hot air above fires and power plants, as a post effect over the finished picture of the map:
+ * `content` is that picture and `heat` the picture of one pixel per tile whose alpha is the heat of
+ * the tile, laid over the screen by its local matrix. Heat rises, so a pixel reads the heat at its
+ * own place and at four places down to `rise` tiles below it, weakening with the distance, and
+ * takes the largest. It then reads the picture from a place shifted sideways by a sine of its
+ * height and of `time` (a ripple lasts `period` milliseconds, a wave is `wave` tiles high), by at
+ * most `shift` of a tile `tile` pixels large at full heat. It only moves pixels and never changes a
+ * color. Numbers: `HeatHaze` of the client.
+ */
+internal const val HEAT_HAZE_EFFECT =
+  """
+  uniform shader content;
+  uniform shader heat;
+  uniform float tile;
+  uniform float time;
+  uniform float period;
+  uniform float wave;
+  uniform float shift;
+  uniform float rise;
+
+  const float TURN = 6.2831853;
+
+  half4 main(float2 position) {
+    float warmth = 0.0;
+    for (int step = 0; step < 4; step++) {
+      float share = float(step) / 3.0;
+      float below = heat.eval(position + float2(0.0, share * rise * tile)).a;
+      warmth = max(warmth, below * (1.0 - 0.75 * share));
+    }
+    float ripple = sin(TURN * (position.y / (wave * tile) - time / period));
+    return content.eval(position + float2(ripple * warmth * shift * tile, 0.0));
+  }
+  """

@@ -54,6 +54,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.effect.HeatWatch
 import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
@@ -77,6 +78,8 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker
+import micropolisj.presentation.compose.motion.HazeLook
+import micropolisj.presentation.compose.motion.HeatHazeLoop
 import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
@@ -203,6 +206,29 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   val radiationMillis = rememberRadiation(state, layer, view, gpu)
+  HeatHazeLoop(
+    state.heatHazeEffect,
+    layer.heat,
+    isOn = state.heatHaze && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+    // a scroll, or a tile that turns hot or cold, asks again
+    isHot = {
+      view.value
+      layer.heat.version
+      layer.heat.hot > 0 && HeatWatch.isHazeInView(layer.city.tiles(), state.view)
+    },
+    lookOf = { heat, millis ->
+      val shown = view.value
+      HazeLook(
+        heat,
+        -shown.originX * pixelScale,
+        -shown.originY * pixelScale,
+        shown.tileSize * pixelScale,
+        millis,
+      )
+    },
+    show = state::showHeatHaze,
+  )
   val previewMillis =
     rememberPreviewClock(
       shown = { tools.value.cursor != null },

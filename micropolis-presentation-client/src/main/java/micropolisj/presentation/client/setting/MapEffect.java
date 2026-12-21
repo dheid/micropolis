@@ -102,7 +102,11 @@ public enum MapEffect {
    * small map checks the motion itself, so {@code animates} is false: the sharp, lit picture stays
    * while the game is paused.
    */
-  GPU_MINI_MAP("gpu_mini_map", GpuUse.REQUIRED, /* animates= */ false);
+  GPU_MINI_MAP("gpu_mini_map", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * The air above fires and power plants shimmers: the picture behind it wobbles faintly (#1221).
+   */
+  HEAT_HAZE("heat_haze", GpuUse.REQUIRED, /* animates= */ true);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
