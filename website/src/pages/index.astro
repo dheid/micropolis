@@ -60,6 +60,29 @@ const cards = [
   },
 ];
 
+// The modern mode showcase: pictures of the map effects, the same as in the modern mode chapter of the manual.
+const showcase = [
+  {
+    picture: pictures.showcaseHarborNight,
+    caption: 'Night: street lamps, lit windows and the harbor mirrored in the water',
+    alt: 'A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights',
+  },
+  {
+    picture: pictures.showcaseDusk,
+    caption: 'Dusk: warm light, long shadows of tall buildings and a plane overhead',
+    alt: 'Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane with its shadow',
+  },
+  {
+    picture: pictures.effFire,
+    caption: 'A fire that glows at dusk and throws sparks',
+    alt: 'A burning block beside a river with a warm glow and flickering sparks around the flames',
+  },
+  {
+    picture: pictures.effFarOut,
+    caption: 'Zoomed far out: haze and clouds drift over the whole city',
+    alt: 'A whole city seen from far away with a thin haze and a few white clouds',
+  },
+];
 const gallery = [
   { picture: pictures.galleryFire, caption: 'Fires after an earthquake', alt: 'City blocks with fires after an earthquake' },
   { picture: pictures.galleryBudget, caption: 'The yearly budget', alt: 'The budget window with tax rate, funding sliders and yearly figures' },
@@ -151,6 +174,38 @@ const structuredData = {
     </div>
   </section>
 
+  <section class="band band-black" id="modern-mode" aria-labelledby="modern-mode-title">
+    <div class="container">
+      <p class="eyebrow">The modern mode</p>
+      <h2 id="modern-mode-title" class="display section-title">The same city, in a new light</h2>
+      <p class="showcase-intro">
+        Night with street lamps and mirrored lights, dusk, soft shadows, shimmering water, fires that glow, smoke, fireworks
+        and more: forty effects that you switch on one by one. The classic mode and its look stay as they were.
+      </p>
+      <ul class="showcase">
+        {
+          showcase.map((item) => (
+            <li>
+              <figure>
+                <Picture
+                  class="framed"
+                  src={item.picture}
+                  alt={item.alt}
+                  formats={['webp']}
+                  widths={[item.picture.width]}
+                  sizes="(min-width: 52rem) 40vw, 90vw"
+                  loading="lazy"
+                  quality={90}
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a class="button button-accent" href={sitePath('/manual/modern-mode/')}>All effects in the guide <span aria-hidden="true">›</span></a></p>
+    </div>
+  </section>
   <section class="band band-charcoal" aria-labelledby="spotlight-release-title">
     <div class="container spotlight">
       <Picture

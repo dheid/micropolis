@@ -35,3 +35,5 @@ export { default as effPreview } from '../screenshots/effect-preview.webp';
 export { default as effTilt } from '../screenshots/effect-tilt.webp';
 export { default as effFarOut } from '../screenshots/effect-far-out.webp';
 export { default as effMood } from '../screenshots/effect-mood.webp';
+export { default as showcaseHarborNight } from '../screenshots/showcase-harbor-night.webp';
+export { default as showcaseDusk } from '../screenshots/showcase-dusk.webp';

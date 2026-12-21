@@ -4,7 +4,7 @@ export const CAPTIONS = {
     newCity: 'The welcome window: found a city on a new map or open one.',
     window: 'The main window: tools on the left, the city in the middle, mini map and messages on the right.',
     sampleCities: 'The ready-made cities of the original game.',
-    settings: 'The settings window.',
+    settings: 'The settings window, here with the page of the modern mode effects.',
     scenario: 'The eight scenarios with their goals.',
     effNight: 'The night look with street lamps, the floodlights of the stadium and glow, and the dark windows of buildings without power.',
     effDaylight: 'The light of the time of day at dusk: the whole map turns warm and red.',

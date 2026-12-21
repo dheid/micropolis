@@ -28,7 +28,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   draw them and a player should see the real interface. Take them from the running game (`/play-check`) at twice the
   resolution (`-Dsun.java2d.uiScale=2`), in English (the language pictures of the start page in German and Japanese),
   and save them as lossless WebP after a change to the interface. The pictures of the map effects in the *modern-mode* chapter come from the real map composable drawn off screen with the GPU path forced on (the headless test setup of the `CityMap` tests: one scene per picture, Yokohama, effects switched on by `MapEffects.showOptions`), at twice the resolution, because Xvfb has no GL context for Skiko and the game then hides the GPU effects. The captions of the manual are in `src/lib/shots.mjs`
-  and `src/components/Shot.astro` shows them. The numbered markers on the main window are not in the committed
+  and `src/components/Shot.astro` shows them. The `showcase-*.webp` of the start page and the README are drawn the same way (Kobe and Kowloon, night with `NIGHT_LOOK`, `NIGHT_LIGHTS` and `WATER_MIRROR`, dusk with the day light at 19 o'clock); `settings.webp` is the real `SettingsContent` drawn off screen at twice the density with the page *Modern Mode Effects* open (`runSkikoComposeUiTest`, GPU flag on, so that no note says "Drawn More Simply Here"). The numbered markers on the main window are not in the committed
   `window.webp`: `scripts/generate-pictures.mjs` draws them on a copy (`window-annotated.png`, shared by all languages)
   from the positions in `src/lib/windowMarkers.mjs`, and the legend per language is `LEGENDS` in `src/lib/shots.mjs`
   (English where a language has none). After retaking `window.webp`, move the markers and run `npm run pictures --
@@ -114,12 +114,14 @@ list, and the cards have text labels.
 2. **Hero**: full-width city picture (crop for narrow screens), a solid box at the lower left with the pitch, the
    primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
 3. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
-4. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
-5. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
+4. **Modern mode**: a near-black band with four framed pictures of the map effects (`showcase-*.webp` and two of the
+   `effect-*.webp` of the manual, drawn off screen as described under *Screenshots*) and a button to the manual chapter.
+5. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
+6. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
-6. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
-7. **Community band** in yellow: source code, good first issues, report a problem.
-8. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
+7. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
+8. **Community band** in yellow: source code, good first issues, report a problem.
+9. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
    the game's own tiles.
 
 ## Checks

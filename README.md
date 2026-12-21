@@ -35,7 +35,22 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
   back to a new year or to just before a disaster.
+- **Light it up:** the optional modern mode adds night and dusk light, shadows, water, smoke, fireworks and other map
+  effects (see [below](#-the-modern-mode)), each with a switch of its own.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
+
+## 🌆 The modern mode
+
+Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
+the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
+[forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
+mode and its look stay as they were.
+
+| ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane](website/src/screenshots/showcase-dusk.webp) |
+|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------:|
+|                                                    *Night: lit windows, street lamps and the harbor mirrored in the water*                                                    |                                           *Dusk: warm light, long shadows and a plane overhead*                                            |
+|                           ![A burning block beside a river with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                           |             ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)              |
+|                                                                     *A fire that glows and throws sparks*                                                                     |                                              *Zoomed far out: haze and clouds over the city*                                               |
 
 ## 🎮 Play
 
@@ -250,8 +265,7 @@ movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright l
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
 terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, shimmering hot air above fires and power plants, the light
 of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
-the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
-the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
 **Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
