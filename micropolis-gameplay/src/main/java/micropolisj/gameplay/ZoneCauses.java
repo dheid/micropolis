@@ -114,12 +114,21 @@ final class ZoneCauses {
 
   /** Adds what keeps a building from working or growing: its power and the demand for it. */
   private void addSupplyProblems(List<ZoneCause> causes, int x, int y, int tile) {
-    if (!map.isTilePowered(x, y)) {
+    // only the center tile of a zone carries the power bit, whichever of its tiles was asked
+    if (!isPowered(x, y, tile)) {
       causes.add(ZoneCause.NO_POWER);
     }
     if (overlays.growthRate().valueAt(x, y) <= 0 && isWithoutDemand(tile)) {
       causes.add(ZoneCause.NO_DEMAND);
     }
+  }
+
+  private boolean isPowered(int x, int y, int tile) {
+    TileSpec spec = Tiles.get(tile);
+    if (spec == null) {
+      return map.isTilePowered(x, y);
+    }
+    return map.isTilePowered(x - spec.getOwnerOffsetX(), y - spec.getOwnerOffsetY());
   }
 
   private boolean isWithoutDemand(int tile) {

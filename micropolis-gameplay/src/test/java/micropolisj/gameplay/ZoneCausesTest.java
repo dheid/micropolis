@@ -49,6 +49,24 @@ class ZoneCausesTest {
   }
 
   @Test
+  void doesNotBlamePowerOnTheEdgeOfAZoneWhoseCenterIsPowered() {
+    TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, X, Y);
+    city.getCityMap().setTilePower(X, Y, /* power= */ true);
+
+    assertThat(zoneTilesCauses()).doesNotContain(ZoneCause.NO_POWER);
+  }
+
+  private List<ZoneCause> zoneTilesCauses() {
+    List<ZoneCause> causes = new ArrayList<>();
+    for (int dy = -1; dy <= 1; dy++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        causes.addAll(city.getZoneQuery().statusAt(X + dx, Y + dy).getCauses());
+      }
+    }
+    return causes;
+  }
+
+  @Test
   void blamesIndustryForPollutionAtAHome() {
     Factories.place(city, X + 3, Y - 3);
     Factories.place(city, X + 3, Y);
