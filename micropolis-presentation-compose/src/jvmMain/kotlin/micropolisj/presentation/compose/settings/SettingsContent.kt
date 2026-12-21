@@ -23,15 +23,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.GameOptions
+import micropolisj.presentation.client.settingspanel.SectionWidth
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
-
-// the room for the rows of a section; with the list of sections and the margins the dialog fits a
-// screen of 1280 pixels at twice the interface size
-private val SECTION_WIDTH = 380.dp
 
 // the height of the tallest section in English, so that the dialog keeps its size when the player
 // moves between the sections; a longer language may make a section taller
@@ -55,6 +52,7 @@ public fun SettingsContent(
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
   var section by remember { mutableStateOf(SettingsSection.GAME) }
+  val effectQuery = remember { EffectQuery() }
   val change = { edit: SettingsModel.() -> Unit ->
     model.edit()
     shown = model.options
@@ -64,8 +62,20 @@ public fun SettingsContent(
   val reset = guiText("settings.reset")
   val cancel = guiText("settings.cancel")
   val save = guiText("settings.save")
+  // Escape first clears the filter of the effects, then it closes the dialog
+  val escape = {
+    if (effectQuery.isNotEmpty()) {
+      effectQuery.text = ""
+    } else {
+      onCancel()
+    }
+  }
   BoxWithConstraints {
     val screenHeight = if (constraints.hasBoundedHeight) maxHeight else Dp.Unspecified
+    // the room for the rows of a section: wide where the screen has room, so that no name wraps
+    val sectionWidth =
+      if (constraints.hasBoundedWidth) SectionWidth.forAvailableWidth(maxWidth.value.toInt()).dp
+      else SectionWidth.MINIMUM.dp
     CompositionLocalProvider(LocalDialogHeight provides screenHeight) {
       CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         DialogButtons(
@@ -75,6 +85,7 @@ public fun SettingsContent(
               onCancel()
             },
           cancel = DialogAction(cancel, onCancel),
+          onEscape = escape,
           secondary = listOf(DialogAction(reset) { change { reset() } }),
         ) {
           val divider = MaterialTheme.colorScheme.outlineVariant
@@ -82,7 +93,7 @@ public fun SettingsContent(
           Row {
             SectionList(section) { section = it }
             Column(
-              Modifier.width(SECTION_WIDTH)
+              Modifier.width(sectionWidth)
                 .drawBehind {
                   drawLine(divider, Offset.Zero, Offset(0f, size.height), line.toPx())
                 }
@@ -99,6 +110,7 @@ public fun SettingsContent(
                 shown,
                 model.isSmoothScaling,
                 effectsOn = cityMode == GameMode.MODERN || shown.newCityMode() == GameMode.MODERN,
+                effectQuery,
                 change,
               )
             }

@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,7 +56,7 @@ class SettingsEffectsHeightTest {
       }
     }
     onNodeWithText("Modern Mode Effects").performClick()
-    return onNodeWithTag("effects").getBoundsInRoot().height
+    return onNodeWithTag("effects").getUnclippedBoundsInRoot().height
   }
 
   @Test

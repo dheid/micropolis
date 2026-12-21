@@ -258,6 +258,7 @@ Above the switches, **Effect Quality** chooses them all at once: **High** is eve
 set them under every quality; they exclude each other, so switching one on switches the other off. The game steps the quality down by itself, one level at a time, when the map runs slowly
 (an average of more than 25 milliseconds a frame over 120 frames), and says so once in the message area; it steps up
 again at the next start or when you save the settings. Without a graphics card the quality is Off, so only the night look remains, and with the battery saver only those that need no frames of their own.
+Below the quality, a filter field narrows the list of switches while you type (a part of a name or of its note, any case); its clear button or Escape empties it, and a second Escape closes the dialog.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
 Police and fire stations protect what they reach along roads, 32 road tiles deep: a station at a junction protects more
