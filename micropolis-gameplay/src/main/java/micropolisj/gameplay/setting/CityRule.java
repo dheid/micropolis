@@ -46,7 +46,13 @@ public enum CityRule {
    * A rail has a capacity: trips fill it and a busy line costs more; needs {@link #CHEAPEST_ROUTES}
    * (#1303).
    */
-  RAIL_CAPACITY(10);
+  RAIL_CAPACITY(10),
+
+  /**
+   * A shop or factory that is full of visits sends further trips on to the next one; needs {@link
+   * #CHEAPEST_ROUTES} and {@link #VISITS_DRIVE_GROWTH} (#1285).
+   */
+  FULL_DESTINATIONS(11);
 
   @Getter private final int bit;
 }

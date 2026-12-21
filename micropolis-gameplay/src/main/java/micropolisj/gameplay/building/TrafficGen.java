@@ -20,9 +20,9 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.overlay.TrafficMap;
 import micropolisj.gameplay.overlay.VisitMap;
-import micropolisj.gameplay.route.RouteGrid;
 import micropolisj.gameplay.route.RouteSearch;
 import micropolisj.gameplay.route.TripRoads;
+import micropolisj.gameplay.route.TripSearch;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.Sprites;
 
@@ -30,7 +30,8 @@ import micropolisj.gameplay.sprite.Sprites;
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
  * CityRule#CONGESTION_COSTS}. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a cheapest route
- * counts as a visit.
+ * counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination full of visits is
+ * passed over (see {@link TripSearch}).
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
@@ -57,7 +58,7 @@ final class TrafficGen {
   private final RouteSearch routes;
 
   private final TripRoads roads;
-  private final Map<ZoneType, RouteGrid> congestedRoads;
+  private final Map<ZoneType, TripSearch> searches;
   private final int width;
   private int positionCount;
   private int mapX;
@@ -74,10 +75,14 @@ final class TrafficGen {
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
     roads = new TripRoads(map);
-    congestedRoads =
+    searches =
         Maps.toMap(
             EnumSet.allOf(ZoneType.class),
-            source -> new CongestedRoads(roads.gridFor(source), map, parts.getScans(), settings));
+            source ->
+                new TripSearch(
+                    roads.gridFor(source),
+                    new CongestedRoads(roads.gridFor(source), map, parts.getScans(), settings),
+                    visits::valueAt));
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
@@ -120,17 +125,19 @@ final class TrafficGen {
   }
 
   private int searchRoute(ZoneType sourceZone) {
-    if (settings.has(CityRule.CONGESTION_COSTS)) {
-      int length =
-          routes.searchWithinSteps(
-              mapX, mapY, checkNotNull(congestedRoads.get(sourceZone)), MAX_ROUTE_STEPS);
-      // a jam changes the way of a trip, never whether it arrives
-      if (length > 0) {
-        return length;
-      }
-    }
-    return routes.search(
-        mapX, mapY, roads.gridFor(sourceZone), MAX_ROUTE_STEPS * TripRoads.STEP_COST);
+    return checkNotNull(searches.get(sourceZone))
+        .search(
+            routes,
+            mapX,
+            mapY,
+            MAX_ROUTE_STEPS,
+            settings.has(CityRule.CONGESTION_COSTS),
+            sendsOnFromFullDestinations());
+  }
+
+  /** Needs visits to be counted, because the visits tell which destination is full. */
+  private boolean sendsOnFromFullDestinations() {
+    return settings.has(CityRule.FULL_DESTINATIONS) && settings.has(CityRule.VISITS_DRIVE_GROWTH);
   }
 
   private void setTrafficMem() {
