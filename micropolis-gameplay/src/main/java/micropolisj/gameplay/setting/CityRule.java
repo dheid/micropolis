@@ -89,7 +89,10 @@ public enum CityRule {
   FIRE_CONTAINMENT(20),
 
   /** A money shortage is shared by roads, fire department and police in equal parts (#1320). */
-  SHARED_SHORTAGE(21);
+  SHARED_SHORTAGE(21),
+
+  /** A nuclear plant that the fire department covers well never melts down by chance (#1318). */
+  PROTECTED_REACTORS(22);
 
   @Getter private final int bit;
 }

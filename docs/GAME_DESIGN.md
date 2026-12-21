@@ -128,6 +128,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
     share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which
     wiped out the police at once in a short year. With enough money nothing changes.
+  - A well covered nuclear plant does not melt down by chance (`CityRule.PROTECTED_REACTORS`,
+    [#1318](https://github.com/dheid/micropolis/issues/1318)): with a fire coverage above 100 at the center of the
+    plant the random meltdown is ruled out and not drawn. Meltdowns of the disaster menu and of scenarios stay.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
