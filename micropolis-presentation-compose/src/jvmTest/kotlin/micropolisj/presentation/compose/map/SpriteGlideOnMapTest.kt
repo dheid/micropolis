@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -9,18 +8,19 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import java.util.Locale
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val FROM = 160
-private const val TO = 176
-private const val HALF_WAY = 168
+private const val FROM = 48
+private const val TO = 64
+private const val HALF_WAY = 56
 private const val FRAME = 16L
 private const val STEP = 192L
+
+// as small as holds the sprite
+private const val SIDE = 160
 
 /** With smooth sprites the large map draws a sprite on its way from its last position. */
 @OptIn(ExperimentalTestApi::class)
@@ -36,9 +36,7 @@ class SpriteGlideOnMapTest {
 
   private fun ComposeUiTest.showMap() {
     mainClock.autoAdvance = false
-    setContent {
-      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { CityMap(state) }
-    }
+    setContent { SmallMap(state, gpu = false, width = SIDE) }
     mainClock.advanceTimeBy(100)
   }
 

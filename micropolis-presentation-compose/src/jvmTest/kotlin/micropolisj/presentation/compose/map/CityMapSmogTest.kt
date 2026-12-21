@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
@@ -8,11 +7,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import java.util.Locale
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
-import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.FakePollution
 import micropolisj.presentation.compose.minimap.Listeners
 import org.assertj.core.api.Assertions.assertThat
@@ -50,12 +47,7 @@ class CityMapSmogTest {
 
   private fun ComposeUiTest.showMap() {
     setContent {
-      CompositionLocalProvider(
-        LocalGuiLocale provides Locale.ENGLISH,
-        LocalGpuRendering provides gpu.value,
-      ) {
-        CityMap(state)
-      }
+      SmallMap(state, gpu.value)
     }
   }
 

@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.effect
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -9,14 +8,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import java.util.Locale
 import micropolisj.foundation.map.CityRect
 import micropolisj.gameplay.tool.MicropolisTool
-import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.map.CityMap
 import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.IDENTITY_EFFECT
-import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.map.SmallMap
 import micropolisj.presentation.compose.map.StoppedTimer
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.map.builtCity
@@ -32,26 +28,21 @@ private const val SWAP_RED_AND_BLUE =
   }
   """
 
-// a pixel of bare ground, and one of the colored frame of a cursor at tile 10, 10
+// a pixel of bare ground, and one of the colored frame of a cursor at tile 3, 3
 private const val GROUND = 5
-private const val FRAME_X = 170
-private const val FRAME_Y = 10 * TILE - 2
+private const val FRAME_X = 3 * TILE + 10
+private const val FRAME_Y = 3 * TILE - 2
 
 /** A post effect changes the picture of tiles and sprites, but nothing drawn above it. */
 @OptIn(ExperimentalTestApi::class)
 class MapPostEffectTest {
   private val state =
     CityMapState(builtCity().mapSource, TILE, StoppedTimer).apply {
-      tools.showCursor(CityRect(10, 10, 2, 2), MicropolisTool.COMMERCIAL, setOf())
+      tools.showCursor(CityRect(3, 3, 2, 2), MicropolisTool.COMMERCIAL, setOf())
     }
 
   private fun ComposeUiTest.show(gpu: Boolean) = setContent {
-    CompositionLocalProvider(
-      LocalGuiLocale provides Locale.ENGLISH,
-      LocalGpuRendering provides gpu,
-    ) {
-      CityMap(state)
-    }
+    SmallMap(state, gpu)
   }
 
   private fun ComposeUiTest.mapPixels(): PixelMap {

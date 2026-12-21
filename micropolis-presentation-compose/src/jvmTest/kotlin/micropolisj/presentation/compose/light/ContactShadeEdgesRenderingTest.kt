@@ -15,7 +15,7 @@ import micropolisj.presentation.compose.map.sceneOf
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val VIEW = 400
+private const val VIEW = 256
 private const val OPEN_LAND_FROM = 3
 private const val OPEN_LAND_TO = 14
 private const val WOOD_COLUMN = 6

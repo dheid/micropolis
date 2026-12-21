@@ -1,21 +1,17 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.foundation.map.TileConstants.FIRE
 import micropolisj.foundation.map.TileConstants.RUBBLE
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+
+private const val SPEED = 5
+private const val LATER = 200L
 
 /** The large map lets a fire glow in the modern mode, with a GPU and when it is switched on. */
 @OptIn(ExperimentalTestApi::class)
@@ -31,6 +27,19 @@ class CityMapFireLightTest {
     fire: Boolean = true,
     later: Long = 0,
     putOut: Boolean = false,
+  ): IntArray =
+    drawn.getOrPut(listOf(glow, gpu, running, reduced, fire, later, putOut)) {
+      draw(glow, gpu, running, reduced, fire, later, putOut)
+    }
+
+  private fun draw(
+    glow: Boolean,
+    gpu: Boolean,
+    running: Boolean,
+    reduced: Boolean,
+    fire: Boolean,
+    later: Long,
+    putOut: Boolean,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
@@ -42,12 +51,7 @@ class CityMapFireLightTest {
       state.setReducedMotion(reduced)
       city.cityMap.setTile(3, 3, if (fire) FIRE else RUBBLE)
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu, speed = if (later > 0) SPEED else 1)
       }
       mainClock.advanceTimeBy(100)
       if (putOut) {
@@ -81,21 +85,26 @@ class CityMapFireLightTest {
 
   @Test
   fun `flickers while the game runs`() {
-    assertThat(pixels(later = 700)).isNotEqualTo(pixels())
+    assertThat(pixels(later = LATER)).isNotEqualTo(pixels())
   }
 
   @Test
   fun `glows the same in every frame with reduced motion`() {
-    assertThat(pixels(reduced = true, later = 700)).isEqualTo(pixels(reduced = true))
+    assertThat(pixels(reduced = true, later = LATER)).isEqualTo(pixels(reduced = true))
   }
 
   @Test
   fun `stands still while the game is paused`() {
-    assertThat(pixels(running = false, later = 700)).isEqualTo(pixels(running = false))
+    assertThat(pixels(running = false, later = LATER)).isEqualTo(pixels(running = false))
   }
 
   @Test
   fun `stops glowing in the next frame when the fire is put out`() {
     assertThat(pixels(putOut = true)).isEqualTo(pixels(glow = false, fire = false))
+  }
+
+  private companion object {
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }

@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
@@ -10,11 +9,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
-import java.util.Locale
 import kotlin.math.abs
 import micropolisj.foundation.map.TileConstants.WOODS
 import micropolisj.gameplay.City
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -94,12 +91,7 @@ class CityMapCalmZoomOutTest {
 
   private fun ComposeUiTest.showMap(state: CityMapState) {
     setContent {
-      CompositionLocalProvider(
-        LocalGuiLocale provides Locale.ENGLISH,
-        LocalGpuRendering provides gpu.value,
-      ) {
-        CityMap(state)
-      }
+      SmallMap(state, gpu.value)
     }
   }
 

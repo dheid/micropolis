@@ -71,11 +71,12 @@ internal fun FireworksLayer(
 ) {
   val millis = remember(show) { mutableIntStateOf(0) }
   val over by rememberUpdatedState(onOver)
-  LaunchedEffect(show) {
+  val speed = LocalEffectSpeed.current
+  LaunchedEffect(show, speed) {
     if (show == null) return@LaunchedEffect
     val start = withFrameNanos { it }
     while (!show.isOver(millis.intValue)) {
-      millis.intValue = withFrameNanos { Duration.ofNanos(it - start).toMillis().toInt() }
+      millis.intValue = withFrameNanos { speed * Duration.ofNanos(it - start).toMillis().toInt() }
     }
     over()
   }

@@ -1,18 +1,24 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 import java.util.Random
 import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
@@ -28,7 +34,9 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.LocalEffectSpeed
 import micropolisj.presentation.compose.route.RoutePath
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -226,3 +234,28 @@ internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): Buffe
 /** A clock that stands at [hour] o'clock local time, whatever the real time is. */
 internal fun clockAt(hour: Int): Clock =
   Clock.fixed(LocalDate.EPOCH.atTime(hour, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
+
+/** The side of the box of a map that shows an effect near its origin, in pixels. */
+internal const val SMALL_MAP: Int = 96
+
+/**
+ * The large map of [state] in a box of [width] by [height] pixels, which stays as small as the test
+ * allows, because the software renderer of the tests runs the map shader for every pixel of every
+ * frame. The effects run [speed] times faster, so that a test reaches a later state in few frames.
+ */
+@Composable
+internal fun SmallMap(
+  state: CityMapState,
+  gpu: Boolean = true,
+  width: Int = SMALL_MAP,
+  height: Int = width,
+  speed: Int = 1,
+) {
+  CompositionLocalProvider(
+    LocalGuiLocale provides Locale.ENGLISH,
+    LocalGpuRendering provides gpu,
+    LocalEffectSpeed provides speed,
+  ) {
+    Box(Modifier.size(width.dp, height.dp)) { CityMap(state) }
+  }
+}

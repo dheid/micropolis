@@ -42,7 +42,8 @@ internal fun ParticleLayer(
   val updates = remember { mutableIntStateOf(0) }
   val paint = remember { Paint().apply { isAntiAlias = false } }
   val reportFrame by rememberUpdatedState(onFrame)
-  LaunchedEffect(field, running, wake) {
+  val speed = LocalEffectSpeed.current
+  LaunchedEffect(field, running, wake, speed) {
     if (field == null || !running) return@LaunchedEffect
     val clock = ParticleClock()
     while (true) {
@@ -59,7 +60,7 @@ internal fun ParticleLayer(
         clock.millisDue(now)
       }
       if (millis > 0) {
-        field.advance(millis)
+        repeat(speed) { field.advance(millis) }
         updates.intValue++
       }
     }
