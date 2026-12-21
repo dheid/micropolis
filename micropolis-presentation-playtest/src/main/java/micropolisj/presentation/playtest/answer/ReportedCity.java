@@ -9,6 +9,7 @@ import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
@@ -19,6 +20,7 @@ public record ReportedCity(
     Supplier<CityOptions> options,
     BudgetView budget,
     Supplier<BudgetNumbers> forecast,
+    Supplier<LoanView> loan,
     IntSupplier population,
     DemandView demand,
     EvaluationView evaluation,

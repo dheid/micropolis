@@ -20,8 +20,7 @@ import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.view.CityEventSource
-import micropolisj.presentation.client.budget.BudgetModel
-import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
@@ -101,15 +100,11 @@ public object PlaytestPictures {
       MiniMapPicture(city, state, frame = null, modifier = Modifier.fillMaxSize())
     }
 
-  /** The budget form of [model], with the balance of the last years, and its [options]. */
+  /** The budget [form] with the balance of the last years, its options and the loan. */
   @JvmStatic
-  public fun budget(
-    model: BudgetModel,
-    options: BudgetOptionsModel,
-    locale: Locale,
-  ): ByteArray =
+  public fun budget(form: BudgetForm, locale: Locale): ByteArray =
     renderPanel(BUDGET_WIDTH, 0, locale) {
-      BudgetScreen(model, options, onClose = {})
+      BudgetScreen(form.model, form.options, form.loan, onClose = {})
     }
 
   /** The public opinion and the statistics of [model], which follows [events]. */

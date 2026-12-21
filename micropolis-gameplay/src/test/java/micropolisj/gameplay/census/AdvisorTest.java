@@ -18,7 +18,7 @@ class AdvisorTest {
   private final CityBudget budget = new CityBudget();
   private final Demand demand = new Demand();
   private final CityEvents events = new CityEvents();
-  private final Advisor advisor = new Advisor(census, demand, budget, events);
+  private final Advisor advisor = new Advisor(census, demand, budget, events, rule -> false);
 
   @BeforeEach
   void listen() {

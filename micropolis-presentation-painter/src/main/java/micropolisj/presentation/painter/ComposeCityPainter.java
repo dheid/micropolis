@@ -5,8 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Locale;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.budget.BudgetModel;
-import micropolisj.presentation.client.budget.BudgetOptionsModel;
+import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -62,8 +61,9 @@ public final class ComposeCityPainter implements CityPainter {
   }
 
   private static byte[] budget(City city, Locale locale) {
-    BudgetModel model = new BudgetModel(city.getBudget(), city.getBudgetNumbers());
-    return PlaytestPictures.budget(model, new BudgetOptionsModel(city.getSettings()), locale);
+    BudgetForm form =
+        BudgetForm.from(city.getBudget(), city.getBudgetNumbers(), city.getSettings());
+    return PlaytestPictures.budget(form, locale);
   }
 
   private static byte[] evaluation(City city, Locale locale) {

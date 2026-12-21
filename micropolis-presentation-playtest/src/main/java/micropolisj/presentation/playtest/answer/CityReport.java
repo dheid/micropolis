@@ -7,9 +7,12 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.presentation.playtest.answer.loan.LoanReport;
+import org.jspecify.annotations.Nullable;
 
 /** Describes a city in words and quantities. */
 public final class CityReport {
@@ -105,7 +108,15 @@ public final class CityReport {
         new DepartmentBudget(
             percent(city.budget().getPolicePercent()),
             numbers.getPoliceFunded(),
-            numbers.getPoliceRequest()));
+            numbers.getPoliceRequest()),
+        loan(city.loan().get()));
+  }
+
+  private static @Nullable LoanReport loan(LoanView loan) {
+    if (loan.getDebt() == 0 && loan.getAvailableCredit() == 0 && loan.getInterestDue() == 0) {
+      return null;
+    }
+    return new LoanReport(loan.getDebt(), loan.getAvailableCredit(), loan.getInterestDue());
   }
 
   private static long percent(double share) {

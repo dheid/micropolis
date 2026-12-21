@@ -21,8 +21,10 @@ import java.util.Locale
 import java.util.Random
 import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.Speed
+import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.client.budget.LoanModel
 import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -60,10 +62,14 @@ class BudgetScreenTest {
       BudgetScreen(
         BudgetModel(city.budget, city.budgetNumbers),
         BudgetOptionsModel(city.settings),
+        loanOf(city),
         onClose = { closed++ },
       )
     }
   }
+
+  private fun loanOf(city: City): LoanModel =
+    BudgetForm.from(city.budget, city.budgetNumbers, city.settings).loan
 
   private fun text(key: String): String = GuiStrings.STRINGS.getString(key)
 
@@ -211,6 +217,7 @@ class BudgetScreenTest {
         BudgetScreen(
           BudgetModel(it.budget, it.budgetNumbers),
           BudgetOptionsModel(it.settings),
+          loanOf(it),
           onClose = {},
         )
       }

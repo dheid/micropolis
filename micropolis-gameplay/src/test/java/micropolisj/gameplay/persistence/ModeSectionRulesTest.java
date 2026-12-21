@@ -52,6 +52,12 @@ class ModeSectionRulesTest {
   }
 
   @Test
+  void setsBitEightForRailsCountingAsRoads() throws IOException {
+    assertThat(read(sectioned(1, modernSection(1L << 8))).rules())
+        .containsExactly(CityRule.RAILS_COUNT_AS_ROADS);
+  }
+
+  @Test
   void dropsTheBitsOfUnknownRules() throws IOException {
     assertThat(read(sectioned(1, modernSection(Long.MIN_VALUE))).rules()).isEmpty();
   }

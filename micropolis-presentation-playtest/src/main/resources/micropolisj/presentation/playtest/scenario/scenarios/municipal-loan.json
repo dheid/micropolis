@@ -1,0 +1,12 @@
+{
+  "goal": "In a modern city, borrow for a power plant, step over the yearly settlement and check that funds, debt and interest follow, then repay.",
+  "maxSteps": 2304,
+  "maxCommands": 100,
+  "tokenBudget": 4000,
+  "script": [
+    [{"command":"new","seed":7},{"command":"set","option":"MODERN_MODE","enabled":true},{"command":"set","option":"DISASTERS","enabled":false}],
+    [{"command":"borrow","amount":3000},{"command":"budget"}],
+    [{"command":"step","steps":768,"stops":[]},{"command":"budget"}],
+    [{"command":"repay","amount":5000},{"command":"status"}]
+  ]
+}

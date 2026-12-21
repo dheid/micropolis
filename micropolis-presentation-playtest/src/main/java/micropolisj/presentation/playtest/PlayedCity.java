@@ -117,6 +117,7 @@ final class PlayedCity {
             city.getSettings()::getOptions,
             city.getBudget(),
             city.getBudgetNumbers(),
+            city.getBudget()::getLoan,
             city.getPopulation(),
             city.getDemand(),
             city.getEvaluation(),

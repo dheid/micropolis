@@ -10,6 +10,7 @@ import micropolisj.presentation.playtest.answer.CityOption;
 import micropolisj.presentation.playtest.answer.Department;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.StopReason;
+import micropolisj.presentation.playtest.command.loan.BorrowCommand;
 import micropolisj.presentation.playtest.picture.PictureView;
 import micropolisj.presentation.playtest.protocol.Protocol;
 
@@ -20,7 +21,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
     return new Help(
         Protocol.VERSION,
         List.of(
-            "One command object per line, or an array of them; the rest of an array is skipped"
+            "One command object per line, or an array of them; the rest is skipped"
                 + " after an error.",
             "Members with a default may be left out."),
         List.of(
@@ -43,15 +44,15 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                         Arrays.stream(MicropolisTool.values())
                             .filter(MicropolisTool::changesCity)
                             .toArray(MicropolisTool[]::new))
-                    + "; toX toY drag a line or rectangle, default none"),
+                    + "; toX toY drag, default none"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "like tool, plus steps 1-10000: compares with and without it; the city is"
-                    + " unchanged"),
+                "like tool, + steps 1-10000: city with and without it"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
                 new FundingCommand(Department.ROAD, 100), names(Department.values()) + ", 0-100"),
+            new HelpEntry(new BorrowCommand(3000), "modern mode, or repay"),
             new HelpEntry(
                 new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
                 names(CityOption.values())),
@@ -60,14 +61,13 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score and problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
-            new HelpEntry(
-                new MapCommand(0, 0, 40, 20), "1600 tiles at most; without members the whole map"),
+            new HelpEntry(new MapCommand(0, 0, 40, 20), "at most 1600 tiles; none: whole map"),
             new HelpEntry(
                 new ScreenshotCommand(
                     PictureView.MAP, null, null, null, null, null, null, null, null),
                 names(PictureView.values())
                     + "; needs --report; x y width height: MAP section, x y: ZONE, zoom 2-16,"
-                    + " overlay: MINIMAP, finding F1, locale such as de"),
+                    + " overlay: MINIMAP, finding F1, locale de"),
             new HelpEntry(new QuitCommand(), "end the session")));
   }
 

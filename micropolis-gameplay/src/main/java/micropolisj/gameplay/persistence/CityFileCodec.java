@@ -19,6 +19,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Set;
+import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
@@ -130,6 +131,7 @@ public final class CityFileCodec {
         // rules of the original, so that its simulation does not change
         GameMode.DEFAULT,
         Set.of(),
+        LoanBalance.NONE,
         ClassicHeader.NONE);
   }
 

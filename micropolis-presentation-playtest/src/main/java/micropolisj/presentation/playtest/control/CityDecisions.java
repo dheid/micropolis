@@ -6,6 +6,7 @@ import micropolisj.presentation.playtest.answer.Department;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.DifficultyChange;
 import micropolisj.presentation.playtest.answer.SettingChange;
+import micropolisj.presentation.playtest.answer.loan.LoanOutcome;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** What the player decides in menus and the budget window. */
@@ -16,6 +17,12 @@ public interface CityDecisions {
 
   /** Sets the funding of a department. */
   BudgetReport funding(Department department, int percent) throws CommandException;
+
+  /** Borrows from the loan of the modern mode. */
+  LoanOutcome borrow(int amount) throws CommandException;
+
+  /** Repays the loan. */
+  LoanOutcome repay(int amount) throws CommandException;
 
   /** Switches an option of the city on or off. */
   SettingChange switchOption(CityOption option, boolean on) throws CommandException;

@@ -51,3 +51,19 @@ public class BalanceItems(
   public val rows: List<String>,
   public val years: List<BalanceColumnItem>,
 )
+
+/** A line of the loan section: a [label] and its formatted [value]. */
+public class LoanLine(public val label: String, public val value: String)
+
+/**
+ * The loan section: the [title] above the [lines] and the two buttons, whose texts name the amount
+ * they move; a button is pressable only while its action [canBorrow] or [canRepay] does something.
+ */
+public class LoanItems(
+  public val title: String,
+  public val lines: List<LoanLine>,
+  public val borrow: String,
+  public val repay: String,
+  public val canBorrow: Boolean,
+  public val canRepay: Boolean,
+)

@@ -4,10 +4,13 @@ import java.util.List;
 import lombok.Getter;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.economy.LoanControl;
 import micropolisj.gameplay.statistics.FinancialHistory;
 
 /** A budget that keeps what the player chose and offers it as the forecast. */
 final class RecordingBudget implements BudgetControl {
+  @Getter private final LoanControl loan = new CityBudget().getLoan();
   @Getter private int cityTax = 7;
   @Getter private double roadPercent = 1.0;
   @Getter private double firePercent = 1.0;
