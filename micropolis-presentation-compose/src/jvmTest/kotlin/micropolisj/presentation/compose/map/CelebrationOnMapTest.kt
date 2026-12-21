@@ -1,9 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,8 +10,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import java.util.function.Consumer
 import micropolisj.presentation.client.map.DragPan
 import micropolisj.presentation.client.map.MapCursor
@@ -24,11 +18,13 @@ import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.setting.WheelMode
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val SIDE = 60
+private const val SPEED = 5
+private const val DURING_THE_SHOW = 160L
+private const val AFTER_THE_SHOW = 900L
 
 /** Fireworks over the large map celebrate a new class of the city. */
 @OptIn(ExperimentalTestApi::class)
@@ -38,13 +34,7 @@ class CelebrationOnMapTest {
   private fun ComposeUiTest.showMap(gpu: Boolean = true) {
     mainClock.autoAdvance = false
     setContent {
-      CompositionLocalProvider(
-        LocalGuiLocale provides Locale.ENGLISH,
-        LocalGpuRendering provides gpu,
-      ) {
-        // small, because the software renderer of the tests computes every pixel of a burst
-        Box(Modifier.size(SIDE.dp)) { CityMap(state) }
-      }
+      SmallMap(state, gpu, SIDE, speed = SPEED)
     }
     mainClock.advanceTimeBy(100)
   }
@@ -111,7 +101,7 @@ class CelebrationOnMapTest {
     state.celebrations = true
     showMap()
 
-    val changes = changes(800)
+    val changes = changes(DURING_THE_SHOW)
 
     assertThat(changes).anyMatch { it > 0 }.noneMatch { it < 0 }
   }
@@ -121,7 +111,7 @@ class CelebrationOnMapTest {
     state.celebrations = true
     showMap()
 
-    val changes = changes(4300)
+    val changes = changes(AFTER_THE_SHOW)
 
     assertThat(changes).containsOnly(0f)
   }
@@ -130,7 +120,7 @@ class CelebrationOnMapTest {
   fun `asks for no frame after the show`() = runComposeUiTest {
     state.celebrations = true
     showMap()
-    celebrate(4300)
+    celebrate(AFTER_THE_SHOW)
 
     mainClock.autoAdvance = true
     waitForIdle()
@@ -143,7 +133,7 @@ class CelebrationOnMapTest {
     state.celebrations = true
     showMap(gpu = false)
 
-    val changes = changes(800)
+    val changes = changes(DURING_THE_SHOW)
 
     assertThat(changes).containsOnly(0f)
   }
@@ -159,7 +149,7 @@ class CelebrationOnMapTest {
     state.input = MapInput(pointer, wheel, cursor, pie, cursor::show, Consumer { it.run() })
     state.celebrations = true
     showMap()
-    celebrate(800)
+    celebrate(DURING_THE_SHOW)
 
     onNodeWithTag("map").performMouseInput { click(center) }
     mainClock.advanceTimeBy(100)

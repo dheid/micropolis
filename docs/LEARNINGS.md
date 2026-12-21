@@ -169,9 +169,13 @@ a general rule, and delete it once it is fixed or no longer true.
   16 ms frame in between, and the software renderer of `runComposeUiTest` runs the map shader for every pixel of each
   (measured 8 ms per frame for a 120 px map, 33 ms for 240 px, about 0.5 s for the full 1024 × 768 window; the window
   size itself costs nothing). Map and title tests that let seconds pass took up to 50 s alone and hit the 1 minute
-  timeout of `runTest` whenever the machine was busy – put every map that runs more than a few frames into a small
-  `Box` (60–320 dp, `CelebrationOnMapTest`, `TitleDriftTest`), never raise the timeout, and treat a compose test that
-  takes more than a few seconds alone as a finding.
+  timeout of `runTest` whenever the machine was busy – show every map in `SmallMap` (`MapFixture.kt`) as small as the
+  effect allows, never raise the timeout, and treat a compose test that takes more than a second as a finding.
+- 2026-12-22 – 82 of the 1905 compose tests took more than half of the test time, because they drew dozens of frames or
+  the full window, and drew the same comparison picture once per test (JUnit makes a new instance for each test, so
+  `by lazy` in the class shares nothing) – let effects run faster with the `speed` of `SmallMap` (`LocalEffectSpeed`)
+  instead of advancing seconds, keep pictures that several tests compare with in the `companion object`, and check that
+  a test that expects a standing picture fails when `CityMap` ignores the pause.
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 - 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
@@ -487,7 +491,7 @@ a general rule, and delete it once it is fixed or no longer true.
   drift (`PERIOD_MILLIS`), which is a whole number of the 128-tile noise patterns along both axes (wind 0.8/0.6), so the clock
   wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
   find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
-  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests advance seconds, not minutes.
+  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests raise the `speed` of `SmallMap`.
 - 2026-12-21 – The calm zoom-out (`ZoomOutSampling`, `area` of `TILE_MAP_SHADER`) averages in linear light over a grid of
   taps inside the footprint of the screen pixel (`1 / scale` pixels of the tile pictures); the shader's `pixelAt` is the
   one place every tap goes through, so the other effects work at every zoom. Test it with a hand-made atlas and tile

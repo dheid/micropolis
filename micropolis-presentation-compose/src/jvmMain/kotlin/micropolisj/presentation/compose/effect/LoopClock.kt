@@ -2,12 +2,14 @@ package micropolisj.presentation.compose.effect
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -19,6 +21,13 @@ private const val MILLIS_PER_SECOND = 1000
 private const val NANOS_PER_MILLI = 1_000_000L
 // a minute, long enough that two frames never show the same time
 private const val BLEND_CLOCK_PERIOD_MILLIS = 60_000
+
+/**
+ * How many times faster than real time the effects of the map run: the looping clocks and the
+ * particles. The game keeps the default; a drawing test sets more to reach a later state in few
+ * frames.
+ */
+internal val LocalEffectSpeed: ProvidableCompositionLocal<Int> = staticCompositionLocalOf { 1 }
 
 /**
  * The time of a looping effect in milliseconds, which comes round at [periodMillis]. It advances at
@@ -38,7 +47,8 @@ internal fun rememberLoopClock(
   val millis = remember { mutableIntStateOf(0) }
   // the effect outlives a change of city, which must not stay alive in an old lambda
   val current by rememberUpdatedState(lit)
-  LaunchedEffect(isOn, isReduced) {
+  val speed = LocalEffectSpeed.current
+  LaunchedEffect(isOn, isReduced, speed) {
     if (isReduced) {
       millis.intValue = 0
       return@LaunchedEffect
@@ -53,7 +63,7 @@ internal fun rememberLoopClock(
           delay((MILLIS_PER_SECOND / framesPerSecond).toLong())
           withFrameNanos { now ->
             val passed = (now - previous) / NANOS_PER_MILLI
-            millis.intValue = ((millis.intValue + passed) % periodMillis).toInt()
+            millis.intValue = ((millis.intValue + passed * speed) % periodMillis).toInt()
             previous = now
           }
         }

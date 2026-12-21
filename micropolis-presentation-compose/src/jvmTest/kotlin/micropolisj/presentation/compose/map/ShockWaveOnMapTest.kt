@@ -1,9 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,8 +10,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import java.util.function.Consumer
 import micropolisj.presentation.client.map.DragPan
 import micropolisj.presentation.client.map.MapCursor
@@ -24,12 +18,11 @@ import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.setting.WheelMode
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val CENTER = 120
-private const val SIDE = 240
+private const val CENTER = 60
+private const val SIDE = 120
 
 /** An explosion sends a shock wave over the large map. */
 @OptIn(ExperimentalTestApi::class)
@@ -40,13 +33,7 @@ class ShockWaveOnMapTest {
   private fun ComposeUiTest.showMap(gpu: Boolean = true) {
     mainClock.autoAdvance = false
     setContent {
-      CompositionLocalProvider(
-        LocalGuiLocale provides Locale.ENGLISH,
-        LocalGpuRendering provides gpu,
-      ) {
-        // small, because every frame runs the map shader for each pixel in the software renderer
-        Box(Modifier.size(SIDE.dp)) { CityMap(state) }
-      }
+      SmallMap(state, gpu, SIDE)
     }
     mainClock.advanceTimeBy(100)
   }

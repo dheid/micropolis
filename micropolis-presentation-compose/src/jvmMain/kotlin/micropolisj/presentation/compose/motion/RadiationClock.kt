@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.motion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import micropolisj.presentation.client.maplook.motion.RadiationGlow
+import micropolisj.presentation.compose.effect.rememberLoopClock
 
 /**
  * The time of the pulse of the radiation glow in milliseconds, which comes round at
@@ -16,7 +17,7 @@ internal fun rememberRadiationClock(
   isOn: Boolean,
   isReduced: Boolean,
 ): State<Int> =
-  rememberCycleClock(
+  rememberLoopClock(
     glowing,
     isOn,
     isReduced,

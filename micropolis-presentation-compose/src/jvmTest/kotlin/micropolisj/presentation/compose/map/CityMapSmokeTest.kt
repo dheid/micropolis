@@ -1,20 +1,17 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.foundation.view.MapSource
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+
+// as small as holds the chimneys, and fast enough for the smoke to rise in few frames
+private const val PLANT_PIXELS = 160
+private const val SPEED = 8
 
 /** The large map lets smoke rise from the chimneys of a working coal power plant. */
 @OptIn(ExperimentalTestApi::class)
@@ -31,7 +28,10 @@ class CityMapSmokeTest {
     running: Boolean = true,
     reduced: Boolean = false,
     gpu: Boolean = true,
-  ): IntArray {
+  ): IntArray =
+    drawn.getOrPut(listOf(smoke, running, reduced, gpu)) { draw(smoke, running, reduced, gpu) }
+
+  private fun draw(smoke: Boolean, running: Boolean, reduced: Boolean, gpu: Boolean): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
       // the software renderer interprets the tile shader, so the test lets little time pass
@@ -41,22 +41,18 @@ class CityMapSmokeTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu, PLANT_PIXELS, speed = SPEED)
       }
       mainClock.advanceTimeBy(100)
       state.view.scrollTo(plantColumn * TILE, plantRow * TILE)
-      mainClock.advanceTimeBy(1500)
+      mainClock.advanceTimeBy(200)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result
   }
 
-  private val withoutSmoke: IntArray by lazy { pixels(smoke = false) }
+  private val withoutSmoke: IntArray
+    get() = pixels(smoke = false)
 
   @Test
   fun `draws smoke over a working coal power plant`() {
@@ -76,5 +72,10 @@ class CityMapSmokeTest {
   @Test
   fun `draws no smoke without a GPU`() {
     assertThat(pixels(gpu = false)).isEqualTo(pixels(smoke = false, gpu = false))
+  }
+
+  private companion object {
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }

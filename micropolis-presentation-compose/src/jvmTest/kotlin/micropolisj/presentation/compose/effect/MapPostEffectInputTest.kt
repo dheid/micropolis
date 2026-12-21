@@ -1,12 +1,10 @@
 package micropolisj.presentation.compose.effect
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import java.util.Locale
 import java.util.Random
 import java.util.function.Consumer
 import micropolisj.gameplay.City
@@ -17,12 +15,10 @@ import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.setting.WheelMode
-import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.map.CityMap
 import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.IDENTITY_EFFECT
-import micropolisj.presentation.compose.map.LocalGpuRendering
 import micropolisj.presentation.compose.map.RecordingTools
+import micropolisj.presentation.compose.map.SmallMap
 import micropolisj.presentation.compose.map.StoppedTimer
 import micropolisj.presentation.compose.map.TILE
 import org.assertj.core.api.Assertions.assertThat
@@ -48,21 +44,16 @@ class MapPostEffectInputTest {
   @Test
   fun `passes a click on to the tool`() = runComposeUiTest {
     setContent {
-      CompositionLocalProvider(
-        LocalGuiLocale provides Locale.ENGLISH,
-        LocalGpuRendering provides true,
-      ) {
-        CityMap(state)
-      }
+      SmallMap(state, true)
     }
 
     onNodeWithContentDescription("City Map").performMouseInput {
-      val middle = (10 * TILE + TILE / 2) * density
+      val middle = (3 * TILE + TILE / 2) * density
       moveTo(Offset(middle, middle))
       press()
       release()
     }
 
-    assertThat(tools.calls).contains("begin 10,10", "finish")
+    assertThat(tools.calls).contains("begin 3,3", "finish")
   }
 }

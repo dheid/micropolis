@@ -1,26 +1,22 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
-import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.foundation.view.MapSource
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val BUSY = 130
 private const val JAMMED = 250
-private const val RUN_MILLIS = 400L
+private const val SPEED = 4
+private const val RUN_MILLIS = 120L
 private const val FIRST_ROW_PIXELS = 160
+private const val FLOW_HEIGHT = 96
 private const val ROAD_PIXEL_ROW = 2 * 16 + 8
-private const val GROUND_PIXEL_ROW = 6 * 16 + 8
+private const val GROUND_PIXEL_ROW = 4 * 16 + 8
 
 /**
  * The large map draws dashes along its busy roads while the small map shows the traffic map: they
@@ -28,19 +24,26 @@ private const val GROUND_PIXEL_ROW = 6 * 16 + 8
  */
 @OptIn(ExperimentalTestApi::class)
 class CityMapFlowLinesTest {
-  private val busy = roadCity(BUSY)
-  private var width = FIRST_ROW_PIXELS
-
-  /** The pixels of the map with these settings, after [first] and then [second] milliseconds. */
+  /** The pixels of the map with these settings, at first and after [RUN_MILLIS]. */
   private fun twice(
-    source: micropolisj.foundation.view.MapSource = busy,
+    source: MapSource = busy,
     flowLines: Boolean = true,
     trafficMap: Boolean = true,
     gpu: Boolean = true,
     running: Boolean = true,
     reduced: Boolean = false,
-    first: Long = 100,
-    second: Long = RUN_MILLIS,
+  ): Pair<IntArray, IntArray> =
+    drawn.getOrPut(listOf(source, flowLines, trafficMap, gpu, running, reduced)) {
+      draw(source, flowLines, trafficMap, gpu, running, reduced)
+    }
+
+  private fun draw(
+    source: MapSource,
+    flowLines: Boolean,
+    trafficMap: Boolean,
+    gpu: Boolean,
+    running: Boolean,
+    reduced: Boolean,
   ): Pair<IntArray, IntArray> {
     var early = IntArray(0)
     var late = IntArray(0)
@@ -52,22 +55,17 @@ class CityMapFlowLinesTest {
       state.setReducedMotion(reduced)
       state.particlesRunning = running
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(FIRST_ROW_PIXELS.dp, FIRST_ROW_PIXELS.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu, FIRST_ROW_PIXELS, FLOW_HEIGHT, SPEED)
       }
-      mainClock.advanceTimeBy(first)
-      val first = onNodeWithTag("map").captureToImage().toPixelMap()
-      width = first.width
-      early = first.buffer
-      mainClock.advanceTimeBy(second)
+      mainClock.advanceTimeBy(100)
+      early = onNodeWithTag("map").captureToImage().toPixelMap().buffer
+      mainClock.advanceTimeBy(RUN_MILLIS)
       late = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return early to late
   }
+
+  private val width = FIRST_ROW_PIXELS - SCROLLBAR_GUTTER.value.toInt()
 
   private fun plain(): IntArray = twice(flowLines = false).first
 
@@ -148,5 +146,12 @@ class CityMapFlowLinesTest {
     val row = ROAD_PIXEL_ROW * width
     val differs = (row until row + width).map { pixels[it] != bare[it] }
     return differs.zipWithNext().count { (before, now) -> now && !before }
+  }
+
+  private companion object {
+    val busy = roadCity(BUSY)
+
+    // several tests compare with the same pictures, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, Pair<IntArray, IntArray>>()
   }
 }

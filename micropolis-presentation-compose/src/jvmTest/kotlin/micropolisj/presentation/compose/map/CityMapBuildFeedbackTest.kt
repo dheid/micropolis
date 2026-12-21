@@ -1,21 +1,14 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.foundation.map.CityRect
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.maplook.motion.BuildBounce
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -41,12 +34,7 @@ class CityMapBuildFeedbackTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu)
       }
       mainClock.advanceTimeBy(100)
       state.toolApplied(tool, zone)

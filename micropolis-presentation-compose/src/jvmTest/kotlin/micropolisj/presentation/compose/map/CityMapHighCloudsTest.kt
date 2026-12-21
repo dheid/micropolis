@@ -1,9 +1,6 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -11,13 +8,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import java.util.Locale
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val DRIFT_MILLIS = 6_000L
+private const val DRIFT_MILLIS = 300L
+private const val SPEED = 40
 private const val FAR_OUT = 0.25f
 private const val NEAR = 1f
 private const val BOX = 320
@@ -34,7 +29,19 @@ class CityMapHighCloudsTest {
     density: Float = FAR_OUT,
     reduced: Boolean = false,
     running: Boolean = true,
-    millis: Long = 100,
+    millis: Long = 32,
+  ): IntArray =
+    drawn.getOrPut(listOf(clouds, gpu, density, reduced, running, millis)) {
+      draw(clouds, gpu, density, reduced, running, millis)
+    }
+
+  private fun draw(
+    clouds: Boolean,
+    gpu: Boolean,
+    density: Float,
+    reduced: Boolean,
+    running: Boolean,
+    millis: Long,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
@@ -45,12 +52,8 @@ class CityMapHighCloudsTest {
       state.setReducedMotion(reduced)
       state.particlesRunning = running
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-          LocalDensity provides Density(density),
-        ) {
-          Box(Modifier.size(BOX.dp, BOX.dp)) { CityMap(state) }
+        CompositionLocalProvider(LocalDensity provides Density(density)) {
+          SmallMap(state, gpu, BOX, speed = SPEED)
         }
       }
       mainClock.advanceTimeBy(100)
@@ -93,5 +96,10 @@ class CityMapHighCloudsTest {
   @Test
   fun `is off at first`() {
     assertThat(CityMapState(city.mapSource, TILE, StoppedTimer).highClouds).isFalse()
+  }
+
+  private companion object {
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }
