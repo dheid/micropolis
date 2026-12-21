@@ -205,6 +205,10 @@ a general rule, and delete it once it is fixed or no longer true.
   as a fractional tile position, so the rounding of one frame does not add up), instead of drawing a shifted copy, so
   hit tests, the mini map and the scroll bars always see what is shown. It reads a change it did not make as the
   player taking over and ends the glide, which is how a drag, the scroll bars and a resize cancel it.
+- 2026-12-21 – The shader of the mini map (`MINI_MAP_SHADER`, `MiniMapShading`) tints only the map of the zones; the
+  overlay maps keep their colors, because their legends name exact colors. The shader reads picture coordinates (a
+  local matrix scales the picture to the box) and keeps the shader of the picture it last got, so a shimmer frame copies
+  no bitmap – a test of it draws `MiniMapShading` straight into a canvas with a phase instead of waiting for the clock.
 
 ## Coverage gates
 

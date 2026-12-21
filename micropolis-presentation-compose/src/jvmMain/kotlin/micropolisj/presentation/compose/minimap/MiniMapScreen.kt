@@ -33,6 +33,7 @@ import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.minimap.ViewFrame
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -55,14 +56,16 @@ private data class Shown(
 /**
  * The small map of [model]: a chip with the name of the map that opens the maps of its group (the
  * group is chosen with [MiniMapGroups]), the legend, and the whole city with the frame of the main
- * map. A click or a drag moves the main map there, the arrow keys move it while the small map has
- * the focus. The zone filter map has its sliders below it.
+ * map; with a [look] (the modern mode) and a GPU a shader draws the picture. A click or a drag
+ * moves the main map there, the arrow keys move it while the small map has the focus. The zone
+ * filter map has its sliders below it.
  */
 @Composable
 public fun MiniMapScreen(
   model: MiniMapModel,
   graphics: GraphicsSet = GraphicsSet.classic(),
   smoothOverlay: Boolean = false,
+  look: MiniMapLook? = null,
 ) {
   val shown by
     rememberModelState(
@@ -80,9 +83,9 @@ public fun MiniMapScreen(
   ) {
     MapChoice(shown.state, model::select)
     Box {
-      MiniMapView(model, shown, graphics, smoothOverlay)
+      MiniMapView(model, shown, graphics, smoothOverlay, look)
       if (shown.vehicles) {
-        VehicleLayer(shown.city, Modifier.matchParentSize())
+        VehicleLayer(shown.city, Modifier.matchParentSize(), look)
       }
     }
     if (shown.vehicles) {
@@ -100,6 +103,7 @@ private fun MiniMapView(
   shown: Shown,
   graphics: GraphicsSet,
   smoothOverlay: Boolean,
+  look: MiniMapLook?,
 ) {
   val tiles = shown.city.tiles()
   val locale = LocalGuiLocale.current
@@ -118,6 +122,7 @@ private fun MiniMapView(
     filter = shown.filter,
     graphics = graphics,
     smoothOverlay = smoothOverlay,
+    look = look,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)

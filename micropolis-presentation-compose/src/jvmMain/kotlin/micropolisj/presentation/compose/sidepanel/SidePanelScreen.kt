@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.PlaceShower
@@ -66,6 +67,7 @@ internal fun SidePanelScreen(
   shower: PlaceShower,
   graphics: GraphicsSet = GraphicsSet.classic(),
   smoothOverlay: Boolean = false,
+  miniMapLook: MiniMapLook? = null,
 ) {
   val view by rememberModelState(state, read = { it.view() }, attach = ::listenTo)
   val scroll = rememberScrollState()
@@ -96,7 +98,7 @@ internal fun SidePanelScreen(
           }
         }
         if (!view.miniMapFolded) {
-          MiniMapScreen(miniMap, graphics, smoothOverlay = smoothOverlay)
+          MiniMapScreen(miniMap, graphics, smoothOverlay = smoothOverlay, look = miniMapLook)
         }
       }
       Card {

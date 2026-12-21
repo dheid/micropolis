@@ -95,7 +95,14 @@ public enum MapEffect {
    * (#1206). The blackout stays visible with reduced motion, only the flicker is left out, so
    * {@code animates} is false and the map checks the motion itself.
    */
-  DARK_WITHOUT_POWER("dark_without_power", GpuUse.REQUIRED, /* animates= */ false);
+  DARK_WITHOUT_POWER("dark_without_power", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * A shader draws the small map: sharp at every size, lit like the large map, with a glowing frame
+   * of the view, a faint shimmer of the water and a pulsing ring around a disaster (#1235). The
+   * small map checks the motion itself, so {@code animates} is false: the sharp, lit picture stays
+   * while the game is paused.
+   */
+  GPU_MINI_MAP("gpu_mini_map", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

@@ -24,6 +24,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.effect.EffectScreen
 import micropolisj.presentation.client.maplook.effect.MapEffects
+import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.maplook.effect.ViewGlider
 import micropolisj.presentation.client.maplook.light.BuildingShadow
 import micropolisj.presentation.client.maplook.light.DayLightClock
@@ -470,6 +471,28 @@ constructor(
   /** Whether ships, planes and helicopters cast a shadow; a GPU blurs it. */
   public var spriteShadows: Boolean by mutableStateOf(false)
 
+  /** Whether a shader draws the mini map (#1235). */
+  public var gpuMiniMap: Boolean by mutableStateOf(false)
+
+  /**
+   * The look of the mini map, or null while the switch is off: lit like the large map (the light of
+   * the day, else the night tint), and moving only while the particles run and motion is not
+   * reduced. The overlays and the legend keep their colors; the mini map leaves the tint out there.
+   */
+  public fun miniMapLook(): MiniMapLook? {
+    if (!gpuMiniMap) {
+      return null
+    }
+    val mix = dayLightMix
+    val light =
+      when {
+        mix != null -> MiniMapLook.ofMix(mix)
+        tint === NightTint.night() -> MiniMapLook.night()
+        else -> MiniMapLook.neutral()
+      }
+    return light.withMoving(particlesRunning && !isMotionReduced)
+  }
+
   /** Whether the overlay sections of the mini map are blended instead of drawn as squares. */
   public var smoothOverlay: Boolean by mutableStateOf(false)
 
@@ -528,6 +551,7 @@ constructor(
       MapEffect.CALM_ZOOM_OUT -> calmZoomOut = shown
       MapEffect.BLENDED_ANIMATIONS -> blendedAnimations = shown
       MapEffect.DARK_WITHOUT_POWER -> showDarkWithoutPower(shown)
+      MapEffect.GPU_MINI_MAP -> gpuMiniMap = shown
     }
   }
 

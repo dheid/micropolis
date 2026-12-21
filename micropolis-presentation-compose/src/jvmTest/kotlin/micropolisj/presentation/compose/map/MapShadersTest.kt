@@ -33,6 +33,7 @@ class MapShadersTest {
         "contactShade",
         "waterDepth",
         "cloudShadow",
+        "miniMap",
       )
   }
 

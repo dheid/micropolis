@@ -4,10 +4,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -19,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.PI
 import kotlinx.coroutines.channels.Channel
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.map.TileFrames
@@ -28,8 +31,13 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.effect.MiniMapLook
+import micropolisj.presentation.client.maplook.effect.MiniMapWater
+import micropolisj.presentation.client.minimap.FrameGlide
 import micropolisj.presentation.client.minimap.MiniMapScene
 import micropolisj.presentation.client.minimap.ViewFrame
+import micropolisj.presentation.compose.effect.rememberLoopClock
+import micropolisj.presentation.compose.map.LocalGpuRendering
 
 private const val TILE = MiniMapScene.TILE_SIZE
 private val WHITE = Color.White
@@ -45,6 +53,10 @@ private val FOLLOWING_OVERLAYS =
  * map outlined; the zone filter map shows what [filter] lets through. A changed tile is drawn again
  * alone; the overlay sections are drawn over it, as hard squares or, with [smoothOverlay], blended
  * into each other. The tiles come from the [graphics] set.
+ *
+ * With a [look] and a GPU a shader draws the picture sharply at every scale, lit by the look on the
+ * map of the zones (the overlays keep their colors), with shimmering water and a glowing frame that
+ * glides to its new place; all of it stands still while the look does not move.
  */
 @Composable
 internal fun MiniMapPicture(
@@ -55,11 +67,26 @@ internal fun MiniMapPicture(
   filter: ZoneFilter = ZoneFilter.open(),
   graphics: GraphicsSet = GraphicsSet.classic(),
   smoothOverlay: Boolean = false,
+  look: MiniMapLook? = null,
 ) {
+  // the look needs a GPU; without one the picture stays as it was
+  val shaded = look != null && LocalGpuRendering.current
   val frames = remember { TileFrames.load() }
   val images = remember(graphics) { MiniMapTileImages(frames, graphics) }
   val tiles = remember(city) { AnimatedTiles(city.tiles()) }
   val map = remember(city, filter, images) { MiniMapBitmap(city, tiles, images, filter) }
+  var hasWater by remember(city) { mutableStateOf(MiniMapWater.isIn(city.tiles())) }
+  val shimmering = shaded && look.isMoving() && state == MapState.ALL
+  val phase by
+    rememberLoopClock(
+      lit = { hasWater },
+      isOn = shimmering,
+      isReduced = false,
+      framesPerSecond = MiniMapLook.SHIMMER_FRAMES_PER_SECOND,
+      periodMillis = SHIMMER_PERIOD_MILLIS,
+    )
+  val shading = remember { MiniMapShading() }
+  val shownFrame by rememberGlidingFrame(frame, shaded && look.isMoving())
   var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
   val overlay = remember(shades) { overlayPicture(shades) }
   val section = shades.firstOrNull()?.size() ?: 1
@@ -106,6 +133,7 @@ internal fun MiniMapPicture(
         }
 
         override fun wholeMapChanged() {
+          hasWater = MiniMapWater.isIn(city.tiles())
           tiles.restartAll()
           map.draw(state)
           shades = MiniMapScene.shades(city, state)
@@ -123,12 +151,18 @@ internal fun MiniMapPicture(
   Canvas(modifier) {
     version.let {}
     val scale = size.width / map.image().width
-    drawImage(
-      map.image(),
-      dstOffset = IntOffset.Zero,
-      dstSize = IntSize(size.width.toInt(), size.height.toInt()),
-      filterQuality = FilterQuality.None,
-    )
+    if (shaded) {
+      val shimmerPhase = if (shimmering && hasWater) phase * PHASE_PER_MILLI else null
+      // the overlays and their legends keep their colors, so only the map of the zones is tinted
+      shading.draw(this, map.image(), look.takeIf { state == MapState.ALL }, shimmerPhase)
+    } else {
+      drawImage(
+        map.image(),
+        dstOffset = IntOffset.Zero,
+        dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+        filterQuality = FilterQuality.None,
+      )
+    }
     if (overlay != null) {
       drawImage(
         overlay,
@@ -142,16 +176,30 @@ internal fun MiniMapPicture(
         filterQuality = if (smoothOverlay) FilterQuality.High else FilterQuality.None,
       )
     }
-    frame?.let { outline(it, scale) }
+    shownFrame?.let { outline(it, scale, glow = shaded) }
   }
 }
 
+// the shimmer wave comes round twelve times in a period, so that the loop of the clock is seamless
+private const val SHIMMER_PERIOD_MILLIS = 60_000
+private const val SHIMMER_WAVES = 12
+private const val PHASE_PER_MILLI = (2 * PI * SHIMMER_WAVES / SHIMMER_PERIOD_MILLIS).toFloat()
+
+// the opacity of the two lines of the glow, which fall off with the distance from the frame
+private const val INNER_GLOW = 0.35f
+private const val OUTER_GLOW = 0.15f
+
 // three one-pixel frames, one pixel apart, so that the frame shows on light and dark tiles
-private fun DrawScope.outline(frame: ViewFrame, scale: Float) {
+private fun DrawScope.outline(frame: ViewFrame, scale: Float, glow: Boolean) {
   val x = (frame.x * TILE).toInt()
   val y = (frame.y * TILE).toInt()
   val width = (frame.width * TILE).toInt()
   val height = (frame.height * TILE).toInt()
+  if (glow) {
+    // two more lines of falling opacity make a soft glow, without a blur pass
+    frameLine(YELLOW.copy(alpha = OUTER_GLOW), x - 4, y - 4, width + 8, height + 8, scale)
+    frameLine(YELLOW.copy(alpha = INNER_GLOW), x - 3, y - 3, width + 6, height + 6, scale)
+  }
   frameLine(WHITE, x - 2, y - 2, width + 2, height + 2, scale)
   frameLine(BLACK, x, y, width + 2, height + 2, scale)
   frameLine(YELLOW, x - 1, y - 1, width + 2, height + 2, scale)
@@ -173,3 +221,31 @@ private fun DrawScope.frameLine(
     style = Stroke(width = scale),
   )
 }
+
+/**
+ * The frame to draw: [frame] itself, or with [glides] the frame on its way from the one shown to
+ * [frame], quickly at first and then more slowly, for `FrameGlide.GLIDE_MILLIS`; it asks for frames
+ * only during the glide.
+ */
+@Composable
+private fun rememberGlidingFrame(frame: ViewFrame?, glides: Boolean): State<ViewFrame?> {
+  val shown = remember { mutableStateOf(frame) }
+  LaunchedEffect(frame, glides) {
+    val from = shown.value
+    if (!glides || from == null || frame == null || from == frame) {
+      shown.value = frame
+      return@LaunchedEffect
+    }
+    val start = withFrameNanos { it }
+    var passed = 0L
+    while (passed < FrameGlide.GLIDE_MILLIS) {
+      withFrameNanos { now ->
+        passed = (now - start) / NANOS_PER_MILLI
+        shown.value = FrameGlide.between(from, frame, passed)
+      }
+    }
+  }
+  return if (glides) shown else rememberUpdatedState(frame)
+}
+
+private const val NANOS_PER_MILLI = 1_000_000L

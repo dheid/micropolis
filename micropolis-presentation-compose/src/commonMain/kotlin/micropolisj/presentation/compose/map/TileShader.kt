@@ -542,6 +542,35 @@ internal const val FIREWORK_BURST =
   }
   """
 
+/**
+ * The small map (#1235): the picture sampled as [SHARP_BILINEAR] samples it, so that it stays sharp
+ * at every scale, with its colors multiplied by [tint] (the light of the large map in a weaker
+ * version). Where a pixel is blue (water), [shimmer] varies the brightness by at most that share
+ * with a slow wave over the position and the [phase]. The coordinates are those of the picture,
+ * [scale] is the size of one of its pixels on the screen.
+ */
+internal const val MINI_MAP_SHADER =
+  """
+  uniform shader content;
+  uniform float2 scale;
+  uniform half3 tint;
+  uniform float shimmer;
+  uniform float phase;
+
+  half4 main(float2 position) {
+    float2 factor = max(scale, float2(1.0));
+    float2 inside = 0.5 - 0.5 / factor;
+    float2 pixel = floor(position);
+    float2 fromMiddle = position - pixel - 0.5;
+    float2 blend = (fromMiddle - clamp(fromMiddle, -inside, inside)) * factor + 0.5;
+    half4 color = content.eval(pixel + blend);
+    float isWater = step(0.15, color.b - color.r) * step(0.0, color.b - color.g);
+    float wave = sin(pixel.x * 0.9 + phase) * sin(pixel.y * 1.3 - phase);
+    half brightness = half(1.0 + shimmer * isWater * wave);
+    return half4(color.rgb * tint * brightness, color.a);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -565,4 +594,5 @@ internal val MAP_SHADERS: Map<String, String> =
     "toolPreview" to TOOL_PREVIEW_SHADER,
     "waterDepth" to WATER_DEPTH_SHADER,
     "cloudShadow" to CLOUD_SHADOW_SHADER,
+    "miniMap" to MINI_MAP_SHADER,
   )
