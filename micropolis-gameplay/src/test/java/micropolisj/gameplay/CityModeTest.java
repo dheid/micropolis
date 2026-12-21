@@ -69,12 +69,12 @@ class CityModeTest {
   }
 
   @Test
-  void aScenarioKeepsTheModeOfThePlayer() throws IOException {
+  void aScenarioTakesTheModeOfItsFile() throws IOException {
     byte[] file = TownFixture.town(5).getStorage().toBytes();
     City city = modernTown();
 
     city.getStorage().openScenario(new ByteArrayInputStream(file), Scenario.BOSTON);
 
-    assertThat(city.getSettings().getOptions().mode()).isEqualTo(GameMode.MODERN);
+    assertThat(city.getSettings().getOptions().mode()).isEqualTo(GameMode.CLASSIC);
   }
 }

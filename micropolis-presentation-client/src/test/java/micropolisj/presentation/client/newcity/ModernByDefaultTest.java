@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.scenario.Scenario;
-import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.sample.SampleCity;
 import micropolisj.presentation.client.scenario.ShippedScenario;
@@ -57,13 +56,21 @@ class ModernByDefaultTest {
   }
 
   @Test
-  void aScenarioStartsWithTheRulesOfTheModernMode() {
+  void aScenarioKeepsTheClassicRules() {
     City city = cityWithTheDefaultOptions();
 
     ShippedScenario.startIn(city.getStorage(), Scenario.DULLSVILLE);
 
-    assertThat(city.getSettings().getOptions().rules())
-        .containsExactlyInAnyOrder(CityRule.values());
+    assertThat(city.getSettings().getOptions().rules()).isEmpty();
+  }
+
+  @Test
+  void aScenarioStartsModernForAPlayerOfTheClassicMode() {
+    City city = cityOfNewCities(GameMode.CLASSIC);
+
+    ShippedScenario.startIn(city.getStorage(), Scenario.DULLSVILLE);
+
+    assertThat(city.getSettings().getOptions().mode()).isEqualTo(GameMode.MODERN);
   }
 
   @Test

@@ -647,7 +647,8 @@ The ones that shape most decisions:
   original game, graphics and rules; the modern mode is a superset with revised game graphics and sounds and deliberate
   deviations, each a switch of its own. The modern mode is the default (maintainer decision of 2026-12-21, replacing
   the classic default of #226), because players should see the current game first; classic is one switch away. The
-  city file stores the mode; a file without one (older files, the sample cities) plays modern with every rule off, so
+  city file stores the mode; a file without one (older files, the sample cities, the scenarios) plays modern with every
+  rule off, so
   that it gets the modern look and keeps its classic simulation (maintainer decision of 2026-12-21,
   [SAVE_FORMAT.md](docs/SAVE_FORMAT.md)).
 - **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The renderer may
@@ -655,8 +656,8 @@ The ones that shape most decisions:
   smooth motion and higher resolution (milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the
   effects respect the reduced motion setting and a software renderer still shows a playable game.
-- **Toggles**: aids and changed rules can be switched off; the changed rules are on when a new city or a scenario
-  starts in or a city switches to the modern mode, off for a loaded file that stores no mode and always off in the
+- **Toggles**: aids and changed rules can be switched off; the changed rules are on when a new city starts in or a
+  city switches to the modern mode, off for a scenario or a loaded file that stores no mode and always off in the
   classic mode, so the original rules are one switch away.
 
 ---

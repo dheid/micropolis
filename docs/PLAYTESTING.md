@@ -119,10 +119,10 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `screenshot` | see [Pictures](#pictures)        | Write a PNG of the map or a panel and answer with its path                                                                       |
 | `quit`       |                                  | End the session                                                                                                                  |
 
-A city founded by `new`, `terrain` or `scenario` plays in the classic mode, unlike in the game, where the modern mode is
-the default, because the scripts, the expected answers of the tests and the shipped Berlin files they build were made
-with the classic rules; `set` with `MODERN_MODE` switches it. `load` takes the mode of the file, so a sample city or an
-older file, which stores none, plays modern with the classic rules ([SAVE_FORMAT.md](SAVE_FORMAT.md#mode-the-mode-of-the-game)).
+A city founded by `new` or `terrain` plays in the classic mode, unlike in the game, where the modern mode is the default,
+because the scripts, the expected answers of the tests and the shipped Berlin files they build were made with the
+classic rules; `set` with `MODERN_MODE` switches it. `scenario` and `load` take the mode of the file, so a scenario, a
+sample city or an older file, which stores none, plays modern with the classic rules, as in the game ([SAVE_FORMAT.md](SAVE_FORMAT.md#mode-the-mode-of-the-game)).
 
 Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `RAIL`, `PARK`, `RESIDENTIAL`,
 `COMMERCIAL`, `INDUSTRIAL`, `FIRE`, `POLICE`, `STADIUM`, `SEAPORT`, `POWERPLANT`, `NUCLEAR` and `AIRPORT`; `QUERY`

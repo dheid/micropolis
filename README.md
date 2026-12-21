@@ -238,10 +238,10 @@ chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on
 A city is played in one of two modes: **Modern** (the default) is a superset of the original game with its own
 graphics (none are drawn yet, so the tiles look the same) and changed rules, for example a query tool that names
 hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance; **Classic** is the
-original game. New cities and scenarios start in the mode of new cities in **Settings**, which is Modern until you
-choose Classic there; the sample cities and the city files of earlier versions store no mode and open with the modern
-look but the original rules, which you can switch on in **Options → Game Mode**, while a city that this version saves in
-the classic mode stays classic. **Options → Game Mode**
+original game. New cities start in the mode of new cities in **Settings**, which is Modern until you choose Classic
+there; the scenarios, the sample cities and the city files of earlier versions store no mode and open with the modern
+look but the original rules, so they play exactly as before, and you can switch the rules on in **Options → Game
+Mode**, while a city that this version saves in the classic mode stays classic. **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth

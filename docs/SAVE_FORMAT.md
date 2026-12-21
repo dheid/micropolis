@@ -171,9 +171,9 @@ unknown rules are dropped.
 
 A file without the section plays in the modern mode with every rule off (`GameMode.DEFAULT`, maintainer decisions of
 2026-12-21): it gets the modern look, while its simulation stays that of the original, so that it develops as before.
-These are the sample cities, the files of the classic editions and the classic cities of earlier releases. A
-scenario does not take the mode of its file but plays in the mode the player chose for new cities, in the modern mode
-with all its rules on. Only the code 0 is the classic mode; a code this game does not know plays modern too. A city that was loaded from a file with the 128-byte
+These are the scenarios, the sample cities, the files of the classic editions and the classic cities of earlier
+releases; a scenario takes the mode of its file whatever the player chose for new cities. Only the code 0 is the
+classic mode; a code this game does not know plays modern too. A city that was loaded from a file with the 128-byte
 header of a classic edition is saved without sections and therefore loses the mode, as it loses the section `BDGT`, so
 it opens in the modern mode again.
 

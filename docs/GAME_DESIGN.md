@@ -24,8 +24,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)). The modern mode is the default
   for new cities, the sample cities, the scenarios and files that store no mode, because players should see the current
   game first, and the classic mode is one switch away (maintainer decision of 2026-12-21, which replaces the classic
-  default of #226). The sample cities and files that store no mode get only the modern look: their rules stay
-  classic, so that their simulation does not change (maintainer decision of 2026-12-21).
+  default of #226). The scenarios, the sample cities and files that store no mode get only the modern look: their
+  rules stay classic, so that their simulation does not change (maintainer decisions of 2026-12-21).
   There is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles,
   sprites, animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map.
   Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
@@ -39,9 +39,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - The monster appears next to the river tile found for it. A typo in the original (`!done == 0`) puts every monster
     at the map center instead, and none without a river.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings; the changed rules are all on when
-  a new city or a scenario starts in or a city switches to the modern mode, all off in a loaded file that stores no
-  mode and in the classic mode, so that the original feel is always
-  one click away; every deviation of the modern mode is a switch of its own, documented in the PR.
+  a new city starts in or a city switches to the modern mode, all off in a scenario, in a loaded file that stores no
+  mode and in the classic mode, so that the original feel is always one click away; every deviation of the modern mode is a switch of its own, documented in the PR.
   - Roads and rails under power lines decay (`CityRule.DECAYING_POWER_CROSSINGS`,
     [#438](https://github.com/dheid/micropolis/issues/438)): a neglected transport budget shows everywhere, and the power
     line stays. The original never decays these crossings.
