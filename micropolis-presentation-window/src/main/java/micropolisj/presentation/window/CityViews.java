@@ -41,8 +41,7 @@ record CityViews(
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
     sidePanel.setCity(
-        city.getEvaluation(),
-        () -> city.getSettings().getOptions().gameLevel(),
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
         city.getHistory().getChronicle());
     demand.accept(city.getDemand(), city.getCityEvents());

@@ -11,6 +11,9 @@ public interface TripStatistics {
    */
   OptionalInt getArrivedPercent();
 
+  /** The share of the year before the last one, empty if that year had no trip or is unknown. */
+  OptionalInt getArrivedPercentBefore();
+
   /** The trips of the last year that found no destination in reach. */
   int getTripsWithoutDestination();
 

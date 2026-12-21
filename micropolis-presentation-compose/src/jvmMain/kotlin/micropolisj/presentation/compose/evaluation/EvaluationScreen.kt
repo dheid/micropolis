@@ -68,6 +68,7 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
     Entry(guiText("stats-net-migration"), reading.migration)
     Entry(guiText("stats-assessed-value"), reading.assessedValue)
     Entry(guiText("stats-category"), reading.cityClass)
+    reading.trips?.let { TripsEntry(it) }
   }
 }
 
@@ -104,6 +105,25 @@ private fun rememberReading(
     val detach: () -> Unit = { events.unsubscribe(listener) }
     detach
   }
+
+/** The line of the share of the trips that arrive, read out with label, value and change. */
+@Composable
+private fun TripsEntry(trips: TripsReading) {
+  val label = guiText("stats-trips")
+  val changeLabel = guiText("city-score-change")
+  val description =
+    trips.change?.let { "$label ${trips.value}, $changeLabel $it" } ?: "$label ${trips.value}"
+  Row(
+    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+      contentDescription = description
+    },
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+  ) {
+    Text(label, Modifier.weight(1f), style = MicropolisTheme.type.caption)
+    Text(trips.value, style = MicropolisTheme.type.value)
+    trips.change?.let { Text(it, style = MicropolisTheme.type.caption) }
+  }
+}
 
 @Composable
 private fun Heading(text: String) {
@@ -142,6 +162,7 @@ private data class EvaluationReading(
   val cityClass: String,
   val score: String,
   val scoreChange: String,
+  val trips: TripsReading?,
 ) {
   companion object {
     fun of(model: EvaluationModel): EvaluationReading =
@@ -157,9 +178,14 @@ private data class EvaluationReading(
         cityClass = model.cityClassText,
         score = model.scoreText,
         scoreChange = model.scoreChangeText,
+        trips =
+          model.tripsText.map { TripsReading(it, model.tripsChangeText.orElse(null)) }.orElse(null),
       )
   }
 }
+
+/** The share of the trips that arrive and its change against the evaluation before, if known. */
+private data class TripsReading(val value: String, val change: String?)
 
 /** Tells the table to read the evaluation again. */
 private class RedrawOnEvaluation(private val changed: () -> Unit) : CityListener {

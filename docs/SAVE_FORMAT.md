@@ -225,15 +225,16 @@ time, the population and the checkpoint (`CheckpointCodec`): the number of the l
 and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
 the layout. A moment keeps the layout it was taken in, so a file may hold several.
 
-| Layout |   `StateLayout`   |                            Adds                            |
-|--------|-------------------|------------------------------------------------------------|
-| 1      | `TIMELINES`       | The state of the first timeline files (#1151)              |
-| 2      | `STATION_LISTS`   | The stations each fire and police coverage spreads (#1185) |
-| 3      | `VISITS`          | The visits of the trips (#1242)                            |
-| 4      | `LOAN`            | The debt and the accrued interest of the loan (#1186)      |
-| 5      | `TRAFFIC_TREND`   | The averages that tell whether the traffic rises (#1273)   |
-| 6      | `TRIP_CENSUS`     | The counts of how the trips of the zones ended (#1274)     |
-| 7      | `TRAFFIC_HISTORY` | The series of the traffic average in the history (#1280)   |
+| Layout |   `StateLayout`   |                            Adds                             |
+|--------|-------------------|-------------------------------------------------------------|
+| 1      | `TIMELINES`       | The state of the first timeline files (#1151)               |
+| 2      | `STATION_LISTS`   | The stations each fire and police coverage spreads (#1185)  |
+| 3      | `VISITS`          | The visits of the trips (#1242)                             |
+| 4      | `LOAN`            | The debt and the accrued interest of the loan (#1186)       |
+| 5      | `TRAFFIC_TREND`   | The averages that tell whether the traffic rises (#1273)    |
+| 6      | `TRIP_CENSUS`     | The counts of how the trips of the zones ended (#1274)      |
+| 7      | `TRAFFIC_HISTORY` | The series of the traffic average in the history (#1280)    |
+| 8      | `TRIP_HISTORY`    | The share of the trips that arrived the year before (#1275) |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

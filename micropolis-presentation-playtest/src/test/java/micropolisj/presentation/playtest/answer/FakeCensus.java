@@ -35,6 +35,11 @@ record FakeCensus(CensusView real, OptionalInt arrivedPercent)
   }
 
   @Override
+  public OptionalInt getArrivedPercentBefore() {
+    return OptionalInt.empty();
+  }
+
+  @Override
   public int getTripsWithoutDestination() {
     return 0;
   }

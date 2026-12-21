@@ -68,8 +68,7 @@ public final class ComposeCityPainter implements CityPainter {
 
   private static byte[] evaluation(City city, Locale locale) {
     EvaluationModel model =
-        new EvaluationModel(
-            city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel());
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus());
     return PlaytestPictures.evaluation(model, city.getCityEvents(), locale);
   }
 

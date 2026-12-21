@@ -46,6 +46,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
+import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
@@ -227,8 +228,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
     sidePanel.setCity(
-        first.getEvaluation(),
-        () -> first.getSettings().getOptions().gameLevel(),
+        EvaluationModel.create(first.getEvaluation(), first.getSettings(), first.getCensus()),
         first.getCityEvents(),
         first.getHistory().getChronicle());
     views =
