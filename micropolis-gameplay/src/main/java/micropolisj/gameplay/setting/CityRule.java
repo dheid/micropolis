@@ -104,7 +104,13 @@ public enum CityRule {
   NEAREST_POWER_FIRST(25),
 
   /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
-  VALUED_PUBLIC_BUILDINGS(23);
+  VALUED_PUBLIC_BUILDINGS(23),
+
+  /**
+   * The center of the city, from which land value and the attraction of shops are measured, moves
+   * at most one tile per scan towards the center of mass of the zones (#1312).
+   */
+  SLOW_CITY_CENTER(26);
 
   @Getter private final int bit;
 }

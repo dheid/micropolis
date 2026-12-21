@@ -14,7 +14,7 @@ class PopulationDensityScanTest {
 
   private final City city = new City(parts);
   private final PopulationDensityScan scan =
-      new PopulationDensityScan(parts.getMap(), parts.getZones());
+      new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings());
 
   private void zone() {
     TownFixture.buildOk(city, MicropolisTool.COMMERCIAL, 40, 30);

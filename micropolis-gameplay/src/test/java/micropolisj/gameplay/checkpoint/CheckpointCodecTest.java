@@ -86,7 +86,7 @@ class CheckpointCodecTest {
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {0, 10, Integer.MAX_VALUE})
+  @ValueSource(ints = {0, 11, Integer.MAX_VALUE})
   void rejectsALayoutThatThisGameDoesNotKnow(int layout) throws IOException {
     byte[] damaged = bytes(busyCheckpoint());
     ByteBuffer.wrap(damaged).putInt(0, layout);

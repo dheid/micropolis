@@ -31,6 +31,9 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   private final PollutionLandValueScan landScan;
   private final CrimeScan crimes;
 
+  /** Whether the center of the city can be trusted as a starting point. */
+  @Getter private final CityCenterTrust centerTrust;
+
   @Getter private final TrafficMap traffic;
 
   @Getter private final VisitMap visits;
@@ -62,7 +65,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     this.growthRate = growthRate;
     int width = map.getWidth();
     int height = map.getHeight();
-    populationScan = new PopulationDensityScan(map, zones);
+    populationScan = new PopulationDensityScan(map, zones, settings);
+    centerTrust = populationScan.getTrust();
     traffic = new TrafficMap(width, height);
     landScan =
         new PollutionLandValueScan(map, populationScan, traffic.getDensity(), random, settings);
