@@ -22,6 +22,12 @@ public final class TripRoads {
   /** The cost of a tile of road or rail; above 1, so that other costs can be finer than a tile. */
   public static final int STEP_COST = 10;
 
+  /**
+   * The most steps of a trip, twice the distance of the random walk of the original, because a
+   * driver who knows the way gets further.
+   */
+  public static final int MAX_ROUTE_STEPS = 60;
+
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
 

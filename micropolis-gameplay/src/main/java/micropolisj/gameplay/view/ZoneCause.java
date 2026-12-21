@@ -5,6 +5,10 @@ package micropolisj.gameplay.view;
  * front end names each cause together with what the player can do about it.
  */
 public enum ZoneCause {
+  /** No road or rail touches the zone, so its trips cannot start. */
+  NO_ROAD,
+  /** A road touches the zone, but its trips find no destination within reach. */
+  NO_DESTINATION_IN_REACH,
   /** The zone gets no power. */
   NO_POWER,
   /** The city does not ask for more zones of this kind. */

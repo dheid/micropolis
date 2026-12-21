@@ -83,6 +83,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     down), so that land beside a main line is worth less and the best-known exploit of the original, a city of nothing
     but tracks with the best land values for free, no longer works. An idle track emits nothing, and the query names
     `BUSY_RAILS_NEARBY` when rails are the main source of the pollution of a place.
+  - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
+    a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
+    `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
+    first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
+    no fixed answer, so without the rule the query names neither.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

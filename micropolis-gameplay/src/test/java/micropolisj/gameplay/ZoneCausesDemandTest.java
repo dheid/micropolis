@@ -6,6 +6,7 @@ import java.util.List;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.view.ZoneCause;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,9 @@ class ZoneCausesDemandTest {
             city.getCityMap(),
             overlays,
             demand,
-            new PollutionSources(city.getCityMap(), new RailNoise(none, city.getSettings())))
+            new PollutionSources(city.getCityMap(), new RailNoise(none, city.getSettings())),
+            city.getSettings(),
+            new TripCheck(city.getCityMap()))
         .causesAt(X, Y);
   }
 

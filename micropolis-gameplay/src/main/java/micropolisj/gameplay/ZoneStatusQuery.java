@@ -12,6 +12,7 @@ import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
@@ -72,7 +73,9 @@ final class ZoneStatusQuery implements ZoneQuery {
             map,
             scans.getViews(),
             demand,
-            new PollutionSources(map, new RailNoise(scans.getViews().trafficDensity(), settings)));
+            new PollutionSources(map, new RailNoise(scans.getViews().trafficDensity(), settings)),
+            settings,
+            new TripCheck(map));
   }
 
   @Override

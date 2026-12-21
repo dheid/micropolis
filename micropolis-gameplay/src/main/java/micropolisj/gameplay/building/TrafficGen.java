@@ -36,9 +36,6 @@ import micropolisj.gameplay.sprite.Sprites;
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
 
-  /** Twice the distance of the random walk, because a driver who knows the way gets further. */
-  private static final int MAX_ROUTE_STEPS = 60;
-
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
   private final CityMap map;
@@ -52,7 +49,7 @@ final class TrafficGen {
    * position is saved for every odd step and each dead end removes one but adds 4 steps, so at most
    * half of the maximum distance is saved at once. The cheapest route saves half of its steps.
    */
-  private final int[] positions = new int[MAX_ROUTE_STEPS / 2];
+  private final int[] positions = new int[TripRoads.MAX_ROUTE_STEPS / 2];
 
   private final CitySettings settings;
   private final RouteSearch routes;
@@ -130,7 +127,7 @@ final class TrafficGen {
             routes,
             mapX,
             mapY,
-            MAX_ROUTE_STEPS,
+            TripRoads.MAX_ROUTE_STEPS,
             settings.has(CityRule.CONGESTION_COSTS),
             sendsOnFromFullDestinations());
   }
