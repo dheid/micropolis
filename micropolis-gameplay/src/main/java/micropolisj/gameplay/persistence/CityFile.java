@@ -45,7 +45,7 @@ public final class CityFile {
       CityFileCodec.readHistory(history, in);
       CityRecord city = CityFileCodec.readRecord(in);
       CityFileCodec.readMap(map, in);
-      CityRecord withSections = CityFileSections.read(in, city);
+      CityRecord withSections = CityFileSections.read(in, city, history);
       MapSanitizer.sanitize(map);
       return RecordSanitizer.sanitize(withSections).withFileHeader(content.header());
     }
@@ -81,7 +81,7 @@ public final class CityFile {
     CityFileCodec.writeRecord(city, out);
     CityFileCodec.writeMap(map, dozeable, out);
     if (!city.fileHeader().isPresent()) {
-      CityFileSections.write(out, city);
+      CityFileSections.write(out, city, history);
     }
     out.flush();
   }

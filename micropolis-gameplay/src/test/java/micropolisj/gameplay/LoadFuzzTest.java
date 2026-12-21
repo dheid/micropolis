@@ -49,6 +49,7 @@ class LoadFuzzTest {
     byte[] withLoan = town.getStorage().toBytes();
     byte[] truncatedLoan = withSection(city, 4, 1);
     byte[] negativeLoan = withSection(city, 8, -5, -7);
+    byte[] truncatedTraffic = withSection(city, 100, "TRAF", 1, 2, 3);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
     byte[] withOverlay = Arrays.copyOf(city, OVERLAY_FILE_LENGTH);
@@ -65,6 +66,7 @@ class LoadFuzzTest {
             withLoan,
             truncatedLoan,
             negativeLoan,
+            truncatedTraffic,
             city,
             withHeader,
             withOverlay,
@@ -77,9 +79,13 @@ class LoadFuzzTest {
    * The classic layout followed by one section LOAN that claims the length and holds the values.
    */
   private static byte[] withSection(byte[] city, int length, int... values) {
+    return withSection(city, length, "LOAN", values);
+  }
+
+  private static byte[] withSection(byte[] city, int length, String tag, int... values) {
     ByteBuffer file = ByteBuffer.allocate(city.length + 14 + 8 + values.length * Integer.BYTES);
     file.put(city).put("SECTIONS".getBytes(US_ASCII)).putShort((short) 1);
-    file.put("LOAN".getBytes(US_ASCII)).putInt(length);
+    file.put(tag.getBytes(US_ASCII)).putInt(length);
     for (int value : values) {
       file.putInt(value);
     }

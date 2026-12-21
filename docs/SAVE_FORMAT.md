@@ -133,6 +133,16 @@ buildings) counts as past. The loader rejects a section that is too short or cla
 entries with unknown codes, sets negative times to 0 and ignores what follows the entries. The writer puts the section
 last and appends zero bytes where the file would otherwise be 27,248 to 27,264 bytes long (see above).
 
+### `TRAF`: the traffic history
+
+The series of the traffic graph has 240 values, the oldest first, as the other series of the history. The classic
+layout has no room for it, so the section holds 240 unsigned bytes, 0 to 255 each.
+
+The writer writes the section only when one value is not 0, so that a classic city and a new city keep the bytes they
+always had. It comes before the chronicle, which stays last. A file without the section loads with an empty series.
+The loader rejects a section shorter than 240 bytes as damaged and ignores what follows the 240 values. Releases before
+the section skip it (a new section keeps the format version), so they load the city without its curve.
+
 ### `LOAN`: the loan of the modern mode
 
 A city of the modern mode with the rule `MUNICIPAL_LOAN` may borrow money. The section keeps what it owes, so that
