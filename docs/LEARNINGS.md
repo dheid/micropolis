@@ -270,6 +270,9 @@ a general rule, and delete it once it is fixed or no longer true.
   the narrowest width.
 - 2026-12-21 – A pixel test of the large map must check a pixel away from the query card, which is drawn at the tile of
   the answer (`CityMapRouteLineTest`).
+- 2026-12-21 – The game ships no font, so a text test measures the system's default: wider DejaVu Sans on the CI
+  runners than Noto Sans locally, and `RulesWrapTest` passed locally and failed in CI – run a test that checks line
+  breaks also with `FONTCONFIG_FILE` pointing to a fontconfig file that prepends `DejaVu Sans` to `sans-serif`.
 - 2026-12-21 – Find a text field in a Compose test with `hasSetTextAction()`, not by its English text, or the test fails
   in other locales; a text field without a label needs a fixed height (56 dp), or a dialog grows by 2 px while typing.
 - 2026-12-21 – Under strong skipping a composable redraws only for a new parameter – hand it a fresh immutable view

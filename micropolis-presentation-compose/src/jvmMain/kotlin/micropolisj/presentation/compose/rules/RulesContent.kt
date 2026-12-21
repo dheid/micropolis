@@ -49,8 +49,8 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the dialog keeps one size whatever group is chosen or searched: the search over the whole width,
 // the list of the groups beside the rules, and a list of the rules with room for eight of them
-private val GROUP_LIST_WIDTH = 184.dp
-private val RULES_WIDTH = 716.dp
+private val GROUP_LIST_WIDTH = 200.dp
+private val RULES_WIDTH = 700.dp
 private val LIST_HEIGHT = 400.dp
 private val BUTTON_HEIGHT = 32.dp
 private val BUTTON_PADDING = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
