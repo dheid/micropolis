@@ -153,8 +153,9 @@ clamps both counters into the ranges above.
 
 ### `MODE`: the mode of the game
 
-A city is played as the original game or in the modern mode. The section holds a 32-bit and a 64-bit integer, and only a
-modern city writes it, so that the file of a classic city does not change.
+A city is played as the original game or in the modern mode. The section holds a 32-bit and a 64-bit integer. Every city
+writes it, a classic one too, because a file without it plays in the modern mode; releases up to 3.4 wrote it only for
+a modern city.
 
 | Value |                                     Content                                     |
 |-------|---------------------------------------------------------------------------------|
@@ -168,9 +169,13 @@ the rules that are on are stored, so a rule that a later release adds is off in 
 changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
 unknown rules are dropped.
 
-A file without the section is a classic city, and so is a code this game does not know. A city that was loaded from a
-file with the 128-byte header of a classic edition is saved without sections and therefore loses the mode, as it loses
-the section `BDGT`.
+A file without the section plays in the modern mode with every rule off (`GameMode.DEFAULT`, maintainer decisions of
+2026-12-21): it gets the modern look, while its simulation stays that of the original, so that it develops as before.
+These are the sample cities, the files of the classic editions and the classic cities of earlier releases. A
+scenario does not take the mode of its file but plays in the mode the player chose for new cities, in the modern mode
+with all its rules on. Only the code 0 is the classic mode; a code this game does not know plays modern too. A city that was loaded from a file with the 128-byte
+header of a classic edition is saved without sections and therefore loses the mode, as it loses the section `BDGT`, so
+it opens in the modern mode again.
 
 ## Timeline file
 

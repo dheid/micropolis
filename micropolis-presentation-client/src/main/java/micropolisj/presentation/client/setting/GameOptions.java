@@ -88,7 +88,7 @@ public record GameOptions(
         /* updateCheck= */ false,
         /* cityClassProgress= */ false,
         /* miniMapVehicles= */ false,
-        GameMode.CLASSIC,
+        GameMode.DEFAULT,
         /* switchedOff= */ Set.of(),
         EffectQuality.HIGH,
         /* effectsOn= */ MapEffect.onByDefault());

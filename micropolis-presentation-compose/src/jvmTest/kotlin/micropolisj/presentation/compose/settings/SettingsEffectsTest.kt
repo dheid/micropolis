@@ -52,6 +52,9 @@ class SettingsEffectsTest {
     onNodeWithText("Modern Mode Effects").performClick()
   }
 
+  private fun classicOptions(): GameOptions =
+    GameOptions.defaults().withEffects(emptySet()).withNewCityMode(GameMode.CLASSIC)
+
   private fun ComposeUiTest.textCount(text: String, substring: Boolean = false): Int =
     onAllNodesWithText(text, substring).fetchSemanticsNodes().size
 
@@ -71,14 +74,14 @@ class SettingsEffectsTest {
 
   @Test
   fun disablesTheSwitchesInTheClassicMode() = runComposeUiTest {
-    show()
+    show(classicOptions())
 
     onNodeWithText("Night Look").assertIsNotEnabled()
   }
 
   @Test
   fun explainsWhyTheSwitchesAreDisabled() = runComposeUiTest {
-    show()
+    show(classicOptions())
 
     assertThat(textCount("These effects need the modern mode", substring = true)).isEqualTo(1)
   }

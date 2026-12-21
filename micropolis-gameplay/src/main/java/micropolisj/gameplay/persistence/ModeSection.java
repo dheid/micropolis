@@ -13,7 +13,8 @@ import micropolisj.gameplay.setting.GameMode;
 
 /**
  * The section of a city file that keeps the mode of the game and the rules of the modern mode that
- * are on; a classic city writes none.
+ * are on. Every city writes it, because a file without it plays in the {@link GameMode#DEFAULT}
+ * mode, so that a classic city stays classic.
  */
 final class ModeSection {
 
@@ -32,12 +33,10 @@ final class ModeSection {
   }
 
   static void write(DataOutput out, CityRecord city) throws IOException {
-    if (city.mode() != GameMode.CLASSIC) {
-      out.writeInt(TAG);
-      out.writeInt(LENGTH);
-      out.writeInt(city.mode().getCode());
-      out.writeLong(toBits(city.rules()));
-    }
+    out.writeInt(TAG);
+    out.writeInt(LENGTH);
+    out.writeInt(city.mode().getCode());
+    out.writeLong(toBits(city.rules()));
   }
 
   /** Reads the mode and the rules and skips the values that a newer game may have appended. */

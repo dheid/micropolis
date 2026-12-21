@@ -5,12 +5,14 @@ import static micropolisj.gameplay.persistence.SectionedCity.HEIGHT;
 import static micropolisj.gameplay.persistence.SectionedCity.WIDTH;
 import static micropolisj.gameplay.persistence.SectionedCity.budgetSection;
 import static micropolisj.gameplay.persistence.SectionedCity.classicBytes;
+import static micropolisj.gameplay.persistence.SectionedCity.classicModeSection;
 import static micropolisj.gameplay.persistence.SectionedCity.savedBytes;
 import static micropolisj.gameplay.persistence.SectionedCity.section;
 import static micropolisj.gameplay.persistence.SectionedCity.sectioned;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.google.common.primitives.Bytes;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -34,23 +36,24 @@ class CityFileSectionsTest {
   }
 
   @Test
-  void writesTheFormatVersionAndTheBudgetAfterTheClassicLayout() throws IOException {
-    assertThat(savedBytes())
-        .isEqualTo(sectioned(1, budgetSection(36, 0, 0, 0, 0, 0, 9, 32, 1000, 1000)));
+  void writesTheFormatVersionTheBudgetAndTheModeAfterTheClassicLayout() throws IOException {
+    byte[] budget = budgetSection(36, 0, 0, 0, 0, 0, 9, 32, 1000, 1000);
+
+    assertThat(savedBytes()).isEqualTo(sectioned(1, Bytes.concat(budget, classicModeSection())));
   }
 
   @Test
   void readsAFileWithoutVersionAsBefore() throws IOException {
     Path file = written(classicBytes());
 
-    assertThat(read(file)).isEqualTo(ExampleCity.VALUES);
+    assertThat(read(file)).isEqualTo(ExampleCity.LOADED_WITHOUT_MODE);
   }
 
   @Test
   void skipsSectionsItDoesNotKnow() throws IOException {
     Path file = written(sectioned(1, section("MODS", 3, new byte[] {1, 2, 3})));
 
-    assertThat(read(file)).isEqualTo(ExampleCity.VALUES);
+    assertThat(read(file)).isEqualTo(ExampleCity.LOADED_WITHOUT_MODE);
   }
 
   @Test
