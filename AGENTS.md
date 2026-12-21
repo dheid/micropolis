@@ -778,7 +778,7 @@ milestones.
    they report instead of going around them.
 10. **Update the documentation** if you learned something future agents need (section 11).
 
-In Claude Code, the project skills `/work-on-issue <n>`, `/triage-issue <n>`, `/open-pr` and `/release-news` (`.claude/skills/`) walk through these
+In Claude Code, the project skills `/work-on-issue <n>`, `/work-on-milestone <n>` (all issues of a milestone through subagents, merged locally into one pull request), `/triage-issue <n>`, `/open-pr` and `/release-news` (`.claude/skills/`) walk through these
 steps and the issue rules with ready commands, and `/play-check <what>` starts the game in a virtual display, drives it
 and takes screenshots for step 5; they refer to this file instead of repeating it.
 
