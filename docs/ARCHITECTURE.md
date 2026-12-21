@@ -239,7 +239,9 @@ micropolisj
     │                     minimap, newcity, notification, prompt, report, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
-    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too)
+    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),
+    │                     flow (the flow lines along busy roads of the traffic map: FlowPicture, FlowShading and TrafficMapWatch, which tells the large
+    │                     map whether the small map shows the traffic map)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
