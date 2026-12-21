@@ -10,11 +10,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class MapEffectDefaultTest {
-  private static final Set<MapEffect> OFF_BY_DEFAULT =
-      EnumSet.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT);
+  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(MapEffect.NIGHT_LOOK);
 
   @Test
-  void keepsOnlyTheNightLookAndTheDayLightOffByDefault() {
+  void keepsOnlyTheNightLookOffByDefault() {
     assertThat(Arrays.stream(MapEffect.values()).filter(effect -> !effect.isOnByDefault()).toList())
         .containsExactlyInAnyOrderElementsOf(OFF_BY_DEFAULT);
   }
@@ -30,6 +29,12 @@ class MapEffectDefaultTest {
   void readsAnEffectWithoutStoredPreferenceAsOnByDefault() {
     assertThat(new UserSettings(new FakePreferenceStore()).getOptions().effectsOn())
         .contains(MapEffect.SMOG);
+  }
+
+  @Test
+  void readsTheDayLightWithoutStoredPreferenceAsOn() {
+    assertThat(new UserSettings(new FakePreferenceStore()).getOptions().effectsOn())
+        .contains(MapEffect.DAY_LIGHT);
   }
 
   @Test
