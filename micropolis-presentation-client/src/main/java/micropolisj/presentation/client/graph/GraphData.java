@@ -10,6 +10,7 @@ package micropolisj.presentation.client.graph;
 
 import micropolisj.gameplay.statistics.HistoryView;
 
+/** What a curve of the graphs shows; {@link #TRAFFIC} only for a city in the modern mode. */
 public enum GraphData {
   RESPOP {
     @Override
@@ -46,7 +47,18 @@ public enum GraphData {
     public int[] series(HistoryView history) {
       return history.getPollution();
     }
+  },
+  TRAFFIC {
+    @Override
+    public int[] series(HistoryView history) {
+      return history.getTraffic();
+    }
   };
 
   public abstract int[] series(HistoryView history);
+
+  /** Whether the curve exists only for a city in the modern mode. */
+  public boolean isModernOnly() {
+    return this == TRAFFIC;
+  }
 }

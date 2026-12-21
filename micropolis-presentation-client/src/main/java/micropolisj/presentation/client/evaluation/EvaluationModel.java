@@ -10,11 +10,15 @@ package micropolisj.presentation.client.evaluation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.IntSupplier;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import micropolisj.presentation.client.text.LocalizedNumbers;
@@ -30,6 +34,23 @@ public final class EvaluationModel {
 
   private final EvaluationView evaluation;
   private final IntSupplier gameLevel;
+  private final TripShare trips;
+
+  /** An evaluation without the share of the trips, as the classic mode shows it. */
+  public EvaluationModel(EvaluationView evaluation, IntSupplier gameLevel) {
+    this(evaluation, gameLevel, new TripShare(new NoTrips(), () -> false));
+  }
+
+  /**
+   * The evaluation of a city with its game level and, in the modern mode, the share of trips; the
+   * settings are asked each time, because the player replaces them.
+   */
+  public static EvaluationModel create(
+      EvaluationView evaluation, CitySettings settings, CensusView census) {
+    TripShare trips =
+        new TripShare(census.getTrips(), () -> settings.getOptions().mode() == GameMode.MODERN);
+    return new EvaluationModel(evaluation, () -> settings.getOptions().gameLevel(), trips);
+  }
 
   /** Whether any citizen voted on the mayor yet; a new city has no opinion. */
   public boolean hasOpinion() {
@@ -96,6 +117,16 @@ public final class EvaluationModel {
   public String getScoreChangeText() {
     int change = evaluation.getDeltaCityScore();
     return change > 0 ? "+" + number(change) : number(change);
+  }
+
+  /** The share of the trips that arrive; empty in the classic mode and while none is known. */
+  public Optional<String> getTripsText() {
+    return trips.getText();
+  }
+
+  /** The change of that share against the evaluation before, in percentage points. */
+  public Optional<String> getTripsChangeText() {
+    return trips.getChangeText();
   }
 
   private static String percent(int whole) {

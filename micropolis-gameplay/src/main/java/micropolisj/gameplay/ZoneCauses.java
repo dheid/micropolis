@@ -7,9 +7,17 @@ import static micropolisj.foundation.map.TileConstants.isZoneAny;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
+import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
+import micropolisj.gameplay.route.TripCheck;
+import micropolisj.gameplay.route.TripOutcome;
+import micropolisj.gameplay.route.TripSource;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.view.ZoneCause;
 
 /**
@@ -35,6 +43,8 @@ final class ZoneCauses {
   private final CityOverlays overlays;
   private final DemandView demand;
   private final PollutionSources pollutionSources;
+  private final CitySettings settings;
+  private final TripCheck trips;
 
   /** The causes at {@code x}, {@code y}, the most important first. */
   List<ZoneCause> causesAt(int x, int y) {
@@ -42,6 +52,7 @@ final class ZoneCauses {
     int tile = map.getTile(x, y);
     boolean building = isZoneAny(tile);
     if (building) {
+      addTripProblem(causes, x, y, tile);
       addSupplyProblems(causes, x, y, tile);
     }
     addTrafficAndAirProblems(causes, x, y);
@@ -50,6 +61,25 @@ final class ZoneCauses {
       causes.add(ZoneCause.REMOTE_LOCATION);
     }
     return causes;
+  }
+
+  /** Adds why the trips of a zone fail; only cheapest routes have an answer to give. */
+  private void addTripProblem(List<ZoneCause> causes, int x, int y, int tile) {
+    Optional<ZoneType> source = TripSource.sourceOf(tile);
+    if (source.isEmpty() || !settings.has(CityRule.CHEAPEST_ROUTES)) {
+      return;
+    }
+    // trips start at the center of the zone, whichever of its tiles was asked
+    TileSpec spec = Tiles.require(tile);
+    TripOutcome outcome =
+        trips.outcomeFor(source.get(), x - spec.getOwnerOffsetX(), y - spec.getOwnerOffsetY());
+    switch (outcome) {
+      case NO_ROAD -> causes.add(ZoneCause.NO_ROAD);
+      case NO_DESTINATION -> causes.add(ZoneCause.NO_DESTINATION_IN_REACH);
+      case ARRIVED -> {
+        // nothing to explain
+      }
+    }
   }
 
   private void addTrafficAndAirProblems(List<ZoneCause> causes, int x, int y) {

@@ -283,6 +283,9 @@ jams show the bottlenecks of your network and a shorter way relieves them. A bus
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
 Shops and industry that trips actually reach grow more readily, so a good road connection is worth it; the query card of a shop or a factory says how many visits it has.
 The city can borrow up to $10,000 and pays 10 % interest a year on the debt, which falls due with the yearly settlement of the taxes (the rule "Loans with interest"). You borrow and repay in the budget window, in steps of $1,000; its loan section shows the debt, the credit left and the interest of the running year, and stays while a debt is left even with the rule switched off.
+A rail has a capacity too: trips fill it a quarter as fast as a road, and a busy line costs more, so a single track no longer carries a whole city (the rule "Rail lines have a capacity").
+A shop or factory that is already full of visits sends further trips on to the next one, so a second commercial area relieves the roads to the first (the rule "Full shops and factories send trips on").
+A busy rail line pollutes a little, so that land beside a main line is worth less (the rule "Busy rail lines pollute").
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message

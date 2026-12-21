@@ -68,13 +68,14 @@ public final class ComposeCityPainter implements CityPainter {
 
   private static byte[] evaluation(City city, Locale locale) {
     EvaluationModel model =
-        new EvaluationModel(
-            city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel());
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus());
     return PlaytestPictures.evaluation(model, city.getCityEvents(), locale);
   }
 
   private static byte[] graphs(City city, Locale locale) {
-    GraphBoard board = new GraphBoard(city.getHistory(), city.getCityEvents());
+    GraphBoard board =
+        new GraphBoard(
+            city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     try {
       return PlaytestPictures.graphs(board, locale);
     } finally {

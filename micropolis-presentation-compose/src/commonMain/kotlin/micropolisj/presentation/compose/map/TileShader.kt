@@ -796,6 +796,57 @@ internal const val MINI_MAP_SHADER =
   }
   """
 
+/**
+ * The flow lines of the traffic map (#1230): bright dashes that run along busy roads. `flow` is the
+ * picture of `FlowMap`, two pixels for each tile (the look of the dashes, then the axes they run
+ * along), `tilePixels` the size of a tile in the pixels of the shader and `edge` the size of a
+ * screen pixel in tiles, which softens the edges of the dashes. A dash of a cycle covers its first
+ * 45 %. The green channel of the look holds the cycles a road passes in a period, which `phase` (0
+ * to 1) runs through, so that the dashes at 1 are where they were at 0.
+ */
+internal const val FLOW_LINE_SHADER =
+  """
+  uniform shader flow;
+  uniform float tilePixels;
+  uniform float edge;
+  uniform float phase;
+  uniform float maxSpacing;
+
+  // how much of the pixel a dash covers; `along` runs with the road, `across` is the distance
+  // from the middle of the road, both in tiles
+  float dashAt(float along, float across, float spacing, float cycles) {
+    float cycle = fract(along / spacing - cycles * phase);
+    float soft = max(edge / spacing, 0.0001);
+    float lengthwise = smoothstep(0.0, soft, cycle) * (1.0 - smoothstep(0.45 - soft, 0.45, cycle));
+    float half_width = max(0.08, 0.75 * edge);
+    float crosswise = 1.0 - smoothstep(half_width - edge * 0.5, half_width + edge * 0.5, abs(across));
+    return lengthwise * crosswise;
+  }
+
+  half4 main(float2 position) {
+    float2 at = position / tilePixels;
+    float2 tile = floor(at);
+    float2 fromMiddle = at - tile - 0.5;
+    float2 look_at = float2(tile.x * 2.0 + 0.5, tile.y + 0.5);
+    half4 look = flow.eval(look_at);
+    if (look.a < 0.5) {
+      return half4(0.0);
+    }
+    half4 axes = flow.eval(look_at + float2(1.0, 0.0));
+    float spacing = max(look.r * maxSpacing, 0.25);
+    float cycles = floor(float(look.g) * 255.0 + 0.5);
+    float dash = 0.0;
+    if (axes.r > 0.5) {
+      dash = max(dash, dashAt(at.x, fromMiddle.y, spacing, cycles));
+    }
+    if (axes.g > 0.5) {
+      dash = max(dash, dashAt(at.y, fromMiddle.x, spacing, cycles));
+    }
+    half strength = half(dash) * look.b;
+    return half4(half3(1.0, 0.97, 0.78) * strength, strength);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -824,6 +875,7 @@ internal val MAP_SHADERS: Map<String, String> =
     "colorGrade" to COLOR_GRADE_EFFECT,
     "highCloud" to HIGH_CLOUD_SHADER,
     "spriteUpscale" to SPRITE_UPSCALE,
+    "flowLines" to FLOW_LINE_SHADER,
   )
 
 /**

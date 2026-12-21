@@ -405,6 +405,11 @@ public final class TileConstants {
     return tile >= RAILBASE && tile < RESBASE;
   }
 
+  /** Any tile of a rail line, a rail under a power line too. */
+  public static boolean isRailLine(int tile) {
+    return tile >= RAILHPOWERV && tile <= LASTRAIL;
+  }
+
   public static boolean isRailAny(int tile) {
     checkArgument((tile & LOMASK) == tile);
 

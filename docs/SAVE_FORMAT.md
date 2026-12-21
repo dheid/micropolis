@@ -133,6 +133,16 @@ buildings) counts as past. The loader rejects a section that is too short or cla
 entries with unknown codes, sets negative times to 0 and ignores what follows the entries. The writer puts the section
 last and appends zero bytes where the file would otherwise be 27,248 to 27,264 bytes long (see above).
 
+### `TRAF`: the traffic history
+
+The series of the traffic graph has 240 values, the oldest first, as the other series of the history. The classic
+layout has no room for it, so the section holds 240 unsigned bytes, 0 to 255 each.
+
+The writer writes the section only when one value is not 0, so that a classic city and a new city keep the bytes they
+always had. It comes before the chronicle, which stays last. A file without the section loads with an empty series.
+The loader rejects a section shorter than 240 bytes as damaged and ignores what follows the 240 values. Releases before
+the section skip it (a new section keeps the format version), so they load the city without its curve.
+
 ### `LOAN`: the loan of the modern mode
 
 A city of the modern mode with the rule `MUNICIPAL_LOAN` may borrow money. The section keeps what it owes, so that
@@ -181,7 +191,7 @@ a modern city.
 
 The bits are those of `CityRule.getBit()`: 0 is `DECAYING_POWER_CROSSINGS`, 1 is `EXACT_QUERY_NAMES`, 2 is
 `EARTHQUAKE_NOTICE`, 3 is `GAUSSIAN_POLLUTION`, 4 is `ROAD_BOUND_COVERAGE`, 5 is `CHEAPEST_ROUTES`, 6 is
-`CONGESTION_COSTS`, 7 is `VISITS_DRIVE_GROWTH`, 8 is `RAILS_COUNT_AS_ROADS`, 9 is `MUNICIPAL_LOAN`. Only
+`CONGESTION_COSTS`, 7 is `VISITS_DRIVE_GROWTH`, 8 is `RAILS_COUNT_AS_ROADS`, 9 is `MUNICIPAL_LOAN`, 10 is `RAIL_CAPACITY`, 11 is `FULL_DESTINATIONS`, 12 is `RAIL_NOISE`. Only
 the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city never
 changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
 unknown rules are dropped.
@@ -215,12 +225,16 @@ time, the population and the checkpoint (`CheckpointCodec`): the number of the l
 and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
 the layout. A moment keeps the layout it was taken in, so a file may hold several.
 
-| Layout |  `StateLayout`  |                            Adds                            |
-|--------|-----------------|------------------------------------------------------------|
-| 1      | `TIMELINES`     | The state of the first timeline files (#1151)              |
-| 2      | `STATION_LISTS` | The stations each fire and police coverage spreads (#1185) |
-| 3      | `VISITS`        | The visits of the trips (#1242)                            |
-| 4      | `LOAN`          | The debt and the accrued interest of the loan (#1186)      |
+| Layout |   `StateLayout`   |                            Adds                             |
+|--------|-------------------|-------------------------------------------------------------|
+| 1      | `TIMELINES`       | The state of the first timeline files (#1151)               |
+| 2      | `STATION_LISTS`   | The stations each fire and police coverage spreads (#1185)  |
+| 3      | `VISITS`          | The visits of the trips (#1242)                             |
+| 4      | `LOAN`            | The debt and the accrued interest of the loan (#1186)       |
+| 5      | `TRAFFIC_TREND`   | The averages that tell whether the traffic rises (#1273)    |
+| 6      | `TRIP_CENSUS`     | The counts of how the trips of the zones ended (#1274)      |
+| 7      | `TRAFFIC_HISTORY` | The series of the traffic average in the history (#1280)    |
+| 8      | `TRIP_HISTORY`    | The share of the trips that arrived the year before (#1275) |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

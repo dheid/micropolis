@@ -65,6 +65,29 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     interest the funds cannot cover is added to the debt, and the funds never drop below zero. Repaying works at any
     time and with the rule off, a debt left over stays and keeps costing interest, so that switching the rule is no way
     to cancel it. A way out for a player short of funds that costs something later.
+  - A rail has a capacity (`CityRule.RAIL_CAPACITY`, only with cheapest routes,
+    [#1303](https://github.com/dheid/micropolis/issues/1303)): every trip adds 12 to the traffic of the rail tiles it
+    saves, a quarter of the 50 of a road trip, so a rail carries about four times what a road does. With congestion
+    costs a busy line costs further trips more, like a busy road, and a rail never calls the police helicopter. The
+    original lets a rail carry any number of trips at no cost, so that a single track between the zones beats a city of
+    roads; here it stays the answer to a jammed corridor, but not to a whole city.
+  - Full destinations send trips on (`CityRule.FULL_DESTINATIONS`, only with cheapest routes and visits driving growth,
+    [#1285](https://github.com/dheid/micropolis/issues/1285)): a trip first searches a destination whose visits are
+    below `FULL_VISITS` (192, three quarters of the range, about 12 arrivals without a decay), on the same roads and
+    within the same limits as today; only if there is none, it ends at the nearest one as before, so the rule changes
+    where a trip ends, never whether it arrives. The original sends every trip of a quarter to the single nearest shop,
+    whatever it holds; here a second commercial area relieves the roads to the first.
+  - Busy rail lines pollute (`CityRule.RAIL_NOISE`, only with rail capacity and cheapest routes,
+    [#1304](https://github.com/dheid/micropolis/issues/1304)): a rail tile of a density above 64 emits 25, above 192 it
+    emits 37, half of what a road of light (50) and of heavy traffic (75) emits in the tile data (the half of 75 rounded
+    down), so that land beside a main line is worth less and the best-known exploit of the original, a city of nothing
+    but tracks with the best land values for free, no longer works. An idle track emits nothing, and the query names
+    `BUSY_RAILS_NEARBY` when rails are the main source of the pollution of a place.
+  - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
+    a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
+    `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
+    first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
+    no fixed answer, so without the rule the query names neither.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

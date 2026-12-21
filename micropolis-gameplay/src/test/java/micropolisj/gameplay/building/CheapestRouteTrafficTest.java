@@ -11,6 +11,7 @@ import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.route.TripRoads;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class CheapestRouteTrafficTest {
 
   private static final int START_Y = 28;
   private static final int BYPASS_X = 15;
-  private static final int MAX_ROUTE_STEPS = 60;
+  private static final int MAX_ROUTE_STEPS = TripRoads.MAX_ROUTE_STEPS;
 
   private final CityParts parts = TownFixture.flatParts(1);
 
@@ -106,7 +107,8 @@ class CheapestRouteTrafficTest {
   }
 
   @Test
-  void aTripByRailLoadsNoRoad() {
+  void aTripByRailLoadsNoRoadWithoutRailCapacity() {
+    parts.getSettings().switchRule(CityRule.RAIL_CAPACITY, /* on= */ false);
     buildColumn(ROAD_X, 20, START_Y, LHRAIL);
     parts.getMap().setTile(ROAD_X, 19, COMBASE);
 

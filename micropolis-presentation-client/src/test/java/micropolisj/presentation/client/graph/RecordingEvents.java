@@ -38,4 +38,10 @@ final class RecordingEvents implements CityEventSource {
       listener.censusChanged();
     }
   }
+
+  void changeOptions() {
+    for (CityListener listener : List.copyOf(listeners)) {
+      listener.optionsChanged();
+    }
+  }
 }

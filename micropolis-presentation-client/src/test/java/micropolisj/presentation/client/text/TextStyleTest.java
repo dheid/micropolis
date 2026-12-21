@@ -36,7 +36,10 @@ class TextStyleTest {
           "main.progress_value",
           "main.progress_reached",
           "chronicle.citizens",
-          "chronicle.count");
+          "chronicle.count",
+          // the course after the level of the traffic of a road
+          "query.traffic.RISING",
+          "query.traffic.EASING");
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 

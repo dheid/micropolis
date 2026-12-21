@@ -61,9 +61,12 @@ abstract class GrowthZone extends BuildingBehavior {
    * @return 1 if traffic passed or none was sent, 0 if it failed, -1 if no road was found
    */
   final int driveResult(int population, int populationOdds, ZoneType zoneType) {
-    return population > getRandom().nextInt(populationOdds)
-        ? traffic.makeTraffic(zoneType, getXpos(), getYpos())
-        : 1;
+    if (population <= getRandom().nextInt(populationOdds)) {
+      return 1;
+    }
+    int result = traffic.makeTraffic(zoneType, getXpos(), getYpos());
+    getCensus().getTrips().record(result);
+    return result;
   }
 
   /** The score of a workplace with what the trips that arrive there add to it. */

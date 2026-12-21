@@ -29,6 +29,7 @@ public final class PollutionSources {
   private static final int COAL_PLANT = 15;
 
   private final CityMap map;
+  private final RailNoise railNoise;
 
   /** The kind of source that adds most pollution around {@code x}, {@code y}, if there is one. */
   public Optional<ZoneCause> mainSourceNear(int x, int y) {
@@ -36,17 +37,21 @@ public final class PollutionSources {
     for (int row = y - RADIUS; row <= y + RADIUS; row++) {
       for (int column = x - RADIUS; column <= x + RADIUS; column++) {
         if (map.testBounds(column, row)) {
-          addEmission(emitted, map.getTile(column, row));
+          addEmission(emitted, map.getTile(column, row), column, row);
         }
       }
     }
     return emitted.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
   }
 
-  private static void addEmission(Map<ZoneCause, Integer> emitted, int tile) {
+  private void addEmission(Map<ZoneCause, Integer> emitted, int tile, int x, int y) {
     int pollution = getPollutionValue(tile);
     if (pollution > 0) {
       emitted.merge(sourceOf(tile), pollution, Integer::sum);
+    }
+    int noise = railNoise.pollutionOf(tile, x, y);
+    if (noise > 0) {
+      emitted.merge(ZoneCause.BUSY_RAILS_NEARBY, noise, Integer::sum);
     }
   }
 

@@ -8,21 +8,17 @@
 
 package micropolisj.gameplay.building;
 
-import static micropolisj.foundation.map.TileConstants.LASTRAIL;
-import static micropolisj.foundation.map.TileConstants.POWERBASE;
-import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
-import static micropolisj.foundation.map.TileConstants.ROADBASE;
-
 import java.util.random.RandomGenerator;
-import micropolisj.foundation.map.ZonePerimeter;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.overlay.TrafficMap;
 import micropolisj.gameplay.overlay.VisitMap;
-import micropolisj.gameplay.route.RouteGrid;
+import micropolisj.gameplay.route.CongestedRoads;
 import micropolisj.gameplay.route.RouteSearch;
+import micropolisj.gameplay.route.TripRoads;
+import micropolisj.gameplay.route.TripSearches;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.Sprites;
 
@@ -30,16 +26,11 @@ import micropolisj.gameplay.sprite.Sprites;
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
  * CityRule#CONGESTION_COSTS}. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a cheapest route
- * counts as a visit.
+ * counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination full of visits is
+ * passed over (see {@link TripSearches}).
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
-
-  /** Twice the distance of the random walk, because a driver who knows the way gets further. */
-  private static final int MAX_ROUTE_STEPS = 60;
-
-  /** The cost of a tile of road or rail; above 1, so that other costs can be finer than a tile. */
-  private static final int STEP_COST = 10;
 
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
@@ -54,30 +45,13 @@ final class TrafficGen {
    * position is saved for every odd step and each dead end removes one but adds 4 steps, so at most
    * half of the maximum distance is saved at once. The cheapest route saves half of its steps.
    */
-  private final int[] positions = new int[MAX_ROUTE_STEPS / 2];
+  private final int[] positions = new int[TripRoads.MAX_ROUTE_STEPS / 2];
 
   private final CitySettings settings;
   private final RouteSearch routes;
 
-  /** The roads and rails a trip from {@link #routeSource} can take. */
-  private final RouteGrid roads =
-      new RouteGrid() {
-        @Override
-        public int costOf(int x, int y) {
-          return roadTest(x, y) ? STEP_COST : 0;
-        }
-
-        @Override
-        public boolean isGoal(int x, int y) {
-          return isBesideDestination(routeSource, x, y);
-        }
-      };
-
-  private final RouteGrid congestedRoads;
-
-  /** The zone type the current search starts from. */
-  private ZoneType routeSource = ZoneType.RESIDENTIAL;
-
+  private final TripRoads roads;
+  private final TripSearches searches;
   private final int width;
   private int positionCount;
   private int mapX;
@@ -93,12 +67,15 @@ final class TrafficGen {
     sprites = parts.getSprites();
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
-    congestedRoads = new CongestedRoads(roads, map, parts.getScans());
+    roads = new TripRoads(map);
+    searches = TripSearches.over(roads, map, parts.getScans(), settings);
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
-    if (findPerimeterRoad(xpos, ypos)) // look for road on this zone's perimeter
-    {
+    int start = roads.startAround(xpos, ypos); // look for road on this zone's perimeter
+    if (start >= 0) {
+      mapX = start % width;
+      mapY = start / width;
       if (drive(sourceZone)) // attempt to drive somewhere
       {
         // success; incr trafdensity
@@ -121,8 +98,7 @@ final class TrafficGen {
 
   /** Saves every second tile of the cheapest route, as the random walk does. */
   private boolean driveCheapestRoute(ZoneType sourceZone) {
-    routeSource = sourceZone;
-    int length = searchRoute();
+    int length = searches.search(routes, sourceZone, mapX, mapY);
     positionCount = 0;
     for (int step = 2; step < length; step += 2) {
       positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
@@ -132,17 +108,6 @@ final class TrafficGen {
       visits.addVisit(routes.routeX(length - 1), routes.routeY(length - 1));
     }
     return length > 0;
-  }
-
-  private int searchRoute() {
-    if (settings.has(CityRule.CONGESTION_COSTS)) {
-      int length = routes.searchWithinSteps(mapX, mapY, congestedRoads, MAX_ROUTE_STEPS);
-      // a jam changes the way of a trip, never whether it arrives
-      if (length > 0) {
-        return length;
-      }
-    }
-    return routes.search(mapX, mapY, roads, MAX_ROUTE_STEPS * STEP_COST);
   }
 
   private void setTrafficMem() {
@@ -157,47 +122,21 @@ final class TrafficGen {
       int tile = map.getTile(mapX, mapY);
       if (CongestedRoads.carriesTraffic(tile)) {
         addTrip();
+      } else if (CongestedRoads.isRail(tile) && hasRailCapacity()) {
+        traffic.addRailTrip(mapX, mapY);
       }
     }
+  }
+
+  /** The rule has an effect only with cheapest routes, not after the random walk. */
+  private boolean hasRailCapacity() {
+    return settings.has(CityRule.RAIL_CAPACITY) && settings.has(CityRule.CHEAPEST_ROUTES);
   }
 
   /** Counts a trip at the current position; a jam calls the police helicopter. */
   private void addTrip() {
     if (traffic.addTrip(mapX, mapY, random)) {
       sprites.sendCopterTo(mapX, mapY);
-    }
-  }
-
-  /** Looks for a road around the zone at the given position; traffic starts there. */
-  boolean findPerimeterRoad(int xpos, int ypos) {
-    mapX = xpos;
-    mapY = ypos;
-    for (int z = 0; z < ZonePerimeter.SIZE; z++) {
-      int tx = mapX + ZonePerimeter.columnOffset(z);
-      int ty = mapY + ZonePerimeter.rowOffset(z);
-
-      if (roadTest(tx, ty)) {
-        mapX = tx;
-        mapY = ty;
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private boolean roadTest(int tx, int ty) {
-    if (!map.testBounds(tx, ty)) {
-      return false;
-    }
-
-    char c = map.getTile(tx, ty);
-
-    if (c < ROADBASE) {
-      return false;
-    } else if (c > LASTRAIL) {
-      return false;
-    } else {
-      return c < POWERBASE || c >= RAILHPOWERV;
     }
   }
 
@@ -209,7 +148,7 @@ final class TrafficGen {
     while (z < MAX_TRAFFIC_DISTANCE) { // maximum distance to try
       if (tryGo(z)) {
         // got a road
-        if (isBesideDestination(sourceZone, mapX, mapY)) {
+        if (roads.isBesideDestination(sourceZone, mapX, mapY)) {
           // destination reached
           return true;
         }
@@ -239,7 +178,7 @@ final class TrafficGen {
         continue;
       }
 
-      if (roadTest(mapX + DX[realdir], mapY + DY[realdir])) {
+      if (roads.isPassable(mapX + DX[realdir], mapY + DY[realdir])) {
         mapX += DX[realdir];
         mapY += DY[realdir];
         lastdir = (realdir + 2) % 4;
@@ -254,17 +193,6 @@ final class TrafficGen {
       }
     }
 
-    return false;
-  }
-
-  private boolean isBesideDestination(ZoneType sourceZone, int column, int row) {
-    for (int direction = 0; direction < 4; direction++) {
-      int x = column + DX[direction];
-      int y = row + DY[direction];
-      if (map.testBounds(x, y) && sourceZone.isDestination(map.getTile(x, y))) {
-        return true;
-      }
-    }
     return false;
   }
 }

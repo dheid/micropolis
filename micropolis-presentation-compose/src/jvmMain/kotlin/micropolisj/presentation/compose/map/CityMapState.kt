@@ -498,6 +498,17 @@ constructor(
     return light.withMoving(particlesRunning && !isMotionReduced)
   }
 
+  /**
+   * Whether the large map shows flow lines along busy roads while the traffic map is shown (#1230).
+   */
+  public var flowLines: Boolean by mutableStateOf(false)
+
+  /** Whether the small map shows the traffic map right now; the window tells the large map. */
+  public var trafficMapShown: Boolean by mutableStateOf(false)
+
+  /** Whether the large map draws flow lines along its busy roads. */
+  internal fun showsFlowLines(gpu: Boolean): Boolean = flowLines && trafficMapShown && gpu
+
   /** Whether the overlay sections of the mini map are blended instead of drawn as squares. */
   public var smoothOverlay: Boolean by mutableStateOf(false)
 
@@ -561,6 +572,7 @@ constructor(
       MapEffect.MOOD_COLORS -> moodColors = shown
       MapEffect.HIGH_CLOUDS -> highClouds = shown
       MapEffect.SMOOTH_PIXEL_ART -> smoothPixelArt = shown
+      MapEffect.FLOW_LINES -> flowLines = shown
     }
   }
 

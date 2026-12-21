@@ -4,9 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import java.util.function.IntSupplier
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
@@ -82,12 +80,11 @@ public class SidePanel(
    * previous one.
    */
   public fun setCity(
-    evaluation: EvaluationView,
-    gameLevel: IntSupplier,
+    model: EvaluationModel,
     events: CityEventSource,
     chronicle: Chronicle,
   ) {
-    shown = ShownCity(EvaluationModel(evaluation, gameLevel), events, chronicle)
+    shown = ShownCity(model, events, chronicle)
   }
 
   /** Unfolds the evaluation, if it is folded. */

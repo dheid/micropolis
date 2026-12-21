@@ -32,7 +32,12 @@ record CityViews(
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
-    return new GraphPanel(city.getHistory(), city.getCityEvents(), theme, zoom);
+    return new GraphPanel(
+        city.getHistory(),
+        city.getCityEvents(),
+        GraphBoard.modeOf(city.getSettings()),
+        theme,
+        zoom);
   }
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
@@ -41,12 +46,11 @@ record CityViews(
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
     sidePanel.setCity(
-        city.getEvaluation(),
-        () -> city.getSettings().getOptions().gameLevel(),
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
         city.getHistory().getChronicle());
     demand.accept(city.getDemand(), city.getCityEvents());
-    graphs.showCity(city.getHistory(), city.getCityEvents());
+    graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     notification.showCity(shown);
     SimulationTime time = city.getSimulation().time();
     messages.startCity(time::getCityTime);

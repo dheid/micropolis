@@ -11,6 +11,8 @@ package micropolisj.gameplay;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.gameplay.view.ZoneCause;
 
 /**
@@ -39,8 +41,24 @@ public class ZoneStatus {
   /** How well visited a shop or factory is, 1=None to 4=Many; 0 where visits are not rated. */
   @Getter @Setter private int visits;
 
+  /** How busy a road is, 1=None to 4=Jammed; 0 where traffic is not rated. */
+  @Getter @Setter private int traffic;
+
+  /** Whether the traffic of the road rises or eases; steady where traffic is not rated. */
+  @Getter @Setter private TrafficCourse trafficCourse = TrafficCourse.STEADY;
+
+  /**
+   * The cells of the route the trips of a zone take now, from the road beside the zone to the one
+   * beside the destination; empty where the zone has no route or the modern mode does not give it.
+   */
+  @Getter private List<CityLocation> route = List.of();
+
   /** The main causes of what the levels show, the most important first; empty if none is known. */
   @Getter private List<ZoneCause> causes = List.of();
+
+  public void setRoute(List<CityLocation> cells) {
+    route = List.copyOf(cells);
+  }
 
   public void setCauses(List<ZoneCause> found) {
     causes = List.copyOf(found);

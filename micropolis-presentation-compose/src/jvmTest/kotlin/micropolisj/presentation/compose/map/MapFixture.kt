@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
@@ -28,6 +29,7 @@ import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.route.RoutePath
 import org.jetbrains.skia.EncodedImageFormat
 
 internal const val TILE: Int = 16
@@ -136,6 +138,10 @@ internal fun sceneOf(
   darkWindows: Boolean = false,
   highClouds: Boolean = false,
   smoothPixelArt: Boolean = false,
+  flow: ImageBitmap? = null,
+  flowPhase: Float = 0f,
+  route: RoutePath? = null,
+  routeColor: Color = Color.Unspecified,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -184,6 +190,10 @@ internal fun sceneOf(
     darkWindows = darkWindows,
     highClouds = highClouds,
     smoothPixelArt = smoothPixelArt,
+    flow = flow,
+    flowPhase = flowPhase,
+    route = route,
+    routeColor = routeColor,
   )
 
 /**

@@ -46,6 +46,7 @@ class ScanAllocationTest {
         new PollutionLandValueScan(
             parts.getMap(),
             new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
@@ -60,6 +61,7 @@ class ScanAllocationTest {
         new PollutionLandValueScan(
             parts.getMap(),
             new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();

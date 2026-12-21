@@ -1,6 +1,7 @@
 package micropolisj.presentation.playtest.answer;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** Names for the numbers the engine uses for kinds of things, taken from the game's texts. */
 public final class Words {
@@ -52,6 +53,7 @@ public final class Words {
       List.of("NONE", "MODERATE", "HEAVY", "VERY_HEAVY");
   private static final List<String> GROWTH_RATES =
       List.of("DECLINING", "STABLE", "SLOW_GROWTH", "FAST_GROWTH");
+  private static final List<String> TRAFFIC_LEVELS = List.of("NONE", "LIGHT", "HEAVY", "JAMMED");
   private static final List<String> SIZE_CLASSES =
       List.of("VILLAGE", "TOWN", "CITY", "CAPITAL", "METROPOLIS", "MEGALOPOLIS");
 
@@ -61,6 +63,7 @@ public final class Words {
   private static final int FIRST_CRIME_LEVEL = 9;
   private static final int FIRST_POLLUTION_LEVEL = 13;
   private static final int FIRST_GROWTH_RATE = 17;
+  private static final int FIRST_TRAFFIC_LEVEL = 1;
 
   private Words() {}
 
@@ -86,6 +89,11 @@ public final class Words {
 
   public static String growth(int number) {
     return word(GROWTH_RATES, number - FIRST_GROWTH_RATE);
+  }
+
+  /** The name of a traffic level, or null where traffic is not rated (level 0). */
+  public static @Nullable String traffic(int number) {
+    return number == 0 ? null : word(TRAFFIC_LEVELS, number - FIRST_TRAFFIC_LEVEL);
   }
 
   static String sizeClass(int cityClass) {

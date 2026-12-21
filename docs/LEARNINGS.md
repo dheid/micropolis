@@ -35,6 +35,16 @@ a general rule, and delete it once it is fixed or no longer true.
   new layout.
 - 2026-12-21 – The census tests cannot build `CitySettings` (package-private constructor), so the `Advisor` asks the
   rules through a `Predicate<CityRule>` (`settings::has` in `CityParts`) – do the same for a rule a census class reads.
+- 2026-12-21 – A playtest city starts in the classic mode, and the sample files store no mode (modern look, every rule
+  off) – `set MODERN_MODE` before measuring a modern rule. One playtest step is two `animate()` frames, so ten years
+  are about 15 360 of them.
+- 2026-12-21 – The traffic density saturates at 240 after about five trips on a tile, and the traffic average of the
+  map is large in small towns (`bruce.cty` has no traffic at all) – compare densities where roads are not saturated
+  (`GridTrafficTest` measures the parallel roads only).
+- 2026-12-21 – The stored checkpoint of a new `StateLayout` is easiest made with a throwaway test that writes
+  `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
+- 2026-12-21 – The route the query shows starts at the first road cell `TripRoads.startAround` finds around the zone,
+  not at the one nearest the destination.
 
 ## Compose and its tests
 
@@ -231,6 +241,16 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – A rendering test of a new way of sampling stays green against the old code when sharp bilinear has the
   same property (only two colors, a kept checker pattern); only a measure that tells them apart, such as the largest
   step of a diagonal, goes red first (#1238).
+- 2026-12-21 – A new `MapEffect` constant breaks the compile of `CityMapState.show` and `CityMapEffectSwitchTest` until
+  both have a branch for it.
+- 2026-12-21 – A `SideEffect` that reads a delegated state must copy it into a local `val` first.
+- 2026-12-21 – A view follows a change of the mode only through `CitySettings` → `optionsChanged()` of the city events
+  (`GraphBoard`) – subscribe to it.
+- 2026-12-21 – A third column in the legend of the graphs narrowed the plot of a small window until `drawYears` coerced
+  into an empty range and threw, and a fourth row of a column does not fit `GRAPHS_HEIGHT` (176) – test a new curve at
+  the narrowest width.
+- 2026-12-21 – A pixel test of the large map must check a pixel away from the query card, which is drawn at the tile of
+  the answer (`CityMapRouteLineTest`).
 
 ## Coverage gates
 
@@ -296,6 +316,21 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – PMD `NonPrivateMethodCanBeStatic` makes a getter of a client model that reads no state static, so Kotlin
   calls it on the class (`LoanModel.getStepText()`); helpers of a test class count toward `TooManyMethods`, so shared
   ones go into a fixture class (`LoanFixture`).
+- 2026-12-21 – A map from every constant of an enum trips PMD `AvoidInstantiatingObjectsInLoops` or Error Prone
+  `EnumOrdinal` when filled by hand – build it with `Maps.toMap(EnumSet.allOf(…), …)`, and read it with
+  `checkNotNull(map.get(…))`, because NullAway takes `Map.get` as nullable.
+- 2026-12-21 – PMD `ShortMethodName` rejects a factory named `of`, PMD `UseVarargs` flags `int[]` parameters of test
+  helpers, and Error Prone `UnusedVariable` and identical branches fail red-phase stubs – let a stub return a constant.
+- 2026-12-21 – A hand-written constructor that stores `CitySettings` gets SpotBugs `EI_EXPOSE_REP2`, a Lombok one does
+  not (`lombok.config` marks it generated) – keep `@RequiredArgsConstructor` (`PollutionSources`), private with a static
+  factory where something has to be computed.
+- 2026-12-21 – `gameplay.building` was at the 30-class limit until #1278 moved `CongestedRoads` to `route`, and
+  `compose.effect` is at 30 too – a new map effect or drawing goes into a package of its topic (`compose.flow`,
+  `compose.route`).
+- 2026-12-21 – A new `query.*` fragment key must join `FRAGMENTS` of `TextStyleTest`, and a translation must carry the
+  same `choice` placeholders as the English text (`BundleCompletenessTest`), ja and zh_CN included.
+- 2026-12-21 – `CityFileSections` sits at the cyclomatic limit of 9 – a new section gets a class of its own
+  (`TrafficHistorySection`, `BudgetSection`).
 
 ## Performance
 
@@ -435,3 +470,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `offset` uniform, so a test of the parallax draws `drawHighClouds` over an empty picture and compares alpha only (over tiles the
   blend depends on the ground). The strength comes from the device matrix at draw time (`tile * hypot`), as in `isZoomedOut`; photos
   are never smaller than 16 pixels a tile, so they stay clear.
+- 2026-12-21 – Branches that all append to the ResourceBundles conflict at every rebase – rebase with
+  `*.properties merge=union` in `$(git rev-parse --git-common-dir)/info/attributes`, remove the line afterwards, and
+  check that the `# TODO translate` lines of bn and hi survived, because twice they did not.
+- 2026-12-21 – `sd` reads `$name` in a Kotlin string template as a capture group – use `sd -F` for Kotlin.
+- 2026-12-21 – `gh issue view --comments` printed nothing in one agent session – `gh issue view <n> --json comments`
+  works.
+- 2026-12-21 – `quick-check.sh micropolis-presentation-compose` does not run PMD of the client module, so a finding in a
+  new client class shows only in its own module run – run `quick-check.sh` for every module the change touches.

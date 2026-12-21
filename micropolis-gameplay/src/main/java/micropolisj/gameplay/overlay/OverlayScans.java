@@ -20,6 +20,7 @@ import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.view.CityAverages;
+import micropolisj.gameplay.view.TrafficCourse;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
 public final class OverlayScans implements CityAverages, Checkpointed {
@@ -33,6 +34,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   @Getter private final TrafficMap traffic;
 
   @Getter private final VisitMap visits;
+
+  private final TrafficTrend trafficTrend;
 
   @Getter private final GrowthRateMap growthRate;
 
@@ -60,10 +63,12 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     int width = map.getWidth();
     int height = map.getHeight();
     populationScan = new PopulationDensityScan(map, zones);
-    landScan = new PollutionLandValueScan(map, populationScan, random, settings);
-    crimes = new CrimeScan(width, height, random);
     traffic = new TrafficMap(width, height);
+    landScan =
+        new PollutionLandValueScan(map, populationScan, traffic.getDensity(), random, settings);
+    crimes = new CrimeScan(width, height, random);
     visits = new VisitMap(width, height);
+    trafficTrend = new TrafficTrend(traffic.getDensity());
     fireCoverage = new StationCoverage(map, settings);
     policeCoverage = new StationCoverage(map, settings);
     views =
@@ -108,6 +113,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     return map.testBounds(xpos, ypos) ? traffic.getDensity().valueAt(xpos, ypos) : 0;
   }
 
+  /** Whether the traffic at a place rises or eases, steady beyond the map. */
+  public TrafficCourse getTrafficCourse(int xpos, int ypos) {
+    return map.testBounds(xpos, ypos) ? trafficTrend.trendAt(xpos, ypos) : TrafficCourse.STEADY;
+  }
+
   public int getCommercialRate(int xpos, int ypos) {
     return populationScan.getCommercialRate().valueAt(xpos, ypos);
   }
@@ -146,6 +156,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   public void decayTraffic() {
     traffic.decay();
+    trafficTrend.update(traffic.getDensity());
     visits.decay();
     events.overlaysChanged();
   }
@@ -156,8 +167,14 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     policeCoverage.clearStations();
   }
 
+  /** Stores the traffic average, which the evaluation and the advisor read. */
   public void updateTrafficAverage() {
-    trafficAverage = traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
+    trafficAverage = measureTrafficAverage();
+  }
+
+  /** The traffic average of the map as it is now, without storing it. */
+  public int measureTrafficAverage() {
+    return traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
   }
 
   /** Takes over the averages of a city file. */
@@ -173,6 +190,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     crimes.sync(state);
     traffic.sync(state);
     state.since(StateLayout.VISITS, visits, visits::clear);
+    state.since(StateLayout.TRAFFIC_TREND, trafficTrend, trafficTrend::clear);
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);

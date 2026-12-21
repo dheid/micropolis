@@ -185,9 +185,9 @@ micropolisj
 │   ├── CityListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── CensusView, DemandView, Sprite, Disaster   read-only views and types the front end sees
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
-│   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap; values in OverlayGrid)
-│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid)
-│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
+│   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, TrafficTrend, GrowthRateMap; values in OverlayGrid)
+│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid), the road network of trips (TripRoads) and the search of a trip with the rules of the city (TripSearches, shared by the traffic generator and the query tool)
+│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor, TripCensus)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
 │   ├── economy           budget and taxes (CityBudget, the read-only BudgetView, BudgetCalculation, TaxCollector)
@@ -239,7 +239,10 @@ micropolisj
     │                     minimap, newcity, notification, prompt, report, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
-    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too)
+    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),
+    │                     flow (the flow lines along busy roads of the traffic map: FlowPicture, FlowShading and TrafficMapWatch, which tells the large
+    │                     map whether the small map shows the traffic map),
+    │                     route (the route of the trips of the queried zone over the map: RoutePath, built when the answer changes, and drawRoute, #1279)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands

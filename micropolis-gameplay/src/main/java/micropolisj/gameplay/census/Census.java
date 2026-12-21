@@ -22,6 +22,9 @@ public final class Census implements CensusView {
   /** Set by the weekly collection and by loading a city. */
   @Getter @Setter private BudgetCensus budgetCensus = new BudgetCensus(0, 0, 0, 0, 0);
 
+  /** Counts how the trips of the zones end, a year at a time; a map scan does not clear it. */
+  @Getter private final TripCensus trips = new TripCensus();
+
   @Override
   public int get(CensusCounter counter) {
     return counts.count(counter);
