@@ -24,16 +24,19 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// the zones in the first column, the measures of the city in the second
+// the zones in the first column, the measures of the city in the second, what only the modern mode
+// measures in the third; a column without an offered curve is left out
 private val COLUMNS =
   listOf(
     listOf(GraphData.RESPOP, GraphData.COMPOP, GraphData.INDPOP),
     listOf(GraphData.MONEY, GraphData.CRIME, GraphData.POLLUTION),
+    listOf(GraphData.TRAFFIC),
   )
 
 /**
- * The range above the legend of the six curves in two columns: each a check box with the classic
- * picture of the curve, its name and a swatch of its line, so that color is not the only cue.
+ * The range above the legend of the curves the city offers (six, and the traffic in the modern
+ * mode) in columns: each a check box with the classic picture of the curve, its name and a swatch
+ * of its line, so that color is not the only cue.
  */
 @Composable
 internal fun GraphTools(board: GraphBoard, view: GraphView, colors: GraphColors) {
@@ -43,7 +46,7 @@ internal fun GraphTools(board: GraphBoard, view: GraphView, colors: GraphColors)
   ) {
     RangeControl(view.period(), board::setPeriod)
     Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
-      for (column in COLUMNS) {
+      for (column in COLUMNS.filter { it.any(view.available()::contains) }) {
         Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
           for (data in column) {
             CurveCheckBox(data, view.selected().contains(data), colors) { board.toggle(data) }

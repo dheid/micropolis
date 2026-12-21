@@ -15,6 +15,7 @@ import java.util.List;
  *
  * @param period the range that is shown
  * @param selected the data whose buttons are pressed, in the order of {@link GraphData}
+ * @param available the data whose buttons are offered, in the order of {@link GraphData}
  * @param years the labeled years of the time axis
  * @param curves the curves of {@code selected}, the one ending lowest first
  * @param historyTooShort whether the range holds too little history for a curve to show a course
@@ -22,11 +23,13 @@ import java.util.List;
 public record GraphView(
     TimePeriod period,
     List<GraphData> selected,
+    List<GraphData> available,
     List<YearMark> years,
     List<GraphCurve> curves,
     boolean historyTooShort) {
   public GraphView {
     selected = List.copyOf(selected);
+    available = List.copyOf(available);
     years = List.copyOf(years);
     curves = List.copyOf(curves);
   }

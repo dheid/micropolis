@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.function.BooleanSupplier
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.statistics.HistoryView
 import micropolisj.gameplay.view.CityEventSource
@@ -18,6 +19,7 @@ internal const val GRAPHS_HEIGHT: Int = 176
 public class GraphPanel(
   history: HistoryView,
   events: CityEventSource,
+  modern: BooleanSupplier,
   theme: InterfaceTheme,
   zoom: Float,
 ) : Appearance {
@@ -25,7 +27,7 @@ public class GraphPanel(
   private var currentZoom by mutableStateOf(zoom)
 
   /** The state of the graphs; its `showCity` shows the history of another city. */
-  public val board: GraphBoard = GraphBoard(history, events)
+  public val board: GraphBoard = GraphBoard(history, events, modern)
 
   /** The graphs, as the window lays them out. */
   @Composable

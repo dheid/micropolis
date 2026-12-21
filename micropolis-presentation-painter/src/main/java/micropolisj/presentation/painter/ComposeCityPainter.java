@@ -73,7 +73,9 @@ public final class ComposeCityPainter implements CityPainter {
   }
 
   private static byte[] graphs(City city, Locale locale) {
-    GraphBoard board = new GraphBoard(city.getHistory(), city.getCityEvents());
+    GraphBoard board =
+        new GraphBoard(
+            city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     try {
       return PlaytestPictures.graphs(board, locale);
     } finally {
