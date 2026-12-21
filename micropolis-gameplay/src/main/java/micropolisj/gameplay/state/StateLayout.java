@@ -25,10 +25,13 @@ public enum StateLayout {
   VISITS(3),
 
   /** Adds the loan of the city (#1186). */
-  LOAN(4);
+  LOAN(4),
+
+  /** Adds the averages that tell whether the traffic of a road rises or eases (#1273). */
+  TRAFFIC_TREND(5);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = LOAN;
+  public static final StateLayout CURRENT = TRAFFIC_TREND;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

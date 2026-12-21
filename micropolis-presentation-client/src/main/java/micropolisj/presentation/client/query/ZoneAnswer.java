@@ -1,10 +1,12 @@
 package micropolisj.presentation.client.query;
 
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 import micropolisj.gameplay.ZoneStatus;
+import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
@@ -57,7 +59,7 @@ public record ZoneAnswer(
       levels.add(visits(zone.getVisits()));
     }
     if (zone.getTraffic() > 0) {
-      levels.add(traffic(zone.getTraffic()));
+      levels.add(traffic(zone.getTraffic(), zone.getTrafficCourse()));
     }
     return levels;
   }
@@ -104,13 +106,17 @@ public record ZoneAnswer(
         label("query.visits"), label("query.visits." + level), level, /* worseWhenHigher= */ false);
   }
 
-  /** The traffic is numbered from 1 like the visits, and the busier a road is, the worse. */
-  private static ZoneLevel traffic(int level) {
-    return new ZoneLevel(
-        label("query.traffic"),
-        label("query.traffic." + level),
-        level,
-        /* worseWhenHigher= */ true);
+  /**
+   * The traffic is numbered from 1 like the visits, and the busier a road is, the worse. Its words
+   * tell the course where the traffic rises or eases, as a pattern so that a language can order
+   * them.
+   */
+  private static ZoneLevel traffic(int level, TrafficCourse course) {
+    String words = label("query.traffic." + level);
+    if (course != TrafficCourse.STEADY) {
+      words = MessageFormat.format(label("query.traffic." + course.name()), words);
+    }
+    return new ZoneLevel(label("query.traffic"), words, level, /* worseWhenHigher= */ true);
   }
 
   private static String label(String key) {

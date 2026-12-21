@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Locale;
 import micropolisj.gameplay.ZoneStatus;
+import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,10 @@ class ZoneAnswerTrafficTest {
   }
 
   private static ZoneAnswer answer(int traffic) {
+    return answer(traffic, TrafficCourse.STEADY);
+  }
+
+  private static ZoneAnswer answer(int traffic, TrafficCourse course) {
     ZoneStatus zone = new ZoneStatus();
     zone.setBuilding(7);
     zone.setPopDensity(1);
@@ -26,6 +31,7 @@ class ZoneAnswerTrafficTest {
     zone.setPollution(13);
     zone.setGrowthRate(18);
     zone.setTraffic(traffic);
+    zone.setTrafficCourse(course);
     return ZoneAnswer.forZone(4, 5, zone, GameOptions.defaults());
   }
 
@@ -40,6 +46,22 @@ class ZoneAnswerTrafficTest {
   @Test
   void leavesOutTheTrafficWhereNoneIsRated() {
     assertThat(answer(0).levels()).extracting(ZoneLevel::label).doesNotContain("Traffic");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"RISING, 3, 'Heavy, rising'", "EASING, 2, 'Light, easing'"})
+  void addsTheCourseOfTheTraffic(TrafficCourse course, int traffic, String words) {
+    assertThat(answer(traffic, course).levels().getLast().value()).isEqualTo(words);
+  }
+
+  @Test
+  void addsNothingWhereTheTrafficIsSteady() {
+    assertThat(answer(3, TrafficCourse.STEADY).levels().getLast().value()).isEqualTo("Heavy");
+  }
+
+  @Test
+  void readsTheCourseToAScreenReader() {
+    assertThat(answer(4, TrafficCourse.RISING).spoken()).endsWith("Traffic: Jammed, rising");
   }
 
   @Test

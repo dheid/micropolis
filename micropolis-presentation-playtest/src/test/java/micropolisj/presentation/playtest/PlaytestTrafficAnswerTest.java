@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 class PlaytestTrafficAnswerTest {
 
   private static final String MODERN = "{'command':'set','option':'MODERN_MODE','enabled':true}";
+  private static final String ROAD = "{'command':'tool','tool':'ROADS','x':10,'y':10}";
+  private static final String QUERY = "{'command':'query','x':10,'y':10}";
 
   private final PlaytestSession session = new PlaytestSession(100_000);
 
@@ -18,30 +20,27 @@ class PlaytestTrafficAnswerTest {
   void namesTheTrafficOfARoad() throws CommandException {
     run(session, NEW_CITY, MODERN);
 
-    assertThat(
-            run(
-                session,
-                "{'command':'tool','tool':'ROADS','x':10,'y':10}",
-                "{'command':'query','x':10,'y':10}"))
-        .contains("\"traffic\":\"NONE\"");
+    assertThat(run(session, ROAD, QUERY)).contains("\"traffic\":\"NONE\"");
+  }
+
+  @Test
+  void namesTheCourseOfTheTrafficOfARoad() throws CommandException {
+    run(session, NEW_CITY, MODERN);
+
+    assertThat(run(session, ROAD, QUERY)).contains("\"trafficCourse\":\"STEADY\"");
   }
 
   @Test
   void leavesOutTheTrafficOfARoadInTheClassicMode() throws CommandException {
     run(session, NEW_CITY);
 
-    assertThat(
-            run(
-                session,
-                "{'command':'tool','tool':'ROADS','x':10,'y':10}",
-                "{'command':'query','x':10,'y':10}"))
-        .doesNotContain("traffic");
+    assertThat(run(session, ROAD, QUERY)).doesNotContain("traffic");
   }
 
   @Test
   void leavesOutTheTrafficWhereThereIsNoRoad() throws CommandException {
     run(session, NEW_CITY, MODERN);
 
-    assertThat(run(session, "{'command':'query','x':10,'y':10}")).doesNotContain("traffic");
+    assertThat(run(session, QUERY)).doesNotContain("traffic");
   }
 }

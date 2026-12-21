@@ -2,6 +2,7 @@ package micropolisj.presentation.playtest.answer;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
+import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.gameplay.view.ZoneCause;
 import org.jspecify.annotations.Nullable;
 
@@ -12,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  *     where nothing is wrong
  * @param traffic how busy a road is: NONE, LIGHT, HEAVY or JAMMED; left out where the mode or the
  *     tile does not rate it
+ * @param trafficCourse whether that traffic is RISING, STEADY or EASING; left out with it
  */
 public record TileReport(
     int x,
@@ -24,7 +26,8 @@ public record TileReport(
     String growth,
     boolean powered,
     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ZoneCause> causes,
-    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String traffic) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String traffic,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TrafficCourse trafficCourse) {
 
   public TileReport {
     causes = List.copyOf(causes);

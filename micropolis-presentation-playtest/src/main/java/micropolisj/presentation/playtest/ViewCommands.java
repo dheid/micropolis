@@ -64,7 +64,8 @@ final class ViewCommands implements CityQuestions {
         Words.growth(zone.getGrowthRate()),
         city.map().isTilePowered(x, y),
         zone.getCauses(),
-        Words.traffic(zone.getTraffic()));
+        Words.traffic(zone.getTraffic()),
+        zone.getTraffic() == 0 ? null : zone.getTrafficCourse());
   }
 
   @Override

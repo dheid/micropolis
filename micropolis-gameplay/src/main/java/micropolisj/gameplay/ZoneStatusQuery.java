@@ -95,6 +95,9 @@ final class ZoneStatusQuery implements ZoneQuery {
 
     zs.setVisits(visitsAt(xpos, ypos));
     zs.setTraffic(trafficAt(xpos, ypos));
+    if (zs.getTraffic() != 0) {
+      zs.setTrafficCourse(scans.getTrafficCourse(xpos, ypos));
+    }
     zs.setCauses(causes.causesAt(xpos, ypos));
     return zs;
   }
