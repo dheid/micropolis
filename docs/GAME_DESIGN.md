@@ -56,6 +56,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Every trip that arrives counts as a visit, and commercial and industrial zones with visits grow more readily
     (`CityRule.VISITS_DRIVE_GROWTH`, only with cheapest routes,
     [#393](https://github.com/dheid/micropolis/issues/393)): a place that people reach thrives.
+  - Rails count as roads for the advice "More roads required" (`CityRule.RAILS_COUNT_AS_ROADS`,
+    [#1257](https://github.com/dheid/micropolis/issues/1257)): a city whose zones are all connected by rail no longer
+    gets the advice. Cities of the classic mode, scenarios and older files keep the original count.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

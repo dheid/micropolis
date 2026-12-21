@@ -61,7 +61,7 @@ public final class CityParts {
     zones = new Zones(map, powerGrid, growthRate);
     scans = new OverlayScans(map, mapEvents, zones, growthRate, random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);
-    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents);
+    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents, settings::has);
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);

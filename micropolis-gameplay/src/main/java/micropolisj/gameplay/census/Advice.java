@@ -36,7 +36,7 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(
               14,
               MicropolisMessage.NEED_ROADS,
-              s -> s.zoneCount() > 10 && s.zoneCount() * 2 > s.census().get(CensusCounter.ROAD)),
+              s -> s.zoneCount() > 10 && s.zoneCount() * 2 > s.connectionCount()),
           new Advice(
               18,
               MicropolisMessage.NEED_RAILS,
