@@ -110,7 +110,13 @@ public enum CityRule {
    * The center of the city, from which land value and the attraction of shops are measured, moves
    * at most one tile per scan towards the center of mass of the zones (#1312).
    */
-  SLOW_CITY_CENTER(26);
+  SLOW_CITY_CENTER(26),
+
+  /**
+   * The unemployment of the city raises the crime of every place by up to 31, so that work for the
+   * residents lowers crime like a police station does (#1313).
+   */
+  UNEMPLOYMENT_CRIME(27);
 
   @Getter private final int bit;
 }

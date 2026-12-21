@@ -83,7 +83,8 @@ class ScanAllocationTest {
                 scan.scan(
                     landValue,
                     city.getMapSource().overlays().populationDensity(),
-                    city.getMapSource().overlays().policeCoverage())))
+                    city.getMapSource().overlays().policeCoverage(),
+                    0)))
         .isLessThan(100);
   }
 

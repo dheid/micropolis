@@ -145,11 +145,20 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  public void scanCrime() {
+  /**
+   * Rates the crime.
+   *
+   * @param unemploymentRating the unemployment that raises the crime, 0 where the rule {@code
+   *     UNEMPLOYMENT_CRIME} is off
+   */
+  public void scanCrime(int unemploymentRating) {
     policeCoverage.spread();
     crimeAverage =
         crimes.scan(
-            landScan.getLandValue(), populationScan.getDensity(), policeCoverage.getCoverage());
+            landScan.getLandValue(),
+            populationScan.getDensity(),
+            policeCoverage.getCoverage(),
+            CrimeUnrest.forRating(unemploymentRating));
     events.overlaysChanged();
   }
 

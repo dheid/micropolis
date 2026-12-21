@@ -18,7 +18,7 @@ class CrimeScanTest {
     density.setCell(0, 0, 40);
     police.setCell(0, 0, 18);
 
-    scan.scan(landValue, density, police);
+    scan.scan(landValue, density, police, 0);
 
     assertThat(scan.getCrime().cellAt(0, 0)).isEqualTo(100);
   }
@@ -28,17 +28,28 @@ class CrimeScanTest {
     landValue.setCell(0, 0, 28);
     landValue.setCell(1, 0, 68);
 
-    assertThat(scan.scan(landValue, density, police)).isEqualTo(80);
+    assertThat(scan.scan(landValue, density, police, 0)).isEqualTo(80);
   }
 
   @Test
   void clearsTheCrimeOfAnAbandonedPlace() {
     landValue.setCell(0, 0, 28);
-    scan.scan(landValue, density, police);
+    scan.scan(landValue, density, police, 0);
     landValue.setCell(0, 0, 0);
 
-    scan.scan(landValue, density, police);
+    scan.scan(landValue, density, police, 0);
 
     assertThat(scan.getCrime().cellAt(0, 0)).isZero();
+  }
+
+  @Test
+  void addsTheUnrestBeforeThePolice() {
+    landValue.setCell(0, 0, 50);
+    density.setCell(0, 0, 40);
+    police.setCell(0, 0, 18);
+
+    scan.scan(landValue, density, police, 10);
+
+    assertThat(scan.getCrime().cellAt(0, 0)).isEqualTo(110);
   }
 }

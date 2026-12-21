@@ -150,6 +150,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     shops are measured moves at most one tile per scan towards the center of mass of the zones, instead of jumping
     there. The first scan with zones of a new or loaded city (and the first after the city had none) still sets it
     directly; the checkpoint keeps whether the center is known.
+  - Unemployment raises crime (`CityRule.UNEMPLOYMENT_CRIME`,
+    [#1313](https://github.com/dheid/micropolis/issues/1313)): the unemployment rating of the evaluation (0 to 255,
+    `Unemployment.rating`) divided by 8 is added to the crime of every place before the police is subtracted, at most
+    31, about a quarter of the base of 128; more jobs than residents add nothing. Work for the residents then lowers
+    crime like a police station does. The original rates crime from land value, density and police only.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
