@@ -52,7 +52,13 @@ public enum CityRule {
    * A shop or factory that is full of visits sends further trips on to the next one; needs {@link
    * #CHEAPEST_ROUTES} and {@link #VISITS_DRIVE_GROWTH} (#1285).
    */
-  FULL_DESTINATIONS(11);
+  FULL_DESTINATIONS(11),
+
+  /**
+   * A busy rail line pollutes and lowers the land value beside it; needs {@link #RAIL_CAPACITY} and
+   * {@link #CHEAPEST_ROUTES} (#1304).
+   */
+  RAIL_NOISE(12);
 
   @Getter private final int bit;
 }

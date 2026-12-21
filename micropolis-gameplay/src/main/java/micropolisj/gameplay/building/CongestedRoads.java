@@ -1,9 +1,8 @@
 package micropolisj.gameplay.building;
 
-import static micropolisj.foundation.map.TileConstants.LASTRAIL;
 import static micropolisj.foundation.map.TileConstants.POWERBASE;
-import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
+import static micropolisj.foundation.map.TileConstants.isRailLine;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityMap;
@@ -42,7 +41,7 @@ final class CongestedRoads implements RouteGrid {
    * Whether trips count on a tile of rail, a line with a capacity: any rail, power crossings too.
    */
   static boolean isRail(int tile) {
-    return tile >= RAILHPOWERV && tile <= LASTRAIL;
+    return isRailLine(tile);
   }
 
   @Override

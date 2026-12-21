@@ -24,5 +24,7 @@ public enum ZoneCause {
   /** No police station covers the place well. */
   FEW_POLICE,
   /** The place is far from the center of the city, which keeps the land cheap. */
-  REMOTE_LOCATION
+  REMOTE_LOCATION,
+  /** Busy rail lines pollute the place. */
+  BUSY_RAILS_NEARBY
 }

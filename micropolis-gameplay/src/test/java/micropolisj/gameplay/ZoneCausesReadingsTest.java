@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
+import micropolisj.gameplay.overlay.RailNoise;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.view.ZoneCause;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,8 @@ class ZoneCausesReadingsTest {
         city.getCityMap(),
         overlays,
         new FixedDemand(500, 500, 500),
-        new PollutionSources(city.getCityMap()));
+        new PollutionSources(
+            city.getCityMap(), new RailNoise(new FixedOverlay(traffic), city.getSettings())));
   }
 
   @Test

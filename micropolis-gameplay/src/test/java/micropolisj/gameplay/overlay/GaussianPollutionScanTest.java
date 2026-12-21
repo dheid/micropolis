@@ -22,6 +22,7 @@ class GaussianPollutionScanTest {
       new PollutionLandValueScan(
           parts.getMap(),
           new PopulationDensityScan(parts.getMap(), parts.getZones()),
+          new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
           city.getRandom(),
           city.getSettings());
 

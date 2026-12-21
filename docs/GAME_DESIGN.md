@@ -77,6 +77,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     within the same limits as today; only if there is none, it ends at the nearest one as before, so the rule changes
     where a trip ends, never whether it arrives. The original sends every trip of a quarter to the single nearest shop,
     whatever it holds; here a second commercial area relieves the roads to the first.
+  - Busy rail lines pollute (`CityRule.RAIL_NOISE`, only with rail capacity and cheapest routes,
+    [#1304](https://github.com/dheid/micropolis/issues/1304)): a rail tile of a density above 64 emits 25, above 192 it
+    emits 37, half of what a road of light (50) and of heavy traffic (75) emits in the tile data (the half of 75 rounded
+    down), so that land beside a main line is worth less and the best-known exploit of the original, a city of nothing
+    but tracks with the best land values for free, no longer works. An idle track emits nothing, and the query names
+    `BUSY_RAILS_NEARBY` when rails are the main source of the pollution of a place.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

@@ -17,7 +17,9 @@ class PollutionSourcesTest {
   private final City city = TownFixture.flatCity(1);
 
   private PollutionSources sources() {
-    return new PollutionSources(city.getCityMap());
+    return new PollutionSources(
+        city.getCityMap(),
+        new RailNoise(city.getMapSource().overlays().trafficDensity(), city.getSettings()));
   }
 
   @Test
