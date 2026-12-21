@@ -651,6 +651,7 @@ internal fun sceneOf(
     blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
     darkWindows = state.darkWithoutPower && gpu,
     highClouds = state.highClouds && gpu,
+    smoothPixelArt = state.smoothPixelArt && gpu,
   )
 }
 

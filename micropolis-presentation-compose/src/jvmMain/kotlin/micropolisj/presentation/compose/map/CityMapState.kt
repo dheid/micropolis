@@ -560,6 +560,7 @@ constructor(
       MapEffect.HEAT_HAZE -> heatHaze = shown
       MapEffect.MOOD_COLORS -> moodColors = shown
       MapEffect.HIGH_CLOUDS -> highClouds = shown
+      MapEffect.SMOOTH_PIXEL_ART -> smoothPixelArt = shown
     }
   }
 
@@ -800,6 +801,15 @@ constructor(
    * pixels up; with reduced motion or a paused game the clouds stand still.
    */
   public var highClouds: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the zoomed-in map redraws its pixel art with smooth edges: the tile shader samples the
+   * tile pictures with the xBR upscaler instead of sharp bilinear, the sprites get the same through
+   * a shader of their own. It is a way of sampling, so it works with every tint and effect; it
+   * needs a GPU, keeps sharp bilinear for the dithered woods (`UpscaleChoice`) and below tiles of
+   * 24 screen pixels, and reads 21 pixels of the tile pictures per screen pixel.
+   */
+  public var smoothPixelArt: Boolean by mutableStateOf(false)
 
   private companion object {
     const val FULL_GLIDE = 1000

@@ -135,6 +135,7 @@ internal fun sceneOf(
   blendShare: Float = 0f,
   darkWindows: Boolean = false,
   highClouds: Boolean = false,
+  smoothPixelArt: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -182,6 +183,7 @@ internal fun sceneOf(
     blendShare = blendShare,
     darkWindows = darkWindows,
     highClouds = highClouds,
+    smoothPixelArt = smoothPixelArt,
   )
 
 /**

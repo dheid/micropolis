@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
  * effect, so that a new {@link MapEffect} falls into the presets without further code:
  *
  * <ul>
- *   <li>{@code HIGH} holds every effect that is a preset ({@link MapEffect#isPreset}: on by
- *       default), so all but the night look and the day light. They are switches of their own that
- *       no preset changes and that stay as the player set them under every quality.
+ *   <li>{@code HIGH} holds every effect that is a preset (on by default and not in {@link
+ *       #NO_PRESET}), so all but the night look and the day light. They are switches of their own
+ *       that no preset changes and that stay as the player set them under every quality.
  *   <li>{@code LOW} holds the effects of {@code HIGH} that keep no frame loop of their own, which
  *       {@link MapEffect#isAnimates} says. The exceptions are the {@link #BURSTS}.
  *   <li>{@code OFF} holds none.
@@ -29,7 +29,19 @@ public final class EffectPresets {
    */
   private static final Set<MapEffect> BURSTS = EnumSet.of(MapEffect.BUILD_FEEDBACK);
 
+  /**
+   * The night look and the change of the time of day change how the whole city looks, so no quality
+   * preset decides on them.
+   */
+  private static final Set<MapEffect> NO_PRESET =
+      EnumSet.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT);
+
   private EffectPresets() {}
+
+  /** The effects that are on until the player switches them off. */
+  public static Set<MapEffect> onByDefault() {
+    return effectsWhere(MapEffect::isOnByDefault);
+  }
 
   /** The effects the preset switches on, without the ones that no preset decides on. */
   public static Set<MapEffect> effects(EffectQuality quality) {
@@ -74,9 +86,10 @@ public final class EffectPresets {
     return !isPreset(effect) || effects(ceiling).contains(effect);
   }
 
-  // the effects that are on at first belong to the presets, the others are independent switches
+  // whether a quality preset decides on the effect: every effect that is on by default, but the
+  // ones that change the look of the whole city, which stay as the player set them
   private static boolean isPreset(MapEffect effect) {
-    return effect.isPreset();
+    return effect.isOnByDefault() && !NO_PRESET.contains(effect);
   }
 
   private static boolean isInLowQuality(MapEffect effect) {

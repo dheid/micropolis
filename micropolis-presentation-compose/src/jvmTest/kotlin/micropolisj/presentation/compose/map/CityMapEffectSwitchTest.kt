@@ -56,6 +56,7 @@ class CityMapEffectSwitchTest {
       MapEffect.HEAT_HAZE -> state.heatHaze
       MapEffect.MOOD_COLORS -> state.moodColors
       MapEffect.HIGH_CLOUDS -> state.highClouds
+      MapEffect.SMOOTH_PIXEL_ART -> state.smoothPixelArt
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

@@ -22,6 +22,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
@@ -122,6 +123,7 @@ internal class MapLayer(
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
   private val depthMask = GroundMask(tiles, motion, WaterDepth::maskOf)
+  private val upscaleMask = GroundMask(tiles, motion, UpscaleChoice::maskOf)
 
   /** Which place burns, as the picture the glow shader reads. */
   val fires = FirePicture(city.tiles())
@@ -191,6 +193,7 @@ internal class MapLayer(
     groundMask.markAll()
     waterMask.markAll()
     depthMask.markAll()
+    upscaleMask.markAll()
     fires.markAll()
     lights.markAll()
     windows.restart()
@@ -209,6 +212,7 @@ internal class MapLayer(
       groundMask.mark(x, y)
       waterMask.mark(x, y)
       depthMask.mark(x, y)
+      upscaleMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
       windows.mark(x, y)
@@ -262,6 +266,9 @@ internal class MapLayer(
   /** Which place holds water and how much, as the picture the depth shader reads. */
   fun depthMask(): Image = depthMask.picture()
 
+  /** Which place the tile shader upscales (`UpscaleChoice`), as the picture it reads. */
+  fun upscaleMask(): Image = upscaleMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
@@ -270,6 +277,7 @@ internal class MapLayer(
     groundMask.release()
     waterMask.release()
     depthMask.release()
+    upscaleMask.release()
     fires.release()
     lights.release()
     windows.release()

@@ -99,6 +99,10 @@ Rules:
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
     the atlas (twice by day light), and the soft borders and the surf multiply their own reads per tap.
+  - The smooth pixel art redraws tiles of 24 screen pixels and more with the xBR upscaler (`XBR_LV2`,
+    `UpscaleChoice`): 21 taps per screen pixel instead of the 4 of sharp bilinear, each tap as above, so a shore with
+    surf or soft borders costs the most. Below 24 pixels and on the woods the shader keeps sharp bilinear; sprites get
+    the same upscaler, one shader per sprite picture.
   - Every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
     Android app can use the same shaders.
@@ -117,7 +121,7 @@ Rules:
 - Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
   only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
   animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
-  light of the time of day, wakes and trails, street lamps, dark windows without power, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations, heat haze, haze and clouds high up, the mood colors (one cheap pass; the mood eases at 0.02 saturation a second and asks for frames only on the way, never while paused or hidden). A GPU only improves (`IMPROVES`):
+  light of the time of day, wakes and trails, street lamps, dark windows without power, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations, heat haze, haze and clouds high up, the smooth pixel art, the mood colors (one cheap pass; the mood eases at 0.02 saturation a second and asks for frames only on the way, never while paused or hidden). A GPU only improves (`IMPROVES`):
   night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
   hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
   waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,

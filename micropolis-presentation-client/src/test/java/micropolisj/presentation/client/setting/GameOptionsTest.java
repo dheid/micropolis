@@ -42,7 +42,7 @@ class GameOptionsTest {
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
-                /* effectsOn= */ MapEffect.onByDefault()));
+                /* effectsOn= */ EffectPresets.onByDefault()));
   }
 
   @Test
@@ -76,7 +76,7 @@ class GameOptionsTest {
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
-                /* effectsOn= */ MapEffect.onByDefault()));
+                /* effectsOn= */ EffectPresets.onByDefault()));
   }
 
   @Test
@@ -110,7 +110,7 @@ class GameOptionsTest {
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
-                /* effectsOn= */ MapEffect.onByDefault()));
+                /* effectsOn= */ EffectPresets.onByDefault()));
   }
 
   @Test

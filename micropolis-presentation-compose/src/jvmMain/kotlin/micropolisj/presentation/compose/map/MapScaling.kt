@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
+import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.light.WindowLights
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
@@ -41,6 +42,7 @@ internal enum class MapScaling {
 // compiled once; the effects hold no state of a drawing
 private val sharpBilinear: RuntimeEffect = RuntimeEffect.makeForShader(SHARP_BILINEAR)
 private val nearestPixel: RuntimeEffect = RuntimeEffect.makeForShader(NEAREST_PIXEL)
+private val spriteUpscale: RuntimeEffect = RuntimeEffect.makeForShader(SPRITE_UPSCALE)
 
 private val linear = FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE)
 private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
@@ -80,6 +82,35 @@ internal fun DrawScope.drawPixels(
     size = Size(dstSize.width.toFloat(), dstSize.height.toFloat()),
     alpha = alpha,
     colorFilter = colorFilter,
+  )
+}
+
+/**
+ * Draws all of [image] into [dstOffset], [dstSize] with smooth edges, redrawn by the xBR upscaler
+ * of the tile shader, with the opacity [alpha].
+ */
+internal fun DrawScope.drawUpscaled(
+  image: ImageBitmap,
+  dstOffset: IntOffset,
+  dstSize: IntSize,
+  alpha: Float,
+) {
+  val srcSize = IntSize(image.width, image.height)
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  val builder = RuntimeShaderBuilder(spriteUpscale)
+  builder.uniform(
+    "scale",
+    dstSize.width.toFloat() / srcSize.width * hypot(device[0], device[3]),
+    dstSize.height.toFloat() / srcSize.height * hypot(device[1], device[4]),
+  )
+  builder.uniform("imageSize", srcSize.width.toFloat(), srcSize.height.toFloat())
+  val shader =
+    placed(builder, image, nearest, IntOffset.Zero, IntOffset.Zero, srcSize, dstOffset, dstSize)
+  drawRect(
+    ShaderBrush(shader.asComposeShader()),
+    topLeft = Offset(dstOffset.x.toFloat(), dstOffset.y.toFloat()),
+    size = Size(dstSize.width.toFloat(), dstSize.height.toFloat()),
+    alpha = alpha,
   )
 }
 
@@ -236,7 +267,11 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("scale", scaleX, scaleY)
   builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
-  builder.uniform("sharp", if (scene.scaling == MapScaling.SMOOTH) 1f else 0f)
+  val tileOnScreen = SHEET_TILE * minOf(scaleX, scaleY)
+  val upscaled = scene.smoothPixelArt && UpscaleChoice.isUpscaledAt(tileOnScreen.toDouble())
+  // the smooth pixel art falls back to sharp bilinear where it does not upscale
+  val sharp = scene.scaling == MapScaling.SMOOTH || scene.smoothPixelArt
+  builder.uniform("sharp", if (sharp) 1f else 0f)
   builder.uniform("water", if (scene.waterShimmer) 1f else 0f)
   builder.uniform("flood", if (scene.floodAnimation) 1f else 0f)
   builder.uniform("waterPhase", layer.waterPhase)
@@ -248,7 +283,8 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfWidth", Surf.FOAM_WIDTH.toFloat())
   builder.uniform("surfMax", Surf.MAX_FOAM)
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
-  builder.uniform("area", samplesPerAxis(scene.calmZoomOut, SHEET_TILE * minOf(scaleX, scaleY)))
+  builder.uniform("area", samplesPerAxis(scene.calmZoomOut, tileOnScreen))
+  bindUpscale(builder, layer, upscaled, numbers)
   bindBlend(builder, layer, scene, numbers)
   bindWindows(builder, layer, scene, numbers)
   val paint =
@@ -265,6 +301,24 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
 // calm zoom-out is off
 private fun samplesPerAxis(calm: Boolean, tileOnScreen: Float): Float =
   if (calm) ZoomOutSampling.samplesPerAxis(tileOnScreen.toDouble()).toFloat() else 1f
+
+// the smooth pixel art: the mask of the tiles that are upscaled, or the tile numbers again (which
+// the shader does not read) while nothing is upscaled
+private fun bindUpscale(
+  builder: RuntimeShaderBuilder,
+  layer: MapLayer,
+  upscaled: Boolean,
+  numbers: Shader,
+) {
+  val mask =
+    if (upscaled) {
+      layer.upscaleMask().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+    } else {
+      numbers
+    }
+  builder.child("upscale", mask)
+  builder.uniform("smooth", if (upscaled) 1f else 0f)
+}
 
 // the blend of the loops: the picture of the following images and its share, or the tile numbers
 // again (which no tile differs from) while nothing blends, so that no picture is made for nothing

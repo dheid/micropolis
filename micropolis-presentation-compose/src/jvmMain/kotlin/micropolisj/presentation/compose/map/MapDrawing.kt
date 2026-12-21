@@ -28,6 +28,7 @@ import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.light.Altitude
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.LightMix
@@ -148,6 +149,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.calmZoomOut,
     scene.light,
     scene.tint,
+    scene.smoothPixelArt,
   )
 }
 
@@ -423,6 +425,7 @@ internal fun DrawScope.drawSprites(
   calmZoomOut: Boolean = false,
   light: LightMix? = null,
   tint: TileTint = TileTints.none(),
+  smoothPixelArt: Boolean = false,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
@@ -440,13 +443,20 @@ internal fun DrawScope.drawSprites(
         scale != 1f -> FilterQuality.Low
         else -> null
       }
+    // zoomed in, a shader of its own upscales the picture, as the tile shader does the tiles
+    val draw: DrawScope.(ImageBitmap, Float) -> Unit =
+      if (smoothPixelArt && isZoomedIn(tile)) {
+        { picture, alpha -> drawUpscaled(picture, grown.topLeft, grown.size, alpha) }
+      } else {
+        { picture, alpha -> drawSpriteImage(picture, grown, scaling, quality, alpha) }
+      }
     // the tints of the tile atlas: those of the phases of the day light, else the one of the map
     val from = if (light == null) tint else DayLight.tintOf(light.from())
-    drawSpriteImage(images.frame(sprite.kind, frame, from) ?: image, grown, scaling, quality)
+    draw(images.frame(sprite.kind, frame, from) ?: image, 1f)
     if (light != null && light.toPermille() > 0) {
       // the light of the next phase over that of the last, as the shader mixes the two atlases
       val to = images.frame(sprite.kind, frame, DayLight.tintOf(light.to())) ?: image
-      drawSpriteImage(to, grown, scaling, quality, light.toPermille() / PERMILLE)
+      draw(to, light.toPermille() / PERMILLE)
     }
   }
 }
@@ -457,7 +467,7 @@ private fun DrawScope.drawSpriteImage(
   area: IntRect,
   scaling: MapScaling,
   quality: FilterQuality?,
-  alpha: Float = 1f,
+  alpha: Float,
 ) {
   if (quality == null) {
     drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size, alpha = alpha)
@@ -479,6 +489,12 @@ private fun DrawScope.drawSpriteImage(
 private fun DrawScope.isZoomedOut(tile: Int): Boolean {
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   return ZoomOutSampling.samplesPerAxis(tile * hypot(device[0], device[3]).toDouble()) > 1
+}
+
+// whether tiles of [tile] pixels of the map are large enough on the screen for the upscaler
+private fun DrawScope.isZoomedIn(tile: Int): Boolean {
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  return UpscaleChoice.isUpscaledAt(tile * hypot(device[0], device[3]).toDouble())
 }
 
 private fun altitudeOf(sprite: SpriteView): Int =

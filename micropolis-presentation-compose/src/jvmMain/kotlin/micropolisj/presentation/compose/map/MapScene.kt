@@ -31,7 +31,8 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * milliseconds after the start. With [previewGlow] the cursor of a tool glows in an outline that
  * pulses as it does [previewMillis] milliseconds after the start, and a spot the tool cannot build
  * on is hatched. With [blendedAnimations] the loops that flow are drawn [blendShare] (0 to 1) of
- * the way to their next image.
+ * the way to their next image. With [smoothPixelArt] tiles and sprites of 24 screen pixels and more
+ * are redrawn with smooth edges by the xBR upscaler.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -84,4 +85,5 @@ internal class MapScene(
   val blendShare: Float = 0f,
   val darkWindows: Boolean = false,
   val highClouds: Boolean = false,
+  val smoothPixelArt: Boolean = false,
 )
