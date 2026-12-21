@@ -175,6 +175,7 @@ public final class CityStorage {
         parts.getHistory().getChronicle().getContent(),
         options.mode(),
         options.rules(),
+        parts.getFinances().getLoan().getBalance(),
         parts.getSettings().getFileHeader());
   }
 
@@ -208,8 +209,7 @@ public final class CityStorage {
     budget.setRoadPercent(city.roadPercent());
     budget.restore(city.taxYear());
     budget.sanitizeLoaded();
-    // the city file keeps no loan yet
-    parts.getFinances().getLoan().clear();
+    parts.getFinances().getLoan().restore(city.loan());
   }
 
   /**

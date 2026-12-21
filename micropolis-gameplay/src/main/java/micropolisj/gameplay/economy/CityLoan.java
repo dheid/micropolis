@@ -71,6 +71,17 @@ public final class CityLoan implements LoanControl, Checkpointed {
     }
   }
 
+  /** The debt and the interest of the running year, as a city file keeps them. */
+  public LoanBalance getBalance() {
+    return new LoanBalance(debt, accruedInterest);
+  }
+
+  /** Takes over the balance of a loaded city; a city file without a loan restores none. */
+  public void restore(LoanBalance balance) {
+    debt = balance.debt();
+    accruedInterest = balance.accruedInterest();
+  }
+
   /** Forgets the debt, as a city that was loaded or is new starts without one. */
   public void clear() {
     debt = 0;

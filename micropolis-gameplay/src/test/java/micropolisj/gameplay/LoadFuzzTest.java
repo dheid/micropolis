@@ -1,8 +1,11 @@
 package micropolisj.gameplay;
 
+import static java.nio.charset.StandardCharsets.US_ASCII;
+
 import com.code_intelligence.jazzer.junit.FuzzTest;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -42,6 +45,10 @@ class LoadFuzzTest {
     town.getSettings().switchRule(CityRule.DECAYING_POWER_CROSSINGS, /* on= */ false);
     byte[] withoutRules = town.getStorage().toBytes();
     byte[] city = Arrays.copyOf(saved, CLASSIC_LENGTH);
+    town.getBudget().getLoan().borrow(3_000);
+    byte[] withLoan = town.getStorage().toBytes();
+    byte[] truncatedLoan = withSection(city, 4, 1);
+    byte[] negativeLoan = withSection(city, 8, -5, -7);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
     byte[] withOverlay = Arrays.copyOf(city, OVERLAY_FILE_LENGTH);
@@ -55,12 +62,28 @@ class LoadFuzzTest {
             saved,
             modern,
             withoutRules,
+            withLoan,
+            truncatedLoan,
+            negativeLoan,
             city,
             withHeader,
             withOverlay,
             allBitsSet,
             largestPositiveValues)
         .map(bytes -> Arguments.of((Object) bytes));
+  }
+
+  /**
+   * The classic layout followed by one section LOAN that claims the length and holds the values.
+   */
+  private static byte[] withSection(byte[] city, int length, int... values) {
+    ByteBuffer file = ByteBuffer.allocate(city.length + 14 + 8 + values.length * Integer.BYTES);
+    file.put(city).put("SECTIONS".getBytes(US_ASCII)).putShort((short) 1);
+    file.put("LOAN".getBytes(US_ASCII)).putInt(length);
+    for (int value : values) {
+      file.putInt(value);
+    }
+    return file.array();
   }
 
   @MethodSource("savedCities")

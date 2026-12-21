@@ -11,6 +11,7 @@ package micropolisj.gameplay.persistence;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import lombok.With;
+import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import micropolisj.gameplay.setting.CityRule;
@@ -59,6 +60,7 @@ public record CityRecord(
     @Nullable ChronicleContent chronicle,
     GameMode mode,
     Set<CityRule> rules,
+    LoanBalance loan,
     ClassicHeader fileHeader) {
 
   public CityRecord {

@@ -8,6 +8,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Set;
+import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
@@ -46,6 +47,7 @@ class CityFileCodecTest {
           // the classic block holds no mode, so it reads as the default one with the classic rules
           GameMode.DEFAULT,
           Set.of(),
+          LoanBalance.NONE,
           ClassicHeader.NONE);
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {

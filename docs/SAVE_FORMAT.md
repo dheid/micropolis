@@ -133,6 +133,23 @@ buildings) counts as past. The loader rejects a section that is too short or cla
 entries with unknown codes, sets negative times to 0 and ignores what follows the entries. The writer puts the section
 last and appends zero bytes where the file would otherwise be 27,248 to 27,264 bytes long (see above).
 
+### `LOAN`: the loan of the modern mode
+
+A city of the modern mode with the rule `MUNICIPAL_LOAN` may borrow money. The section keeps what it owes, so that
+saving and loading cannot cancel a debt. It holds two 32-bit integers:
+
+|      Value       |                                         Content                                         |
+|------------------|-----------------------------------------------------------------------------------------|
+| Debt             | The money to repay, 0 to 1,000,000                                                      |
+| Accrued interest | The sum of the debts of the weeks of the running tax year, which the settlement charges |
+
+The writer writes the section only when one of the two values is not 0, so that a city without a loan, a classic one
+included, keeps the bytes it always had. A file without the section loads with no debt. A debt is loaded whatever the
+mode and the rules of the file say, because it outlives the rule: switching the rule off cancels nothing. The loader
+rejects a section shorter than 8 bytes, sets negative values to 0, limits the debt to 1,000,000 and the accrued interest
+to 1,000,000 times the 48 weeks of a year, and ignores what follows the two integers. Releases before the section skip
+it (a new section keeps the format version), so they load the city without its debt.
+
 ### `SCEN`: the running scenario
 
 A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster
