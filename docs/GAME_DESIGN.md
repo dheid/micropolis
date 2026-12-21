@@ -94,6 +94,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
     first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
     no fixed answer, so without the rule the query names neither.
+  - A zone grows or shrinks, never both (`CityRule.STEADY_ZONES`,
+    [#1309](https://github.com/dheid/micropolis/issues/1309)): a zone whose score (demand plus place) is above 0
+    never shrinks and one below 0 never grows; at exactly 0 it stays. The original lets both happen between −350 and
+    350, so buildings of an average district rise and fall by the dice. The odds inside each side stay as they are;
+    fewer random numbers are drawn.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

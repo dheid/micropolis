@@ -61,7 +61,12 @@ public enum CityRule {
   RAIL_NOISE(12),
 
   /** Only a stadium, seaport or airport with power lifts the cap of its demand (#1306). */
-  WORKING_LANDMARKS(13);
+  WORKING_LANDMARKS(13),
+
+  /**
+   * A zone with a positive score never shrinks and one with a negative score never grows (#1309).
+   */
+  STEADY_ZONES(14);
 
   @Getter private final int bit;
 }
