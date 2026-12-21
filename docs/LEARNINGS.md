@@ -30,6 +30,11 @@ a general rule, and delete it once it is fixed or no longer true.
   years, so tune thresholds with that in mind.
 - 2026-12-20 – An `ExplosionSprite` may move to its second image before it first reports `spriteMoved`, so half of them
   are never reported with frame 1 – tell a new one by its instance, not by its frame (`MapExplosions`).
+- 2026-12-21 – A new `StateLayout` needs a stored checkpoint `layout-<n>.checkpoint.gz` beside the others for
+  `EarlierLayoutsTest`, and `CheckpointCodecTest` uses the next free number as its unknown layout – raise it with the
+  new layout.
+- 2026-12-21 – The census tests cannot build `CitySettings` (package-private constructor), so the `Advisor` asks the
+  rules through a `Predicate<CityRule>` (`settings::has` in `CityParts`) – do the same for a rule a census class reads.
 
 ## Compose and its tests
 
@@ -249,7 +254,7 @@ a general rule, and delete it once it is fixed or no longer true.
 ## PMD, SpotBugs and architecture tests
 
 - 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
-  those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
+  those used inside method bodies, and `CityParts` and `City` sit exactly at its threshold of 20 – a
   new type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
   at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
@@ -280,6 +285,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – The ArchUnit slices of the client are the first package segment, so `setting` must not use `maplook.*`
   (`setting → maplook → map → game → setting` is a cycle): `MapEffect` lives in `setting`, the gate in `maplook.effect`.
   The dialogs have no scroll of their own, so a long section scrolls inside itself (`EffectRows`).
+- 2026-12-21 – The packages `answer` and `command` of the playtest are at the 30-class limit – new commands and answers
+  go into a package of their topic (`command.loan`, `answer.loan`) with a `package-info.java` and an `opens` in
+  `module-info.java` for Jackson.
+- 2026-12-21 – PMD `NonPrivateMethodCanBeStatic` makes a getter of a client model that reads no state static, so Kotlin
+  calls it on the class (`LoanModel.getStepText()`); helpers of a test class count toward `TooManyMethods`, so shared
+  ones go into a fixture class (`LoanFixture`).
 
 ## Performance
 
