@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
  * @param traffic how busy a road is: NONE, LIGHT, HEAVY or JAMMED; left out where the mode or the
  *     tile does not rate it
  * @param trafficCourse whether that traffic is RISING, STEADY or EASING; left out with it
+ * @param routeLength the number of tiles the trips of a zone drive now; left out where the zone has
+ *     no route
  */
 public record TileReport(
     int x,
@@ -27,7 +29,8 @@ public record TileReport(
     boolean powered,
     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ZoneCause> causes,
     @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String traffic,
-    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TrafficCourse trafficCourse) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TrafficCourse trafficCourse,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer routeLength) {
 
   public TileReport {
     causes = List.copyOf(causes);

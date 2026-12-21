@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.presentation.client.setting.GameOptions;
@@ -22,9 +23,16 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  *     and the traffic where the modern mode rates them
  * @param explanations the causes of what is wrong at the place, the most important first; empty
  *     where nothing is wrong or the player switched the explanations off
+ * @param route the tiles the trips of a zone drive now, from the road beside the zone to the one
+ *     beside the destination; empty where the zone has none
  */
 public record ZoneAnswer(
-    int x, int y, String title, List<ZoneLevel> levels, List<ZoneExplanation> explanations) {
+    int x,
+    int y,
+    String title,
+    List<ZoneLevel> levels,
+    List<ZoneExplanation> explanations,
+    List<CityLocation> route) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
 
@@ -34,6 +42,7 @@ public record ZoneAnswer(
   public ZoneAnswer {
     levels = List.copyOf(levels);
     explanations = List.copyOf(explanations);
+    route = List.copyOf(route);
   }
 
   /** The answer for {@code zone} at {@code x}, {@code y}, explained as the options ask. */
@@ -43,7 +52,12 @@ public record ZoneAnswer(
             ? GuiStrings.STRINGS.getString("notification.query_hdr")
             : STATUS_STRINGS.getString("zone." + zone.getBuilding());
     return new ZoneAnswer(
-        x, y, title, levelsOf(zone), options.explanations() ? explanationsOf(zone) : List.of());
+        x,
+        y,
+        title,
+        levelsOf(zone),
+        options.explanations() ? explanationsOf(zone) : List.of(),
+        zone.getRoute());
   }
 
   private static List<ZoneLevel> levelsOf(ZoneStatus zone) {
@@ -77,8 +91,17 @@ public record ZoneAnswer(
         explanations.stream()
             .map(explanation -> explanation.cause() + " " + explanation.action())
             .collect(Collectors.joining(" "));
-    String withLevels = title + ". " + spokenLevels;
+    String withLevels = title + ". " + spokenLevels + spokenRoute();
     return spokenCauses.isEmpty() ? withLevels : withLevels + ". " + spokenCauses;
+  }
+
+  private String spokenRoute() {
+    return route.isEmpty() ? "" : ". " + MessageFormat.format(label("query.route"), routeLength());
+  }
+
+  /** The number of tiles of the route. */
+  public int routeLength() {
+    return route.size();
   }
 
   private static List<ZoneExplanation> explanationsOf(ZoneStatus zone) {

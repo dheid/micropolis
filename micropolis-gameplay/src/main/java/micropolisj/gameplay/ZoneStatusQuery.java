@@ -5,14 +5,20 @@ import static micropolisj.foundation.map.TileConstants.isCommercialZone;
 import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
 import static micropolisj.foundation.map.TileConstants.isRoadAny;
 
+import java.util.List;
+import java.util.Optional;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
+import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
 import micropolisj.gameplay.route.TripCheck;
+import micropolisj.gameplay.route.TripRoute;
+import micropolisj.gameplay.route.TripSource;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
@@ -63,6 +69,7 @@ final class ZoneStatusQuery implements ZoneQuery {
   private final OverlayScans scans;
   private final ZoneCauses causes;
   private final CitySettings settings;
+  private final TripRoute tripRoute;
 
   ZoneStatusQuery(CityMap map, OverlayScans scans, DemandView demand, CitySettings settings) {
     this.map = map;
@@ -76,6 +83,7 @@ final class ZoneStatusQuery implements ZoneQuery {
             new PollutionSources(map, new RailNoise(scans.getViews().trafficDensity(), settings)),
             settings,
             new TripCheck(map));
+    tripRoute = new TripRoute(map, scans, settings);
   }
 
   @Override
@@ -107,8 +115,25 @@ final class ZoneStatusQuery implements ZoneQuery {
     if (zs.getTraffic() != 0) {
       zs.setTrafficCourse(scans.getTrafficCourse(xpos, ypos));
     }
+    zs.setRoute(routeAt(xpos, ypos));
     zs.setCauses(causes.causesAt(xpos, ypos));
     return zs;
+  }
+
+  /**
+   * The route of the trips of the zone of the tile as the modern mode finds it now; empty for any
+   * other tile and where the trips do not take cheapest routes.
+   */
+  private List<CityLocation> routeAt(int xpos, int ypos) {
+    int tile = map.getTile(xpos, ypos);
+    Optional<ZoneType> source = TripSource.sourceOf(tile);
+    if (source.isEmpty() || !settings.has(CityRule.CHEAPEST_ROUTES)) {
+      return List.of();
+    }
+    // trips start at the center of the zone, whichever of its tiles was asked
+    TileSpec spec = Tiles.require(tile);
+    return tripRoute.from(
+        source.get(), xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
   }
 
   /** The visits level of the zone of the tile, from the visits that drive its growth. */

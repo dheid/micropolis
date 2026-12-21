@@ -44,6 +44,7 @@ class QueryCardOnMapTest {
       "Industrial",
       java.util.List.of(ZoneLevel("Crime", "Dangerous", 4, true)),
       java.util.List.of(),
+      java.util.List.of(),
     )
 
   init {
@@ -80,6 +81,7 @@ class QueryCardOnMapTest {
           "Residential",
           java.util.List.of(),
           java.util.List.of(ZoneExplanation("No power reaches this zone.", "Build a power plant.")),
+          java.util.List.of(),
         )
       )
     }

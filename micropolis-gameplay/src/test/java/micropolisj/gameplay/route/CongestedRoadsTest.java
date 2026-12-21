@@ -1,4 +1,4 @@
-package micropolisj.gameplay.building;
+package micropolisj.gameplay.route;
 
 import static micropolisj.foundation.map.TileConstants.LHRAIL;
 import static micropolisj.foundation.map.TileConstants.ROADS;
@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
-import micropolisj.gameplay.route.RouteGrid;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 

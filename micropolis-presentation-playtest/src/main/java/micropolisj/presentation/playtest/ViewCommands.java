@@ -65,7 +65,8 @@ final class ViewCommands implements CityQuestions {
         city.map().isTilePowered(x, y),
         zone.getCauses(),
         Words.traffic(zone.getTraffic()),
-        zone.getTraffic() == 0 ? null : zone.getTrafficCourse());
+        zone.getTraffic() == 0 ? null : zone.getTrafficCourse(),
+        zone.getRoute().isEmpty() ? null : zone.getRoute().size());
   }
 
   @Override

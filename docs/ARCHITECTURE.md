@@ -186,7 +186,7 @@ micropolisj
 │   ├── CensusView, DemandView, Sprite, Disaster   read-only views and types the front end sees
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
 │   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, TrafficTrend, GrowthRateMap; values in OverlayGrid)
-│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid) and the road network of trips (TripRoads)
+│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid), the road network of trips (TripRoads) and the search of a trip with the rules of the city (TripSearches, shared by the traffic generator and the query tool)
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor, TripCensus)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters

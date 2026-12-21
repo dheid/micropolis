@@ -8,11 +8,6 @@
 
 package micropolisj.gameplay.building;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import com.google.common.collect.Maps;
-import java.util.EnumSet;
-import java.util.Map;
 import java.util.random.RandomGenerator;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
@@ -20,9 +15,10 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.overlay.TrafficMap;
 import micropolisj.gameplay.overlay.VisitMap;
+import micropolisj.gameplay.route.CongestedRoads;
 import micropolisj.gameplay.route.RouteSearch;
 import micropolisj.gameplay.route.TripRoads;
-import micropolisj.gameplay.route.TripSearch;
+import micropolisj.gameplay.route.TripSearches;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.Sprites;
 
@@ -31,7 +27,7 @@ import micropolisj.gameplay.sprite.Sprites;
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
  * CityRule#CONGESTION_COSTS}. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a cheapest route
  * counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination full of visits is
- * passed over (see {@link TripSearch}).
+ * passed over (see {@link TripSearches}).
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
@@ -55,7 +51,7 @@ final class TrafficGen {
   private final RouteSearch routes;
 
   private final TripRoads roads;
-  private final Map<ZoneType, TripSearch> searches;
+  private final TripSearches searches;
   private final int width;
   private int positionCount;
   private int mapX;
@@ -72,14 +68,7 @@ final class TrafficGen {
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
     roads = new TripRoads(map);
-    searches =
-        Maps.toMap(
-            EnumSet.allOf(ZoneType.class),
-            source ->
-                new TripSearch(
-                    roads.gridFor(source),
-                    new CongestedRoads(roads.gridFor(source), map, parts.getScans(), settings),
-                    visits::valueAt));
+    searches = TripSearches.over(roads, map, parts.getScans(), settings);
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
@@ -109,7 +98,7 @@ final class TrafficGen {
 
   /** Saves every second tile of the cheapest route, as the random walk does. */
   private boolean driveCheapestRoute(ZoneType sourceZone) {
-    int length = searchRoute(sourceZone);
+    int length = searches.search(routes, sourceZone, mapX, mapY);
     positionCount = 0;
     for (int step = 2; step < length; step += 2) {
       positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
@@ -119,22 +108,6 @@ final class TrafficGen {
       visits.addVisit(routes.routeX(length - 1), routes.routeY(length - 1));
     }
     return length > 0;
-  }
-
-  private int searchRoute(ZoneType sourceZone) {
-    return checkNotNull(searches.get(sourceZone))
-        .search(
-            routes,
-            mapX,
-            mapY,
-            TripRoads.MAX_ROUTE_STEPS,
-            settings.has(CityRule.CONGESTION_COSTS),
-            sendsOnFromFullDestinations());
-  }
-
-  /** Needs visits to be counted, because the visits tell which destination is full. */
-  private boolean sendsOnFromFullDestinations() {
-    return settings.has(CityRule.FULL_DESTINATIONS) && settings.has(CityRule.VISITS_DRIVE_GROWTH);
   }
 
   private void setTrafficMem() {

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.map.ZoneType;
@@ -17,6 +16,7 @@ import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripOutcome;
+import micropolisj.gameplay.route.TripSource;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.view.ZoneCause;
 
@@ -38,9 +38,6 @@ final class ZoneCauses {
 
   /** The coverage from which on police takes a good part off the base crime of 128. */
   private static final int POLICE_COVERAGE_ENOUGH = 100;
-
-  /** The tiles from the center of a building of nine tiles to its first and last one. */
-  private static final int BUILDING_REACH = 4;
 
   private final CityMap map;
   private final CityOverlays overlays;
@@ -68,7 +65,7 @@ final class ZoneCauses {
 
   /** Adds why the trips of a zone fail; only cheapest routes have an answer to give. */
   private void addTripProblem(List<ZoneCause> causes, int x, int y, int tile) {
-    Optional<ZoneType> source = tripSourceOf(tile);
+    Optional<ZoneType> source = TripSource.sourceOf(tile);
     if (source.isEmpty() || !settings.has(CityRule.CHEAPEST_ROUTES)) {
       return;
     }
@@ -83,23 +80,6 @@ final class ZoneCauses {
         // nothing to explain
       }
     }
-  }
-
-  /** The type of the zone whose trips start from the tile, if it is a part of one. */
-  private static Optional<ZoneType> tripSourceOf(int tile) {
-    if (isResidentialZoneAny(tile)) {
-      return isHospitalOrChurch(tile) ? Optional.empty() : Optional.of(ZoneType.RESIDENTIAL);
-    }
-    if (isCommercialZone(tile)) {
-      return Optional.of(ZoneType.COMMERCIAL);
-    }
-    return isIndustrialZone(tile) ? Optional.of(ZoneType.INDUSTRIAL) : Optional.empty();
-  }
-
-  /** Hospitals and churches belong to the residential zones but send no trips. */
-  private static boolean isHospitalOrChurch(int tile) {
-    return Math.abs(tile - TileConstants.HOSPITAL) <= BUILDING_REACH
-        || Math.abs(tile - TileConstants.CHURCH) <= BUILDING_REACH;
   }
 
   private void addTrafficAndAirProblems(List<ZoneCause> causes, int x, int y) {
