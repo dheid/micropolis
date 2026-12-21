@@ -116,6 +116,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     the mayor is the expected share of the score (`score * 100 / 1001`) and the votes on the problems are
     `severity * 100 / total` instead of being rolled, so an unchanged city shows the same numbers every year. The
     evaluation draws no random number, so the rest of the simulation gets other ones.
+  - A hospital and a church take separate plots (`CityRule.SEPARATE_SERVICE_PLOTS`,
+    [#1310](https://github.com/dheid/micropolis/issues/1310)): when a city needs both, an empty residential zone
+    becomes the hospital and the church waits for the next empty zone, instead of replacing the hospital in the same
+    step, which the original does. The random draws stay the same.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

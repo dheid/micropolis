@@ -74,6 +74,9 @@ public enum CityRule {
   /** Every seaport lifts the demand for industry and every airport that for commerce (#1322). */
   PORT_TRADE(15),
 
+  /** A hospital and a church needed together take separate plots; the church waits (#1310). */
+  SEPARATE_SERVICE_PLOTS(17),
+
   /** The problem "housing" follows the demand for homes, not the land value (#1316). */
   HOUSING_FROM_DEMAND(18),
 

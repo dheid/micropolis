@@ -89,17 +89,21 @@ final class ResidentialZone extends GrowthZone {
 
   /**
    * Places the hospital or church the city needs. If it needs both, the church replaces the
-   * hospital in the same step, as in the original game.
+   * hospital in the same step, as in the original game, unless {@link
+   * micropolisj.gameplay.setting.CityRule#SEPARATE_SERVICE_PLOTS} holds the church back; it then
+   * stays needed for the next empty zone.
    */
   private void buildNeededServices() {
     Census census = getCensus();
+    boolean hospitalBuilt = false;
     if (census.getNeedHospital() > 0) {
       zonePlop(HOSPITAL);
       census.setNeedHospital(0);
+      hospitalBuilt = true;
     }
 
     // Deliberately no "else if": the original game has this quirk.
-    if (census.getNeedChurch() > 0) {
+    if (census.getNeedChurch() > 0 && !(hospitalBuilt && separateServicePlots())) {
       zonePlop(CHURCH);
       census.setNeedChurch(0);
     }

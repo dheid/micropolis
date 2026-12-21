@@ -87,6 +87,11 @@ abstract class GrowthZone extends BuildingBehavior {
     return settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS);
   }
 
+  /** Whether a hospital and a church needed together take separate plots. */
+  final boolean separateServicePlots() {
+    return settings.has(CityRule.SEPARATE_SERVICE_PLOTS);
+  }
+
   final boolean isEvaluationDue() {
     return getRandom().nextInt(EVALUATION_ODDS) == 0;
   }
