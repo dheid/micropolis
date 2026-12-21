@@ -18,6 +18,7 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.view.CityAverages;
@@ -71,7 +72,10 @@ final class ProblemSurvey implements Checkpointed {
     problemTable.put(CityProblem.UNEMPLOYMENT, unemployment(city.census()));
     problemTable.put(CityProblem.FIRE, fireSeverity(city.census()));
 
-    problemVotes = voteProblems(random);
+    problemVotes =
+        city.rules().test(CityRule.EXACT_SURVEYS)
+            ? ExactVotes.shares(problemTable)
+            : voteProblems(random);
 
     CityProblem[] probOrder = CityProblem.values();
     Arrays.sort(probOrder, (a, b) -> Integer.compare(votesFor(b), votesFor(a)));

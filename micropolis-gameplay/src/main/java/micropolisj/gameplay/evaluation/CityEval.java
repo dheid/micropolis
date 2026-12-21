@@ -30,9 +30,6 @@ public final class CityEval implements EvaluationView, Checkpointed {
   /** The score of a city that has not been judged yet. */
   private static final int NEUTRAL_SCORE = 500;
 
-  private static final int VOTERS = 100;
-  private static final int APPROVAL_RANGE = 1001;
-
   /** The parts of the city the numbers are read from. */
   private final CityReadings city;
 
@@ -123,8 +120,8 @@ public final class CityEval implements EvaluationView, Checkpointed {
     if (cityPop > 0) {
       cityAssValue = AssessedValue.assess(city.census());
     }
-    cityYes = Math.min(VOTERS, cityScore * VOTERS / APPROVAL_RANGE);
-    cityNo = VOTERS - cityYes;
+    cityYes = Approval.expectedYes(cityScore);
+    cityNo = Approval.VOTERS - cityYes;
     events.evaluationChanged();
   }
 
@@ -171,15 +168,8 @@ public final class CityEval implements EvaluationView, Checkpointed {
   }
 
   private void doVotes() {
-    cityYes = 0;
-    cityNo = 0;
-    for (int i = 0; i < VOTERS; i++) {
-      if (random.nextInt(APPROVAL_RANGE) < cityScore) {
-        cityYes++;
-      } else {
-        cityNo++;
-      }
-    }
+    cityYes = Approval.yesVotes(cityScore, city.rules(), random);
+    cityNo = Approval.VOTERS - cityYes;
   }
 
   @Override

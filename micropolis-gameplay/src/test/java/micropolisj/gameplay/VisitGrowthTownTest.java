@@ -32,6 +32,9 @@ class VisitGrowthTownTest {
     city.getSettings().switchRule(CityRule.STEADY_ZONES, /* on= */ false);
     // Blocks without density would change the houses the shops are measured against.
     city.getSettings().switchRule(CityRule.HOUSES_GROW_INTO_BLOCKS, /* on= */ false);
+    // Exact surveys draw no random number, which would shift the dice the shops are measured
+    // against.
+    city.getSettings().switchRule(CityRule.EXACT_SURVEYS, /* on= */ false);
     buildPower();
     buildRoads();
     buildHalf(-1);

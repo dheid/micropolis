@@ -75,7 +75,12 @@ public enum CityRule {
   PORT_TRADE(15),
 
   /** The problem "housing" follows the demand for homes, not the land value (#1316). */
-  HOUSING_FROM_DEMAND(18);
+  HOUSING_FROM_DEMAND(18),
+
+  /**
+   * Approval and problem votes follow the score and the severities instead of being rolled (#1321).
+   */
+  EXACT_SURVEYS(19);
 
   @Getter private final int bit;
 }
