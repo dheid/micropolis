@@ -255,7 +255,7 @@ moves stops with reduced motion, while the game is paused or minimized and when 
 Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
 **Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
 **Custom** is what you get by changing a single switch. The night look and the light of the time of day stay as you
-set them under every quality. The game steps the quality down by itself, one level at a time, when the map runs slowly
+set them under every quality; they exclude each other, so switching one on switches the other off. The game steps the quality down by itself, one level at a time, when the map runs slowly
 (an average of more than 25 milliseconds a frame over 120 frames), and says so once in the message area; it steps up
 again at the next start or when you save the settings. Without a graphics card the quality is Off, so only the night look remains, and with the battery saver only those that need no frames of their own.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave

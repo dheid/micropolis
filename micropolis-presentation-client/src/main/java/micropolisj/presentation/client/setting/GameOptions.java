@@ -60,7 +60,17 @@ public record GameOptions(
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
     switchedOff = Set.copyOf(switchedOff);
-    effectsOn = Set.copyOf(effectsOn);
+    effectsOn = Set.copyOf(withoutNightLookAtDayLight(effectsOn));
+  }
+
+  // the two lights exclude each other; old preferences may hold both, and the day light stays
+  private static Set<MapEffect> withoutNightLookAtDayLight(Set<MapEffect> effects) {
+    if (effects.contains(MapEffect.DAY_LIGHT) && effects.contains(MapEffect.NIGHT_LOOK)) {
+      Set<MapEffect> consistent = EnumSet.copyOf(effects);
+      consistent.remove(MapEffect.NIGHT_LOOK);
+      return consistent;
+    }
+    return effects;
   }
 
   public static GameOptions defaults() {
@@ -139,12 +149,20 @@ public record GameOptions(
     return withSwitchedOff(off);
   }
 
-  /** These options with that effect of the map switched on or off. */
+  /**
+   * These options with that effect of the map switched on or off. The day light and the night look
+   * exclude each other, so switching one on switches the other off.
+   */
   public GameOptions withEffect(MapEffect effect, boolean on) {
     Set<MapEffect> switched = EnumSet.noneOf(MapEffect.class);
     switched.addAll(effectsOn);
     if (on) {
       switched.add(effect);
+      if (effect == MapEffect.DAY_LIGHT) {
+        switched.remove(MapEffect.NIGHT_LOOK);
+      } else if (effect == MapEffect.NIGHT_LOOK) {
+        switched.remove(MapEffect.DAY_LIGHT);
+      }
     } else {
       switched.remove(effect);
     }
