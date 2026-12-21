@@ -18,6 +18,9 @@ public interface BudgetControl extends BudgetView {
   /** Sets the wanted funding of the police stations, 1 is full. */
   void fundPoliceStations(double share);
 
+  /** The loan of the city, which the player takes out and repays where the money is managed. */
+  LoanControl getLoan();
+
   /** The balances of the past years, the latest first. */
   List<FinancialHistory> getHistory();
 }

@@ -36,6 +36,7 @@ public fun showBudgetDialog(
         BudgetScreen(
           form.model,
           form.options,
+          form.loan,
           onClose = { answer(Unit) },
           Modifier.width(DIALOG_WIDTH),
         )

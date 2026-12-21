@@ -11,6 +11,7 @@ import micropolisj.presentation.client.budget.AmountTone as ClientTone
 import micropolisj.presentation.client.budget.BalanceTable
 import micropolisj.presentation.client.budget.BudgetModel
 import micropolisj.presentation.client.budget.BudgetOptionsModel
+import micropolisj.presentation.client.budget.LoanModel
 import micropolisj.presentation.compose.guiText
 
 private const val ROADS = 0
@@ -19,12 +20,14 @@ private const val POLICE = 1
 /**
  * The budget form on the [model] of the city: the rates take effect in the city at once, and the
  * expected year of the balance follows them; Escape and [onClose] after a cancel take them back,
- * Apply gives the options to [options].
+ * Apply gives the options to [options]. The [loan] section shows while the model says so; borrowing
+ * and repaying take effect at once and are no part of what Reset and Cancel take back.
  */
 @Composable
 internal fun BudgetScreen(
   model: BudgetModel,
   options: BudgetOptionsModel,
+  loan: LoanModel,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -38,6 +41,7 @@ internal fun BudgetScreen(
   val fire = guiText("budgetdlg.fire_fund")
   val funds = remember(model, revision) { fundItems(model, roads, police, fire) }
   val balance = remember(model, revision) { balanceItems(model.balance) }
+  val loanItems = loanItems(loan)
   BudgetContent(
     texts = texts,
     taxRate = model.taxRate,
@@ -56,6 +60,15 @@ internal fun BudgetScreen(
       revision++
     },
     balance = balance,
+    loan = loanItems,
+    onBorrow = {
+      loan.borrow()
+      revision++
+    },
+    onRepay = {
+      loan.repay()
+      revision++
+    },
     autoBudget = autoBudget,
     onAutoBudget = { autoBudget = it },
     paused = paused,
@@ -73,6 +86,29 @@ internal fun BudgetScreen(
       onClose()
     },
     modifier = modifier,
+  )
+}
+
+// not remembered: the model reads the numbers from the city at each call, and every change of the
+// form recomposes the screen
+@Composable
+private fun loanItems(loan: LoanModel): LoanItems? {
+  if (!loan.isShown) return null
+  val step = LoanModel.getStepText()
+  return LoanItems(
+    guiText("budgetdlg.loan_section"),
+    listOf(
+      LoanLine(guiText("budgetdlg.debt"), loan.debtText),
+      LoanLine(guiText("budgetdlg.available_credit"), loan.availableCreditText),
+      LoanLine(
+        guiText("budgetdlg.interest_due", LoanModel.getInterestPercent()),
+        loan.interestDueText,
+      ),
+    ),
+    guiText("budgetdlg.borrow", step),
+    guiText("budgetdlg.repay", step),
+    loan.canBorrow(),
+    loan.canRepay(),
   )
 }
 

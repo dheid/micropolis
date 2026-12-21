@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.slider.ValueSlider
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -34,8 +39,9 @@ private const val NO_STEPS = 0
  * The budget form in three sections: the tax rate with the receipts it brings, the funding of the
  * services and the cash flow of the expected and the last years. Changes of the rates reach
  * [onTaxRate] and [onFund] (index in [funds], whole percent) at once; the options stand at the
- * start of the footer. [onApply] continues with the options as they are, [onCancel] takes the
- * changes back (Escape). Enter applies unless a control uses it.
+ * start of the footer. The [loan] section stands after the funding while there is one, and its
+ * buttons call [onBorrow] and [onRepay]. [onApply] continues with the options as they are,
+ * [onCancel] takes the changes back (Escape). Enter applies unless a control uses it.
  */
 @Composable
 public fun BudgetContent(
@@ -54,6 +60,9 @@ public fun BudgetContent(
   onApply: () -> Unit,
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
+  loan: LoanItems? = null,
+  onBorrow: () -> Unit = {},
+  onRepay: () -> Unit = {},
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
@@ -69,6 +78,7 @@ public fun BudgetContent(
   ) {
     TaxSection(texts, taxRate, taxRevenue, onTaxRate)
     FundingSection(texts, funds, onFund)
+    if (loan != null) LoanSection(loan, onBorrow, onRepay)
     CashFlowSection(texts.cashFlowSection, balance)
   }
 }
@@ -117,6 +127,49 @@ private fun FundingSection(texts: BudgetTexts, funds: List<FundItem>, onFund: (I
         Amount(fund.allocation, Modifier.width(AMOUNT_WIDTH))
       }
     }
+  }
+}
+
+@Composable
+private fun LoanSection(loan: LoanItems, onBorrow: () -> Unit, onRepay: () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    SectionHeader(loan.title)
+    loan.lines.forEach { line ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(line.label, Modifier.weight(1f))
+        Amount(line.value, Modifier.width(AMOUNT_WIDTH))
+      }
+    }
+    // the rings of the buttons need room, which the space above and below them gives
+    Row(
+      Modifier.padding(top = MicropolisTheme.spacing.s),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    ) {
+      LoanButton(loan.borrow, loan.canBorrow, onBorrow)
+      LoanButton(loan.repay, loan.canRepay, onRepay)
+    }
+  }
+}
+
+/**
+ * An outlined button as the secondary ones of the footer, in the full text color, because the muted
+ * one made it look disabled; a disabled one is dimmed by Material and is no target of the pointer
+ * or of the keyboard.
+ */
+@Composable
+private fun LoanButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+  OutlinedButton(
+    onClick,
+    Modifier.buttonFocusRing(),
+    enabled = enabled,
+    shape = MicropolisTheme.shapes.button,
+    colors =
+      ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+  ) {
+    Text(text)
   }
 }
 
