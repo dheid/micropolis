@@ -3,6 +3,7 @@ package micropolisj.gameplay;
 import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,13 @@ class VisitGrowthTownTest {
 
   VisitGrowthTownTest() {
     city.getSettings().setMode(GameMode.MODERN);
+    // The test isolates the visits; steady zones would change the dice they are measured against.
+    city.getSettings().switchRule(CityRule.STEADY_ZONES, /* on= */ false);
+    // Blocks without density would change the houses the shops are measured against.
+    city.getSettings().switchRule(CityRule.HOUSES_GROW_INTO_BLOCKS, /* on= */ false);
+    // Exact surveys draw no random number, which would shift the dice the shops are measured
+    // against.
+    city.getSettings().switchRule(CityRule.EXACT_SURVEYS, /* on= */ false);
     buildPower();
     buildRoads();
     buildHalf(-1);

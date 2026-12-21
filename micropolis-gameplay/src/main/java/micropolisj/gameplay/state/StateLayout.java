@@ -37,10 +37,16 @@ public enum StateLayout {
   TRAFFIC_HISTORY(7),
 
   /** Adds the share of trips that arrived in the year before the last one (#1275). */
-  TRIP_HISTORY(8);
+  TRIP_HISTORY(8),
+
+  /** Adds the counts of the stadiums, seaports and airports that have power (#1306). */
+  WORKING_COUNTERS(9),
+
+  /** Adds whether the center of the city can be trusted as a starting point (#1312). */
+  CITY_CENTER(10);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = TRIP_HISTORY;
+  public static final StateLayout CURRENT = CITY_CENTER;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

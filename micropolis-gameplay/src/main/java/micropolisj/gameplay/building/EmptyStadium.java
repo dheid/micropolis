@@ -31,6 +31,9 @@ final class EmptyStadium extends BuildingBehavior {
   protected void apply() {
     boolean powered = checkZonePower();
     count(CensusCounter.STADIUM);
+    if (powered) {
+      count(CensusCounter.WORKING_STADIUM);
+    }
     repairZoneEvery(REPAIR_INTERVAL, STADIUM, Zones.STADIUM_SIZE);
 
     if (powered && (getCityTime() + getXpos() + getYpos()) % GAME_INTERVAL == 0) {

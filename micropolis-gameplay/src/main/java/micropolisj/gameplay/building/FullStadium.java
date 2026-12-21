@@ -24,8 +24,11 @@ final class FullStadium extends BuildingBehavior {
 
   @Override
   protected void apply() {
-    checkZonePower();
+    boolean powered = checkZonePower();
     count(CensusCounter.STADIUM);
+    if (powered) {
+      count(CensusCounter.WORKING_STADIUM);
+    }
     if ((getCityTime() + getXpos() + getYpos()) % GAME_END_INTERVAL == 0) {
       getZones().drawStadium(getXpos(), getYpos(), STADIUM);
     }

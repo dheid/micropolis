@@ -12,6 +12,7 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.getPollutionValue;
 import static micropolisj.foundation.map.TileConstants.isConstructed;
+import static micropolisj.foundation.map.TileConstants.isPublicBuilding;
 
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
@@ -31,6 +32,10 @@ import micropolisj.gameplay.state.StateCursor;
 final class PollutionLandValueScan implements Checkpointed {
 
   private static final int TERRAIN_VALUE = 15;
+
+  /** A block of a hospital, church or stadium counts like a block of woods. */
+  private static final int PUBLIC_BUILDING_VALUE = 15;
+
   private static final int MAX_POLLUTION = 255;
   private static final int NEGATIVE_POLLUTION_REPLACEMENT = 250;
   private static final int BASE_LAND_VALUE = 34;
@@ -146,6 +151,7 @@ final class PollutionLandValueScan implements Checkpointed {
     int top = row * size;
     int level = 0;
     boolean developed = false;
+    boolean valuedBuildings = settings.has(CityRule.VALUED_PUBLIC_BUILDINGS);
 
     for (int x = left; x < left + size; x++) {
       for (int y = top; y < top + size; y++) {
@@ -156,6 +162,9 @@ final class PollutionLandValueScan implements Checkpointed {
         if (tile < RUBBLE) { // natural land features
           features.add(left, top, TERRAIN_VALUE);
           continue;
+        }
+        if (valuedBuildings && isPublicBuilding(tile)) {
+          features.add(left, top, PUBLIC_BUILDING_VALUE);
         }
         level += getPollutionValue(tile) + railNoise.pollutionOf(tile, x, y);
         developed |= isConstructed(tile);

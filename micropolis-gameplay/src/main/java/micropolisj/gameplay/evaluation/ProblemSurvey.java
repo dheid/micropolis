@@ -18,6 +18,8 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.census.Unemployment;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.view.CityAverages;
@@ -65,13 +67,16 @@ final class ProblemSurvey implements Checkpointed {
     CityAverages averages = city.averages();
     problemTable.put(CityProblem.CRIME, averages.getCrimeAverage());
     problemTable.put(CityProblem.POLLUTION, averages.getPollutionAverage());
-    problemTable.put(CityProblem.HOUSING, (int) Math.round(averages.getLandValueAverage() * 0.7));
+    problemTable.put(CityProblem.HOUSING, HousingSeverity.severityOf(city));
     problemTable.put(CityProblem.TAXES, city.budget().getCityTax() * 10);
     problemTable.put(CityProblem.TRAFFIC, averages.getTrafficAverage());
-    problemTable.put(CityProblem.UNEMPLOYMENT, unemployment(city.census()));
+    problemTable.put(CityProblem.UNEMPLOYMENT, Unemployment.rating(city.census()));
     problemTable.put(CityProblem.FIRE, fireSeverity(city.census()));
 
-    problemVotes = voteProblems(random);
+    problemVotes =
+        city.rules().test(CityRule.EXACT_SURVEYS)
+            ? ExactVotes.shares(problemTable)
+            : voteProblems(random);
 
     CityProblem[] probOrder = CityProblem.values();
     Arrays.sort(probOrder, (a, b) -> Integer.compare(votesFor(b), votesFor(a)));
@@ -112,19 +117,6 @@ final class ProblemSurvey implements Checkpointed {
       rv.put(pp[i], votes[i]);
     }
     return rv;
-  }
-
-  private static int unemployment(CensusView census) {
-    int b =
-        (census.get(CensusCounter.COMMERCIAL_POPULATION)
-                + census.get(CensusCounter.INDUSTRIAL_POPULATION))
-            * 8;
-    if (b == 0) {
-      return 0;
-    }
-
-    double r = (double) census.get(CensusCounter.RESIDENTIAL_POPULATION) / b;
-    return Math.min(MAX_SEVERITY, (int) Math.floor((r - 1.0) * MAX_SEVERITY));
   }
 
   @Override

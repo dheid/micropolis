@@ -62,13 +62,24 @@ public final class Advisor implements Checkpointed {
   /** The city learns that it lacks a building when the advisor looks for it. */
   private void assessDemandCap(MicropolisMessage message) {
     switch (message) {
-      case NEED_STADIUM -> demand.assessStadiumNeed(census);
-      case NEED_SEAPORT -> demand.assessSeaportNeed(census);
-      case NEED_AIRPORT -> demand.assessAirportNeed(census);
+      case NEED_STADIUM ->
+          demand.assessStadiumNeed(
+              census, landmark(CensusCounter.STADIUM, CensusCounter.WORKING_STADIUM));
+      case NEED_SEAPORT ->
+          demand.assessSeaportNeed(
+              census, landmark(CensusCounter.SEAPORT, CensusCounter.WORKING_SEAPORT));
+      case NEED_AIRPORT ->
+          demand.assessAirportNeed(
+              census, landmark(CensusCounter.AIRPORT, CensusCounter.WORKING_AIRPORT));
       default -> {
         // no demand is capped by the other problems
       }
     }
+  }
+
+  /** With the rule, only a building with power lifts the cap of its demand. */
+  private CensusCounter landmark(CensusCounter built, CensusCounter working) {
+    return rules.test(CityRule.WORKING_LANDMARKS) ? working : built;
   }
 
   /** Takes over the zone populations of a loaded city, which counts them again only later. */

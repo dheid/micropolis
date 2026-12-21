@@ -56,6 +56,11 @@ public final class BudgetCalculation {
     int yumDuckets = basis.funds() + b.getTaxIncome();
     assert yumDuckets >= 0;
 
+    if (basis.shortageSharing() == ShortageSharing.SHARED && yumDuckets < totalFunded(b)) {
+      shareShortage(b, yumDuckets);
+      return b;
+    }
+
     if (yumDuckets < b.getRoadFunded()) {
       assert b.getRoadRequest() != 0;
 
@@ -88,5 +93,30 @@ public final class BudgetCalculation {
     }
 
     return b;
+  }
+
+  private static int totalFunded(BudgetNumbers b) {
+    return b.getRoadFunded() + b.getFireFunded() + b.getPoliceFunded();
+  }
+
+  /** Cuts each funded amount in the same ratio, so that together they fit the available money. */
+  private static void shareShortage(BudgetNumbers b, int available) {
+    long total = totalFunded(b);
+    b.setRoadFunded(share(b.getRoadFunded(), available, total));
+    b.setFireFunded(share(b.getFireFunded(), available, total));
+    b.setPoliceFunded(share(b.getPoliceFunded(), available, total));
+    if (b.getRoadRequest() != 0) {
+      b.setRoadPercent((double) b.getRoadFunded() / b.getRoadRequest());
+    }
+    if (b.getFireRequest() != 0) {
+      b.setFirePercent((double) b.getFireFunded() / b.getFireRequest());
+    }
+    if (b.getPoliceRequest() != 0) {
+      b.setPolicePercent((double) b.getPoliceFunded() / b.getPoliceRequest());
+    }
+  }
+
+  private static int share(int funded, int available, long total) {
+    return (int) (funded * (long) available / total);
   }
 }

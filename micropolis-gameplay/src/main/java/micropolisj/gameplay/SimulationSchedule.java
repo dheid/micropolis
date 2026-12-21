@@ -9,6 +9,8 @@
 package micropolisj.gameplay;
 
 import micropolisj.gameplay.building.MapScan;
+import micropolisj.gameplay.census.PortTrade;
+import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.evaluation.CityEval;
@@ -65,7 +67,9 @@ final class SimulationSchedule implements SimulationStep {
           this::decayAndAdvise,
           this::distributePower,
           scans::scanLand,
-          scans::scanCrime,
+          () ->
+              scans.scanCrime(
+                  Unemployment.crimeRating(parts.getCensus(), parts.getSettings()::has)),
           scans::scanPopulationDensity,
           this::spreadFireCoverageAndStrike
         };
@@ -93,7 +97,8 @@ final class SimulationSchedule implements SimulationStep {
               parts.getCensus(),
               parts.getHistory(),
               parts.getFinances().getBudget().getTaxEffect(),
-              parts.getSettings().getOptions().gameLevel());
+              parts.getSettings().getOptions().gameLevel(),
+              PortTrade.countedIn(parts.getCensus(), parts.getSettings()::has));
       parts.getCityEvents().demandChanged();
     }
     forgetLastScan();
@@ -105,7 +110,7 @@ final class SimulationSchedule implements SimulationStep {
    */
   private void forgetLastScan() {
     parts.getCensus().clear();
-    parts.getPowerGrid().getPlants().clear();
+    parts.getPowerGrid().forgetPlants();
     parts.getScans().clearStations();
   }
 

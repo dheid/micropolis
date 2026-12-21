@@ -42,7 +42,7 @@ public final class CityParts {
   private final CitySettings settings = new CitySettings(cityEvents);
   private final Demand demand = new Demand();
   private final Sprites sprites = new Sprites();
-  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents);
+  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents, settings);
   private final Zones zones;
   private final OverlayScans scans;
   private final CityFinances finances;

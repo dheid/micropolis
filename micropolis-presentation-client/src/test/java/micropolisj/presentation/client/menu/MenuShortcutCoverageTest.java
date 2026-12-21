@@ -9,10 +9,13 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.presentation.client.keys.Shortcut;
 import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,8 +55,17 @@ class MenuShortcutCoverageTest {
   }
 
   @Test
-  void everyMenuItemHasAShortcut() {
-    assertThat(commands).filteredOn(command -> command.shortcut() == null).isEmpty();
+  void everyMenuItemButTheRulesHasAShortcut() {
+    // the rules of the modern mode are many and seldom switched, so they have no key (maintainer
+    // decision of 2026-12-21)
+    Set<String> rules =
+        Stream.of(CityRule.values())
+            .map(rule -> STRINGS.getString(ModeMenu.keyOf(rule)))
+            .collect(Collectors.toSet());
+
+    assertThat(commands)
+        .filteredOn(command -> command.shortcut() == null && !rules.contains(command.label()))
+        .isEmpty();
   }
 
   @Test
@@ -61,6 +73,7 @@ class MenuShortcutCoverageTest {
     Map<Shortcut, Long> uses =
         commands.stream()
             .map(MenuCommand::shortcut)
+            .filter(Objects::nonNull)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 
     assertThat(uses.entrySet()).filteredOn(use -> use.getValue() > 1).isEmpty();

@@ -83,11 +83,78 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     down), so that land beside a main line is worth less and the best-known exploit of the original, a city of nothing
     but tracks with the best land values for free, no longer works. An idle track emits nothing, and the query names
     `BUSY_RAILS_NEARBY` when rails are the main source of the pollution of a place.
+  - Only a building with power lifts a cap (`CityRule.WORKING_LANDMARKS`,
+    [#1306](https://github.com/dheid/micropolis/issues/1306)): the stadium, the seaport and the airport lift the cap
+    of residential, industrial and commercial demand only while they are powered. The original counts a building that
+    merely exists, even one that stands dark in a corner, so the cap is a fee paid once. The census keeps the plain
+    counters, which the assessed value and the chronicle read, beside the new `WORKING_STADIUM`, `WORKING_SEAPORT` and
+    `WORKING_AIRPORT`.
+  - Ports bring customers (`CityRule.PORT_TRADE`,
+    [#1322](https://github.com/dheid/micropolis/issues/1322)): each seaport raises the projected industry of the
+    demand forecast by 5 percent and each airport the projected commerce by 5 percent, at most four ports of a kind
+    count (`DemandForecast`), so that a second port is worth building but ports cannot replace residents. The caps
+    of the demand are unchanged; the plain `SEAPORT` and `AIRPORT` counters count, powered or not.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
     first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
     no fixed answer, so without the rule the query names neither.
+  - A zone grows or shrinks, never both (`CityRule.STEADY_ZONES`,
+    [#1309](https://github.com/dheid/micropolis/issues/1309)): a zone whose score (demand plus place) is above 0
+    never shrinks and one below 0 never grows; at exactly 0 it stays. The original lets both happen between −350 and
+    350, so buildings of an average district rise and fall by the dice. The odds inside each side stay as they are;
+    fewer random numbers are drawn.
+  - Eight houses grow into an apartment block (`CityRule.HOUSES_GROW_INTO_BLOCKS`,
+    [#1307](https://github.com/dheid/micropolis/issues/1307)): a residential zone with eight houses becomes the
+    smallest block as soon as it decides to grow; the original also needs a population density above 64 around it,
+    which nothing in the game shows. The pollution limit and the value class stay.
+  - The housing problem follows the demand (`CityRule.HOUSING_FROM_DEMAND`,
+    [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
+    residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a
+    flourishing city complain more and which no decision of the player could remove. No random draw changes.
+  - Exact surveys (`CityRule.EXACT_SURVEYS`, [#1321](https://github.com/dheid/micropolis/issues/1321)): the approval of
+    the mayor is the expected share of the score (`score * 100 / 1001`) and the votes on the problems are
+    `severity * 100 / total` instead of being rolled, so an unchanged city shows the same numbers every year. The
+    evaluation draws no random number, so the rest of the simulation gets other ones.
+  - A hospital and a church take separate plots (`CityRule.SEPARATE_SERVICE_PLOTS`,
+    [#1310](https://github.com/dheid/micropolis/issues/1310)): when a city needs both, an empty residential zone
+    becomes the hospital and the church waits for the next empty zone, instead of replacing the hospital in the same
+    step, which the original does. The random draws stay the same.
+  - A well covered fire spreads half as often (`CityRule.FIRE_CONTAINMENT`,
+    [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
+    a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
+    beside a fire stops a district from burning down. The second draw is made only then.
+  - A money shortage is shared (`CityRule.SHARED_SHORTAGE`, [#1320](https://github.com/dheid/micropolis/issues/1320)):
+    when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
+    share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which
+    wiped out the police at once in a short year. With enough money nothing changes.
+  - A well covered nuclear plant does not melt down by chance (`CityRule.PROTECTED_REACTORS`,
+    [#1318](https://github.com/dheid/micropolis/issues/1318)): with a fire coverage above 100 at the center of the
+    plant the random meltdown is ruled out and not drawn. Meltdowns of the disaster menu and of scenarios stay.
+  - The bulldozer clears radioactive land (`CityRule.RADIATION_CLEANUP`,
+    [#1319](https://github.com/dheid/micropolis/issues/1319)): it turns a radioactive tile into dirt for 100 per tile,
+    shown in the preview of the stroke like every other cost, instead of refusing it as the original does. Without the
+    rule, and for every other tool, such a tile stays.
+  - A power shortage darkens the far end (`CityRule.NEAREST_POWER_FIRST`,
+    [#1315](https://github.com/dheid/micropolis/issues/1315)): when the plants cannot feed the whole grid, the grid is
+    walked breadth-first from all plants at once (north, east, south, west), so that the tiles nearest to a plant keep
+    their power and the farthest ones go dark, instead of a district in the middle, which the line-by-line walk of the
+    original switches off. Returning to a branch costs no tile of power either. A grid with enough power is powered as
+    before.
+  - Public buildings are valued (`CityRule.VALUED_PUBLIC_BUILDINGS`,
+    [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
+    to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule
+    they count only as developed land with their pollution.
+  - The city center moves slowly (`CityRule.SLOW_CITY_CENTER`,
+    [#1312](https://github.com/dheid/micropolis/issues/1312)): the center from which land value and the attraction of
+    shops are measured moves at most one tile per scan towards the center of mass of the zones, instead of jumping
+    there. The first scan with zones of a new or loaded city (and the first after the city had none) still sets it
+    directly; the checkpoint keeps whether the center is known.
+  - Unemployment raises crime (`CityRule.UNEMPLOYMENT_CRIME`,
+    [#1313](https://github.com/dheid/micropolis/issues/1313)): the unemployment rating of the evaluation (0 to 255,
+    `Unemployment.rating`) divided by 8 is added to the crime of every place before the police is subtracted, at most
+    31, about a quarter of the base of 128; more jobs than residents add nothing. Work for the residents then lowers
+    crime like a police station does. The original rates crime from land value, density and police only.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

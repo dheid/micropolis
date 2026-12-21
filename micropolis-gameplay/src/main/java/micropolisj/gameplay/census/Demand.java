@@ -20,7 +20,6 @@ import micropolisj.gameplay.statistics.History;
  * a missing building stops one of them from growing.
  */
 public final class Demand implements DemandView {
-  private static final int MAX_RES_VALVE = 2000;
   private static final int MAX_COM_VALVE = 1500;
   private static final int MAX_IND_VALVE = 1500;
 
@@ -57,9 +56,10 @@ public final class Demand implements DemandView {
   }
 
   /** Moves the valves towards the population the job and housing market would support. */
-  public void update(CensusView census, History history, int taxEffect, int gameLevel) {
+  public void update(
+      CensusView census, History history, int taxEffect, int gameLevel, PortTrade trade) {
     totalPopulation = countPopulation(census);
-    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel);
+    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel, trade);
     int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
 
     resValve = moved(resValve, forecast.residential(), taxBonus);
@@ -93,22 +93,16 @@ public final class Demand implements DemandView {
     }
   }
 
-  void assessStadiumNeed(CensusView census) {
-    resCap =
-        census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500
-            && census.get(CensusCounter.STADIUM) == 0;
+  void assessStadiumNeed(CensusView census, CensusCounter stadium) {
+    resCap = census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500 && census.get(stadium) == 0;
   }
 
-  void assessSeaportNeed(CensusView census) {
-    indCap =
-        census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70
-            && census.get(CensusCounter.SEAPORT) == 0;
+  void assessSeaportNeed(CensusView census, CensusCounter seaport) {
+    indCap = census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70 && census.get(seaport) == 0;
   }
 
-  void assessAirportNeed(CensusView census) {
-    comCap =
-        census.get(CensusCounter.COMMERCIAL_POPULATION) > 100
-            && census.get(CensusCounter.AIRPORT) == 0;
+  void assessAirportNeed(CensusView census, CensusCounter airport) {
+    comCap = census.get(CensusCounter.COMMERCIAL_POPULATION) > 100 && census.get(airport) == 0;
   }
 
   /** Takes over the valves of a city file, which is untrusted. */

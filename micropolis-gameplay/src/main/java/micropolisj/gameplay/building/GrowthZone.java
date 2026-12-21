@@ -23,6 +23,12 @@ abstract class GrowthZone extends BuildingBehavior {
   /** Score of a zone without power, low enough that it can only shrink. */
   private static final int UNPOWERED_SCORE = -500;
 
+  /** Width of the band around score 0 in which a zone may grow and shrink, as in the original. */
+  private static final int CLASSIC_BAND = 350;
+
+  /** With {@link CityRule#STEADY_ZONES} no score allows both. */
+  private static final int STEADY_BAND = 0;
+
   /** Zones of which a step evaluates one in this many. */
   private static final int EVALUATION_ODDS = 8;
 
@@ -76,6 +82,16 @@ abstract class GrowthZone extends BuildingBehavior {
         : score;
   }
 
+  /** Whether eight houses become a block without a dense neighborhood. */
+  final boolean housesGrowIntoBlocks() {
+    return settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS);
+  }
+
+  /** Whether a hospital and a church needed together take separate plots. */
+  final boolean separateServicePlots() {
+    return settings.has(CityRule.SEPARATE_SERVICE_PLOTS);
+  }
+
   final boolean isEvaluationDue() {
     return getRandom().nextInt(EVALUATION_ODDS) == 0;
   }
@@ -86,7 +102,8 @@ abstract class GrowthZone extends BuildingBehavior {
    */
   final GrowthDecision decide(int demand, int location, boolean powered, boolean mayGrow) {
     int score = powered ? demand + location : UNPOWERED_SCORE;
-    return GrowthDecision.decide(score, mayGrow, getRandom());
+    int band = settings.has(CityRule.STEADY_ZONES) ? STEADY_BAND : CLASSIC_BAND;
+    return GrowthDecision.decide(score, mayGrow, band, getRandom());
   }
 
   final int pollution() {

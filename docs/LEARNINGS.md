@@ -45,6 +45,19 @@ a general rule, and delete it once it is fixed or no longer true.
   `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
 - 2026-12-21 – The route the query shows starts at the first road cell `TripRoads.startAround` finds around the zone,
   not at the one nearest the destination.
+- 2026-12-21 – `CensusState` syncs a fixed range of `CensusCounter`s by position, so a new counter stays out of that
+  range and gets a state class and a `StateLayout` of its own (`WorkingCounterState`), or older checkpoints read shifted.
+- 2026-12-21 – The census is cleared at the start of each week and filled band by band by the map scan, so it is
+  complete only from `collectStatistics` on – a phase or test that reads it earlier sees partial counts; use `History`
+  or read after the last band. A `ZoneTown.with` census still holds the counts of its settling ticks, so call
+  `census.clear()` before counting in a test.
+- 2026-12-21 – `VisitGrowthTownTest` runs the modern mode with every rule on and measures growth against the dice, so a
+  new rule that changes growth or draws can break it – switch that rule off there with a comment (STEADY_ZONES,
+  HOUSES_GROW_INTO_BLOCKS, EXACT_SURVEYS are).
+- 2026-12-21 – `set MODERN_MODE` in a playtest turns every rule on, so a playtest cannot measure one rule alone –
+  compare one rule with a headless test that switches only it.
+- 2026-12-21 – `CityBudget` starts with a city tax of 7, which the survey counts as a problem – survey tests set
+  `setCityTax(0)` first. The population density is always even, so a threshold test uses even values (64 and 66).
 
 ## Compose and its tests
 
@@ -331,6 +344,9 @@ a general rule, and delete it once it is fixed or no longer true.
   same `choice` placeholders as the English text (`BundleCompletenessTest`), ja and zh_CN included.
 - 2026-12-21 – `CityFileSections` sits at the cyclomatic limit of 9 – a new section gets a class of its own
   (`TrafficHistorySection`, `BudgetSection`).
+- 2026-12-21 – `TextStyleTest` wants Title Case in rule titles, prepositions of four letters included ("From"); Error
+  Prone `BooleanParameter` wants `/* rule= */ true` at a boolean argument; PMD wants the imported constants of
+  `TileConstants` and the fields of a class before its methods.
 
 ## Performance
 
@@ -354,6 +370,10 @@ a general rule, and delete it once it is fixed or no longer true.
   rest is drawing the chunks), so a tint that changes with the time of the day would stutter at fast speed; the light of the
   day is mixed in the tile shader between the cached atlases of the four phases (`MapLayer.lightAtlas`, `lightMix`), which
   costs no layer and no atlas per step (#1204)
+- 2026-12-21 – `ScanAllocationTest` passed in full builds (cache, other forks warming the JIT) for several merges while
+  it failed alone: a `new CityLocation` per plant and an unmodifiable view with its iterator per bridge allocated in
+  every scan (#1321 to d78f8324) – after a change to the map scan run it alone with `-p micropolis-gameplay test
+  --tests ScanAllocationTest --rerun`.
 
 ## Build, CI and packaging
 

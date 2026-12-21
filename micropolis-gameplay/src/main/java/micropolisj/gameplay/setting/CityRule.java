@@ -58,7 +58,65 @@ public enum CityRule {
    * A busy rail line pollutes and lowers the land value beside it; needs {@link #RAIL_CAPACITY} and
    * {@link #CHEAPEST_ROUTES} (#1304).
    */
-  RAIL_NOISE(12);
+  RAIL_NOISE(12),
+
+  /** Only a stadium, seaport or airport with power lifts the cap of its demand (#1306). */
+  WORKING_LANDMARKS(13),
+
+  /**
+   * A zone with a positive score never shrinks and one with a negative score never grows (#1309).
+   */
+  STEADY_ZONES(14),
+
+  /** A zone with eight houses becomes an apartment block without a dense neighborhood (#1307). */
+  HOUSES_GROW_INTO_BLOCKS(16),
+
+  /** Every seaport lifts the demand for industry and every airport that for commerce (#1322). */
+  PORT_TRADE(15),
+
+  /** A hospital and a church needed together take separate plots; the church waits (#1310). */
+  SEPARATE_SERVICE_PLOTS(17),
+
+  /** The problem "housing" follows the demand for homes, not the land value (#1316). */
+  HOUSING_FROM_DEMAND(18),
+
+  /**
+   * Approval and problem votes follow the score and the severities instead of being rolled (#1321).
+   */
+  EXACT_SURVEYS(19),
+
+  /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
+  FIRE_CONTAINMENT(20),
+
+  /** A money shortage is shared by roads, fire department and police in equal parts (#1320). */
+  SHARED_SHORTAGE(21),
+
+  /** A nuclear plant that the fire department covers well never melts down by chance (#1318). */
+  PROTECTED_REACTORS(22),
+
+  /** The bulldozer clears a radioactive tile for a high price (#1319). */
+  RADIATION_CLEANUP(24),
+
+  /**
+   * When the power runs short, the tiles nearest to a plant keep it and the far end of the grid
+   * goes dark (#1315).
+   */
+  NEAREST_POWER_FIRST(25),
+
+  /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
+  VALUED_PUBLIC_BUILDINGS(23),
+
+  /**
+   * The center of the city, from which land value and the attraction of shops are measured, moves
+   * at most one tile per scan towards the center of mass of the zones (#1312).
+   */
+  SLOW_CITY_CENTER(26),
+
+  /**
+   * The unemployment of the city raises the crime of every place by up to 31, so that work for the
+   * residents lowers crime like a police station does (#1313).
+   */
+  UNEMPLOYMENT_CRIME(27);
 
   @Getter private final int bit;
 }

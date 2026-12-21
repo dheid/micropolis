@@ -56,6 +56,27 @@ public final class Sprites {
     return Collections.unmodifiableList(active);
   }
 
+  /**
+   * The distance in tiles (the sum of both axes) from a tile to the nearest visible sprite of a
+   * kind, or {@link Integer#MAX_VALUE} if there is none. Indexed, because the map scan asks for
+   * every bridge tile and an iterator or a view per call would allocate.
+   */
+  public int nearestTileDistance(SpriteKind kind, int xpos, int ypos, int tilePixels) {
+    int nearest = Integer.MAX_VALUE;
+    int index = 0;
+    while (index < active.size()) {
+      Sprite sprite = active.get(index);
+      index++;
+      if (sprite.isVisible() && sprite.getKind() == kind) {
+        int distance =
+            Math.abs(xpos - sprite.getX() / tilePixels)
+                + Math.abs(ypos - sprite.getY() / tilePixels);
+        nearest = Math.min(distance, nearest);
+      }
+    }
+    return nearest;
+  }
+
   /** Forgets all sprites, before those of a checkpoint are added. */
   void clear() {
     active.clear();

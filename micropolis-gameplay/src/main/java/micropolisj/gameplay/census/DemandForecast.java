@@ -19,21 +19,33 @@ import micropolisj.gameplay.statistics.History;
  */
 record DemandForecast(double residential, double commercial, double industrial) {
 
-  static DemandForecast forecast(CensusView census, History history, int gameLevel) {
+  /** What each port adds to the projected demand of its kind: five percent. */
+  private static final double TRADE_PER_PORT = 0.05;
+
+  /** More ports than this add nothing, so that ports help but cannot replace residents. */
+  private static final int MAX_TRADING_PORTS = 4;
+
+  static DemandForecast forecast(
+      CensusView census, History history, int gameLevel, PortTrade trade) {
     double residents = normalizedResidents(census.get(CensusCounter.RESIDENTIAL_POPULATION));
     int commerce = census.get(CensusCounter.COMMERCIAL_POPULATION);
     int industry = census.get(CensusCounter.INDUSTRIAL_POPULATION);
     double laborBase = laborBase(history);
 
     double internalMarket = (residents + commerce + industry) / 3.7;
-    double projectedCommerce = internalMarket * laborBase;
+    double projectedCommerce = internalMarket * laborBase * tradeFactor(trade.airports());
     double projectedIndustry =
-        Math.max(5.0, industry * laborBase * GameLevel.getIndustryGrowthFactor(gameLevel));
+        Math.max(5.0, industry * laborBase * GameLevel.getIndustryGrowthFactor(gameLevel))
+            * tradeFactor(trade.seaports());
 
     return new DemandForecast(
         residentialRatio(residents, history),
         ratio(projectedCommerce, commerce),
         ratio(projectedIndustry, industry));
+  }
+
+  private static double tradeFactor(int ports) {
+    return 1 + TRADE_PER_PORT * Math.min(ports, MAX_TRADING_PORTS);
   }
 
   /**

@@ -35,6 +35,9 @@ final class Seaport extends BuildingBehavior {
   protected void apply() {
     boolean powered = checkZonePower();
     count(CensusCounter.SEAPORT);
+    if (powered) {
+      count(CensusCounter.WORKING_SEAPORT);
+    }
     repairZoneEvery(REPAIR_INTERVAL, PORT, SIZE);
 
     if (powered && !sprites.has(SpriteKind.SHI)) {

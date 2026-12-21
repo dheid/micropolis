@@ -4,6 +4,7 @@ import java.util.random.RandomGenerator;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.CityRule;
 
 /** What a tool may do to a city: change tiles, pay for it and report it. */
 public interface ToolTarget extends TileView {
@@ -21,4 +22,9 @@ public interface ToolTarget extends TileView {
   boolean isAutoBulldoze();
 
   RandomGenerator getRandom();
+
+  /** Whether a rule of the modern mode is on; a target without settings has none on. */
+  default boolean hasRule(CityRule rule) {
+    return false;
+  }
 }

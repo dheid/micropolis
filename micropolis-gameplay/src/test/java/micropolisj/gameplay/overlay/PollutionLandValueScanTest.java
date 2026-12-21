@@ -16,7 +16,7 @@ class PollutionLandValueScanTest {
   private final PollutionLandValueScan scan =
       new PollutionLandValueScan(
           parts.getMap(),
-          new PopulationDensityScan(parts.getMap(), parts.getZones()),
+          new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
           new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
           city.getRandom(),
           city.getSettings());

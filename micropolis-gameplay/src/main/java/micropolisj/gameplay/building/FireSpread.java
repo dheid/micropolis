@@ -17,12 +17,17 @@ import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 import java.util.random.RandomGenerator;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.SpriteSpawner;
 
 /** A burning tile spreads to its neighbors and eventually burns out. */
 final class FireSpread {
+  /** The coverage above which the fire department has a burning tile well in hand. */
+  static final int GOOD_COVERAGE = 100;
+
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
 
@@ -31,6 +36,7 @@ final class FireSpread {
   private final OverlayScans scans;
   private final Zones zones;
   private final SpriteSpawner spawner;
+  private final CitySettings settings;
 
   FireSpread(CityParts parts) {
     map = parts.getMap();
@@ -38,6 +44,7 @@ final class FireSpread {
     scans = parts.getScans();
     zones = parts.getZones();
     spawner = parts.getSpawner();
+    settings = parts.getSettings();
   }
 
   void burn(int xpos, int ypos) {
@@ -46,17 +53,23 @@ final class FireSpread {
       return;
     }
 
-    for (int dir = 0; dir < 4; dir++) {
-      if (random.nextInt(8) == 0) {
-        ignite(xpos + DX[dir], ypos + DY[dir]);
-      }
-    }
-
     int cov = scans.getFireCoverage().getCoverage().valueAt(xpos, ypos);
-    int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
+    boolean contained = settings.has(CityRule.FIRE_CONTAINMENT) && cov > GOOD_COVERAGE;
+
+    spreadToNeighbors(xpos, ypos, contained);
+
+    int rate = cov > GOOD_COVERAGE ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
 
     if (random.nextInt(rate + 1) == 0) {
       map.setTile(xpos, ypos, (char) (RUBBLE + random.nextInt(4)));
+    }
+  }
+
+  private void spreadToNeighbors(int xpos, int ypos, boolean contained) {
+    for (int dir = 0; dir < 4; dir++) {
+      if (random.nextInt(8) == 0 && (!contained || random.nextInt(2) == 0)) {
+        ignite(xpos + DX[dir], ypos + DY[dir]);
+      }
     }
   }
 

@@ -25,7 +25,7 @@ class RailNoiseScanTest {
   private final PollutionLandValueScan scan =
       new PollutionLandValueScan(
           parts.getMap(),
-          new PopulationDensityScan(parts.getMap(), parts.getZones()),
+          new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
           traffic.getDensity(),
           city.getRandom(),
           city.getSettings());

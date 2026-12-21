@@ -95,7 +95,9 @@ class PowerCrossingDecayTest {
   void powerStillPassesTheDecayedCrossing() {
     city.getSettings().setMode(GameMode.MODERN);
     cutRoadFunding();
-    PowerGrid grid = new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents());
+    PowerGrid grid =
+        new PowerGrid(
+            parts.getMap(), parts.getCensus(), parts.getCityEvents(), parts.getSettings());
     parts.getMap().setTile(X - 1, Y, LHPOWER);
     parts.getMap().setTile(X + 1, Y, LHPOWER);
     grid.getPlants().add(new CityLocation(X - 1, Y));

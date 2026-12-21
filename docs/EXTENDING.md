@@ -106,8 +106,9 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 2. **The effect**: the class of the simulation asks `CitySettings.has` each time it needs the answer and never keeps it
    in a field, because the options are replaced. With the rule off it behaves and draws random numbers as before.
 3. **Tests** in both modes, with the rule on and off; the golden masters stay unchanged.
-4. **Texts** `rule.<NAME>` in all locales, and `rule.<NAME>.shortcut` in `GuiStrings.properties`, because every menu item
-   has a shortcut. **Options → Game Mode** lists every constant of `CityRule` by itself (`ModeMenu`).
+4. **Texts** `rule.<NAME>` in all locales. **Options → Game Mode** lists every constant of `CityRule` by itself
+   (`ModeMenu`). A rule gets no shortcut, unlike the other menu items, because the rules are many and seldom switched
+   and the free keys would run out (maintainer decision of 2026-12-21, `MenuShortcutCoverageTest`).
 
 ## Add an effect of the map
 

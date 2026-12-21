@@ -23,44 +23,44 @@ class GrowthDecisionTest {
 
   @Test
   void growsWhenTheScoreBeatsTheDraw() {
-    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, drawing(LOWEST)))
+    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, 350, drawing(LOWEST)))
         .isEqualTo(GrowthDecision.GROW);
   }
 
   @Test
   void shrinksWhenTheDrawBeatsTheScore() {
-    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, drawing(HIGHEST)))
+    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, 350, drawing(HIGHEST)))
         .isEqualTo(GrowthDecision.SHRINK);
   }
 
   @Test
   void staysWhenNeitherSideWins() {
-    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, drawing(0x8000)))
+    assertThat(GrowthDecision.decide(0, /* mayGrow= */ true, 350, drawing(0x8000)))
         .isEqualTo(GrowthDecision.STAY);
   }
 
   @Test
   void neverGrowsAtTheLowerScoreLimit() {
-    assertThat(GrowthDecision.decide(-350, /* mayGrow= */ true, drawing(LOWEST)))
+    assertThat(GrowthDecision.decide(-350, /* mayGrow= */ true, 350, drawing(LOWEST)))
         .isEqualTo(GrowthDecision.STAY);
   }
 
   @Test
   void neverShrinksAtTheUpperScoreLimit() {
-    assertThat(GrowthDecision.decide(350, /* mayGrow= */ true, drawing(HIGHEST)))
+    assertThat(GrowthDecision.decide(350, /* mayGrow= */ true, 350, drawing(HIGHEST)))
         .isEqualTo(GrowthDecision.STAY);
   }
 
   @Test
   void doesNotGrowWhenGrowthIsRuledOut() {
-    assertThat(GrowthDecision.decide(1000, /* mayGrow= */ false, drawing(LOWEST)))
+    assertThat(GrowthDecision.decide(1000, /* mayGrow= */ false, 350, drawing(LOWEST)))
         .isEqualTo(GrowthDecision.STAY);
   }
 
   @Test
   void drawsNoNumberForGrowthThatIsRuledOut() {
     Random random = new Random(1);
-    GrowthDecision.decide(1000, /* mayGrow= */ false, random);
+    GrowthDecision.decide(1000, /* mayGrow= */ false, 350, random);
 
     assertThat(random.nextInt()).isEqualTo(new Random(1).nextInt());
   }
