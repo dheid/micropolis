@@ -30,7 +30,7 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 |        Layer        |                                    Packages                                     |     Used by     |
 |---------------------|---------------------------------------------------------------------------------|-----------------|
 | Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                      | –               |
-| Simulation services | `census`, `overlay`, `route`, `sprite`, `view`                                  | rules           |
+| Simulation services | `census`, `overlay`, `power`, `route`, `sprite`, `view`                         | rules           |
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
@@ -187,6 +187,7 @@ micropolisj
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
 │   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, TrafficTrend, GrowthRateMap; values in OverlayGrid)
 │   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid), the road network of trips (TripRoads) and the search of a trip with the rules of the city (TripSearches, shared by the traffic generator and the query tool)
+│   ├── power             internal: finding the plants and the scan of the power after an action of the player (PowerRefresh, PlantFinder, PlantCount)
 │   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor, TripCensus)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters

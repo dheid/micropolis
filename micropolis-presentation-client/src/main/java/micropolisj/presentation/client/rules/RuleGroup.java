@@ -44,7 +44,8 @@ public enum RuleGroup {
               CityRule.FULL_DESTINATIONS,
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
-              CityRule.NEAREST_POWER_FIRST);
+              CityRule.NEAREST_POWER_FIRST,
+              CityRule.POWER_FLOWS_AT_ONCE);
       case CITY_SERVICES ->
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,

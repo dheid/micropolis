@@ -101,6 +101,7 @@ public final class GamePackages {
       List.of(
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.power..",
           "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..",
           "micropolisj.gameplay.view..");
@@ -128,6 +129,7 @@ public final class GamePackages {
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.disaster..",
           "micropolisj.gameplay.overlay..",
+          "micropolisj.gameplay.power..",
           "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..");
 

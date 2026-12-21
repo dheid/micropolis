@@ -9,8 +9,6 @@
 package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkState;
-import static micropolisj.foundation.map.TileConstants.NUCLEAR;
-import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +18,8 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PlantCount;
+import micropolisj.gameplay.power.PlantFinder;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
@@ -36,11 +36,6 @@ public final class PowerGrid implements Checkpointed {
 
   /** A line continues in one direction and may branch off in a second one. */
   private static final int BRANCHING = 2;
-
-  /** Tiles that a coal and a nuclear power plant can supply. */
-  private static final int COAL_PLANT_CAPACITY = 700;
-
-  private static final int NUCLEAR_PLANT_CAPACITY = 2000;
 
   private final CityMap map;
   private final Census census;
@@ -80,10 +75,10 @@ public final class PowerGrid implements Checkpointed {
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
   void scan() {
-    int capacity =
-        census.get(CensusCounter.COAL_PLANT) * COAL_PLANT_CAPACITY
-            + census.get(CensusCounter.NUCLEAR_PLANT) * NUCLEAR_PLANT_CAPACITY;
-    if (!distribute(capacity)) {
+    PlantCount counted =
+        new PlantCount(
+            census.get(CensusCounter.COAL_PLANT), census.get(CensusCounter.NUCLEAR_PLANT));
+    if (!distribute(counted.capacity())) {
       events.cityMessage(MicropolisMessage.BROWNOUTS_REPORT, null);
     }
   }
@@ -112,17 +107,12 @@ public final class PowerGrid implements Checkpointed {
     census.clear(CensusCounter.COAL_PLANT);
     census.clear(CensusCounter.NUCLEAR_PLANT);
     forgetPlants();
-    for (int y = 0; y < map.getHeight(); y++) {
-      for (int x = 0; x < map.getWidth(); x++) {
-        int tile = map.getTile(x, y);
-        if (tile == NUCLEAR) {
-          census.count(CensusCounter.NUCLEAR_PLANT);
-          addPlant(x, y);
-        } else if (tile == POWERPLANT) {
-          census.count(CensusCounter.COAL_PLANT);
-          addPlant(x, y);
-        }
-      }
+    List<CityLocation> found = new ArrayList<>();
+    PlantCount counted = PlantFinder.find(map, found);
+    census.add(CensusCounter.COAL_PLANT, counted.coal());
+    census.add(CensusCounter.NUCLEAR_PLANT, counted.nuclear());
+    for (CityLocation plant : found) {
+      addPlant(plant.getX(), plant.getY());
     }
     scan();
   }
@@ -137,6 +127,17 @@ public final class PowerGrid implements Checkpointed {
    * @return false if the capacity did not suffice
    */
   boolean distribute(int capacity) {
+    return distribute(capacity, listed, plants);
+  }
+
+  /**
+   * Follows the lines from the given plants, which the walk takes out of the list and out of the
+   * marks that list them, so that the scan after an action of the player has plants of its own and
+   * leaves those of the map scan alone.
+   *
+   * @return false if the capacity did not suffice
+   */
+  public boolean distribute(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
     for (boolean[] row : powered) {
       Arrays.fill(row, false);
     }
@@ -147,22 +148,22 @@ public final class PowerGrid implements Checkpointed {
     branchCount = 0;
 
     if (settings.has(CityRule.NEAREST_POWER_FIRST)) {
-      return nearestWalk.walk(plants, listed, powered, left) >= 0;
+      return nearestWalk.walk(fromPlants, marks, powered, left) >= 0;
     }
 
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
-    while (left >= 0 && (branchCount > 0 || !plants.isEmpty())) {
-      left = followNext(left);
+    while (left >= 0 && (branchCount > 0 || !fromPlants.isEmpty())) {
+      left = followNext(left, marks, fromPlants);
     }
     return left >= 0;
   }
 
   /** Follows the branch found last, or the plant found last once no branch is left. */
-  private int followNext(int capacity) {
+  private int followNext(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
     if (branchCount == 0) {
-      CityLocation plant = plants.removeLast();
-      listed[plant.getY()][plant.getX()] = false;
+      CityLocation plant = fromPlants.removeLast();
+      marks[plant.getY()][plant.getX()] = false;
       return follow(plant.getX(), plant.getY(), capacity);
     }
     branchCount--;

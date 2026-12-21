@@ -155,6 +155,16 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     `Unemployment.rating`) divided by 8 is added to the crime of every place before the police is subtracted, at most
     31, about a quarter of the base of 128; more jobs than residents add nothing. Work for the residents then lowers
     crime like a police station does. The original rates crime from land value, density and police only.
+  - Power flows at once (`CityRule.POWER_FLOWS_AT_ONCE`,
+    [#1371](https://github.com/dheid/micropolis/issues/1371)): the original powers a connected zone only with the
+    weekly power scan and the map scan after it, up to two weeks of simulation later, so the no-power symbol keeps
+    blinking. With the rule, a tool action that touches a tile that conducts power (a line, a plant, a zone, a road or
+    rail over a line, the bulldozer, taking back or doing again) scans the power once, after all its tiles are set (a
+    drag is one action), and every zone whose state changed gets or loses its power bit at once. The scan finds the
+    plants on the map itself and spends the capacity of those, so the census, the list of plants of the map scan, the
+    brownout message and the random numbers stay untouched, and the weekly scan goes on as before; the result depends
+    only on the map, so the same city, seed and actions give the same city. Without the rule, and in the classic mode,
+    not one scan runs more.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
