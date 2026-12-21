@@ -32,6 +32,7 @@ import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
 import micropolisj.presentation.compose.light.LightPicture
+import micropolisj.presentation.compose.light.WindowPicture
 import micropolisj.presentation.compose.light.heightPicture
 import micropolisj.presentation.compose.motion.FirePicture
 import micropolisj.presentation.compose.motion.RadiationPicture
@@ -127,6 +128,9 @@ internal class MapLayer(
   /** Which place gives light at night, as the picture the light shader reads. */
   val lights = LightPicture(city.tiles())
 
+  /** Which windows are dark for want of power, as the picture the tile shader reads. */
+  val windows = WindowPicture(city.tiles(), nowMillis) { !motion.isReducedMotion }
+
   /** How high each place stands, as the picture the shadow shader reads. */
   val heights = heightPicture(city.tiles())
   /** Which place is radioactive, as the picture the radiation shader reads. */
@@ -185,6 +189,7 @@ internal class MapLayer(
     depthMask.markAll()
     fires.markAll()
     lights.markAll()
+    windows.restart()
     heights.markAll()
     radiation.markAll()
     shownLoopFrames.fill(loopFrame)
@@ -201,6 +206,7 @@ internal class MapLayer(
       depthMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
+      windows.mark(x, y)
       heights.mark(x, y)
       radiation.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
@@ -260,6 +266,7 @@ internal class MapLayer(
     depthMask.release()
     fires.release()
     lights.release()
+    windows.release()
     heights.release()
     radiation.release()
   }

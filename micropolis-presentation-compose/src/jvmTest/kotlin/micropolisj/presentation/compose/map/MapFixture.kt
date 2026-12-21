@@ -52,13 +52,27 @@ internal fun builtCity(watch: (City) -> Unit = {}): City {
 }
 
 /** The tiles of [city] as the large map keeps them, zones without power showing their bolt. */
-internal fun layerOf(city: City, tint: TileTint = TileTints.none()): MapLayer {
+internal fun layerOf(
+  city: City,
+  tint: TileTint = TileTints.none(),
+  nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
+  reducedMotion: Boolean = true,
+): MapLayer {
   // Compose registers its graphics with the first scene; a picture made before fails
   ImageComposeScene(1, 1) {}.close()
   val motion = MapMotion(StoppedTimer) {}
-  motion.setReducedMotion(true)
-  return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), tint)
+  motion.setReducedMotion(reducedMotion)
+  return MapLayer(
+    city.mapSource,
+    motion,
+    TileFrames.load(),
+    TileSheets(),
+    tint,
+    nowMillis = nowMillis,
+  )
 }
+
+private const val NANOS_PER_MILLI = 1_000_000L
 
 /** How many chunks of the layer hold other tiles after [change] than before. */
 internal fun MapLayer.chunksChangedBy(change: () -> Unit): Int {
@@ -119,6 +133,7 @@ internal fun sceneOf(
   calmZoomOut: Boolean = false,
   blendedAnimations: Boolean = false,
   blendShare: Float = 0f,
+  darkWindows: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -164,6 +179,7 @@ internal fun sceneOf(
     calmZoomOut = calmZoomOut,
     blendedAnimations = blendedAnimations,
     blendShare = blendShare,
+    darkWindows = darkWindows,
   )
 
 /**

@@ -78,4 +78,5 @@ internal class MapScene(
   val calmZoomOut: Boolean = false,
   val blendedAnimations: Boolean = false,
   val blendShare: Float = 0f,
+  val darkWindows: Boolean = false,
 )

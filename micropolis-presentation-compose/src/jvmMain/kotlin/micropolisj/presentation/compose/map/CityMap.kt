@@ -76,6 +76,7 @@ import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
+import micropolisj.presentation.compose.light.rememberWindowFlicker
 import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
@@ -212,6 +213,11 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
   val cloudMillis = rememberClouds(state, gpu)
   val blendMillis = rememberBlend(state, layer, view, gpu)
+  rememberWindowFlicker(
+    layer.windows,
+    isOn = state.darkWithoutPower && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -233,6 +239,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           layer.tilesVersion
           layer.spritesVersion
           layer.lights.version
+          layer.windows.version
           shake.value
           traffic?.moves?.intValue
           state.feedbackFrames
@@ -606,6 +613,7 @@ internal fun sceneOf(
     calmZoomOut = state.calmZoomOut && gpu,
     blendedAnimations = blendsAnimations(state, gpu),
     blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
+    darkWindows = state.darkWithoutPower && gpu,
   )
 }
 

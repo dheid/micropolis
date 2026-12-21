@@ -50,7 +50,10 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.window.GameApplication",
           // Frame loop that runs only from the request of a zoom or key step until the view glides
           // to its target, 180 ms.
-          "micropolisj.presentation.compose.motion.ViewGlideLoop");
+          "micropolisj.presentation.compose.motion.ViewGlideLoop",
+          // Frame loop of 30 frames a second that runs only for the 400 ms after a building got
+          // power at night, while the game runs and motion is not reduced.
+          "micropolisj.presentation.compose.light.WindowFlickerClock");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

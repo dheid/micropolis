@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
+import micropolisj.presentation.client.maplook.light.WindowLights
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
@@ -243,6 +244,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
   builder.uniform("area", samplesPerAxis(scene.calmZoomOut, SHEET_TILE * minOf(scaleX, scaleY)))
   bindBlend(builder, layer, scene, numbers)
+  bindWindows(builder, layer, scene, numbers)
   val paint =
     Paint().apply {
       isAntiAlias = false
@@ -275,4 +277,25 @@ private fun bindBlend(
     }
   builder.child("following", following)
   builder.uniform("blend", share)
+}
+
+// the windows without power: the picture of the dark windows and the level of the night, or the
+// tile
+// numbers again (which the shader does not read at level 0) while the effect is off
+private fun bindWindows(
+  builder: RuntimeShaderBuilder,
+  layer: MapLayer,
+  scene: MapScene,
+  numbers: Shader,
+) {
+  val level = if (scene.darkWindows) scene.lightLevel else 0f
+  builder.child("windows", if (level > 0f) layer.windows.shader() else numbers)
+  builder.uniform("windowDark", level)
+  builder.uniform("windowLuma", WindowLights.WINDOW_LUMA)
+  builder.uniform(
+    "windowUnlit",
+    WindowLights.UNLIT_RED,
+    WindowLights.UNLIT_GREEN,
+    WindowLights.UNLIT_BLUE,
+  )
 }

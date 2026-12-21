@@ -89,7 +89,13 @@ public enum MapEffect {
   /** The zoomed-out map is averaged over the pixels it covers instead of shimmering (#1239). */
   CALM_ZOOM_OUT("calm_zoom_out", GpuUse.REQUIRED, /* animates= */ false),
   /** Smoke, fire and the fountain blend from image to image instead of jumping (#1240). */
-  BLENDED_ANIMATIONS("blended_animations", GpuUse.REQUIRED, /* animates= */ true);
+  BLENDED_ANIMATIONS("blended_animations", GpuUse.REQUIRED, /* animates= */ true),
+  /**
+   * The windows of a building without power stay dark at night and flicker on when power arrives
+   * (#1206). The blackout stays visible with reduced motion, only the flicker is left out, so
+   * {@code animates} is false and the map checks the motion itself.
+   */
+  DARK_WITHOUT_POWER("dark_without_power", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

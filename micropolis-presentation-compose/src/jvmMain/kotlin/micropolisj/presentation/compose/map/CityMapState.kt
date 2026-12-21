@@ -360,6 +360,9 @@ constructor(
     if (nightLights) {
       layer?.lights?.markAll()
     }
+    if (darkWithoutPower) {
+      layer?.windows?.markAll()
+    }
   }
 
   /**
@@ -524,6 +527,7 @@ constructor(
       MapEffect.CLOUD_SHADOWS -> cloudShadows = shown
       MapEffect.CALM_ZOOM_OUT -> calmZoomOut = shown
       MapEffect.BLENDED_ANIMATIONS -> blendedAnimations = shown
+      MapEffect.DARK_WITHOUT_POWER -> showDarkWithoutPower(shown)
     }
   }
 
@@ -701,6 +705,21 @@ constructor(
    * the cursor nor the tool preview shows.
    */
   public var framing: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the windows of a building without power stay dark at night, so that a blackout is a
+   * dark hole in the lit city, and blink on when the power arrives; it needs a GPU. The blackout
+   * stays with reduced motion, only the blink is left out, and no frame is drawn while the game is
+   * paused or the window is hidden.
+   */
+  public var darkWithoutPower: Boolean by mutableStateOf(false)
+
+  private fun showDarkWithoutPower(shown: Boolean) {
+    darkWithoutPower = shown
+    if (shown) {
+      layer?.windows?.markAll()
+    }
+  }
 
   private companion object {
     const val FULL_GLIDE = 1000

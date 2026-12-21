@@ -69,6 +69,10 @@ internal const val TILE_MAP_SHADER =
   uniform float area;
   uniform shader following;
   uniform float blend;
+  uniform shader windows;
+  uniform float windowDark;
+  uniform float windowLuma;
+  uniform float3 windowUnlit;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -169,6 +173,19 @@ internal const val TILE_MAP_SHADER =
     return mix(color, lit(inAtlas + local + 0.5), half(blend));
   }
 
+  // a bright pixel (a lit window) of a tile that `windows` marks falls back, by windowDark (0 by
+  // day, 1 at night), to the color the walls have at night, windowUnlit of each channel
+  half4 unlit(half4 color, float2 tile) {
+    if (windowDark <= 0.0 || windows.eval(tile + 0.5).a < 0.5) {
+      return color;
+    }
+    float luma = dot(float3(color.rgb), float3(0.299, 0.587, 0.114));
+    if (luma < windowLuma) {
+      return color;
+    }
+    return half4(mix(color.rgb, color.rgb * half3(windowUnlit), half(windowDark)), color.a);
+  }
+
   // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
   half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
@@ -180,7 +197,7 @@ internal const val TILE_MAP_SHADER =
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
-    half4 color = blended(lit(inAtlas + (p - tile * 16.0) + 0.5), tile, p - tile * 16.0);
+    half4 color = unlit(blended(lit(inAtlas + (p - tile * 16.0) + 0.5), tile, p - tile * 16.0), tile);
     if (surf > 0.5 && surface == 4.0) {
       return foamed(color, p);
     }
