@@ -217,6 +217,10 @@ times the classic tile size and whether the chalk is in the picture, and press *
 effects that are switched on, without cursor and tool preview. The game stands still while the mode is on; Esc leaves
 it.
 
+On the first start the welcome dialog stands in front of a living city: Berlin in the modern look, dimmed, slowly
+drifting, with the map effects you switched on. It is a still picture with reduced motion, with the Battery Saver
+active and without a GPU, and it goes when the dialog closes.
+
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.
 

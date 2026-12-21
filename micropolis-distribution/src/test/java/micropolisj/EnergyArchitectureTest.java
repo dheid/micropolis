@@ -53,7 +53,11 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.motion.ViewGlideLoop",
           // Frame loop of 30 frames a second that runs only for the 400 ms after a building got
           // power at night, while the game runs and motion is not reduced.
-          "micropolisj.presentation.compose.light.WindowFlickerClock");
+          "micropolisj.presentation.compose.light.WindowFlickerClock",
+          // Step of ten a second that moves the view over the title city by 0.5 tiles a second,
+          // only while the dialog is open, the window is in front and motion is not reduced, the
+          // battery not saved and a GPU draws (TitleDrift); a still picture schedules nothing.
+          "micropolisj.presentation.compose.title.TitleBackdrop");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

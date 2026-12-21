@@ -385,7 +385,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             speed -> errors.guard(() -> chooseSpeed(speed)),
             currentTheme(),
             interfaceZoom);
-    newCity = new NewCityDialog(dialogs, settings, cities, files, preferences, interfaceZoom);
+    newCity =
+        new NewCityDialog(
+            dialogs,
+            settings,
+            cities,
+            files,
+            preferences,
+            interfaceZoom,
+            application.getTitleScreen(),
+            saving::isActive);
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
     placeWindow();
 
