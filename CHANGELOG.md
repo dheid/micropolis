@@ -1,5 +1,44 @@
 # Changelog
 
+## [3.5.0](https://github.com/dheid/micropolis/compare/v3.4.0...v3.5.0) (2026-12-21)
+
+
+### Features
+
+* add a night tint of the tile atlas for the modern mode ([#1193](https://github.com/dheid/micropolis/issues/1193)) ([85938db](https://github.com/dheid/micropolis/commit/85938db423ca8479c70f606aa12bc363d02501a9))
+* add a route search over a grid of costs ([#1197](https://github.com/dheid/micropolis/issues/1197)) ([33fb37c](https://github.com/dheid/micropolis/commit/33fb37cd0423dc72df03d952505f01a880a14e36))
+* add a tilt-shift look and chain the map's post effects ([#1198](https://github.com/dheid/micropolis/issues/1198)) ([95b03aa](https://github.com/dheid/micropolis/commit/95b03aafa1e29c2467859f1ab34ee8721bcbdb37))
+* add SpriteGlide for gliding sprites ([#1249](https://github.com/dheid/micropolis/issues/1249)) ([34f41d5](https://github.com/dheid/micropolis/commit/34f41d59cfcf3ceea4f431928d9cd47e9b41f221))
+* add the map effects of the modern mode with quality levels ([#1258](https://github.com/dheid/micropolis/issues/1258)) ([496bb7a](https://github.com/dheid/micropolis/commit/496bb7a6931b1bdd51f80fdb277d9c2f04be41f1))
+* blend the overlay sections of the mini map smoothly on request ([#1248](https://github.com/dheid/micropolis/issues/1248)) ([1dfd908](https://github.com/dheid/micropolis/commit/1dfd90877052e56d64459da95416dfb0ec5022b8))
+* cast shadows under the helicopter and the airplane ([#1195](https://github.com/dheid/micropolis/issues/1195)) ([87b6fc0](https://github.com/dheid/micropolis/commit/87b6fc0c77cb3e168109406345bb109f849c3db0))
+* celebrate population milestones with fireworks ([#1250](https://github.com/dheid/micropolis/issues/1250)) ([39173fa](https://github.com/dheid/micropolis/commit/39173fa97ede007da04c028211f6d2c93d59080f))
+* choose the classic or modern mode of a city ([#1179](https://github.com/dheid/micropolis/issues/1179)) ([c692ed3](https://github.com/dheid/micropolis/commit/c692ed37c4620d224c3da17319c4432720188979))
+* churn flood water in the tile shader ([#1254](https://github.com/dheid/micropolis/issues/1254)) ([94aecbb](https://github.com/dheid/micropolis/commit/94aecbbcf0792976a2eca9dadce7a94c81b9b45c))
+* draw smog over polluted areas of the large map ([#1196](https://github.com/dheid/micropolis/issues/1196)) ([8c59169](https://github.com/dheid/micropolis/commit/8c59169c3f184a2304bc61b8ad9f12acea81525a))
+* drive small cars with headlights on the roads ([#1256](https://github.com/dheid/micropolis/issues/1256)) ([77a6fd7](https://github.com/dheid/micropolis/commit/77a6fd7c58854b1586fc155c59c900aefc5569f7))
+* let congested roads make trips choose other routes ([#1236](https://github.com/dheid/micropolis/issues/1236)) ([c4068c0](https://github.com/dheid/micropolis/commit/c4068c02486a1d5a8455d5ca70731d71b838faf5))
+* let open water shimmer in the tile shader ([#1253](https://github.com/dheid/micropolis/issues/1253)) ([a4e29c9](https://github.com/dheid/micropolis/commit/a4e29c99e3a1005e3d17c7bca3b0da2eb73b8926))
+* let power line crossings decay in the modern mode ([#1181](https://github.com/dheid/micropolis/issues/1181)) ([3747899](https://github.com/dheid/micropolis/commit/37478994814583b5fe8ab510c567c3719e84271c))
+* let sprites glide between simulation steps ([#1255](https://github.com/dheid/micropolis/issues/1255)) ([fb6a803](https://github.com/dheid/micropolis/commit/fb6a8036c4e94f05cd3de8d6b2005ed6b95e2d84))
+* let stations protect along roads in the modern mode ([#1185](https://github.com/dheid/micropolis/issues/1185)) ([6ad99be](https://github.com/dheid/micropolis/commit/6ad99bea8e77f36757597d9483c7d86e25eb9921))
+* let the bright pixels of the map bloom ([#1202](https://github.com/dheid/micropolis/issues/1202)) ([414ffd0](https://github.com/dheid/micropolis/commit/414ffd0311ded1fca15918eb7096777f901fbdbf))
+* let trips take the cheapest route in the modern mode ([#1200](https://github.com/dheid/micropolis/issues/1200)) ([271792a](https://github.com/dheid/micropolis/commit/271792a4fb19f700a52c9e6bbb60f0d7a34398cc))
+* let visits drive the growth of shops and industry ([#1242](https://github.com/dheid/micropolis/issues/1242)) ([624f9f1](https://github.com/dheid/micropolis/commit/624f9f17b60da87927d929b65074f12250e36cc0))
+* name hospitals, churches, parks and smoke in the modern mode ([#1180](https://github.com/dheid/micropolis/issues/1180)) ([5949a2f](https://github.com/dheid/micropolis/commit/5949a2ff37f7cf68e666940e5048819c040ad070))
+* open a notice for earthquakes in the modern mode ([#1182](https://github.com/dheid/micropolis/issues/1182)) ([adf4e80](https://github.com/dheid/micropolis/commit/adf4e80d7f4aaccd83d8264f22cafe1d6e0f784d))
+* send a shock wave over the map around an explosion ([#1237](https://github.com/dheid/micropolis/issues/1237)) ([6cfc7a1](https://github.com/dheid/micropolis/commit/6cfc7a1916f24ae7895294c8c1deb4dcb7d105ef))
+* show the visits of a zone in the query ([#1251](https://github.com/dheid/micropolis/issues/1251)) ([bb2ee22](https://github.com/dheid/micropolis/commit/bb2ee223323ce492d1ae571f59511210efbdbbbe))
+* spread pollution with a Gaussian falloff in the modern mode ([#1183](https://github.com/dheid/micropolis/issues/1183)) ([0f7780a](https://github.com/dheid/micropolis/commit/0f7780a54bb510a9e6bf6867d374c499892e9db5))
+* start cities in the modern mode and polish its effects ([#1323](https://github.com/dheid/micropolis/issues/1323)) ([b469f95](https://github.com/dheid/micropolis/commit/b469f9564ce7da0dce46f249a7c55cc2f3d3648c))
+* take mini map tiles and tool icons from the graphics set ([#1176](https://github.com/dheid/micropolis/issues/1176)) ([7b108db](https://github.com/dheid/micropolis/commit/7b108db2fe1d6128df46500422b6a895a629b89b))
+
+
+### Bug Fixes
+
+* fit a dialog again when its title bar is reported late ([#1177](https://github.com/dheid/micropolis/issues/1177)) ([fac5f72](https://github.com/dheid/micropolis/commit/fac5f721d8de4a354bba856142fdc6af64efd9b2))
+* keep fire and explosions bright at night ([#1203](https://github.com/dheid/micropolis/issues/1203)) ([760cba3](https://github.com/dheid/micropolis/commit/760cba3eaa98b79065b992c204fb421164ef4c7c))
+
 ## [3.4.0](https://github.com/dheid/micropolis/compare/v3.3.0...v3.4.0) (2026-12-20)
 
 
