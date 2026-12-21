@@ -73,6 +73,7 @@ import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.motion.rememberFireClock
+import micropolisj.presentation.compose.motion.rememberPreviewClock
 import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
@@ -196,6 +197,12 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   val radiationMillis = rememberRadiation(state, layer, view, gpu)
+  val previewMillis =
+    rememberPreviewClock(
+      shown = { tools.value.cursor != null },
+      isOn = state.glowingPreview && gpu && state.particlesRunning,
+      isReduced = state.isMotionReduced,
+    )
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -233,6 +240,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             fireMillis.value,
             mirrorMillis.value,
             radiationMillis.value,
+            previewMillis.value,
           )
         }
         ParticleLayer(
@@ -507,6 +515,7 @@ private fun sceneOf(
   fireMillis: Int,
   mirrorMillis: Int,
   radiationMillis: Int,
+  previewMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -547,6 +556,8 @@ private fun sceneOf(
     radiation = state.disasterEffects && gpu,
     radiationMillis = radiationMillis,
     contactShadows = state.contactShadows && gpu,
+    previewGlow = state.glowingPreview && gpu,
+    previewMillis = previewMillis,
   )
 }
 

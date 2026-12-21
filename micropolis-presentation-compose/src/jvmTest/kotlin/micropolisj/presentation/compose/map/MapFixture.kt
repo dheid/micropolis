@@ -106,6 +106,8 @@ internal fun sceneOf(
   radiation: Boolean = false,
   radiationMillis: Int = 0,
   contactShadows: Boolean = false,
+  previewGlow: Boolean = false,
+  previewMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -141,6 +143,8 @@ internal fun sceneOf(
     radiation = radiation,
     radiationMillis = radiationMillis,
     contactShadows = contactShadows,
+    previewGlow = previewGlow,
+    previewMillis = previewMillis,
   )
 
 /**

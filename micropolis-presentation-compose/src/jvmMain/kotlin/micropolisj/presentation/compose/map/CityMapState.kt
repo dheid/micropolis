@@ -434,6 +434,13 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   public var buildingShadows: Boolean by mutableStateOf(false)
 
+  /**
+   * Whether the preview of a tool glows with a soft outline that pulses where the tool can build
+   * and shows a hatched fill with a broken outline where it cannot; it needs a GPU, pulses only
+   * while the game runs and stands still at full strength with reduced motion.
+   */
+  public var glowingPreview: Boolean by mutableStateOf(false)
+
   /** How strong the shadows are, from 0 at night to 1 by day; see [BuildingShadow]. */
   internal fun shadowLevel(gpu: Boolean): Float {
     val mix = dayLightMix
@@ -513,6 +520,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
       MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
       MapEffect.CONTACT_SHADOWS -> contactShadows = shown
+      MapEffect.PREVIEW_GLOW -> glowingPreview = shown
     }
   }
 

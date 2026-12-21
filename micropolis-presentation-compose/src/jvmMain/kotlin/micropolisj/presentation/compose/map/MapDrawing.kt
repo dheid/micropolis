@@ -33,6 +33,7 @@ import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
+import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
 
 /** The planned tile where nothing is planned. */
@@ -130,6 +131,9 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
 private fun DrawScope.drawNotes(scene: MapScene) {
   drawChalk(scene.chalk, scene.tileSize)
   scene.cursor?.let { drawCursor(it, scene.tileSize) }
+  if (scene.previewGlow) {
+    scene.cursor?.let { drawPreviewGlow(it, scene.tileSize, scene.previewMillis) }
+  }
 }
 
 // the part of the map picture that the view shows

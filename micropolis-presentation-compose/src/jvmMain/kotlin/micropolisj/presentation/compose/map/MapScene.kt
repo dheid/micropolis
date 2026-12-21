@@ -25,7 +25,9 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
  * With [buildingShadows] tall buildings throw a shadow onto their neighbors, [shadowLevel] of its
  * full strength (0 to 1). With [radiation] radioactive tiles add a green glow that pulses as it
- * does [radiationMillis] milliseconds after the start.
+ * does [radiationMillis] milliseconds after the start. With [previewGlow] the cursor of a tool
+ * glows in an outline that pulses as it does [previewMillis] milliseconds after the start, and a
+ * spot the tool cannot build on is hatched.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -65,4 +67,6 @@ internal class MapScene(
   val radiation: Boolean = false,
   val radiationMillis: Int = 0,
   val contactShadows: Boolean = false,
+  val previewGlow: Boolean = false,
+  val previewMillis: Int = 0,
 )
