@@ -72,4 +72,6 @@ internal class MapScene(
   val waterDepth: Boolean = false,
   val glitterLevel: Float = 0f,
   val glitterMillis: Int = 0,
+  val cloudShadows: Boolean = false,
+  val cloudMillis: Int = 0,
 )

@@ -373,3 +373,8 @@ a general rule, and delete it once it is fixed or no longer true.
   (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
   (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
   machine.
+- 2026-12-21 – The shadows of clouds (`CloudDrift`, `CLOUD_SHADOW_SHADER`) use `rememberLoopClock` with a period of 640 tiles of
+  drift (`PERIOD_MILLIS`), which is a whole number of the 128-tile noise patterns along both axes (wind 0.8/0.6), so the clock
+  wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
+  find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
+  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests advance seconds, not minutes.

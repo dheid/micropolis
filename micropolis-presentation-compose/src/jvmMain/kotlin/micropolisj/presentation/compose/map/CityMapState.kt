@@ -521,6 +521,7 @@ constructor(
       MapEffect.PREVIEW_GLOW -> glowingPreview = shown
       MapEffect.WATER_DEPTH -> waterDepth = shown
       MapEffect.VIEW_GLIDE -> glidingView = shown
+      MapEffect.CLOUD_SHADOWS -> cloudShadows = shown
     }
   }
 
@@ -670,6 +671,13 @@ constructor(
 
   /** What moves the view of the zoom steps and the keys, by glides while [glidingView] is on. */
   public val glide: ViewGlider = ViewGlider(view)
+
+  /**
+   * Whether soft shadows of clouds drift slowly over the map, as on a summer day; it needs a GPU,
+   * draws four frames a second while the sun shines and the game runs, weakens with the low sun of
+   * dawn and dusk and is gone at night. With reduced motion the shadows stand still.
+   */
+  public var cloudShadows: Boolean by mutableStateOf(false)
 
   private companion object {
     const val FULL_GLIDE = 1000

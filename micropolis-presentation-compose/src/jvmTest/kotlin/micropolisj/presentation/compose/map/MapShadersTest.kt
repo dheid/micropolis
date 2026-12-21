@@ -32,6 +32,7 @@ class MapShadersTest {
         "radiation",
         "contactShade",
         "waterDepth",
+        "cloudShadow",
       )
   }
 

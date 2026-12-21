@@ -83,7 +83,9 @@ public enum MapEffect {
    * the player, so it is no effect that runs by itself ({@code animates} is false), and it stops
    * with reduced motion by itself.
    */
-  VIEW_GLIDE("view_glide", GpuUse.REQUIRED, /* animates= */ false);
+  VIEW_GLIDE("view_glide", GpuUse.REQUIRED, /* animates= */ false),
+  /** Soft shadows of clouds drift slowly over the map by day (#1207). */
+  CLOUD_SHADOWS("cloud_shadows", GpuUse.REQUIRED, /* animates= */ true);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

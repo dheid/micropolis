@@ -30,6 +30,7 @@ import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.effect.drawWaterDepth
 import micropolisj.presentation.compose.light.drawBuildingShadows
+import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
@@ -58,6 +59,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawGround(scene)
     drawWaterDepth(scene)
     drawBuildingShadows(scene)
+    drawCloudShadows(scene)
     drawSmog(scene)
     drawFire(scene)
     drawRadiation(scene)
@@ -81,6 +83,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawGround(scene)
     drawWaterDepth(scene)
     drawBuildingShadows(scene)
+    drawCloudShadows(scene)
     drawSmog(scene)
     drawFire(scene)
     drawRadiation(scene)
@@ -188,6 +191,19 @@ private fun DrawScope.drawBuildingShadows(scene: MapScene) {
     )
   } else if (shadows) {
     drawBuildingShadows(scene.layer.heights, scene.tileSize, scene.shadowLevel)
+  }
+}
+
+// over the shadows of the buildings, under the sprites; the shadow level is 0 at night
+private fun DrawScope.drawCloudShadows(scene: MapScene) {
+  if (scene.cloudShadows && scene.shadowLevel > 0f) {
+    drawCloudShadows(
+      scene.layer.image.width / SHEET_TILE,
+      scene.layer.image.height / SHEET_TILE,
+      scene.tileSize,
+      scene.cloudMillis,
+      scene.shadowLevel,
+    )
   }
 }
 

@@ -114,6 +114,8 @@ internal fun sceneOf(
   waterDepth: Boolean = false,
   glitterLevel: Float = 0f,
   glitterMillis: Int = 0,
+  cloudShadows: Boolean = false,
+  cloudMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -154,6 +156,8 @@ internal fun sceneOf(
     waterDepth = waterDepth,
     glitterLevel = glitterLevel,
     glitterMillis = glitterMillis,
+    cloudShadows = cloudShadows,
+    cloudMillis = cloudMillis,
   )
 
 /**

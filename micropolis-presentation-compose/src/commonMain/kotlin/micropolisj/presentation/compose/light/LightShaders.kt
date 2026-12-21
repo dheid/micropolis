@@ -171,3 +171,47 @@ internal const val CONTACT_SHADE_SHADER =
     return half4(0.0, 0.0, 0.0, half(max(darkest, shadow.eval(position).a * shadowOn)));
   }
   """
+
+/**
+ * The shadows of clouds that drift over the map: for every pixel of the map (16 to a tile) it makes
+ * the density of the clouds from two octaves of value noise over the place in tiles minus `offset`
+ * (so the field moves with the wind), `cell` tiles for a cell of the coarse octave and half that
+ * for the fine one, repeating after `cells` cells of the coarse octave. The density is smoothed
+ * from `coverFrom` to `coverTo` into soft-edged patches and returned as black with the alpha
+ * `maxShade * level`, so it only darkens. The pattern depends on the place on the map and `offset`
+ * only, so it does not swim when the map scrolls.
+ */
+internal const val CLOUD_SHADOW_SHADER =
+  """
+  uniform float2 offset;
+  uniform float cell;
+  uniform float cells;
+  uniform float coverFrom;
+  uniform float coverTo;
+  uniform float maxShade;
+  uniform float level;
+
+  // the lattice repeats after `cells` cells, so that the field comes round without a jump
+  float lattice(float2 corner, float period) {
+    float2 wrapped = mod(corner, period);
+    return fract(sin(dot(wrapped, float2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float valueNoise(float2 at, float period) {
+    float2 corner = floor(at);
+    float2 inside = fract(at);
+    float2 eased = inside * inside * (3.0 - 2.0 * inside);
+    float lower = mix(lattice(corner, period), lattice(corner + float2(1.0, 0.0), period), eased.x);
+    float upper = mix(lattice(corner + float2(0.0, 1.0), period),
+      lattice(corner + float2(1.0, 1.0), period), eased.x);
+    return mix(lower, upper, eased.y);
+  }
+
+  half4 main(float2 position) {
+    float2 tiles = position / 16.0 - offset;
+    float coarse = valueNoise(tiles / cell, cells);
+    float fine = valueNoise(tiles / (cell * 0.5), cells * 2.0);
+    float density = smoothstep(coverFrom, coverTo, 0.65 * coarse + 0.35 * fine);
+    return half4(0.0, 0.0, 0.0, half(maxShade * level * density));
+  }
+  """

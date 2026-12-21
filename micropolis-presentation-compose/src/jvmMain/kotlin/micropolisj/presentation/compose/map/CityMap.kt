@@ -72,6 +72,7 @@ import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
@@ -207,6 +208,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     )
   val glitterMillis = rememberGlitter(state, layer, view, gpu)
   ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
+  val cloudMillis = rememberClouds(state, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -246,6 +248,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             radiationMillis.value,
             previewMillis.value,
             glitterMillis.value,
+            cloudMillis.value,
           )
         }
         ParticleLayer(
@@ -546,6 +549,7 @@ private fun sceneOf(
   radiationMillis: Int,
   previewMillis: Int,
   glitterMillis: Int,
+  cloudMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -591,8 +595,23 @@ private fun sceneOf(
     waterDepth = state.waterDepth && gpu,
     glitterLevel = state.glitterLevel(gpu),
     glitterMillis = glitterMillis,
+    cloudShadows = state.cloudShadows && gpu,
+    cloudMillis = cloudMillis,
   )
 }
+
+/**
+ * The time of the drift of the clouds: it runs while the effect is on, the sun shines and the game
+ * runs, and asks for no frame otherwise; with reduced motion it stays at 0.
+ */
+@Composable
+private fun rememberClouds(state: CityMapState, gpu: Boolean): State<Int> =
+  rememberCloudClock(
+    // a change of the light asks again
+    lit = { state.shadowLevel(gpu) > 0f },
+    isOn = state.cloudShadows && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
 
 private fun snapshotOf(tools: MapToolLayer): ToolSnapshot =
   ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null))
