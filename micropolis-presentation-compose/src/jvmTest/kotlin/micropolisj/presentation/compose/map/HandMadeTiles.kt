@@ -46,6 +46,27 @@ internal fun bitmapOf(width: Int, height: Int, color: (Int, Int) -> Int): Bitmap
   return bitmap
 }
 
+/**
+ * A mask of [width] by [height] pixels whose pixel (x, y) has the alpha [alpha] (0 to 255), as the
+ * masks of the map are made: premultiplied, the color bytes 0.
+ */
+internal fun maskOf(width: Int, height: Int, alpha: (Int, Int) -> Int): Bitmap {
+  val bytes = ByteArray(width * height * BYTES_PER_PIXEL)
+  for (y in 0 until height) {
+    for (x in 0 until width) {
+      bytes[(y * width + x) * BYTES_PER_PIXEL + 3] = alpha(x, y).toByte()
+    }
+  }
+  val bitmap = Bitmap()
+  bitmap.installPixels(
+    ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.PREMUL),
+    bytes,
+    width * BYTES_PER_PIXEL,
+  )
+  bitmap.setImmutable()
+  return bitmap
+}
+
 /** The color of a tile number in the picture of numbers: low byte in red, high byte in green. */
 internal fun numberColor(number: Int): Int =
   0xff000000.toInt() or ((number shr 8 and 0xff) shl 8) or ((number and 0xff) shl 16)
@@ -53,8 +74,9 @@ internal fun numberColor(number: Int): Int =
 /**
  * Draws a map of [map] tile numbers (rows of [mapColumns] tiles) with the tile shader and the
  * [atlas] of cells in rows of [atlasColumns], the picture of the tiles shown scaled by [scale] and
- * moved by [shift] pixels of the tile pictures, in a view of [width] by [height] pixels. [sharp]
- * and [area] are the uniforms of the shader of the same name.
+ * moved by [shift] pixels of the tile pictures, in a view of [width] by [height] pixels. [sharp],
+ * [area] and [smooth] are the uniforms of the shader of the same name; [upscale] marks the tiles
+ * that are upscaled in its alpha, one pixel per tile, and is every tile without it.
  */
 internal fun shadedMap(
   map: IntArray,
@@ -67,6 +89,8 @@ internal fun shadedMap(
   height: Int,
   sharp: Float,
   area: Float,
+  smooth: Float = 0f,
+  upscale: Bitmap? = null,
 ): BufferedImage {
   val rows = map.size / mapColumns
   val numbers = bitmapOf(mapColumns, rows) { x, y -> numberColor(map[y * mapColumns + x]) }
@@ -84,6 +108,12 @@ internal fun shadedMap(
   builder.uniform("atlasColumns", atlasColumns.toFloat())
   builder.uniform("sharp", sharp)
   builder.uniform("area", area)
+  builder.uniform("smooth", smooth)
+  builder.child(
+    "upscale",
+    upscale?.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearestSampling, null)
+      ?: numbersShader,
+  )
   val paint =
     Paint().apply {
       isAntiAlias = false
