@@ -107,6 +107,14 @@ class MapPhotosTest {
   }
 
   @Test
+  fun `keeps the picture clear of the haze and clouds that belong to a view far out`() {
+    val without = pixels(shot())
+    state.highClouds = true
+
+    assertThat(pixels(shot())).isEqualTo(without)
+  }
+
+  @Test
   fun `knows the whole map`() {
     assertThat(photos.wholeMap()).isEqualTo(PhotoArea(0, 0, 120, 100))
   }

@@ -26,7 +26,9 @@ private const val FULL_GLIDE = 1000
  * The pictures of the map of [state], drawn off screen with the effects that are switched on, as
  * the window draws them but with a GPU's effects always, because one picture is worth the time. The
  * animated effects show their state [moment] milliseconds after their start. No cursor and no tool
- * preview are drawn, and the chalk only when the frame asks for it.
+ * preview are drawn, and the chalk only when the frame asks for it. The haze and the clouds high up
+ * (`Altitude`) belong to a view zoomed far out, and a picture is never smaller than 16 pixels a
+ * tile, so they never show in it (`MapPhotosTest`).
  */
 internal class MapPhotos(
   private val state: CityMapState,

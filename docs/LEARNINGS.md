@@ -402,3 +402,8 @@ a general rule, and delete it once it is fixed or no longer true.
   made anew, because the layer may still draw with it until the look changes. Photo mode leaves the haze out, its look
   belongs to the view of the window. A test that waits for the effect to leave the list needs one more frame after the
   change (`advanceTimeBy`), because the loop reacts in the next one.
+- 2026-12-21 – The haze and clouds high up (`Altitude`, `HIGH_CLOUD_SHADER`) reuse the noise of the cloud shadows (`CLOUD_NOISE`) and
+  their clock (`rememberCloudClock` runs while either layer is on and shows); the field is moved by the parallax of the scroll in the
+  `offset` uniform, so a test of the parallax draws `drawHighClouds` over an empty picture and compares alpha only (over tiles the
+  blend depends on the ground). The strength comes from the device matrix at draw time (`tile * hypot`), as in `isZoomedOut`; photos
+  are never smaller than 16 pixels a tile, so they stay clear.

@@ -173,24 +173,12 @@ internal const val CONTACT_SHADE_SHADER =
   """
 
 /**
- * The shadows of clouds that drift over the map: for every pixel of the map (16 to a tile) it makes
- * the density of the clouds from two octaves of value noise over the place in tiles minus `offset`
- * (so the field moves with the wind), `cell` tiles for a cell of the coarse octave and half that
- * for the fine one, repeating after `cells` cells of the coarse octave. The density is smoothed
- * from `coverFrom` to `coverTo` into soft-edged patches and returned as black with the alpha
- * `maxShade * level`, so it only darkens. The pattern depends on the place on the map and `offset`
- * only, so it does not swim when the map scrolls.
+ * The noise of the clouds, to be put in front of a shader that makes clouds: `valueNoise(at,
+ * period)` is value noise that repeats after `period` cells, so that the field comes round without
+ * a jump. The cloud shadows and the clouds high up share it, so that both show the same field.
  */
-internal const val CLOUD_SHADOW_SHADER =
+internal const val CLOUD_NOISE =
   """
-  uniform float2 offset;
-  uniform float cell;
-  uniform float cells;
-  uniform float coverFrom;
-  uniform float coverTo;
-  uniform float maxShade;
-  uniform float level;
-
   // the lattice repeats after `cells` cells, so that the field comes round without a jump
   float lattice(float2 corner, float period) {
     float2 wrapped = mod(corner, period);
@@ -206,6 +194,27 @@ internal const val CLOUD_SHADOW_SHADER =
       lattice(corner + float2(1.0, 1.0), period), eased.x);
     return mix(lower, upper, eased.y);
   }
+  """
+
+/**
+ * The shadows of clouds that drift over the map: for every pixel of the map (16 to a tile) it makes
+ * the density of the clouds from two octaves of value noise over the place in tiles minus `offset`
+ * (so the field moves with the wind), `cell` tiles for a cell of the coarse octave and half that
+ * for the fine one, repeating after `cells` cells of the coarse octave. The density is smoothed
+ * from `coverFrom` to `coverTo` into soft-edged patches and returned as black with the alpha
+ * `maxShade * level`, so it only darkens. The pattern depends on the place on the map and `offset`
+ * only, so it does not swim when the map scrolls.
+ */
+internal const val CLOUD_SHADOW_SHADER =
+  CLOUD_NOISE +
+    """
+  uniform float2 offset;
+  uniform float cell;
+  uniform float cells;
+  uniform float coverFrom;
+  uniform float coverTo;
+  uniform float maxShade;
+  uniform float level;
 
   half4 main(float2 position) {
     float2 tiles = position / 16.0 - offset;
@@ -213,5 +222,47 @@ internal const val CLOUD_SHADOW_SHADER =
     float fine = valueNoise(tiles / (cell * 0.5), cells * 2.0);
     float density = smoothstep(coverFrom, coverTo, 0.65 * coarse + 0.35 * fine);
     return half4(0.0, 0.0, 0.0, half(maxShade * level * density));
+  }
+  """
+
+/**
+ * The haze and the clouds high above the city, seen when the map is zoomed far out: for every pixel
+ * of the map (16 to a tile) an even haze of `haze` plus clouds of [CLOUD_NOISE] over the place in
+ * tiles minus `offset` (the wind and the parallax of the scroll), the same field as the cloud
+ * shadows. The density is smoothed from `coverFrom` to `coverTo` into soft-edged clouds of at most
+ * `cloudOpacity`; around `pointer` (when `hasPointer` is 1) haze and clouds are gone within `core`
+ * tiles and in full from `radius` tiles, so that nothing the player works on is hidden. `shade` is
+ * the gray of the layer, `opacity` the share of it that the sun leaves and `strength` its strength
+ * for the zoom. The result is premultiplied.
+ */
+internal const val HIGH_CLOUD_SHADER =
+  CLOUD_NOISE +
+    """
+  uniform float2 offset;
+  uniform float cell;
+  uniform float cells;
+  uniform float coverFrom;
+  uniform float coverTo;
+  uniform float haze;
+  uniform float cloudOpacity;
+  uniform float shade;
+  uniform float opacity;
+  uniform float strength;
+  uniform float2 pointer;
+  uniform float hasPointer;
+  uniform float core;
+  uniform float radius;
+
+  half4 main(float2 position) {
+    float2 here = position / 16.0;
+    float2 tiles = here - offset;
+    float coarse = valueNoise(tiles / cell, cells);
+    float fine = valueNoise(tiles / (cell * 0.5), cells * 2.0);
+    float density = smoothstep(coverFrom, coverTo, 0.65 * coarse + 0.35 * fine);
+    float away = clamp((distance(here, pointer) - core) / (radius - core), 0.0, 1.0);
+    float clearance = hasPointer > 0.5 ? away : 1.0;
+    float whiteness = clamp(haze + cloudOpacity * density, 0.0, 1.0);
+    float alpha = strength * opacity * whiteness * clearance;
+    return half4(half3(half(shade * alpha)), half(alpha));
   }
   """

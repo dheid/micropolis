@@ -134,6 +134,7 @@ internal fun sceneOf(
   blendedAnimations: Boolean = false,
   blendShare: Float = 0f,
   darkWindows: Boolean = false,
+  highClouds: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -180,6 +181,7 @@ internal fun sceneOf(
     blendedAnimations = blendedAnimations,
     blendShare = blendShare,
     darkWindows = darkWindows,
+    highClouds = highClouds,
   )
 
 /**

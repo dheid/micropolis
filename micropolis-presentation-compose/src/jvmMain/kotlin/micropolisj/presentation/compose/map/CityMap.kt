@@ -55,6 +55,7 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
+import micropolisj.presentation.client.maplook.light.Altitude
 import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
@@ -242,7 +243,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     )
   val glitterMillis = rememberGlitter(state, layer, view, gpu)
   ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
-  val cloudMillis = rememberClouds(state, gpu)
+  val cloudMillis = rememberClouds(state, gpu, view, pixelScale)
   val blendMillis = rememberBlend(state, layer, view, gpu)
   rememberWindowFlicker(
     layer.windows,
@@ -645,6 +646,7 @@ internal fun sceneOf(
     blendedAnimations = blendsAnimations(state, gpu),
     blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
     darkWindows = state.darkWithoutPower && gpu,
+    highClouds = state.highClouds && gpu,
   )
 }
 
@@ -677,15 +679,25 @@ private fun rememberBlend(
 }
 
 /**
- * The time of the drift of the clouds: it runs while the effect is on, the sun shines and the game
- * runs, and asks for no frame otherwise; with reduced motion it stays at 0.
+ * The time of the drift of the clouds, which the cloud shadows and the clouds high up share: it
+ * runs while one of them is on and shows (the sun shines for the shadows, the map is zoomed far out
+ * for the clouds) and the game runs, and asks for no frame otherwise; with reduced motion it stays
+ * at 0.
  */
 @Composable
-private fun rememberClouds(state: CityMapState, gpu: Boolean): State<Int> =
+private fun rememberClouds(
+  state: CityMapState,
+  gpu: Boolean,
+  view: State<ViewSnapshot>,
+  pixelScale: Float,
+): State<Int> =
   rememberCloudClock(
-    // a change of the light asks again
-    lit = { state.shadowLevel(gpu) > 0f },
-    isOn = state.cloudShadows && gpu && state.particlesRunning,
+    // a change of the light or of the zoom asks again
+    lit = {
+      (state.cloudShadows && state.shadowLevel(gpu) > 0f) ||
+        (state.highClouds && Altitude.strengthOf(view.value.tileSize * pixelScale) > 0f)
+    },
+    isOn = (state.cloudShadows || state.highClouds) && gpu && state.particlesRunning,
     isReduced = state.isMotionReduced,
   )
 

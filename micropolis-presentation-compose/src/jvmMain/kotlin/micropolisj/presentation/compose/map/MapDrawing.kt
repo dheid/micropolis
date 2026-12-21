@@ -26,15 +26,18 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
+import micropolisj.presentation.client.maplook.light.Altitude
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.effect.drawWaterDepth
+import micropolisj.presentation.compose.light.CloudSky
 import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
+import micropolisj.presentation.compose.light.drawHighClouds
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
@@ -71,6 +74,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawBounces(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
+    drawHighClouds(scene)
     drawNotes(scene)
   }
 }
@@ -94,6 +98,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawWaterMirror(scene)
     drawBounces(scene)
     drawMovers(scene, pictures)
+    drawHighClouds(scene)
   }
 }
 
@@ -207,6 +212,32 @@ private fun DrawScope.drawCloudShadows(scene: MapScene) {
       scene.tileSize,
       scene.cloudMillis,
       scene.shadowLevel,
+    )
+  }
+}
+
+// over the sprites, under the cursor, the planned tiles and the chalk; a map seen from tiles of 16
+// screen pixels up costs nothing
+private fun DrawScope.drawHighClouds(scene: MapScene) {
+  if (!scene.highClouds) {
+    return
+  }
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  val strength = Altitude.strengthOf(scene.tileSize * hypot(device[0], device[3]))
+  if (strength > 0f) {
+    val tile = scene.tileSize.toFloat()
+    drawHighClouds(
+      CloudSky(
+        scene.layer.image.width / SHEET_TILE,
+        scene.layer.image.height / SHEET_TILE,
+        scene.tileSize,
+        scene.cloudMillis,
+        scene.shadowLevel,
+        strength,
+        scene.originX / tile,
+        scene.originY / tile,
+        scene.cursor?.area?.let { Offset(it.x + it.width / 2f, it.y + it.height / 2f) },
+      )
     )
   }
 }

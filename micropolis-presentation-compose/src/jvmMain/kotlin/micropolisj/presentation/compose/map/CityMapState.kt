@@ -559,6 +559,7 @@ constructor(
       MapEffect.GPU_MINI_MAP -> gpuMiniMap = shown
       MapEffect.HEAT_HAZE -> heatHaze = shown
       MapEffect.MOOD_COLORS -> moodColors = shown
+      MapEffect.HIGH_CLOUDS -> highClouds = shown
     }
   }
 
@@ -791,6 +792,14 @@ constructor(
   public fun showMood(score: Int) {
     colorGrade.target = CityMood.forScore(score)
   }
+
+  /**
+   * Whether a thin haze and a few clouds lie over the map when it is zoomed far out, as if the eye
+   * rose into the sky; the clouds drift with the cloud shadows, move faster than the map when it
+   * scrolls and clear away around the pointer. It needs a GPU and is gone from tiles of 16 screen
+   * pixels up; with reduced motion or a paused game the clouds stand still.
+   */
+  public var highClouds: Boolean by mutableStateOf(false)
 
   private companion object {
     const val FULL_GLIDE = 1000

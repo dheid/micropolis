@@ -112,7 +112,13 @@ public enum MapEffect {
    * thrives, paler and cooler in a crisis, with a soft vignette (#1209). The map eases the change
    * itself and shows the new look at once while nothing moves, so {@code animates} is false.
    */
-  MOOD_COLORS("mood_colors", GpuUse.REQUIRED, /* animates= */ false);
+  MOOD_COLORS("mood_colors", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * A thin haze and a few clouds lie over the map when it is zoomed far out (#1210). The clouds
+   * drift with the clouds of the cloud shadows and stand still with reduced motion, so {@code
+   * animates} is false: the layer stays, only its drift stops.
+   */
+  HIGH_CLOUDS("high_clouds", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
