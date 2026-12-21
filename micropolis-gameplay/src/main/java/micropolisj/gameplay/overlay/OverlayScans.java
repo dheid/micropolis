@@ -167,8 +167,14 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     policeCoverage.clearStations();
   }
 
+  /** Stores the traffic average, which the evaluation and the advisor read. */
   public void updateTrafficAverage() {
-    trafficAverage = traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
+    trafficAverage = measureTrafficAverage();
+  }
+
+  /** The traffic average of the map as it is now, without storing it. */
+  public int measureTrafficAverage() {
+    return traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
   }
 
   /** Takes over the averages of a city file. */

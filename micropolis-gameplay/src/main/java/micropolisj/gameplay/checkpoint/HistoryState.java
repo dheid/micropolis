@@ -1,8 +1,10 @@
 package micropolisj.gameplay.checkpoint;
 
+import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.statistics.History;
 
 /** The graphs of the city; its chronicle is one of the values of the city file. */
@@ -20,5 +22,9 @@ final class HistoryState implements Checkpointed {
     state.syncAll(history.getMoney());
     state.syncAll(history.getPollution());
     state.syncAll(history.getCrime());
+    state.since(
+        StateLayout.TRAFFIC_HISTORY,
+        traffic -> traffic.syncAll(history.getTraffic()),
+        () -> Arrays.fill(history.getTraffic(), 0));
   }
 }

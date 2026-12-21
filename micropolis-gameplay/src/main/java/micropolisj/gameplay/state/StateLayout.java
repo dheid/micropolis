@@ -31,10 +31,13 @@ public enum StateLayout {
   TRAFFIC_TREND(5),
 
   /** Adds the counts of how the trips of the zones ended (#1274). */
-  TRIP_CENSUS(6);
+  TRIP_CENSUS(6),
+
+  /** Adds the series of the traffic average in the history of the city (#1280). */
+  TRAFFIC_HISTORY(7);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = TRIP_CENSUS;
+  public static final StateLayout CURRENT = TRAFFIC_HISTORY;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

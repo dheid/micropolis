@@ -26,5 +26,7 @@ public class History implements HistoryView {
 
   @Getter private final int[] crime = new int[240];
 
+  @Getter private final int[] traffic = new int[240];
+
   @Getter @Setter private int cityTime;
 }
