@@ -42,6 +42,7 @@ public final class StoredOptions {
   private static final String NEW_CITY_MODE_KEY = "new_city_mode";
 
   private static final String EFFECT_KEY_PREFIX = "effect_";
+  private static final String EFFECT_QUALITY_KEY = "effect_quality";
 
   private StoredOptions() {}
 
@@ -74,6 +75,7 @@ public final class StoredOptions {
         preferences.getBoolean(MINI_MAP_VEHICLES_KEY, defaults.miniMapVehicles()),
         readEnum(preferences, NEW_CITY_MODE_KEY, GameMode.class, defaults.newCityMode()),
         readSwitchedOff(preferences),
+        readEffectQuality(preferences),
         readEffectsOn(preferences));
   }
 
@@ -83,7 +85,24 @@ public final class StoredOptions {
         .collect(Collectors.toSet());
   }
 
+  // the stored switches, or what the stored quality makes of them: a preset wins over the switches,
+  // so that an effect added later joins the preset of a player who chose it
   private static Set<MapEffect> readEffectsOn(PreferenceStore preferences) {
+    EffectQuality quality = readEffectQuality(preferences);
+    Set<MapEffect> switches = readEffectSwitches(preferences);
+    return quality == EffectQuality.CUSTOM ? switches : EffectPresets.applying(quality, switches);
+  }
+
+  // without a stored quality (players of earlier versions), the switches say which one they are
+  private static EffectQuality readEffectQuality(PreferenceStore preferences) {
+    return readEnum(
+        preferences,
+        EFFECT_QUALITY_KEY,
+        EffectQuality.class,
+        EffectPresets.qualityOf(readEffectSwitches(preferences)));
+  }
+
+  private static Set<MapEffect> readEffectSwitches(PreferenceStore preferences) {
     return Arrays.stream(MapEffect.values())
         .filter(effect -> preferences.getBoolean(effectKey(effect), effect.isOnByDefault()))
         .collect(Collectors.toSet());
@@ -129,6 +148,7 @@ public final class StoredOptions {
     for (DisplaySwitch part : DisplaySwitch.values()) {
       preferences.storeBoolean(part.getKey(), options.isOn(part));
     }
+    preferences.store(EFFECT_QUALITY_KEY, options.effectQuality().name());
     for (MapEffect effect : MapEffect.values()) {
       preferences.storeBoolean(effectKey(effect), options.effectsOn().contains(effect));
     }

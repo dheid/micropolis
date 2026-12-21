@@ -2,10 +2,16 @@ package micropolisj.presentation.window;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
+import java.util.stream.LongStream;
 import micropolisj.foundation.setting.InterpolationMode;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.maplook.effect.FrameMeter;
+import micropolisj.presentation.client.setting.MapEffect;
 import org.junit.jupiter.api.Test;
 
 class SwingSettingsSurfaceTest {
+  private static final long SLOW_FRAME_NANOS = 30_000_000L;
   private final GameFixture game = new GameFixture();
   private final SwingSettingsSurface surface =
       new SwingSettingsSurface(() -> game.city().getSettings(), game.getMap(), game.getZoom());
@@ -45,5 +51,19 @@ class SwingSettingsSurfaceTest {
     surface.showReducedMotion(false);
 
     assertThat(surface.zoom()).isPositive();
+  }
+
+  @Test
+  void effectsChosenBringsBackAnEffectThatTheGameSteppedDown() {
+    game.getMap()
+        .getEffects()
+        .showOptions(Set.of(MapEffect.WILDLIFE), /* reducedMotion= */ false, GameMode.MODERN);
+    LongStream.rangeClosed(0, FrameMeter.SAMPLE_FRAMES)
+        .map(frame -> frame * SLOW_FRAME_NANOS)
+        .forEach(game.getMap().getEffects()::showFrame);
+
+    surface.showEffectsChosen();
+
+    assertThat(game.getMap().getWildlife()).isTrue();
   }
 }

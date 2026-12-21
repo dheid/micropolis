@@ -41,6 +41,7 @@ class GameOptionsTest {
                 /* miniMapVehicles= */ false,
                 GameMode.CLASSIC,
                 /* switchedOff= */ Set.of(),
+                EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));
   }
 
@@ -74,6 +75,7 @@ class GameOptionsTest {
                 /* miniMapVehicles= */ false,
                 GameMode.CLASSIC,
                 /* switchedOff= */ Set.of(),
+                EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));
   }
 
@@ -107,6 +109,7 @@ class GameOptionsTest {
                 /* miniMapVehicles= */ false,
                 GameMode.CLASSIC,
                 /* switchedOff= */ Set.of(),
+                EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));
   }
 

@@ -4,8 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,7 +25,9 @@ private const val TILE_PIXELS = 16f
  * [wake] starts the frames again after the field settled. A settled field that says when it needs
  * frames again (`nextChangeInMillis`) is waited for with one delay and no frame, [nowMillis] tells
  * how long the wait lasted if a wake cuts it short. The layer takes no input and says nothing to a
- * screen reader, because it is decoration.
+ * screen reader, because it is decoration. Every frame it asks for is reported to [onFrame] with
+ * the time of the frame clock in nanoseconds, which is how the speed of the frames is measured
+ * without a loop of its own.
  */
 @Composable
 internal fun ParticleLayer(
@@ -33,9 +37,11 @@ internal fun ParticleLayer(
   modifier: Modifier = Modifier,
   wake: Any? = null,
   nowMillis: () -> Long = ::systemMillis,
+  onFrame: (Long) -> Unit = {},
 ) {
   val updates = remember { mutableIntStateOf(0) }
   val paint = remember { Paint().apply { isAntiAlias = false } }
+  val reportFrame by rememberUpdatedState(onFrame)
   LaunchedEffect(field, running, wake) {
     if (field == null || !running) return@LaunchedEffect
     val clock = ParticleClock()
@@ -48,7 +54,10 @@ internal fun ParticleLayer(
         updates.intValue++
         continue
       }
-      val millis = withFrameNanos(clock::millisDue)
+      val millis = withFrameNanos { now ->
+        reportFrame(now)
+        clock.millisDue(now)
+      }
       if (millis > 0) {
         field.advance(millis)
         updates.intValue++

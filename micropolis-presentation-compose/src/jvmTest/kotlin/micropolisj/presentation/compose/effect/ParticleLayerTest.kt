@@ -38,6 +38,39 @@ class ParticleLayerTest {
   }
 
   @Test
+  fun reportsTheTimeOfEveryFrameWhileTheDotsMove() = runComposeUiTest {
+    val frames = mutableListOf<Long>()
+    mainClock.autoAdvance = false
+    setContent { ParticleLayer(field, true, 16, onFrame = { frames.add(it) }) }
+
+    mainClock.advanceTimeBy(1000)
+
+    assertThat(frames).hasSizeGreaterThan(30).isSorted()
+  }
+
+  @Test
+  fun reportsNoFrameWhileNotRunning() = runComposeUiTest {
+    val frames = mutableListOf<Long>()
+    mainClock.autoAdvance = false
+    setContent { ParticleLayer(field, false, 16, onFrame = { frames.add(it) }) }
+
+    mainClock.advanceTimeBy(1000)
+
+    assertThat(frames).isEmpty()
+  }
+
+  @Test
+  fun reportsNoFrameFromASettledSource() = runComposeUiTest {
+    val frames = mutableListOf<Long>()
+    mainClock.autoAdvance = false
+    setContent { ParticleLayer(RestingSource(), true, 16, onFrame = { frames.add(it) }) }
+
+    mainClock.advanceTimeBy(1000)
+
+    assertThat(frames).isEmpty()
+  }
+
+  @Test
   fun drawsTheDots() = runComposeUiTest {
     runForASecond(field, running = false)
 

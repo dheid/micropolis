@@ -73,10 +73,11 @@ internal fun <T> SegmentedRow(
   current: T,
   choices: List<T>,
   name: (T) -> String,
+  hintKey: String? = null,
   onChoose: (T) -> Unit,
 ) {
   val label = guiText(key)
-  LabeledRow(label, hint = null) {
+  LabeledRow(label, hintKey?.let { guiText(it) }) {
     SegmentedChoice(choices, current, name, label, Modifier.widthIn(min = CONTROL_WIDTH), onChoose)
   }
 }

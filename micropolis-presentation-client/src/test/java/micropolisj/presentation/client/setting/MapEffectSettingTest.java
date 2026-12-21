@@ -20,7 +20,7 @@ class MapEffectSettingTest {
   @ParameterizedTest
   @EnumSource(MapEffect.class)
   void keepsASwitchedOnEffectAfterARestart(MapEffect effect) {
-    settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of(effect)));
+    settings.setOptions(GameOptions.defaults().withEffects(Set.of(effect)));
     settings.store();
 
     assertThat(new UserSettings(store).getOptions().effectsOn()).containsExactly(effect);
@@ -28,8 +28,7 @@ class MapEffectSettingTest {
 
   @Test
   void keepsSeveralEffects() {
-    settings.setOptions(
-        GameOptions.defaults().withEffectsOn(Set.of(MapEffect.SMOG, MapEffect.GLOW)));
+    settings.setOptions(GameOptions.defaults().withEffects(Set.of(MapEffect.SMOG, MapEffect.GLOW)));
     settings.store();
 
     assertThat(new UserSettings(store).getOptions().effectsOn())
@@ -38,9 +37,9 @@ class MapEffectSettingTest {
 
   @Test
   void forgetsAnEffectSwitchedOffAgain() {
-    settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of(MapEffect.SMOG)));
+    settings.setOptions(GameOptions.defaults().withEffects(Set.of(MapEffect.SMOG)));
     settings.store();
-    settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of()));
+    settings.setOptions(GameOptions.defaults().withEffects(Set.of()));
     settings.store();
 
     assertThat(new UserSettings(store).getOptions().effectsOn()).isEmpty();
@@ -48,7 +47,7 @@ class MapEffectSettingTest {
 
   @Test
   void storesEachEffectUnderItsOwnKey() {
-    settings.setOptions(GameOptions.defaults().withEffectsOn(Set.of(MapEffect.NIGHT_LOOK)));
+    settings.setOptions(GameOptions.defaults().withEffects(Set.of(MapEffect.NIGHT_LOOK)));
     settings.store();
 
     assertThat(store.getBoolean("effect_night_look", false)).isTrue();
@@ -56,7 +55,7 @@ class MapEffectSettingTest {
 
   @Test
   void switchesAnEffectOnInTheSettingsForm() {
-    SettingsModel model = new SettingsModel(GameOptions.defaults().withEffectsOn(Set.of()));
+    SettingsModel model = new SettingsModel(GameOptions.defaults().withEffects(Set.of()));
     model.setEffect(MapEffect.TILT_SHIFT, /* on= */ true);
 
     assertThat(model.getOptions().effectsOn()).containsExactly(MapEffect.TILT_SHIFT);
@@ -65,7 +64,7 @@ class MapEffectSettingTest {
   @Test
   void switchesAnEffectOffInTheSettingsForm() {
     SettingsModel model =
-        new SettingsModel(GameOptions.defaults().withEffectsOn(Set.of(MapEffect.TILT_SHIFT)));
+        new SettingsModel(GameOptions.defaults().withEffects(Set.of(MapEffect.TILT_SHIFT)));
     model.setEffect(MapEffect.TILT_SHIFT, /* on= */ false);
 
     assertThat(model.getOptions().effectsOn()).isEmpty();

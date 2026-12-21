@@ -23,6 +23,7 @@ import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.GpuUse
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.client.settingspanel.EffectListHeight
+import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.map.LocalGpuRendering
@@ -85,6 +86,7 @@ private fun EffectSwitches(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
+  EffectQualityRow(options, change)
   MapEffect.entries.forEach { effect ->
     SwitchRow(
       effect.textKey(),
@@ -94,6 +96,20 @@ private fun EffectSwitches(
     ) {
       change { setEffect(effect, it) }
     }
+  }
+}
+
+/** The quality of the effects, which the single switches below it refine to a custom choice. */
+@Composable
+private fun EffectQualityRow(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+  SegmentedRow(
+    "settings.effect_quality",
+    options.effectQuality(),
+    SettingsChoices.EFFECT_QUALITIES,
+    SettingsChoices::effectQualityName,
+    hintKey = "settings.effect_quality_hint",
+  ) {
+    change { setEffectQuality(it) }
   }
 }
 

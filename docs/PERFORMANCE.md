@@ -122,6 +122,9 @@ Rules:
   hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
   waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,
   wildlife, dust when building and disaster effects (debris of the tornado, steps of the monster, the pulse of the radiation glow), heat haze; the ripple of the water mirror asks `particlesRunning` too.
+  The quality presets (**Low** leaves out what `animates`) and the step down for slow frames (`EffectBudget`, 120 frames
+  averaging more than 25 ms; the frames are timed in `ParticleLayer`, which asks for them anyway) keep a weak computer
+  from drawing what it cannot afford; the timing adds no loop, no timer and no frame while nothing draws.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

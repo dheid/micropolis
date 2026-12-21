@@ -18,4 +18,7 @@ public interface SettingsSurface {
   void showInterpolation(InterpolationMode mode);
 
   void showReducedMotion(boolean reduced);
+
+  /** The player chose the options, so that the effects of the map come back as far as they may. */
+  void showEffectsChosen();
 }

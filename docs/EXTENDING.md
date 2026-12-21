@@ -130,6 +130,14 @@ per place and the settings, the stored preferences and the gate need no further 
    (`EffectRows`) and states the GPU note from `GpuUse`, so it needs no change.
 5. **Tests**: add the constant to the table of `CityMapEffectSwitchTest`; `MapEffectSettingTest` and `MapEffectTest`
    cover the round trip and the text by themselves.
+6. **The quality presets** (`EffectQuality`, `EffectPresets`, **Effect Quality** above the switches) need no code for a new
+   effect, because the effect itself decides: `MapEffect.isPreset` (every effect that is on by default, so every one
+   but the night look and the day light) puts it into **High**, and `MapEffect.isInLowQuality` puts it into **Low** if
+   it is a preset effect with `animates` false (or one of the `BURSTS` that draw a short burst of frames only after
+   an action of the player, as the dust of building). So `animates` is also the way to say that an effect keeps a
+   frame loop of its own, which **Low** leaves out and which the game drops first when the frames are slow. Add the
+   constant to the lists of `EffectPresetsTest` (the pinned members of **Low**), and only an effect that must
+   stay out of the presets (it changes how the whole city looks) joins `OFF_BY_DEFAULT`.
 
 Photo mode (`compose.photo.MapPhotos`) draws its pictures with the same `sceneOf` as the window, so a property that
 `sceneOf` passes on shows in the picture without more code; an effect with a layer of its own (particles, overlays)
@@ -137,6 +145,12 @@ needs a branch there too.
 
 `EffectGate` also decides `CityMapState.particlesRunning` (the particles and cars move), so an effect that draws frames
 asks `particlesRunning`, never the window.
+
+The game steps the quality down by itself (`EffectBudget`, held by `MapEffects`): without a GPU the highest quality
+allowed is **Off**, with the battery saver **Low**, and each sample of 120 frames (`FrameMeter`) that averages more than
+25 ms lowers it by one more level, until the player saves the settings (`SettingsSurface.showEffectsChosen`) or restarts.
+The frames are measured where the map already asks for them, in `ParticleLayer` (`onFrame`); nothing draws, so nothing
+is measured, and no loop or timer of its own runs for it.
 
 ## Known friction
 

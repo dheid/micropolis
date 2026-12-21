@@ -139,6 +139,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     )
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
+  // before the first frame, so that a map without a GPU never shows what the budget leaves out
+  SideEffect { state.effects.showGpu(gpu) }
   val carsShown =
     state.drivingCars &&
       state.particlesRunning &&
@@ -304,6 +306,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
               particleWake.value,
               state.feedbackCalls + state.growthCalls + disasterShown.value,
             ),
+          onFrame = state.effects::showFrame,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)

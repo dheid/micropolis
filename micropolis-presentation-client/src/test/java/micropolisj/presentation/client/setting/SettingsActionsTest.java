@@ -77,7 +77,11 @@ class SettingsActionsTest {
 
     assertThat(surface.getCalls())
         .containsExactly(
-            "difficulty 0", "zoom 16", "interpolation NEAREST_NEIGHBOR", "motion true");
+            "difficulty 0",
+            "zoom 16",
+            "interpolation NEAREST_NEIGHBOR",
+            "motion true",
+            "effects chosen");
   }
 
   @Test

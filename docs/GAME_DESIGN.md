@@ -17,6 +17,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   the settings (on at first except the night look and the day light, stored as a setting of the player and not in the city file), and `EffectGate` shows it
   only in the modern mode, with a GPU where it needs one, and, where it moves, with no reduced motion, a running game,
   a visible window and no battery saving ([EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
+  **Effect Quality** (Off, Low, High) switches them all at once, and the game steps it down by itself when the map is
+  slow (`EffectBudget`, [EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
 - **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
   mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
   because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).

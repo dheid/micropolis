@@ -70,6 +70,7 @@ import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.maplook.FireworkShow;
 import micropolisj.presentation.client.maplook.ShownMode;
+import micropolisj.presentation.client.maplook.effect.StepDownNotice;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
@@ -434,6 +435,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
         map.photos(),

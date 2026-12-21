@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.EnumSet;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.With;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
@@ -43,7 +44,8 @@ public record GameOptions(
     @With boolean miniMapVehicles,
     @With GameMode newCityMode,
     @With Set<DisplaySwitch> switchedOff,
-    @With Set<MapEffect> effectsOn) {
+    @With(AccessLevel.PRIVATE) EffectQuality effectQuality,
+    @With(AccessLevel.PRIVATE) Set<MapEffect> effectsOn) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -53,6 +55,7 @@ public record GameOptions(
     checkNotNull(theme, "theme");
     checkNotNull(wheel, "wheel");
     checkNotNull(newCityMode, "newCityMode");
+    checkNotNull(effectQuality, "effectQuality");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
@@ -87,6 +90,7 @@ public record GameOptions(
         /* miniMapVehicles= */ false,
         GameMode.CLASSIC,
         /* switchedOff= */ Set.of(),
+        EffectQuality.HIGH,
         /* effectsOn= */ MapEffect.onByDefault());
   }
 
@@ -117,6 +121,7 @@ public record GameOptions(
         miniMapVehicles,
         newCityMode,
         switchedOff,
+        effectQuality,
         effectsOn);
   }
 
@@ -143,7 +148,23 @@ public record GameOptions(
     } else {
       switched.remove(effect);
     }
-    return withEffectsOn(switched);
+    return withEffects(switched);
+  }
+
+  /** These options with exactly these effects of the map on; the quality is the one they match. */
+  public GameOptions withEffects(Set<MapEffect> on) {
+    return this.withEffectsOn(on).withEffectQuality(EffectPresets.qualityOf(on));
+  }
+
+  /**
+   * These options with the quality of the effects chosen: a preset switches its effects on and the
+   * others off, except the ones no preset decides on; a custom choice keeps the switches.
+   */
+  public GameOptions withQuality(EffectQuality quality) {
+    if (quality == EffectQuality.CUSTOM) {
+      return withEffectQuality(quality);
+    }
+    return withEffectsOn(EffectPresets.applying(quality, effectsOn)).withEffectQuality(quality);
   }
 
   /**
