@@ -55,7 +55,8 @@ public final class CityReport {
             .map(problem ->
                 new ProblemVotes(
                     problem.name(), evaluation.getProblemVotes().getOrDefault(problem, 0)))
-            .toList());
+            .toList(),
+        city.census().getTrips().getArrivedPercent().stream().boxed().findFirst().orElse(null));
   }
 
   public static StatusReport status(ReportedCity city) {

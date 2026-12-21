@@ -127,6 +127,7 @@ final class SimulationSchedule implements SimulationStep {
       if (totalPopulation != 0) { // the evaluation of an empty city keeps the last value
         parts.getScans().updateTrafficAverage();
       }
+      parts.getCensus().getTrips().closeYear();
       evaluation.cityEvaluation();
     }
   }

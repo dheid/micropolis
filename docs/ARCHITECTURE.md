@@ -187,7 +187,7 @@ micropolisj
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
 │   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, TrafficTrend, GrowthRateMap; values in OverlayGrid)
 │   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid) and the road network of trips (TripRoads)
-│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
+│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor, TripCensus)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
 │   ├── economy           budget and taxes (CityBudget, the read-only BudgetView, BudgetCalculation, TaxCollector)

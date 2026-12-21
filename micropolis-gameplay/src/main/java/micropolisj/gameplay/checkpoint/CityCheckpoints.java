@@ -48,7 +48,12 @@ public final class CityCheckpoints {
             state -> {
               CityLoan loan = parts.getFinances().getLoan();
               state.since(StateLayout.LOAN, loan, loan::clear);
-            });
+            },
+            state ->
+                state.since(
+                    StateLayout.TRIP_CENSUS,
+                    parts.getCensus().getTrips(),
+                    parts.getCensus().getTrips()::clear));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

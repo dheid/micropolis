@@ -66,6 +66,18 @@ class EarlierLayoutsTest {
   }
 
   @Test
+  void aCheckpointFromBeforeTheTripCensusRestoresACityWithoutTrips() throws IOException {
+    CityParts parts = TownFixture.flatParts(1);
+    City city = new City(parts);
+    parts.getCensus().getTrips().record(1);
+    parts.getCensus().getTrips().closeYear();
+
+    city.getStorage().getCheckpoints().restore(read(StateLayout.TRAFFIC_TREND));
+
+    assertThat(city.getCensus().getTrips().getArrivedPercent()).isEmpty();
+  }
+
+  @Test
   void aCityOfTheFirstLayoutGoesOnInTheModernMode() throws IOException {
     City city = new City(new Random(1));
     city.getStorage().getCheckpoints().restore(read(StateLayout.TIMELINES));

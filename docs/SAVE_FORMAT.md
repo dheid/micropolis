@@ -222,6 +222,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 3      | `VISITS`        | The visits of the trips (#1242)                            |
 | 4      | `LOAN`          | The debt and the accrued interest of the loan (#1186)      |
 | 5      | `TRAFFIC_TREND` | The averages that tell whether the traffic rises (#1273)   |
+| 6      | `TRIP_CENSUS`   | The counts of how the trips of the zones ended (#1274)     |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the
