@@ -1,0 +1,30 @@
+# Brief for a subagent of a milestone run
+
+You implement exactly one issue in your own worktree; the agent that started you merges it. The rules are in
+[AGENTS.md](../../../AGENTS.md) and the steps in [/work-on-issue](../work-on-issue/SKILL.md), with these differences,
+which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md):
+
+- **No push, no pull request, no fetch**, and nothing on GitHub: no comment, no label, no closing.
+- **Base**: the milestone branch named in your prompt. Check it at the start
+  (`git merge-base --is-ancestor <milestone branch> HEAD`) and rebase onto it if the check fails. Start every command
+  with `cd <your worktree> &&`.
+- **Red first** (5.4): run each new test before its production code exists and keep the line of the output that shows
+  it failing for the expected reason; the report quotes it. A test that never was red is not accepted.
+- **Shared files** that other issues extend too (lists of switches, the ResourceBundles): append at the end and reformat
+  nothing, so that the rebase stays small.
+- **`docs/LEARNINGS.md` stays untouched**; name learnings in the report instead, because every agent would add there.
+- **Visible changes**: render what the player sees into pictures without a display (`ImageComposeScene`, the golden
+  image tests show how) and name the files in the report. Say plainly that you did not see a GPU effect on a real
+  display.
+- **Done** means: rebased on the milestone branch, squashed into one Conventional Commit whose body ends with
+  `Closes #<n>`, and the whole build green on exactly that commit, judged by its exit code:
+
+  ```bash
+  mkdir -p build && ./gradlew build --warning-mode=fail > build/milestone-build.log 2>&1; echo "exit=$?"
+  ```
+
+  Read the log only to find a failure. Do not merge.
+
+- **Report** in at most ten lines: branch and commit, changed files, the red line of each new test, the exit code of
+  the build, pictures, learnings, and what is open or was not checked.
+
