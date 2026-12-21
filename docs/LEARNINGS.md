@@ -58,6 +58,12 @@ a general rule, and delete it once it is fixed or no longer true.
   compare one rule with a headless test that switches only it.
 - 2026-12-21 – `CityBudget` starts with a city tax of 7, which the survey counts as a problem – survey tests set
   `setCityTax(0)` first. The population density is always even, so a threshold test uses even values (64 and 66).
+- 2026-12-21 – `PowerGrid.distribute` takes the plants out of the list it is given, and the weekly `PowerGrid.scan`
+  counts nothing in the census (only the map scan and `restore` count plants) – a scan between the weekly ones
+  (`PowerRefresh`) finds the plants itself and keeps its own list, or the weekly scan finds none.
+- 2026-12-21 – The power bit sits on the center tile of a zone only – code that asks about a tile of a zone finds the
+  center through `Tiles.get(tile).getOwnerOffsetX/Y`, with a fallback for tiles without a spec, because
+  `Tiles.require` throws there (tile 960 in `EngineEventsAndBudgetTest.zoneStatusDescribesEveryTile`).
 
 ## Compose and its tests
 
@@ -264,6 +270,12 @@ a general rule, and delete it once it is fixed or no longer true.
   the narrowest width.
 - 2026-12-21 – A pixel test of the large map must check a pixel away from the query card, which is drawn at the tile of
   the answer (`CityMapRouteLineTest`).
+- 2026-12-21 – Find a text field in a Compose test with `hasSetTextAction()`, not by its English text, or the test fails
+  in other locales; a text field without a label needs a fixed height (56 dp), or a dialog grows by 2 px while typing.
+- 2026-12-21 – Under strong skipping a composable redraws only for a new parameter – hand it a fresh immutable view
+  record (`RulesView`) after each change, not the mutable model.
+- 2026-12-21 – New events of `RecordingToolFeedback` need a counter of their own, not the `events` list, which
+  `ToolControllerTest` and `ToolControllerChalkTest` expect to stay empty.
 
 ## Coverage gates
 
@@ -347,6 +359,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – `TextStyleTest` wants Title Case in rule titles, prepositions of four letters included ("From"); Error
   Prone `BooleanParameter` wants `/* rule= */ true` at a boolean argument; PMD wants the imported constants of
   `TileConstants` and the fields of a class before its methods.
+- 2026-12-21 – The root package `micropolisj.gameplay` holds exactly 30 classes (`packagesStaySmall`) and `CityParts`
+  sits at `CouplingBetweenObjects` – a new service goes into a subpackage (`power`) and is built where it is used.
+- 2026-12-21 – Error Prone `ImmutableEnumChecker` forbids a `List` field in an enum (return it from a `switch` with
+  `ImmutableList.of`, as `PieKind` and `RuleGroup` do), `InconsistentOverloads` forbids overloads with another order
+  of parameters, and PMD `AccessorNaming` turns a method that only assigns a field into a Lombok `@Setter`.
+- 2026-12-21 – PMD `ExcessiveImports` counts static imports too – refer to many enum constants as `CityRule.X`.
 
 ## Performance
 
@@ -374,6 +392,8 @@ a general rule, and delete it once it is fixed or no longer true.
   it failed alone: a `new CityLocation` per plant and an unmodifiable view with its iterator per bridge allocated in
   every scan (#1321 to d78f8324) – after a change to the map scan run it alone with `-p micropolis-gameplay test
   --tests ScanAllocationTest --rerun`.
+- 2026-12-21 – A for-each loop over an `ArrayList` allocates an iterator, enough to break the 100-byte budget of a
+  scan (`PowerRefreshAllocationTest`), and PMD `ForLoopCanBeForeach` forbids the index loop – remove the loop instead.
 
 ## Build, CI and packaging
 
