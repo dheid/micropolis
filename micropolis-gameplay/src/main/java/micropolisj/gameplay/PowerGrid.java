@@ -11,7 +11,6 @@ package micropolisj.gameplay;
 import static com.google.common.base.Preconditions.checkState;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
-import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +20,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -45,6 +45,7 @@ public final class PowerGrid implements Checkpointed {
   private final CityMap map;
   private final Census census;
   private final CityEvents events;
+  private final CitySettings settings;
   private final boolean[][] powered;
 
   @Getter private final List<CityLocation> plants = new ArrayList<>();
@@ -62,15 +63,19 @@ public final class PowerGrid implements Checkpointed {
    */
   private final int[] branches;
 
+  private final NearestPowerWalk nearestWalk;
+
   private int branchCount;
 
-  PowerGrid(CityMap map, Census census, CityEvents events) {
+  PowerGrid(CityMap map, Census census, CityEvents events, CitySettings settings) {
+    this.settings = settings;
     this.map = map;
     this.census = census;
     this.events = events;
     powered = new boolean[map.getHeight()][map.getWidth()];
     listed = new boolean[map.getHeight()][map.getWidth()];
     branches = new int[map.getHeight() * map.getWidth() + 1];
+    nearestWalk = new NearestPowerWalk(map);
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
@@ -141,6 +146,10 @@ public final class PowerGrid implements Checkpointed {
     int left = capacity;
     branchCount = 0;
 
+    if (settings.has(CityRule.NEAREST_POWER_FIRST)) {
+      return nearestWalk.walk(plants, listed, powered, left) >= 0;
+    }
+
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
     while (left >= 0 && (branchCount > 0 || !plants.isEmpty())) {
@@ -184,7 +193,7 @@ public final class PowerGrid implements Checkpointed {
 
       connections = 0;
       for (int dir = NORTH; dir < STAY && connections < BRANCHING; dir++) {
-        if (needsPower(x + DX[dir], y + DY[dir])) {
+        if (nearestWalk.needsPower(powered, x + DX[dir], y + DY[dir])) {
           connections++;
           direction = dir;
         }
@@ -195,15 +204,6 @@ public final class PowerGrid implements Checkpointed {
       }
     } while (connections != 0);
     return left;
-  }
-
-  /** Whether the tile there conducts and has not been reached yet. */
-  private boolean needsPower(int x, int y) {
-    if (!map.testBounds(x, y)) {
-      return false;
-    }
-    char tile = map.getTile(x, y);
-    return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
   }
 
   /** What the last scan powered and the plants the map scan has found since. */

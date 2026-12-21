@@ -95,7 +95,13 @@ public enum CityRule {
   PROTECTED_REACTORS(22),
 
   /** The bulldozer clears a radioactive tile for a high price (#1319). */
-  RADIATION_CLEANUP(24);
+  RADIATION_CLEANUP(24),
+
+  /**
+   * When the power runs short, the tiles nearest to a plant keep it and the far end of the grid
+   * goes dark (#1315).
+   */
+  NEAREST_POWER_FIRST(25);
 
   @Getter private final int bit;
 }
