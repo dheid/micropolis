@@ -65,6 +65,7 @@ import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
+import micropolisj.presentation.compose.effect.rememberGlitterClock
 import micropolisj.presentation.compose.effect.rememberSpriteGlide
 import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
@@ -203,6 +204,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       isOn = state.glowingPreview && gpu && state.particlesRunning,
       isReduced = state.isMotionReduced,
     )
+  val glitterMillis = rememberGlitter(state, layer, view, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -241,6 +243,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             mirrorMillis.value,
             radiationMillis.value,
             previewMillis.value,
+            glitterMillis.value,
           )
         }
         ParticleLayer(
@@ -502,6 +505,30 @@ private fun rememberWaterMirror(
   )
 }
 
+/**
+ * The time of the glitter on the water: it runs while the effect is on, it is day, water is in view
+ * and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberGlitter(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { WaterWatch() }
+  return rememberGlitterClock(
+    lit = {
+      // a scroll or a change of the water asks again
+      view.value
+      layer.tilesVersion
+      state.glitterLevel(gpu) > 0f && watch.isWaterInView(layer.city.tiles(), state.view)
+    },
+    isOn = state.waterDepth && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
 private fun sceneOf(
   state: CityMapState,
   layer: MapLayer,
@@ -516,6 +543,7 @@ private fun sceneOf(
   mirrorMillis: Int,
   radiationMillis: Int,
   previewMillis: Int,
+  glitterMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -558,6 +586,9 @@ private fun sceneOf(
     contactShadows = state.contactShadows && gpu,
     previewGlow = state.glowingPreview && gpu,
     previewMillis = previewMillis,
+    waterDepth = state.waterDepth && gpu,
+    glitterLevel = state.glitterLevel(gpu),
+    glitterMillis = glitterMillis,
   )
 }
 

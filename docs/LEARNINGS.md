@@ -196,6 +196,11 @@ a general rule, and delete it once it is fixed or no longer true.
   child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
   alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
   as the issue's done-when says, although its text calls water lower.
+- 2026-12-21 – The water depth (`WaterDepth`, `WATER_DEPTH_SHADER`) reads a mask whose alpha is 1 on open water, about a
+  half on a shore tile and 0 on land, with linear filtering: the mean over two rings of 8 points is the depth, and
+  `clamp((alpha - 0.75) * 4)` at the pixel itself keeps land and the land part of shore tiles exactly untouched and
+  fades the overlay out toward shore tiles without a tile-aligned seam. `rememberLoopClock` is the shared clock of the
+  water mirror and the glitter.
 
 ## Coverage gates
 

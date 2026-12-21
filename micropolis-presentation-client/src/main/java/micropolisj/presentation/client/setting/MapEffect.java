@@ -75,7 +75,9 @@ public enum MapEffect {
   /** A soft shade at the foot of buildings and along the shores (#1241). */
   CONTACT_SHADOWS("contact_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tool preview glows and pulses; it stands still at full strength (#1218). */
-  PREVIEW_GLOW("preview_glow", GpuUse.REQUIRED, /* animates= */ false);
+  PREVIEW_GLOW("preview_glow", GpuUse.REQUIRED, /* animates= */ false),
+  /** Water darkens away from the shore and glitters in the sun by day (#1244). */
+  WATER_DEPTH("water_depth", GpuUse.REQUIRED, /* animates= */ true);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

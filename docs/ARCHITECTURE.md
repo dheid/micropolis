@@ -229,7 +229,7 @@ micropolisj
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
-    │   └── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway), Surf (which tiles are shores, how wide and strong the foam on them is) (sub-package of maplook, which is full)
+    │   └── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it) (sub-package of maplook, which is full)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,

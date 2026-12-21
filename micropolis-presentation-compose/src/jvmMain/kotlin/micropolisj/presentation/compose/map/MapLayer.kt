@@ -26,6 +26,7 @@ import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.WaterMirror
+import micropolisj.presentation.client.maplook.terrain.WaterDepth
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
@@ -112,6 +113,7 @@ internal class MapLayer(
   private val tileNumbers = TileNumbers(tiles, motion, frames)
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
+  private val depthMask = GroundMask(tiles, motion, WaterDepth::maskOf)
 
   /** Which place burns, as the picture the glow shader reads. */
   val fires = FirePicture(city.tiles())
@@ -174,6 +176,7 @@ internal class MapLayer(
     chunks.forEach(MapChunk::changed)
     groundMask.markAll()
     waterMask.markAll()
+    depthMask.markAll()
     fires.markAll()
     lights.markAll()
     heights.markAll()
@@ -189,6 +192,7 @@ internal class MapLayer(
       stale[y * columns + x] = true
       groundMask.mark(x, y)
       waterMask.mark(x, y)
+      depthMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
       heights.mark(x, y)
@@ -225,12 +229,16 @@ internal class MapLayer(
   /** Which place holds water, as the picture the mirror shader reads. */
   fun waterMask(): Image = waterMask.picture()
 
+  /** Which place holds water and how much, as the picture the depth shader reads. */
+  fun depthMask(): Image = depthMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
     groundMask.release()
     waterMask.release()
+    depthMask.release()
     fires.release()
     lights.release()
     heights.release()

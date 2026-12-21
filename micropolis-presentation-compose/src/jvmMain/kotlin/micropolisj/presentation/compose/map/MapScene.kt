@@ -69,4 +69,7 @@ internal class MapScene(
   val contactShadows: Boolean = false,
   val previewGlow: Boolean = false,
   val previewMillis: Int = 0,
+  val waterDepth: Boolean = false,
+  val glitterLevel: Float = 0f,
+  val glitterMillis: Int = 0,
 )

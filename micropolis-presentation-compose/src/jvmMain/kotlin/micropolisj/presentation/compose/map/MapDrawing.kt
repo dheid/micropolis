@@ -28,6 +28,7 @@ import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
+import micropolisj.presentation.compose.effect.drawWaterDepth
 import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawNightLights
@@ -55,6 +56,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
+    drawWaterDepth(scene)
     drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
@@ -77,6 +79,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
     drawGround(scene)
+    drawWaterDepth(scene)
     drawBuildingShadows(scene)
     drawSmog(scene)
     drawFire(scene)
@@ -153,6 +156,22 @@ private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
 private fun DrawScope.drawGround(scene: MapScene) {
   if (scene.groundVariation) {
     drawGroundVariation(scene.layer, scene.tileSize)
+  }
+}
+
+// over the ground, under the shadows
+private fun DrawScope.drawWaterDepth(scene: MapScene) {
+  if (scene.waterDepth) {
+    val columns = scene.layer.image.width / SHEET_TILE
+    val rows = scene.layer.image.height / SHEET_TILE
+    drawWaterDepth(
+      scene.layer.depthMask(),
+      columns,
+      rows,
+      scene.tileSize,
+      scene.glitterLevel,
+      scene.glitterMillis,
+    )
   }
 }
 

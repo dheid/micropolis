@@ -1,0 +1,79 @@
+package micropolisj.presentation.compose.effect
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import micropolisj.presentation.client.maplook.terrain.WaterDepth
+
+private const val MILLIS_PER_SECOND = 1000
+private const val NANOS_PER_MILLI = 1_000_000L
+
+/**
+ * The time of a looping effect in milliseconds, which comes round at [periodMillis]. It advances at
+ * [framesPerSecond] frames a second, and only while [isOn] and [lit] is true, so an effect that has
+ * nothing to show asks for no frame (AGENTS.md 6.8); [lit] may read state, and the clock follows
+ * it. With [isReduced] it stays at 0, so that the effect stands still. While it is off the time
+ * stands, so that the effect does not jump when it goes on.
+ */
+@Composable
+internal fun rememberLoopClock(
+  lit: () -> Boolean,
+  isOn: Boolean,
+  isReduced: Boolean,
+  framesPerSecond: Int,
+  periodMillis: Int,
+): State<Int> {
+  val millis = remember { mutableIntStateOf(0) }
+  // the effect outlives a change of city, which must not stay alive in an old lambda
+  val current by rememberUpdatedState(lit)
+  LaunchedEffect(isOn, isReduced) {
+    if (isReduced) {
+      millis.intValue = 0
+      return@LaunchedEffect
+    }
+    if (!isOn) return@LaunchedEffect
+    snapshotFlow { current() }
+      .distinctUntilChanged()
+      .collectLatest { isLit ->
+        if (!isLit) return@collectLatest
+        var previous = withFrameNanos { it }
+        while (true) {
+          delay((MILLIS_PER_SECOND / framesPerSecond).toLong())
+          withFrameNanos { now ->
+            val passed = (now - previous) / NANOS_PER_MILLI
+            millis.intValue = ((millis.intValue + passed) % periodMillis).toInt()
+            previous = now
+          }
+        }
+      }
+  }
+  return millis
+}
+
+/**
+ * The time of the glitter of the sun on the water: it runs while the effect is on, [lit] (it is day
+ * and water is in view) and the game runs, and asks for no frame otherwise; with reduced motion it
+ * stays at 0.
+ */
+@Composable
+internal fun rememberGlitterClock(
+  lit: () -> Boolean,
+  isOn: Boolean,
+  isReduced: Boolean,
+): State<Int> =
+  rememberLoopClock(
+    lit,
+    isOn,
+    isReduced,
+    WaterDepth.GLITTER_FRAMES_PER_SECOND,
+    WaterDepth.GLITTER_MILLIS,
+  )

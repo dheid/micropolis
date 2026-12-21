@@ -108,6 +108,9 @@ internal fun sceneOf(
   contactShadows: Boolean = false,
   previewGlow: Boolean = false,
   previewMillis: Int = 0,
+  waterDepth: Boolean = false,
+  glitterLevel: Float = 0f,
+  glitterMillis: Int = 0,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -145,6 +148,9 @@ internal fun sceneOf(
     contactShadows = contactShadows,
     previewGlow = previewGlow,
     previewMillis = previewMillis,
+    waterDepth = waterDepth,
+    glitterLevel = glitterLevel,
+    glitterMillis = glitterMillis,
   )
 
 /**

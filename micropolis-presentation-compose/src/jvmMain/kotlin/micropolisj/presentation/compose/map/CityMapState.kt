@@ -521,6 +521,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
       MapEffect.CONTACT_SHADOWS -> contactShadows = shown
       MapEffect.PREVIEW_GLOW -> glowingPreview = shown
+      MapEffect.WATER_DEPTH -> waterDepth = shown
     }
   }
 
@@ -644,6 +645,19 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether a tornado or a monster is shown, so that frames are needed to draw its traces. */
   internal fun disasterInSight(): Boolean =
     disasterEffects && !(debris.isSettled() && steps.isSettled())
+
+  /**
+   * Whether the water is light and green at the shore and darkens toward deep blue away from it,
+   * and by day small points of sunlight glitter on it; it needs a GPU. The glitter draws ten frames
+   * a second while water is in view by day and stands still with reduced motion.
+   */
+  public var waterDepth: Boolean by mutableStateOf(false)
+
+  /**
+   * How strong the glitter on the water is, from 0 at night and with reduced motion to 1 by day.
+   */
+  internal fun glitterLevel(gpu: Boolean): Float =
+    if (gpu && !isMotionReduced) 1f - lightLevel(gpu) else 0f
 
   private companion object {
     const val FULL_GLIDE = 1000

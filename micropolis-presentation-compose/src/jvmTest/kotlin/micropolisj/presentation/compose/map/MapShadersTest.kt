@@ -31,6 +31,7 @@ class MapShadersTest {
         "toolPreview",
         "radiation",
         "contactShade",
+        "waterDepth",
       )
   }
 
