@@ -129,7 +129,8 @@ class TitleScreenTest {
   }
 
   private companion object {
-    const val WIDTH = 600
-    const val HEIGHT = 400
+    // small, because every frame runs the map shader for each pixel in the software renderer
+    const val WIDTH = 120
+    const val HEIGHT = 80
   }
 }

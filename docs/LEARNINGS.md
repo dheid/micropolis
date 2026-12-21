@@ -131,9 +131,13 @@ a general rule, and delete it once it is fixed or no longer true.
   and test that a click beside it reaches what lies below (`NoticeCardTest`).
 - 2026-12-20 – A composable called in another branch of an `if` gets new layout nodes, so a map canvas that moved there
   for an effect lost the focus – keep one call site and change only its modifier (`MapCanvases`, `ShockWaveOnMapTest`).
-- 2026-12-20 – The software renderer of `runComposeUiTest` runs a shader for every pixel and frame, so a test that
-  advanced a 4 s effect over the full test window hit the 1 minute timeout – give the map a small size
-  (`CelebrationOnMapTest`).
+- 2026-12-21 – Virtual time is not free: `mainClock.advanceTimeBy` (and `waitForIdle` with `autoAdvance`) draws every
+  16 ms frame in between, and the software renderer of `runComposeUiTest` runs the map shader for every pixel of each
+  (measured 8 ms per frame for a 120 px map, 33 ms for 240 px, about 0.5 s for the full 1024 × 768 window; the window
+  size itself costs nothing). Map and title tests that let seconds pass took up to 50 s alone and hit the 1 minute
+  timeout of `runTest` whenever the machine was busy – put every map that runs more than a few frames into a small
+  `Box` (60–320 dp, `CelebrationOnMapTest`, `TitleDriftTest`), never raise the timeout, and treat a compose test that
+  takes more than a few seconds alone as a finding.
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 - 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime

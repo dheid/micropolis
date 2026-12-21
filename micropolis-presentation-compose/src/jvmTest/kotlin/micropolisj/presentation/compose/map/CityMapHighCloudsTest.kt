@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test
 private const val DRIFT_MILLIS = 6_000L
 private const val FAR_OUT = 0.25f
 private const val NEAR = 1f
-private const val BOX = 640
+private const val BOX = 320
 
 /** The large map lays haze and clouds over the city when zoomed far out, with a GPU, when on. */
 @OptIn(ExperimentalTestApi::class)
