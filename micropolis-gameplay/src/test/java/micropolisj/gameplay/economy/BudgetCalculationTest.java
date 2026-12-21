@@ -8,7 +8,7 @@ class BudgetCalculationTest {
 
   private static BudgetNumbers budget(int funds) {
     return BudgetCalculation.calculate(
-        new BudgetBasis(0, 1.0, 1.0, 1.0, 0, 0, 1, 100, 0, 2, 3, funds));
+        new BudgetBasis(0, 1.0, 1.0, 1.0, 0, 0, 1, 100, 0, 2, 3, funds, ShortageSharing.IN_ORDER));
   }
 
   @Test

@@ -16,6 +16,7 @@ import micropolisj.gameplay.economy.BudgetCalculation;
 import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.economy.CityLoan;
+import micropolisj.gameplay.economy.ShortageSharing;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.setting.CityRule;
@@ -60,7 +61,10 @@ public final class CityFinances {
             counted.railTotal(),
             counted.fireStationCount(),
             counted.policeCount(),
-            budget.getTotalFunds()));
+            budget.getTotalFunds(),
+            settings.has(CityRule.SHARED_SHORTAGE)
+                ? ShortageSharing.SHARED
+                : ShortageSharing.IN_ORDER));
   }
 
   public void spend(int amount) {

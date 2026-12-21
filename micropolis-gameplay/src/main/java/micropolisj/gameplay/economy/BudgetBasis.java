@@ -21,4 +21,5 @@ public record BudgetBasis(
     int railTiles,
     int fireStations,
     int policeStations,
-    int funds) {}
+    int funds,
+    ShortageSharing shortageSharing) {}

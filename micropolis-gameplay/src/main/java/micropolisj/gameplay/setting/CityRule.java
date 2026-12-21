@@ -86,7 +86,10 @@ public enum CityRule {
   EXACT_SURVEYS(19),
 
   /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
-  FIRE_CONTAINMENT(20);
+  FIRE_CONTAINMENT(20),
+
+  /** A money shortage is shared by roads, fire department and police in equal parts (#1320). */
+  SHARED_SHORTAGE(21);
 
   @Getter private final int bit;
 }

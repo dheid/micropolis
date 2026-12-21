@@ -124,6 +124,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
     beside a fire stops a district from burning down. The second draw is made only then.
+  - A money shortage is shared (`CityRule.SHARED_SHORTAGE`, [#1320](https://github.com/dheid/micropolis/issues/1320)):
+    when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
+    share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which
+    wiped out the police at once in a short year. With enough money nothing changes.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
