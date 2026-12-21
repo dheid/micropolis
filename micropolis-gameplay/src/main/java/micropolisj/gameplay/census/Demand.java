@@ -93,22 +93,16 @@ public final class Demand implements DemandView {
     }
   }
 
-  void assessStadiumNeed(CensusView census) {
-    resCap =
-        census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500
-            && census.get(CensusCounter.STADIUM) == 0;
+  void assessStadiumNeed(CensusView census, CensusCounter stadium) {
+    resCap = census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500 && census.get(stadium) == 0;
   }
 
-  void assessSeaportNeed(CensusView census) {
-    indCap =
-        census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70
-            && census.get(CensusCounter.SEAPORT) == 0;
+  void assessSeaportNeed(CensusView census, CensusCounter seaport) {
+    indCap = census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70 && census.get(seaport) == 0;
   }
 
-  void assessAirportNeed(CensusView census) {
-    comCap =
-        census.get(CensusCounter.COMMERCIAL_POPULATION) > 100
-            && census.get(CensusCounter.AIRPORT) == 0;
+  void assessAirportNeed(CensusView census, CensusCounter airport) {
+    comCap = census.get(CensusCounter.COMMERCIAL_POPULATION) > 100 && census.get(airport) == 0;
   }
 
   /** Takes over the valves of a city file, which is untrusted. */

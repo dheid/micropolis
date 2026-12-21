@@ -56,7 +56,7 @@ class DemandTest {
   @Test
   void aMissingStadiumCapsResidentialDemand() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 501);
-    demand.assessStadiumNeed(census);
+    demand.assessStadiumNeed(census, CensusCounter.STADIUM);
     demand.update(new Census(), new History(), 7, 0);
 
     assertThat(demand.getResValve()).isZero();
@@ -65,7 +65,7 @@ class DemandTest {
   @Test
   void aMissingSeaportCapsIndustrialDemand() {
     census.add(CensusCounter.INDUSTRIAL_POPULATION, 71);
-    demand.assessSeaportNeed(census);
+    demand.assessSeaportNeed(census, CensusCounter.SEAPORT);
     demand.update(new Census(), new History(), 7, 0);
 
     assertThat(demand.getIndValve()).isZero();
@@ -75,7 +75,7 @@ class DemandTest {
   void anAirportLiftsTheCommercialCap() {
     census.add(CensusCounter.COMMERCIAL_POPULATION, 101);
     census.count(CensusCounter.AIRPORT);
-    demand.assessAirportNeed(census);
+    demand.assessAirportNeed(census, CensusCounter.AIRPORT);
 
     assertThat(demand.isComCap()).isFalse();
   }
@@ -83,7 +83,7 @@ class DemandTest {
   @Test
   void restoringDropsTheCaps() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 501);
-    demand.assessStadiumNeed(census);
+    demand.assessStadiumNeed(census, CensusCounter.STADIUM);
     demand.restore(0, 0, 0);
 
     assertThat(demand.isResCap()).isFalse();

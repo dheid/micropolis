@@ -21,5 +21,10 @@ public enum CensusCounter {
   COAL_PLANT,
   NUCLEAR_PLANT,
   SEAPORT,
-  AIRPORT
+  AIRPORT,
+
+  /** A stadium with power; the plain counter also counts a dark one (#1306). */
+  WORKING_STADIUM,
+  WORKING_SEAPORT,
+  WORKING_AIRPORT
 }

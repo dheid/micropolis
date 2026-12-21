@@ -53,7 +53,11 @@ public final class CityCheckpoints {
                 state.since(
                     StateLayout.TRIP_CENSUS,
                     parts.getCensus().getTrips(),
-                    parts.getCensus().getTrips()::clear));
+                    parts.getCensus().getTrips()::clear),
+            state -> {
+              WorkingCounterState working = new WorkingCounterState(parts.getCensus());
+              state.since(StateLayout.WORKING_COUNTERS, working, working::clear);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

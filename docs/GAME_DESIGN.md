@@ -83,6 +83,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     down), so that land beside a main line is worth less and the best-known exploit of the original, a city of nothing
     but tracks with the best land values for free, no longer works. An idle track emits nothing, and the query names
     `BUSY_RAILS_NEARBY` when rails are the main source of the pollution of a place.
+  - Only a building with power lifts a cap (`CityRule.WORKING_LANDMARKS`,
+    [#1306](https://github.com/dheid/micropolis/issues/1306)): the stadium, the seaport and the airport lift the cap
+    of residential, industrial and commercial demand only while they are powered. The original counts a building that
+    merely exists, even one that stands dark in a corner, so the cap is a fee paid once. The census keeps the plain
+    counters, which the assessed value and the chronicle read, beside the new `WORKING_STADIUM`, `WORKING_SEAPORT` and
+    `WORKING_AIRPORT`.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

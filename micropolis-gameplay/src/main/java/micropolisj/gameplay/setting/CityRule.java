@@ -58,7 +58,10 @@ public enum CityRule {
    * A busy rail line pollutes and lowers the land value beside it; needs {@link #RAIL_CAPACITY} and
    * {@link #CHEAPEST_ROUTES} (#1304).
    */
-  RAIL_NOISE(12);
+  RAIL_NOISE(12),
+
+  /** Only a stadium, seaport or airport with power lifts the cap of its demand (#1306). */
+  WORKING_LANDMARKS(13);
 
   @Getter private final int bit;
 }
