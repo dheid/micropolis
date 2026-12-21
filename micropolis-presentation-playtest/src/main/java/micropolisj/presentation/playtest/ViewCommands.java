@@ -63,7 +63,8 @@ final class ViewCommands implements CityQuestions {
         Words.pollution(zone.getPollution()),
         Words.growth(zone.getGrowthRate()),
         city.map().isTilePowered(x, y),
-        zone.getCauses());
+        zone.getCauses(),
+        Words.traffic(zone.getTraffic()));
   }
 
   @Override

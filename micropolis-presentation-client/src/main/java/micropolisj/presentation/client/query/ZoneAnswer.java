@@ -17,7 +17,7 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  * @param y its row
  * @param title the building at the place, or a general title where there is none
  * @param levels density, land value, crime, pollution and growth, in this order, then the visits
- *     where the modern mode rates them
+ *     and the traffic where the modern mode rates them
  * @param explanations the causes of what is wrong at the place, the most important first; empty
  *     where nothing is wrong or the player switched the explanations off
  */
@@ -55,6 +55,9 @@ public record ZoneAnswer(
                 good("query.growth", zone.getGrowthRate())));
     if (zone.getVisits() > 0) {
       levels.add(visits(zone.getVisits()));
+    }
+    if (zone.getTraffic() > 0) {
+      levels.add(traffic(zone.getTraffic()));
     }
     return levels;
   }
@@ -99,6 +102,15 @@ public record ZoneAnswer(
   private static ZoneLevel visits(int level) {
     return new ZoneLevel(
         label("query.visits"), label("query.visits." + level), level, /* worseWhenHigher= */ false);
+  }
+
+  /** The traffic is numbered from 1 like the visits, and the busier a road is, the worse. */
+  private static ZoneLevel traffic(int level) {
+    return new ZoneLevel(
+        label("query.traffic"),
+        label("query.traffic." + level),
+        level,
+        /* worseWhenHigher= */ true);
   }
 
   private static String label(String key) {
