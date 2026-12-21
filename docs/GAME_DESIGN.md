@@ -141,6 +141,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     their power and the farthest ones go dark, instead of a district in the middle, which the line-by-line walk of the
     original switches off. Returning to a branch costs no tile of power either. A grid with enough power is powered as
     before.
+  - Public buildings are valued (`CityRule.VALUED_PUBLIC_BUILDINGS`,
+    [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
+    to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule
+    they count only as developed land with their pollution.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

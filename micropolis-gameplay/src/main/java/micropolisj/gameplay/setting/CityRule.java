@@ -101,7 +101,10 @@ public enum CityRule {
    * When the power runs short, the tiles nearest to a plant keep it and the far end of the grid
    * goes dark (#1315).
    */
-  NEAREST_POWER_FIRST(25);
+  NEAREST_POWER_FIRST(25),
+
+  /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
+  VALUED_PUBLIC_BUILDINGS(23);
 
   @Getter private final int bit;
 }

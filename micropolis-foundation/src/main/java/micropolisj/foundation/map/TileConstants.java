@@ -100,7 +100,9 @@ public final class TileConstants {
   public static final char LHTHR = 249; // 12 house tiles
   public static final char HHTHR = 260;
   public static final char RZB = 265; // residential zone base
+  public static final char FIRST_HOSPITAL_TILE = 405; // the 3x3 tiles around HOSPITAL
   public static final char HOSPITAL = 409;
+  public static final char LAST_CHURCH_TILE = 422; // the church fills the 9 tiles up to here
   public static final char CHURCH = 418;
   public static final char COMBASE = 423;
   public static final char COMCLR = 427;
@@ -114,8 +116,10 @@ public final class TileConstants {
   public static final char POWERPLANT = 750;
   public static final char FIRESTATION = 765;
   public static final char POLICESTATION = 774;
+  public static final char FIRST_STADIUM_TILE = 779; // the 4x4 tiles around STADIUM
   public static final char STADIUM = 784;
   public static final char FULLSTADIUM = 800;
+  public static final char LAST_FULL_STADIUM_TILE = 810;
   public static final char NUCLEAR = 816;
   public static final char LASTZONE = 826;
   public static final char HBRDG0 = 828; // draw bridge tiles (horz)
@@ -330,6 +334,14 @@ public final class TileConstants {
     checkArgument((tile & LOMASK) == tile);
 
     return tile >= ROADBASE;
+  }
+
+  /** Tile is part of a hospital, a church or a stadium, empty or full. */
+  public static boolean isPublicBuilding(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return (tile >= FIRST_HOSPITAL_TILE && tile <= LAST_CHURCH_TILE)
+        || (tile >= FIRST_STADIUM_TILE && tile <= LAST_FULL_STADIUM_TILE);
   }
 
   public static boolean isRiverEdge(int tile) {
