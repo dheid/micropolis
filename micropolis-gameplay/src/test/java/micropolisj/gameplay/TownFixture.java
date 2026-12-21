@@ -19,15 +19,7 @@ public final class TownFixture {
 
   /** The parts of a city as {@link #flatCity} makes it. */
   public static CityParts flatParts(long seed) {
-    CityParts parts = new CityParts(new Random(seed));
-    CityMap map = parts.getMap();
-    for (int y = 0; y < map.getHeight(); y++) {
-      for (int x = 0; x < map.getWidth(); x++) {
-        map.setTile(x, y, TileConstants.DIRT);
-      }
-    }
-    parts.getFinances().getBudget().setTotalFunds(1_000_000);
-    return parts;
+    return FlatParts.drawing(new Random(seed));
   }
 
   public static ToolResult build(City city, MicropolisTool tool, int x, int y) {

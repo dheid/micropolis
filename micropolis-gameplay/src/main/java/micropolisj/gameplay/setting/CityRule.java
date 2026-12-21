@@ -83,7 +83,10 @@ public enum CityRule {
   /**
    * Approval and problem votes follow the score and the severities instead of being rolled (#1321).
    */
-  EXACT_SURVEYS(19);
+  EXACT_SURVEYS(19),
+
+  /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
+  FIRE_CONTAINMENT(20);
 
   @Getter private final int bit;
 }

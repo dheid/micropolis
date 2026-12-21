@@ -120,6 +120,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1310](https://github.com/dheid/micropolis/issues/1310)): when a city needs both, an empty residential zone
     becomes the hospital and the church waits for the next empty zone, instead of replacing the hospital in the same
     step, which the original does. The random draws stay the same.
+  - A well covered fire spreads half as often (`CityRule.FIRE_CONTAINMENT`,
+    [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
+    a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
+    beside a fire stops a district from burning down. The second draw is made only then.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
