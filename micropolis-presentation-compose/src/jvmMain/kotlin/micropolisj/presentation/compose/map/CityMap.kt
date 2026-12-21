@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -54,6 +55,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.RouteLine
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
 import micropolisj.presentation.client.maplook.light.Altitude
@@ -63,6 +65,8 @@ import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
+import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.ColorGradeLoop
@@ -92,6 +96,7 @@ import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.route.RoutePath
 
 /** The cursor and the preview of the tools at one moment; every change of them is a new one. */
 internal class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
@@ -140,6 +145,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         detach
       },
     )
+  val route = rememberRoute(state.query)
+  val routeColor = MaterialTheme.colorScheme.primary
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
   // before the first frame, so that a map without a GPU never shows what the budget leaves out
@@ -315,6 +322,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             cloudMillis.value,
             flow,
             flowMillis.value,
+            route,
+            routeColor,
           )
         }
         ParticleLayer(
@@ -490,6 +499,27 @@ private fun describedMap(
   return "$name. $place"
 }
 
+/**
+ * The route of the trips of the zone whose card is open (#1279), as the path the map draws, or null
+ * while no card is open or its zone has no route. The path is built when the answer changes only.
+ */
+@Composable
+private fun rememberRoute(board: ZoneQueryBoard): RoutePath? {
+  val tiles by
+    rememberModelState(
+      board,
+      read = { it.answer().map(ZoneAnswer::route).orElse(emptyList()) },
+      attach = { model, changed ->
+        val stop = model.subscribe(changed)
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
+  return remember(tiles) {
+    tiles.takeIf { it.isNotEmpty() }?.let { RoutePath(RouteLine.through(it)) }
+  }
+}
+
 @Composable
 private fun pieViewOf(menu: PieMenu): PieView? {
   val open by
@@ -621,6 +651,8 @@ internal fun sceneOf(
   cloudMillis: Int,
   flow: ImageBitmap? = null,
   flowMillis: Int = 0,
+  route: RoutePath? = null,
+  routeColor: Color = Color.Unspecified,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -677,6 +709,8 @@ internal fun sceneOf(
     smoothPixelArt = state.smoothPixelArt && gpu,
     flow = flow,
     flowPhase = flowMillis / FLOW_PERIOD_MILLIS.toFloat(),
+    route = route,
+    routeColor = routeColor,
   )
 }
 

@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.SpriteView
@@ -10,6 +11,7 @@ import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
+import micropolisj.presentation.compose.route.RoutePath
 
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
@@ -33,7 +35,9 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * on is hatched. With [blendedAnimations] the loops that flow are drawn [blendShare] (0 to 1) of
  * the way to their next image. With [smoothPixelArt] tiles and sprites of 24 screen pixels and more
  * are redrawn with smooth edges by the xBR upscaler. With a [flow] picture dashes run along the
- * busy roads of the traffic map, [flowPhase] (0 to 1) of the way through their period.
+ * busy roads of the traffic map, [flowPhase] (0 to 1) of the way through their period. With a
+ * [route] the map shows the trips of the queried zone as a line of [routeColor] over everything but
+ * the chalk.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -89,4 +93,6 @@ internal class MapScene(
   val smoothPixelArt: Boolean = false,
   val flow: ImageBitmap? = null,
   val flowPhase: Float = 0f,
+  val route: RoutePath? = null,
+  val routeColor: Color = Color.Unspecified,
 )

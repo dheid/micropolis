@@ -49,6 +49,7 @@ import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
+import micropolisj.presentation.compose.route.drawRoute
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
@@ -88,6 +89,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawHighClouds(scene)
+    drawRoute(scene)
     drawNotes(scene)
   }
 }
@@ -120,6 +122,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
 internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawPreview(scene, pictures)
+    drawRoute(scene)
     drawNotes(scene)
   }
 }
@@ -158,6 +161,12 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.tint,
     scene.smoothPixelArt,
   )
+}
+
+// over the sprites and the clouds, under the chalk; without an open query card it costs nothing
+private fun DrawScope.drawRoute(scene: MapScene) {
+  val route = scene.route ?: return
+  drawRoute(route, scene.tileSize, scene.routeColor)
 }
 
 private fun DrawScope.drawNotes(scene: MapScene) {
