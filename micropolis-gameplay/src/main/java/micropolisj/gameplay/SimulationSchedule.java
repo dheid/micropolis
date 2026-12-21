@@ -107,7 +107,7 @@ final class SimulationSchedule implements SimulationStep {
    */
   private void forgetLastScan() {
     parts.getCensus().clear();
-    parts.getPowerGrid().getPlants().clear();
+    parts.getPowerGrid().forgetPlants();
     parts.getScans().clearStations();
   }
 

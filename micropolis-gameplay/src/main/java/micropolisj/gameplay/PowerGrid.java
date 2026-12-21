@@ -50,6 +50,11 @@ public final class PowerGrid implements Checkpointed {
   @Getter private final List<CityLocation> plants = new ArrayList<>();
 
   /**
+   * The places in {@link #plants} that {@link #addPlant} added, so that a repeated scan adds none.
+   */
+  private final boolean[][] listed;
+
+  /**
    * The places where a line branched off and that still have a neighbor to follow, as {@code y *
    * width + x}, the last one first. Numbers in an array made once, because the scan finds hundreds
    * of them every week. A tile gets power after every branch that is remembered, so there are never
@@ -64,6 +69,7 @@ public final class PowerGrid implements Checkpointed {
     this.census = census;
     this.events = events;
     powered = new boolean[map.getHeight()][map.getWidth()];
+    listed = new boolean[map.getHeight()][map.getWidth()];
     branches = new int[map.getHeight() * map.getWidth() + 1];
   }
 
@@ -77,20 +83,39 @@ public final class PowerGrid implements Checkpointed {
     }
   }
 
+  /**
+   * Lists the plant at a place once, until the list is forgotten or the plant is followed, so that
+   * a scan that meets a plant again allocates nothing.
+   */
+  public void addPlant(int x, int y) {
+    if (!listed[y][x]) {
+      listed[y][x] = true;
+      plants.add(new CityLocation(x, y));
+    }
+  }
+
+  /** Forgets the listed plants, before the next scan lists them again. */
+  public void forgetPlants() {
+    plants.clear();
+    for (boolean[] row : listed) {
+      Arrays.fill(row, false);
+    }
+  }
+
   /** Finds and counts the plants of a loaded map and distributes their power. */
   void restore() {
     census.clear(CensusCounter.COAL_PLANT);
     census.clear(CensusCounter.NUCLEAR_PLANT);
-    plants.clear();
+    forgetPlants();
     for (int y = 0; y < map.getHeight(); y++) {
       for (int x = 0; x < map.getWidth(); x++) {
         int tile = map.getTile(x, y);
         if (tile == NUCLEAR) {
           census.count(CensusCounter.NUCLEAR_PLANT);
-          plants.add(new CityLocation(x, y));
+          addPlant(x, y);
         } else if (tile == POWERPLANT) {
           census.count(CensusCounter.COAL_PLANT);
-          plants.add(new CityLocation(x, y));
+          addPlant(x, y);
         }
       }
     }
@@ -128,6 +153,7 @@ public final class PowerGrid implements Checkpointed {
   private int followNext(int capacity) {
     if (branchCount == 0) {
       CityLocation plant = plants.removeLast();
+      listed[plant.getY()][plant.getX()] = false;
       return follow(plant.getX(), plant.getY(), capacity);
     }
     branchCount--;
@@ -191,7 +217,7 @@ public final class PowerGrid implements Checkpointed {
             int x = state.sync(0);
             int y = state.sync(0);
             checkState(y >= 0 && y < powered.length && x >= 0 && x < powered[y].length);
-            plants.add(new CityLocation(x, y));
+            addPlant(x, y);
           });
     } else {
       for (CityLocation plant : plants) {
