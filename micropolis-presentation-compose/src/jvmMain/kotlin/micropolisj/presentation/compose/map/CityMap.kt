@@ -54,6 +54,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
@@ -65,6 +66,7 @@ import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
+import micropolisj.presentation.compose.effect.rememberBlendClock
 import micropolisj.presentation.compose.effect.rememberGlitterClock
 import micropolisj.presentation.compose.effect.rememberSpriteGlide
 import micropolisj.presentation.compose.effect.rememberTraffic
@@ -209,6 +211,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val glitterMillis = rememberGlitter(state, layer, view, gpu)
   ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
   val cloudMillis = rememberClouds(state, gpu)
+  val blendMillis = rememberBlend(state, layer, view, gpu)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {
@@ -233,6 +236,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           shake.value
           traffic?.moves?.intValue
           state.feedbackFrames
+          blendMillis.value
           sceneOf(
             state,
             layer,
@@ -598,6 +602,36 @@ private fun sceneOf(
     cloudShadows = state.cloudShadows && gpu,
     cloudMillis = cloudMillis,
     calmZoomOut = state.calmZoomOut && gpu,
+    blendedAnimations = blendsAnimations(state, gpu),
+    blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
+  )
+}
+
+// the loops blend only while the game runs, so that a paused map shows the image it stopped at
+internal fun blendsAnimations(state: CityMapState, gpu: Boolean): Boolean =
+  state.blendedAnimations && gpu && state.particlesRunning && !state.isMotionReduced
+
+/**
+ * The frames between two steps of the loops: they run while the effect is on, the game runs and a
+ * tile that blends is in view, and ask for no frame otherwise.
+ */
+@Composable
+private fun rememberBlend(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { BlendWatch() }
+  return rememberBlendClock(
+    lit = {
+      // a scroll or a change of the tiles asks again
+      view.value
+      layer.tilesVersion
+      watch.isBlendingInView(layer.city.tiles(), state.view)
+    },
+    isOn = blendsAnimations(state, gpu),
+    isReduced = state.isMotionReduced,
   )
 }
 

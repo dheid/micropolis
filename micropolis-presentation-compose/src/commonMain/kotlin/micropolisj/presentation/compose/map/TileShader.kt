@@ -32,10 +32,12 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * long, and the two sides of a border blend over `softBlend` pixels; the middle of a tile and
  * everything that is not natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3)
  * shift sideways by up to `swayShift` pixels, the more the higher they are in the tile, in a wave
- * `swayWave` tiles long moved by `waterPhase`. `scale` is the size of a pixel of the tile pictures
- * in screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1
- * for smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed
- * here, because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
+ * `swayWave` tiles long moved by `waterPhase`. With `blend` above 0 the tiles of the loops that
+ * flow (smoke, fire) are mixed, by that part, with the image that follows them, whose number
+ * `following` holds as `numbers` does. `scale` is the size of a pixel of the tile pictures in
+ * screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1 for
+ * smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed here,
+ * because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
  * pixel. The text lies in `commonMain` because every front end shares it; it uses nothing of the
  * desktop.
  */
@@ -65,6 +67,8 @@ internal const val TILE_MAP_SHADER =
   uniform float surfMax;
   uniform float surfStill;
   uniform float area;
+  uniform shader following;
+  uniform float blend;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -146,6 +150,25 @@ internal const val TILE_MAP_SHADER =
     return half4(mix(color.rgb, half3(1.0), half(surfMax * wave * reach)), color.a);
   }
 
+  // the color of a pixel of a tile that loops, mixed with the same pixel of the image that follows
+  // it in its loop, blend of it; a tile without a loop that blends has itself as follower and
+  // reads the atlas once
+  half4 blended(half4 color, float2 tile, float2 local) {
+    if (blend <= 0.0) {
+      return color;
+    }
+    half4 code = following.eval(tile + 0.5);
+    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    half4 own = numbers.eval(tile + 0.5);
+    float ownNumber = floor(own.r * 255.0 + 0.5) + floor(own.g * 255.0 + 0.5) * 256.0;
+    if (number == ownNumber) {
+      return color;
+    }
+    float row = floor(number / atlasColumns);
+    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
+    return mix(color, lit(inAtlas + local + 0.5), half(blend));
+  }
+
   // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
   half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
@@ -157,7 +180,7 @@ internal const val TILE_MAP_SHADER =
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
-    half4 color = lit(inAtlas + (p - tile * 16.0) + 0.5);
+    half4 color = blended(lit(inAtlas + (p - tile * 16.0) + 0.5), tile, p - tile * 16.0);
     if (surf > 0.5 && surface == 4.0) {
       return foamed(color, p);
     }

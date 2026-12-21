@@ -12,10 +12,13 @@ import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import micropolisj.presentation.client.maplook.terrain.FrameBlend
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
 
 private const val MILLIS_PER_SECOND = 1000
 private const val NANOS_PER_MILLI = 1_000_000L
+// a minute, long enough that two frames never show the same time
+private const val BLEND_CLOCK_PERIOD_MILLIS = 60_000
 
 /**
  * The time of a looping effect in milliseconds, which comes round at [periodMillis]. It advances at
@@ -76,4 +79,25 @@ internal fun rememberGlitterClock(
     isReduced,
     WaterDepth.GLITTER_FRAMES_PER_SECOND,
     WaterDepth.GLITTER_MILLIS,
+  )
+
+/**
+ * The frames between two steps of the loops, while the blend of the animations is on: a time that
+ * only exists to draw the map again at `FrameBlend.BLEND_FRAMES_PER_SECOND` frames a second, while
+ * [lit] (a tile that blends is in view) and [isOn] (the game runs) are true; with reduced motion
+ * the loops jump and it stays at 0. The share of the blend is not read from it but from the time
+ * since the last step.
+ */
+@Composable
+internal fun rememberBlendClock(
+  lit: () -> Boolean,
+  isOn: Boolean,
+  isReduced: Boolean,
+): State<Int> =
+  rememberLoopClock(
+    lit,
+    isOn,
+    isReduced,
+    FrameBlend.BLEND_FRAMES_PER_SECOND,
+    BLEND_CLOCK_PERIOD_MILLIS,
   )

@@ -523,6 +523,7 @@ constructor(
       MapEffect.VIEW_GLIDE -> glidingView = shown
       MapEffect.CLOUD_SHADOWS -> cloudShadows = shown
       MapEffect.CALM_ZOOM_OUT -> calmZoomOut = shown
+      MapEffect.BLENDED_ANIMATIONS -> blendedAnimations = shown
     }
   }
 
@@ -687,6 +688,13 @@ constructor(
    * tiles.
    */
   public var calmZoomOut: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether smoke, fire, the fountain and the other loops that flow blend from one image to the
+   * next between two steps instead of jumping; it needs a GPU, draws 20 frames a second while such
+   * a tile is in view and the game runs, and jumps as before with reduced motion.
+   */
+  public var blendedAnimations: Boolean by mutableStateOf(false)
 
   private companion object {
     const val FULL_GLIDE = 1000

@@ -117,7 +117,7 @@ Rules:
 - Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
   only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
   animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
-  light of the time of day, wakes and trails, street lamps, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map. A GPU only improves (`IMPROVES`):
+  light of the time of day, wakes and trails, street lamps, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations. A GPU only improves (`IMPROVES`):
   night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
   hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
   waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,

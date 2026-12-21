@@ -50,6 +50,7 @@ class CityMapEffectSwitchTest {
       MapEffect.VIEW_GLIDE -> state.glidingView
       MapEffect.CLOUD_SHADOWS -> state.cloudShadows
       MapEffect.CALM_ZOOM_OUT -> state.calmZoomOut
+      MapEffect.BLENDED_ANIMATIONS -> state.blendedAnimations
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

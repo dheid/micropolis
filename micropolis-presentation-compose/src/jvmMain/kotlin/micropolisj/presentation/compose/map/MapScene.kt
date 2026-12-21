@@ -27,7 +27,8 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * full strength (0 to 1). With [radiation] radioactive tiles add a green glow that pulses as it
  * does [radiationMillis] milliseconds after the start. With [previewGlow] the cursor of a tool
  * glows in an outline that pulses as it does [previewMillis] milliseconds after the start, and a
- * spot the tool cannot build on is hatched.
+ * spot the tool cannot build on is hatched. With [blendedAnimations] the loops that flow are drawn
+ * [blendShare] (0 to 1) of the way to their next image.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -75,4 +76,6 @@ internal class MapScene(
   val cloudShadows: Boolean = false,
   val cloudMillis: Int = 0,
   val calmZoomOut: Boolean = false,
+  val blendedAnimations: Boolean = false,
+  val blendShare: Float = 0f,
 )

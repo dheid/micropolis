@@ -242,6 +242,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfMax", Surf.MAX_FOAM)
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
   builder.uniform("area", samplesPerAxis(scene.calmZoomOut, SHEET_TILE * minOf(scaleX, scaleY)))
+  bindBlend(builder, layer, scene, numbers)
   val paint =
     Paint().apply {
       isAntiAlias = false
@@ -256,3 +257,22 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
 // calm zoom-out is off
 private fun samplesPerAxis(calm: Boolean, tileOnScreen: Float): Float =
   if (calm) ZoomOutSampling.samplesPerAxis(tileOnScreen.toDouble()).toFloat() else 1f
+
+// the blend of the loops: the picture of the following images and its share, or the tile numbers
+// again (which no tile differs from) while nothing blends, so that no picture is made for nothing
+private fun bindBlend(
+  builder: RuntimeShaderBuilder,
+  layer: MapLayer,
+  scene: MapScene,
+  numbers: Shader,
+) {
+  val share = if (scene.blendedAnimations && !layer.isReducedMotion) scene.blendShare else 0f
+  val following =
+    if (share > 0f) {
+      layer.followers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+    } else {
+      numbers
+    }
+  builder.child("following", following)
+  builder.uniform("blend", share)
+}

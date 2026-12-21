@@ -384,3 +384,10 @@ a general rule, and delete it once it is fixed or no longer true.
   numbers drawn by `shadedMap` (`HandMadeTiles.kt`), not with the real tiles: dirt has a texture of single pixels, so a
   mean over scroll positions of a real city only measures rounding. Keep a hand-made map larger than the view, because
   the shader clamps to the edge pixel outside the map.
+- 2026-12-21 – The blend of the animations (`FrameBlend`, `StepClock`, `blended` of `TILE_MAP_SHADER`) reads a second
+  picture of tile numbers, `following` (`TileNumbers` with `followers = true`, made only while the share is above 0;
+  otherwise `numbers` is bound again), so the blended pixel goes through `lit` like every other read of the atlas. The
+  next step is unknown, so the share comes from the time since the last step and the length of the one before
+  (`MapLayer.blendShare`, a clock passed in); a rendering test gives the share to the scene and compares pictures by
+  what they have in common (colors between the two images), not by pixels at hand-picked spots. `MapScaling.kt` binds
+  no blend with reduced motion, because `MapLayer` reports it.

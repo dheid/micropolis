@@ -117,6 +117,8 @@ internal fun sceneOf(
   cloudShadows: Boolean = false,
   cloudMillis: Int = 0,
   calmZoomOut: Boolean = false,
+  blendedAnimations: Boolean = false,
+  blendShare: Float = 0f,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -160,6 +162,8 @@ internal fun sceneOf(
     cloudShadows = cloudShadows,
     cloudMillis = cloudMillis,
     calmZoomOut = calmZoomOut,
+    blendedAnimations = blendedAnimations,
+    blendShare = blendShare,
   )
 
 /**

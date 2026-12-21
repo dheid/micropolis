@@ -26,6 +26,7 @@ import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.WaterMirror
+import micropolisj.presentation.client.maplook.terrain.StepClock
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
@@ -42,6 +43,8 @@ internal const val SHEET_TILE: Int = 16
 
 /** The edge of a chunk in the picture of the map, in pixels. */
 private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
+
+private const val NANOS_PER_MILLI = 1_000_000L
 
 /**
  * The tiles of [city], drawn from the [atlas], in one picture, a tile [SHEET_TILE] pixels large, as
@@ -61,6 +64,7 @@ internal class MapLayer(
   private val withoutCars: Boolean = false,
   private val onTileChanged: (Int, Int) -> Unit = { _, _ -> },
   private val onTilesReplaced: () -> Unit = {},
+  private val nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
   val atlas = TileAtlas(frames, sheets, tint, withoutCars)
@@ -111,6 +115,8 @@ internal class MapLayer(
     private set
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
+  private val followerNumbers by lazy { TileNumbers(tiles, motion, frames, followers = true) }
+  private val steps = StepClock()
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
   private val depthMask = GroundMask(tiles, motion, WaterDepth::maskOf)
@@ -223,6 +229,18 @@ internal class MapLayer(
   /** The number of the tile at each place, as the picture the tile shader reads. */
   fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
 
+  /**
+   * The image that follows the tile at each place in its loop, as the picture the tile shader
+   * reads.
+   */
+  fun followers(): Bitmap = followerNumbers.picture(tilesVersion)
+
+  /**
+   * How far the loops that blend are into the step they are in, 0 to 1, from the time since the
+   * last next image and the length of the one before.
+   */
+  fun blendShare(): Float = steps.share(nowMillis()).toFloat()
+
   /** Which place is natural ground, as the picture the ground shader reads. */
   fun groundMask(): Image = groundMask.picture()
 
@@ -236,6 +254,7 @@ internal class MapLayer(
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
+    followerNumbers.release()
     groundMask.release()
     waterMask.release()
     depthMask.release()
@@ -261,6 +280,7 @@ internal class MapLayer(
 
   override fun tilesAnimated() {
     tiles.showNextFrame()
+    steps.markStep(nowMillis())
     loopFrame++
     tilesVersion++
   }
@@ -304,6 +324,7 @@ internal class MapLayer(
 
   override fun wholeMapChanged() {
     tiles.restartAll()
+    steps.reset()
     drawAll()
     onTilesReplaced()
   }
