@@ -49,6 +49,11 @@ class ModeMenuTest {
         .containsExactly(true, true);
   }
 
+  @Test
+  void givesTheRulesNoShortcut() {
+    assertThat(command(new MainMenuFixture(autosaves), RULE).shortcut()).isNull();
+  }
+
   private static void shown(MainMenuFixture game) {
     game.getState()
         .showOptions(
