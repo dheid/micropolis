@@ -70,6 +70,7 @@ import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.maplook.FireworkShow;
 import micropolisj.presentation.client.maplook.ShownMode;
+import micropolisj.presentation.client.maplook.effect.StepDownNotice;
 import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
@@ -85,6 +86,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
+import micropolisj.presentation.client.photo.PhotoSaving;
 import micropolisj.presentation.client.power.BatterySaving;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
@@ -115,6 +117,7 @@ import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.dialog.DialogHost;
+import micropolisj.presentation.compose.file.PictureFileChooser;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -260,7 +263,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             map.getState().getMotion()::setBlinking,
             () -> settings.getOptions().pauseInBackground(),
             () -> getPlayed().getSettings().getOptions().simSpeed(),
-            status::showSpeed);
+            status::showSpeed,
+            map.getState().getEffects()::showWatching);
     simulation =
         new SimulationLoop(
             timers,
@@ -278,6 +282,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 new FrameLimit(simulation)::limit,
                 idle::saveBattery,
                 status::showBatterySaving,
+                map.getState().getEffects()::showBatterySaving,
                 on ->
                     map.getState()
                         .setInterpolationMode(
@@ -381,7 +386,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             speed -> errors.guard(() -> chooseSpeed(speed)),
             currentTheme(),
             interfaceZoom);
-    newCity = new NewCityDialog(dialogs, settings, cities, files, preferences, interfaceZoom);
+    newCity =
+        new NewCityDialog(
+            dialogs,
+            settings,
+            cities,
+            files,
+            preferences,
+            interfaceZoom,
+            application.getTitleScreen(),
+            saving::isActive);
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
     placeWindow();
 
@@ -421,6 +435,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
+    PhotoSaving.connect(
+        sidePanel.getViews().getPhoto(),
+        map.photos(),
+        prompts,
+        new PictureFileChooser(),
+        simulation,
+        backgroundThread(),
+        EventQueue::invokeLater);
     GameKeys keys = gameKeys(errors);
     MapDragKey drag = new MapDragKey(map.getState()::isPointerInside);
     controls.connect(drag::isHeld, errors::guard);
@@ -586,6 +609,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
+    map.getState()
+        .getEffects()
+        .showOptions(
+            settings.getOptions().effectsOn(),
+            settings.getOptions().reducedMotion(),
+            getPlayed().getSettings().getOptions().mode());
     showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(
@@ -691,7 +720,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
           autosave.cityChanged();
         },
         message -> messages.appendCityMessage(message, null),
-        this::citySound);
+        this::citySound,
+        (tool, area) -> map.getState().toolApplied(tool, area));
   }
 
   private MenuWindows openedWindows() {
@@ -708,6 +738,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 application.getDialogs(),
                 preferences.currentOptions(),
                 interfaceZoom,
+                getPlayed().getSettings().getOptions().mode(),
                 preferences::apply));
       }
 

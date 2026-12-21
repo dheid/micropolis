@@ -35,4 +35,9 @@ final class NoSettingsSurface implements SettingsSurface {
   public void showReducedMotion(boolean reduced) {
     // nothing is shown
   }
+
+  @Override
+  public void showEffectsChosen() {
+    // nothing is shown
+  }
 }

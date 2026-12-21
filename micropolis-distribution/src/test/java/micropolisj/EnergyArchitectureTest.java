@@ -40,8 +40,28 @@ class EnergyArchitectureTest {
           "micropolisj.presentation.compose.effect.FireworksLayer",
           // Frame loop that runs only while a sprite glides from its last position to the new one.
           "micropolisj.presentation.compose.effect.SpriteGlideLoop",
+          // Frame loop of 15 frames a second, only while a fire lights the view and the game runs.
+          "micropolisj.presentation.compose.motion.FireClock",
+          // Frame loop of 10 frames a second of the water mirror and the glitter, only while their
+          // water is
+          // in view and the game runs.
+          "micropolisj.presentation.compose.effect.LoopClock",
           // Two frames that let the first window lay itself out, once at the start.
-          "micropolisj.presentation.compose.window.GameApplication");
+          "micropolisj.presentation.compose.window.GameApplication",
+          // Frame loop that runs only from the request of a zoom or key step until the view glides
+          // to its target, 180 ms.
+          "micropolisj.presentation.compose.motion.ViewGlideLoop",
+          // Frame loop of 30 frames a second that runs only for the 400 ms after a building got
+          // power at night, while the game runs and motion is not reduced.
+          "micropolisj.presentation.compose.light.WindowFlickerClock",
+          // Step of ten a second that moves the view over the title city by 0.5 tiles a second,
+          // only while the dialog is open, the window is in front and motion is not reduced, the
+          // battery not saved and a GPU draws (TitleDrift); a still picture schedules nothing.
+          "micropolisj.presentation.compose.title.TitleBackdrop",
+          // Frame loop that runs only on the way of the colors of the map to a new mood (about 13
+          // seconds at most), while the game runs and motion is not reduced; otherwise the mood is
+          // set at once.
+          "micropolisj.presentation.compose.effect.ColorGradeLoop");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

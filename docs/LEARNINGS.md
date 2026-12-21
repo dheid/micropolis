@@ -136,6 +136,79 @@ a general rule, and delete it once it is fixed or no longer true.
   (`CelebrationOnMapTest`).
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
+- 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
+  effect returned transparent in `ImageComposeScene`, while `Image.makeRaster` of the same bytes worked (`GroundMask`) – make
+  the mask an `Image`; the bitmap of `TileNumbers` works, so test a new child picture with a drawing test, not only with
+  its pixels.
+- 2026-12-20 – A tile shader helper that looks up another tile than the pixel lies in (`bent` in `TILE_MAP_SHADER`) must
+  keep every pixel of a non-natural tile on its own place and fade its shift out toward the middle of a tile, or the
+  middle of textured natural tiles changes too (`SoftBordersRenderingTest`); a mask child that the shader never reads
+  when its switch is off gets the `numbers` picture instead, so the mask picture is not made for nothing.
+- 2026-12-20 – `mainClock.advanceTimeBy(8)` in a Compose UI test advances by a whole frame of 16 ms, so a test that counts
+  the changes of a clock in steps of 8 ms sees twice the time – step by the frame length. A loop that sleeps with `delay`
+  between frames (`rememberFireClock`) does follow `mainClock`, so a frame rate can be tested without real time.
+- 2026-12-20 – `drawMap` and `drawMapGround` of `MapDrawing.kt` are two functions with the same layers: a new layer of
+  the map goes into both, or a test that draws with `rendered` (which uses `drawMap`) shows nothing while the game shows
+  it. A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change, because
+  `setTilePower` reports no tile: `CityMapState.showDate` reads the light picture anew each date.
+- 2026-12-20 – `GroundMask` takes the function that says which tile counts (`maskOf`, natural ground by default), so a
+  further one-pixel-per-tile mask for a shader (`MapLayer.waterMask()` of the water mirror, `WaterMirror.maskOf`) is one
+  more instance, not another copy of the class.
+- 2026-12-20 – A `ParticleSource` that scans the tiles in view for its sources (`ChimneySmoke`, `FireSparks`,
+  `Wildlife`, `StadiumFlashes`) must say `isSettled()` from that scan, or the frame loop of the layer never stops; after
+  it stopped, only a changed key restarts it, so `CityMap` wakes the layer with `layer.tilesVersion` and the view while
+  the sources are settled (and keeps the key constant while they run, or each tile change would reset the clock).
+  A source that waits for something that happens by time (`Wildlife`: the next flock) is settled and says `nextChangeInMillis()`:
+  the layer waits with one `delay` and no frames, and tells the source how long it waited even if a wake cancels the delay.
+  A random generator for a test of a random schedule must only be asked for floats: `RandomGenerator.nextInt(bound)`
+  never ends over a constant `nextLong` (`FixedRandom`).
+- 2026-12-20 – The shader numbers of the surf (`Surf`, blue byte 4 of `TileNumbers`) and the shader text must agree by
+  hand; the shader finds land next to water by the color of the atlas (blue clearly above red and green), read from
+  `atlas` unlit, so that the light of the day does not move the border, while the drawn pixel still comes from `lit`
+  (`SurfRenderingTest`). A rendering test that compares sums over a tile needs a tile with water and land (12 of the
+  river edges), not open water.
+- 2026-12-20 – A `ParticleSource` that is fed by an event (`BuildFeedback`, told by `CityMapState.toolApplied`) cannot wake
+  the layer through the tiles, because the event comes after the tile change that already woke it: `CityMapState`
+  counts the events (`feedbackCalls`) into the `wake` key of the layer. What the map draws from such a source besides the
+  particles (the bounce) reads a counter that a `FrameCountingSource` raises with each step, so that it is drawn anew
+  with every frame of the source and with none while it rests.
+- 2026-12-21 – A source that learns of changes from the map itself (`GrowthSparkles`, fed by `MapLayer.tileChanged` through
+  `CityMapState.tileChanged`) has to remember the tiles to know what grew, because `MapListener` names a place, not the
+  old tile: `restart()` takes the snapshot, and everything that replaces the tiles as a whole (switching it on, a new
+  city, `wholeMapChanged`, the game running again, reduced motion off) must call it, or the first change after it
+  counts as growth. It counts a wake (`growthCalls`) only when it was settled before, because a counter that rises with
+  every changed tile would compose the map for every zone. `ParticleSink` draws squares only, so the shapes of
+  sparkle and puff differ by number, size, direction and fading, not by outline.
+- 2026-12-21 – A shader that needs the height of a tile reads `MapLayer.heights` (`HeightPicture`, `TileHeights`): one alpha
+  byte per tile, a changed tile writes its own byte, and the picture is made anew only when a shader asks after a
+  change. `steppedShader()` gives each tile its own height, `blendedShader()` blends neighbors (a shadow without stairs),
+  both cut off to 0 outside the map. `TileHeights` follows the owner of a tile (`TileSpec.getOwner`), so a smoking
+  chimney, the radar and a zone that grew keep the height of their building, and only the loops without a
+  `building-part` in `tiles.rc` (the game of the stadium, the nuclear loop) need a range of their own. A loop of a
+  shader (`for (int step …)`) needs a constant bound in SkSL, so `BuildingShadowShaderTest` checks that the text states
+  the same `STEPS` as `BuildingShadow`.
+- 2026-12-21 – `ParticleLayer` draws what `forEach` gives it even while the game is paused, so a source whose dots follow a
+  sprite (`TornadoDebris`) stands still in the picture instead of vanishing, and one that makes dots by steps
+  (`SpriteTrails`, `MonsterSteps`) shows only what lived. A wake for such a sprite must be a value that changes when the
+  sprite comes or goes (`disasterShown` in `CityMap`), because `spritesVersion` alone raises on every move. Tiles that
+  glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
+- 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) reuse the height picture and draw the building shadows as a
+  child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
+  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
+  as the issue's done-when says, although its text calls water lower.
+- 2026-12-21 – The water depth (`WaterDepth`, `WATER_DEPTH_SHADER`) reads a mask whose alpha is 1 on open water, about a
+  half on a shore tile and 0 on land, with linear filtering: the mean over two rings of 8 points is the depth, and
+  `clamp((alpha - 0.75) * 4)` at the pixel itself keeps land and the land part of shore tiles exactly untouched and
+  fades the overlay out toward shore tiles without a tile-aligned seam. `rememberLoopClock` is the shared clock of the
+  water mirror and the glitter.
+- 2026-12-21 – The view glide (`ViewGlider`, #1219) changes the `MapView` itself at every frame (the tile kept under the pointer
+  as a fractional tile position, so the rounding of one frame does not add up), instead of drawing a shifted copy, so
+  hit tests, the mini map and the scroll bars always see what is shown. It reads a change it did not make as the
+  player taking over and ends the glide, which is how a drag, the scroll bars and a resize cancel it.
+- 2026-12-21 – The shader of the mini map (`MINI_MAP_SHADER`, `MiniMapShading`) tints only the map of the zones; the
+  overlay maps keep their colors, because their legends name exact colors. The shader reads picture coordinates (a
+  local matrix scales the picture to the box) and keeps the shader of the picture it last got, so a shimmer frame copies
+  no bitmap – a test of it draws `MiniMapShading` straight into a canvas with a phase instead of waiting for the clock.
 
 ## Coverage gates
 
@@ -192,6 +265,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – A new Kotlin file with a top-level function counts as a class there too (its `…Kt` facade), so the
   sprite shadows needed two places and the pie menu composables moved to `compose.pie` – move a topic with no
   dependency back on `map` when the package is full.
+- 2026-12-20 – The ArchUnit slices of the client are the first package segment, so `setting` must not use `maplook.*`
+  (`setting → maplook → map → game → setting` is a cycle): `MapEffect` lives in `setting`, the gate in `maplook.effect`.
+  The dialogs have no scroll of their own, so a long section scrolls inside itself (`EffectRows`).
 
 ## Performance
 
@@ -211,6 +287,10 @@ a general rule, and delete it once it is fixed or no longer true.
   waiting receiver takes the first and the channel keeps another, which asked for a second, empty frame – empty the
   channel in the frame (`MiniMapPicture`), and after moving work out of a step also compare the CPU seconds of
   `energy.sh` and the number of frames ([docs/PERFORMANCE.md](PERFORMANCE.md)), not only the time of the step.
+- 2026-12-20 – A map layer with a new tint takes about 70 ms to build in a test JVM (the atlas alone 4–12 ms warm, the
+  rest is drawing the chunks), so a tint that changes with the time of the day would stutter at fast speed; the light of the
+  day is mixed in the tile shader between the cached atlases of the four phases (`MapLayer.lightAtlas`, `lightMix`), which
+  costs no layer and no atlas per step (#1204)
 
 ## Build, CI and packaging
 
@@ -297,3 +377,33 @@ a general rule, and delete it once it is fixed or no longer true.
   (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
   (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
   machine.
+- 2026-12-21 – The shadows of clouds (`CloudDrift`, `CLOUD_SHADOW_SHADER`) use `rememberLoopClock` with a period of 640 tiles of
+  drift (`PERIOD_MILLIS`), which is a whole number of the 128-tile noise patterns along both axes (wind 0.8/0.6), so the clock
+  wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
+  find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
+  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests advance seconds, not minutes.
+- 2026-12-21 – The calm zoom-out (`ZoomOutSampling`, `area` of `TILE_MAP_SHADER`) averages in linear light over a grid of
+  taps inside the footprint of the screen pixel (`1 / scale` pixels of the tile pictures); the shader's `pixelAt` is the
+  one place every tap goes through, so the other effects work at every zoom. Test it with a hand-made atlas and tile
+  numbers drawn by `shadedMap` (`HandMadeTiles.kt`), not with the real tiles: dirt has a texture of single pixels, so a
+  mean over scroll positions of a real city only measures rounding. Keep a hand-made map larger than the view, because
+  the shader clamps to the edge pixel outside the map.
+- 2026-12-21 – The blend of the animations (`FrameBlend`, `StepClock`, `blended` of `TILE_MAP_SHADER`) reads a second
+  picture of tile numbers, `following` (`TileNumbers` with `followers = true`, made only while the share is above 0;
+  otherwise `numbers` is bound again), so the blended pixel goes through `lit` like every other read of the atlas. The
+  next step is unknown, so the share comes from the time since the last step and the length of the one before
+  (`MapLayer.blendShare`, a clock passed in); a rendering test gives the share to the scene and compares pictures by
+  what they have in common (colors between the two images), not by pixels at hand-picked spots. `MapScaling.kt` binds
+  no blend with reduced motion, because `MapLayer` reports it.
+- 2026-12-21 – A post effect that needs a picture per tile (`HeatHazeEffect`) gets the `Image` as a child shader whose local
+  matrix scales a pixel to a tile and moves it to the corner of the map on the screen (`-origin * pixelScale`), so the
+  shader reads the heat at `position` directly; the look (`HazeLook`) is a state of the effect that `HeatHazeLoop` writes
+  from the view, so a scroll draws the layer again without composing. The old `Image` is not closed when the picture is
+  made anew, because the layer may still draw with it until the look changes. Photo mode leaves the haze out, its look
+  belongs to the view of the window. A test that waits for the effect to leave the list needs one more frame after the
+  change (`advanceTimeBy`), because the loop reacts in the next one.
+- 2026-12-21 – The haze and clouds high up (`Altitude`, `HIGH_CLOUD_SHADER`) reuse the noise of the cloud shadows (`CLOUD_NOISE`) and
+  their clock (`rememberCloudClock` runs while either layer is on and shows); the field is moved by the parallax of the scroll in the
+  `offset` uniform, so a test of the parallax draws `drawHighClouds` over an empty picture and compares alpha only (over tiles the
+  blend depends on the ground). The strength comes from the device matrix at draw time (`tile * hypot`), as in `isZoomedOut`; photos
+  are never smaller than 16 pixels a tile, so they stay clear.

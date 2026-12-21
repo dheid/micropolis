@@ -15,6 +15,11 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
+import micropolisj.presentation.client.maplook.light.WindowLights
+import micropolisj.presentation.client.maplook.terrain.Surf
+import micropolisj.presentation.client.maplook.terrain.TreeSway
+import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
+import micropolisj.presentation.compose.effect.bindSoftBorders
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -22,6 +27,7 @@ import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.Shader
 
 /** How the map scales its pictures of 16 pixel tiles to the size of its tiles on the screen. */
 internal enum class MapScaling {
@@ -185,6 +191,11 @@ internal fun DrawScope.drawSeamless(
   }
 }
 
+private const val PERMILLE = 1000f
+
+private fun atlasShader(atlas: TileAtlas): Shader =
+  atlas.image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+
 // compiled once; the effect holds no state of a drawing
 private val tileMap: RuntimeEffect = RuntimeEffect.makeForShader(TILE_MAP_SHADER)
 
@@ -201,23 +212,39 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val rows = layer.image.height / SHEET_TILE
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   val builder = RuntimeShaderBuilder(tileMap)
-  builder.child(
-    "numbers",
-    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null),
-  )
+  val numbers =
+    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+  builder.child("numbers", numbers)
+  val light = scene.light
   builder.child(
     "atlas",
-    layer.atlas.image
-      .asSkiaBitmap()
-      .makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null),
+    atlasShader(if (light == null) layer.atlas else layer.lightAtlas(light.from)),
   )
-  builder.uniform("scale", s * hypot(device[0], device[3]), s * hypot(device[1], device[4]))
+  builder.child(
+    "atlasTo",
+    atlasShader(if (light == null) layer.atlas else layer.lightAtlas(light.to)),
+  )
+  builder.uniform("lightMix", (light?.toPermille ?: 0) / PERMILLE)
+  val scaleX = s * hypot(device[0], device[3])
+  val scaleY = s * hypot(device[1], device[4])
+  builder.uniform("scale", scaleX, scaleY)
   builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
   builder.uniform("sharp", if (scene.scaling == MapScaling.SMOOTH) 1f else 0f)
   builder.uniform("water", if (scene.waterShimmer) 1f else 0f)
   builder.uniform("flood", if (scene.floodAnimation) 1f else 0f)
   builder.uniform("waterPhase", layer.waterPhase)
+  bindSoftBorders(builder, layer, scene.softBorders, numbers)
+  builder.uniform("sway", if (scene.swayingTrees && !layer.isReducedMotion) 1f else 0f)
+  builder.uniform("swayShift", TreeSway.MAX_SHIFT)
+  builder.uniform("swayWave", TreeSway.WAVE_TILES.toFloat())
+  builder.uniform("surf", if (scene.surf) 1f else 0f)
+  builder.uniform("surfWidth", Surf.FOAM_WIDTH.toFloat())
+  builder.uniform("surfMax", Surf.MAX_FOAM)
+  builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
+  builder.uniform("area", samplesPerAxis(scene.calmZoomOut, SHEET_TILE * minOf(scaleX, scaleY)))
+  bindBlend(builder, layer, scene, numbers)
+  bindWindows(builder, layer, scene, numbers)
   val paint =
     Paint().apply {
       isAntiAlias = false
@@ -226,4 +253,49 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   drawIntoCanvas {
     it.drawRect(0f, 0f, (columns * tileSize).toFloat(), (rows * tileSize).toFloat(), paint)
   }
+}
+
+// the samples per axis the tile shader averages for tiles [tileOnScreen] pixels wide, 1 when the
+// calm zoom-out is off
+private fun samplesPerAxis(calm: Boolean, tileOnScreen: Float): Float =
+  if (calm) ZoomOutSampling.samplesPerAxis(tileOnScreen.toDouble()).toFloat() else 1f
+
+// the blend of the loops: the picture of the following images and its share, or the tile numbers
+// again (which no tile differs from) while nothing blends, so that no picture is made for nothing
+private fun bindBlend(
+  builder: RuntimeShaderBuilder,
+  layer: MapLayer,
+  scene: MapScene,
+  numbers: Shader,
+) {
+  val share = if (scene.blendedAnimations && !layer.isReducedMotion) scene.blendShare else 0f
+  val following =
+    if (share > 0f) {
+      layer.followers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+    } else {
+      numbers
+    }
+  builder.child("following", following)
+  builder.uniform("blend", share)
+}
+
+// the windows without power: the picture of the dark windows and the level of the night, or the
+// tile
+// numbers again (which the shader does not read at level 0) while the effect is off
+private fun bindWindows(
+  builder: RuntimeShaderBuilder,
+  layer: MapLayer,
+  scene: MapScene,
+  numbers: Shader,
+) {
+  val level = if (scene.darkWindows) scene.lightLevel else 0f
+  builder.child("windows", if (level > 0f) layer.windows.shader() else numbers)
+  builder.uniform("windowDark", level)
+  builder.uniform("windowLuma", WindowLights.WINDOW_LUMA)
+  builder.uniform(
+    "windowUnlit",
+    WindowLights.UNLIT_RED,
+    WindowLights.UNLIT_GREEN,
+    WindowLights.UNLIT_BLUE,
+  )
 }

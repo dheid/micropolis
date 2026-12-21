@@ -29,4 +29,24 @@ class SpriteAltitudeTest {
   void leavesATrainOnTheGround() {
     assertThat(SpriteAltitude.altitudeOf(SpriteKind.TRA, 3)).isZero();
   }
+
+  @Test
+  void keepsASpriteOnTheGroundAtScaleOne() {
+    assertThat(SpriteAltitude.scaleOf(0)).isEqualTo(1f);
+  }
+
+  @Test
+  void growsASpriteToTheHighestScaleAtTheHighestAltitude() {
+    assertThat(SpriteAltitude.scaleOf(12)).isEqualTo(SpriteAltitude.HIGHEST_SCALE);
+  }
+
+  @Test
+  void growsASpriteHalfwayAtHalfTheHighestAltitude() {
+    assertThat(SpriteAltitude.scaleOf(6)).isEqualTo(1.125f);
+  }
+
+  @Test
+  void neverGrowsASpriteBeyondTheHighestScale() {
+    assertThat(SpriteAltitude.scaleOf(100)).isEqualTo(SpriteAltitude.HIGHEST_SCALE);
+  }
 }

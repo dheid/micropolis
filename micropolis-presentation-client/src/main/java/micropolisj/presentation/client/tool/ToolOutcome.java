@@ -67,6 +67,7 @@ public final class ToolOutcome {
         effects.sound(
             stroke.getTool() == MicropolisTool.BULLDOZER ? Sound.BULLDOZE : Sound.BUILD, location);
         effects.built();
+        effects.applied(stroke.getTool(), stroke.getBounds());
       }
       // a tool that reaches beyond the city finds nothing in the way, yet cannot build
       case UH_OH -> refuse(plan.getProblem(), location);

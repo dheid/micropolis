@@ -19,10 +19,12 @@ import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.graph.GRAPHS_HEIGHT
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.photo.PhotoBar
 import micropolisj.presentation.compose.sidepanel.SIDE_PANEL_WIDTH
 import micropolisj.presentation.compose.status.STATUS_BAR_HEIGHT
 import micropolisj.presentation.compose.status.STATUS_BAR_WIDTH
 import micropolisj.presentation.compose.theme.DEFAULT_SIZES
+import micropolisj.presentation.compose.title.TitleScreen
 import micropolisj.presentation.compose.tools.PALETTE_WIDTH
 
 /** The room the parts of the window need, with or without a menu bar of its own. */
@@ -40,7 +42,7 @@ internal fun windowLayout(menuBar: Boolean): WindowLayout =
 /**
  * The content of the main window in the colors of [theme] at the interface size [zoom]: the
  * [menuBar] at the top, where the system has none of its own, and the [parts] below it, as
- * [GameWindowLayout] lays them out.
+ * [GameWindowLayout] lays them out. The [title] city, if given, shows over the map.
  */
 @Composable
 internal fun GameWindowContent(
@@ -50,27 +52,51 @@ internal fun GameWindowContent(
   theme: InterfaceTheme,
   zoom: Float,
   picture: WindowPicture = remember { WindowPicture() },
+  title: TitleScreen? = null,
 ) {
   MicropolisTheme(theme) {
-    GameWindowLayout(
-      WindowSlots(
-        menuBar = { InterfaceScale(zoom) { menuBar() } },
-        status = { parts.status.Content { parts.demand.Content() } },
-        tools = { parts.tools.Content(parts.map.state.graphics) },
-        map = {
-          MapWithNotice(
-            { parts.map.Content() },
-            { parts.side.Notice(parts.map.state::takeFocus) },
-          )
-        },
-        graphs = { parts.graphs.Content() },
-        side = { parts.side.Content(parts.map.state.graphics) },
+    PhotoSwitch(
+      parts.photo,
+      PhotoSlots(
+        map = { parts.map.Content() },
+        bar = { InterfaceScale(zoom) { PhotoBar(parts.photo, parts.photo::save) } },
       ),
-      WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
-      layout,
-      zoom,
-      Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
-    )
+      onShown = {
+        parts.map.state.framing = it
+        // the keys of the framed map and its arrow keys act at once
+        if (it) parts.map.state.takeFocus()
+      },
+    ) {
+      GameWindowLayout(
+        WindowSlots(
+          menuBar = { InterfaceScale(zoom) { menuBar() } },
+          status = { parts.status.Content { parts.demand.Content() } },
+          tools = { parts.tools.Content(parts.map.state.graphics) },
+          map = {
+            Box(propagateMinConstraints = true) {
+              MapWithNotice(
+                { parts.map.Content() },
+                { parts.side.Notice(parts.map.state::takeFocus) },
+              )
+              // the living city behind the welcome dialog, over the still empty map
+              title?.Content()
+            }
+          },
+          graphs = { parts.graphs.Content() },
+          side = {
+            parts.side.Content(
+              parts.map.state.graphics,
+              parts.map.state.smoothOverlay,
+              parts.map.state.miniMapLook(),
+            )
+          },
+        ),
+        WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
+        layout,
+        zoom,
+        Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
+      )
+    }
   }
 }
 

@@ -15,7 +15,12 @@ class IdlePauseBatteryTest {
   private final AtomicBoolean blinking = new AtomicBoolean();
   private final IdlePause idle =
       new IdlePause(
-          simulation, blinking::set, () -> false, () -> Speed.NORMAL, (speed, waiting) -> {});
+          simulation,
+          blinking::set,
+          () -> false,
+          () -> Speed.NORMAL,
+          (speed, waiting) -> {},
+          (running, visible) -> {});
 
   private void startSimulation() {
     simulation.repeat(1, () -> {});

@@ -1,6 +1,18 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import micropolisj.presentation.compose.effect.GROUND_VARIATION_SHADER
+import micropolisj.presentation.compose.effect.WATER_DEPTH_SHADER
+import micropolisj.presentation.compose.light.BUILDING_SHADOW_SHADER
+import micropolisj.presentation.compose.light.CLOUD_SHADOW_SHADER
+import micropolisj.presentation.compose.light.CONTACT_SHADE_SHADER
+import micropolisj.presentation.compose.light.HIGH_CLOUD_SHADER
+import micropolisj.presentation.compose.light.NIGHT_LIGHT_SHADER
+import micropolisj.presentation.compose.light.WATER_MIRROR_SHADER
+import micropolisj.presentation.compose.motion.FIRE_GLOW_SHADER
+import micropolisj.presentation.compose.motion.HEAT_HAZE_EFFECT
+import micropolisj.presentation.compose.motion.RADIATION_SHADER
+import micropolisj.presentation.compose.motion.TOOL_PREVIEW_SHADER
 
 /**
  * Whether a GPU draws the window, so that the map may draw its tiles with the tile shader; false
@@ -12,20 +24,31 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
  * and `atlas`, all tiles of the game, 16 pixels each, `atlasColumns` of them in a row. For every
- * pixel of the screen it finds the tile that lies there and takes the color from the atlas. With
- * `water` 1 it lets the pixels of open water (blue byte 1) glint and swell, moved by `waterPhase`
- * (0 to 2 pi) and computed from the pixel of the tile pictures, so the pattern runs across tiles.
- * With `flood` 1 the pixels of flood water (blue byte 2) churn by the same phase. `scale` is the
- * size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in pixels of
- * the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of
- * `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a tile lies
- * elsewhere in the atlas) and 0 for the nearest pixel. The text lies in `commonMain` because every
- * front end shares it; it uses nothing of the desktop.
+ * pixel of the screen it finds the tile that lies there and takes the color from the atlas; with
+ * `lightMix` above 0 it mixes in that part of the color from `atlasTo`, the same tiles in the light
+ * of another phase of the day, for every read of the atlas. With `water` 1 it lets the pixels of
+ * open water (blue byte 1) glint and swell, moved by `waterPhase` (0 to 2 pi) and computed from the
+ * pixel of the tile pictures, so the pattern runs across tiles. With `flood` 1 the pixels of flood
+ * water (blue byte 2) churn by the same phase. With `softBorders` 1 natural ground (alpha of
+ * `soft`, one pixel per tile) looks up a place moved by up to `softShift` pixels, waves `softWave`
+ * long, and the two sides of a border blend over `softBlend` pixels; the middle of a tile and
+ * everything that is not natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3)
+ * shift sideways by up to `swayShift` pixels, the more the higher they are in the tile, in a wave
+ * `swayWave` tiles long moved by `waterPhase`. With `blend` above 0 the tiles of the loops that
+ * flow (smoke, fire) are mixed, by that part, with the image that follows them, whose number
+ * `following` holds as `numbers` does. `scale` is the size of a pixel of the tile pictures in
+ * screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1 for
+ * smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed here,
+ * because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
+ * pixel. The text lies in `commonMain` because every front end shares it; it uses nothing of the
+ * desktop.
  */
 internal const val TILE_MAP_SHADER =
   """
   uniform shader numbers;
   uniform shader atlas;
+  uniform shader atlasTo;
+  uniform float lightMix;
   uniform float2 scale;
   uniform float2 mapSize;
   uniform float atlasColumns;
@@ -33,6 +56,25 @@ internal const val TILE_MAP_SHADER =
   uniform float water;
   uniform float waterPhase;
   uniform float flood;
+  uniform shader soft;
+  uniform float softBorders;
+  uniform float softShift;
+  uniform float softWave;
+  uniform float softBlend;
+  uniform float sway;
+  uniform float swayShift;
+  uniform float swayWave;
+  uniform float surf;
+  uniform float surfWidth;
+  uniform float surfMax;
+  uniform float surfStill;
+  uniform float area;
+  uniform shader following;
+  uniform float blend;
+  uniform shader windows;
+  uniform float windowDark;
+  uniform float windowLuma;
+  uniform float3 windowUnlit;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -56,15 +98,111 @@ internal const val TILE_MAP_SHADER =
     return half4(mix(swollen, half3(0.91, 0.88, 0.78), half(0.35 * foam)), color.a);
   }
 
-  half4 pixelAt(float2 pixel) {
-    float2 p = clamp(pixel, float2(0.0), mapSize - 1.0);
+  // the color at the place `at` of the atlas, in the light of the moment of the day: with lightMix
+  // above 0 mixed with the same place of atlasTo; every read of the atlas goes through it
+  half4 lit(float2 at) {
+    half4 color = atlas.eval(at);
+    return lightMix > 0.0 ? mix(color, atlasTo.eval(at), half(lightMix)) : color;
+  }
+
+  // the pixel of a tree tile moved sideways by up to swayShift pixels, none at the bottom row and
+  // the most at the top, in a wave over the map swayWave tiles long; the place is clamped to the
+  // cell of the tile, so that no neighbor bleeds in
+  half4 swayed(float2 inAtlas, float2 local, float2 tile) {
+    float crown = (15.0 - local.y) / 15.0;
+    float wave = sin(waterPhase + dot(tile, float2(1.0, 0.5)) * 6.2831853 / swayWave);
+    float x = clamp(local.x + wave * swayShift * crown, 0.0, 15.0);
+    float left = floor(x);
+    float right = min(left + 1.0, 15.0);
+    return mix(
+      lit(inAtlas + float2(left, local.y) + 0.5),
+      lit(inAtlas + float2(right, local.y) + 0.5),
+      half(x - left));
+  }
+
+  // whether the pixel p (a whole pixel of the tile pictures) is water in the atlas: blue clearly
+  // stronger than red and green; read unlit, so that the light of the day cannot change the border
+  bool wetPixel(float2 p) {
+    float2 q = clamp(p, float2(0.0), mapSize - 1.0);
+    float2 tile = floor(q / 16.0);
+    half4 code = numbers.eval(tile + 0.5);
+    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    float row = floor(number / atlasColumns);
+    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
+    half4 c = atlas.eval(inAtlas + (q - tile * 16.0) + 0.5);
+    return c.b > c.r + 0.1 && c.b > c.g + 0.1;
+  }
+
+  // the surf on a pixel of a shore tile: a water pixel within surfWidth of land is mixed toward
+  // white, the more the nearer the land, by at most surfMax, swelling and ebbing with waterPhase
+  // and a phase from the place on the map (the foam does not pulse in step along the coast); with
+  // surfStill the wave is at its middle. The color comes in already lit
+  half4 foamed(half4 color, float2 p) {
+    if (!wetPixel(p)) {
+      return color;
+    }
+    float nearest = surfWidth + 1.0;
+    for (int dy = -2; dy <= 2; dy++) {
+      for (int dx = -2; dx <= 2; dx++) {
+        float2 offset = float2(float(dx), float(dy));
+        float distance = length(offset);
+        if (distance <= surfWidth && !wetPixel(p + offset)) {
+          nearest = min(nearest, distance);
+        }
+      }
+    }
+    float reach = 1.0 - nearest / (surfWidth + 1.0);
+    float wave = surfStill > 0.5 ? 0.5 : 0.5 + 0.5 * sin(waterPhase + dot(p / 16.0, float2(0.9, 0.6)));
+    return half4(mix(color.rgb, half3(1.0), half(surfMax * wave * reach)), color.a);
+  }
+
+  // the color of a pixel of a tile that loops, mixed with the same pixel of the image that follows
+  // it in its loop, blend of it; a tile without a loop that blends has itself as follower and
+  // reads the atlas once
+  half4 blended(half4 color, float2 tile, float2 local) {
+    if (blend <= 0.0) {
+      return color;
+    }
+    half4 code = following.eval(tile + 0.5);
+    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    half4 own = numbers.eval(tile + 0.5);
+    float ownNumber = floor(own.r * 255.0 + 0.5) + floor(own.g * 255.0 + 0.5) * 256.0;
+    if (number == ownNumber) {
+      return color;
+    }
+    float row = floor(number / atlasColumns);
+    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
+    return mix(color, lit(inAtlas + local + 0.5), half(blend));
+  }
+
+  // a bright pixel (a lit window) of a tile that `windows` marks falls back, by windowDark (0 by
+  // day, 1 at night), to the color the walls have at night, windowUnlit of each channel
+  half4 unlit(half4 color, float2 tile) {
+    if (windowDark <= 0.0 || windows.eval(tile + 0.5).a < 0.5) {
+      return color;
+    }
+    float luma = dot(float3(color.rgb), float3(0.299, 0.587, 0.114));
+    if (luma < windowLuma) {
+      return color;
+    }
+    return half4(mix(color.rgb, color.rgb * half3(windowUnlit), half(windowDark)), color.a);
+  }
+
+  // the color of the pixel p (a whole, clamped pixel of the tile pictures) in its own tile
+  half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
     half4 code = numbers.eval(tile + 0.5);
     float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    half4 color = atlas.eval(inAtlas + (p - tile * 16.0) + 0.5);
     float surface = floor(code.b * 255.0 + 0.5);
+    if (sway > 0.5 && surface == 3.0) {
+      return swayed(inAtlas, p - tile * 16.0, tile);
+    }
+    half4 color = unlit(blended(lit(inAtlas + (p - tile * 16.0) + 0.5), tile, p - tile * 16.0), tile);
+    if (surf > 0.5 && surface == 4.0) {
+      return foamed(color, p);
+    }
     if (water > 0.5 && surface == 1.0) {
       return shimmer(color, p, waterPhase);
     }
@@ -74,7 +212,88 @@ internal const val TILE_MAP_SHADER =
     return color;
   }
 
+  float bendHash(float2 p) {
+    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float bendNoise(float2 p) {
+    float2 i = floor(p);
+    float2 u = fract(p);
+    u = u * u * (3.0 - 2.0 * u);
+    return mix(
+      mix(bendHash(i), bendHash(i + float2(1.0, 0.0)), u.x),
+      mix(bendHash(i + float2(0.0, 1.0)), bendHash(i + float2(1.0, 1.0)), u.x),
+      u.y);
+  }
+
+  bool natural(float2 pixel) {
+    return soft.eval(floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0) + 0.5).a > 0.5;
+  }
+
+  // within softBlend of a tile edge along axis, mixes in half of the pixel on the other side of the
+  // edge, at the same distance, when that is natural ground too; the two sides melt into each other
+  half4 across(half4 color, float2 at, float2 axis) {
+    float along = dot(at, axis);
+    float inTile = along - floor(along / 16.0) * 16.0;
+    float toEdge = min(inTile, 16.0 - inTile);
+    float2 other = floor(at + axis * (inTile < 8.0 ? -2.0 : 2.0) * toEdge);
+    if (toEdge >= softBlend || !natural(other)) {
+      return color;
+    }
+    float2 clamped = clamp(other, float2(0.0), mapSize - 1.0);
+    return mix(color, tileAt(clamped), half(0.5 * (1.0 - smoothstep(0.0, softBlend, toEdge))));
+  }
+
+  // natural ground looks up the place moved by a smooth vector of value noise over the map, at most
+  // softShift long and fading out toward the middle of the tile, so that only the borders bend; it
+  // only moves within natural ground, so roads and buildings keep their edges
+  half4 bent(float2 p) {
+    float2 inside = p + 0.5 - floor(p / 16.0) * 16.0;
+    float edge = min(min(inside.x, 16.0 - inside.x), min(inside.y, 16.0 - inside.y));
+    float2 wave = (p + 0.5) / softWave;
+    float2 push = float2(bendNoise(wave), bendNoise(wave + 31.7)) * 2.0 - 1.0;
+    float fade = 1.0 - smoothstep(softShift, softShift + softBlend, edge);
+    float2 at = clamp(p + 0.5 + push / max(1.0, length(push)) * softShift * fade, float2(0.0), mapSize - 0.01);
+    float2 moved = floor(at);
+    if (!natural(p) || !natural(moved)) {
+      return tileAt(p);
+    }
+    half4 color = across(tileAt(moved), at, float2(1.0, 0.0));
+    return across(color, at, float2(0.0, 1.0));
+  }
+
+  half4 pixelAt(float2 pixel) {
+    float2 p = clamp(pixel, float2(0.0), mapSize - 1.0);
+    return softBorders > 0.5 ? bent(p) : tileAt(p);
+  }
+
+  // the pixels of the tile pictures inside the footprint of the screen pixel at position (1 / scale
+  // pixels wide), averaged: a grid of area by area points, each looked up by its own pixel, so a
+  // footprint that covers two tiles blends exactly those two and no neighbor in the atlas; the
+  // mean is taken in linear light (power 2.2), so thin dark lines on light ground do not turn too
+  // dark; the loops have constant bounds of 4, the most samples per axis
+  half4 averaged(float2 position) {
+    float2 footprint = 1.0 / max(scale, float2(0.0001));
+    float3 sum = float3(0.0);
+    float opacity = 0.0;
+    for (int j = 0; j < 4; j++) {
+      for (int i = 0; i < 4; i++) {
+        if (float(i) < area && float(j) < area) {
+          float2 offset = ((float2(float(i), float(j)) + 0.5) / area - 0.5) * footprint;
+          half4 color = pixelAt(floor(position + offset));
+          sum += pow(float3(color.rgb), float3(2.2));
+          opacity += float(color.a);
+        }
+      }
+    }
+    float taps = area * area;
+    return half4(half3(pow(sum / taps, float3(1.0 / 2.2))), half(opacity / taps));
+  }
+
   half4 main(float2 position) {
+    if (area > 1.5) {
+      return averaged(position);
+    }
     if (sharp < 0.5) {
       return pixelAt(floor(position - 0.0001));
     }
@@ -325,6 +544,35 @@ internal const val FIREWORK_BURST =
   }
   """
 
+/**
+ * The small map (#1235): the picture sampled as [SHARP_BILINEAR] samples it, so that it stays sharp
+ * at every scale, with its colors multiplied by [tint] (the light of the large map in a weaker
+ * version). Where a pixel is blue (water), [shimmer] varies the brightness by at most that share
+ * with a slow wave over the position and the [phase]. The coordinates are those of the picture,
+ * [scale] is the size of one of its pixels on the screen.
+ */
+internal const val MINI_MAP_SHADER =
+  """
+  uniform shader content;
+  uniform float2 scale;
+  uniform half3 tint;
+  uniform float shimmer;
+  uniform float phase;
+
+  half4 main(float2 position) {
+    float2 factor = max(scale, float2(1.0));
+    float2 inside = 0.5 - 0.5 / factor;
+    float2 pixel = floor(position);
+    float2 fromMiddle = position - pixel - 0.5;
+    float2 blend = (fromMiddle - clamp(fromMiddle, -inside, inside)) * factor + 0.5;
+    half4 color = content.eval(pixel + blend);
+    float isWater = step(0.15, color.b - color.r) * step(0.0, color.b - color.g);
+    float wave = sin(pixel.x * 0.9 + phase) * sin(pixel.y * 1.3 - phase);
+    half brightness = half(1.0 + shimmer * isWater * wave);
+    return half4(color.rgb * tint * brightness, color.a);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -338,4 +586,46 @@ internal val MAP_SHADERS: Map<String, String> =
     "shockWave" to SHOCK_WAVE_EFFECT,
     "fireworkBurst" to FIREWORK_BURST,
     "glowBright" to GLOW_BRIGHT_EFFECT,
+    "groundVariation" to GROUND_VARIATION_SHADER,
+    "fireGlow" to FIRE_GLOW_SHADER,
+    "nightLight" to NIGHT_LIGHT_SHADER,
+    "waterMirror" to WATER_MIRROR_SHADER,
+    "buildingShadow" to BUILDING_SHADOW_SHADER,
+    "radiation" to RADIATION_SHADER,
+    "contactShade" to CONTACT_SHADE_SHADER,
+    "toolPreview" to TOOL_PREVIEW_SHADER,
+    "waterDepth" to WATER_DEPTH_SHADER,
+    "cloudShadow" to CLOUD_SHADOW_SHADER,
+    "miniMap" to MINI_MAP_SHADER,
+    "heatHaze" to HEAT_HAZE_EFFECT,
+    "colorGrade" to COLOR_GRADE_EFFECT,
+    "highCloud" to HIGH_CLOUD_SHADER,
   )
+
+/**
+ * The mood of the city over the map of `size` screen pixels: `saturation` strengthens (above 1) or
+ * weakens (below 1) the colors around their gray, `warmth` raises red and lowers blue by that share
+ * (a negative one cools), and `vignette` darkens the corners by at most that share. The middle
+ * stays as it is, and a gray only takes the warmth, never a new hue from the saturation.
+ */
+internal const val COLOR_GRADE_EFFECT =
+  """
+  uniform shader content;
+  uniform float2 size;
+  uniform float saturation;
+  uniform float warmth;
+  uniform float vignette;
+
+  half4 main(float2 position) {
+    half4 color = content.eval(position);
+    half grey = dot(color.rgb, half3(0.299, 0.587, 0.114));
+    half3 rgb = mix(half3(grey), color.rgb, half(saturation));
+    rgb *= half3(1.0 + warmth, 1.0, 1.0 - warmth);
+    // 0 in the middle, 1 in the corners
+    float2 offset = position / size - 0.5;
+    float edge = clamp(dot(offset, offset) * 2.0, 0.0, 1.0);
+    rgb *= half(1.0 - vignette * edge);
+    color.rgb = clamp(rgb, half3(0.0), half3(color.a));
+    return color;
+  }
+  """

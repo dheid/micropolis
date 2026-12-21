@@ -35,7 +35,9 @@ class UserSettingsTest {
           /* cityClassProgress= */ true,
           /* miniMapVehicles= */ true,
           GameMode.MODERN,
-          /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES));
+          /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES),
+          EffectQuality.CUSTOM,
+          /* effectsOn= */ Set.of(MapEffect.SMOG, MapEffect.FIREWORKS));
 
   private final FakePreferenceStore store = new FakePreferenceStore();
 

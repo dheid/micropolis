@@ -25,7 +25,8 @@ class IdlePauseTest {
           blinking::set,
           () -> pauseInBackground,
           () -> city.getSettings().getOptions().simSpeed(),
-          (speed, waiting) -> shown.add(speed + (waiting ? " waiting" : "")));
+          (speed, waiting) -> shown.add(speed + (waiting ? " waiting" : "")),
+          (running, visible) -> {});
 
   private void startSimulation() {
     simulation.repeat(1, () -> {});

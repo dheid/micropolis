@@ -12,8 +12,9 @@ import micropolisj.gameplay.setting.Speed;
 /**
  * Saves energy while nobody watches: stops the blinking of the map while the game is paused or out
  * of sight (window minimized, screen locked or off) and, if the player wants it, halts the
- * simulation while it is out of sight or another application is in front. The chosen speed stays,
- * so the game goes on as before when the player comes back.
+ * simulation while it is out of sight or another application is in front. It also tells whether the
+ * game runs and whether the window is in sight, for what only moves while someone watches. The
+ * chosen speed stays, so the game goes on as before when the player comes back.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class IdlePause {
@@ -22,6 +23,7 @@ public final class IdlePause {
   private final BooleanSupplier pauseInBackground;
   private final Supplier<Speed> speed;
   private final BiConsumer<Speed, Boolean> shown;
+  private final BiConsumer<Boolean, Boolean> watching;
   private boolean minimized;
   private boolean inForeground = true;
   private boolean sessionActive = true;
@@ -76,6 +78,7 @@ public final class IdlePause {
       simulation.resume();
     }
     shown.accept(speed.get(), suspended);
+    watching.accept(!suspended && speed.get() != Speed.PAUSED, !outOfSight);
     blinking.accept(!suspended && !outOfSight && !savingBattery && speed.get() != Speed.PAUSED);
   }
 

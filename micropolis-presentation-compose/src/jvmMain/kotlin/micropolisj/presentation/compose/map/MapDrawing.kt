@@ -3,27 +3,46 @@ package micropolisj.presentation.compose.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.hypot
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
+import micropolisj.presentation.client.maplook.light.Altitude
+import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.drawCars
+import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
+import micropolisj.presentation.compose.effect.drawWaterDepth
+import micropolisj.presentation.compose.light.CloudSky
+import micropolisj.presentation.compose.light.drawBuildingShadows
+import micropolisj.presentation.compose.light.drawCloudShadows
+import micropolisj.presentation.compose.light.drawContactShadows
+import micropolisj.presentation.compose.light.drawHighClouds
+import micropolisj.presentation.compose.light.drawNightLights
+import micropolisj.presentation.compose.light.drawWaterMirror
+import micropolisj.presentation.compose.motion.drawFireGlow
+import micropolisj.presentation.compose.motion.drawPreviewGlow
+import micropolisj.presentation.compose.motion.drawRadiationGlow
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
@@ -43,9 +62,19 @@ internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawGround(scene)
+    drawWaterDepth(scene)
+    drawBuildingShadows(scene)
+    drawCloudShadows(scene)
     drawSmog(scene)
+    drawFire(scene)
+    drawRadiation(scene)
+    drawNightLights(scene)
+    drawWaterMirror(scene)
+    drawBounces(scene)
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
+    drawHighClouds(scene)
     drawNotes(scene)
   }
 }
@@ -58,8 +87,18 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
 internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawTiles(scene, shownPart(scene, pixelScale))
+    drawGround(scene)
+    drawWaterDepth(scene)
+    drawBuildingShadows(scene)
+    drawCloudShadows(scene)
     drawSmog(scene)
+    drawFire(scene)
+    drawRadiation(scene)
+    drawNightLights(scene)
+    drawWaterMirror(scene)
+    drawBounces(scene)
     drawMovers(scene, pictures)
+    drawHighClouds(scene)
   }
 }
 
@@ -99,12 +138,17 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.tileSize,
     scene.scaling,
     scene.glidePermille,
+    scene.spriteHeightScale,
+    scene.calmZoomOut,
   )
 }
 
 private fun DrawScope.drawNotes(scene: MapScene) {
   drawChalk(scene.chalk, scene.tileSize)
   scene.cursor?.let { drawCursor(it, scene.tileSize) }
+  if (scene.previewGlow) {
+    scene.cursor?.let { drawPreviewGlow(it, scene.tileSize, scene.previewMillis) }
+  }
 }
 
 // the part of the map picture that the view shows
@@ -121,6 +165,84 @@ private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
 }
 
 // over the tiles, under the sprites
+private fun DrawScope.drawGround(scene: MapScene) {
+  if (scene.groundVariation) {
+    drawGroundVariation(scene.layer, scene.tileSize)
+  }
+}
+
+// over the ground, under the shadows
+private fun DrawScope.drawWaterDepth(scene: MapScene) {
+  if (scene.waterDepth) {
+    val columns = scene.layer.image.width / SHEET_TILE
+    val rows = scene.layer.image.height / SHEET_TILE
+    drawWaterDepth(
+      scene.layer.depthMask(),
+      columns,
+      rows,
+      scene.tileSize,
+      scene.glitterLevel,
+      scene.glitterMillis,
+    )
+  }
+}
+
+// over the tiles, under the sprites; a city by night or without a raised tile costs nothing. The
+// contact shadows draw the building shadows in their own pass, so that the two never add up
+private fun DrawScope.drawBuildingShadows(scene: MapScene) {
+  val shadows = scene.buildingShadows && scene.shadowLevel > 0f && scene.layer.heights.raised > 0
+  if (scene.contactShadows) {
+    drawContactShadows(
+      scene.layer.heights,
+      scene.layer.waterMask(),
+      scene.tileSize,
+      if (shadows) scene.shadowLevel else 0f,
+    )
+  } else if (shadows) {
+    drawBuildingShadows(scene.layer.heights, scene.tileSize, scene.shadowLevel)
+  }
+}
+
+// over the shadows of the buildings, under the sprites; the shadow level is 0 at night
+private fun DrawScope.drawCloudShadows(scene: MapScene) {
+  if (scene.cloudShadows && scene.shadowLevel > 0f) {
+    drawCloudShadows(
+      scene.layer.image.width / SHEET_TILE,
+      scene.layer.image.height / SHEET_TILE,
+      scene.tileSize,
+      scene.cloudMillis,
+      scene.shadowLevel,
+    )
+  }
+}
+
+// over the sprites, under the cursor, the planned tiles and the chalk; a map seen from tiles of 16
+// screen pixels up costs nothing
+private fun DrawScope.drawHighClouds(scene: MapScene) {
+  if (!scene.highClouds) {
+    return
+  }
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  val strength = Altitude.strengthOf(scene.tileSize * hypot(device[0], device[3]))
+  if (strength > 0f) {
+    val tile = scene.tileSize.toFloat()
+    drawHighClouds(
+      CloudSky(
+        scene.layer.image.width / SHEET_TILE,
+        scene.layer.image.height / SHEET_TILE,
+        scene.tileSize,
+        scene.cloudMillis,
+        scene.shadowLevel,
+        strength,
+        scene.originX / tile,
+        scene.originY / tile,
+        scene.cursor?.area?.let { Offset(it.x + it.width / 2f, it.y + it.height / 2f) },
+      )
+    )
+  }
+}
+
+// over the tiles, under the sprites
 private fun DrawScope.drawSmog(scene: MapScene) {
   val smog = scene.smog ?: return
   val columns = scene.layer.image.width / SHEET_TILE
@@ -129,6 +251,42 @@ private fun DrawScope.drawSmog(scene: MapScene) {
     drawSmogByShader(smog, columns, rows, scene.tileSize)
   } else {
     drawSmogPicture(smog, columns, rows, scene.tileSize)
+  }
+}
+
+// over the smog, under the sprites; a city without fire costs nothing
+private fun DrawScope.drawFire(scene: MapScene) {
+  if (scene.fireLight && scene.layer.fires.burning > 0) {
+    drawFireGlow(scene.layer.fires.picture(), scene.tileSize, scene.fireMillis)
+  }
+}
+
+// over the fire, under the sprites; a city without radioactive tiles costs nothing
+private fun DrawScope.drawRadiation(scene: MapScene) {
+  if (scene.radiation && scene.layer.radiation.glowing > 0) {
+    drawRadiationGlow(scene.layer.radiation.picture(), scene.tileSize, scene.radiationMillis)
+  }
+}
+
+// over the fire, under the sprites; a city by day or without a lamp costs nothing
+private fun DrawScope.drawNightLights(scene: MapScene) {
+  if (scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0) {
+    drawNightLights(scene.layer.lights, scene.tileSize, scene.lightLevel)
+  }
+}
+
+// over the night lights, under the sprites; a city by day or without a lamp or water costs nothing
+private fun DrawScope.drawWaterMirror(scene: MapScene) {
+  if (
+    scene.waterMirror && scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0
+  ) {
+    drawWaterMirror(
+      scene.layer.lights,
+      scene.layer.waterMask(),
+      scene.tileSize,
+      scene.lightLevel,
+      scene.mirrorMillis,
+    )
   }
 }
 
@@ -253,13 +411,50 @@ internal fun DrawScope.drawSprites(
   tile: Int,
   scaling: MapScaling,
   glidePermille: Int = 1000,
+  heightScale: Boolean = false,
+  calmZoomOut: Boolean = false,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
     val area = spriteArea(sprite, image, tile, glidePermille)
-    drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
+    val scale = if (heightScale) SpriteAltitude.scaleOf(altitudeOf(sprite).toFloat()) else 1f
+    // a picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader does
+    val averaged = calmZoomOut && isZoomedOut(tile)
+    if (scale == 1f && !averaged) {
+      drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
+    } else {
+      // the GPU scales the picture by linear filtering; no scaled copy is made
+      val grown = grownAround(area, scale)
+      drawImage(
+        image,
+        IntOffset.Zero,
+        IntSize(image.width, image.height),
+        grown.topLeft,
+        grown.size,
+        filterQuality = if (averaged) FilterQuality.Medium else FilterQuality.Low,
+      )
+    }
   }
+}
+
+// whether tiles of [tile] pixels of the map are smaller than 16 pixels of the screen, which the
+// display and the zoom of the map scale the canvas to
+private fun DrawScope.isZoomedOut(tile: Int): Boolean {
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  return ZoomOutSampling.samplesPerAxis(tile * hypot(device[0], device[3]).toDouble()) > 1
+}
+
+private fun altitudeOf(sprite: SpriteView): Int =
+  SpriteAltitude.altitudeOf(sprite.kind, sprite.frame)
+
+/** [area] scaled by [scale] around its middle. */
+internal fun grownAround(area: IntRect, scale: Float): IntRect {
+  val width = Math.round(area.width * scale)
+  val height = Math.round(area.height * scale)
+  val left = area.left + (area.width - width) / 2
+  val top = area.top + (area.height - height) / 2
+  return IntRect(left, top, left + width, top + height)
 }
 
 /**
@@ -318,4 +513,33 @@ private fun DrawScope.fill(color: Color, left: Int, top: Int, width: Int, height
     topLeft = Offset(left.toFloat(), top.toFloat()),
     size = Size(width.toFloat(), height.toFloat()),
   )
+}
+
+// over the night lights and the mirror, under the sprites; a map without a bounce costs nothing
+private fun DrawScope.drawBounces(scene: MapScene) {
+  scene.bounces?.forEachBounce { x, y, width, height, scale ->
+    drawBounce(scene, IntRect(x, y, x + width, y + height), scale)
+  }
+}
+
+// the tiles of the area once more, scaled around its middle and clipped to the scaled area, so that
+// the map below stays as it is
+private fun DrawScope.drawBounce(scene: MapScene, area: IntRect, scale: Float) {
+  val tile = scene.tileSize
+  val pivot = Offset((area.left + area.right) * tile / 2f, (area.top + area.bottom) * tile / 2f)
+  val halfWidth = area.width * tile * scale / 2
+  val halfHeight = area.height * tile * scale / 2
+  clipRect(pivot.x - halfWidth, pivot.y - halfHeight, pivot.x + halfWidth, pivot.y + halfHeight) {
+    scale(scale, pivot) {
+      drawTiles(
+        scene,
+        IntRect(
+          area.left * SHEET_TILE,
+          area.top * SHEET_TILE,
+          area.right * SHEET_TILE,
+          area.bottom * SHEET_TILE,
+        ),
+      )
+    }
+  }
 }

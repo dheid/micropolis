@@ -211,6 +211,16 @@ touches. Both are free, change nothing in the city and are chosen in the palette
 Enter puts them down, the arrows draw and Enter lifts them (Esc drops the line). **View → Chalk Overlay** hides the
 chalk without losing it. It is not saved: a new or loaded city starts without any.
 
+**View → Photo Mode** (F12) hides the menus, tool bar and panels and keeps the map and a small bar. Frame the view
+with the mouse wheel, the scroll bars or the arrow keys, choose the current view or the whole map, a size of 1, 2 or 4
+times the classic tile size and whether the chalk is in the picture, and press **Save Picture** for a PNG file with all
+effects that are switched on, without cursor and tool preview. The game stands still while the mode is on; Esc leaves
+it.
+
+On the first start the welcome dialog stands in front of a living city: Berlin in the modern look, dimmed, slowly
+drifting, with the map effects you switched on. It is a still picture with reduced motion, with the Battery Saver
+active and without a GPU, and it goes when the dialog closes.
+
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.
 
@@ -230,6 +240,21 @@ superset with its own graphics (none are drawn yet, so it looks the same) and ch
 that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
 **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look and the light of the time of day, which
+works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
+movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
+overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
+terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, shimmering hot air above fires and power plants, the light
+of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
+the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
+Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
+**Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
+**Custom** is what you get by changing a single switch. The night look and the light of the time of day stay as you
+set them under every quality. The game steps the quality down by itself, one level at a time, when the map runs slowly
+(an average of more than 25 milliseconds a frame over 120 frames), and says so once in the message area; it steps up
+again at the next start or when you save the settings. Without a graphics card the quality is Off, so only the night look remains, and with the battery saver only those that need no frames of their own.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
 Police and fire stations protect what they reach along roads, 32 road tiles deep: a station at a junction protects more

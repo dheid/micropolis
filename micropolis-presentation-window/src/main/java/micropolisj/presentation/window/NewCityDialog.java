@@ -15,6 +15,7 @@ import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSet
 import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import kotlin.Unit;
 import lombok.AccessLevel;
@@ -32,6 +33,7 @@ import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.newcity.NewCityParts;
+import micropolisj.presentation.compose.title.TitleScreen;
 import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
@@ -47,12 +49,26 @@ final class NewCityDialog {
   private final CityFiles files;
   private final SettingsActions preferences;
   private final float zoom;
+  private final TitleScreen title;
+  private final BooleanSupplier batterySaving;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
    * closed.
    */
   CompletionStage<Unit> show(boolean showCancelOption) {
+    if (showCancelOption) {
+      return open(true);
+    }
+    // the first start: a living city shows behind the dialog and goes when the dialog closes
+    title.show(
+        settings.getOptions().effectsOn(),
+        settings.getOptions().reducedMotion(),
+        batterySaving.getAsBoolean());
+    return open(false).whenComplete((closed, error) -> title.hide());
+  }
+
+  private CompletionStage<Unit> open(boolean showCancelOption) {
     return showNewCityDialog(
         host, preferences.currentTheme(), zoom, close -> parts(close, showCancelOption));
   }

@@ -22,6 +22,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.loop;
   exports micropolisj.presentation.client.map;
   exports micropolisj.presentation.client.maplook;
+  exports micropolisj.presentation.client.maplook.light;
   exports micropolisj.presentation.client.menu;
   exports micropolisj.presentation.client.minimap;
   exports micropolisj.presentation.client.sidepanel;
@@ -43,6 +44,11 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.text;
   exports micropolisj.presentation.client.tool;
   exports micropolisj.presentation.client.update;
+  exports micropolisj.presentation.client.maplook.terrain;
+  exports micropolisj.presentation.client.maplook.motion;
+  exports micropolisj.presentation.client.maplook.effect;
+  exports micropolisj.presentation.client.photo;
+  exports micropolisj.presentation.client.title;
 
   // Jackson reads the answer of GitHub into the records of the check
   opens micropolisj.presentation.client.update to

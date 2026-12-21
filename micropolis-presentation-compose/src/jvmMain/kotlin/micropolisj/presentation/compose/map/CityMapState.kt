@@ -1,13 +1,17 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.time.Clock
 import java.util.Random
+import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkBoard
 import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
@@ -15,23 +19,54 @@ import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.FireworkShow
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.client.particle.ParticleField
+import micropolisj.presentation.client.maplook.effect.CityMood
+import micropolisj.presentation.client.maplook.effect.EffectScreen
+import micropolisj.presentation.client.maplook.effect.MapEffects
+import micropolisj.presentation.client.maplook.effect.MiniMapLook
+import micropolisj.presentation.client.maplook.effect.ViewGlider
+import micropolisj.presentation.client.maplook.light.BuildingShadow
+import micropolisj.presentation.client.maplook.light.DayLightClock
+import micropolisj.presentation.client.maplook.light.LightLevel
+import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
+import micropolisj.presentation.client.maplook.motion.ChimneySmoke
+import micropolisj.presentation.client.maplook.motion.FireSparks
+import micropolisj.presentation.client.maplook.motion.GrowthSparkles
+import micropolisj.presentation.client.maplook.motion.MonsterSteps
+import micropolisj.presentation.client.maplook.motion.SpriteTrails
+import micropolisj.presentation.client.maplook.motion.StadiumFlashes
+import micropolisj.presentation.client.maplook.motion.TornadoDebris
+import micropolisj.presentation.client.maplook.motion.Wildlife
+import micropolisj.presentation.client.particle.ParticleMix
+import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.ColorGradeEffect
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ShockWaveEffect
 import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
+import micropolisj.presentation.compose.motion.FrameCountingSource
+import micropolisj.presentation.compose.motion.HeatHazeEffect
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
  * on it ([motion]), the cursor and the preview of the tools ([tools]), how its pictures are scaled
  * and what the input is handed to. The front end reads and changes it on the UI thread only.
  */
-public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) {
+public class CityMapState
+@JvmOverloads
+constructor(
+  city: MapSource,
+  tileSize: Int,
+  scheduler: Scheduler,
+  clock: Clock = Clock.systemDefaultZone(),
+) : EffectScreen {
   private val frames = TileFrames.load()
   private var shownPictures: MapPictures by mutableStateOf(picturesOf(GraphicsSet.classic()))
   private var layer: MapLayer? = null
@@ -78,6 +113,9 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
   /** Whether the sprites glide from their last position to the new one instead of jumping. */
   public var smoothSprites: Boolean by mutableStateOf(false)
 
+  /** Whether the airplane and the helicopter look larger the higher they fly; it needs a GPU. */
+  public var spriteHeightScale: Boolean by mutableStateOf(false)
+
   /** Run over the tiles and sprites, one after the other, when a GPU draws. */
   internal var postEffects: List<MapPostEffect> by mutableStateOf(emptyList())
 
@@ -120,7 +158,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /**
    * Lists the effects that are switched on, in their fixed order: shock wave, ripple, moonlight,
-   * glow, tilt shift. Every switch calls it.
+   * glow, tilt shift, heat haze. Every switch calls it.
    */
   private fun arrangeEffects() {
     postEffects =
@@ -128,6 +166,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
         shockWave.effect.takeIf { isWaveRunning },
         bloom.takeIf { isGlowOn },
         tiltShiftLens.takeIf { isTiltShiftOn },
+        heatHazeEffect.effect.takeIf { isHazeShown },
+        colorGrade.effect.takeIf { isMoodOn },
       )
   }
 
@@ -177,7 +217,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     MapPictures(SpriteImages(set), GhostTiles(frames, TileSheets(set)))
 
   /** The particles that lie over the map; none are drawn without one. */
-  public var particles: ParticleField? by mutableStateOf(null)
+  public var particles: ParticleSource? by mutableStateOf(null)
 
   /** Whether the particles move, which only the state of the game decides. */
   public var particlesRunning: Boolean by mutableStateOf(false)
@@ -202,12 +242,16 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
     query.dismiss()
     chalk.wipe()
     city = newCity
+    tilesReplaced()
   }
 
   /** Stops the shake and the glide and lets the bolt of zones without power show steadily. */
   public fun setReducedMotion(reduced: Boolean) {
     motion.setReducedMotion(reduced)
     isMotionReduced = reduced
+    if (!reduced) {
+      tilesReplaced()
+    }
     if (reduced) {
       particlesRunning = false
       fireworks = null
@@ -217,7 +261,8 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
 
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
   internal fun layerOf(shown: MapSource, withoutCars: Boolean = false): MapLayer =
-    MapLayer(shown, motion, frames, sheets, tint, withoutCars).also { layer = it }
+    MapLayer(shown, motion, frames, sheets, tint, withoutCars, ::tileChanged, ::tilesReplaced)
+      .also { layer = it }
 
   /** The layer is not drawn any more. */
   internal fun release(released: MapLayer) {
@@ -238,4 +283,525 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       } else {
         MapScaling.PIXELATED
       }
+
+  /** Whether brightness and hue of land, woods and water drift over large patches; needs a GPU. */
+  public var groundVariation: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether soft smoke rises from working coal power plants and industrial zones; it needs a GPU.
+   */
+  public var chimneySmoke: Boolean by mutableStateOf(false)
+
+  /** The seed of the random wind of the smoke, so that it looks the same every time. */
+  private val smokeSeed = 1211L
+
+  private val chimneys by lazy { ChimneySmoke({ this.city.tiles() }, view, Random(smokeSeed)) }
+
+  /** The seed of the random scatter of the sparks, so that it looks the same every time. */
+  private val sparkSeed = 1220L
+
+  private val sparks by lazy { FireSparks({ this.city.tiles() }, view, Random(sparkSeed)) }
+
+  /**
+   * What the particle layer draws: [particles] and the smoke of the chimneys, as far as its switch
+   * is on and [gpu] is there; none if there is nothing. Later effects append their source here.
+   */
+  internal fun particlesToShow(gpu: Boolean): ParticleSource? {
+    val sources =
+      listOfNotNull(
+        particles,
+        chimneys.takeIf { chimneySmoke && gpu },
+        sparks.takeIf { fireLight && gpu },
+        trails.takeIf { spriteTrails && gpu },
+        birds.takeIf { wildlife && gpu },
+        flashes.takeIf { wildlife && gpu },
+        feedbackSource.takeIf { isFeedbackOn && gpu },
+        growth.takeIf { isGrowthOn && gpu },
+        debris.takeIf { disasterEffects && gpu },
+        steps.takeIf { disasterEffects && gpu },
+      )
+    return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
+  }
+
+  /**
+   * Whether the borders between land, woods and water wander instead of following the grid of
+   * tiles; needs a GPU.
+   */
+  public var softBorders: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the crowns of trees sway in the wind; it needs a GPU and follows the tile loops, so it
+   * draws no frame of its own and stands still with reduced motion.
+   */
+  public var swayingTrees: Boolean by mutableStateOf(false)
+  /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
+  public var fireLight: Boolean by mutableStateOf(false)
+
+  private val dayLightClock = DayLightClock(clock, scheduler) { dayLightMix = it }
+  private var isDayLightOn = false
+
+  /**
+   * The light of the day the tile shader draws with, or null while [dayLight] is off. A new one
+   * changes no tint, so the atlas of the map is not built anew.
+   */
+  public var dayLightMix: LightMix? by mutableStateOf(null)
+    private set
+
+  /**
+   * Whether the light of the map follows the local time of the computer, not that of the city: cool
+   * at dawn, clear by day, red at dusk and blue at night. It is right at once and changes at the
+   * next step of the day. The tile shader draws it, so it needs a GPU and is left out without one.
+   */
+  public var dayLight: Boolean
+    get() = isDayLightOn
+    set(value) {
+      isDayLightOn = value
+      dayLightMix = null
+      dayLightClock.setActive(value)
+    }
+
+  /** Tells the map that the date of the city changed, which is when a zone may have got power. */
+  public fun showDate() {
+    // a zone gets its power without a new tile, which the light picture would not see
+    if (nightLights) {
+      layer?.lights?.markAll()
+    }
+    if (darkWithoutPower) {
+      layer?.windows?.markAll()
+    }
+  }
+
+  /**
+   * Whether the map is dark, so that cars switch their headlights on: with the light of the day
+   * from its phase, otherwise from the night tint.
+   */
+  internal fun isNight(gpu: Boolean): Boolean {
+    val mix = dayLightMix
+    if (gpu && mix != null) {
+      return dayLightClock.isNight
+    }
+    return tint === NightTint.night()
+  }
+
+  /**
+   * Whether the ship leaves a wake, the airplane a trail and the helicopter dust on the ground; it
+   * needs a GPU, and the traces follow the sprites as they glide.
+   */
+  public var spriteTrails: Boolean by mutableStateOf(false)
+
+  /** How far the sprites have glided, in thousandths, which the map sets while it is shown. */
+  internal var glidePermille: () -> Int = { FULL_GLIDE }
+
+  private val trails by lazy {
+    SpriteTrails({ this.city.sprites().get() }, { this.city.tiles() }, view) { glidePermille() }
+  }
+
+  /** Whether a sprite is shown that leaves traces, so that frames are needed to make them. */
+  internal fun spritesLeaveTraces(): Boolean = spriteTrails && trails.isLeavingTraces()
+
+  /**
+   * Whether street lamps and floodlights light the night, fading in with the dusk; it needs a GPU
+   * and draws no frame of its own.
+   */
+  public var nightLights: Boolean by mutableStateOf(false)
+
+  /** How far the lights burn, from 0 by day to 1 at night; see [LightLevel]. */
+  internal fun lightLevel(gpu: Boolean): Float {
+    val mix = dayLightMix
+    if (gpu && mix != null) {
+      return LightLevel.forMix(mix)
+    }
+    return if (gpu && tint === NightTint.night()) 1f else 0f
+  }
+
+  /**
+   * Whether the lights of the night are mirrored in the water, with a waver; it works only while
+   * [nightLights] is on and it is night, needs a GPU and draws ten frames a second while lit water
+   * may be in view. With reduced motion the reflection stands still.
+   */
+  public var waterMirror: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether flocks of birds cross woods and water now and then and camera flashes sparkle in the
+   * full stadium; it needs a GPU.
+   */
+  public var wildlife: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether a thin line of foam swells and ebbs on the water along every shore; it needs a GPU,
+   * follows the tile loops, so it draws no frame of its own, and stands still at half strength with
+   * reduced motion.
+   */
+  public var surf: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether tall buildings throw a soft shadow onto their neighbors, from the upper left; it needs
+   * a GPU, follows the tiles, so it draws no frame of its own, and weakens with the low sun of dawn
+   * and dusk and is gone at night.
+   */
+  public var buildingShadows: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the preview of a tool glows with a soft outline that pulses where the tool can build
+   * and shows a hatched fill with a broken outline where it cannot; it needs a GPU, pulses only
+   * while the game runs and stands still at full strength with reduced motion.
+   */
+  public var glowingPreview: Boolean by mutableStateOf(false)
+
+  /** How strong the shadows are, from 0 at night to 1 by day; see [BuildingShadow]. */
+  internal fun shadowLevel(gpu: Boolean): Float {
+    val mix = dayLightMix
+    return when {
+      !gpu -> 0f
+      mix != null -> BuildingShadow.forMix(mix)
+      tint === NightTint.night() -> 0f
+      else -> 1f
+    }
+  }
+
+  /**
+   * Whether a narrow soft shade darkens the foot of everything that stands up and the land along
+   * the water, from the heights of the tiles; it needs a GPU, shows by night too and follows the
+   * tiles, so it draws no frame of its own.
+   */
+  public var contactShadows: Boolean by mutableStateOf(false)
+
+  /** The seed of the random flocks, so that the birds fly the same way every time. */
+  private val birdSeed = 1215L
+
+  private val birds by lazy { Wildlife({ this.city.tiles() }, view, Random(birdSeed)) }
+
+  private val flashes by lazy { StadiumFlashes({ this.city.tiles() }, view, Random(birdSeed)) }
+
+  /** Whether ships, planes and helicopters cast a shadow; a GPU blurs it. */
+  public var spriteShadows: Boolean by mutableStateOf(false)
+
+  /** Whether a shader draws the mini map (#1235). */
+  public var gpuMiniMap: Boolean by mutableStateOf(false)
+
+  /**
+   * The look of the mini map, or null while the switch is off: lit like the large map (the light of
+   * the day, else the night tint), and moving only while the particles run and motion is not
+   * reduced. The overlays and the legend keep their colors; the mini map leaves the tint out there.
+   */
+  public fun miniMapLook(): MiniMapLook? {
+    if (!gpuMiniMap) {
+      return null
+    }
+    val mix = dayLightMix
+    val light =
+      when {
+        mix != null -> MiniMapLook.ofMix(mix)
+        tint === NightTint.night() -> MiniMapLook.night()
+        else -> MiniMapLook.neutral()
+      }
+    return light.withMoving(particlesRunning && !isMotionReduced)
+  }
+
+  /** Whether the overlay sections of the mini map are blended instead of drawn as squares. */
+  public var smoothOverlay: Boolean by mutableStateOf(false)
+
+  /** The shadow the scene draws: none, plain without a GPU, blurred with one. */
+  internal fun spriteShadow(gpu: Boolean): SpriteShadow =
+    when {
+      !spriteShadows -> SpriteShadow.NONE
+      gpu -> SpriteShadow.SOFT
+      else -> SpriteShadow.HARD
+    }
+
+  /**
+   * Hands the switches of the player to the effects above, as far as the state of the game allows.
+   */
+  public val effects: MapEffects = MapEffects(this)
+
+  /**
+   * Switches one effect of [MapEffect]; a new constant needs its branch here, which the compiler
+   * demands.
+   */
+  override fun show(effect: MapEffect, shown: Boolean) {
+    when (effect) {
+      MapEffect.NIGHT_LOOK -> tint = if (shown) NightTint.night() else TileTints.none()
+      MapEffect.SPRITE_SHADOWS -> spriteShadows = shown
+      MapEffect.SMOOTH_SPRITES -> smoothSprites = shown
+      MapEffect.SMOG -> smog = shown
+      MapEffect.WATER_SHIMMER -> waterShimmer = shown
+      MapEffect.TILT_SHIFT -> tiltShift = shown
+      MapEffect.GLOW -> glow = shown
+      MapEffect.SHOCK_WAVES -> shockWaves = shown
+      MapEffect.SMOOTH_OVERLAYS -> smoothOverlay = shown
+      MapEffect.FIREWORKS -> celebrations = shown
+      MapEffect.FLOOD_ANIMATION -> floodAnimation = shown
+      MapEffect.DRIVING_CARS -> drivingCars = shown
+      MapEffect.GROUND_VARIATION -> groundVariation = shown
+      MapEffect.SOFT_BORDERS -> softBorders = shown
+      MapEffect.SPRITE_HEIGHT_SCALE -> spriteHeightScale = shown
+      MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
+      MapEffect.SWAYING_TREES -> swayingTrees = shown
+      MapEffect.FIRE_LIGHT -> fireLight = shown
+      MapEffect.DAY_LIGHT -> dayLight = shown
+      MapEffect.SPRITE_TRAILS -> spriteTrails = shown
+      MapEffect.NIGHT_LIGHTS -> nightLights = shown
+      MapEffect.WATER_MIRROR -> waterMirror = shown
+      MapEffect.WILDLIFE -> wildlife = shown
+      MapEffect.SURF -> surf = shown
+      MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
+      MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
+      MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
+      MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
+      MapEffect.CONTACT_SHADOWS -> contactShadows = shown
+      MapEffect.PREVIEW_GLOW -> glowingPreview = shown
+      MapEffect.WATER_DEPTH -> waterDepth = shown
+      MapEffect.VIEW_GLIDE -> glidingView = shown
+      MapEffect.CLOUD_SHADOWS -> cloudShadows = shown
+      MapEffect.CALM_ZOOM_OUT -> calmZoomOut = shown
+      MapEffect.BLENDED_ANIMATIONS -> blendedAnimations = shown
+      MapEffect.DARK_WITHOUT_POWER -> showDarkWithoutPower(shown)
+      MapEffect.GPU_MINI_MAP -> gpuMiniMap = shown
+      MapEffect.HEAT_HAZE -> heatHaze = shown
+      MapEffect.MOOD_COLORS -> moodColors = shown
+      MapEffect.HIGH_CLOUDS -> highClouds = shown
+    }
+  }
+
+  override fun showWatched(watched: Boolean) {
+    dayLightClock.setWatched(watched)
+  }
+
+  override fun showMotion(moving: Boolean) {
+    particlesRunning = moving
+    if (moving) {
+      tilesReplaced()
+    }
+  }
+
+  private var isFeedbackOn by mutableStateOf(false)
+
+  /** The seed of the random dust, so that it looks the same every time. */
+  private val dustSeed = 1216L
+
+  private val feedback by lazy { BuildFeedback(view, Random(dustSeed)) }
+
+  /** How often the dust and the bounce took a step, which the map reads to draw them anew. */
+  internal var feedbackFrames: Int by mutableIntStateOf(0)
+    private set
+
+  /** How often a tool was answered, which starts the frames of the particles after they rested. */
+  internal var feedbackCalls: Int by mutableIntStateOf(0)
+    private set
+
+  private val feedbackSource by lazy { FrameCountingSource(feedback) { feedbackFrames++ } }
+
+  /**
+   * Whether a tool that builds or bulldozes is answered with a puff of dust and a small bounce of
+   * its tiles; it needs a GPU and draws frames only while the dust lives. Switching it off drops
+   * what lives.
+   */
+  public var buildFeedback: Boolean
+    get() = isFeedbackOn
+    set(value) {
+      if (!value) {
+        feedback.clear()
+      }
+      isFeedbackOn = value
+    }
+
+  /**
+   * Tells the map that [tool] was used successfully on the tiles of [area], which it answers with
+   * dust and a bounce unless the effect is off, motion is reduced or the game does not run. It
+   * never asks the city.
+   */
+  public fun toolApplied(tool: MicropolisTool, area: CityRect) {
+    if (isFeedbackOn && particlesRunning && !isMotionReduced) {
+      feedback.applied(tool, area)
+      feedbackCalls++
+    }
+  }
+
+  /** The bounces to draw, or null while the effect is off, there is no GPU or nothing moves. */
+  internal fun bouncesToShow(gpu: Boolean): BuildFeedback? = feedback.takeIf {
+    isFeedbackOn && gpu && particlesRunning && !isMotionReduced
+  }
+
+  private var isGrowthOn by mutableStateOf(false)
+
+  /** The seed of the random scatter of the sparkles, so that it looks the same every time. */
+  private val growthSeed = 1217L
+
+  private val growth by lazy { GrowthSparkles({ this.city.tiles() }, view, Random(growthSeed)) }
+
+  /** How often a rested source of sparkles got new ones, which wakes the particle layer. */
+  internal var growthCalls: Int by mutableIntStateOf(0)
+    private set
+
+  /**
+   * Whether little sparkles rise over a zone that grows to a higher density and a gray puff sinks
+   * over one that declines; it needs a GPU and draws frames only while they live. Switching it on
+   * remembers the tiles as they are, so that what stands then is no growth.
+   */
+  public var growthSparkles: Boolean
+    get() = isGrowthOn
+    set(value) {
+      if (value != isGrowthOn) {
+        isGrowthOn = value
+        growth.restart()
+      }
+    }
+
+  /**
+   * The layer of the map reports a changed tile, which a zone that grew or declined answers with
+   * sparkles, unless the effect is off, motion is reduced or the game does not run. It compares the
+   * tile with the one it remembers and never asks the engine.
+   */
+  internal fun tileChanged(x: Int, y: Int) {
+    if (isGrowthOn && particlesRunning && !isMotionReduced) {
+      val wasResting = growth.isSettled
+      growth.tileChanged(x, y)
+      if (wasResting && !growth.isSettled) {
+        growthCalls++
+      }
+    }
+  }
+
+  /** The tiles of the layer were replaced as a whole, which is no growth. */
+  internal fun tilesReplaced() {
+    if (isGrowthOn) {
+      growth.restart()
+    }
+  }
+
+  /**
+   * Whether the tornado whirls dust and debris, the monster stirs rings of foam or dust with its
+   * steps and radioactive tiles glow green; it needs a GPU, and the glow stands still with reduced
+   * motion.
+   */
+  public var disasterEffects: Boolean by mutableStateOf(false)
+
+  private val debris by lazy {
+    TornadoDebris({ this.city.sprites().get() }, view) { glidePermille() }
+  }
+
+  private val steps by lazy {
+    MonsterSteps({ this.city.sprites().get() }, { this.city.tiles() }, view) { glidePermille() }
+  }
+
+  /** Whether a tornado or a monster is shown, so that frames are needed to draw its traces. */
+  internal fun disasterInSight(): Boolean =
+    disasterEffects && !(debris.isSettled() && steps.isSettled())
+
+  /**
+   * Whether the water is light and green at the shore and darkens toward deep blue away from it,
+   * and by day small points of sunlight glitter on it; it needs a GPU. The glitter draws ten frames
+   * a second while water is in view by day and stands still with reduced motion.
+   */
+  public var waterDepth: Boolean by mutableStateOf(false)
+
+  /**
+   * How strong the glitter on the water is, from 0 at night and with reduced motion to 1 by day.
+   */
+  internal fun glitterLevel(gpu: Boolean): Float =
+    if (gpu && !isMotionReduced) 1f - lightLevel(gpu) else 0f
+
+  /**
+   * Whether the view glides when the player zooms or scrolls with the keys; it needs a GPU and
+   * jumps with reduced motion.
+   */
+  public var glidingView: Boolean by mutableStateOf(false)
+
+  /** What moves the view of the zoom steps and the keys, by glides while [glidingView] is on. */
+  public val glide: ViewGlider = ViewGlider(view)
+
+  /**
+   * Whether soft shadows of clouds drift slowly over the map, as on a summer day; it needs a GPU,
+   * draws four frames a second while the sun shines and the game runs, weakens with the low sun of
+   * dawn and dusk and is gone at night. With reduced motion the shadows stand still.
+   */
+  public var cloudShadows: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the map zoomed out below tiles of 16 screen pixels is averaged over the pixels that
+   * fall into one screen pixel instead of picking one, so that fine patterns stop shimmering while
+   * the player scrolls; it needs a GPU and costs up to 16 reads per screen pixel at the smallest
+   * tiles.
+   */
+  public var calmZoomOut: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether smoke, fire, the fountain and the other loops that flow blend from one image to the
+   * next between two steps instead of jumping; it needs a GPU, draws 20 frames a second while such
+   * a tile is in view and the game runs, and jumps as before with reduced motion.
+   */
+  public var blendedAnimations: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the map is only framed for a picture, as in photo mode: no tool is used, and neither
+   * the cursor nor the tool preview shows.
+   */
+  public var framing: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the windows of a building without power stay dark at night, so that a blackout is a
+   * dark hole in the lit city, and blink on when the power arrives; it needs a GPU. The blackout
+   * stays with reduced motion, only the blink is left out, and no frame is drawn while the game is
+   * paused or the window is hidden.
+   */
+  public var darkWithoutPower: Boolean by mutableStateOf(false)
+
+  private fun showDarkWithoutPower(shown: Boolean) {
+    darkWithoutPower = shown
+    if (shown) {
+      layer?.windows?.markAll()
+    }
+  }
+
+  /**
+   * Whether the air above fires and power plants shimmers: the picture behind it wobbles faintly,
+   * as over a hot road. It needs a GPU, bends the map only (never the interface), runs at 15 frames
+   * a second while a hot tile is in view and the game runs, and is left out with reduced motion.
+   */
+  public var heatHaze: Boolean by mutableStateOf(false)
+
+  /** The haze over the hot tiles, which the effects list holds while one is in view. */
+  internal val heatHazeEffect by lazy { HeatHazeEffect() }
+  private var isHazeShown by mutableStateOf(false)
+
+  /** Puts the haze into the effects while a hot tile is in view, or takes it out. */
+  internal fun showHeatHaze(shown: Boolean) {
+    if (shown != isHazeShown) {
+      isHazeShown = shown
+      arrangeEffects()
+    }
+  }
+
+  /** The color grade of the map: the look shown now and the look it eases toward. */
+  internal val colorGrade by lazy { ColorGradeEffect() }
+  private var isMoodOn by mutableStateOf(false)
+
+  /** Whether the colors of the map follow the mood of the city; it needs a GPU. */
+  public var moodColors: Boolean
+    get() = isMoodOn
+    set(value) {
+      isMoodOn = value
+      arrangeEffects()
+    }
+
+  /** The look the colors of the map ease toward, which follows the last score shown. */
+  public val moodTarget: CityMood
+    get() = colorGrade.target
+
+  /** Tells the map the city score of the evaluation, from 0 to 1000, which sets the mood. */
+  public fun showMood(score: Int) {
+    colorGrade.target = CityMood.forScore(score)
+  }
+
+  /**
+   * Whether a thin haze and a few clouds lie over the map when it is zoomed far out, as if the eye
+   * rose into the sky; the clouds drift with the cloud shadows, move faster than the map when it
+   * scrolls and clear away around the pointer. It needs a GPU and is gone from tiles of 16 screen
+   * pixels up; with reduced motion or a paused game the clouds stand still.
+   */
+  public var highClouds: Boolean by mutableStateOf(false)
+
+  private companion object {
+    const val FULL_GLIDE = 1000
+  }
 }

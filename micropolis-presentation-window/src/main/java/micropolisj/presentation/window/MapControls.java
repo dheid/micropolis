@@ -48,7 +48,7 @@ final class MapControls {
     this.map = map;
     this.tools = tools;
     this.settings = settings;
-    zoom = new MapZoom(map.getView(), settings);
+    zoom = new MapZoom(map.getView(), settings, map.getGlide());
     cursor = new MapCursor(map.getView(), tools);
     pie = new PieMenu(map.getView(), timers, () -> settings.getOptions().pieMenu(), choose);
     autoFollow = new AutoFollow(autoGo, tools::isDrawing, map.getView());

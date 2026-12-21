@@ -1,9 +1,14 @@
 package micropolisj.presentation.compose.dialog
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
+import micropolisj.presentation.compose.map.LocalGpuRendering
 
 /**
  * An open dialog: its title, what it shows and what its close button does; its window takes the
@@ -37,7 +42,7 @@ internal constructor(
   /** The content of the dialog. */
   @Composable
   public fun Content() {
-    show(::answer)
+    CompositionLocalProvider(LocalGpuRendering provides host.gpuRendering) { show(::answer) }
   }
 }
 
@@ -47,6 +52,9 @@ internal constructor(
  */
 public class DialogHost {
   internal val open = mutableStateListOf<OpenDialog<*>>()
+
+  /** Whether the game draws with a GPU, which the dialogs show where an effect needs one. */
+  public var gpuRendering: Boolean by mutableStateOf(false)
 
   /**
    * Opens a dialog titled [title] that shows [content], which gets the function that answers it.

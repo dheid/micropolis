@@ -15,7 +15,8 @@ class IdlePauseWatchedTest {
           blinking -> {},
           () -> false,
           () -> Speed.NORMAL,
-          (speed, waiting) -> {});
+          (speed, waiting) -> {},
+          (running, visible) -> {});
 
   @Test
   void isWatchedAsItStarts() {

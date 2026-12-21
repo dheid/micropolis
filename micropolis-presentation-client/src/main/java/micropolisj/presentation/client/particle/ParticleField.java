@@ -10,7 +10,7 @@ import lombok.Getter;
  * same random seed and calls give the same particles. It allocates nothing after its construction,
  * because a front end advances it for every frame.
  */
-public final class ParticleField {
+public final class ParticleField implements ParticleSource {
   private static final int MILLIS_PER_SECOND = 1000;
 
   private final ParticleRule rule;
@@ -38,12 +38,14 @@ public final class ParticleField {
   }
 
   /** Moves and ages the particles, drops those that are gone and then spawns new ones. */
+  @Override
   public void advance(int millis) {
     checkArgument(millis >= 0, "Time %s", millis);
     move(millis);
     spawn(millis);
   }
 
+  @Override
   public void forEach(ParticleSink sink) {
     for (int i = 0; i < count; i++) {
       sink.dot(x[i], y[i], rule.size(), rule.argb());

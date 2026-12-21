@@ -45,4 +45,9 @@ final class SwingSettingsSurface implements SettingsSurface {
   public void showReducedMotion(boolean reduced) {
     map.setReducedMotion(reduced);
   }
+
+  @Override
+  public void showEffectsChosen() {
+    map.getEffects().showEffectsChosen();
+  }
 }

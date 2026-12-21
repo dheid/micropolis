@@ -7,7 +7,9 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.BatterySaver;
+import micropolisj.presentation.client.setting.EffectQuality;
 import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.setting.MapEffect;
 import micropolisj.presentation.client.setting.WheelMode;
 
 /**
@@ -123,5 +125,15 @@ public final class SettingsModel {
 
   public void setWheel(WheelMode wheel) {
     options = options.withWheel(wheel);
+  }
+
+  /** Chooses how much of the effects of the map is on: a preset or the single switches. */
+  public void setEffectQuality(EffectQuality quality) {
+    options = options.withQuality(quality);
+  }
+
+  /** Switches an effect of the map on or off. */
+  public void setEffect(MapEffect effect, boolean on) {
+    options = options.withEffect(effect, on);
   }
 }

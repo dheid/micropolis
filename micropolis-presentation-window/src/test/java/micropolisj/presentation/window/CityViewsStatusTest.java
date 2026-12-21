@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.maplook.effect.CityMood;
 import micropolisj.presentation.client.text.GameFormats;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,16 @@ class CityViewsStatusTest {
 
     assertThat(views.messages().lines().get(0).date())
         .isEqualTo(GameFormats.date(city.getSimulation().time().getCityTime()));
+  }
+
+  @Test
+  void showsTheScoreOfTheEvaluationAsTheMoodOfTheMap() {
+    CityViews views = viewsOf(city);
+    city.getEvaluation().setCityScore(1000);
+
+    views.showCensus(city);
+
+    assertThat(views.map().getMoodTarget()).isEqualTo(CityMood.forScore(1000));
   }
 
   @Test

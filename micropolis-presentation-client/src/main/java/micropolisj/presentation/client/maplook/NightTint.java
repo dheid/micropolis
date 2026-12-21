@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NightTint {
   /** Brightness from which a pixel of a building is a light, like a lit window. */
-  private static final int LIGHT_LUMINANCE = 200;
+  public static final int LIGHT_LUMINANCE = 200;
 
   /** The frames of a small explosion, {@code TINYEXP} to {@code TINYEXP + 7}. */
   private static final int EXPLOSION_FRAMES = 8;
@@ -23,9 +23,11 @@ public final class NightTint {
 
   private static final int FLAME_MAX_BLUE = 32;
 
-  private static final int RED_PERMILLE = 350;
-  private static final int GREEN_PERMILLE = 400;
-  private static final int BLUE_PERMILLE = 620;
+  /** The share of each channel that a darkened pixel keeps, in thousandths. */
+  public static final int RED_PERMILLE = 350;
+
+  public static final int GREEN_PERMILLE = 400;
+  public static final int BLUE_PERMILLE = 620;
   private static final int WHOLE = 1000;
 
   private static final TileTint NIGHT_TINT =

@@ -4,37 +4,60 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import micropolisj.presentation.client.particle.ParticleField
+import kotlinx.coroutines.delay
+import micropolisj.presentation.client.particle.ParticleSource
 
 /** The edge of a tile in the pixels that the size of a particle is given in. */
 private const val TILE_PIXELS = 16f
 
 /**
- * The particles of [field] over the map, as squares that grow with [tileSize]. They move and ask
- * for frames only while there is a field and it is [running]; the layer takes no input and says
- * nothing to a screen reader, because it is decoration.
+ * The particles of the source [field] over the map, as squares that grow with [tileSize]. They move
+ * and ask for frames only while there is a field and it is [running] and not settled; a change of
+ * [wake] starts the frames again after the field settled. A settled field that says when it needs
+ * frames again (`nextChangeInMillis`) is waited for with one delay and no frame, [nowMillis] tells
+ * how long the wait lasted if a wake cuts it short. The layer takes no input and says nothing to a
+ * screen reader, because it is decoration. Every frame it asks for is reported to [onFrame] with
+ * the time of the frame clock in nanoseconds, which is how the speed of the frames is measured
+ * without a loop of its own.
  */
 @Composable
 internal fun ParticleLayer(
-  field: ParticleField?,
+  field: ParticleSource?,
   running: Boolean,
   tileSize: Int,
   modifier: Modifier = Modifier,
+  wake: Any? = null,
+  nowMillis: () -> Long = ::systemMillis,
+  onFrame: (Long) -> Unit = {},
 ) {
   val updates = remember { mutableIntStateOf(0) }
   val paint = remember { Paint().apply { isAntiAlias = false } }
-  LaunchedEffect(field, running) {
+  val reportFrame by rememberUpdatedState(onFrame)
+  LaunchedEffect(field, running, wake) {
     if (field == null || !running) return@LaunchedEffect
     val clock = ParticleClock()
     while (true) {
-      val millis = withFrameNanos(clock::millisDue)
+      if (field.isSettled()) {
+        // no frame while it rests: one delay up to the time it needs frames again, if it says so
+        val due = field.nextChangeInMillis()
+        if (!due.isPresent) return@LaunchedEffect
+        waitFor(field, due.asLong, nowMillis)
+        updates.intValue++
+        continue
+      }
+      val millis = withFrameNanos { now ->
+        reportFrame(now)
+        clock.millisDue(now)
+      }
       if (millis > 0) {
         field.advance(millis)
         updates.intValue++
@@ -55,3 +78,21 @@ internal fun ParticleLayer(
     }
   }
 }
+
+/**
+ * Waits for [dueMillis] without a frame and tells [field] how long it waited, also if the wait is
+ * cut short, so that a wake-up of the layer does not make a source wait the full time again.
+ */
+private suspend fun waitFor(field: ParticleSource, dueMillis: Long, nowMillis: () -> Long) {
+  val startedAt = nowMillis()
+  try {
+    delay(dueMillis)
+  } finally {
+    val waited = (nowMillis() - startedAt).coerceIn(0, dueMillis)
+    if (waited > 0) field.advance(waited.toInt())
+  }
+}
+
+private fun systemMillis(): Long = System.nanoTime() / NANOS_PER_MILLISECOND
+
+private const val NANOS_PER_MILLISECOND = 1_000_000L

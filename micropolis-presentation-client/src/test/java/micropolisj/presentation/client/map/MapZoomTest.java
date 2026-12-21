@@ -51,4 +51,30 @@ class MapZoomTest {
 
     assertThat(settings.getOptions().zoom()).isEqualTo(16);
   }
+
+  @Test
+  void leavesTheZoomOfAStepToTheMover() {
+    RecordingViewMover mover = new RecordingViewMover();
+    mover.setTargetTileSize(16);
+    new MapZoom(view, settings, mover).step(1, 50, 60);
+
+    assertThat(mover.getCalls()).containsExactly("zoom 24 50 60");
+  }
+
+  @Test
+  void zoomsFromTheSizeAGlideEndsAt() {
+    RecordingViewMover mover = new RecordingViewMover();
+    mover.setTargetTileSize(24);
+    new MapZoom(view, settings, mover).step(1, 50, 60);
+
+    assertThat(mover.getCalls()).containsExactly("zoom 32 50 60");
+  }
+
+  @Test
+  void leavesTheZoomToASizeToTheMover() {
+    RecordingViewMover mover = new RecordingViewMover();
+    new MapZoom(view, settings, mover).zoomTo(32);
+
+    assertThat(mover.getCalls()).containsExactly("zoom 32 100 80");
+  }
 }

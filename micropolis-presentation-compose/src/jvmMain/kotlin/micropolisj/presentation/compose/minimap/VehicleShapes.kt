@@ -8,9 +8,12 @@ import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import micropolisj.foundation.view.SpriteKind
+import micropolisj.presentation.client.minimap.MiniMapPulse
+import micropolisj.presentation.client.minimap.MiniMapScene
 
 private val DISASTER = Color(0xffe8261c)
 
@@ -163,4 +166,21 @@ private fun Canvas.helicopter() {
   }
   drawCircle(Offset.Zero, CABIN, paint(Color.Black, 3f))
   drawCircle(Offset.Zero, CABIN, paint(Color.White))
+}
+
+private val PULSE_COLOR = Color(0xFFFF4040)
+
+/**
+ * Draws the ring of [pulse] around the point [x], [y], [scale] times as large as on a small map at
+ * 100 %; it grows and fades, and is gone once nothing is left of it.
+ */
+internal fun DrawScope.drawPulse(x: Float, y: Float, scale: Float, pulse: MiniMapPulse) {
+  if (pulse.opacity() > 0f && pulse.radiusTiles() > 0f) {
+    drawCircle(
+      PULSE_COLOR.copy(alpha = pulse.opacity()),
+      radius = pulse.radiusTiles() * MiniMapScene.TILE_SIZE * scale,
+      center = Offset(x, y),
+      style = Stroke(width = scale),
+    )
+  }
 }

@@ -7,8 +7,10 @@ import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /** Records what the tools report, so that tests can check it. */
 class RecordingToolFeedback implements ToolFeedback {
@@ -16,6 +18,9 @@ class RecordingToolFeedback implements ToolFeedback {
   static final String BUILT_EVENT = "built";
 
   @Getter private final List<String> events = new ArrayList<>();
+
+  /** The tools that were reported as used, each with its area, apart from the other events. */
+  @Getter private final List<String> applications = new ArrayList<>();
 
   /** The answer to the demolition question; refused unless a test sets another. */
   @Setter
@@ -44,5 +49,10 @@ class RecordingToolFeedback implements ToolFeedback {
   @Override
   public void sound(Sound sound, CityLocation location) {
     events.add(sound.name());
+  }
+
+  @Override
+  public void applied(MicropolisTool tool, CityRect area) {
+    applications.add(tool.name() + " " + area);
   }
 }

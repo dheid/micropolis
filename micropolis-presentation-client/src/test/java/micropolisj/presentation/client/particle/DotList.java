@@ -7,7 +7,7 @@ import java.util.List;
 final class DotList implements ParticleSink {
   private final List<Dot> dots = new ArrayList<>();
 
-  static List<Dot> dotsOf(ParticleField field) {
+  static List<Dot> dotsOf(ParticleSource field) {
     DotList list = new DotList();
     field.forEach(list);
     return list.dots;

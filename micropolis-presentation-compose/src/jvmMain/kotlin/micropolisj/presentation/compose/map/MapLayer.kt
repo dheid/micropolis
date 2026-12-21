@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import java.util.EnumMap
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -22,15 +23,30 @@ import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.WaterShimmer
+import micropolisj.presentation.client.maplook.light.DayLight
+import micropolisj.presentation.client.maplook.light.DayPhase
+import micropolisj.presentation.client.maplook.light.WaterMirror
+import micropolisj.presentation.client.maplook.terrain.StepClock
+import micropolisj.presentation.client.maplook.terrain.WaterDepth
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
+import micropolisj.presentation.compose.light.LightPicture
+import micropolisj.presentation.compose.light.WindowPicture
+import micropolisj.presentation.compose.light.heightPicture
+import micropolisj.presentation.compose.motion.FirePicture
+import micropolisj.presentation.compose.motion.HeatPicture
+import micropolisj.presentation.compose.motion.RadiationPicture
 import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 
 /** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
 internal const val SHEET_TILE: Int = 16
 
 /** The edge of a chunk in the picture of the map, in pixels. */
 private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
+
+private const val NANOS_PER_MILLI = 1_000_000L
 
 /**
  * The tiles of [city], drawn from the [atlas], in one picture, a tile [SHEET_TILE] pixels large, as
@@ -45,12 +61,27 @@ internal class MapLayer(
   val city: MapSource,
   private val motion: MapMotion,
   private val frames: TileFrames,
-  sheets: TileSheets,
+  private val sheets: TileSheets,
   tint: TileTint,
-  withoutCars: Boolean = false,
+  private val withoutCars: Boolean = false,
+  private val onTileChanged: (Int, Int) -> Unit = { _, _ -> },
+  private val onTilesReplaced: () -> Unit = {},
+  private val nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
   val atlas = TileAtlas(frames, sheets, tint, withoutCars)
+
+  private val lightAtlases = EnumMap<DayPhase, TileAtlas>(DayPhase::class.java)
+
+  /**
+   * Every tile in the light of [phase], which the shader mixes with another one. An atlas is built
+   * when its phase is first shown and kept, so that a new moment of the day costs no atlas.
+   */
+  fun lightAtlas(phase: DayPhase): TileAtlas =
+    lightAtlases.getOrPut(phase) {
+      TileAtlas(frames, sheets, DayLight.tintOf(phase), withoutCars)
+    }
+
   private val tiles = AnimatedTiles(city.tiles())
   private val columns = tiles.width
   private val rows = tiles.height
@@ -86,6 +117,28 @@ internal class MapLayer(
     private set
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
+  private val followerNumbers by lazy { TileNumbers(tiles, motion, frames, followers = true) }
+  private val steps = StepClock()
+  private val groundMask = GroundMask(tiles, motion)
+  private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
+  private val depthMask = GroundMask(tiles, motion, WaterDepth::maskOf)
+
+  /** Which place burns, as the picture the glow shader reads. */
+  val fires = FirePicture(city.tiles())
+
+  /** Which place gives light at night, as the picture the light shader reads. */
+  val lights = LightPicture(city.tiles())
+
+  /** Which windows are dark for want of power, as the picture the tile shader reads. */
+  val windows = WindowPicture(city.tiles(), nowMillis) { !motion.isReducedMotion }
+
+  /** How high each place stands, as the picture the shadow shader reads. */
+  val heights = heightPicture(city.tiles())
+  /** Which place is radioactive, as the picture the radiation shader reads. */
+  val radiation = RadiationPicture(city.tiles())
+
+  /** How hot each place is, as the picture the heat haze reads (#1221). */
+  val heat = HeatPicture(city.tiles())
 
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
@@ -135,6 +188,15 @@ internal class MapLayer(
       }
     }
     chunks.forEach(MapChunk::changed)
+    groundMask.markAll()
+    waterMask.markAll()
+    depthMask.markAll()
+    fires.markAll()
+    lights.markAll()
+    windows.restart()
+    heights.markAll()
+    radiation.markAll()
+    heat.markAll()
     shownLoopFrames.fill(loopFrame)
     stale.fill(false)
     staleChunks.fill(false)
@@ -144,6 +206,15 @@ internal class MapLayer(
   fun redraw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
       stale[y * columns + x] = true
+      groundMask.mark(x, y)
+      waterMask.mark(x, y)
+      depthMask.mark(x, y)
+      fires.mark(x, y)
+      lights.mark(x, y)
+      windows.mark(x, y)
+      heights.mark(x, y)
+      radiation.mark(x, y)
+      heat.mark(x, y)
       staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
@@ -170,23 +241,60 @@ internal class MapLayer(
   /** The number of the tile at each place, as the picture the tile shader reads. */
   fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
 
+  /**
+   * The image that follows the tile at each place in its loop, as the picture the tile shader
+   * reads.
+   */
+  fun followers(): Bitmap = followerNumbers.picture(tilesVersion)
+
+  /**
+   * How far the loops that blend are into the step they are in, 0 to 1, from the time since the
+   * last next image and the length of the one before.
+   */
+  fun blendShare(): Float = steps.share(nowMillis()).toFloat()
+
+  /** Which place is natural ground, as the picture the ground shader reads. */
+  fun groundMask(): Image = groundMask.picture()
+
+  /** Which place holds water, as the picture the mirror shader reads. */
+  fun waterMask(): Image = waterMask.picture()
+
+  /** Which place holds water and how much, as the picture the depth shader reads. */
+  fun depthMask(): Image = depthMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
+    followerNumbers.release()
+    groundMask.release()
+    waterMask.release()
+    depthMask.release()
+    fires.release()
+    lights.release()
+    windows.release()
+    heights.release()
+    radiation.release()
+    heat.release()
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
+    onTileChanged(xpos, ypos)
   }
 
   /** How far the water has moved; it stands still with reduced motion. */
   val waterPhase: Float
     get() = WaterShimmer.phaseOf(if (motion.isReducedMotion) 0 else loopFrame)
 
+  /** Whether the player asked for less motion, so that moving effects stand still. */
+  val isReducedMotion: Boolean
+    get() = motion.isReducedMotion
+
   override fun tilesAnimated() {
     tiles.showNextFrame()
+    steps.markStep(nowMillis())
     loopFrame++
     tilesVersion++
   }
@@ -230,7 +338,9 @@ internal class MapLayer(
 
   override fun wholeMapChanged() {
     tiles.restartAll()
+    steps.reset()
     drawAll()
+    onTilesReplaced()
   }
 
   override fun spriteMoved(sprite: SpriteView) {

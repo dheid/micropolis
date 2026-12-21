@@ -15,7 +15,13 @@ class WindowReactionsTest {
   private final FakeScheduler scheduler = new FakeScheduler();
   private final SuspendableScheduler simulation = new SuspendableScheduler(scheduler);
   private final IdlePause idle =
-      new IdlePause(simulation, blinking -> {}, () -> true, () -> Speed.NORMAL, (s, w) -> {});
+      new IdlePause(
+          simulation,
+          blinking -> {},
+          () -> true,
+          () -> Speed.NORMAL,
+          (s, w) -> {},
+          (running, visible) -> {});
 
   private WindowReactions discarding(boolean discard) {
     return new WindowReactions(

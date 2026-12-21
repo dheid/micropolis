@@ -68,6 +68,9 @@ once per tick; at Slow and Super Slow the loop ticks less often than the bolt bl
 its own timer there and the blink rate stays the same. The loop can also tick less often with more steps per tick
 (`SimulationLoop.minimumTickMillis`, `LoopTick`): the simulation keeps its speed and results, but every view draws
 fewer frames, which is the largest saving left at Fast and Super Fast; the [battery saver](#battery-saver) sets it.
+The light of the day of the map follows the local time of the computer in 24 steps and draws no frame of its own: one
+wake-up per hour (`DayLightClock`, through the `Scheduler`) changes the light at the next step, and none is scheduled
+while the game is paused or the window is out of sight, after which the light catches up at once.
 
 What the game notices, by system ("focus": another window takes it, so the game counts as in the background):
 
@@ -136,6 +139,7 @@ power changes (`reloadOptions` applies it after every change of the settings):
 | Pause (`IdlePause`)      | the simulation halts in the background and when minimized, whatever "Pause in the Background" says              |
 | Smoothing (`MainWindow`) | the map scales with nearest neighbor (`BatterySaving.interpolation`) instead of bilinear                        |
 | Note (`StatusBarModel`)  | the status bar says "Battery Saver" in words, not by color                                                      |
+| Title (`TitleDrift`)     | the city behind the welcome dialog is a still picture, so its drift draws no frame                              |
 
 Nothing is stored by the measures: the smooth scaling and the pause stay as the player chose them, and the *Animation*
 switch of the Options menu (`DisplaySwitch`) is never turned on by the saver. The city advances as fast as before, because

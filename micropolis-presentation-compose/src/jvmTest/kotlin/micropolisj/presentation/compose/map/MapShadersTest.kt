@@ -23,6 +23,20 @@ class MapShadersTest {
         "glowBright",
         "shockWave",
         "fireworkBurst",
+        "groundVariation",
+        "fireGlow",
+        "nightLight",
+        "waterMirror",
+        "buildingShadow",
+        "toolPreview",
+        "radiation",
+        "contactShade",
+        "waterDepth",
+        "cloudShadow",
+        "miniMap",
+        "heatHaze",
+        "colorGrade",
+        "highCloud",
       )
   }
 

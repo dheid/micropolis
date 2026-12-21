@@ -20,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,28 +53,45 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
-import micropolisj.presentation.client.maplook.NightTint
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.effect.HeatWatch
+import micropolisj.presentation.client.maplook.light.Altitude
+import micropolisj.presentation.client.maplook.motion.BlendWatch
+import micropolisj.presentation.client.maplook.motion.FireWatch
+import micropolisj.presentation.client.maplook.motion.RadiationWatch
+import micropolisj.presentation.client.maplook.motion.WaterWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.effect.ColorGradeLoop
 import micropolisj.presentation.compose.effect.FireworksLayer
 import micropolisj.presentation.compose.effect.MapPostEffect
 import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
+import micropolisj.presentation.compose.effect.rememberBlendClock
+import micropolisj.presentation.compose.effect.rememberGlitterClock
 import micropolisj.presentation.compose.effect.rememberSpriteGlide
 import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.light.rememberCloudClock
+import micropolisj.presentation.compose.light.rememberWaterMirrorClock
+import micropolisj.presentation.compose.light.rememberWindowFlicker
+import micropolisj.presentation.compose.motion.HazeLook
+import micropolisj.presentation.compose.motion.HeatHazeLoop
+import micropolisj.presentation.compose.motion.ViewGlideLoop
+import micropolisj.presentation.compose.motion.rememberFireClock
+import micropolisj.presentation.compose.motion.rememberPreviewClock
+import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
 
 /** The cursor and the preview of the tools at one moment; every change of them is a new one. */
-private class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
+internal class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
 
 /**
  * The large map of [state]: the tiles of the city with the sprites and the cursor of the tool, with
@@ -121,6 +139,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     )
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
+  // before the first frame, so that a map without a GPU never shows what the budget leaves out
+  SideEffect { state.effects.showGpu(gpu) }
   val carsShown =
     state.drivingCars &&
       state.particlesRunning &&
@@ -128,6 +148,19 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       gpu &&
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
+  val shownParticles =
+    remember(
+      state.particles,
+      state.chimneySmoke && gpu,
+      state.fireLight && gpu,
+      state.spriteTrails && gpu,
+      state.wildlife && gpu,
+      state.buildFeedback && gpu,
+      state.growthSparkles && gpu,
+      state.disasterEffects && gpu,
+    ) {
+      state.particlesToShow(gpu)
+    }
   val traffic = rememberTraffic(city, state.view, carsShown)
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
@@ -139,6 +172,31 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       { layer.spritesVersion },
       state.smoothSprites && !state.isMotionReduced,
     )
+  SideEffect { state.glidePermille = { glide.value } }
+  // a sprite that appears starts the frames of the particles again after they settled
+  val spritesLeaveTraces =
+    remember(layer, state, gpu) {
+      derivedStateOf {
+        layer.spritesVersion
+        gpu && state.spritesLeaveTraces()
+      }
+    }
+  // a fire or chimney that comes into view, by a change or by scrolling, restarts the frames of
+  // the particles after they settled; while they run the key stays the same, so they are not reset
+  val disasterShown =
+    remember(layer, state, gpu) {
+      derivedStateOf {
+        layer.spritesVersion
+        if (gpu && state.disasterInSight()) 1 else 0
+      }
+    }
+  val particleWake =
+    remember(layer, shownParticles, view) {
+      derivedStateOf {
+        val changed = Pair(layer.tilesVersion, view.value)
+        if (shownParticles?.isSettled() == false) null else changed
+      }
+    }
   val pie = state.input?.pie
   val openPie = pie?.let { pieViewOf(it) }
   ShockWaveLoop(
@@ -148,6 +206,51 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     isOn = state.shockWaves && !state.isMotionReduced && gpu,
     pixelScale,
     state::showShockWave,
+  )
+  ColorGradeLoop(
+    state.colorGrade,
+    isGradual = state.moodColors && gpu && state.particlesRunning && !state.isMotionReduced,
+  )
+  val fireMillis = rememberFireLight(state, layer, view, gpu)
+  val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
+  val radiationMillis = rememberRadiation(state, layer, view, gpu)
+  HeatHazeLoop(
+    state.heatHazeEffect,
+    layer.heat,
+    isOn = state.heatHaze && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+    // a scroll, or a tile that turns hot or cold, asks again
+    isHot = {
+      view.value
+      layer.heat.version
+      layer.heat.hot > 0 && HeatWatch.isHazeInView(layer.city.tiles(), state.view)
+    },
+    lookOf = { heat, millis ->
+      val shown = view.value
+      HazeLook(
+        heat,
+        -shown.originX * pixelScale,
+        -shown.originY * pixelScale,
+        shown.tileSize * pixelScale,
+        millis,
+      )
+    },
+    show = state::showHeatHaze,
+  )
+  val previewMillis =
+    rememberPreviewClock(
+      shown = { tools.value.cursor != null },
+      isOn = state.glowingPreview && gpu && state.particlesRunning,
+      isReduced = state.isMotionReduced,
+    )
+  val glitterMillis = rememberGlitter(state, layer, view, gpu)
+  ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
+  val cloudMillis = rememberClouds(state, gpu, view, pixelScale)
+  val blendMillis = rememberBlend(state, layer, view, gpu)
+  rememberWindowFlicker(
+    layer.windows,
+    isOn = state.darkWithoutPower && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
   )
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
@@ -169,14 +272,41 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           // read while drawing, so that a change draws the map again without composing it again
           layer.tilesVersion
           layer.spritesVersion
+          layer.lights.version
+          layer.windows.version
           shake.value
           traffic?.moves?.intValue
-          sceneOf(state, layer, view, tools, chalk, gpu, smog, glide.value, traffic?.flow)
+          state.feedbackFrames
+          blendMillis.value
+          sceneOf(
+            state,
+            layer,
+            view,
+            tools,
+            chalk,
+            gpu,
+            smog,
+            glide.value,
+            traffic?.flow,
+            fireMillis.value,
+            mirrorMillis.value,
+            radiationMillis.value,
+            previewMillis.value,
+            glitterMillis.value,
+            cloudMillis.value,
+          )
         }
         ParticleLayer(
-          state.particles.takeUnless { state.isMotionReduced },
+          shownParticles.takeUnless { state.isMotionReduced },
           state.particlesRunning,
           view.value.tileSize,
+          wake =
+            Triple(
+              spritesLeaveTraces.value,
+              particleWake.value,
+              state.feedbackCalls + state.growthCalls + disasterShown.value,
+            ),
+          onFrame = state.effects::showFrame,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)
@@ -238,7 +368,7 @@ private fun rememberLayer(state: CityMapState, city: MapSource, withoutCars: Boo
  * is none without an effect.
  */
 @Composable
-private fun MapCanvases(
+internal fun MapCanvases(
   modifier: Modifier,
   effects: List<MapPostEffect>,
   pictures: MapPictures,
@@ -294,7 +424,9 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
       }
       var used = false
       input.guard.accept {
-        used = pieKeys.handle(event, state.view) || keys.handle(event, input.cursor, focusManager)
+        used =
+          pieKeys.handle(event, state.view) ||
+            keys.handle(event, input.cursor, focusManager, applies = !state.framing)
       }
       used
     }
@@ -352,7 +484,105 @@ private fun pieViewOf(menu: PieMenu): PieView? {
   return open
 }
 
-private fun sceneOf(
+/**
+ * The time of the flicker of the glow of fires: it runs while a fire lights the view, the glow is
+ * on and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberFireLight(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { FireWatch() }
+  return rememberFireClock(
+    burning = {
+      // a scroll or a fire that starts or ends asks again
+      view.value
+      layer.fires.version
+      layer.fires.burning > 0 && watch.isLightingView(layer.city.tiles(), state.view)
+    },
+    isOn = state.fireLight && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
+ * The time of the pulse of the radiation glow: it runs while the effect is on, a radioactive tile
+ * is in view and the game runs, and asks for no frame otherwise; with reduced motion it stays at 0.
+ */
+@Composable
+private fun rememberRadiation(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { RadiationWatch() }
+  return rememberRadiationClock(
+    glowing = {
+      // a tile that turns radioactive or clean, or a scroll, asks again
+      view.value
+      layer.radiation.version
+      layer.radiation.glowing > 0 && watch.isGlowingInView(layer.city.tiles(), state.view)
+    },
+    isOn = state.disasterEffects && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
+ * The time of the waver of the reflection of the lights in the water: it runs while the mirror is
+ * on, the lights burn, open water is in view and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberWaterMirror(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { WaterWatch() }
+  return rememberWaterMirrorClock(
+    lit = {
+      // a light that comes or goes, or a scroll, asks again
+      view.value
+      layer.lights.version
+      layer.lights.lit > 0 &&
+        state.lightLevel(gpu) > 0f &&
+        watch.isWaterInView(layer.city.tiles(), state.view)
+    },
+    isOn = state.waterMirror && state.nightLights && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
+ * The time of the glitter on the water: it runs while the effect is on, it is day, water is in view
+ * and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberGlitter(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { WaterWatch() }
+  return rememberGlitterClock(
+    lit = {
+      // a scroll or a change of the water asks again
+      view.value
+      layer.tilesVersion
+      state.glitterLevel(gpu) > 0f && watch.isWaterInView(layer.city.tiles(), state.view)
+    },
+    isOn = state.waterDepth && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+internal fun sceneOf(
   state: CityMapState,
   layer: MapLayer,
   view: State<ViewSnapshot>,
@@ -362,6 +592,12 @@ private fun sceneOf(
   smog: ImageBitmap?,
   glidePermille: Int,
   cars: TrafficFlow?,
+  fireMillis: Int,
+  mirrorMillis: Int,
+  radiationMillis: Int,
+  previewMillis: Int,
+  glitterMillis: Int,
+  cloudMillis: Int,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -371,20 +607,102 @@ private fun sceneOf(
     originY = shown.originY,
     tileSize = shown.tileSize,
     rowOffset = state.motion::rowOffset,
-    cursor = tools.value.cursor,
-    preview = tools.value.preview,
+    cursor = tools.value.cursor.takeUnless { state.framing },
+    preview = tools.value.preview.takeUnless { state.framing },
     chalk = chalk.value,
     scaling = state.scaling,
     tilesByShader = gpu,
     smog = smog,
     smogByShader = gpu,
     cars = cars,
-    night = state.tint === NightTint.night(),
+    night = state.isNight(gpu),
+    light = if (gpu) state.dayLightMix else null,
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,
+    spriteHeightScale = state.spriteHeightScale && gpu,
+    groundVariation = state.groundVariation && gpu,
+    softBorders = state.softBorders && gpu,
+    swayingTrees = state.swayingTrees && gpu,
+    fireLight = state.fireLight && gpu,
+    fireMillis = fireMillis,
+    nightLights = state.nightLights && gpu,
+    lightLevel = state.lightLevel(gpu),
+    waterMirror = state.waterMirror && gpu,
+    spriteShadows = state.spriteShadow(gpu),
+    mirrorMillis = mirrorMillis,
+    surf = state.surf && gpu,
+    bounces = state.bouncesToShow(gpu),
+    buildingShadows = state.buildingShadows && gpu,
+    shadowLevel = state.shadowLevel(gpu),
+    radiation = state.disasterEffects && gpu,
+    radiationMillis = radiationMillis,
+    contactShadows = state.contactShadows && gpu,
+    previewGlow = state.glowingPreview && gpu,
+    previewMillis = previewMillis,
+    waterDepth = state.waterDepth && gpu,
+    glitterLevel = state.glitterLevel(gpu),
+    glitterMillis = glitterMillis,
+    cloudShadows = state.cloudShadows && gpu,
+    cloudMillis = cloudMillis,
+    calmZoomOut = state.calmZoomOut && gpu,
+    blendedAnimations = blendsAnimations(state, gpu),
+    blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
+    darkWindows = state.darkWithoutPower && gpu,
+    highClouds = state.highClouds && gpu,
   )
 }
+
+// the loops blend only while the game runs, so that a paused map shows the image it stopped at
+internal fun blendsAnimations(state: CityMapState, gpu: Boolean): Boolean =
+  state.blendedAnimations && gpu && state.particlesRunning && !state.isMotionReduced
+
+/**
+ * The frames between two steps of the loops: they run while the effect is on, the game runs and a
+ * tile that blends is in view, and ask for no frame otherwise.
+ */
+@Composable
+private fun rememberBlend(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): State<Int> {
+  val watch = remember { BlendWatch() }
+  return rememberBlendClock(
+    lit = {
+      // a scroll or a change of the tiles asks again
+      view.value
+      layer.tilesVersion
+      watch.isBlendingInView(layer.city.tiles(), state.view)
+    },
+    isOn = blendsAnimations(state, gpu),
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
+ * The time of the drift of the clouds, which the cloud shadows and the clouds high up share: it
+ * runs while one of them is on and shows (the sun shines for the shadows, the map is zoomed far out
+ * for the clouds) and the game runs, and asks for no frame otherwise; with reduced motion it stays
+ * at 0.
+ */
+@Composable
+private fun rememberClouds(
+  state: CityMapState,
+  gpu: Boolean,
+  view: State<ViewSnapshot>,
+  pixelScale: Float,
+): State<Int> =
+  rememberCloudClock(
+    // a change of the light or of the zoom asks again
+    lit = {
+      (state.cloudShadows && state.shadowLevel(gpu) > 0f) ||
+        (state.highClouds && Altitude.strengthOf(view.value.tileSize * pixelScale) > 0f)
+    },
+    isOn = (state.cloudShadows || state.highClouds) && gpu && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
 
 private fun snapshotOf(tools: MapToolLayer): ToolSnapshot =
   ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null))

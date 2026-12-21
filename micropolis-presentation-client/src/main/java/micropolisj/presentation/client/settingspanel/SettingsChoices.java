@@ -12,6 +12,7 @@ import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.BatterySaver;
+import micropolisj.presentation.client.setting.EffectQuality;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.LocalizedNumbers;
 
@@ -30,6 +31,8 @@ public final class SettingsChoices {
   public static final List<InterfaceTheme> THEMES = List.of(InterfaceTheme.values());
   public static final List<WheelMode> WHEEL_MODES = List.of(WheelMode.values());
   public static final List<BatterySaver> BATTERY_SAVERS = List.of(BatterySaver.values());
+
+  public static final List<EffectQuality> EFFECT_QUALITIES = List.of(EffectQuality.values());
 
   public static final List<GameMode> GAME_MODES = List.of(GameMode.values());
 
@@ -62,6 +65,10 @@ public final class SettingsChoices {
 
   public static String batterySaverName(BatterySaver saver) {
     return STRINGS.getString("settings.battery_saver." + saver.name());
+  }
+
+  public static String effectQualityName(EffectQuality quality) {
+    return STRINGS.getString("settings.effect_quality." + quality.name());
   }
 
   public static String gameModeName(GameMode mode) {

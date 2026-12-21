@@ -4,6 +4,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.EnumSet;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.With;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
@@ -42,7 +43,9 @@ public record GameOptions(
     @With boolean cityClassProgress,
     @With boolean miniMapVehicles,
     @With GameMode newCityMode,
-    @With Set<DisplaySwitch> switchedOff) {
+    @With Set<DisplaySwitch> switchedOff,
+    @With(AccessLevel.PRIVATE) EffectQuality effectQuality,
+    @With(AccessLevel.PRIVATE) Set<MapEffect> effectsOn) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -52,10 +55,12 @@ public record GameOptions(
     checkNotNull(theme, "theme");
     checkNotNull(wheel, "wheel");
     checkNotNull(newCityMode, "newCityMode");
+    checkNotNull(effectQuality, "effectQuality");
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
     uiScale = UiScale.nearest(uiScale);
     switchedOff = Set.copyOf(switchedOff);
+    effectsOn = Set.copyOf(effectsOn);
   }
 
   public static GameOptions defaults() {
@@ -84,7 +89,9 @@ public record GameOptions(
         /* cityClassProgress= */ false,
         /* miniMapVehicles= */ false,
         GameMode.CLASSIC,
-        /* switchedOff= */ Set.of());
+        /* switchedOff= */ Set.of(),
+        EffectQuality.HIGH,
+        /* effectsOn= */ MapEffect.onByDefault());
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {
@@ -113,7 +120,9 @@ public record GameOptions(
         cityClassProgress,
         miniMapVehicles,
         newCityMode,
-        switchedOff);
+        switchedOff,
+        effectQuality,
+        effectsOn);
   }
 
   public boolean isOn(DisplaySwitch part) {
@@ -128,6 +137,34 @@ public record GameOptions(
       off.add(part);
     }
     return withSwitchedOff(off);
+  }
+
+  /** These options with that effect of the map switched on or off. */
+  public GameOptions withEffect(MapEffect effect, boolean on) {
+    Set<MapEffect> switched = EnumSet.noneOf(MapEffect.class);
+    switched.addAll(effectsOn);
+    if (on) {
+      switched.add(effect);
+    } else {
+      switched.remove(effect);
+    }
+    return withEffects(switched);
+  }
+
+  /** These options with exactly these effects of the map on; the quality is the one they match. */
+  public GameOptions withEffects(Set<MapEffect> on) {
+    return this.withEffectsOn(on).withEffectQuality(EffectPresets.qualityOf(on));
+  }
+
+  /**
+   * These options with the quality of the effects chosen: a preset switches its effects on and the
+   * others off, except the ones no preset decides on; a custom choice keeps the switches.
+   */
+  public GameOptions withQuality(EffectQuality quality) {
+    if (quality == EffectQuality.CUSTOM) {
+      return withEffectQuality(quality);
+    }
+    return withEffectsOn(EffectPresets.applying(quality, effectsOn)).withEffectQuality(quality);
   }
 
   /**

@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Random
 import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
@@ -22,6 +25,8 @@ import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.compose.TileSheets
 import org.jetbrains.skia.EncodedImageFormat
 
@@ -47,13 +52,27 @@ internal fun builtCity(watch: (City) -> Unit = {}): City {
 }
 
 /** The tiles of [city] as the large map keeps them, zones without power showing their bolt. */
-internal fun layerOf(city: City, tint: TileTint = TileTints.none()): MapLayer {
+internal fun layerOf(
+  city: City,
+  tint: TileTint = TileTints.none(),
+  nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
+  reducedMotion: Boolean = true,
+): MapLayer {
   // Compose registers its graphics with the first scene; a picture made before fails
   ImageComposeScene(1, 1) {}.close()
   val motion = MapMotion(StoppedTimer) {}
-  motion.setReducedMotion(true)
-  return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), tint)
+  motion.setReducedMotion(reducedMotion)
+  return MapLayer(
+    city.mapSource,
+    motion,
+    TileFrames.load(),
+    TileSheets(),
+    tint,
+    nowMillis = nowMillis,
+  )
 }
+
+private const val NANOS_PER_MILLI = 1_000_000L
 
 /** How many chunks of the layer hold other tiles after [change] than before. */
 internal fun MapLayer.chunksChangedBy(change: () -> Unit): Int {
@@ -87,6 +106,35 @@ internal fun sceneOf(
   smogByShader: Boolean = false,
   waterShimmer: Boolean = false,
   floodAnimation: Boolean = false,
+  groundVariation: Boolean = false,
+  softBorders: Boolean = false,
+  swayingTrees: Boolean = false,
+  fireLight: Boolean = false,
+  fireMillis: Int = 0,
+  light: LightMix? = null,
+  nightLights: Boolean = false,
+  lightLevel: Float = 0f,
+  waterMirror: Boolean = false,
+  mirrorMillis: Int = 0,
+  surf: Boolean = false,
+  bounces: BuildFeedback? = null,
+  buildingShadows: Boolean = false,
+  shadowLevel: Float = 0f,
+  radiation: Boolean = false,
+  radiationMillis: Int = 0,
+  contactShadows: Boolean = false,
+  previewGlow: Boolean = false,
+  previewMillis: Int = 0,
+  waterDepth: Boolean = false,
+  glitterLevel: Float = 0f,
+  glitterMillis: Int = 0,
+  cloudShadows: Boolean = false,
+  cloudMillis: Int = 0,
+  calmZoomOut: Boolean = false,
+  blendedAnimations: Boolean = false,
+  blendShare: Float = 0f,
+  darkWindows: Boolean = false,
+  highClouds: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -105,6 +153,35 @@ internal fun sceneOf(
     smogByShader = smogByShader,
     waterShimmer = waterShimmer,
     floodAnimation = floodAnimation,
+    groundVariation = groundVariation,
+    softBorders = softBorders,
+    swayingTrees = swayingTrees,
+    fireLight = fireLight,
+    fireMillis = fireMillis,
+    light = light,
+    nightLights = nightLights,
+    lightLevel = lightLevel,
+    waterMirror = waterMirror,
+    mirrorMillis = mirrorMillis,
+    surf = surf,
+    bounces = bounces,
+    buildingShadows = buildingShadows,
+    shadowLevel = shadowLevel,
+    radiation = radiation,
+    radiationMillis = radiationMillis,
+    contactShadows = contactShadows,
+    previewGlow = previewGlow,
+    previewMillis = previewMillis,
+    waterDepth = waterDepth,
+    glitterLevel = glitterLevel,
+    glitterMillis = glitterMillis,
+    cloudShadows = cloudShadows,
+    cloudMillis = cloudMillis,
+    calmZoomOut = calmZoomOut,
+    blendedAnimations = blendedAnimations,
+    blendShare = blendShare,
+    darkWindows = darkWindows,
+    highClouds = highClouds,
   )
 
 /**
@@ -133,3 +210,7 @@ internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): Buffe
     }
   return ImageIO.read(ByteArrayInputStream(png.bytes))
 }
+
+/** A clock that stands at [hour] o'clock local time, whatever the real time is. */
+internal fun clockAt(hour: Int): Clock =
+  Clock.fixed(LocalDate.EPOCH.atTime(hour, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)

@@ -109,6 +109,49 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 4. **Texts** `rule.<NAME>` in all locales, and `rule.<NAME>.shortcut` in `GuiStrings.properties`, because every menu item
    has a shortcut. **Options → Game Mode** lists every constant of `CityRule` by itself (`ModeMenu`).
 
+## Add an effect of the map
+
+An effect of the modern mode that only changes the look (a shader, a layer, a tint) is no rule and gets a switch of its
+own in **Settings → Modern Mode Effects**, on at first. All switches share one list, so a new effect adds one entry
+per place and the settings, the stored preferences and the gate need no further code:
+
+1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
+   does nothing in the classic mode.
+2. **The constant** in `MapEffect` (`micropolis-presentation-client`, `setting`): `MapEffect(key, GpuUse,
+   animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
+   and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
+   that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
+   the stored preference `effect_<key>` and the text. A new effect is on by default (`MapEffect.isOnByDefault`, which
+   lists the two exceptions, the night look and the day light, in one place); an effect that changes how the whole city
+   looks needs a reason to be added there.
+3. **The branch** in `CityMapState.show` (a `when` over `MapEffect`, which the compiler demands) that sets the property.
+   The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
+4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant
+   (`EffectRows`) and states the GPU note from `GpuUse`, so it needs no change.
+5. **Tests**: add the constant to the table of `CityMapEffectSwitchTest`; `MapEffectSettingTest` and `MapEffectTest`
+   cover the round trip and the text by themselves.
+6. **The quality presets** (`EffectQuality`, `EffectPresets`, **Effect Quality** above the switches) need no code for a new
+   effect, because the effect itself decides: `MapEffect.isPreset` (every effect that is on by default, so every one
+   but the night look and the day light) puts it into **High**, and `MapEffect.isInLowQuality` puts it into **Low** if
+   it is a preset effect with `animates` false (or one of the `BURSTS` that draw a short burst of frames only after
+   an action of the player, as the dust of building). So `animates` is also the way to say that an effect keeps a
+   frame loop of its own, which **Low** leaves out and which the game drops first when the frames are slow. Add the
+   constant to the lists of `EffectPresetsTest` (the pinned members of **Low**), and only an effect that must
+   stay out of the presets (it changes how the whole city looks) joins `OFF_BY_DEFAULT`.
+
+Photo mode (`compose.photo.MapPhotos`) draws its pictures with the same `sceneOf` as the window, so a property that
+`sceneOf` passes on shows in the picture without more code; an effect with a layer of its own (particles, overlays)
+needs a branch there too.
+
+`EffectGate` also decides `CityMapState.particlesRunning` (the particles and cars move), so an effect that draws frames
+asks `particlesRunning`, never the window.
+
+The game steps the quality down by itself (`EffectBudget`, held by `MapEffects`): without a GPU the highest quality
+allowed is **Off**, with the battery saver **Low**, and each sample of 120 frames (`FrameMeter`) that averages more than
+25 ms lowers it by one more level, until the player saves the settings (`SettingsSurface.showEffectsChosen`) or restarts.
+The frames are measured where the map already asks for them, in `ParticleLayer` (`onFrame`); nothing draws, so nothing
+is measured, and no loop or timer of its own runs for it.
+
 ## Known friction
 
 Places that cost the most work for a new feature, in the order a contributor meets them:

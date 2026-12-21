@@ -45,4 +45,9 @@ final class RecordingSettingsSurface implements SettingsSurface {
   public void showReducedMotion(boolean reduced) {
     calls.add("motion " + reduced);
   }
+
+  @Override
+  public void showEffectsChosen() {
+    calls.add("effects chosen");
+  }
 }

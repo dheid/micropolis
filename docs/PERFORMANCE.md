@@ -95,6 +95,10 @@ Rules:
   - With a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`,
     `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on. With a software renderer, during
     a shake and in the playtest pictures it draws the chunks.
+  - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile
+    shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
+    old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
+    the atlas (twice by day light), and the soft borders and the surf multiply their own reads per tap.
   - Every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
     Android app can use the same shaders.
@@ -110,6 +114,17 @@ Rules:
   - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
     when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
     the map.
+- Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
+  only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
+  animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
+  light of the time of day, wakes and trails, street lamps, dark windows without power, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map, the blend of the animations, heat haze, haze and clouds high up, the mood colors (one cheap pass; the mood eases at 0.02 saturation a second and asks for frames only on the way, never while paused or hidden). A GPU only improves (`IMPROVES`):
+  night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
+  hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
+  waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,
+  wildlife, dust when building and disaster effects (debris of the tornado, steps of the monster, the pulse of the radiation glow), heat haze; the ripple of the water mirror asks `particlesRunning` too.
+  The quality presets (**Low** leaves out what `animates`) and the step down for slow frames (`EffectBudget`, 120 frames
+  averaging more than 25 ms; the frames are timed in `ParticleLayer`, which asks for them anyway) keep a weak computer
+  from drawing what it cannot afford; the timing adds no loop, no timer and no frame while nothing draws.
 - New effects (lighting, weather, particles; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays

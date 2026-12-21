@@ -4,6 +4,7 @@ import micropolisj.presentation.client.keys.GameKeys
 import micropolisj.presentation.client.keys.MapDragKey
 import micropolisj.presentation.client.layout.FoldingPart
 import micropolisj.presentation.client.menu.MainMenu
+import micropolisj.presentation.client.photo.PhotoMode
 import micropolisj.presentation.compose.demand.DemandGaugePanel
 import micropolisj.presentation.compose.graph.GraphPanel
 import micropolisj.presentation.compose.map.CityMapPanel
@@ -32,4 +33,5 @@ public class GameWindowParts(
   internal val toolsFold: FoldingPart = side.views.tools
   internal val graphsFold: FoldingPart = side.views.graphs
   internal val sideFold: FoldingPart = side.views.side
+  internal val photo: PhotoMode = side.views.photo
 }

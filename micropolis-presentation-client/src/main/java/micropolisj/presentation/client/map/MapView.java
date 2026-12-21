@@ -14,7 +14,7 @@ import micropolisj.presentation.client.pie.PieArea;
  * the top left corner of the view. It never shows space beyond the edges of the map; a map smaller
  * than the view is shown from its top left corner.
  */
-public final class MapView implements PieArea {
+public final class MapView implements PieArea, ViewMover {
   private final List<Runnable> listeners = new ArrayList<>();
   @Getter private int columns;
   @Getter private int rows;
@@ -56,6 +56,7 @@ public final class MapView implements PieArea {
   }
 
   /** Moves the view by that many pixels. */
+  @Override
   public void scrollBy(int dx, int dy) {
     scrollTo(originX + dx, originY + dy);
   }
@@ -64,6 +65,7 @@ public final class MapView implements PieArea {
    * Gives the tiles another size, so that the place shown at the pixel {@code aroundX}, {@code
    * aroundY} of the view stays there.
    */
+  @Override
   public void zoomTo(int size, int aroundX, int aroundY) {
     checkArgument(size > 0, "Tile size %s", size);
     if (size == tileSize) {
@@ -74,6 +76,11 @@ public final class MapView implements PieArea {
     scrollTo(
         (int) Math.round((originX + aroundX) * factor - aroundX),
         (int) Math.round((originY + aroundY) * factor - aroundY));
+  }
+
+  @Override
+  public int getTargetTileSize() {
+    return tileSize;
   }
 
   /** The tile at that pixel of the view; outside the map, the tile it would be. */

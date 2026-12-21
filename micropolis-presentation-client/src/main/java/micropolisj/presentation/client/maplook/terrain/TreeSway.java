@@ -1,0 +1,34 @@
+package micropolisj.presentation.client.maplook.terrain;
+
+import micropolisj.foundation.map.TileConstants;
+import micropolisj.presentation.client.maplook.WaterShimmer;
+
+/**
+ * Which tiles of the map sway in the wind in the modern mode (woods), and how much. The tile shader
+ * shifts the crowns sideways, moved by the same phase as the shimmer of the water (one cycle of
+ * {@link WaterShimmer#CYCLE_LOOPS} steps of the tile loops), so that no timer is added; this class
+ * holds the decisions and numbers.
+ */
+public final class TreeSway {
+  /** The surface of a tile with trees, in the blue byte of the picture of tile numbers. */
+  public static final int SURFACE = WaterShimmer.FLOOD + 1;
+
+  /** The largest shift of a crown, in pixels of the tile pictures, at the top of a tile. */
+  public static final float MAX_SHIFT = 0.6f;
+
+  /** The length of the wave that runs over the map, in tiles. */
+  public static final int WAVE_TILES = 9;
+
+  private TreeSway() {}
+
+  /** Whether the tile {@code cell} (flags are ignored) shows woods. */
+  public static boolean isTree(int cell) {
+    int tile = cell & TileConstants.LOMASK;
+    return tile >= TileConstants.WOODS_LOW && tile <= TileConstants.WOODS5;
+  }
+
+  /** The surface of the tile {@code cell}: {@link #SURFACE} for woods, else none. */
+  public static int surfaceOf(int cell) {
+    return isTree(cell) ? SURFACE : WaterShimmer.NONE;
+  }
+}

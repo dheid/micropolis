@@ -6,6 +6,8 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TrafficFlow
+import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.BuildFeedback
 
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
@@ -14,8 +16,19 @@ import micropolisj.presentation.client.maplook.TrafficFlow
  * of tiles sideways in an earthquake, [scaling] scales the pictures. With [tilesByShader] the tiles
  * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
  * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
- * flood water churn. [glidePermille] is how far the sprites have glided from their last position to
- * the new one, 1000 where they stand at the new one.
+ * flood water churn, with [swayingTrees] woods sway. [glidePermille] is how far the sprites have
+ * glided from their last position to the new one, 1000 where they stand at the new one. With
+ * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
+ * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
+ * the shader draws the tiles in the light of that moment of the day. With [nightLights] the lamps
+ * and floodlights add their light, [lightLevel] of it (0 to 1). With [surf] foam lies on the water
+ * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
+ * With [buildingShadows] tall buildings throw a shadow onto their neighbors, [shadowLevel] of its
+ * full strength (0 to 1). With [radiation] radioactive tiles add a green glow that pulses as it
+ * does [radiationMillis] milliseconds after the start. With [previewGlow] the cursor of a tool
+ * glows in an outline that pulses as it does [previewMillis] milliseconds after the start, and a
+ * spot the tool cannot build on is hatched. With [blendedAnimations] the loops that flow are drawn
+ * [blendShare] (0 to 1) of the way to their next image.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -37,4 +50,34 @@ internal class MapScene(
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
   val glidePermille: Int = 1000,
+  val spriteHeightScale: Boolean = false,
+  val groundVariation: Boolean = false,
+  val softBorders: Boolean = false,
+  val swayingTrees: Boolean = false,
+  val fireLight: Boolean = false,
+  val fireMillis: Int = 0,
+  val light: LightMix? = null,
+  val nightLights: Boolean = false,
+  val lightLevel: Float = 0f,
+  val waterMirror: Boolean = false,
+  val mirrorMillis: Int = 0,
+  val surf: Boolean = false,
+  val bounces: BuildFeedback? = null,
+  val buildingShadows: Boolean = false,
+  val shadowLevel: Float = 0f,
+  val radiation: Boolean = false,
+  val radiationMillis: Int = 0,
+  val contactShadows: Boolean = false,
+  val previewGlow: Boolean = false,
+  val previewMillis: Int = 0,
+  val waterDepth: Boolean = false,
+  val glitterLevel: Float = 0f,
+  val glitterMillis: Int = 0,
+  val cloudShadows: Boolean = false,
+  val cloudMillis: Int = 0,
+  val calmZoomOut: Boolean = false,
+  val blendedAnimations: Boolean = false,
+  val blendShare: Float = 0f,
+  val darkWindows: Boolean = false,
+  val highClouds: Boolean = false,
 )

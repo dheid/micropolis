@@ -116,6 +116,7 @@ public final class MenuState {
     actions.put("menu.view.graphs", views.getGraphs()::toggle);
     actions.put("menu.view.tools", views.getTools()::toggle);
     actions.put("menu.view.side_panel", views.getSide()::toggle);
+    actions.put("menu.view.photo_mode", views.getPhoto()::enter);
     return Map.copyOf(actions);
   }
 

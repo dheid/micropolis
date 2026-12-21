@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.Dialogs
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.title.TitleScreen
 
 private const val APP_ICON = "/micropolism-128.png"
 
@@ -71,6 +73,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
 
   /** The dialogs on top of the window. */
   public val dialogs: DialogHost = DialogHost()
+
+  /** The living city behind the welcome dialog of the first start. */
+  public val titleScreen: TitleScreen = TitleScreen()
 
   private val windowPicture = WindowPicture()
 
@@ -160,11 +165,14 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         menuBar.track(it)
         shown.drag.handle(it)
       },
-      onKeyEvent = { shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus()) },
+      onKeyEvent = {
+        shown.photo.handle(it) || shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus())
+      },
     ) {
       Focus(this@GameApplication)
       MinimumSize(windowLayout(menuBar = !systemMenuBar), currentZoom.value)
       ActiveWindow(listener)
+      TitleWatch()
       LaunchedEffect(Unit) { listener.shown() }
       LaunchedEffect(Unit) {
         // Skiko chooses the API, and may fall back, while it draws the first frame
@@ -173,6 +181,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         val frame: java.awt.Container = window
         drawn = frame
         gpuDraws.value = drawsWithGpu(renderApiOf(frame))
+        dialogs.gpuRendering = gpuDraws.value
         LOG.log(
           System.Logger.Level.INFO,
           "Renderer: " + renderApiOf(frame) + ", " + renderInfoOf(frame),
@@ -190,6 +199,7 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
             currentTheme.value,
             currentZoom.value,
             windowPicture,
+            titleScreen,
           )
         }
         // inside the window, which owns the dialogs, so that they are modal
@@ -225,6 +235,14 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       if (!active) menuBar.hideMnemonics()
       listener.activeChanged(active)
     }
+  }
+
+  // the title city moves only while a window of the game is in front and the window is not
+  // minimized
+  @Composable
+  private fun TitleWatch() {
+    val watched = focusedWindows.values.any { it } && !state.isMinimized
+    SideEffect { titleScreen.watched = watched }
   }
 
   @Composable

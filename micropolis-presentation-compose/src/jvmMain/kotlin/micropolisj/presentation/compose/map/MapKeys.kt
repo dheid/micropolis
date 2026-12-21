@@ -19,7 +19,11 @@ private val DIRECTIONS =
   mapOf("left" to (-1 to 0), "right" to (1 to 0), "up" to (0 to -1), "down" to (0 to 1))
 
 /** A key of the GuiStrings with what it does to the keyboard cursor. */
-private class CursorKey(val shortcut: Shortcut, val action: (MapCursor) -> Unit)
+private class CursorKey(
+  val shortcut: Shortcut,
+  val appliesTool: Boolean = false,
+  val action: (MapCursor) -> Unit,
+)
 
 /**
  * The keys of the large map while it has the focus, as the shortcuts of the GuiStrings name them:
@@ -36,10 +40,21 @@ internal class MapKeys(locale: Locale) {
         shortcuts("main.cursor_screen_$way").map { shortcut ->
           CursorKey(shortcut) { it.moveByScreen(direction.first, direction.second) }
         }
-    } + shortcuts("main.apply_tool").map { shortcut -> CursorKey(shortcut) { it.apply() } }
+    } +
+      shortcuts("main.apply_tool").map { shortcut ->
+        CursorKey(shortcut, appliesTool = true) { it.apply() }
+      }
 
-  /** Acts on [event] if it is one of the keys; whether it was, so that it is used up. */
-  fun handle(event: KeyEvent, cursor: MapCursor, focus: FocusManager): Boolean {
+  /**
+   * Acts on [event] if it is one of the keys; whether it was, so that it is used up. Without
+   * [applies] the keys that use the tool are left alone, as in photo mode.
+   */
+  fun handle(
+    event: KeyEvent,
+    cursor: MapCursor,
+    focus: FocusManager,
+    applies: Boolean = true,
+  ): Boolean {
     if (event.type != KeyEventType.KeyDown) {
       return false
     }
@@ -47,7 +62,9 @@ internal class MapKeys(locale: Locale) {
       focus.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
       return true
     }
-    val key = keys.firstOrNull { it.shortcut.matches(event) } ?: return false
+    val key =
+      keys.firstOrNull { it.shortcut.matches(event) && (applies || !it.appliesTool) }
+        ?: return false
     key.action(cursor)
     return true
   }

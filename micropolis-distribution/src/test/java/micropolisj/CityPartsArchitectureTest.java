@@ -41,6 +41,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.newcity.NewCities",
           "micropolisj.presentation.client.newcity.RecentCityPreview",
           "micropolisj.presentation.client.sample.SampleCity",
+          // reads the sample city behind the welcome dialog and hands out its map only
+          "micropolisj.presentation.client.title.TitleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",
           "micropolisj.presentation.client.persistence.CityReader",
           "micropolisj.presentation.client.persistence.SampleCities",

@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkArgument;
  */
 public final class SpriteGlide {
   /** Two tiles in sprite units: a larger step is a jump, not a glide. */
-  static final int JUMP_UNITS = 32;
+  public static final int JUMP_UNITS = 32;
 
   private static final int FULL_STEP_PERMILLE = 1000;
 

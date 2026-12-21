@@ -41,16 +41,23 @@ internal enum class SettingsSection(val key: String) {
   GAME("settings.section.game"),
   DISPLAY("settings.section.display"),
   COMFORT("settings.section.comfort"),
-  SOUND_AND_INPUT("settings.section.sound_input");
+  SOUND_AND_INPUT("settings.section.sound_input"),
+  EFFECTS("settings.section.effects");
 
   /** The rows of this section for [options], which [change] edits. */
   @Composable
-  fun Rows(options: GameOptions, smooth: Boolean, change: (SettingsModel.() -> Unit) -> Unit) {
+  fun Rows(
+    options: GameOptions,
+    smooth: Boolean,
+    effectsOn: Boolean,
+    change: (SettingsModel.() -> Unit) -> Unit,
+  ) {
     when (this) {
       GAME -> GameRows(options, change)
       DISPLAY -> DisplayRows(options, smooth, change)
       COMFORT -> ComfortRows(options, change)
       SOUND_AND_INPUT -> SoundAndInputRows(options, change)
+      EFFECTS -> EffectRows(options, effectsOn, change)
     }
   }
 }
