@@ -131,6 +131,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A well covered nuclear plant does not melt down by chance (`CityRule.PROTECTED_REACTORS`,
     [#1318](https://github.com/dheid/micropolis/issues/1318)): with a fire coverage above 100 at the center of the
     plant the random meltdown is ruled out and not drawn. Meltdowns of the disaster menu and of scenarios stay.
+  - The bulldozer clears radioactive land (`CityRule.RADIATION_CLEANUP`,
+    [#1319](https://github.com/dheid/micropolis/issues/1319)): it turns a radioactive tile into dirt for 100 per tile,
+    shown in the preview of the stroke like every other cost, instead of refusing it as the original does. Without the
+    rule, and for every other tool, such a tile stays.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

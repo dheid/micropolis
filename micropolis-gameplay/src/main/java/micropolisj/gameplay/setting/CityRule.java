@@ -92,7 +92,10 @@ public enum CityRule {
   SHARED_SHORTAGE(21),
 
   /** A nuclear plant that the fire department covers well never melts down by chance (#1318). */
-  PROTECTED_REACTORS(22);
+  PROTECTED_REACTORS(22),
+
+  /** The bulldozer clears a radioactive tile for a high price (#1319). */
+  RADIATION_CLEANUP(24);
 
   @Getter private final int bit;
 }

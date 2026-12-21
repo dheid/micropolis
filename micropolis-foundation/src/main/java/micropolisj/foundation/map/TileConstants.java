@@ -65,6 +65,7 @@ public final class TileConstants {
   public static final char RUBBLE = 44;
   public static final char FLOOD = 48;
   public static final char RADTILE = 52;
+  private static final int RADIOACTIVE_TILE_COUNT = 4;
   public static final char FIRE = 56;
   public static final char ROADBASE = 64;
   public static final char HBRIDGE = 64;
@@ -273,6 +274,11 @@ public final class TileConstants {
     checkArgument((tile & LOMASK) == tile);
 
     return tile >= FLOOD && tile < ROADBASE;
+  }
+
+  /** Whether the tile is radioactive land: {@link #RADTILE} and the three after it. */
+  public static boolean isRadioactive(int tile) {
+    return tile >= RADTILE && tile < RADTILE + RADIOACTIVE_TILE_COUNT;
   }
 
   public static boolean isOverWater(int tile) {

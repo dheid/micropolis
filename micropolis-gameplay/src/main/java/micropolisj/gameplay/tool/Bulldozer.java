@@ -15,11 +15,13 @@ import static micropolisj.foundation.map.TileConstants.RIVER;
 import static micropolisj.foundation.map.TileConstants.TINYEXP;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
 import static micropolisj.foundation.map.TileConstants.isOverWater;
+import static micropolisj.foundation.map.TileConstants.isRadioactive;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import micropolisj.foundation.map.CityDimension;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.CityRule;
 
 class Bulldozer extends ToolStroke {
   /** Stadium, seaport, airport and power plants; zones and stations are three tiles wide. */
@@ -30,6 +32,9 @@ class Bulldozer extends ToolStroke {
 
   /** Buildings covering at least this many tiles explode with both sounds. */
   private static final int HUGE_BUILDING_AREA = 36;
+
+  /** The price of clearing one radioactive tile: ten road tiles, as much as it cost to build. */
+  private static final int DECONTAMINATION_COST = 100;
 
   Bulldozer(ToolTarget target, int xpos, int ypos) {
     super(target, MicropolisTool.BULLDOZER, xpos, ypos);
@@ -69,10 +74,14 @@ class Bulldozer extends ToolStroke {
     }
   }
 
-  private static void dozeIfDozeable(ToolContext eff, int x, int y) {
+  private void dozeIfDozeable(ToolContext eff, int x, int y) {
     ToolContext field = new TranslatedToolEffect(eff, x, y);
     if (field.isTileDozeable()) {
       dozeField(field);
+    } else if (isRadioactive(field.getTile(0, 0))
+        && getTarget().hasRule(CityRule.RADIATION_CLEANUP)) {
+      field.setTile(0, 0, DIRT);
+      field.spend(DECONTAMINATION_COST);
     }
   }
 
