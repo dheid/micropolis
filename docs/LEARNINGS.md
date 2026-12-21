@@ -41,6 +41,11 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – The traffic density saturates at 240 after about five trips on a tile, and the traffic average of the
   map is large in small towns (`bruce.cty` has no traffic at all) – compare densities where roads are not saturated
   (`GridTrafficTest` measures the parallel roads only).
+- 2026-12-22 – No induced demand in the modern mode (`InducedTrafficTest`, #1363; four lots, jammed trunk road, parallel
+  road after 4 years, seeds 1–6): the old road eases in the first year (density 201 → 178 of 240 on average, very
+  different from seed to seed) and is full again in the fifth (203 → 202), but the population does not rise with the road
+  (sum 70 without, 68 with; over seeds 1–24 270 and 275). The traffic returns because the town grows to its lots anyway; with
+  twice the lots the trunk road stays saturated with or without the second one.
 - 2026-12-21 – The stored checkpoint of a new `StateLayout` is easiest made with a throwaway test that writes
   `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
 - 2026-12-21 – The route the query shows starts at the first road cell `TripRoads.startAround` finds around the zone,
