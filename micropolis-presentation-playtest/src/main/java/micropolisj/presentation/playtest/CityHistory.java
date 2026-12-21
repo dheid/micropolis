@@ -22,6 +22,8 @@ import micropolisj.presentation.playtest.command.StepCommand;
 import micropolisj.presentation.playtest.command.TaxCommand;
 import micropolisj.presentation.playtest.command.TerrainCommand;
 import micropolisj.presentation.playtest.command.ToolCommand;
+import micropolisj.presentation.playtest.command.loan.BorrowCommand;
+import micropolisj.presentation.playtest.command.loan.RepayCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
@@ -51,6 +53,8 @@ final class CityHistory {
       case DisasterCommand disaster -> commands.add(disaster);
       case TaxCommand tax -> commands.add(tax);
       case FundingCommand funding -> commands.add(funding);
+      case BorrowCommand borrow -> commands.add(borrow);
+      case RepayCommand repay -> commands.add(repay);
       case SetCommand option -> commands.add(option);
       case DifficultyCommand difficulty -> commands.add(difficulty);
       default -> {

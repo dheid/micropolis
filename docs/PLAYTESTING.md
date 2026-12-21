@@ -59,13 +59,14 @@ them, so close the input to play only the script:
 java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest --scenario first-town --report report < /dev/null
 ```
 
-|      Name       |                       Goal                        |
-|-----------------|---------------------------------------------------|
-| `first-town`    | Grow a small town without running out of money    |
-| `broke-city`    | Rescue a city that has spent nearly all its money |
-| `disasters`     | Set off every disaster and repair the damage      |
-| `map-borders`   | Build and query along the edges of the map        |
-| `save-and-load` | Save, play on, load and compare                   |
+|       Name       |                       Goal                        |
+|------------------|---------------------------------------------------|
+| `first-town`     | Grow a small town without running out of money    |
+| `broke-city`     | Rescue a city that has spent nearly all its money |
+| `disasters`      | Set off every disaster and repair the damage      |
+| `map-borders`    | Build and query along the edges of the map        |
+| `save-and-load`  | Save, play on, load and compare                   |
+| `municipal-loan` | Borrow, settle a tax year with interest, repay    |
 
 A new scenario is a new file; the tests play every one and fail on a rejected command, a finding or answers beyond its
 token budget. Each runs in under a second, so all of them belong to the normal test suite; move a slow one to the CI
@@ -94,30 +95,32 @@ program cannot judge, such as enjoyment and clarity, separately. For issues see 
 
 Each command is an object whose member `command` names it; `help` answers with an example of every one.
 
-|  `command`   |          Other members           |                                                             Meaning                                                              |
-|--------------|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| `help`       |                                  | The protocol version and an example of every command                                                                             |
-| `new`        | `seed`, `difficulty`?            | Found a city with the given map seed; `EASY` (default), `MEDIUM` or `HARD`                                                       |
-| `load`       | `seed`, `file`                   | Load a city; the seed drives all later chance                                                                                    |
-| `terrain`    | `seed`, `file`                   | Found an empty `EASY` city on a [terrain sketch](BERLIN.md#terrain-sketch)                                                       |
-| `funds`      | `amount`                         | Set the funds; only in a city founded by `terrain`, so that a normal city cannot be cheated                                      |
-| `scenario`   | `seed`, `name`                   | Start a [scenario of the game](#scenarios-of-the-game), with its city, year, funds and deadline                                  |
-| `save`       | `file`                           | Save the city                                                                                                                    |
-| `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none) |
-| `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                               |
-| `forecast`   | as `tool`, plus `steps`          | What a tool would change: the city after `steps` (1-10000), once with and once without it; see [Forecasts](#forecasts)           |
-| `query`      | `x`, `y`                         | One tile: building, density, land value, crime, pollution, growth, power, `causes` if any                                        |
-| `tax`        | `percent` (0-20)                 | Set the tax rate                                                                                                                 |
-| `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                    |
-| `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE`, `DISASTERS` or `MODERN_MODE`; `status` names the `mode`                                     |
-| `difficulty` | `difficulty`                     | Change the difficulty                                                                                                            |
-| `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO`, `EARTHQUAKE` or `AIR_CRASH`                                                   |
-| `status`     | `full`?                          | What changed since the last answer; `full` gives everything, including a digest of the map                                       |
-| `budget`     |                                  | The current budget                                                                                                               |
-| `eval`       |                                  | Score, size class, approval, assessed value and the problems citizens voted for                                                  |
-| `map`        | `x`?, `y`?, `width`?, `height`?  | Without them an overview, one character per 4 × 4 tiles; with all four a section of at most 1600 tiles                           |
-| `screenshot` | see [Pictures](#pictures)        | Write a PNG of the map or a panel and answer with its path                                                                       |
-| `quit`       |                                  | End the session                                                                                                                  |
+|  `command`   |          Other members           |                                                                                       Meaning                                                                                       |
+|--------------|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `help`       |                                  | The protocol version and an example of every command                                                                                                                                |
+| `new`        | `seed`, `difficulty`?            | Found a city with the given map seed; `EASY` (default), `MEDIUM` or `HARD`                                                                                                          |
+| `load`       | `seed`, `file`                   | Load a city; the seed drives all later chance                                                                                                                                       |
+| `terrain`    | `seed`, `file`                   | Found an empty `EASY` city on a [terrain sketch](BERLIN.md#terrain-sketch)                                                                                                          |
+| `funds`      | `amount`                         | Set the funds; only in a city founded by `terrain`, so that a normal city cannot be cheated                                                                                         |
+| `scenario`   | `seed`, `name`                   | Start a [scenario of the game](#scenarios-of-the-game), with its city, year, funds and deadline                                                                                     |
+| `save`       | `file`                           | Save the city                                                                                                                                                                       |
+| `step`       | `steps`, `stops`?                | Advance the city; `stops` lists `DISASTER`, `BUDGET`, `WARNING`, `FUNDS`, `MILESTONE` (default: all but `MILESTONE`, `[]`: none)                                                    |
+| `tool`       | `tool`, `x`, `y`, `toX`?, `toY`? | Apply a tool, optionally dragging to a second tile                                                                                                                                  |
+| `forecast`   | as `tool`, plus `steps`          | What a tool would change: the city after `steps` (1-10000), once with and once without it; see [Forecasts](#forecasts)                                                              |
+| `query`      | `x`, `y`                         | One tile: building, density, land value, crime, pollution, growth, power, `causes` if any                                                                                           |
+| `tax`        | `percent` (0-20)                 | Set the tax rate                                                                                                                                                                    |
+| `funding`    | `department`, `percent` (0-100)  | Set the funding of `ROAD`, `FIRE` or `POLICE`                                                                                                                                       |
+| `borrow`     | `amount`                         | Borrow from the loan of the [modern mode](GAME_DESIGN.md); answers the `amount` lent (at most the available credit) and the `debt`; an error while the rule `MUNICIPAL_LOAN` is off |
+| `repay`      | `amount`                         | Repay the loan; answers the `amount` repaid (at most the debt and the funds) and the `debt`; works with the rule off, because a debt outlives it                                    |
+| `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE`, `DISASTERS` or `MODERN_MODE`; `status` names the `mode`                                                                                        |
+| `difficulty` | `difficulty`                     | Change the difficulty                                                                                                                                                               |
+| `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO`, `EARTHQUAKE` or `AIR_CRASH`                                                                                                      |
+| `status`     | `full`?                          | What changed since the last answer; `full` gives everything, including a digest of the map                                                                                          |
+| `budget`     |                                  | The current budget; `loan` (`debt`, `availableCredit`, `interestDue`) only while the rule is on or the city owes money                                                              |
+| `eval`       |                                  | Score, size class, approval, assessed value and the problems citizens voted for                                                                                                     |
+| `map`        | `x`?, `y`?, `width`?, `height`?  | Without them an overview, one character per 4 × 4 tiles; with all four a section of at most 1600 tiles                                                                              |
+| `screenshot` | see [Pictures](#pictures)        | Write a PNG of the map or a panel and answer with its path                                                                                                                          |
+| `quit`       |                                  | End the session                                                                                                                                                                     |
 
 A city founded by `new` or `terrain` plays in the classic mode, unlike in the game, where the modern mode is the default,
 because the scripts, the expected answers of the tests and the shipped Berlin files they build were made with the
