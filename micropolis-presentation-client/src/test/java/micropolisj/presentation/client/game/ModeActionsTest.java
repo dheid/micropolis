@@ -2,6 +2,7 @@ package micropolisj.presentation.client.game;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.EnumSet;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.CityRule;
@@ -41,7 +42,9 @@ class ModeActionsTest {
   @Test
   void choosingTheShownModeAgainKeepsSwitchedOffRules() {
     actions.getModes().chooseMode(GameMode.MODERN);
-    actions.getModes().toggleRule(CityRule.DECAYING_POWER_CROSSINGS);
+    actions
+        .getModes()
+        .applyRules(EnumSet.complementOf(EnumSet.of(CityRule.DECAYING_POWER_CROSSINGS)));
 
     actions.getModes().chooseMode(GameMode.MODERN);
 
@@ -49,12 +52,31 @@ class ModeActionsTest {
   }
 
   @Test
-  void togglingARuleTwiceSwitchesItOnAgain() {
+  void appliedRulesReplaceTheRulesOfTheCity() {
     actions.getModes().chooseMode(GameMode.MODERN);
-    actions.getModes().toggleRule(CityRule.DECAYING_POWER_CROSSINGS);
 
-    actions.getModes().toggleRule(CityRule.DECAYING_POWER_CROSSINGS);
+    actions.getModes().applyRules(EnumSet.of(CityRule.RAIL_NOISE));
 
-    assertThat(city.getSettings().has(CityRule.DECAYING_POWER_CROSSINGS)).isTrue();
+    assertThat(city.getSettings().getOptions().rules()).containsExactly(CityRule.RAIL_NOISE);
+  }
+
+  @Test
+  void applyingOtherRulesNeedsSaving() {
+    actions.getModes().chooseMode(GameMode.MODERN);
+    changes.saved();
+
+    actions.getModes().applyRules(EnumSet.of(CityRule.RAIL_NOISE));
+
+    assertThat(changes.isDirty()).isTrue();
+  }
+
+  @Test
+  void applyingTheRulesTheCityHasNeedsNoSaving() {
+    actions.getModes().chooseMode(GameMode.MODERN);
+    changes.saved();
+
+    actions.getModes().applyRules(city.getSettings().getOptions().rules());
+
+    assertThat(changes.isDirty()).isFalse();
   }
 }

@@ -5,25 +5,22 @@ import java.util.List;
 import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 
 /**
- * The submenu of the mode of the city: the modes, and below them the rules of the modern mode,
- * which the player can switch one by one while the city is modern.
+ * The submenu of the mode of the city: the modes, and below them the item that opens the dialog of
+ * the rules of the modern mode, which works while the city is modern.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ModeMenu {
+  static final String RULES_KEY = "menu.options.mode.rules";
+
   private final MenuCommands commands;
   private final MenuState state;
   private final MenuActions actions;
 
   static String keyOf(GameMode mode) {
     return "menu.options.mode." + mode.name().toLowerCase(Locale.ROOT);
-  }
-
-  static String keyOf(CityRule rule) {
-    return "rule." + rule.name();
   }
 
   MenuGroup build() {
@@ -34,11 +31,7 @@ final class ModeMenu {
     }
     entries.add(new MenuSeparator());
     boolean modern = state.getOptions().mode() == GameMode.MODERN;
-    for (CityRule rule : CityRule.values()) {
-      String key = keyOf(rule);
-      entries.add(
-          commands.check(key, state.getOptions().has(rule), actions.get(key)).withEnabled(modern));
-    }
+    entries.add(commands.plain(RULES_KEY, actions.get(RULES_KEY)).withEnabled(modern));
     return MenuCommands.group("menu.options.mode", entries);
   }
 }

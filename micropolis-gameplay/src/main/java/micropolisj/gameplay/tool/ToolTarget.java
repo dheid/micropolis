@@ -23,6 +23,14 @@ public interface ToolTarget extends TileView {
 
   RandomGenerator getRandom();
 
+  /**
+   * Tells the city that a tool action changed what conducts power, once for the whole action, after
+   * its tiles were set.
+   */
+  default void gridChanged() {
+    // a target without a city has no power to switch
+  }
+
   /** Whether a rule of the modern mode is on; a target without settings has none on. */
   default boolean hasRule(CityRule rule) {
     return false;

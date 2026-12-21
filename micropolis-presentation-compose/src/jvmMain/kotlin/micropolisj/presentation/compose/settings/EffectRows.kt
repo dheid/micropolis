@@ -1,28 +1,12 @@
 package micropolisj.presentation.compose.settings
 
-import androidx.compose.foundation.VerticalScrollbar
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -34,7 +18,6 @@ import micropolisj.presentation.client.settingspanel.EffectListHeight
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.map.LocalGpuRendering
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -44,9 +27,6 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
  * with the rest of the dialog; unspecified where nothing limits it.
  */
 internal val LocalDialogHeight = compositionLocalOf { Dp.Unspecified }
-
-// the scrollbar does not cover the switches
-private val SCROLLBAR_ROOM = 12.dp
 
 /**
  * The effects of the modern mode: the quality, a filter field and one switch for every [MapEffect],
@@ -78,7 +58,14 @@ internal fun EffectRows(
     )
   }
   EffectQualityRow(options, change)
-  FilterField(query.text) { query.text = it }
+  FilterField(
+    query.text,
+    placeholder = guiText("settings.effects.filter_placeholder"),
+    clear = guiText("settings.effects.filter_clear"),
+    label = guiText("settings.effects.filter"),
+  ) {
+    query.text = it
+  }
   EffectList(shown, options, effectsOn, gpu, listHeight, change)
 }
 
@@ -106,68 +93,26 @@ private fun EffectList(
   height: Int,
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
-  val scroll = rememberScrollState()
-  Box(Modifier.height(height.dp).testTag("effects")) {
-    Column(Modifier.verticalScroll(scroll).padding(end = SCROLLBAR_ROOM)) {
-      if (effects.isEmpty()) {
-        Text(
-          guiText("settings.effects.no_match"),
-          Modifier.padding(vertical = MicropolisTheme.spacing.s),
-          style = MicropolisTheme.type.caption,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      effects.forEach { effect ->
-        SwitchRow(
-          effect.textKey(),
-          options.effectsOn().contains(effect),
-          gpuHintKey(effect, gpu),
-          effectsOn,
-        ) {
-          change { setEffect(effect, it) }
-        }
-      }
-    }
-    if (scroll.maxValue > 0) {
-      VerticalScrollbar(
-        rememberScrollbarAdapter(scroll),
-        Modifier.align(Alignment.CenterEnd).fillMaxHeight().testTag("effects-scrollbar"),
+  ScrollingList(height.dp, "effects") {
+    if (effects.isEmpty()) {
+      Text(
+        guiText("settings.effects.no_match"),
+        Modifier.padding(vertical = MicropolisTheme.spacing.s),
+        style = MicropolisTheme.type.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    effects.forEach { effect ->
+      SwitchRow(
+        effect.textKey(),
+        options.effectsOn().contains(effect),
+        gpuHintKey(effect, gpu),
+        effectsOn,
+      ) {
+        change { setEffect(effect, it) }
+      }
+    }
   }
-}
-
-/**
- * The field in which the player types what to look for, with a button that clears it. Escape clears
- * the text, too, and only closes the dialog when the field is empty.
- */
-@Composable
-private fun FilterField(query: String, onChange: (String) -> Unit) {
-  val clear = guiText("settings.effects.filter_clear")
-  OutlinedTextField(
-    query,
-    onChange,
-    Modifier.fillMaxWidth(),
-    label = { Text(guiText("settings.effects.filter")) },
-    placeholder = { Text(guiText("settings.effects.filter_placeholder")) },
-    trailingIcon =
-      if (query.isEmpty()) null
-      else {
-        {
-          Box(
-            Modifier.size(MicropolisTheme.sizes.target)
-              .focusRing(MicropolisTheme.shapes.control)
-              .clickable(role = Role.Button, onClickLabel = clear) { onChange("") }
-              .semantics { contentDescription = clear },
-            contentAlignment = Alignment.Center,
-          ) {
-            // a cross, which shows that the text goes away, without an icon library
-            Text("✕", style = MicropolisTheme.type.label)
-          }
-        }
-      },
-    singleLine = true,
-  )
 }
 
 /** The quality of the effects, which the single switches below it refine to a custom choice. */

@@ -7,6 +7,7 @@ import java.util.Random
 import java.util.concurrent.CompletableFuture
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.CityRule
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.newcity.GeneratedMaps
@@ -16,6 +17,7 @@ import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.showNewCityDialog
+import micropolisj.presentation.compose.rules.showRulesDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -52,6 +54,14 @@ class GameDialogFitsTest {
         0
       }
     }
+    showOnASmallScreen(host)
+
+    assertThat(showsThePrimaryButton()).isTrue()
+  }
+
+  @Test
+  fun theRulesFit() = runComposeUiTest {
+    showRulesDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, CityRule.entries.toSet()) {}
     showOnASmallScreen(host)
 
     assertThat(showsThePrimaryButton()).isTrue()

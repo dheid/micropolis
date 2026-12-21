@@ -18,6 +18,7 @@ import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
 import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
+import static micropolisj.presentation.compose.rules.RulesDialogKt.showRulesDialog;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.awt.EventQueue;
@@ -721,7 +722,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         },
         message -> messages.appendCityMessage(message, null),
         this::citySound,
-        (tool, area) -> map.getState().toolApplied(tool, area));
+        (tool, area) -> map.getState().toolApplied(tool, area),
+        () -> map.getState().getQuery().playerActed());
   }
 
   private MenuWindows openedWindows() {
@@ -740,6 +742,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 interfaceZoom,
                 getPlayed().getSettings().getOptions().mode(),
                 preferences::apply));
+      }
+
+      @Override
+      public void rules() {
+        simulation.pausedUntil(() ->
+            showRulesDialog(
+                application.getDialogs(),
+                preferences.currentTheme(),
+                interfaceZoom,
+                getPlayed().getSettings().getOptions().rules(),
+                actions.getModes()::applyRules));
       }
 
       @Override

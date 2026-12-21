@@ -116,7 +116,13 @@ public enum CityRule {
    * The unemployment of the city raises the crime of every place by up to 31, so that work for the
    * residents lowers crime like a police station does (#1313).
    */
-  UNEMPLOYMENT_CRIME(27);
+  UNEMPLOYMENT_CRIME(27),
+
+  /**
+   * A zone that a tool action of the player connects to a plant, or cuts off, gets or loses its
+   * power at once instead of with the scans of the next two weeks (#1371).
+   */
+  POWER_FLOWS_AT_ONCE(28);
 
   @Getter private final int bit;
 }

@@ -106,9 +106,11 @@ Every deviation from the rules of the original is a switch of its own ([GAME_DES
 2. **The effect**: the class of the simulation asks `CitySettings.has` each time it needs the answer and never keeps it
    in a field, because the options are replaced. With the rule off it behaves and draws random numbers as before.
 3. **Tests** in both modes, with the rule on and off; the golden masters stay unchanged.
-4. **Texts** `rule.<NAME>` in all locales. **Options → Game Mode** lists every constant of `CityRule` by itself
-   (`ModeMenu`). A rule gets no shortcut, unlike the other menu items, because the rules are many and seldom switched
-   and the free keys would run out (maintainer decision of 2026-12-21, `MenuShortcutCoverageTest`).
+4. **Texts** `rule.<NAME>` (the title) and `rule.<NAME>.hint` (one line saying what changes, title case, no period) in all
+   locales. **Options → Game Mode → Rules…** (`RulesContent`) lists every constant of `CityRule` by itself, but each
+   rule needs its group in `RuleGroup` (`micropolis-presentation-client`, `rules`); `RuleGroupTest` fails for a rule
+   without one. The dialog fits eight rules without scrolling, so write the title and the hint short enough that they do
+   not wrap in English (`RulesWrapTest`).
 
 ## Add an effect of the map
 

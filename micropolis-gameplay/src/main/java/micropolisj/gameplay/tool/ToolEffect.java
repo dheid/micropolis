@@ -112,15 +112,21 @@ public class ToolEffect implements ToolContext {
 
   private boolean applyTiles() {
     boolean anyFound = false;
+    boolean gridTouched = false;
     for (int y = 0; y < preview.getTiles().length; y++) {
       for (int x = 0; x < preview.getTiles()[y].length; x++) {
         int c = preview.getTiles()[y][x];
         if (c != CLEAR) {
-          target.setTile(
-              originX + x - preview.getOffsetX(), originY + y - preview.getOffsetY(), (char) c);
+          int tileX = originX + x - preview.getOffsetX();
+          int tileY = originY + y - preview.getOffsetY();
+          gridTouched |= GridTiles.touchesGrid(target.getTile(tileX, tileY), c);
+          target.setTile(tileX, tileY, (char) c);
           anyFound = true;
         }
       }
+    }
+    if (gridTouched) {
+      target.gridChanged();
     }
     return anyFound;
   }

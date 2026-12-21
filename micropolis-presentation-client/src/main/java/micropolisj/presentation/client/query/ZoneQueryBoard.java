@@ -32,6 +32,22 @@ public final class ZoneQueryBoard {
     }
   }
 
+  /**
+   * Closes the answer for the Escape key.
+   *
+   * @return whether one was shown, so that the key is used up
+   */
+  public boolean escape() {
+    boolean wasShown = shown != null;
+    dismiss();
+    return wasShown;
+  }
+
+  /** Closes the answer because the player chose another tool or used one on the map. */
+  public void playerActed() {
+    dismiss();
+  }
+
   /** Has {@code listener} called whenever an answer opens or closes; returns the undo. */
   public Runnable subscribe(Runnable listener) {
     listeners.add(listener);

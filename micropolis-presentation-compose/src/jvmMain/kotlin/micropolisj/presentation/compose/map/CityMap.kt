@@ -438,18 +438,11 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     }
   }
   return Modifier.mapPointer(state, input, pixelScale) {
-      // the next click on the map closes the answer of a query; a query opens the next one
-      state.query.dismiss()
       focus.requestFocus()
     }
     // the key handler and the focus observer wrap the focusable node, so they see its events
     .onKeyEvent { event ->
-      if (
-        event.key == Key.Escape &&
-          event.type == KeyEventType.KeyDown &&
-          state.query.answer().isPresent
-      ) {
-        state.query.dismiss()
+      if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && state.query.escape()) {
         return@onKeyEvent true
       }
       var used = false
