@@ -226,6 +226,11 @@ a general rule, and delete it once it is fixed or no longer true.
   overlay maps keep their colors, because their legends name exact colors. The shader reads picture coordinates (a
   local matrix scales the picture to the box) and keeps the shader of the picture it last got, so a shimmer frame copies
   no bitmap – a test of it draws `MiniMapShading` straight into a canvas with a phase instead of waiting for the clock.
+- 2026-12-21 – A Kotlin `const val` that refers to a `const val` declared further down in the same file fails with
+  "must be initialized", so a shader source built from constants (`TileShader.kt`) declares the parts before the whole.
+- 2026-12-21 – A rendering test of a new way of sampling stays green against the old code when sharp bilinear has the
+  same property (only two colors, a kept checker pattern); only a measure that tells them apart, such as the largest
+  step of a diagonal, goes red first (#1238).
 
 ## Coverage gates
 
