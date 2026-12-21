@@ -65,7 +65,7 @@ final class ProblemSurvey implements Checkpointed {
     CityAverages averages = city.averages();
     problemTable.put(CityProblem.CRIME, averages.getCrimeAverage());
     problemTable.put(CityProblem.POLLUTION, averages.getPollutionAverage());
-    problemTable.put(CityProblem.HOUSING, (int) Math.round(averages.getLandValueAverage() * 0.7));
+    problemTable.put(CityProblem.HOUSING, HousingSeverity.severityOf(city));
     problemTable.put(CityProblem.TAXES, city.budget().getCityTax() * 10);
     problemTable.put(CityProblem.TRAFFIC, averages.getTrafficAverage());
     problemTable.put(CityProblem.UNEMPLOYMENT, unemployment(city.census()));

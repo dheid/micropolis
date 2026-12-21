@@ -20,7 +20,6 @@ import micropolisj.gameplay.statistics.History;
  * a missing building stops one of them from growing.
  */
 public final class Demand implements DemandView {
-  private static final int MAX_RES_VALVE = 2000;
   private static final int MAX_COM_VALVE = 1500;
   private static final int MAX_IND_VALVE = 1500;
 

@@ -11,6 +11,9 @@ package micropolisj.gameplay;
 /** Read access to the demand for new zones. */
 public interface DemandView {
 
+  /** The highest residential valve. */
+  int MAX_RES_VALVE = 2000;
+
   /** Between -2000 and 2000. */
   int getResValve();
 

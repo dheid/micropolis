@@ -108,6 +108,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1307](https://github.com/dheid/micropolis/issues/1307)): a residential zone with eight houses becomes the
     smallest block as soon as it decides to grow; the original also needs a population density above 64 around it,
     which nothing in the game shows. The pollution limit and the value class stay.
+  - The housing problem follows the demand (`CityRule.HOUSING_FROM_DEMAND`,
+    [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
+    residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a
+    flourishing city complain more and which no decision of the player could remove. No random draw changes.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
