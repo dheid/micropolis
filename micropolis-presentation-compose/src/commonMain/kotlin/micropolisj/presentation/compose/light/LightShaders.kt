@@ -1,5 +1,7 @@
 package micropolisj.presentation.compose.light
 
+import micropolisj.presentation.compose.map.DRAWN_GROUND
+
 /**
  * How a shader reads the light map, to be put in front of the code of a shader that uses it: the
  * child `lights` is the picture of `LightPicture` (one pixel per tile, the premultiplied color of
@@ -122,44 +124,46 @@ internal const val BUILDING_SHADOW_SHADER =
 
 /**
  * The contact shadows: a narrow soft shade at the foot of everything that stands up and along the
- * water's edge, for a pixel of the map (16 to a tile). It compares the tile of the pixel with the
- * eight around it, by the heights of the child `ground` (one pixel per tile, the height as alpha),
- * and shades the pixel by how much higher a neighbor is, `fullAt` of the height giving the full
- * `maxShade`, and by how close the border of that neighbor is, fading smoothly over `reach` tiles.
- * Land next to water counts the water as a bank of `shoreDrop` height (`water` is the picture of
- * the water, alpha 1 on water). Only the lower side is shaded, so a pixel on a tall building stays
- * as it is. The child `shadow` is the building shadow that is drawn with it (`shadowOn` is 1 if it
- * is), and the result is the greater of the two, so that the two never add up to a black street.
- * The result is black with the shade as alpha.
+ * water's edge, for a pixel of the map (16 to a tile). The foot of a building is square, so it is
+ * decided by tiles: it compares the tile of the pixel with the eight around it, by the heights of
+ * the child `ground` (one pixel per tile, the height as alpha), and shades the pixel by how much
+ * higher a neighbor is, `fullAt` of the height giving the full `maxShade`, and by how close the
+ * border of that neighbor is, fading smoothly over `reach` tiles. Heights up to `flatUpTo` (woods)
+ * count as flat, because the edge of woods is ragged and bent, not the border of their tiles. Only
+ * the lower side is shaded, so a pixel on a tall building stays as it is.
+ *
+ * The edge of the water is round and bent as well, so it is decided by pixels (`DRAWN_GROUND`): a
+ * pixel that is not water is shaded by `shoreShade`, fading smoothly over `reach` tiles, by how
+ * near the nearest pixel of water is, looked for on rings around it where the map draws water. A
+ * pixel of water is never shaded.
+ *
+ * The child `shadow` is the building shadow that is drawn with it (`shadowOn` is 1 if it is), and
+ * the result is the greater of the two, so that the two never add up to a black street. The result
+ * is black with the shade as alpha.
  */
 internal const val CONTACT_SHADE_SHADER =
-  """
+  DRAWN_GROUND +
+    """
   uniform shader ground;
-  uniform shader water;
   uniform shader shadow;
   uniform float reach;
   uniform float maxShade;
   uniform float fullAt;
-  uniform float shoreDrop;
+  uniform float flatUpTo;
+  uniform float shoreShade;
   uniform float shadowOn;
 
-  half4 main(float2 position) {
-    float2 here = position / 16.0;
-    float2 cell = floor(here);
-    float2 inside = here - cell;
+  // the shade of the foot of the buildings around the tile `cell`, for the place `inside` it
+  float footShade(float2 cell, float2 inside) {
     float own = ground.eval(cell + 0.5).a;
-    bool isLand = water.eval(cell + 0.5).a < 0.5;
     float darkest = 0.0;
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
         if (dx == 0 && dy == 0) {
           continue;
         }
-        float2 other = cell + float2(float(dx), float(dy)) + 0.5;
-        float lift = ground.eval(other).a - own;
-        if (isLand && water.eval(other).a >= 0.5) {
-          lift += shoreDrop;
-        }
+        float neighborHeight = ground.eval(cell + float2(float(dx), float(dy)) + 0.5).a;
+        float lift = (neighborHeight > flatUpTo ? neighborHeight : 0.0) - own;
         // the distance to the border of that neighbor, which is none along the axis it shares
         float gapX = dx < 0 ? inside.x : (dx > 0 ? 1.0 - inside.x : 0.0);
         float gapY = dy < 0 ? inside.y : (dy > 0 ? 1.0 - inside.y : 0.0);
@@ -168,6 +172,47 @@ internal const val CONTACT_SHADE_SHADER =
         darkest = max(darkest, shade * smoothstep(0.0, 1.0, close));
       }
     }
+    return darkest;
+  }
+
+  // whether water or a shore is within a tile of the pixel, so that every other pixel need not look
+  bool nearWater(float2 pixel) {
+    float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0);
+    for (int dy = -1; dy <= 1; dy++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        float surface = floor(numbers.eval(tile + float2(float(dx), float(dy)) + 0.5).b * 255.0 + 0.5);
+        if (surface == 1.0 || surface == 2.0 || surface == 4.0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // the shade of the pixel from the water the map draws: the nearest pixel of water found on four
+  // rings of eight points within `reach` tiles
+  float edgeShade(float2 pixel) {
+    if (!nearWater(pixel) || drawnWet(pixel)) {
+      return 0.0;
+    }
+    float far = reach * 16.0;
+    for (int ring = 1; ring <= 4; ring++) {
+      float radius = far * float(ring) / 5.0;
+      for (int point = 0; point < 8; point++) {
+        float angle = float(point) * 0.78539816;
+        float2 offset = floor(float2(cos(angle), sin(angle)) * radius + 0.5);
+        if (drawnWet(pixel + offset)) {
+          return shoreShade * smoothstep(0.0, 1.0, 1.0 - radius / far);
+        }
+      }
+    }
+    return 0.0;
+  }
+
+  half4 main(float2 position) {
+    float2 here = position / 16.0;
+    float2 cell = floor(here);
+    float darkest = max(footShade(cell, here - cell), edgeShade(floor(position)));
     return half4(0.0, 0.0, 0.0, half(max(darkest, shadow.eval(position).a * shadowOn)));
   }
   """

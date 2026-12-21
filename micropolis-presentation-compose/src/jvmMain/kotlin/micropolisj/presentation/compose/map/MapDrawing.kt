@@ -193,8 +193,8 @@ private fun DrawScope.drawBuildingShadows(scene: MapScene) {
   val shadows = scene.buildingShadows && scene.shadowLevel > 0f && scene.layer.heights.raised > 0
   if (scene.contactShadows) {
     drawContactShadows(
-      scene.layer.heights,
-      scene.layer.waterMask(),
+      scene.layer,
+      scene.softBorders,
       scene.tileSize,
       if (shadows) scene.shadowLevel else 0f,
     )

@@ -193,7 +193,7 @@ internal fun DrawScope.drawSeamless(
 
 private const val PERMILLE = 1000f
 
-private fun atlasShader(atlas: TileAtlas): Shader =
+internal fun atlasShader(atlas: TileAtlas): Shader =
   atlas.image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
 
 // compiled once; the effect holds no state of a drawing

@@ -38,7 +38,9 @@ public final class TileHeights {
   /** The greatest height. */
   public static final int MAX_HEIGHT = 255;
 
-  private static final int TREE_HEIGHT = 24;
+  /** The height of a tree, the lowest thing that stands up. */
+  public static final int TREE_HEIGHT = 24;
+
   private static final int HOUSE_HEIGHT = 36;
   private static final int PUBLIC_BUILDING_HEIGHT = 96;
   private static final int SEAPORT_HEIGHT = 40;
