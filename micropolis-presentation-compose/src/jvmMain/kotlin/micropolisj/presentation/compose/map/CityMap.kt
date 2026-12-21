@@ -617,6 +617,7 @@ internal fun sceneOf(
     cars = cars,
     night = state.isNight(gpu),
     light = if (gpu) state.dayLightMix else null,
+    tint = state.tint,
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,

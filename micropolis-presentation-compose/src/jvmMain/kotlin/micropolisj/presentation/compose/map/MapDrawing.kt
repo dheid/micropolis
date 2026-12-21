@@ -26,7 +26,11 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
+import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.Altitude
+import micropolisj.presentation.client.maplook.light.DayLight
+import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
@@ -46,6 +50,8 @@ import micropolisj.presentation.compose.motion.drawRadiationGlow
 
 /** The planned tile where nothing is planned. */
 private val CLEAR = TileConstants.CLEAR.toInt()
+
+private const val PERMILLE = 1000f
 
 /** A sprite moves in sixteenths of a tile. */
 private const val SPRITE_UNITS_PER_TILE = 16
@@ -140,6 +146,8 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.glidePermille,
     scene.spriteHeightScale,
     scene.calmZoomOut,
+    scene.light,
+    scene.tint,
   )
 }
 
@@ -413,6 +421,8 @@ internal fun DrawScope.drawSprites(
   glidePermille: Int = 1000,
   heightScale: Boolean = false,
   calmZoomOut: Boolean = false,
+  light: LightMix? = null,
+  tint: TileTint = TileTints.none(),
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
@@ -421,21 +431,47 @@ internal fun DrawScope.drawSprites(
     val scale = if (heightScale) SpriteAltitude.scaleOf(altitudeOf(sprite).toFloat()) else 1f
     // a picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader does
     val averaged = calmZoomOut && isZoomedOut(tile)
-    if (scale == 1f && !averaged) {
-      drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
-    } else {
-      // the GPU scales the picture by linear filtering; no scaled copy is made
-      val grown = grownAround(area, scale)
-      drawImage(
-        image,
-        IntOffset.Zero,
-        IntSize(image.width, image.height),
-        grown.topLeft,
-        grown.size,
-        filterQuality = if (averaged) FilterQuality.Medium else FilterQuality.Low,
-      )
+    val frame = sprite.frame - 1
+    val grown = grownAround(area, scale)
+    // the GPU scales a picture that is not drawn plain by linear filtering; no scaled copy is made
+    val quality =
+      when {
+        averaged -> FilterQuality.Medium
+        scale != 1f -> FilterQuality.Low
+        else -> null
+      }
+    // the tints of the tile atlas: those of the phases of the day light, else the one of the map
+    val from = if (light == null) tint else DayLight.tintOf(light.from())
+    drawSpriteImage(images.frame(sprite.kind, frame, from) ?: image, grown, scaling, quality)
+    if (light != null && light.toPermille() > 0) {
+      // the light of the next phase over that of the last, as the shader mixes the two atlases
+      val to = images.frame(sprite.kind, frame, DayLight.tintOf(light.to())) ?: image
+      drawSpriteImage(to, grown, scaling, quality, light.toPermille() / PERMILLE)
     }
   }
+}
+
+// [quality] is none for a picture that is drawn plain, pixel by pixel
+private fun DrawScope.drawSpriteImage(
+  image: ImageBitmap,
+  area: IntRect,
+  scaling: MapScaling,
+  quality: FilterQuality?,
+  alpha: Float = 1f,
+) {
+  if (quality == null) {
+    drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size, alpha = alpha)
+    return
+  }
+  drawImage(
+    image,
+    IntOffset.Zero,
+    IntSize(image.width, image.height),
+    area.topLeft,
+    area.size,
+    alpha = alpha,
+    filterQuality = quality,
+  )
 }
 
 // whether tiles of [tile] pixels of the map are smaller than 16 pixels of the screen, which the

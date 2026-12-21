@@ -5,6 +5,8 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
@@ -20,15 +22,16 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
  * glided from their last position to the new one, 1000 where they stand at the new one. With
  * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
  * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
- * the shader draws the tiles in the light of that moment of the day. With [nightLights] the lamps
- * and floodlights add their light, [lightLevel] of it (0 to 1). With [surf] foam lies on the water
- * of the shore tiles. The [bounces] that run scale the tiles of their area once more over the map.
- * With [buildingShadows] tall buildings throw a shadow onto their neighbors, [shadowLevel] of its
- * full strength (0 to 1). With [radiation] radioactive tiles add a green glow that pulses as it
- * does [radiationMillis] milliseconds after the start. With [previewGlow] the cursor of a tool
- * glows in an outline that pulses as it does [previewMillis] milliseconds after the start, and a
- * spot the tool cannot build on is hatched. With [blendedAnimations] the loops that flow are drawn
- * [blendShare] (0 to 1) of the way to their next image.
+ * the shader draws the tiles in the light of that moment of the day; the sprites follow it, or,
+ * without it, the [tint] of the map. With [nightLights] the lamps and floodlights add their light,
+ * [lightLevel] of it (0 to 1). With [surf] foam lies on the water of the shore tiles. The [bounces]
+ * that run scale the tiles of their area once more over the map. With [buildingShadows] tall
+ * buildings throw a shadow onto their neighbors, [shadowLevel] of its full strength (0 to 1). With
+ * [radiation] radioactive tiles add a green glow that pulses as it does [radiationMillis]
+ * milliseconds after the start. With [previewGlow] the cursor of a tool glows in an outline that
+ * pulses as it does [previewMillis] milliseconds after the start, and a spot the tool cannot build
+ * on is hatched. With [blendedAnimations] the loops that flow are drawn [blendShare] (0 to 1) of
+ * the way to their next image.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -57,6 +60,7 @@ internal class MapScene(
   val fireLight: Boolean = false,
   val fireMillis: Int = 0,
   val light: LightMix? = null,
+  val tint: TileTint = TileTints.none(),
   val nightLights: Boolean = false,
   val lightLevel: Float = 0f,
   val waterMirror: Boolean = false,
