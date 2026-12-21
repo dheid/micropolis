@@ -114,7 +114,7 @@ final class ResidentialZone extends GrowthZone {
       if (population < MAX_HOUSES) {
         lots.buildHouse(getXpos(), getYpos(), value);
         recordGrowth(ONE_HOUSE);
-      } else if (getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY) {
+      } else if (housesGrowIntoBlocks() || isDenseNeighborhood()) {
         plop(0, value);
         recordGrowth(FULL_ZONE);
       }
@@ -122,6 +122,10 @@ final class ResidentialZone extends GrowthZone {
       plop(population / POPULATION_PER_DENSITY - 1, value);
       recordGrowth(FULL_ZONE);
     }
+  }
+
+  private boolean isDenseNeighborhood() {
+    return getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY;
   }
 
   private void shrink(int population, int value) {

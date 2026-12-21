@@ -66,7 +66,10 @@ public enum CityRule {
   /**
    * A zone with a positive score never shrinks and one with a negative score never grows (#1309).
    */
-  STEADY_ZONES(14);
+  STEADY_ZONES(14),
+
+  /** A zone with eight houses becomes an apartment block without a dense neighborhood (#1307). */
+  HOUSES_GROW_INTO_BLOCKS(16);
 
   @Getter private final int bit;
 }

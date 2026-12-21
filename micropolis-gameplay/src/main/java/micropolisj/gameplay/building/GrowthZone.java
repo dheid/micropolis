@@ -82,6 +82,11 @@ abstract class GrowthZone extends BuildingBehavior {
         : score;
   }
 
+  /** Whether eight houses become a block without a dense neighborhood. */
+  final boolean housesGrowIntoBlocks() {
+    return settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS);
+  }
+
   final boolean isEvaluationDue() {
     return getRandom().nextInt(EVALUATION_ODDS) == 0;
   }
