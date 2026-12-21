@@ -120,8 +120,14 @@ public enum MapEffect {
    */
   HIGH_CLOUDS("high_clouds", GpuUse.REQUIRED, /* animates= */ false);
 
-  /** The night look and the change of the time of day change how the whole city looks. */
-  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
+  /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
+  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK);
+
+  /**
+   * The night look and the change of the time of day change how the whole city looks, so no quality
+   * preset decides on them.
+   */
+  private static final Set<MapEffect> NO_PRESET = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
 
   private final String key;
   private final GpuUse gpuUse;
@@ -140,6 +146,14 @@ public enum MapEffect {
    */
   public boolean isOnByDefault() {
     return !OFF_BY_DEFAULT.contains(this);
+  }
+
+  /**
+   * Whether a quality preset decides on the effect: every effect that is on by default, but the
+   * ones that change the look of the whole city, which stay as the player set them.
+   */
+  public boolean isPreset() {
+    return isOnByDefault() && !NO_PRESET.contains(this);
   }
 
   /** The key of the text that names the switch of the effect. */

@@ -15,6 +15,9 @@ final class SectionedCity {
   /** The length of a city in the classic layout, without the sections that follow it. */
   static final int CLASSIC_LENGTH = 27_120;
 
+  /** The length of a mode section: the code of the mode and the bits of the rules. */
+  private static final int CLASSIC_MODE_LENGTH = Integer.BYTES + Long.BYTES;
+
   private SectionedCity() {}
 
   /** The bytes of {@link ExampleCity} as the game saves it. */
@@ -49,6 +52,11 @@ final class SectionedCity {
       out.writeInt(value);
     }
     return section("BDGT", length, content.toByteArray());
+  }
+
+  /** The mode section of a classic city: the classic code and no rules. */
+  static byte[] classicModeSection() throws IOException {
+    return section("MODE", CLASSIC_MODE_LENGTH, new byte[CLASSIC_MODE_LENGTH]);
   }
 
   /** A city whose only section is a chronicle with the given content. */

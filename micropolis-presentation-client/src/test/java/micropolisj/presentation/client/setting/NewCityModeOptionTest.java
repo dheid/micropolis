@@ -9,21 +9,26 @@ class NewCityModeOptionTest {
   private final FakePreferenceStore preferences = new FakePreferenceStore();
 
   @Test
-  void startsNewCitiesInTheClassicMode() {
-    assertThat(GameOptions.defaults().newCityMode()).isEqualTo(GameMode.CLASSIC);
+  void startsNewCitiesInTheModernMode() {
+    assertThat(GameOptions.defaults().newCityMode()).isEqualTo(GameMode.MODERN);
   }
 
   @Test
-  void keepsTheChosenMode() {
-    StoredOptions.write(preferences, GameOptions.defaults().withNewCityMode(GameMode.MODERN));
-
+  void startsNewCitiesInTheModernModeWithoutAStoredMode() {
     assertThat(StoredOptions.read(preferences).newCityMode()).isEqualTo(GameMode.MODERN);
   }
 
   @Test
-  void readsAnUnknownModeAsClassic() {
-    preferences.store("new_city_mode", "FUTURE");
+  void keepsTheChosenClassicMode() {
+    StoredOptions.write(preferences, GameOptions.defaults().withNewCityMode(GameMode.CLASSIC));
 
     assertThat(StoredOptions.read(preferences).newCityMode()).isEqualTo(GameMode.CLASSIC);
+  }
+
+  @Test
+  void readsAnUnknownModeAsModern() {
+    preferences.store("new_city_mode", "FUTURE");
+
+    assertThat(StoredOptions.read(preferences).newCityMode()).isEqualTo(GameMode.MODERN);
   }
 }

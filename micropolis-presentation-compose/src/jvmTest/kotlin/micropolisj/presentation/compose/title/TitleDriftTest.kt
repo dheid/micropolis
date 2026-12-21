@@ -36,7 +36,8 @@ class TitleDriftTest {
         LocalGuiLocale provides Locale.ENGLISH,
         LocalGpuRendering provides gpu,
       ) {
-        Box(Modifier.size(600.dp, 400.dp)) { screen.Content() }
+        // small, because every frame runs the map shader for each pixel in the software renderer
+        Box(Modifier.size(60.dp, 40.dp)) { screen.Content() }
       }
     }
     screen.watched = watched

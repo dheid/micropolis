@@ -3,10 +3,10 @@ package micropolisj.presentation.compose.effect
 import micropolisj.presentation.compose.map.TILT_SHIFT_EFFECT
 
 /** The share of the height that is blurred at the top and at the bottom. */
-private const val TILT_BAND = 0.24f
+internal const val TILT_BAND = 0.12f
 
 /** The largest sample distance of the blur in screen pixels. */
-private const val TILT_RADIUS = 5f
+internal const val TILT_RADIUS = 5f
 
 /** How much stronger the colors are; 1 keeps them. */
 private const val TILT_VIVID = 1.15f

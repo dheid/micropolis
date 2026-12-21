@@ -14,14 +14,18 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   decided on (recorded as issues), bug fixes, accessibility and changes that make the game faster or more efficient
   need no such answer.
 - **Effects are switches**: every optional effect of the map is a constant of `MapEffect` with a switch of its own in
-  the settings (on at first except the night look and the day light, stored as a setting of the player and not in the city file), and `EffectGate` shows it
+  the settings (on at first except the night look; the day light is on at first and the two exclude each other (`GameOptions.withEffect`); stored as a setting of the player and not in the city file), and `EffectGate` shows it
   only in the modern mode, with a GPU where it needs one, and, where it moves, with no reduced motion, a running game,
   a visible window and no battery saving ([EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
   **Effect Quality** (Off, Low, High) switches them all at once, and the game steps it down by itself when the map is
   slow (`EffectBudget`, [EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
-- **Two modes**: the classic mode is the original game, graphics and rules, and is the default; the optional modern
-  mode shows the same city with revised game graphics and deliberate deviations from the original, such as seasons,
-  because players choose between the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)).
+- **Two modes**: the classic mode is the original game, graphics and rules; the modern mode shows the same city with
+  revised game graphics and deliberate deviations from the original, such as seasons, because players choose between
+  the two (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)). The modern mode is the default
+  for new cities, the sample cities, the scenarios and files that store no mode, because players should see the current
+  game first, and the classic mode is one switch away (maintainer decision of 2026-12-21, which replaces the classic
+  default of #226). The scenarios, the sample cities and files that store no mode get only the modern look: their
+  rules stay classic, so that their simulation does not change (maintainer decisions of 2026-12-21).
   There is one choice, not a separate view and rule mode. For now the mode covers the game graphics (map, tiles,
   sprites, animations, tool icons, mini map) and the sounds and music, not the desktop interface around the map.
   Classic mode keeps the simulation results and save files of the original; the city file stores the mode and its
@@ -34,9 +38,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     ([#379](https://github.com/dheid/micropolis/issues/379)).
   - The monster appears next to the river tile found for it. A typo in the original (`!done == 0`) puts every monster
     at the map center instead, and none without a river.
-- **Toggles**: aids, displays and changed rules can be switched off in the settings, and rules start with the classic
-  behavior, so that the original feel is always one click away; every deviation of the modern mode is a switch of its
-  own, documented in the PR.
+- **Toggles**: aids, displays and changed rules can be switched off in the settings; the changed rules are all on when
+  a new city starts in or a city switches to the modern mode, all off in a scenario, in a loaded file that stores no
+  mode and in the classic mode, so that the original feel is always one click away; every deviation of the modern mode is a switch of its own, documented in the PR.
   - Roads and rails under power lines decay (`CityRule.DECAYING_POWER_CROSSINGS`,
     [#438](https://github.com/dheid/micropolis/issues/438)): a neglected transport budget shows everywhere, and the power
     line stays. The original never decays these crossings.
@@ -139,10 +143,10 @@ read.
 
 ## Cursed problems we know
 
-|                          Promises in conflict                           |                                                                     Our choice                                                                      |
-|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| The classic simulation as players remember it, and new depth            | Classic mode is the default; new mechanics belong to the modern mode and can be switched off one by one (AGENTS.md section 6.1 and the rules above) |
-| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                                                                                       |
-| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, [ROADMAP.md](ROADMAP.md))                                                                  |
-| The look players remember, and contemporary graphics                    | Two modes; classic is the default                                                                                                                   |
+|                          Promises in conflict                           |                                                                                         Our choice                                                                                         |
+|-------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The classic simulation as players remember it, and new depth            | Modern mode is the default and the classic mode keeps the original; new mechanics belong to the modern mode and can be switched off one by one (AGENTS.md section 6.1 and the rules above) |
+| A relaxed sandbox, and real danger                                      | The player decides: difficulty level and switchable disasters                                                                                                                              |
+| A simulation deep enough to surprise, and one the player can understand | Keep the depth, explain causes (query tool and advisors, [ROADMAP.md](ROADMAP.md))                                                                                                         |
+| The look players remember, and contemporary graphics                    | Two modes; modern is the default, classic one switch away                                                                                                                                  |
 

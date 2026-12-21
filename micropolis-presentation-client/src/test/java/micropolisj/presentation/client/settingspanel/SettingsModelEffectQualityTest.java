@@ -2,6 +2,8 @@ package micropolisj.presentation.client.settingspanel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import micropolisj.presentation.client.setting.EffectPresets;
 import micropolisj.presentation.client.setting.EffectQuality;
 import micropolisj.presentation.client.setting.GameOptions;
@@ -16,7 +18,8 @@ class SettingsModelEffectQualityTest {
     model.setEffectQuality(EffectQuality.LOW);
 
     assertThat(model.getOptions().effectsOn())
-        .containsExactlyInAnyOrderElementsOf(EffectPresets.effects(EffectQuality.LOW));
+        .containsExactlyInAnyOrderElementsOf(
+            Sets.union(EffectPresets.effects(EffectQuality.LOW), Set.of(MapEffect.DAY_LIGHT)));
   }
 
   @Test

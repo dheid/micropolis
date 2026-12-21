@@ -131,22 +131,32 @@ internal fun <T> DropdownRow(
   }
 }
 
-/** A label at the left, which wraps where it is long, and its control at the right. */
+/**
+ * A label at the left, which wraps where it is long, and its control at the right; the [hint] has
+ * the whole width below both, because a narrow column beside the control broke its words.
+ */
 @Composable
 private fun LabeledRow(label: String, hint: String?, control: @Composable () -> Unit) {
-  Row(
-    Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Label(
-      label,
-      hint,
-      // one node for a screen reader; a switch row merges its texts itself
-      Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m).semantics(
-        mergeDescendants = true
-      ) {},
-    )
-    control()
+  Column(Modifier.fillMaxWidth()) {
+    Row(
+      Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        label,
+        Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m),
+        style = MicropolisTheme.type.label,
+      )
+      control()
+    }
+    if (hint != null) {
+      Text(
+        hint,
+        Modifier.fillMaxWidth().padding(bottom = MicropolisTheme.spacing.xs),
+        style = MicropolisTheme.type.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 

@@ -580,6 +580,9 @@ For every interface that programs or models talk to (maintainer requirement):
   layout readable) and be documented in `docs/SAVE_FORMAT.md` in the same change. The map size is fixed by
   `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `CityMap`, and the format depends on it, so larger maps need such
   an extension.
+- State that a checkpoint keeps is versioned too: a new part gets a new `StateLayout` and is synced with
+  `StateCursor.since`, never inserted unguarded, because checkpoints are positional and timeline files of earlier games
+  would be read shifted ([SAVE_FORMAT.md](docs/SAVE_FORMAT.md#timeline-file)).
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.
 - Stored settings are a compatibility contract too: never derive a storage location from a package or class name.
@@ -644,14 +647,21 @@ The ones that shape most decisions:
 - **Fun first**: a change must make the same moment more fluid, more exciting or more beautiful; features the
   maintainer has decided on (issues) and speed-ups are exempt.
 - **Two modes** (maintainer decision, [#226](https://github.com/dheid/micropolis/issues/226)): the classic mode is the
-  original game, graphics and rules, and the default; the optional modern mode is a superset with revised game
-  graphics and sounds and deliberate deviations, each a switch of its own. The city file stores the mode.
+  original game, graphics and rules; the modern mode is a superset with revised game graphics and sounds and deliberate
+  deviations, each a switch of its own. The modern mode is the default (maintainer decision of 2026-12-21, replacing
+  the classic default of #226), because players should see the current game first; classic is one switch away. The
+  city file stores the mode; a file without one (older files, the sample cities, the scenarios) plays modern with every
+  rule off, so
+  that it gets the modern look and keeps its classic simulation (maintainer decision of 2026-12-21,
+  [SAVE_FORMAT.md](docs/SAVE_FORMAT.md)).
 - **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The renderer may
   use the GPU, shaders, layers and caches in both modes, and the modern mode may add lighting, shadows, particles,
   smooth motion and higher resolution (milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the
   effects respect the reduced motion setting and a software renderer still shows a playable game.
-- **Toggles**: aids and changed rules can be switched off and start with the classic behavior.
+- **Toggles**: aids and changed rules can be switched off; the changed rules are on when a new city starts in or a
+  city switches to the modern mode, off for a scenario or a loaded file that stores no mode and always off in the
+  classic mode, so the original rules are one switch away.
 
 ---
 

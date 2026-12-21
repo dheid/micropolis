@@ -1,0 +1,48 @@
+package micropolisj.gameplay.state;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Which parts the state of a checkpoint holds. A part that is added later raises the layout and is
+ * synced with {@link StateCursor#since}, so that the checkpoints written before keep their order.
+ * Never insert a part without a new layout, and never renumber or remove one, because the files
+ * written by earlier games keep the numbers.
+ */
+@RequiredArgsConstructor
+public enum StateLayout {
+
+  /** The state of the first timeline files (#1151). */
+  TIMELINES(1),
+
+  /** Adds the stations each coverage of fire and police spreads along roads (#1185). */
+  STATION_LISTS(2),
+
+  /** Adds the visits of the trips (#1242). */
+  VISITS(3);
+
+  /** The layout of every checkpoint the game takes. */
+  public static final StateLayout CURRENT = VISITS;
+
+  /**
+   * The layouts the first timeline files may hold, the newest first. They do not say which one,
+   * because the layout was numbered only from {@link #VISITS} on.
+   */
+  public static final List<StateLayout> UNNUMBERED = List.of(VISITS, STATION_LISTS, TIMELINES);
+
+  /** The number that files keep. */
+  @Getter private final int number;
+
+  /** The layout of this number, unless a newer game wrote it. */
+  public static Optional<StateLayout> numbered(int number) {
+    return Arrays.stream(values()).filter(layout -> layout.number == number).findFirst();
+  }
+
+  /** Whether a state of this layout holds the parts the other layout added. */
+  public boolean includes(StateLayout other) {
+    return number >= other.number;
+  }
+}

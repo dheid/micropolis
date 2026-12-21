@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 class EffectListHeightTest {
   private static final int TALL_SCREEN = 1000;
   private static final int SMALL_SCREEN = 340;
+  private static final int VERY_TALL_SCREEN = 5000;
 
   @Test
   @DisplayName("a small screen keeps the least height")
@@ -35,5 +36,13 @@ class EffectListHeightTest {
   void growsWithTheScreen() {
     assertThat(EffectListHeight.forAvailableHeight(TALL_SCREEN + 100))
         .isGreaterThanOrEqualTo(EffectListHeight.forAvailableHeight(TALL_SCREEN));
+  }
+
+  @Test
+  @DisplayName("a very tall screen does not make the dialog taller than its greatest height")
+  void capsTheDialog() {
+    assertThat(
+            EffectListHeight.forAvailableHeight(VERY_TALL_SCREEN) + EffectListHeight.REST_OF_DIALOG)
+        .isLessThanOrEqualTo(EffectListHeight.MAX_DIALOG_HEIGHT);
   }
 }

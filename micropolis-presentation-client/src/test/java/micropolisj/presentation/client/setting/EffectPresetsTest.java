@@ -39,9 +39,18 @@ class EffectPresetsTest {
   }
 
   @Test
-  void keepsEveryEffectThatIsOnByDefaultOnInTheHighPreset() {
+  void keepsEveryEffectThatIsOnByDefaultButTheDayLightOnInTheHighPreset() {
+    Set<MapEffect> expected = EnumSet.copyOf(MapEffect.onByDefault());
+    expected.remove(MapEffect.DAY_LIGHT);
+
     assertThat(EffectPresets.effects(EffectQuality.HIGH))
-        .containsExactlyInAnyOrderElementsOf(MapEffect.onByDefault());
+        .containsExactlyInAnyOrderElementsOf(expected);
+  }
+
+  @Test
+  void keepsTheDayLightOnAfterChoosingTheOffPreset() {
+    assertThat(EffectPresets.applying(EffectQuality.OFF, MapEffect.onByDefault()))
+        .containsExactly(MapEffect.DAY_LIGHT);
   }
 
   @Test

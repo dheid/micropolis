@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test
 
 private const val NEAR_TOP = 5
 private const val ONE_STEP = 1.5f / 255
+private const val SHARP_ROW_FROM_TOP = 30
+private const val CLEAR_ROW_FROM_TOP = 15
 
 /** The tilt shift blurs the top and the bottom and strengthens the colors. */
 class TiltShiftEffectTest {
@@ -27,8 +29,8 @@ class TiltShiftEffectTest {
         TILT_SHIFT_EFFECT,
         uniforms = { builder, size ->
           builder.uniform("size", size.width, size.height)
-          builder.uniform("band", 0.24f)
-          builder.uniform("radius", 5f)
+          builder.uniform("band", TILT_BAND)
+          builder.uniform("radius", TILT_RADIUS)
           builder.uniform("vivid", 1f)
         },
       )
@@ -39,6 +41,18 @@ class TiltShiftEffectTest {
   @Test
   fun `blurs near the top`() {
     assertThat(tilted.row(NEAR_TOP)).isNotEqualTo(plain.row(NEAR_TOP))
+  }
+
+  @Test
+  fun `keeps a row at 15 percent from the top sharp`() {
+    assertThat(tilted.row(CLEAR_ROW_FROM_TOP)).isEqualTo(tilted.row(SHARP_ROW_FROM_TOP))
+  }
+
+  @Test
+  fun `keeps a row at 15 percent from the bottom sharp`() {
+    val row = PICTURE_HEIGHT - 1 - CLEAR_ROW_FROM_TOP
+
+    assertThat(tilted.row(row)).isEqualTo(tilted.row(PICTURE_HEIGHT - 1 - SHARP_ROW_FROM_TOP))
   }
 
   @Test

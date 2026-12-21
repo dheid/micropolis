@@ -57,6 +57,20 @@ class ModeSectionRulesTest {
   }
 
   @Test
+  void readsAFileWithoutAModeSectionWithEveryRuleOff() throws IOException {
+    assertThat(read(sectioned(1, new byte[0])).rules()).isEmpty();
+  }
+
+  @Test
+  void readsBackTheEmptyRulesOfAClassicCity() throws IOException {
+    byte[] saved =
+        CityFile.toBytes(
+            ExampleCity.VALUES, new History(), new char[HEIGHT][WIDTH], (x, y) -> false);
+
+    assertThat(read(saved).rules()).isEmpty();
+  }
+
+  @Test
   void readsASectionWithoutRulesAsNoneOn() throws IOException {
     byte[] code = ByteBuffer.allocate(Integer.BYTES).putInt(GameMode.MODERN.getCode()).array();
 

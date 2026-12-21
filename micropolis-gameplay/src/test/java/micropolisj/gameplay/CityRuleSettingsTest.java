@@ -66,12 +66,14 @@ class CityRuleSettingsTest {
   }
 
   @Test
-  void aScenarioKeepsTheRulesOfThePlayer() throws IOException {
-    byte[] file = TownFixture.town(5).getStorage().toBytes();
+  void aScenarioTakesTheRulesOfItsFile() throws IOException {
+    City withoutTheRule = modernTown();
+    withoutTheRule.getSettings().switchRule(RULE, /* on= */ false);
+    byte[] file = withoutTheRule.getStorage().toBytes();
     City city = modernTown();
 
     city.getStorage().openScenario(new ByteArrayInputStream(file), Scenario.BOSTON);
 
-    assertThat(city.getSettings().has(RULE)).isTrue();
+    assertThat(city.getSettings().has(RULE)).isFalse();
   }
 }

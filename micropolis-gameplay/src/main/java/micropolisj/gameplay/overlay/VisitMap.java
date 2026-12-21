@@ -48,6 +48,10 @@ public final class VisitMap implements Checkpointed {
     return highest;
   }
 
+  void clear() {
+    visits.clear();
+  }
+
   void decay() {
     for (int row = 0; row < visits.getRows(); row++) {
       for (int column = 0; column < visits.getColumns(); column++) {

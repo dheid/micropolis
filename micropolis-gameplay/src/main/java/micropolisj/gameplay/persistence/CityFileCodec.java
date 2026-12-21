@@ -126,7 +126,9 @@ public final class CityFileCodec {
         TaxYear.unbooked(cityTax),
         /* scenario= */ null,
         /* chronicle= */ null,
-        GameMode.CLASSIC,
+        // a file without the section of the mode gets the look of the default mode, but keeps the
+        // rules of the original, so that its simulation does not change
+        GameMode.DEFAULT,
         Set.of(),
         ClassicHeader.NONE);
   }

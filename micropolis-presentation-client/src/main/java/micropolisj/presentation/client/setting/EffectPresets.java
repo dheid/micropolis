@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
  * effect, so that a new {@link MapEffect} falls into the presets without further code:
  *
  * <ul>
- *   <li>{@code HIGH} holds every effect that is on by default ({@link MapEffect#isOnByDefault}), so
- *       all but the night look and the day light. They are switches of their own that no preset
- *       changes and that stay as the player set them under every quality.
+ *   <li>{@code HIGH} holds every effect that is a preset ({@link MapEffect#isPreset}: on by
+ *       default), so all but the night look and the day light. They are switches of their own that
+ *       no preset changes and that stay as the player set them under every quality.
  *   <li>{@code LOW} holds the effects of {@code HIGH} that keep no frame loop of their own, which
  *       {@link MapEffect#isAnimates} says. The exceptions are the {@link #BURSTS}.
  *   <li>{@code OFF} holds none.
@@ -76,7 +76,7 @@ public final class EffectPresets {
 
   // the effects that are on at first belong to the presets, the others are independent switches
   private static boolean isPreset(MapEffect effect) {
-    return effect.isOnByDefault();
+    return effect.isPreset();
   }
 
   private static boolean isInLowQuality(MapEffect effect) {

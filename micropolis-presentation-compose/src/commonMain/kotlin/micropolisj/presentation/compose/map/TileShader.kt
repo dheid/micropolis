@@ -21,6 +21,82 @@ import micropolisj.presentation.compose.motion.TOOL_PREVIEW_SHADER
 internal val LocalGpuRendering = staticCompositionLocalOf { false }
 
 /**
+ * What the tile shader and the contact shade share to know which pixel of the tile pictures the map
+ * shows at a place, to be put in front of a shader: the children `numbers` and `atlas` and what
+ * they need, `wetPixel(p)` (is the pixel `p` water in the atlas), the children and numbers of the
+ * soft borders and `bentPlace(p)`, the place natural ground looks up instead of `p` with them, so
+ * that a shader that draws over the map can follow the edges as they are drawn and not as the tiles
+ * lie. `drawnWet(p)` says whether the map shows water at the pixel `p`.
+ */
+internal const val DRAWN_GROUND =
+  """
+  uniform shader numbers;
+  uniform shader atlas;
+  uniform float2 mapSize;
+  uniform float atlasColumns;
+  uniform shader soft;
+  uniform float softBorders;
+  uniform float softShift;
+  uniform float softWave;
+  uniform float softBlend;
+
+  // whether the pixel p (a whole pixel of the tile pictures) is water in the atlas: blue clearly
+  // stronger than red and green; read unlit, so that the light of the day cannot change the border
+  bool wetPixel(float2 p) {
+    float2 q = clamp(p, float2(0.0), mapSize - 1.0);
+    float2 tile = floor(q / 16.0);
+    half4 code = numbers.eval(tile + 0.5);
+    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    float row = floor(number / atlasColumns);
+    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
+    half4 c = atlas.eval(inAtlas + (q - tile * 16.0) + 0.5);
+    return c.b > c.r + 0.1 && c.b > c.g + 0.1;
+  }
+
+  float bendHash(float2 p) {
+    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float bendNoise(float2 p) {
+    float2 i = floor(p);
+    float2 u = fract(p);
+    u = u * u * (3.0 - 2.0 * u);
+    return mix(
+      mix(bendHash(i), bendHash(i + float2(1.0, 0.0)), u.x),
+      mix(bendHash(i + float2(0.0, 1.0)), bendHash(i + float2(1.0, 1.0)), u.x),
+      u.y);
+  }
+
+  bool natural(float2 pixel) {
+    return soft.eval(floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0) + 0.5).a > 0.5;
+  }
+
+  // natural ground looks up the place moved by a smooth vector of value noise over the map, at most
+  // softShift long and fading out toward the middle of the tile, so that only the borders bend
+  float2 bentPlace(float2 p) {
+    float2 inside = p + 0.5 - floor(p / 16.0) * 16.0;
+    float edge = min(min(inside.x, 16.0 - inside.x), min(inside.y, 16.0 - inside.y));
+    float2 wave = (p + 0.5) / softWave;
+    float2 push = float2(bendNoise(wave), bendNoise(wave + 31.7)) * 2.0 - 1.0;
+    float fade = 1.0 - smoothstep(softShift, softShift + softBlend, edge);
+    return clamp(
+      p + 0.5 + push / max(1.0, length(push)) * softShift * fade, float2(0.0), mapSize - 0.01);
+  }
+
+  // whether the map shows water at the pixel p: with soft borders the pixel it takes its color from
+  bool drawnWet(float2 p) {
+    float2 q = clamp(p, float2(0.0), mapSize - 1.0);
+    if (softBorders > 0.5) {
+      float2 moved = floor(bentPlace(q));
+      if (natural(q) && natural(moved)) {
+        return wetPixel(moved);
+      }
+    }
+    return wetPixel(q);
+  }
+  """
+
+/**
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
  * and `atlas`, all tiles of the game, 16 pixels each, `atlasColumns` of them in a row. For every
@@ -44,23 +120,15 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
  * desktop.
  */
 internal const val TILE_MAP_SHADER =
-  """
-  uniform shader numbers;
-  uniform shader atlas;
+  DRAWN_GROUND +
+    """
   uniform shader atlasTo;
   uniform float lightMix;
   uniform float2 scale;
-  uniform float2 mapSize;
-  uniform float atlasColumns;
   uniform float sharp;
   uniform float water;
   uniform float waterPhase;
   uniform float flood;
-  uniform shader soft;
-  uniform float softBorders;
-  uniform float softShift;
-  uniform float softWave;
-  uniform float softBlend;
   uniform float sway;
   uniform float swayShift;
   uniform float swayWave;
@@ -118,19 +186,6 @@ internal const val TILE_MAP_SHADER =
       lit(inAtlas + float2(left, local.y) + 0.5),
       lit(inAtlas + float2(right, local.y) + 0.5),
       half(x - left));
-  }
-
-  // whether the pixel p (a whole pixel of the tile pictures) is water in the atlas: blue clearly
-  // stronger than red and green; read unlit, so that the light of the day cannot change the border
-  bool wetPixel(float2 p) {
-    float2 q = clamp(p, float2(0.0), mapSize - 1.0);
-    float2 tile = floor(q / 16.0);
-    half4 code = numbers.eval(tile + 0.5);
-    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
-    float row = floor(number / atlasColumns);
-    float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    half4 c = atlas.eval(inAtlas + (q - tile * 16.0) + 0.5);
-    return c.b > c.r + 0.1 && c.b > c.g + 0.1;
   }
 
   // the surf on a pixel of a shore tile: a water pixel within surfWidth of land is mixed toward
@@ -212,24 +267,6 @@ internal const val TILE_MAP_SHADER =
     return color;
   }
 
-  float bendHash(float2 p) {
-    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
-  }
-
-  float bendNoise(float2 p) {
-    float2 i = floor(p);
-    float2 u = fract(p);
-    u = u * u * (3.0 - 2.0 * u);
-    return mix(
-      mix(bendHash(i), bendHash(i + float2(1.0, 0.0)), u.x),
-      mix(bendHash(i + float2(0.0, 1.0)), bendHash(i + float2(1.0, 1.0)), u.x),
-      u.y);
-  }
-
-  bool natural(float2 pixel) {
-    return soft.eval(floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0) + 0.5).a > 0.5;
-  }
-
   // within softBlend of a tile edge along axis, mixes in half of the pixel on the other side of the
   // edge, at the same distance, when that is natural ground too; the two sides melt into each other
   half4 across(half4 color, float2 at, float2 axis) {
@@ -244,16 +281,10 @@ internal const val TILE_MAP_SHADER =
     return mix(color, tileAt(clamped), half(0.5 * (1.0 - smoothstep(0.0, softBlend, toEdge))));
   }
 
-  // natural ground looks up the place moved by a smooth vector of value noise over the map, at most
-  // softShift long and fading out toward the middle of the tile, so that only the borders bend; it
-  // only moves within natural ground, so roads and buildings keep their edges
+  // natural ground looks up the place moved by a smooth vector of value noise over the map (see
+  // bentPlace); it only moves within natural ground, so roads and buildings keep their edges
   half4 bent(float2 p) {
-    float2 inside = p + 0.5 - floor(p / 16.0) * 16.0;
-    float edge = min(min(inside.x, 16.0 - inside.x), min(inside.y, 16.0 - inside.y));
-    float2 wave = (p + 0.5) / softWave;
-    float2 push = float2(bendNoise(wave), bendNoise(wave + 31.7)) * 2.0 - 1.0;
-    float fade = 1.0 - smoothstep(softShift, softShift + softBlend, edge);
-    float2 at = clamp(p + 0.5 + push / max(1.0, length(push)) * softShift * fade, float2(0.0), mapSize - 0.01);
+    float2 at = bentPlace(p);
     float2 moved = floor(at);
     if (!natural(p) || !natural(moved)) {
       return tileAt(p);

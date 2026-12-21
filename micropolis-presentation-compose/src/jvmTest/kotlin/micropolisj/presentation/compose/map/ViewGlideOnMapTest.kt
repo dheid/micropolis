@@ -1,9 +1,13 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.foundation.map.CityLocation
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -13,6 +17,7 @@ import org.junit.jupiter.api.Test
 private const val POINTER = 100
 private const val FRAME = 16L
 private const val GLIDE = 180L
+private const val SIDE = 240
 
 /** In the modern mode the view glides to the zoom the player chose instead of jumping. */
 @OptIn(ExperimentalTestApi::class)
@@ -26,7 +31,8 @@ class ViewGlideOnMapTest {
         LocalGuiLocale provides Locale.ENGLISH,
         LocalGpuRendering provides gpu,
       ) {
-        CityMap(state)
+        // small, because every frame runs the map shader for each pixel in the software renderer
+        Box(Modifier.size(SIDE.dp)) { CityMap(state) }
       }
     }
     mainClock.advanceTimeBy(100)

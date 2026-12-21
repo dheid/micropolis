@@ -43,7 +43,8 @@ class CityFileCodecTest {
           TaxYear.unbooked(9),
           /* scenario= */ null,
           /* chronicle= */ null,
-          GameMode.CLASSIC,
+          // the classic block holds no mode, so it reads as the default one with the classic rules
+          GameMode.DEFAULT,
           Set.of(),
           ClassicHeader.NONE);
 

@@ -9,6 +9,7 @@ import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import org.junit.jupiter.api.Test;
 
 /** A road from the station at 16,16 ends at a river without a bridge. */
@@ -85,7 +86,7 @@ class StationCoverageRoadTest {
     coverage.sync(written);
     coverage.clearStations();
 
-    coverage.sync(StateCursor.reading(written.written()));
+    coverage.sync(StateCursor.reading(written.written(), StateLayout.CURRENT));
     coverage.spread();
 
     assertThat(coverage.getCoverage().valueAt(16, 16)).isEqualTo(1000);

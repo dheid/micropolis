@@ -35,7 +35,22 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
   back to a new year or to just before a disaster.
+- **Light it up:** the optional modern mode adds night and dusk light, shadows, water, smoke, fireworks and other map
+  effects (see [below](#-the-modern-mode)), each with a switch of its own.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
+
+## 🌆 The modern mode
+
+Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
+the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
+[forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
+mode and its look stay as they were.
+
+| ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane](website/src/screenshots/showcase-dusk.webp) |
+|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------:|
+|                                                    *Night: lit windows, street lamps and the harbor mirrored in the water*                                                    |                                           *Dusk: warm light, long shadows and a plane overhead*                                            |
+|                           ![A burning block beside a river with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                           |             ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)              |
+|                                                                     *A fire that glows and throws sparks*                                                                     |                                              *Zoomed far out: haze and clouds over the city*                                               |
 
 ## 🎮 Play
 
@@ -151,7 +166,8 @@ While you play, the game remembers the city at each new year and just before eac
 shows these moments with their maps and compares date, population and funds with today; you can go back to one and try
 another decision. The timeline you leave is kept, up to three timelines of 20 years each; **Discard Timeline…**
 forgets one you are not playing. When you save, the moments go
-into a file of their own next to the city (`town.history` for `town.cty`), which you may delete at any time. Time travel
+into a file of their own next to the city (`town.cty.history` for `town.cty`), which you may delete at any time; one
+this version cannot read is kept as `town.cty.history.unreadable`. Time travel
 can be switched off in the settings, under Comfort and Access.
 
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
@@ -235,26 +251,29 @@ abandons it. The query tool answers at once. The tool palette and the mini map a
 mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus away from the map again. In the
 chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on macOS) copies it.
 
-A city is played in one of two modes: **Classic** (the default) is the original game, **Modern** is its optional
-superset with its own graphics (none are drawn yet, so it looks the same) and changed rules, for example a query tool
-that names hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance.
-**Options → Game Mode**
+A city is played in one of two modes: **Modern** (the default) is a superset of the original game with its own
+graphics (none are drawn yet, so the tiles look the same) and changed rules, for example a query tool that names
+hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance; **Classic** is the
+original game. New cities start in the mode of new cities in **Settings**, which is Modern until you choose Classic
+there; the scenarios, the sample cities and the city files of earlier versions store no mode and open with the modern
+look but the original rules, so they play exactly as before, and you can switch the rules on in **Options → Game
+Mode**, while a city that this version saves in the classic mode stays classic. **Options → Game Mode**
 switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
-Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look and the light of the time of day, which
+Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
 terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, shimmering hot air above fires and power plants, the light
 of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
-the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
-the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster a green pulsing glow on radioactive tiles, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
 **Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
 **Custom** is what you get by changing a single switch. The night look and the light of the time of day stay as you
-set them under every quality. The game steps the quality down by itself, one level at a time, when the map runs slowly
+set them under every quality; they exclude each other, so switching one on switches the other off. The game steps the quality down by itself, one level at a time, when the map runs slowly
 (an average of more than 25 milliseconds a frame over 120 frames), and says so once in the message area; it steps up
 again at the next start or when you save the settings. Without a graphics card the quality is Off, so only the night look remains, and with the battery saver only those that need no frames of their own.
+Below the quality, a filter field narrows the list of switches while you type (a part of a name or of its note, any case); its clear button or Escape empties it, and a second Escape closes the dialog.
 In the modern mode, roads and rails under power lines also decay like all others when transport is underfunded, and leave
 the power line behind.
 Police and fire stations protect what they reach along roads, 32 road tiles deep: a station at a junction protects more

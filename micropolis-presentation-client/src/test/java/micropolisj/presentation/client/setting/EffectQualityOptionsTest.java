@@ -2,6 +2,7 @@ package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.google.common.collect.Sets;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -16,12 +17,14 @@ class EffectQualityOptionsTest {
   @Test
   void switchesTheEffectsOfAPresetOn() {
     assertThat(defaults.withQuality(EffectQuality.LOW).effectsOn())
-        .containsExactlyInAnyOrderElementsOf(EffectPresets.effects(EffectQuality.LOW));
+        .containsExactlyInAnyOrderElementsOf(
+            Sets.union(EffectPresets.effects(EffectQuality.LOW), Set.of(MapEffect.DAY_LIGHT)));
   }
 
   @Test
   void switchesEveryPresetEffectOffWithTheOffQuality() {
-    assertThat(defaults.withQuality(EffectQuality.OFF).effectsOn()).isEmpty();
+    assertThat(defaults.withQuality(EffectQuality.OFF).effectsOn())
+        .containsExactly(MapEffect.DAY_LIGHT);
   }
 
   @Test

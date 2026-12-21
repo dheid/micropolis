@@ -40,7 +40,8 @@ class CheckpointCodecTest {
   }
 
   private static CityCheckpoint withState(CityCheckpoint checkpoint, ImmutableIntArray state) {
-    return new CityCheckpoint(checkpoint.randomSeed(), checkpoint.values(), state);
+    return new CityCheckpoint(
+        checkpoint.randomSeed(), checkpoint.values(), checkpoint.layout(), state);
   }
 
   @Test
@@ -78,8 +79,17 @@ class CheckpointCodecTest {
   @ValueSource(ints = {Integer.MIN_VALUE, -1, Integer.MAX_VALUE})
   void rejectsALengthThatNoCheckpointHas(int length) throws IOException {
     byte[] damaged = bytes(busyCheckpoint());
-    // the length of the values follows the seed
-    ByteBuffer.wrap(damaged).putInt(Long.BYTES, length);
+    // the length of the values follows the layout and the seed
+    ByteBuffer.wrap(damaged).putInt(Integer.BYTES + Long.BYTES, length);
+
+    assertThatExceptionOfType(CityFileFormatException.class).isThrownBy(() -> read(damaged));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 4, Integer.MAX_VALUE})
+  void rejectsALayoutThatThisGameDoesNotKnow(int layout) throws IOException {
+    byte[] damaged = bytes(busyCheckpoint());
+    ByteBuffer.wrap(damaged).putInt(0, layout);
 
     assertThatExceptionOfType(CityFileFormatException.class).isThrownBy(() -> read(damaged));
   }

@@ -47,10 +47,10 @@ final class TimelineCodec {
     }
   }
 
-  static CityTimeline read(DataInput in) throws IOException {
+  static CityTimeline read(DataInput in, CheckpointReading checkpoints) throws IOException {
     List<Moment> moments = new ArrayList<>();
     for (int left = within(in.readInt(), MAX_MOMENTS); left > 0; left--) {
-      moments.add(moment(in));
+      moments.add(moment(in, checkpoints));
     }
     int count = within(in.readInt(), CityTimeline.MAX_BRANCHES);
     int playing = in.readInt();
@@ -65,13 +65,13 @@ final class TimelineCodec {
     }
   }
 
-  private static Moment moment(DataInput in) throws IOException {
+  private static Moment moment(DataInput in, CheckpointReading checkpoints) throws IOException {
     String name = in.readUTF();
     MomentKind kind =
         Enums.getIfPresent(MomentKind.class, name)
             .toJavaUtil()
             .orElseThrow(() -> new CityFileFormatException("Unknown kind of moment: " + name));
-    return new Moment(kind, in.readInt(), in.readInt(), CheckpointCodec.read(in));
+    return new Moment(kind, in.readInt(), in.readInt(), checkpoints.read(in));
   }
 
   private static Branch branch(DataInput in, List<Moment> moments) throws IOException {

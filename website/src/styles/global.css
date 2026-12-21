@@ -265,6 +265,10 @@ h2.display {
   background: var(--bg-charcoal);
 }
 
+.band-black {
+  background: var(--bg-near-black);
+}
+
 .band-yellow {
   background: var(--yellow);
   color: var(--yellow-text);
@@ -437,6 +441,47 @@ h2.display {
 
   .spotlight-reverse > :first-child {
     order: 2;
+  }
+}
+
+/* Modern mode showcase */
+.band-black .eyebrow {
+  text-align: center;
+}
+
+.showcase-intro {
+  margin-inline: auto;
+  text-align: center;
+  max-width: 48rem;
+}
+
+.showcase {
+  display: grid;
+  gap: calc(var(--gap) * 1.5);
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase figure {
+  margin: 0;
+}
+
+.showcase img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.showcase figcaption {
+  padding-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 52rem) {
+  .showcase {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

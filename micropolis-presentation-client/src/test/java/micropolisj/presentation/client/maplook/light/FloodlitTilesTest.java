@@ -36,20 +36,24 @@ class FloodlitTilesTest {
   }
 
   @Test
-  void theFirstTileOfTheAirportGivesAFloodlight() {
+  void theFirstTileOfTheAirportGivesNoLight() {
     assertThat(NightLights.kindOf(AIRPORT_FIRST_TILE, /* powered= */ false))
-        .isEqualTo(LightKind.FLOODLIGHT);
-  }
-
-  @Test
-  void theLastTileOfTheAirportGivesAFloodlight() {
-    assertThat(NightLights.kindOf(AIRPORT_LAST_TILE, /* powered= */ false))
-        .isEqualTo(LightKind.FLOODLIGHT);
-  }
-
-  @Test
-  void theTileAfterTheAirportGivesNoLight() {
-    assertThat(NightLights.kindOf(AIRPORT_LAST_TILE + 1, /* powered= */ false))
         .isEqualTo(LightKind.NONE);
+  }
+
+  @Test
+  void theLastTileOfTheAirportGivesNoLight() {
+    assertThat(NightLights.kindOf(AIRPORT_LAST_TILE, /* powered= */ false))
+        .isEqualTo(LightKind.NONE);
+  }
+
+  @Test
+  void aTileBesideTheCenterOfAStadiumGivesNoLight() {
+    assertThat(NightLights.kindOf(STADIUM + 1, /* powered= */ false)).isEqualTo(LightKind.NONE);
+  }
+
+  @Test
+  void aTileBesideTheCenterOfASeaportGivesNoLight() {
+    assertThat(NightLights.kindOf(PORT - 1, /* powered= */ false)).isEqualTo(LightKind.NONE);
   }
 }

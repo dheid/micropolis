@@ -14,6 +14,7 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 
 /**
  * The area the fire or police stations of the city protect: a circle around each, or with {@link
@@ -87,6 +88,6 @@ public final class StationCoverage implements Checkpointed {
     stations.sync(state);
     spare.sync(state);
     coverage.sync(state);
-    added.sync(state);
+    state.since(StateLayout.STATION_LISTS, added, added::clear);
   }
 }

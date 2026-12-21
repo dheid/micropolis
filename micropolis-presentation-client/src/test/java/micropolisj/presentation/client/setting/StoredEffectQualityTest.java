@@ -43,13 +43,14 @@ class StoredEffectQualityTest {
   void appliesTheStoredPresetToTheSwitchesWhenTheyDisagree() {
     store.store(QUALITY_KEY, "OFF");
 
-    assertThat(StoredOptions.read(store).effectsOn()).isEmpty();
+    assertThat(StoredOptions.read(store).effectsOn()).containsExactly(MapEffect.DAY_LIGHT);
   }
 
   @Test
   void keepsTheNightLookOfAStoredPreset() {
     store.store(QUALITY_KEY, "OFF");
     store.storeBoolean("effect_night_look", true);
+    store.storeBoolean("effect_day_light", false);
 
     assertThat(StoredOptions.read(store).effectsOn()).containsExactly(MapEffect.NIGHT_LOOK);
   }

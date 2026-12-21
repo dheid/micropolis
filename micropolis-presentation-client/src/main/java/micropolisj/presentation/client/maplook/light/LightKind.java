@@ -16,8 +16,8 @@ public enum LightKind {
   GLOW(40, 0xFFB266),
   /** A street lamp: weak and warm. */
   LAMP(110, 0xFFB266),
-  /** A floodlight of a stadium, an airport or a seaport: strong and white. */
-  FLOODLIGHT(230, 0xFFFAF0);
+  /** The floodlight of a stadium, an airport or a seaport: white, a little stronger than a lamp. */
+  FLOODLIGHT(150, 0xFFFAF0);
 
   @Getter private final int strength;
   @Getter private final int rgb;

@@ -1,0 +1,279 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+import Shot from '../../components/Shot.astro';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  {/* TODO translate */}
+  <p class="lead">
+    The modern mode gives the map a second look: light that follows the clock, shadows, foam on the shores, cars on the roads, glowing
+    fires. This chapter says what each of these effects shows, which ones need a graphics card, how to switch them on and off, and how
+    the game keeps them from slowing your computer down.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#the-modern-mode">The modern mode</a></li>
+      <li><a href="#quality">Effect quality</a></li>
+      <li><a href="#graphics-card">Graphics card, motion and battery</a></li>
+      <li><a href="#light">Light and night</a></li>
+      <li><a href="#water">Water and shores</a></li>
+      <li><a href="#land-and-air">Land and air</a></li>
+      <li><a href="#shadows">Shadows</a></li>
+      <li><a href="#moving-things">Things that move</a></li>
+      <li><a href="#fire-and-disasters">Fire and disasters</a></li>
+      <li><a href="#building-and-growing">Building and growing</a></li>
+      <li><a href="#the-view">The view and the mood</a></li>
+      <li><a href="#mini-map">The mini map</a></li>
+      <li><a href="#photo-mode">Photo mode</a></li>
+      <li><a href="#title-screen">The living title screen</a></li>
+      <li><a href="#all-effects">All effects at a glance</a></li>
+    </ul>
+  </nav>
+
+  {/* TODO translate */}
+  <h2 id="the-modern-mode">The modern mode</h2>
+  <p>
+    Micropolis has two modes. <strong>Classic</strong> is the original game, its graphics and its rules. <strong>Modern</strong> is the
+    default for new cities: the same simulation with a few changed rules that you can switch off one by one (<em>Options → Game
+    Mode</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them.
+  </p>
+  <p>
+    A city you found starts in the mode that <em>Game → Settings…</em> names under <em>Mode of New Cities</em>, which is Modern until you
+    choose Classic there. The sample cities, the scenarios and the city files of earlier versions store no mode: they open with the
+    modern look but with the original rules, so they play exactly as before. <em>Options → Game Mode</em> changes the running city at
+    once.
+  </p>
+  <p>
+    Every effect has a switch of its own in <em>Game → Settings…</em> under <em>Modern Mode Effects</em>. A filter field above the
+    switches narrows the list while you type; its clear button or <kbd>Esc</kbd> empties it, and a second <kbd>Esc</kbd> closes the
+    dialog. All effects are on at first, except the night look, which the light of the time of day replaces. The game remembers your choices.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="quality">Effect quality</h2>
+  <p>
+    Above the switches, <em>Effect Quality</em> chooses them all at once:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Quality</th><th>What it shows</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>High</td><td>every effect</td></tr>
+      <tr><td>Low</td><td>only the effects that need no frames of their own, so everything that does not move by itself</td></tr>
+      <tr><td>Off</td><td>none of them</td></tr>
+      <tr><td>Custom</td><td>what you get when you change a single switch</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The night look and the light of the time of day stay as you set them under every quality, because they change the whole city, and they
+    exclude each other: switching one on switches the other off.
+  </p>
+  <p>
+    The game also lowers the quality by itself, one level at a time, when the map runs slowly (an average of more than 25 milliseconds a
+    frame over 120 frames). It says so once in the message area. The quality comes back at the next start, or when you save the settings.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="graphics-card">Graphics card, motion and battery</h2>
+  <p>
+    Most effects are drawn by small programs that run on a graphics card. The settings mark each switch: <em>Needs a Graphics Card, Not
+    Shown Here</em> means the effect is left out on this computer, and <em>Drawn More Simply Here</em> means it is shown in a plainer form. Without a
+    graphics card the quality is Off, so only the night look can show.
+  </p>
+  <p>
+    Whatever moves stops in three cases: when you switch on <em>Turn Off Shaking and Blinking</em> in the settings (the effects that stand
+    still keep their picture), while the game is paused or its window is minimized, and when the game saves battery. The battery saver
+    (<em>Battery Saver</em> in the settings: Off, On Battery or Always) limits the quality to Low. Nothing is drawn while nothing changes.
+    The effects stay below three flashes per second, see <a href={manual('/tips/#health')}>a note on flashing and motion</a>.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="light">Light and night</h2>
+  <Shot name="effNight" lang={lang} />
+  <p>
+    <em>Light of the Time of Day</em> makes the map follow the clock of your computer: the dawn begins at five, noon is clear, the dusk
+    falls at about six in the evening and the night lasts from the evening until five. The light changes in steps, at most once an
+    hour, and only while the game runs and its window is in sight. <em>Night Look</em> is the other way: a fixed blue-gray night, at any
+    hour. Use one of the two.
+  </p>
+  <Shot name="effDaylight" lang={lang} />
+  <p>
+    In the dark the map lights up: <em>Street Lamps at Night</em> lights lamps and the floodlights of the stadium as the dusk falls,
+    <em>Glow of Bright Lights</em> lets them bloom into their surroundings, <em>Lights Mirrored in Water</em> reflects them in lakes and
+    rivers, and <em>Dark Windows Without Power</em> keeps the windows of buildings without power dark, so you see at night where the grid
+    ends; the windows flicker on when the power arrives. Ships, airplanes and helicopters darken with the night, and cars switch on their headlights.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="water">Water and shores</h2>
+  <Shot name="effWater" lang={lang} />
+  <p>
+    <em>Shimmering Water</em> makes open water glint and swell. <em>Water Depth and Sun Glitter</em> darkens the water away from the
+    shore and lets it glitter in the sun by day. <em>Surf on the Shores</em> rolls foam onto the beaches. When a flood comes,
+    <em>Churning Flood Water</em> sets the flooded tiles in motion.
+  </p>
+  <Shot name="effFlood" lang={lang} />
+
+  {/* TODO translate */}
+  <h2 id="land-and-air">Land and air</h2>
+  <Shot name="effTerrain" lang={lang} />
+  <p>
+    <em>Varied Ground</em> lets the brightness and the hue of the ground drift gently from place to place, so a field is no longer one flat
+    color, and <em>Soft Terrain Borders</em> lets the edges of land, woods and water wander instead of following the grid of tiles.
+    <em>Swaying Trees</em> moves the crowns of the trees in the wind. <em>Chimney Smoke</em> lets smoke rise from chimneys, and
+    <em>Smog Over Polluted Areas</em> lays a haze over the places where the air is dirty, the thicker the dirtier. <em>Cloud Shadows</em>
+    drifts soft shadows of clouds slowly over the map by day.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="shadows">Shadows</h2>
+  <Shot name="effShadows" lang={lang} />
+  <p>
+    <em>Shadows of Tall Buildings</em> throw soft shadows onto the neighbors of high buildings, in the direction of the sun, and they
+    fade away at night. <em>Contact Shadows</em> darken the foot of buildings and the land along the shores a little (not under trees), so
+    that everything seems to stand on the ground. <em>Shadows of Ships and Aircraft</em> lets them cast their shadow on what lies below.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="moving-things">Things that move</h2>
+  <Shot name="effSprites" lang={lang} />
+  <p>
+    <em>Smooth Movement of Ships and Aircraft</em> lets them glide from step to step instead of jumping. <em>Wakes and Trails</em> gives
+    ships a wake, airplanes a white trail and helicopters a cloud of dust on the ground, and <em>Aircraft Grow With Their Height</em>
+    draws a plane up to a quarter larger the higher it flies. <em>Driving Cars</em> puts small cars on the roads in place of the classic traffic tiles.
+  </p>
+  <Shot name="effCars" lang={lang} />
+  <p>
+    <em>Birds and Stadium Flashes</em> sends a flock of birds across woods and water now and then and lets cameras flash in the
+    stadium.
+  </p>
+  <Shot name="effWildlife" lang={lang} />
+
+  {/* TODO translate */}
+  <h2 id="fire-and-disasters">Fire and disasters</h2>
+  <Shot name="effFire" lang={lang} />
+  <p>
+    <em>Light and Sparks of Fires</em> lets a fire glow, throw sparks and light up what is around it, and the air above fires and
+    power plants shimmers with <em>Heat Haze</em>. See <a href={manual('/world/#fire')}>fire</a> for what a fire does to a city.
+  </p>
+  <p>
+    <em>Shock Waves of Explosions</em> sends a ring out from an explosion. <em>Disaster Effects</em> lets the tornado whirl up debris,
+    the monster raise rings and dust at its steps, and radioactive ground glow green; see <a href={manual('/world/#disasters')}>disasters</a>.
+  </p>
+  <Shot name="effDisaster" lang={lang} />
+
+  {/* TODO translate */}
+  <h2 id="building-and-growing">Building and growing</h2>
+  <Shot name="effPreview" lang={lang} />
+  <p>
+    <em>Glowing Tool Preview</em> lets the outline of what you are about to build glow and pulse, and shows a hatching where nothing can
+    be built. <em>Dust and Bounce When Building</em> puffs a little dust and bounces the tile where something is built or bulldozed.
+    <em>Sparkles When Zones Grow</em> lets little sparkles rise from a zone that grows and a gray puff from one that declines.
+    <em>Fireworks for New City Classes</em> sets off fireworks when the city reaches a new class, see
+    <a href={manual('/mechanics/#evaluation')}>evaluation and city classes</a>.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="the-view">The view and the mood</h2>
+  <Shot name="effTilt" lang={lang} />
+  <p>
+    <em>Tilt-Shift Look</em> blurs a narrow band at the top and the bottom of the view, so the city looks like a miniature model.
+    <em>Gliding View</em> lets the view glide when you zoom or scroll with the keys. <em>Calm Zoomed-Out Map</em> averages the
+    zoomed-out map over the pixels it covers, so it no longer shimmers while you scroll, and <em>Blended Animations</em> blends smoke, fire and the
+    fountain from picture to picture instead of letting them jump.
+  </p>
+  <Shot name="effFarOut" lang={lang} />
+  <p>
+    Zoomed far out, <em>Haze and Clouds When Zoomed Far Out</em> lays a thin haze and a few clouds over the map, as if you rose into the
+    sky; they clear away around the pointer.
+  </p>
+  <Shot name="effMood" lang={lang} />
+  <p>
+    <em>City Mood Colors</em> turns the colors a little more vivid and warm when the city thrives, and paler and cooler in a crisis,
+    with a soft vignette. The left half of the picture shows a thriving city and the right half one in crisis. The change is always slow,
+    never a flash.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="mini-map">The mini map</h2>
+  <p>
+    <em>Sharp, Lit Mini Map</em> draws the mini map sharp at every size and lit like the large map, with a glowing frame around your
+    view, a faint shimmer on the water and a pulsing ring around a disaster. <em>Smooth Overlays on the Mini Map</em> blends the sections
+    of an overlay into each other instead of showing blocks, see <a href={manual('/controls/#map-and-overlays')}>the map and the overlays</a>.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="photo-mode">Photo mode</h2>
+  <p>
+    <em>View → Photo Mode</em> (<kbd>F12</kbd>) hides the menus, the tool bar and the panels and keeps the map and a small bar. Frame the
+    view with the mouse wheel, the scroll bars or the arrow keys, choose <em>Current View</em> or <em>Whole Map</em>, a size of 1, 2 or 4
+    times the classic tile size and whether the chalk is in the picture, and press <em>Save Picture</em>. You get a PNG file with every
+    effect that is switched on, without the cursor and the tool preview. The game stands still while the mode is on, and
+    <kbd>Esc</kbd> leaves it. A picture is never smaller than 16 pixels a tile, so the haze and the clouds of a far-out view do not appear in it.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="title-screen">The living title screen</h2>
+  <p>
+    On the first start, the welcome window stands in front of a living city: Berlin in the modern look, dimmed, slowly drifting, with
+    the effects you switched on. It is a still picture with reduced motion, with the battery saver and without a graphics card, and it
+    goes when the window closes.
+  </p>
+
+  {/* TODO translate */}
+  <h2 id="all-effects">All effects at a glance</h2>
+  <p>
+    The names are those of the settings. <em>Graphics card</em> says whether the effect needs one. <em>Shown in</em> says under which
+    quality the effect is drawn; <em>Independent switch</em> means that no quality decides on it.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Effect</th><th>What it does</th><th>Graphics card</th><th>Shown in</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Night Look</td><td>Dims the map to the blue-gray colors of night, at any hour. Off at first; it excludes the light of the time of day.</td><td>Looks better with one</td><td>Independent switch</td></tr>
+      <tr><td>Shadows of Ships and Aircraft</td><td>Ships, planes and helicopters throw a shadow on the ground.</td><td>Looks better with one</td><td>Low and High</td></tr>
+      <tr><td>Smooth Movement of Ships and Aircraft</td><td>Ships, planes and helicopters glide from step to step instead of jumping.</td><td>No</td><td>High</td></tr>
+      <tr><td>Smog Over Polluted Areas</td><td>Polluted areas lie under a haze, thicker where the air is dirtier.</td><td>Looks better with one</td><td>Low and High</td></tr>
+      <tr><td>Shimmering Water</td><td>Open water glints and swells.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Tilt-Shift Look</td><td>The top and bottom of the view are blurred softly, so the city looks like a miniature model.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Glow of Bright Lights</td><td>Bright lights, such as fires and lamps, bloom a little into their surroundings.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Shock Waves of Explosions</td><td>A ring of shock runs out from an explosion.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Smooth Overlays on the Mini Map</td><td>On the mini map, the sections of an overlay blend into each other instead of showing blocks.</td><td>No</td><td>Low and High</td></tr>
+      <tr><td>Fireworks for New City Classes</td><td>Fireworks go off when the city reaches a new class.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Churning Flood Water</td><td>Flood water churns.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Driving Cars</td><td>Small cars drive along the roads in place of the classic traffic tiles, with headlights on at night.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Varied Ground</td><td>The brightness and the hue of the ground drift gently from place to place, so a large field is no longer one flat color.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Soft Terrain Borders</td><td>The borders between land, woods and water wander softly instead of following the tile grid.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Aircraft Grow With Their Height</td><td>Aircraft look a little larger the higher they fly, up to a quarter larger at cruising height.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Chimney Smoke</td><td>Smoke rises from chimneys.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Swaying Trees</td><td>Trees sway in the wind.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Light and Sparks of Fires</td><td>Fires glow, throw sparks and light their surroundings, most clearly in the dark.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Light of the Time of Day</td><td>The light follows the clock of your computer: cool at dawn, clear by day, red at dusk, blue at night. On at first; it excludes the night look.</td><td>Needs one</td><td>Independent switch</td></tr>
+      <tr><td>Wakes and Trails</td><td>Ships leave a wake, airplanes a white trail and helicopters raise dust.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Street Lamps at Night</td><td>Street lamps and floodlights light up as the dusk falls.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Lights Mirrored in Water</td><td>The lights of the night are mirrored in the water.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Birds and Stadium Flashes</td><td>Flocks of birds fly over the land, and cameras flash in the stadium.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Surf on the Shores</td><td>Foam rolls onto the shores.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Dust and Bounce When Building</td><td>A puff of dust and a small bounce show where something was built or bulldozed.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Sparkles When Zones Grow</td><td>Little sparkles rise when a zone grows, and a gray puff when it declines.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Shadows of Tall Buildings</td><td>Tall buildings throw soft shadows onto their neighbors.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Disaster Effects</td><td>The tornado whirls up debris, the monster raises rings and dust at its steps, and radioactive ground glows green.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Contact Shadows</td><td>A soft shade darkens the foot of buildings and the land along the shores.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Glowing Tool Preview</td><td>The preview of a tool glows and pulses, and a hatching shows where nothing can be built.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Water Depth and Sun Glitter</td><td>Water gets darker away from the shore and glitters in the sun by day.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Gliding View</td><td>The view glides when you zoom or scroll with the keys instead of jumping.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Cloud Shadows</td><td>Soft shadows of clouds drift slowly over the map by day.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Calm Zoomed-Out Map</td><td>The zoomed-out map is averaged over the pixels it covers, so it no longer shimmers while you scroll.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Blended Animations</td><td>Smoke, fire and the fountain blend from picture to picture instead of jumping.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>Dark Windows Without Power</td><td>At night the windows of a building without power stay dark, and flicker on when the power arrives.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Sharp, Lit Mini Map</td><td>The mini map is sharp at every size and lit like the large map, with a glowing frame around your view, a faint shimmer on the water and a pulsing ring around a disaster.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Heat Haze Over Fires and Power Plants</td><td>The air above fires and power plants shimmers.</td><td>Needs one</td><td>High</td></tr>
+      <tr><td>City Mood Colors</td><td>The colors turn a little more vivid and warm when the city thrives, and paler and cooler in a crisis, with a soft vignette. The change is always slow.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Haze and Clouds When Zoomed Far Out</td><td>Zoomed far out, a thin haze and a few clouds lie over the map.</td><td>Needs one</td><td>Low and High</td></tr>
+    </tbody>
+  </table>

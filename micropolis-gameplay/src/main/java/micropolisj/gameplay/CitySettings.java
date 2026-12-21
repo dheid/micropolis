@@ -55,9 +55,7 @@ public final class CitySettings {
   }
 
   public void setMode(GameMode newMode) {
-    Set<CityRule> rules =
-        newMode == GameMode.MODERN ? EnumSet.allOf(CityRule.class) : EnumSet.noneOf(CityRule.class);
-    change(options.withMode(newMode).withRules(rules));
+    change(options.withMode(newMode).withRules(newMode.startingRules()));
   }
 
   /** Switches a single rule of the modern mode on or off. */

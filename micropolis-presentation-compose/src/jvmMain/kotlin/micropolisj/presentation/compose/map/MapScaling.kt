@@ -45,7 +45,10 @@ private val nearestPixel: RuntimeEffect = RuntimeEffect.makeForShader(NEAREST_PI
 private val linear = FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE)
 private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
 
-/** Draws the part [srcOffset], [srcSize] of [image] into [dstOffset], [dstSize] by [scaling]. */
+/**
+ * Draws the part [srcOffset], [srcSize] of [image] into [dstOffset], [dstSize] by [scaling], with
+ * the opacity [alpha].
+ */
 internal fun DrawScope.drawPixels(
   image: ImageBitmap,
   scaling: MapScaling,
@@ -54,6 +57,7 @@ internal fun DrawScope.drawPixels(
   dstOffset: IntOffset = IntOffset.Zero,
   dstSize: IntSize = srcSize,
   colorFilter: ColorFilter? = null,
+  alpha: Float = 1f,
 ) {
   if (scaling == MapScaling.PIXELATED) {
     drawImage(
@@ -62,6 +66,7 @@ internal fun DrawScope.drawPixels(
       srcSize,
       dstOffset,
       dstSize,
+      alpha = alpha,
       colorFilter = colorFilter,
       filterQuality = FilterQuality.None,
     )
@@ -73,6 +78,7 @@ internal fun DrawScope.drawPixels(
     ),
     topLeft = Offset(dstOffset.x.toFloat(), dstOffset.y.toFloat()),
     size = Size(dstSize.width.toFloat(), dstSize.height.toFloat()),
+    alpha = alpha,
     colorFilter = colorFilter,
   )
 }
@@ -193,7 +199,7 @@ internal fun DrawScope.drawSeamless(
 
 private const val PERMILLE = 1000f
 
-private fun atlasShader(atlas: TileAtlas): Shader =
+internal fun atlasShader(atlas: TileAtlas): Shader =
   atlas.image.asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
 
 // compiled once; the effect holds no state of a drawing

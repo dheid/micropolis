@@ -40,11 +40,12 @@ class SettingsContentSizeTest {
         // the type roles of the game, whose texts are larger than those of Material
         MicropolisTheme(InterfaceTheme.LIGHT) {
           InterfaceScale(zoom) {
-            // unbounded, so that the content shows its own size and not that of the test window,
-            // but finite, as in a window, for the content scrolls
+            // as wide as the screen, as in a dialog window, because the dialog takes the width the
+            // screen leaves it (SectionWidth); the height is unbounded, so that the content shows
+            // its own height and not that of the test window, but finite, for the content scrolls
             Box(
               Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
-                .sizeIn(maxWidth = UNBOUNDED, maxHeight = UNBOUNDED)
+                .sizeIn(maxWidth = (SCREEN_WIDTH / zoom).dp, maxHeight = UNBOUNDED)
                 .onSizeChanged { size = it }
             ) {
               // the locale of the texts only, as the default locale would change other tests
@@ -62,7 +63,8 @@ class SettingsContentSizeTest {
 
   @Test
   fun fitsTheWidthOfASmallScreenInFrenchAt175Percent() {
-    assertThat(sizeAt(1.75f).width).isLessThanOrEqualTo(SCREEN_WIDTH)
+    // less than, not at most: a content wider than the screen would be cut off at the bound
+    assertThat(sizeAt(1.75f).width).isLessThan(SCREEN_WIDTH)
   }
 
   @Test
@@ -72,7 +74,7 @@ class SettingsContentSizeTest {
 
   @Test
   fun fitsTheWidthOfASmallScreenInFrenchAt200Percent() {
-    assertThat(sizeAt(2f).width).isLessThanOrEqualTo(SCREEN_WIDTH)
+    assertThat(sizeAt(2f).width).isLessThan(SCREEN_WIDTH)
   }
 
   @Test

@@ -18,6 +18,7 @@ import micropolisj.gameplay.MapEvents;
 import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.view.CityAverages;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
@@ -171,7 +172,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan.sync(state);
     crimes.sync(state);
     traffic.sync(state);
-    visits.sync(state);
+    state.since(StateLayout.VISITS, visits, visits::clear);
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);

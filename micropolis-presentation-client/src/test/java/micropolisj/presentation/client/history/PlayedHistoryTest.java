@@ -81,6 +81,28 @@ class PlayedHistoryTest {
   }
 
   @Test
+  void setsAsideATimelineFileItCannotRead() throws IOException {
+    Path file = savedCity();
+    Files.write(KeptTimeline.fileOf(file), new byte[] {1, 2, 3});
+    history.opened(file);
+
+    savedCity();
+
+    assertThat(dir.resolve("town.cty.history.unreadable")).hasBinaryContent(new byte[] {1, 2, 3});
+  }
+
+  @Test
+  void keepsEarlierTimelineFilesItCouldNotRead() throws IOException {
+    Path file = savedCity();
+    Files.write(dir.resolve("town.cty.history.unreadable"), new byte[] {4});
+    Files.write(KeptTimeline.fileOf(file), new byte[] {1, 2, 3});
+
+    history.opened(file);
+
+    assertThat(dir.resolve("town.cty.history.unreadable-2")).hasBinaryContent(new byte[] {1, 2, 3});
+  }
+
+  @Test
   void aDamagedTimelineFileStartsAnEmptyOne() throws IOException {
     Path file = savedCity();
     Files.write(KeptTimeline.fileOf(file), new byte[] {1, 2, 3});

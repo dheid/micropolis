@@ -1,11 +1,16 @@
 package micropolisj.gameplay.checkpoint;
 
 import com.code_intelligence.jazzer.junit.FuzzTest;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.state.StateLayout;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -27,16 +32,44 @@ class CheckpointFuzzTest {
     return Stream.of(saved, allBitsSet).map(bytes -> Arguments.of((Object) bytes));
   }
 
+  /** The checkpoints of the first timeline files, in each layout they may hold. */
+  static Stream<Arguments> checkpointsWithoutLayout() throws IOException {
+    List<Arguments> fixtures = new ArrayList<>();
+    for (StateLayout layout : StateLayout.UNNUMBERED) {
+      fixtures.add(Arguments.of((Object) EarlierLayoutsTest.fixture(layout)));
+    }
+    return fixtures.stream();
+  }
+
+  private static void restoreAndSimulate(CityCheckpoint checkpoint) {
+    City city = new City(new Random(1));
+    city.getStorage().getCheckpoints().restore(checkpoint);
+    TownFixture.tick(city, 64);
+    city.getStorage().toBytes();
+  }
+
   @MethodSource("checkpoints")
   @FuzzTest(maxDuration = "5m")
-  void restoresAndSimulatesOrRejectsAnyBytes(byte[] content) throws IOException {
-    City city = new City(new Random(1));
+  void restoresAndSimulatesOrRejectsAnyBytes(byte[] content) {
+    CityCheckpoint read;
     try {
-      city.getStorage().getCheckpoints().restore(CheckpointCodecTest.read(content));
+      read = CheckpointCodecTest.read(content);
     } catch (IOException rejected) {
       return;
     }
-    TownFixture.tick(city, 64);
-    city.getStorage().toBytes();
+    restoreAndSimulate(read);
+  }
+
+  @MethodSource("checkpointsWithoutLayout")
+  @FuzzTest(maxDuration = "5m")
+  void restoresAndSimulatesOrRejectsAnyBytesWithoutLayout(byte[] content) {
+    CityCheckpoint read;
+    try {
+      read =
+          CheckpointCodec.readWithoutLayout(new DataInputStream(new ByteArrayInputStream(content)));
+    } catch (IOException rejected) {
+      return;
+    }
+    restoreAndSimulate(read);
   }
 }

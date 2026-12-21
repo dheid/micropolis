@@ -28,7 +28,7 @@ import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val SIDE = 240
+private const val SIDE = 60
 
 /** Fireworks over the large map celebrate a new class of the city. */
 @OptIn(ExperimentalTestApi::class)

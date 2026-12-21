@@ -153,8 +153,9 @@ clamps both counters into the ranges above.
 
 ### `MODE`: the mode of the game
 
-A city is played as the original game or in the modern mode. The section holds a 32-bit and a 64-bit integer, and only a
-modern city writes it, so that the file of a classic city does not change.
+A city is played as the original game or in the modern mode. The section holds a 32-bit and a 64-bit integer. Every city
+writes it, a classic one too, because a file without it plays in the modern mode; releases up to 3.4 wrote it only for
+a modern city.
 
 | Value |                                     Content                                     |
 |-------|---------------------------------------------------------------------------------|
@@ -168,9 +169,13 @@ the rules that are on are stored, so a rule that a later release adds is off in 
 changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
 unknown rules are dropped.
 
-A file without the section is a classic city, and so is a code this game does not know. A city that was loaded from a
-file with the 128-byte header of a classic edition is saved without sections and therefore loses the mode, as it loses
-the section `BDGT`.
+A file without the section plays in the modern mode with every rule off (`GameMode.DEFAULT`, maintainer decisions of
+2026-12-21): it gets the modern look, while its simulation stays that of the original, so that it develops as before.
+These are the scenarios, the sample cities, the files of the classic editions and the classic cities of earlier
+releases; a scenario takes the mode of its file whatever the player chose for new cities. Only the code 0 is the
+classic mode; a code this game does not know plays modern too. A city that was loaded from a file with the 128-byte
+header of a classic edition is saved without sections and therefore loses the mode, as it loses the section `BDGT`, so
+it opens in the modern mode again.
 
 ## Timeline file
 
@@ -183,14 +188,36 @@ Every autosave has one too, which moves along as newer autosaves push it back an
 |   Size   |                                  Content                                   |
 |----------|----------------------------------------------------------------------------|
 | 4 bytes  | Signature, the ASCII text `MPHS`                                           |
-| 2 bytes  | Format version, unsigned, 1                                                |
+| 2 bytes  | Format version, unsigned, 2; 1 in the games that did not number layouts    |
 | 32 bytes | SHA-256 of the city file the timeline belongs to; another city ignores it  |
 | …        | The rest, compressed with DEFLATE (zlib format): the moments, the branches |
 
 The moments are a 32-bit count, 78 at most, and for each its kind (`MomentKind`, as `DataOutput.writeUTF`), the city
-time, the population and the checkpoint: the 64-bit seed of the generator, the values of the city (length, then the
-block of miscellaneous values and the sections) and the state (count, then 32-bit integers), which
-`Checkpointed.sync` of the parts of the city defines. A new part of the state raises the format version.
+time, the population and the checkpoint (`CheckpointCodec`): the number of the layout of its state (32 bits), the
+64-bit seed of the generator, the values of the city (length, then the block of miscellaneous values and the sections)
+and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
+the layout. A moment keeps the layout it was taken in, so a file may hold several.
+
+| Layout |  `StateLayout`  |                            Adds                            |
+|--------|-----------------|------------------------------------------------------------|
+| 1      | `TIMELINES`     | The state of the first timeline files (#1151)              |
+| 2      | `STATION_LISTS` | The stations each fire and police coverage spreads (#1185) |
+| 3      | `VISITS`        | The visits of the trips (#1242)                            |
+
+Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
+checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the
+parts after an inserted one no longer find the lengths they expect and the state does not end where the city does.
+
+**Rule for new state**: a part added to a checkpoint gets a new `StateLayout` constant with the next number and is
+synced through `StateCursor.since`, which lets it start empty when a checkpoint of an earlier layout is restored. It may
+sit anywhere in the order, but never unguarded, because every part after it would be read shifted; layouts are never
+renumbered or removed. `EarlierLayoutsTest` reads a fixture of every layout (`layout-<number>.checkpoint.gz`, a
+gzipped checkpoint of `BusyCities.town()` written by the game that introduced the layout), so a new layout needs its
+fixture and a part inserted without one breaks the test.
+
+A timeline file this game cannot read, because it is damaged or a newer game wrote it, is moved aside as
+`.history.unreadable` (then `.history.unreadable-2` and so on) when the city is opened, so that the next save does not
+replace it.
 
 The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
 moments and their places among the moments.

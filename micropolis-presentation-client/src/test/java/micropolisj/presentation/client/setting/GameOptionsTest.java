@@ -39,7 +39,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
-                GameMode.CLASSIC,
+                GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));
@@ -73,7 +73,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
-                GameMode.CLASSIC,
+                GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));
@@ -107,7 +107,7 @@ class GameOptionsTest {
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
                 /* miniMapVehicles= */ false,
-                GameMode.CLASSIC,
+                GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
                 /* effectsOn= */ MapEffect.onByDefault()));

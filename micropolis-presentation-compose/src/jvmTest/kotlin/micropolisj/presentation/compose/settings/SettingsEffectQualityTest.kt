@@ -79,7 +79,9 @@ class SettingsEffectQualityTest {
     save()
 
     assertThat(saved?.effectsOn())
-      .containsExactlyInAnyOrderElementsOf(EffectPresets.effects(EffectQuality.LOW))
+      .containsExactlyInAnyOrderElementsOf(
+        EffectPresets.effects(EffectQuality.LOW) + MapEffect.DAY_LIGHT
+      )
   }
 
   @Test

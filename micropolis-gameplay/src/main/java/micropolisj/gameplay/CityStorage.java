@@ -71,7 +71,9 @@ public final class CityStorage {
 
   /**
    * Replaces this city with the city of a scenario, which starts in the year, with the funds and
-   * with the deadline of that scenario. The options the player chose stay as they are.
+   * with the deadline of that scenario. The options the player chose stay as they are, but the mode
+   * and its rules are those of the file, so that a shipped scenario, which stores none, gets the
+   * modern look with the classic rules whatever mode the player chose for new cities.
    *
    * @throws micropolisj.gameplay.persistence.NewerCityFileException if a newer game wrote the file
    * @throws micropolisj.gameplay.persistence.CityFileFormatException if it is not a city file
@@ -113,9 +115,9 @@ public final class CityStorage {
 
   /**
    * The values of a scenario city as it starts: the map, history and census of its city file, but
-   * the date, funds, tax rate and funding of the scenario, and the options the player already had.
-   * The original reads a scenario with its low-level loader, which ignores those values of the
-   * file, and then sets them itself.
+   * the date, funds, tax rate and funding of the scenario, and the options the player already had
+   * except for the mode and its rules. The original reads a scenario with its low-level loader,
+   * which ignores those values of the file, and then sets them itself.
    */
   private static CityRecord startingScenario(
       CityRecord loaded, Scenario scenario, CityOptions options) {
@@ -130,8 +132,6 @@ public final class CityStorage {
         .withAutoBulldoze(options.autoBulldoze())
         .withAutoBudget(options.autoBudget())
         .withAutoGo(options.autoGo())
-        .withMode(options.mode())
-        .withRules(options.rules())
         .withPolicePercent(FULL_FUNDING)
         .withFirePercent(FULL_FUNDING)
         .withRoadPercent(FULL_FUNDING)

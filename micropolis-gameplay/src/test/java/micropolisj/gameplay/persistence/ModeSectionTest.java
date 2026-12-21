@@ -2,7 +2,7 @@ package micropolisj.gameplay.persistence;
 
 import static micropolisj.gameplay.persistence.SectionedCity.HEIGHT;
 import static micropolisj.gameplay.persistence.SectionedCity.WIDTH;
-import static micropolisj.gameplay.persistence.SectionedCity.budgetSection;
+import static micropolisj.gameplay.persistence.SectionedCity.classicBytes;
 import static micropolisj.gameplay.persistence.SectionedCity.savedBytes;
 import static micropolisj.gameplay.persistence.SectionedCity.section;
 import static micropolisj.gameplay.persistence.SectionedCity.sectioned;
@@ -44,20 +44,23 @@ class ModeSectionTest {
   }
 
   @Test
-  void writesNothingAboutTheModeOfAClassicCity() throws IOException {
-    byte[] budgetOnly = sectioned(1, budgetSection(36, 0, 0, 0, 0, 0, 9, 0, 0, 0));
-
-    assertThat(savedBytes()).hasSameSizeAs(budgetOnly);
+  void readsBackTheClassicModeItWrites() throws IOException {
+    assertThat(read(savedBytes()).mode()).isEqualTo(GameMode.CLASSIC);
   }
 
   @Test
-  void readsAFileWithoutAModeSectionAsClassic() throws IOException {
-    assertThat(read(sectioned(1, new byte[0])).mode()).isEqualTo(GameMode.CLASSIC);
+  void readsAFileWithoutAModeSectionAsModern() throws IOException {
+    assertThat(read(sectioned(1, new byte[0])).mode()).isEqualTo(GameMode.MODERN);
   }
 
   @Test
-  void readsAnUnknownCodeAsClassic() throws IOException {
-    assertThat(read(sectioned(1, modeSection(7))).mode()).isEqualTo(GameMode.CLASSIC);
+  void readsAFileInTheClassicLayoutAsModern() throws IOException {
+    assertThat(read(classicBytes()).mode()).isEqualTo(GameMode.MODERN);
+  }
+
+  @Test
+  void readsAnUnknownCodeAsModern() throws IOException {
+    assertThat(read(sectioned(1, modeSection(7))).mode()).isEqualTo(GameMode.MODERN);
   }
 
   @Test

@@ -41,5 +41,11 @@ final class ExampleCity {
           Set.of(),
           ClassicHeader.NONE);
 
+  /**
+   * The values of a file without the section of the mode, which plays in the default mode with the
+   * classic rules.
+   */
+  static final CityRecord LOADED_WITHOUT_MODE = VALUES.withMode(GameMode.DEFAULT);
+
   private ExampleCity() {}
 }

@@ -33,6 +33,12 @@ export default {
       description:
         'Gelände, Grundstückswert, Luftverschmutzung, Kriminalität, Verkehr, Feuer und die Katastrophen von Micropolis sowie was in jedem Szenario geschieht. Geprüft am Code des Spiels.',
     },
+    'modern-mode': {
+      title: 'Der moderne Modus und seine Effekte',
+      summary: 'Licht, Schatten, Wasser, Feuer und die weiteren Karteneffekte des modernen Modus und wie man sie schaltet.',
+      description:
+        'Die Karteneffekte des modernen Modus von Micropolis: Licht nach der Uhr, Schatten, Wasser, Feuer- und Katastropheneffekte, die Effektqualität, was eine Grafikkarte braucht, der Fotomodus und der lebendige Titelbildschirm.',
+    },
     tips: {
       title: 'Tipps, FAQ und Mitwirkende',
       summary: 'Tipps für Einsteiger, Fehlersuche, Antworten, Hilfe und die Mitwirkenden.',

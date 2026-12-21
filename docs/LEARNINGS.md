@@ -131,9 +131,13 @@ a general rule, and delete it once it is fixed or no longer true.
   and test that a click beside it reaches what lies below (`NoticeCardTest`).
 - 2026-12-20 – A composable called in another branch of an `if` gets new layout nodes, so a map canvas that moved there
   for an effect lost the focus – keep one call site and change only its modifier (`MapCanvases`, `ShockWaveOnMapTest`).
-- 2026-12-20 – The software renderer of `runComposeUiTest` runs a shader for every pixel and frame, so a test that
-  advanced a 4 s effect over the full test window hit the 1 minute timeout – give the map a small size
-  (`CelebrationOnMapTest`).
+- 2026-12-21 – Virtual time is not free: `mainClock.advanceTimeBy` (and `waitForIdle` with `autoAdvance`) draws every
+  16 ms frame in between, and the software renderer of `runComposeUiTest` runs the map shader for every pixel of each
+  (measured 8 ms per frame for a 120 px map, 33 ms for 240 px, about 0.5 s for the full 1024 × 768 window; the window
+  size itself costs nothing). Map and title tests that let seconds pass took up to 50 s alone and hit the 1 minute
+  timeout of `runTest` whenever the machine was busy – put every map that runs more than a few frames into a small
+  `Box` (60–320 dp, `CelebrationOnMapTest`, `TitleDriftTest`), never raise the timeout, and treat a compose test that
+  takes more than a few seconds alone as a finding.
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 - 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
@@ -196,6 +200,14 @@ a general rule, and delete it once it is fixed or no longer true.
   child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
   alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
   as the issue's done-when says, although its text calls water lower.
+- 2026-12-21 – A shade decided by tile heights can only change at tile borders, but the soft borders (#1246) bend the
+  drawn edge of woods and water by up to 3 pixels and the shore tiles are round, so the contact shade lay as a square
+  frame beside and under them (#1241). Only square things (buildings, houses) are shaded by tiles now; woods count as
+  flat (`ContactShade.castHeight`), and the shore is shaded by pixels: `CONTACT_SHADE_SHADER` shares `DRAWN_GROUND`
+  with the tile shader (`wetPixel`, `bentPlace`, so it reads the same atlas pixel the map draws) and looks for water on
+  rings around the pixel, only within a tile of a water or shore tile. A rendering test of such an overlay compares
+  the picture with and without it, against the blue pixels of the picture itself, and watches only the part the
+  power plant of `builtCity` does not shade.
 - 2026-12-21 – The water depth (`WaterDepth`, `WATER_DEPTH_SHADER`) reads a mask whose alpha is 1 on open water, about a
   half on a shore tile and 0 on land, with linear filtering: the mean over two rings of 8 points is the depth, and
   `clamp((alpha - 0.75) * 4)` at the pixel itself keeps land and the land part of shore tiles exactly untouched and

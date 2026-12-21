@@ -20,14 +20,31 @@ public final class StateCursor {
 
   private final ImmutableIntArray.Builder numbers = ImmutableIntArray.builder();
   private final @Nullable ImmutableIntArray source;
+  private final StateLayout layout;
   private int position;
 
+  /** A cursor that writes the state in the current layout. */
   public static StateCursor writing() {
-    return new StateCursor(null);
+    return new StateCursor(null, StateLayout.CURRENT);
   }
 
-  public static StateCursor reading(ImmutableIntArray numbers) {
-    return new StateCursor(numbers);
+  /** A cursor that reads a state written in the layout. */
+  public static StateCursor reading(ImmutableIntArray numbers, StateLayout layout) {
+    return new StateCursor(numbers, layout);
+  }
+
+  /**
+   * Syncs a part that the layout added, which a state of an earlier layout does not hold: reading
+   * one, the cursor lets the part start empty instead.
+   *
+   * @param empty makes the part empty
+   */
+  public void since(StateLayout added, Checkpointed part, Runnable empty) {
+    if (layout.includes(added)) {
+      part.sync(this);
+    } else {
+      empty.run();
+    }
   }
 
   public boolean isReading() {

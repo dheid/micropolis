@@ -33,6 +33,12 @@ export default {
       description:
         "Terrain, land value, pollution, crime, traffic, fire and the disasters of Micropolis, and what happens in each scenario. Checked against the game's code.",
     },
+    'modern-mode': {
+      title: 'The modern mode and its effects',
+      summary: 'Light, shadows, water, fire and the other map effects of the modern mode, and how to switch them.',
+      description:
+        'The map effects of the modern mode of Micropolis: light that follows the clock, shadows, water, fire and disaster effects, the effect quality, what needs a graphics card, photo mode and the living title screen.',
+    },
     tips: {
       title: 'Tips, FAQ and credits',
       summary: 'Beginner tips, troubleshooting, answers, support and the credits.',

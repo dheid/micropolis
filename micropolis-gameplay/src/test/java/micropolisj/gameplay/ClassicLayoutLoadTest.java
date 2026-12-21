@@ -82,12 +82,21 @@ class ClassicLayoutLoadTest {
   }
 
   @Test
-  void fileOfAnEarlierReleaseLoadsAsClassic() throws IOException {
+  void fileOfAnEarlierReleaseKeepsTheClassicRules() throws IOException {
     City loaded = new City(new Random(1));
 
     loaded.getStorage().open(new ByteArrayInputStream(earlierReleaseCity()));
 
-    assertThat(loaded.getSettings().getOptions().mode()).isEqualTo(GameMode.CLASSIC);
+    assertThat(loaded.getSettings().getOptions().rules()).isEmpty();
+  }
+
+  @Test
+  void fileOfAnEarlierReleaseLoadsAsModern() throws IOException {
+    City loaded = new City(new Random(1));
+
+    loaded.getStorage().open(new ByteArrayInputStream(earlierReleaseCity()));
+
+    assertThat(loaded.getSettings().getOptions().mode()).isEqualTo(GameMode.MODERN);
   }
 
   /** The saved city without the sections that follow the classic layout. */

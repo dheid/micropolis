@@ -12,6 +12,7 @@ import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.sprite.SpriteStates;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.statistics.ChronicleContent;
 
 /**
@@ -52,7 +53,7 @@ public final class CityCheckpoints {
     random.setSeed(seed);
     StateCursor cursor = StateCursor.writing();
     states.forEach(state -> state.sync(cursor));
-    return new CityCheckpoint(seed, storage.capture(), cursor.written());
+    return new CityCheckpoint(seed, storage.capture(), StateLayout.CURRENT, cursor.written());
   }
 
   /** Replaces the city with the one of the checkpoint and tells the listeners. */
@@ -60,7 +61,7 @@ public final class CityCheckpoints {
     CityRecord values = checkpoint.values();
     // the header belongs to the file the city was loaded from, not to a moment
     storage.restore(values.withFileHeader(parts.getSettings().getFileHeader()));
-    StateCursor cursor = StateCursor.reading(checkpoint.state());
+    StateCursor cursor = StateCursor.reading(checkpoint.state(), checkpoint.layout());
     states.forEach(state -> state.sync(cursor));
     checkArgument(cursor.isAtEnd(), "the checkpoint holds more than the city");
     seedableRandom().setSeed(checkpoint.randomSeed());

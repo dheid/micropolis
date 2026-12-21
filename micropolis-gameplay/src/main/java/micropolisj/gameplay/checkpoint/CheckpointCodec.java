@@ -1,6 +1,5 @@
 package micropolisj.gameplay.checkpoint;
 
-import com.google.common.primitives.ImmutableIntArray;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.EOFException;
@@ -9,19 +8,18 @@ import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.CityFileFormatException;
 import micropolisj.gameplay.persistence.CityRecordBytes;
+import micropolisj.gameplay.state.StateLayout;
 
-/** The bytes of a checkpoint, for files that keep them. */
+/**
+ * The bytes of a checkpoint, for files that keep them: the number of the layout of its state (since
+ * {@link StateLayout#VISITS}), then the seed, the values and the state.
+ */
 public final class CheckpointCodec {
-
-  /** More than the values of any city take. */
-  private static final int MAX_VALUES_LENGTH = 65_536;
-
-  /** More numbers than the state of any city takes; a city of this size takes about 57,000. */
-  private static final int MAX_STATE_LENGTH = 200_000;
 
   private CheckpointCodec() {}
 
   public static void write(CityCheckpoint checkpoint, DataOutput out) throws IOException {
+    out.writeInt(checkpoint.layout().getNumber());
     out.writeLong(checkpoint.randomSeed());
     byte[] values = CityRecordBytes.write(checkpoint.values());
     out.writeInt(values.length);
@@ -36,30 +34,42 @@ public final class CheckpointCodec {
    * Reads a checkpoint and makes sure that a city can be restored from it, because files are
    * untrusted.
    *
-   * @throws CityFileFormatException if it is damaged
+   * @throws CityFileFormatException if it is damaged or from a newer game
    */
   public static CityCheckpoint read(DataInput in) throws IOException {
-    try {
-      long seed = in.readLong();
-      byte[] values = new byte[length(in, MAX_VALUES_LENGTH)];
-      in.readFully(values);
-      int[] state = new int[length(in, MAX_STATE_LENGTH)];
-      for (int i = 0; i < state.length; i++) {
-        state[i] = in.readInt();
+    StateLayout layout = layout(in);
+    return restorable(UnrestoredCheckpoint.read(in).withLayout(layout));
+  }
+
+  /**
+   * Reads a checkpoint of the first timeline files, which do not say the layout of its state, in
+   * the newest layout that fits.
+   *
+   * @throws CityFileFormatException if it is damaged
+   */
+  public static CityCheckpoint readWithoutLayout(DataInput in) throws IOException {
+    UnrestoredCheckpoint read = UnrestoredCheckpoint.read(in);
+    CityFileFormatException failure =
+        new CityFileFormatException("The state of a checkpoint is damaged");
+    for (StateLayout layout : StateLayout.UNNUMBERED) {
+      try {
+        return restorable(read.withLayout(layout));
+      } catch (CityFileFormatException e) {
+        failure.addSuppressed(e);
       }
-      return restorable(
-          new CityCheckpoint(seed, CityRecordBytes.read(values), ImmutableIntArray.copyOf(state)));
+    }
+    throw failure;
+  }
+
+  private static StateLayout layout(DataInput in) throws IOException {
+    int number;
+    try {
+      number = in.readInt();
     } catch (EOFException e) {
       throw new CityFileFormatException("A checkpoint is cut off", e);
     }
-  }
-
-  private static int length(DataInput in, int limit) throws IOException {
-    int length = in.readInt();
-    if (length < 0 || length > limit) {
-      throw new CityFileFormatException("No checkpoint has a part of length " + length);
-    }
-    return length;
+    return StateLayout.numbered(number)
+        .orElseThrow(() -> new CityFileFormatException("No checkpoint has the layout " + number));
   }
 
   /** Restores a city that is thrown away, so that a damaged state fails now and not in the game. */
