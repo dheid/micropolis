@@ -57,9 +57,10 @@ public final class Demand implements DemandView {
   }
 
   /** Moves the valves towards the population the job and housing market would support. */
-  public void update(CensusView census, History history, int taxEffect, int gameLevel) {
+  public void update(
+      CensusView census, History history, int taxEffect, int gameLevel, PortTrade trade) {
     totalPopulation = countPopulation(census);
-    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel);
+    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel, trade);
     int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
 
     resValve = moved(resValve, forecast.residential(), taxBonus);

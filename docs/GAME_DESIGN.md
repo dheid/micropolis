@@ -89,6 +89,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     merely exists, even one that stands dark in a corner, so the cap is a fee paid once. The census keeps the plain
     counters, which the assessed value and the chronicle read, beside the new `WORKING_STADIUM`, `WORKING_SEAPORT` and
     `WORKING_AIRPORT`.
+  - Ports bring customers (`CityRule.PORT_TRADE`,
+    [#1322](https://github.com/dheid/micropolis/issues/1322)): each seaport raises the projected industry of the
+    demand forecast by 5 percent and each airport the projected commerce by 5 percent, at most four ports of a kind
+    count (`DemandForecast`), so that a second port is worth building but ports cannot replace residents. The caps
+    of the demand are unchanged; the plain `SEAPORT` and `AIRPORT` counters count, powered or not.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

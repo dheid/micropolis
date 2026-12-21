@@ -69,7 +69,10 @@ public enum CityRule {
   STEADY_ZONES(14),
 
   /** A zone with eight houses becomes an apartment block without a dense neighborhood (#1307). */
-  HOUSES_GROW_INTO_BLOCKS(16);
+  HOUSES_GROW_INTO_BLOCKS(16),
+
+  /** Every seaport lifts the demand for industry and every airport that for commerce (#1322). */
+  PORT_TRADE(15);
 
   @Getter private final int bit;
 }
