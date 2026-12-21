@@ -211,6 +211,12 @@ touches. Both are free, change nothing in the city and are chosen in the palette
 Enter puts them down, the arrows draw and Enter lifts them (Esc drops the line). **View → Chalk Overlay** hides the
 chalk without losing it. It is not saved: a new or loaded city starts without any.
 
+**View → Photo Mode** (F12) hides the menus, tool bar and panels and keeps the map and a small bar. Frame the view
+with the mouse wheel, the scroll bars or the arrow keys, choose the current view or the whole map, a size of 1, 2 or 4
+times the classic tile size and whether the chalk is in the picture, and press **Save Picture** for a PNG file with all
+effects that are switched on, without cursor and tool preview. The game stands still while the mode is on; Esc leaves
+it.
+
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.
 

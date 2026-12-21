@@ -40,6 +40,8 @@ final class ViewMenu {
       entries.add(check(part.getKey(), !state.getSwitchedOff().contains(part)));
     }
     entries.add(check("chalk_overlay", state.isChalkShown()));
+    entries.add(new MenuSeparator());
+    entries.add(commands.plain("menu.view.photo_mode", actions.get("menu.view.photo_mode")));
     return MenuCommands.group("menu.view", entries);
   }
 

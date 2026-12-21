@@ -131,6 +131,10 @@ per place and the settings, the stored preferences and the gate need no further 
 5. **Tests**: add the constant to the table of `CityMapEffectSwitchTest`; `MapEffectSettingTest` and `MapEffectTest`
    cover the round trip and the text by themselves.
 
+Photo mode (`compose.photo.MapPhotos`) draws its pictures with the same `sceneOf` as the window, so a property that
+`sceneOf` passes on shows in the picture without more code; an effect with a layer of its own (particles, overlays)
+needs a branch there too.
+
 `EffectGate` also decides `CityMapState.particlesRunning` (the particles and cars move), so an effect that draws frames
 asks `particlesRunning`, never the window.
 

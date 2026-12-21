@@ -160,7 +160,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         menuBar.track(it)
         shown.drag.handle(it)
       },
-      onKeyEvent = { shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus()) },
+      onKeyEvent = {
+        shown.photo.handle(it) || shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus())
+      },
     ) {
       Focus(this@GameApplication)
       MinimumSize(windowLayout(menuBar = !systemMenuBar), currentZoom.value)

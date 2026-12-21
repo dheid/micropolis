@@ -14,6 +14,7 @@ import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.minimap.MiniMapViewport;
+import micropolisj.presentation.client.photo.PhotoMode;
 import micropolisj.presentation.client.sidepanel.SidePanelState;
 
 /**
@@ -27,6 +28,7 @@ public final class WindowViews {
   private final FoldingPart tools = FoldingPart.fixedSize();
   private final FoldingPart graphs = FoldingPart.foldedAtFirst();
   private final FoldingPart side = FoldingPart.resizable();
+  private final PhotoMode photo = new PhotoMode();
 
   /** The small map shows the given city and moves the main map through the viewport. */
   public WindowViews(MapSource city, MiniMapViewport viewport) {

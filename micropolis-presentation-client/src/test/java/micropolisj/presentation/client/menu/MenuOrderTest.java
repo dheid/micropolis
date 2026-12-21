@@ -73,7 +73,9 @@ class MenuOrderTest {
             text("menu.view.animation"),
             text("menu.view.messages"),
             text("menu.view.notices"),
-            text("menu.view.chalk_overlay"));
+            text("menu.view.chalk_overlay"),
+            SEPARATOR,
+            text("menu.view.photo_mode"));
   }
 
   @Test

@@ -696,6 +696,12 @@ constructor(
    */
   public var blendedAnimations: Boolean by mutableStateOf(false)
 
+  /**
+   * Whether the map is only framed for a picture, as in photo mode: no tool is used, and neither
+   * the cursor nor the tool preview shows.
+   */
+  public var framing: Boolean by mutableStateOf(false)
+
   private companion object {
     const val FULL_GLIDE = 1000
   }

@@ -19,6 +19,7 @@ import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.graph.GRAPHS_HEIGHT
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.photo.PhotoBar
 import micropolisj.presentation.compose.sidepanel.SIDE_PANEL_WIDTH
 import micropolisj.presentation.compose.status.STATUS_BAR_HEIGHT
 import micropolisj.presentation.compose.status.STATUS_BAR_WIDTH
@@ -52,25 +53,38 @@ internal fun GameWindowContent(
   picture: WindowPicture = remember { WindowPicture() },
 ) {
   MicropolisTheme(theme) {
-    GameWindowLayout(
-      WindowSlots(
-        menuBar = { InterfaceScale(zoom) { menuBar() } },
-        status = { parts.status.Content { parts.demand.Content() } },
-        tools = { parts.tools.Content(parts.map.state.graphics) },
-        map = {
-          MapWithNotice(
-            { parts.map.Content() },
-            { parts.side.Notice(parts.map.state::takeFocus) },
-          )
-        },
-        graphs = { parts.graphs.Content() },
-        side = { parts.side.Content(parts.map.state.graphics, parts.map.state.smoothOverlay) },
+    PhotoSwitch(
+      parts.photo,
+      PhotoSlots(
+        map = { parts.map.Content() },
+        bar = { InterfaceScale(zoom) { PhotoBar(parts.photo, parts.photo::save) } },
       ),
-      WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
-      layout,
-      zoom,
-      Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
-    )
+      onShown = {
+        parts.map.state.framing = it
+        // the keys of the framed map and its arrow keys act at once
+        if (it) parts.map.state.takeFocus()
+      },
+    ) {
+      GameWindowLayout(
+        WindowSlots(
+          menuBar = { InterfaceScale(zoom) { menuBar() } },
+          status = { parts.status.Content { parts.demand.Content() } },
+          tools = { parts.tools.Content(parts.map.state.graphics) },
+          map = {
+            MapWithNotice(
+              { parts.map.Content() },
+              { parts.side.Notice(parts.map.state::takeFocus) },
+            )
+          },
+          graphs = { parts.graphs.Content() },
+          side = { parts.side.Content(parts.map.state.graphics, parts.map.state.smoothOverlay) },
+        ),
+        WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
+        layout,
+        zoom,
+        Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
+      )
+    }
   }
 }
 

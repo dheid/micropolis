@@ -85,7 +85,7 @@ import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
 
 /** The cursor and the preview of the tools at one moment; every change of them is a new one. */
-private class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
+internal class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
 
 /**
  * The large map of [state]: the tiles of the city with the sprites and the cursor of the tool, with
@@ -326,7 +326,7 @@ private fun rememberLayer(state: CityMapState, city: MapSource, withoutCars: Boo
  * is none without an effect.
  */
 @Composable
-private fun MapCanvases(
+internal fun MapCanvases(
   modifier: Modifier,
   effects: List<MapPostEffect>,
   pictures: MapPictures,
@@ -382,7 +382,9 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
       }
       var used = false
       input.guard.accept {
-        used = pieKeys.handle(event, state.view) || keys.handle(event, input.cursor, focusManager)
+        used =
+          pieKeys.handle(event, state.view) ||
+            keys.handle(event, input.cursor, focusManager, applies = !state.framing)
       }
       used
     }
@@ -538,7 +540,7 @@ private fun rememberGlitter(
   )
 }
 
-private fun sceneOf(
+internal fun sceneOf(
   state: CityMapState,
   layer: MapLayer,
   view: State<ViewSnapshot>,
@@ -563,8 +565,8 @@ private fun sceneOf(
     originY = shown.originY,
     tileSize = shown.tileSize,
     rowOffset = state.motion::rowOffset,
-    cursor = tools.value.cursor,
-    preview = tools.value.preview,
+    cursor = tools.value.cursor.takeUnless { state.framing },
+    preview = tools.value.preview.takeUnless { state.framing },
     chalk = chalk.value,
     scaling = state.scaling,
     tilesByShader = gpu,

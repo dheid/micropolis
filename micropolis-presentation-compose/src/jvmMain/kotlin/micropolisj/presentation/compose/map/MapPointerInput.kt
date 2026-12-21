@@ -49,6 +49,8 @@ private fun handle(
   focus: () -> Unit,
 ) {
   val change = event.changes.firstOrNull() ?: return
+  // in photo mode the map only zooms and scrolls: no tool, no cursor, no menu
+  if (state.framing && event.type != PointerEventType.Scroll) return
   val at =
     PointerAt(
       (change.position.x / pixelScale).toInt(),

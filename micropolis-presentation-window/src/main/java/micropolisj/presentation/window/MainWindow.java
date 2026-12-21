@@ -85,6 +85,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
+import micropolisj.presentation.client.photo.PhotoSaving;
 import micropolisj.presentation.client.power.BatterySaving;
 import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
@@ -115,6 +116,7 @@ import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.dialog.DialogHost;
+import micropolisj.presentation.compose.file.PictureFileChooser;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -423,6 +425,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    PhotoSaving.connect(
+        sidePanel.getViews().getPhoto(),
+        map.photos(),
+        prompts,
+        new PictureFileChooser(),
+        simulation,
+        backgroundThread(),
+        EventQueue::invokeLater);
     GameKeys keys = gameKeys(errors);
     MapDragKey drag = new MapDragKey(map.getState()::isPointerInside);
     controls.connect(drag::isHeld, errors::guard);
