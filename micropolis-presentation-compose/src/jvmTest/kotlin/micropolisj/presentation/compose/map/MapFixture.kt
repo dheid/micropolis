@@ -136,6 +136,8 @@ internal fun sceneOf(
   darkWindows: Boolean = false,
   highClouds: Boolean = false,
   smoothPixelArt: Boolean = false,
+  flow: ImageBitmap? = null,
+  flowPhase: Float = 0f,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -184,6 +186,8 @@ internal fun sceneOf(
     darkWindows = darkWindows,
     highClouds = highClouds,
     smoothPixelArt = smoothPixelArt,
+    flow = flow,
+    flowPhase = flowPhase,
   )
 
 /**

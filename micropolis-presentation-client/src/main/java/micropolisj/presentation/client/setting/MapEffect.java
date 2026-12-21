@@ -121,7 +121,14 @@ public enum MapEffect {
    * Zoomed in, the pixel art is redrawn with smooth edges by the xBR upscaler of the tile shader,
    * the sprites by one of their own (#1238); the dithered woods stay sharp bilinear.
    */
-  SMOOTH_PIXEL_ART("smooth_pixel_art", GpuUse.REQUIRED, /* animates= */ false);
+  SMOOTH_PIXEL_ART("smooth_pixel_art", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * Bright dashes run along the busy roads of the traffic map shown on the small map, fast where
+   * the traffic flows and slowly, close together, where it jams (#1230). With reduced motion or a
+   * paused game they stand still and their spacing still shows the density, so {@code animates} is
+   * false: the map checks the motion itself and runs no frame loop then.
+   */
+  FLOW_LINES("flow_lines", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK);

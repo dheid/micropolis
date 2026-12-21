@@ -32,7 +32,8 @@ class EffectPresetsTest {
           MapEffect.GPU_MINI_MAP,
           MapEffect.MOOD_COLORS,
           MapEffect.HIGH_CLOUDS,
-          MapEffect.SMOOTH_PIXEL_ART);
+          MapEffect.SMOOTH_PIXEL_ART,
+          MapEffect.FLOW_LINES);
 
   @Test
   void keepsNoEffectOnInTheOffPreset() {

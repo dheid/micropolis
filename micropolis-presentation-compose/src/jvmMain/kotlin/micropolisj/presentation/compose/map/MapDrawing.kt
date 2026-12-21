@@ -38,6 +38,7 @@ import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
 import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.effect.drawWaterDepth
+import micropolisj.presentation.compose.flow.FlowShading
 import micropolisj.presentation.compose.light.CloudSky
 import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawCloudShadows
@@ -60,7 +61,11 @@ private const val OUTER_LINE = 4f
 private const val INNER_LINE = 2f
 
 /** The pictures the map draws besides its tiles. */
-internal class MapPictures(val sprites: SpriteImages, val ghosts: GhostTiles)
+internal class MapPictures(
+  val sprites: SpriteImages,
+  val ghosts: GhostTiles,
+  val flowLines: FlowShading = FlowShading(),
+)
 
 /**
  * Draws [scene] as the Swing map did, a pixel of the map [pixelScale] pixels of the screen large:
@@ -74,6 +79,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawBuildingShadows(scene)
     drawCloudShadows(scene)
     drawSmog(scene)
+    drawFlowLines(scene, pictures)
     drawFire(scene)
     drawRadiation(scene)
     drawNightLights(scene)
@@ -99,6 +105,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
     drawBuildingShadows(scene)
     drawCloudShadows(scene)
     drawSmog(scene)
+    drawFlowLines(scene, pictures)
     drawFire(scene)
     drawRadiation(scene)
     drawNightLights(scene)
@@ -262,6 +269,12 @@ private fun DrawScope.drawSmog(scene: MapScene) {
   } else {
     drawSmogPicture(smog, columns, rows, scene.tileSize)
   }
+}
+
+// over the haze, under the sprites; without the traffic map or a busy road it costs nothing
+private fun DrawScope.drawFlowLines(scene: MapScene, pictures: MapPictures) {
+  val flow = scene.flow ?: return
+  pictures.flowLines.draw(this, flow, scene.tileSize.toFloat(), scene.flowPhase)
 }
 
 // over the smog, under the sprites; a city without fire costs nothing
