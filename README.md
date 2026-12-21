@@ -151,7 +151,8 @@ While you play, the game remembers the city at each new year and just before eac
 shows these moments with their maps and compares date, population and funds with today; you can go back to one and try
 another decision. The timeline you leave is kept, up to three timelines of 20 years each; **Discard Timeline…**
 forgets one you are not playing. When you save, the moments go
-into a file of their own next to the city (`town.history` for `town.cty`), which you may delete at any time. Time travel
+into a file of their own next to the city (`town.cty.history` for `town.cty`), which you may delete at any time; one
+this version cannot read is kept as `town.cty.history.unreadable`. Time travel
 can be switched off in the settings, under Comfort and Access.
 
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as

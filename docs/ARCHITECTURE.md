@@ -39,7 +39,8 @@ front ends use.
 
 A checkpoint (`CityCheckpoints`) restores a city exactly, which a city file does not. Every part with state that the
 file lacks implements `Checkpointed` of `state`, or has a helper in `checkpoint`; a new field of the simulation must be
-added there, or `CityCheckpointsTest` may not notice that a restored city goes on differently.
+added there, or `CityCheckpointsTest` may not notice that a restored city goes on differently, and with a new
+`StateLayout` ([SAVE_FORMAT.md](SAVE_FORMAT.md#timeline-file)).
 
 Platform, threads and graphics need no layer of their own: the JDK covers them, and the engine talks to the outside
 only through its listeners and views (hexagonal, not stacked on a platform). A new subpackage of the engine joins a

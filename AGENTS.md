@@ -580,6 +580,9 @@ For every interface that programs or models talk to (maintainer requirement):
   layout readable) and be documented in `docs/SAVE_FORMAT.md` in the same change. The map size is fixed by
   `DEFAULT_WIDTH`/`DEFAULT_HEIGHT` (120 × 100) in `CityMap`, and the format depends on it, so larger maps need such
   an extension.
+- State that a checkpoint keeps is versioned too: a new part gets a new `StateLayout` and is synced with
+  `StateCursor.since`, never inserted unguarded, because checkpoints are positional and timeline files of earlier games
+  would be read shifted ([SAVE_FORMAT.md](docs/SAVE_FORMAT.md#timeline-file)).
 - Saving must be **atomic** (`AtomicFile`): write to a temporary file in the same directory, flush, then move
   with `ATOMIC_MOVE`/`REPLACE_EXISTING`. A crash during saving must never destroy the previous save.
 - Stored settings are a compatibility contract too: never derive a storage location from a package or class name.

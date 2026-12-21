@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipException;
+import micropolisj.gameplay.checkpoint.CheckpointCodec;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.gameplay.persistence.CityFileFormatException;
 
@@ -28,7 +29,10 @@ public final class TimelineFile {
 
   private static final int SIGNATURE = 0x4D50_4853; // "MPHS"
 
-  private static final int FORMAT_VERSION = 1;
+  /** The first format, whose checkpoints do not name the layout of their state. */
+  private static final int FIRST_FORMAT_VERSION = 1;
+
+  private static final int FORMAT_VERSION = 2;
 
   private static final int DIGEST_LENGTH = 32;
 
@@ -51,7 +55,9 @@ public final class TimelineFile {
   public static Optional<CityTimeline> read(byte[] city, Path file) throws IOException {
     try (InputStream source = Files.newInputStream(file);
         DataInputStream header = new DataInputStream(source)) {
-      if (header.readInt() != SIGNATURE || header.readUnsignedShort() != FORMAT_VERSION) {
+      int signature = header.readInt();
+      int version = header.readUnsignedShort();
+      if (signature != SIGNATURE || version < FIRST_FORMAT_VERSION || version > FORMAT_VERSION) {
         throw new CityFileFormatException("Not a timeline this game can read: " + file);
       }
       byte[] digest = new byte[DIGEST_LENGTH];
@@ -60,13 +66,19 @@ public final class TimelineFile {
         return Optional.empty();
       }
       try (DataInputStream in = new DataInputStream(new InflaterInputStream(source))) {
-        return Optional.of(TimelineCodec.read(in));
+        return Optional.of(TimelineCodec.read(in, checkpointsOf(version)));
       }
     } catch (NoSuchFileException e) {
       return Optional.empty();
     } catch (EOFException | ZipException e) {
       throw new CityFileFormatException("The timeline is damaged: " + file, e);
     }
+  }
+
+  private static CheckpointReading checkpointsOf(int version) {
+    return version == FIRST_FORMAT_VERSION
+        ? CheckpointCodec::readWithoutLayout
+        : CheckpointCodec::read;
   }
 
   private static void writeTo(CityTimeline timeline, byte[] city, OutputStream target)

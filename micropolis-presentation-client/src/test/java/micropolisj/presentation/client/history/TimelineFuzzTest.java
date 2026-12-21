@@ -33,7 +33,8 @@ class TimelineFuzzTest {
     for (int i = 38; i < zeros.length; i++) {
       zeros[i] = 0;
     }
-    return Stream.of(saved, zeros).map(bytes -> Arguments.of((Object) bytes));
+    return Stream.of(saved, zeros, TimelineFileTest.writtenBeforeTheVisits())
+        .map(bytes -> Arguments.of((Object) bytes));
   }
 
   @MethodSource("timelines")

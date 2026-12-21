@@ -188,14 +188,36 @@ Every autosave has one too, which moves along as newer autosaves push it back an
 |   Size   |                                  Content                                   |
 |----------|----------------------------------------------------------------------------|
 | 4 bytes  | Signature, the ASCII text `MPHS`                                           |
-| 2 bytes  | Format version, unsigned, 1                                                |
+| 2 bytes  | Format version, unsigned, 2; 1 in the games that did not number layouts    |
 | 32 bytes | SHA-256 of the city file the timeline belongs to; another city ignores it  |
 | …        | The rest, compressed with DEFLATE (zlib format): the moments, the branches |
 
 The moments are a 32-bit count, 78 at most, and for each its kind (`MomentKind`, as `DataOutput.writeUTF`), the city
-time, the population and the checkpoint: the 64-bit seed of the generator, the values of the city (length, then the
-block of miscellaneous values and the sections) and the state (count, then 32-bit integers), which
-`Checkpointed.sync` of the parts of the city defines. A new part of the state raises the format version.
+time, the population and the checkpoint (`CheckpointCodec`): the number of the layout of its state (32 bits), the
+64-bit seed of the generator, the values of the city (length, then the block of miscellaneous values and the sections)
+and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
+the layout. A moment keeps the layout it was taken in, so a file may hold several.
+
+| Layout |  `StateLayout`  |                            Adds                            |
+|--------|-----------------|------------------------------------------------------------|
+| 1      | `TIMELINES`     | The state of the first timeline files (#1151)              |
+| 2      | `STATION_LISTS` | The stations each fire and police coverage spreads (#1185) |
+| 3      | `VISITS`        | The visits of the trips (#1242)                            |
+
+Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
+checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the
+parts after an inserted one no longer find the lengths they expect and the state does not end where the city does.
+
+**Rule for new state**: a part added to a checkpoint gets a new `StateLayout` constant with the next number and is
+synced through `StateCursor.since`, which lets it start empty when a checkpoint of an earlier layout is restored. It may
+sit anywhere in the order, but never unguarded, because every part after it would be read shifted; layouts are never
+renumbered or removed. `EarlierLayoutsTest` reads a fixture of every layout (`layout-<number>.checkpoint.gz`, a
+gzipped checkpoint of `BusyCities.town()` written by the game that introduced the layout), so a new layout needs its
+fixture and a part inserted without one breaks the test.
+
+A timeline file this game cannot read, because it is damaged or a newer game wrote it, is moved aside as
+`.history.unreadable` (then `.history.unreadable-2` and so on) when the city is opened, so that the next save does not
+replace it.
 
 The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
 moments and their places among the moments.
