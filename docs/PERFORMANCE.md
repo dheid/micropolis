@@ -95,6 +95,10 @@ Rules:
   - With a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`,
     `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on. With a software renderer, during
     a shake and in the playtest pictures it draws the chunks.
+  - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile
+    shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
+    old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
+    the atlas (twice by day light), and the soft borders and the surf multiply their own reads per tap.
   - Every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the
     Android app can use the same shaders.
@@ -113,7 +117,7 @@ Rules:
 - Every effect of the modern mode is a switch (`MapEffect`, **Settings → Modern Mode Effects**) and `EffectGate` shows it
   only in the modern mode. Needs a GPU (`GpuUse.REQUIRED`): water shimmer, tilt shift, glow, shock waves, fireworks, flood
   animation, driving cars, ground variation, soft borders, aircraft height, chimney smoke, swaying trees, light of fires,
-  light of the time of day, wakes and trails, street lamps, water mirror, wildlife, surf, building shadows, dust when building and disaster effects. A GPU only improves (`IMPROVES`):
+  light of the time of day, wakes and trails, street lamps, water mirror, wildlife, surf, building shadows, dust when building and disaster effects, the calm zoomed-out map. A GPU only improves (`IMPROVES`):
   night look, sprite shadows and smog. Draws extra frames (`animates`, turned off by reduced motion, a paused game, a
   hidden window and battery saving, which also set `CityMapState.particlesRunning`): smooth sprites, water shimmer, shock
   waves, fireworks, flood animation, driving cars, chimney smoke, swaying trees, light of fires, wakes and trails,

@@ -597,6 +597,7 @@ private fun sceneOf(
     glitterMillis = glitterMillis,
     cloudShadows = state.cloudShadows && gpu,
     cloudMillis = cloudMillis,
+    calmZoomOut = state.calmZoomOut && gpu,
   )
 }
 

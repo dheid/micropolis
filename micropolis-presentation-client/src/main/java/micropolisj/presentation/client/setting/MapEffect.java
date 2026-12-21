@@ -85,7 +85,9 @@ public enum MapEffect {
    */
   VIEW_GLIDE("view_glide", GpuUse.REQUIRED, /* animates= */ false),
   /** Soft shadows of clouds drift slowly over the map by day (#1207). */
-  CLOUD_SHADOWS("cloud_shadows", GpuUse.REQUIRED, /* animates= */ true);
+  CLOUD_SHADOWS("cloud_shadows", GpuUse.REQUIRED, /* animates= */ true),
+  /** The zoomed-out map is averaged over the pixels it covers instead of shimmering (#1239). */
+  CALM_ZOOM_OUT("calm_zoom_out", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);

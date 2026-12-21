@@ -116,6 +116,7 @@ internal fun sceneOf(
   glitterMillis: Int = 0,
   cloudShadows: Boolean = false,
   cloudMillis: Int = 0,
+  calmZoomOut: Boolean = false,
 ): MapScene =
   MapScene(
     layer = layer,
@@ -158,6 +159,7 @@ internal fun sceneOf(
     glitterMillis = glitterMillis,
     cloudShadows = cloudShadows,
     cloudMillis = cloudMillis,
+    calmZoomOut = calmZoomOut,
   )
 
 /**

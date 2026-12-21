@@ -12,11 +12,13 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.hypot
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
@@ -24,6 +26,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.SpriteGlide
+import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
@@ -131,6 +134,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.scaling,
     scene.glidePermille,
     scene.spriteHeightScale,
+    scene.calmZoomOut,
   )
 }
 
@@ -377,13 +381,16 @@ internal fun DrawScope.drawSprites(
   scaling: MapScaling,
   glidePermille: Int = 1000,
   heightScale: Boolean = false,
+  calmZoomOut: Boolean = false,
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
     val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
     val area = spriteArea(sprite, image, tile, glidePermille)
     val scale = if (heightScale) SpriteAltitude.scaleOf(altitudeOf(sprite).toFloat()) else 1f
-    if (scale == 1f) {
+    // a picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader does
+    val averaged = calmZoomOut && isZoomedOut(tile)
+    if (scale == 1f && !averaged) {
       drawPixels(image, scaling, dstOffset = area.topLeft, dstSize = area.size)
     } else {
       // the GPU scales the picture by linear filtering; no scaled copy is made
@@ -394,10 +401,17 @@ internal fun DrawScope.drawSprites(
         IntSize(image.width, image.height),
         grown.topLeft,
         grown.size,
-        filterQuality = FilterQuality.Low,
+        filterQuality = if (averaged) FilterQuality.Medium else FilterQuality.Low,
       )
     }
   }
+}
+
+// whether tiles of [tile] pixels of the map are smaller than 16 pixels of the screen, which the
+// display and the zoom of the map scale the canvas to
+private fun DrawScope.isZoomedOut(tile: Int): Boolean {
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  return ZoomOutSampling.samplesPerAxis(tile * hypot(device[0], device[3]).toDouble()) > 1
 }
 
 private fun altitudeOf(sprite: SpriteView): Int =

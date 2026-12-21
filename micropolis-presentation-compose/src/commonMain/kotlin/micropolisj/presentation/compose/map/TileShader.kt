@@ -64,6 +64,7 @@ internal const val TILE_MAP_SHADER =
   uniform float surfWidth;
   uniform float surfMax;
   uniform float surfStill;
+  uniform float area;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -224,7 +225,33 @@ internal const val TILE_MAP_SHADER =
     return softBorders > 0.5 ? bent(p) : tileAt(p);
   }
 
+  // the pixels of the tile pictures inside the footprint of the screen pixel at position (1 / scale
+  // pixels wide), averaged: a grid of area by area points, each looked up by its own pixel, so a
+  // footprint that covers two tiles blends exactly those two and no neighbor in the atlas; the
+  // mean is taken in linear light (power 2.2), so thin dark lines on light ground do not turn too
+  // dark; the loops have constant bounds of 4, the most samples per axis
+  half4 averaged(float2 position) {
+    float2 footprint = 1.0 / max(scale, float2(0.0001));
+    float3 sum = float3(0.0);
+    float opacity = 0.0;
+    for (int j = 0; j < 4; j++) {
+      for (int i = 0; i < 4; i++) {
+        if (float(i) < area && float(j) < area) {
+          float2 offset = ((float2(float(i), float(j)) + 0.5) / area - 0.5) * footprint;
+          half4 color = pixelAt(floor(position + offset));
+          sum += pow(float3(color.rgb), float3(2.2));
+          opacity += float(color.a);
+        }
+      }
+    }
+    float taps = area * area;
+    return half4(half3(pow(sum / taps, float3(1.0 / 2.2))), half(opacity / taps));
+  }
+
   half4 main(float2 position) {
+    if (area > 1.5) {
+      return averaged(position);
+    }
     if (sharp < 0.5) {
       return pixelAt(floor(position - 0.0001));
     }

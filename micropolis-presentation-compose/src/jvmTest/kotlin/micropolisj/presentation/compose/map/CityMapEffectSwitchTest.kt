@@ -49,6 +49,7 @@ class CityMapEffectSwitchTest {
       MapEffect.WATER_DEPTH -> state.waterDepth
       MapEffect.VIEW_GLIDE -> state.glidingView
       MapEffect.CLOUD_SHADOWS -> state.cloudShadows
+      MapEffect.CALM_ZOOM_OUT -> state.calmZoomOut
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

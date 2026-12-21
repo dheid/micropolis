@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
+import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.bindSoftBorders
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
@@ -223,7 +224,9 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
     atlasShader(if (light == null) layer.atlas else layer.lightAtlas(light.to)),
   )
   builder.uniform("lightMix", (light?.toPermille ?: 0) / PERMILLE)
-  builder.uniform("scale", s * hypot(device[0], device[3]), s * hypot(device[1], device[4]))
+  val scaleX = s * hypot(device[0], device[3])
+  val scaleY = s * hypot(device[1], device[4])
+  builder.uniform("scale", scaleX, scaleY)
   builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
   builder.uniform("sharp", if (scene.scaling == MapScaling.SMOOTH) 1f else 0f)
@@ -238,6 +241,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfWidth", Surf.FOAM_WIDTH.toFloat())
   builder.uniform("surfMax", Surf.MAX_FOAM)
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
+  builder.uniform("area", samplesPerAxis(scene.calmZoomOut, SHEET_TILE * minOf(scaleX, scaleY)))
   val paint =
     Paint().apply {
       isAntiAlias = false
@@ -247,3 +251,8 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
     it.drawRect(0f, 0f, (columns * tileSize).toFloat(), (rows * tileSize).toFloat(), paint)
   }
 }
+
+// the samples per axis the tile shader averages for tiles [tileOnScreen] pixels wide, 1 when the
+// calm zoom-out is off
+private fun samplesPerAxis(calm: Boolean, tileOnScreen: Float): Float =
+  if (calm) ZoomOutSampling.samplesPerAxis(tileOnScreen.toDouble()).toFloat() else 1f

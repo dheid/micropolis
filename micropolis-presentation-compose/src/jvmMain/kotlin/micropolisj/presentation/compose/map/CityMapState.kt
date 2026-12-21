@@ -522,6 +522,7 @@ constructor(
       MapEffect.WATER_DEPTH -> waterDepth = shown
       MapEffect.VIEW_GLIDE -> glidingView = shown
       MapEffect.CLOUD_SHADOWS -> cloudShadows = shown
+      MapEffect.CALM_ZOOM_OUT -> calmZoomOut = shown
     }
   }
 
@@ -678,6 +679,14 @@ constructor(
    * dawn and dusk and is gone at night. With reduced motion the shadows stand still.
    */
   public var cloudShadows: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the map zoomed out below tiles of 16 screen pixels is averaged over the pixels that
+   * fall into one screen pixel instead of picking one, so that fine patterns stop shimmering while
+   * the player scrolls; it needs a GPU and costs up to 16 reads per screen pixel at the smallest
+   * tiles.
+   */
+  public var calmZoomOut: Boolean by mutableStateOf(false)
 
   private companion object {
     const val FULL_GLIDE = 1000

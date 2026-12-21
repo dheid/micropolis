@@ -378,3 +378,9 @@ a general rule, and delete it once it is fixed or no longer true.
   wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
   find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
   every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests advance seconds, not minutes.
+- 2026-12-21 – The calm zoom-out (`ZoomOutSampling`, `area` of `TILE_MAP_SHADER`) averages in linear light over a grid of
+  taps inside the footprint of the screen pixel (`1 / scale` pixels of the tile pictures); the shader's `pixelAt` is the
+  one place every tap goes through, so the other effects work at every zoom. Test it with a hand-made atlas and tile
+  numbers drawn by `shadedMap` (`HandMadeTiles.kt`), not with the real tiles: dirt has a texture of single pixels, so a
+  mean over scroll positions of a real city only measures rounding. Keep a hand-made map larger than the view, because
+  the shader clamps to the edge pixel outside the map.

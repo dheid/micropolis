@@ -74,4 +74,5 @@ internal class MapScene(
   val glitterMillis: Int = 0,
   val cloudShadows: Boolean = false,
   val cloudMillis: Int = 0,
+  val calmZoomOut: Boolean = false,
 )
