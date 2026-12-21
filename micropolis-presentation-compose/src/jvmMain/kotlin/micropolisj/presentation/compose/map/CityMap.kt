@@ -73,6 +73,7 @@ import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
+import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
 import micropolisj.presentation.compose.motion.rememberRadiationClock
@@ -205,6 +206,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       isReduced = state.isMotionReduced,
     )
   val glitterMillis = rememberGlitter(state, layer, view, gpu)
+  ViewGlideLoop(state.glide, isOn = state.glidingView && gpu && !state.isMotionReduced)
   SideEffect { pie?.scaleTo(zoom.toDouble()) }
   // beside the map, not over it, so that they cover no tiles
   Column(Modifier.fillMaxSize()) {

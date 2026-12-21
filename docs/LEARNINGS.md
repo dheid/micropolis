@@ -201,6 +201,10 @@ a general rule, and delete it once it is fixed or no longer true.
   `clamp((alpha - 0.75) * 4)` at the pixel itself keeps land and the land part of shore tiles exactly untouched and
   fades the overlay out toward shore tiles without a tile-aligned seam. `rememberLoopClock` is the shared clock of the
   water mirror and the glitter.
+- 2026-12-21 – The view glide (`ViewGlider`, #1219) changes the `MapView` itself at every frame (the tile kept under the pointer
+  as a fractional tile position, so the rounding of one frame does not add up), instead of drawing a shifted copy, so
+  hit tests, the mini map and the scroll bars always see what is shown. It reads a change it did not make as the
+  player taking over and ends the glide, which is how a drag, the scroll bars and a resize cancel it.
 
 ## Coverage gates
 

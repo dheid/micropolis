@@ -47,7 +47,10 @@ class EnergyArchitectureTest {
           // in view and the game runs.
           "micropolisj.presentation.compose.effect.LoopClock",
           // Two frames that let the first window lay itself out, once at the start.
-          "micropolisj.presentation.compose.window.GameApplication");
+          "micropolisj.presentation.compose.window.GameApplication",
+          // Frame loop that runs only from the request of a zoom or key step until the view glides
+          // to its target, 180 ms.
+          "micropolisj.presentation.compose.motion.ViewGlideLoop");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

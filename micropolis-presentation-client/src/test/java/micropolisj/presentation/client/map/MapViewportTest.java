@@ -51,4 +51,12 @@ class MapViewportTest {
 
     assertThat(calls).hasValue(1);
   }
+
+  @Test
+  void leavesAStepOfTheKeysToTheMover() {
+    RecordingViewMover mover = new RecordingViewMover();
+    new MapViewport(view, mover).pan(1, -1, /* wholeScreen= */ false);
+
+    assertThat(mover.getCalls()).containsExactly("scroll 48 -48");
+  }
 }

@@ -11,6 +11,12 @@ public final class MapViewport implements MiniMapViewport {
   private static final int TILES_PER_STEP = 3;
 
   private final MapView view;
+  private final ViewMover mover;
+
+  /** Moves the view at once. */
+  public MapViewport(MapView view) {
+    this(view, view);
+  }
 
   @Override
   public ViewFrame frame() {
@@ -33,7 +39,7 @@ public final class MapViewport implements MiniMapViewport {
   @Override
   public void pan(int directionX, int directionY, boolean wholeScreen) {
     int step = TILES_PER_STEP * view.getTileSize();
-    view.scrollBy(
+    mover.scrollBy(
         directionX * (wholeScreen ? view.getWidth() : step),
         directionY * (wholeScreen ? view.getHeight() : step));
   }

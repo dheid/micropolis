@@ -47,6 +47,7 @@ class CityMapEffectSwitchTest {
       MapEffect.CONTACT_SHADOWS -> state.contactShadows
       MapEffect.PREVIEW_GLOW -> state.glowingPreview
       MapEffect.WATER_DEPTH -> state.waterDepth
+      MapEffect.VIEW_GLIDE -> state.glidingView
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */

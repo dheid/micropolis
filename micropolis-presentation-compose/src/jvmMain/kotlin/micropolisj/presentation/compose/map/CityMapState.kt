@@ -23,6 +23,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.effect.EffectScreen
 import micropolisj.presentation.client.maplook.effect.MapEffects
+import micropolisj.presentation.client.maplook.effect.ViewGlider
 import micropolisj.presentation.client.maplook.light.BuildingShadow
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayLightClock
@@ -522,6 +523,7 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
       MapEffect.CONTACT_SHADOWS -> contactShadows = shown
       MapEffect.PREVIEW_GLOW -> glowingPreview = shown
       MapEffect.WATER_DEPTH -> waterDepth = shown
+      MapEffect.VIEW_GLIDE -> glidingView = shown
     }
   }
 
@@ -658,6 +660,15 @@ public class CityMapState(city: MapSource, tileSize: Int, scheduler: Scheduler) 
    */
   internal fun glitterLevel(gpu: Boolean): Float =
     if (gpu && !isMotionReduced) 1f - lightLevel(gpu) else 0f
+
+  /**
+   * Whether the view glides when the player zooms or scrolls with the keys; it needs a GPU and
+   * jumps with reduced motion.
+   */
+  public var glidingView: Boolean by mutableStateOf(false)
+
+  /** What moves the view of the zoom steps and the keys, by glides while [glidingView] is on. */
+  public val glide: ViewGlider = ViewGlider(view)
 
   private companion object {
     const val FULL_GLIDE = 1000

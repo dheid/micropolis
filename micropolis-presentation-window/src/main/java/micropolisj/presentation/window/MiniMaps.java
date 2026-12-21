@@ -10,6 +10,6 @@ final class MiniMaps {
   private MiniMaps() {}
 
   static WindowViews forMap(MapSource city, CityMapState map) {
-    return new WindowViews(city, new MapViewport(map.getView()));
+    return new WindowViews(city, new MapViewport(map.getView(), map.getGlide()));
   }
 }

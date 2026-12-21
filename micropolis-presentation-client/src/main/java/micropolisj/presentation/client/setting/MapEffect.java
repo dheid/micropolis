@@ -77,7 +77,13 @@ public enum MapEffect {
   /** The tool preview glows and pulses; it stands still at full strength (#1218). */
   PREVIEW_GLOW("preview_glow", GpuUse.REQUIRED, /* animates= */ false),
   /** Water darkens away from the shore and glitters in the sun by day (#1244). */
-  WATER_DEPTH("water_depth", GpuUse.REQUIRED, /* animates= */ true);
+  WATER_DEPTH("water_depth", GpuUse.REQUIRED, /* animates= */ true),
+  /**
+   * The view glides when the player zooms or scrolls with the keys (#1219). It follows the input of
+   * the player, so it is no effect that runs by itself ({@code animates} is false), and it stops
+   * with reduced motion by itself.
+   */
+  VIEW_GLIDE("view_glide", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look and the change of the time of day change how the whole city looks. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
