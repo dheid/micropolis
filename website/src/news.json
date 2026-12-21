@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.5.0",
+    "title": "A city that comes alive",
+    "points": [
+      { "benefit": "See your city breathe", "text": "the modern mode is on from the start: daylight that follows your clock, shimmering water, smoke and night lights." },
+      { "benefit": "Watch it react", "text": "dust rises where you build, growing zones sparkle and fireworks celebrate your milestones." },
+      { "benefit": "Keep it your way", "text": "turn each effect on or off, or switch a city back to the classic look and rules." }
+    ]
+  },
+  {
     "version": "3.4.0",
     "title": "Berlin, reunited",
     "points": [
