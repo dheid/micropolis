@@ -33,16 +33,16 @@
   <url type="vcs-browser">https://github.com/dheid/micropolis</url>
   <screenshots>
     <screenshot type="default">
-      <caption>A grown city in the classic mode</caption>
-      <caption xml:lang="bn">ক্লাসিক মোডে একটি বড় শহর</caption>
-      <caption xml:lang="de">Eine gewachsene Stadt im klassischen Modus</caption>
-      <caption xml:lang="es">Una ciudad desarrollada en el modo clásico</caption>
-      <caption xml:lang="fr">Une grande ville en mode classique</caption>
-      <caption xml:lang="hi">क्लासिक मोड में एक विकसित शहर</caption>
-      <caption xml:lang="ja">クラシックモードで発展した都市</caption>
-      <caption xml:lang="pt_BR">Uma cidade desenvolvida no modo clássico</caption>
-      <caption xml:lang="sv">En utbyggd stad i klassiskt läge</caption>
-      <caption xml:lang="zh_CN">经典模式下的成熟城市</caption>
+      <caption>A grown city in the modern mode</caption>
+      <caption xml:lang="bn">আধুনিক মোডে একটি বড় শহর</caption>
+      <caption xml:lang="de">Eine gewachsene Stadt im modernen Modus</caption>
+      <caption xml:lang="es">Una ciudad desarrollada en el modo moderno</caption>
+      <caption xml:lang="fr">Une grande ville en mode moderne</caption>
+      <caption xml:lang="hi">आधुनिक मोड में एक विकसित शहर</caption>
+      <caption xml:lang="ja">モダンモードで発展した都市</caption>
+      <caption xml:lang="pt_BR">Uma cidade desenvolvida no modo moderno</caption>
+      <caption xml:lang="sv">En utbyggd stad i modernt läge</caption>
+      <caption xml:lang="zh_CN">现代模式下的成熟城市</caption>
       <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/city.png</image>
     </screenshot>
     <screenshot>
