@@ -154,7 +154,7 @@ missing, so the set can be delivered file by file. A file keeps the name and the
 | `misc_animation.png`, 16 × 2128                                                                        | 133 cells: power-out flash, radar 8, fountain 4, factory 8, explosion 8, football game, open bridges, reactor 4 and others                            |
 | `*_smoke_frames.png`                                                                                   | transparent smoke of the coal plant and of four factories, 4 frames each                                                                              |
 | 61 sprites                                                                                             | train 5, helicopter 8 directions, airplane 11 (8 directions and 3 small ones of start and landing), ship 8, monster 16, tornado 3, explosion 6, bus 4 |
-| 83 icons                                                                                               | the tools in three versions each, the overlays, the buildings                                                                                         |
+| 78 icons                                                                                               | the tools in three versions each (`ic*.png`)                                                                                                          |
 
 The numbers come from `tiles.rc` and `SpriteKind`; look there before drawing, because a comment tells what each cell is.
 

@@ -57,8 +57,7 @@ def pictures_in(out):
     found = {}
     for path in sorted(out.rglob("*.png")):
         for kind in KINDS:
-            # the pictures of buildings among the icons have the names of tiles, but only the tools are drawn here
-            if (CLASSIC / kind / path.name).exists() and (kind != "icons" or path.name.startswith("ic")):
+            if (CLASSIC / kind / path.name).exists():
                 found[f"{kind}/{path.name}"] = path
     return found
 
