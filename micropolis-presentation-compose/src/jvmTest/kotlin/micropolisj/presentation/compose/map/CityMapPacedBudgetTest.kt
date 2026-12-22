@@ -17,6 +17,8 @@ private const val RUN_MILLIS = 10_000L
 /** The sleeps of the particles between their frames are no slow frames. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapPacedBudgetTest {
+  /** Never opened, because the test looks at no pixel. */
+  private val curtain = Curtain()
   private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
 
   @Test
@@ -28,7 +30,7 @@ class CityMapPacedBudgetTest {
       state.effects.showWatching(true, true)
       state.particles = fallingField()
       mainClock.autoAdvance = false
-      setContent { SmallMap(state) }
+      setContent { SmallMap(state, curtain = curtain) }
 
       mainClock.advanceTimeBy(RUN_MILLIS)
 

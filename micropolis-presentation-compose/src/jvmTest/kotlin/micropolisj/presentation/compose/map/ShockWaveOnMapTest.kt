@@ -27,15 +27,16 @@ private const val SIDE = 120
 /** An explosion sends a shock wave over the large map. */
 @OptIn(ExperimentalTestApi::class)
 class ShockWaveOnMapTest {
+  private val curtain = Curtain()
   private val events = RecordedEvents()
   private val state = CityMapState(builtCity().mapSource.hearing(events), TILE, StoppedTimer)
 
   private fun ComposeUiTest.showMap(gpu: Boolean = true) {
     mainClock.autoAdvance = false
     setContent {
-      SmallMap(state, gpu, SIDE)
+      SmallMap(state, gpu, SIDE, curtain = curtain)
     }
-    mainClock.advanceTimeBy(100)
+    curtain.pass(mainClock, 100)
   }
 
   private fun ComposeUiTest.mapPixels(): PixelMap =
@@ -51,7 +52,7 @@ class ShockWaveOnMapTest {
   private fun ComposeUiTest.afterExplosion(millis: Long): Pair<PixelMap, PixelMap> {
     val before = mapPixels()
     explode()
-    mainClock.advanceTimeBy(millis)
+    curtain.pass(mainClock, millis)
     return before to mapPixels()
   }
 
@@ -164,7 +165,7 @@ class ShockWaveOnMapTest {
     afterExplosion(300)
 
     state.shockWaves = false
-    mainClock.advanceTimeBy(100)
+    curtain.pass(mainClock, 100)
 
     assertThat(state.postEffects).isEmpty()
   }

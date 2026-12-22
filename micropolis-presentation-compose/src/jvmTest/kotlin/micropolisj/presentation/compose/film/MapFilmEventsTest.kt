@@ -28,7 +28,7 @@ class MapFilmEventsTest {
 
   @Test
   fun `lets the bolt of a zone without power blink as the city animates`() {
-    val zone = shotOf(column = ZONE_COLUMN)
+    val zone = shotOf(column = ZONE_COLUMN, framesPerSecond = FEW_FRAMES_PER_SECOND)
     val halfASecond: (MapFilm) -> Unit = { film -> repeat(4) { film.animated(score = 500) } }
 
     assertThat(framesAfter(zone, halfASecond)).isNotEqualTo(framesAfter(zone) {})
@@ -36,14 +36,14 @@ class MapFilmEventsTest {
 
   @Test
   fun `lets fireworks rise over a city that celebrates`() {
-    val fireworks = shotOf(setOf(MapEffect.FIREWORKS))
+    val fireworks = shotOf(setOf(MapEffect.FIREWORKS), framesPerSecond = FEW_FRAMES_PER_SECOND)
 
     assertThat(framesAfter(fireworks, MapFilm::celebrate)).isNotEqualTo(framesAfter(fireworks) {})
   }
 
   @Test
   fun `raises dust where something was built`() {
-    val feedback = shotOf(setOf(MapEffect.BUILD_FEEDBACK))
+    val feedback = shotOf(setOf(MapEffect.BUILD_FEEDBACK), framesPerSecond = FEW_FRAMES_PER_SECOND)
     val built: (MapFilm) -> Unit = { film ->
       film.built(MicropolisTool.POWERPLANT, CityRect(PLANT_COLUMN, PLANT_ROW, TILES, TILES))
     }
@@ -53,7 +53,7 @@ class MapFilmEventsTest {
 
   @Test
   fun `colors the map by the mood of the city`() {
-    val mood = shotOf(setOf(MapEffect.MOOD_COLORS))
+    val mood = shotOf(setOf(MapEffect.MOOD_COLORS), framesPerSecond = FEW_FRAMES_PER_SECOND)
     val unhappy: (MapFilm) -> Unit = { film -> film.animated(score = 0) }
     val happy: (MapFilm) -> Unit = { film -> film.animated(score = 1000) }
 

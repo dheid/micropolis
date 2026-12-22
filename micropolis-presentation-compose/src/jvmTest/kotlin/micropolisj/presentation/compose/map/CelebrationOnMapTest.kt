@@ -29,14 +29,15 @@ private const val AFTER_THE_SHOW = 900L
 /** Fireworks over the large map celebrate a new class of the city. */
 @OptIn(ExperimentalTestApi::class)
 class CelebrationOnMapTest {
+  private val curtain = Curtain()
   private val state = CityMapState(builtCity().mapSource, TILE, StoppedTimer)
 
   private fun ComposeUiTest.showMap(gpu: Boolean = true) {
     mainClock.autoAdvance = false
     setContent {
-      SmallMap(state, gpu, SIDE, speed = SPEED)
+      SmallMap(state, gpu, SIDE, speed = SPEED, curtain = curtain)
     }
-    mainClock.advanceTimeBy(100)
+    curtain.pass(mainClock, 100)
   }
 
   private fun ComposeUiTest.mapPixels(): List<Color> =
@@ -47,7 +48,7 @@ class CelebrationOnMapTest {
 
   private fun ComposeUiTest.celebrate(millis: Long) {
     runOnIdle { state.celebrate() }
-    mainClock.advanceTimeBy(millis)
+    curtain.pass(mainClock, millis)
   }
 
   private fun brightness(color: Color): Float = color.red + color.green + color.blue
@@ -152,7 +153,7 @@ class CelebrationOnMapTest {
     celebrate(DURING_THE_SHOW)
 
     onNodeWithTag("map").performMouseInput { click(center) }
-    mainClock.advanceTimeBy(100)
+    curtain.pass(mainClock, 100)
 
     assertThat(tools.calls).anyMatch { it.startsWith("begin") }
   }

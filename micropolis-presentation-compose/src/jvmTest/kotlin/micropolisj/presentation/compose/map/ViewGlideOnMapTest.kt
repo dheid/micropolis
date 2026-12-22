@@ -15,12 +15,14 @@ private const val SIDE = 120
 /** In the modern mode the view glides to the zoom the player chose instead of jumping. */
 @OptIn(ExperimentalTestApi::class)
 class ViewGlideOnMapTest {
+  /** Never opened, because the test looks at no pixel. */
+  private val curtain = Curtain()
   private val state = CityMapState(builtCity().mapSource, TILE, StoppedTimer)
 
   private fun ComposeUiTest.showMap(gpu: Boolean = true) {
     mainClock.autoAdvance = false
     setContent {
-      SmallMap(state, gpu, SIDE)
+      SmallMap(state, gpu, SIDE, curtain = curtain)
     }
     mainClock.advanceTimeBy(100)
     runOnIdle { state.view.scrollTo(160, 160) }

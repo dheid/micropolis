@@ -15,6 +15,9 @@ internal const val EDGE: Int = TILES * TILE
 
 internal const val FRAMES_PER_SECOND: Int = 30
 
+/** Enough frames to see what changes in a second, because each takes the renderer about 9 ms. */
+internal const val FEW_FRAMES_PER_SECOND: Int = 10
+
 /** The first column and row of the power plant of the built city. */
 internal const val PLANT_COLUMN: Int = 19
 internal const val PLANT_ROW: Int = 23
@@ -24,12 +27,13 @@ internal fun shotOf(
   effects: Set<MapEffect> = emptySet(),
   mode: GameMode = GameMode.MODERN,
   column: Int = PLANT_COLUMN,
+  framesPerSecond: Int = FRAMES_PER_SECOND,
 ): FilmShot =
   FilmShot(
     MapSection(column, PLANT_ROW, TILES, TILES, TILE),
     effects,
     mode,
-    FRAMES_PER_SECOND,
+    framesPerSecond,
     LocalTime.NOON,
     tickMillis = 125,
   )

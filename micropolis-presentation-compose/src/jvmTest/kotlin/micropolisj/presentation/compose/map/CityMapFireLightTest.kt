@@ -16,6 +16,7 @@ private const val LATER = 200L
 /** The large map lets a fire glow in the modern mode, with a GPU and when it is switched on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapFireLightTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map at the start, and after [later] milliseconds, with these settings. */
@@ -51,13 +52,13 @@ class CityMapFireLightTest {
       state.setReducedMotion(reduced)
       city.cityMap.setTile(3, 3, if (fire) FIRE else RUBBLE)
       setContent {
-        SmallMap(state, gpu, speed = if (later > 0) SPEED else 1)
+        SmallMap(state, gpu, speed = if (later > 0) SPEED else 1, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       if (putOut) {
         city.cityMap.setTile(3, 3, RUBBLE)
       }
-      mainClock.advanceTimeBy(later)
+      curtain.pass(mainClock, later)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

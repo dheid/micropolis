@@ -11,8 +11,10 @@ import org.jetbrains.skia.ImageInfo
 /**
  * Which place of the map is natural ground (`GroundVariation`) or, with another [maskOf], water
  * (`WaterMirror`), as a picture of one pixel per tile for a shader: 255 where [maskOf] says so, 0
- * elsewhere, in the alpha of the pixel (white, premultiplied). A changed tile writes its own byte
- * only; the picture is made anew when the shader next asks for it, and not before.
+ * elsewhere, in the alpha of the pixel (white, premultiplied). The tiles are read when the shader
+ * asks for the first picture, so that a mask whose effect is off costs nothing. From then on a
+ * changed tile writes its own byte only; the picture is made anew when the shader next asks for it,
+ * and not before.
  */
 internal class GroundMask(
   private val tiles: AnimatedTiles,
@@ -27,13 +29,12 @@ internal class GroundMask(
   private var spare = ByteArray(bytes.size * Int.SIZE_BYTES)
   private var isStale = true
 
-  init {
-    markAll()
-  }
+  /** Whether [bytes] holds the tiles, which it does from the first picture on. */
+  private var isFilled = false
 
-  /** Reads the tile at [x] and [y] anew. */
+  /** Reads the tile at [x] and [y] anew; before the first picture there is nothing to keep. */
   fun mark(x: Int, y: Int) {
-    if (x !in 0 until width || y !in 0 until height) return
+    if (!isFilled || x !in 0 until width || y !in 0 until height) return
     val mask = maskOf(motion.shownTile(tiles, x, y)).toByte()
     val at = y * width + x
     if (bytes[at] != mask) {
@@ -42,8 +43,9 @@ internal class GroundMask(
     }
   }
 
-  /** Reads every tile anew. */
+  /** Reads every tile anew; before the first picture there is nothing to keep. */
   fun markAll() {
+    if (!isFilled) return
     for (y in 0 until height) {
       for (x in 0 until width) {
         mark(x, y)
@@ -54,6 +56,10 @@ internal class GroundMask(
 
   /** The picture; the same object as long as no tile changed its kind of ground. */
   fun picture(): Image {
+    if (!isFilled) {
+      isFilled = true
+      markAll()
+    }
     val current = picture
     if (current != null && !isStale) {
       return current

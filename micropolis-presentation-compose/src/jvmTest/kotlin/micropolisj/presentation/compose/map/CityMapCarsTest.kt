@@ -19,6 +19,7 @@ private const val SPEED = 6
 /** The large map drives small cars on the roads in place of the classic traffic tiles. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapCarsTest {
+  private val curtain = Curtain()
   private val state = CityMapState(roadCity(DENSE), TILE, StoppedTimer)
 
   // the software renderer interprets the tile shader, so the test lets little time pass
@@ -26,9 +27,9 @@ class CityMapCarsTest {
     mainClock.autoAdvance = false
     state.drivingCars = cars
     setContent {
-      SmallMap(state, gpu, 320, 64, speed = SPEED)
+      SmallMap(state, gpu, 320, 64, speed = SPEED, curtain = curtain)
     }
-    mainClock.advanceTimeBy(200)
+    curtain.pass(mainClock, 200)
     return onNodeWithTag("map").captureToImage().toPixelMap().buffer
   }
 

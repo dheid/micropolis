@@ -13,6 +13,7 @@ import java.util.Random
 import kotlinx.coroutines.Dispatchers
 import micropolisj.gameplay.City
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.map.Curtain
 import micropolisj.presentation.compose.map.LocalGpuRendering
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -36,8 +37,8 @@ class TitleDriftTest {
         LocalGuiLocale provides Locale.ENGLISH,
         LocalGpuRendering provides gpu,
       ) {
-        // small, because every frame runs the map shader for each pixel in the software renderer
-        Box(Modifier.size(60.dp, 40.dp)) { screen.Content() }
+        // the test looks at the view and at no pixel
+        Box(Modifier.size(60.dp, 40.dp).then(Curtain().modifier)) { screen.Content() }
       }
     }
     screen.watched = watched
