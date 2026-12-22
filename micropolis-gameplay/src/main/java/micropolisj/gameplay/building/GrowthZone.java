@@ -15,6 +15,8 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.route.TripCheck;
+import micropolisj.gameplay.route.TripOutcome;
 import micropolisj.gameplay.setting.CityRule;
 
 /** Base of the residential, commercial and industrial zones, which grow and shrink. */
@@ -53,12 +55,16 @@ abstract class GrowthZone extends BuildingBehavior {
 
   private final CitySettings settings;
 
+  /** Holds the search arrays, so it is made once for all zones of this behavior. */
+  private final TripCheck destinations;
+
   GrowthZone(CityParts parts) {
     super(parts);
     traffic = new TrafficGen(parts);
     scans = parts.getScans();
     demand = parts.getDemand();
     settings = parts.getSettings();
+    destinations = new TripCheck(parts.getMap(), settings);
   }
 
   /**
@@ -90,6 +96,33 @@ abstract class GrowthZone extends BuildingBehavior {
   /** Whether a hospital and a church needed together take separate plots. */
   final boolean separateServicePlots() {
     return settings.has(CityRule.SEPARATE_SERVICE_PLOTS);
+  }
+
+  /**
+   * Whether a home or a factory may grow after trips that drove with this result, see {@link
+   * #isDestinationRequired}.
+   */
+  final boolean isGrowthAllowedAfter(int drive) {
+    return drive != 0 || !isDestinationRequired();
+  }
+
+  /**
+   * Whether a home or a factory that is about to grow can reach a destination, also when it sent no
+   * trip in this step. An empty zone may always be built on. It looks like the query does, records
+   * nothing and draws no random number.
+   */
+  final boolean isDestinationInReach(int population, ZoneType zoneType) {
+    return population == 0
+        || !isDestinationRequired()
+        || destinations.outcomeFor(zoneType, getXpos(), getYpos()) != TripOutcome.NO_DESTINATION;
+  }
+
+  /**
+   * With {@link CityRule#REACHABLE_DESTINATIONS} homes and factories need a destination, but only
+   * the cheapest routes tell a missing one from the chance of a random walk.
+   */
+  private boolean isDestinationRequired() {
+    return settings.has(CityRule.REACHABLE_DESTINATIONS) && settings.has(CityRule.CHEAPEST_ROUTES);
   }
 
   final boolean isEvaluationDue() {

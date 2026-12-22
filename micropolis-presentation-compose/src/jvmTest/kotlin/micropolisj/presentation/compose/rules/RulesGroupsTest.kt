@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.presentation.client.rules.RuleGroup
 import org.junit.jupiter.api.Test
 
 /** The groups at the left show the rules of the one that is chosen. */
@@ -34,7 +35,7 @@ class RulesGroupsTest {
   fun showsOneSwitchForEachRuleOfTheGroup() = runComposeUiTest {
     showRules()
 
-    onAllNodes(isToggleable()).assertCountEquals(8)
+    onAllNodes(isToggleable()).assertCountEquals(RuleGroup.GROWTH.rules.size)
   }
 
   @Test

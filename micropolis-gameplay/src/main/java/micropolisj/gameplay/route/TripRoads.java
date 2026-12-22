@@ -54,7 +54,7 @@ public final class TripRoads {
   }
 
   /**
-   * The first road around the zone at the given position, where its trips start.
+   * The first road around the zone at the given position, where its trips start first.
    *
    * @return the tile as {@code y * width + x}, or -1 when no road touches the zone
    */
@@ -64,6 +64,24 @@ public final class TripRoads {
       int tileY = y + ZonePerimeter.rowOffset(z);
       if (isPassable(tileX, tileY)) {
         return tileY * map.getWidth() + tileX;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * The next place around the zone where a trip that found no destination can start: a road that
+   * the last search did not reach, because a reached one belongs to the network that just failed.
+   *
+   * @param from the first place of the {@link ZonePerimeter} that is asked
+   * @return the place on the perimeter, at or after {@code from}, or -1 when there is none
+   */
+  public int nextStart(int centerX, int centerY, int from, RouteSearch searched) {
+    for (int place = from; place < ZonePerimeter.SIZE; place++) {
+      int x = centerX + ZonePerimeter.columnOffset(place);
+      int y = centerY + ZonePerimeter.rowOffset(place);
+      if (isPassable(x, y) && !searched.hasReached(x, y)) {
+        return place;
       }
     }
     return -1;

@@ -165,6 +165,38 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     brownout message and the random numbers stay untouched, and the weekly scan goes on as before; the result depends
     only on the map, so the same city, seed and actions give the same city. Without the rule, and in the classic mode,
     not one scan runs more.
+  - Demand turns quickly (`CityRule.DEMAND_TURNS_QUICKLY`,
+    [#1385](https://github.com/dheid/micropolis/issues/1385)): while a demand is on its way back to 0, it moves three
+    times as fast and stops at 0; away from 0 it moves as in the original. A player who removes the cause, for example
+    lowers the taxes, sees the answer within months. The original creeps back from its lower limit.
+  - Landmarks lift their cap at once (`CityRule.LANDMARKS_LIFT_AT_ONCE`,
+    [#1379](https://github.com/dheid/micropolis/issues/1379)): every week, a stadium, seaport or airport that the
+    census counts lifts the cap of its demand, with `WORKING_LANDMARKS` only a powered one. The original notices it
+    only when the advisor looks for it, up to 64 weeks later. Caps are still set only in those weeks.
+  - A trip starts on every road beside a zone (`CityRule.TRIPS_USE_ALL_ROADS`, only with cheapest routes,
+    [#1412](https://github.com/dheid/micropolis/issues/1412)): the original, and the cheapest routes without the rule,
+    start every trip on the first road found clockwise around the zone, so a stub or dead end there fails all trips
+    although a street to the shops touches the other side. With the rule, only a trip that finds no destination from
+    that road is tried from the other roads around the zone, in the same order, until one arrives; roads the search
+    just before has reached are left out. A trip that arrives from the first road takes the same route as before, and
+    the query tool shows the same.
+  - Good services ease the taxes (`CityRule.SERVICES_ATTRACT`,
+    [#1374](https://github.com/dheid/micropolis/issues/1374)): with at least one police and one fire station and both
+    departments at full strength, the tax rate pulls the demand of all three zone kinds down as if it were one percent
+    lower, never below 0. The income, the coverage and the score stay as they are, and underfunding costs nothing more
+    than before. The original counts only the tax rate, not what the city does with the money.
+  - Trips need a destination (`CityRule.REACHABLE_DESTINATIONS`, only with cheapest routes,
+    [#1372](https://github.com/dheid/micropolis/issues/1372)): a residential or industrial zone with residents or work
+    grows only while a destination is in reach of its trips, also in a step in which it sends no trip, searched as the
+    query tool searches. It does not shrink because of it, an empty zone still gets its first house or factory (or
+    hospital or church), and a zone without a road is treated as before. A commercial zone never grew after a failed
+    trip. The original grows homes and factories on a road that leads nowhere.
+  - Destroyed zones stay zoned (`CityRule.RUINED_ZONES_REGROW`,
+    [#1411](https://github.com/dheid/micropolis/issues/1411)): a residential, commercial or industrial zone whose center
+    is hit by fire, a flood, a monster or a tornado keeps an empty center instead, so the loss hurts but the player need
+    not clear and zone again. Lots of an empty residential zone with rubble, or with a leftover tile of a destroyed
+    large residential building, count as free and take houses. The center of an empty zone stays as it is. Rubble
+    conducts no power, so a zone surrounded by rubble needs a power line.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

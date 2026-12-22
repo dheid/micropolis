@@ -21,7 +21,7 @@ class TripCheckTest {
 
   private final CityParts parts = TownFixture.flatParts(1);
   private final CityMap map = parts.getMap();
-  private final TripCheck check = new TripCheck(map);
+  private final TripCheck check = new TripCheck(map, parts.getSettings());
 
   private void road(int fromX, int toX) {
     for (int x = fromX; x <= toX; x++) {

@@ -128,7 +128,7 @@ inexplicably. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay tes
 library, a file read at run time) needs one of these. In CI, the Linux and Windows jobs of `main` save their outputs,
 which the next push and pull requests restore, so they rerun only what a change affects; macOS uses the cache on the disk of the MacBook, and the nightly run and
 releases run everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
-sessions, because one daemon serves all checkouts, so use it only when no other build runs.
+sessions, because it stops the daemons of all checkouts, so use it only when no other build runs.
 
 **Choosing the checks** (maintainer decision): while working, use the targeted commands above (`test --tests`,
 `pmdMain pmdTest spotbugsMain`, `-p <module> build`); a full `build` of all modules after every small step wastes

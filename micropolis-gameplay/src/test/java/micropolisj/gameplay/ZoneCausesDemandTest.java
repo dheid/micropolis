@@ -40,7 +40,7 @@ class ZoneCausesDemandTest {
             demand,
             new PollutionSources(city.getCityMap(), new RailNoise(none, city.getSettings())),
             city.getSettings(),
-            new TripCheck(city.getCityMap()))
+            new TripCheck(city.getCityMap(), city.getSettings()))
         .causesAt(X, Y);
   }
 

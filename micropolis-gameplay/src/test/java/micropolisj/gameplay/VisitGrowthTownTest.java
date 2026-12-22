@@ -35,6 +35,9 @@ class VisitGrowthTownTest {
     // Exact surveys draw no random number, which would shift the dice the shops are measured
     // against.
     city.getSettings().switchRule(CityRule.EXACT_SURVEYS, /* on= */ false);
+    // Homes without a way to the shop would stop growing and leave the halves unequal for that
+    // reason alone.
+    city.getSettings().switchRule(CityRule.REACHABLE_DESTINATIONS, /* on= */ false);
     buildPower();
     buildRoads();
     buildHalf(-1);

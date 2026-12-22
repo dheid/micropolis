@@ -40,7 +40,7 @@ class ZoneCausesReadingsTest {
         new PollutionSources(
             city.getCityMap(), new RailNoise(new FixedOverlay(traffic), city.getSettings())),
         city.getSettings(),
-        new TripCheck(city.getCityMap()));
+        new TripCheck(city.getCityMap(), city.getSettings()));
   }
 
   @Test

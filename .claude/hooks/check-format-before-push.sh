@@ -14,6 +14,9 @@ directory=$(jq -r '.cwd // empty' <<<"$input")
 [[ -z "$directory" ]] || cd "$directory" 2>/dev/null || exit 0
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || exit 0
 [[ -x .githooks/pre-push ]] || exit 0
+# hooks do not get the environment of the Bash commands, so they would start another daemon
+# shellcheck source=/dev/null
+[[ ! -r .claude/scripts/own-gradle-daemon.sh ]] || . .claude/scripts/own-gradle-daemon.sh
 grep -qs 'installed by .githooks/install.sh' "$(git rev-parse --git-common-dir)/hooks/pre-push" && exit 0
 
 if output=$(.githooks/pre-push </dev/null 2>&1); then

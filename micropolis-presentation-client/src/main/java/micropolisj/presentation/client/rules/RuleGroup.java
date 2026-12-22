@@ -28,7 +28,10 @@ public enum RuleGroup {
       case GROWTH ->
           ImmutableList.of(
               CityRule.VISITS_DRIVE_GROWTH,
+              CityRule.DEMAND_TURNS_QUICKLY,
+              CityRule.SERVICES_ATTRACT,
               CityRule.WORKING_LANDMARKS,
+              CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
               CityRule.VALUED_PUBLIC_BUILDINGS,
               CityRule.STEADY_ZONES,
@@ -38,6 +41,8 @@ public enum RuleGroup {
       case TRAFFIC_AND_POWER ->
           ImmutableList.of(
               CityRule.CHEAPEST_ROUTES,
+              CityRule.TRIPS_USE_ALL_ROADS,
+              CityRule.REACHABLE_DESTINATIONS,
               CityRule.CONGESTION_COSTS,
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,
@@ -60,6 +65,7 @@ public enum RuleGroup {
               CityRule.EARTHQUAKE_NOTICE,
               CityRule.GAUSSIAN_POLLUTION,
               CityRule.FIRE_CONTAINMENT,
+              CityRule.RUINED_ZONES_REGROW,
               CityRule.PROTECTED_REACTORS,
               CityRule.RADIATION_CLEANUP);
     };

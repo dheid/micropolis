@@ -88,7 +88,10 @@ why the tests run as they do.
 - Parallel sessions end each other's warm daemons: as soon as a second daemon with the same JVM arguments runs, Gradle
   stops the one used less recently after seconds of idling, whatever `org.gradle.daemon.idletimeout` says. That ended 375 of
   429 daemons within a week (2026-12-22); the first build of a daemon took 33 s in the median, a later one 10 s.
-  Daemons with different JVM arguments leave each other alone (tried with a different `-XX:HeapDumpPath` per checkout).
+  Daemons with different JVM arguments leave each other alone, so in Claude Code every Bash command sources
+  `.claude/scripts/own-gradle-daemon.sh` (`SessionStart` hook `own-gradle-daemon.sh`), which gives each checkout its own
+  `-XX:HeapDumpPath`. Such a daemon takes 4–5 GB after some builds, so it pays off for a few sessions at a time; in your
+  own terminal, source the script to use the same daemon.
 - Tests and static analysis run in separate CI jobs: one job for everything made the pull request pipeline 1.5 to
   2.5 minutes slower.
 - Rejected: `resolveMissingDependenciesFromClassPath=false` in `archunit.properties` made the architecture tests about
