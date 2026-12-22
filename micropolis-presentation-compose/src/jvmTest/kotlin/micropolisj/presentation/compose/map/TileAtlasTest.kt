@@ -71,7 +71,7 @@ class TileAtlasTest {
 
   @Test
   fun placesANumberWithoutATileAtDirt() {
-    assertThat(atlas().origin(1039)).isEqualTo(IntOffset(0, 0))
+    assertThat(atlas().origin(4000)).isEqualTo(IntOffset(0, 0))
   }
 
   @Test

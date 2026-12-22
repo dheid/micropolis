@@ -92,6 +92,10 @@ public final class CityCheckpoints {
             state -> {
               SolarPlantState solar = new SolarPlantState(parts.getCensus());
               state.since(StateLayout.SOLAR_PLANTS, solar, solar::forget);
+            },
+            state -> {
+              MuseumState museums = new MuseumState(parts.getCensus());
+              state.since(StateLayout.MUSEUMS, museums, museums::forget);
             });
   }
 

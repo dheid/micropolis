@@ -94,6 +94,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
             populationScan);
   }
 
+  /** What the museums add to the land value, not shown as an overlay. */
+  public StationCoverage getCultureCoverage() {
+    return landScan.getCulture();
+  }
+
   /** The center of mass of the city as of the last population scan, in tiles. */
   public int getCenterX() {
     return populationScan.getCenterX();
@@ -191,10 +196,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  /** Forgets the stations of the last map scan, which finds them again. */
+  /** Forgets the stations and museums of the last map scan, which finds them again. */
   public void clearStations() {
     fireCoverage.clearStations();
     policeCoverage.clearStations();
+    landScan.getCulture().clearStations();
   }
 
   /** Stores the traffic average, which the evaluation and the advisor read. */
@@ -225,6 +231,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);
+    StationCoverage culture = landScan.getCulture();
+    state.since(StateLayout.MUSEUMS, culture, culture::clear);
     crimeAverage = state.sync(crimeAverage);
     trafficAverage = state.sync(trafficAverage);
     if (state.isReading()) {

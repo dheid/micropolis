@@ -12,6 +12,7 @@ public final class ModernBuildings {
 
   /** Each behavior by the name that {@code behavior=} of {@code tiles.rc} gives it. */
   public static Map<String, TileBehavior> behaviors(CityParts parts) {
-    return ImmutableMap.of("WIND", new WindPlant(parts), "SOLAR", new SolarPlant(parts));
+    return ImmutableMap.of(
+        "WIND", new WindPlant(parts), "SOLAR", new SolarPlant(parts), "MUSEUM", new Museum(parts));
   }
 }

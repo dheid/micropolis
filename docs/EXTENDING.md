@@ -66,7 +66,9 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 A building that the original does not have, offered only while its rule is on. Models: the wind power plant
 ([#398](https://github.com/dheid/micropolis/issues/398)), one tile with behavior `WIND`, and the solar power plant
 ([#1143](https://github.com/dheid/micropolis/issues/1143)), 3 by 3 tiles with behavior `SOLAR`; search for
-`SOLAR_PLANT`, `SOLAR_POWER` and `MicropolisTool.SOLAR` to see every place. With the rule off the tool is not offered and refuses, a
+`SOLAR_PLANT`, `SOLAR_POWER` and `MicropolisTool.SOLAR` to see every place. The museum
+([#396](https://github.com/dheid/micropolis/issues/396), behavior `MUSEUM`) is the model of a building that is no power plant
+and acts on its surroundings. With the rule off the tool is not offered and refuses, a
 building that already stands keeps working.
 
 Tiles and pictures:
@@ -93,28 +95,35 @@ Simulation (`micropolis-gameplay`):
 6. A behavior in the package `micropolisj.gameplay.modernbuilding` (extends `BuildingBehavior`) and its entry in
    `ModernBuildings.behaviors`, keyed by the `behavior=` name. A building of 3 tiles or more calls `repairZoneEvery`,
    as the classic buildings do.
-7. A count is a new constant at the **end** of `CensusCounter`, synced by a new class in `checkpoint` under a new
-   `StateLayout` (row in the layout table of SAVE_FORMAT.md, fixture `layout-<n>.checkpoint.gz` as
+7. A count is a new constant at the **end** of `CensusCounter`, synced by a new class in `checkpoint` (added to the
+   list in `CityCheckpoints`) under a new `StateLayout` (row in the layout table of SAVE_FORMAT.md, fixture `layout-<n>.checkpoint.gz` as
    `EarlierLayoutsTest` describes, unknown number in `CheckpointCodecTest`).
-8. `AssessedValue` (the value in the city), and `Advice` if it covers a need.
-9. Only a power plant: `PlantCount` (capacity; `isPlant` follows from it), `PlantFinder`, `PowerGrid.scan` and
-   `restore`.
-10. Buildings smaller than three tiles stand on their center: `Zones.replaceImages` and `Bulldozer` handle it.
+8. An effect on the surroundings is a `StationCoverage` that the scan reading it owns, as the culture coverage of
+   `PollutionLandValueScan`: the behavior calls `parts.getScans().getCultureCoverage().addStation(x, y, strength)`, the
+   rule gates the spreading and the reading, and the grid goes into the checkpoint.
+9. `AssessedValue` (the value in the city), and `Advice` if it covers a need.
+10. Only a power plant: `PlantCount` (capacity; `isPlant` follows from it), `PlantFinder`, `PowerGrid.scan` and
+    `restore`.
+11. Buildings smaller than three tiles stand on their center: `Zones.replaceImages` and `Bulldozer` handle it.
     `Zones.plop` and `repair` (growth and repair) assume three or more.
 
 Front end (`micropolis-presentation-client` unless named):
 
-11. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER`, `ToolSoundFiles`, `PieKind.MODERN_BUILDINGS` (the classic menu
+12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `PieKind.MODERN_BUILDINGS` (the classic menu
     stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
     pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
-12. `GuiStrings*.properties`: `tool.<NAME>.name`, `.tip`, `.icon`, `.selected_icon`, `.flat_icon`, `.border`,
-    `.bgcolor`; `StatusMessages*.properties`: `zone.<description>`; all locales.
-13. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze` and the night lights (which skip numbers above
+13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
+    `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
+    locales.
+14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze` and the night lights (which skip numbers above
     `LASTZONE`).
-14. Playtest: the name of the description in `Words.BUILDINGS`, the tool list in [PLAYTESTING.md](PLAYTESTING.md).
+15. Playtest: the name of the description in `Words.BUILDINGS`, the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
+    every tool, so shorten a text of `Help` for the new name.
 
 Tests: behavior, rule off in both modes, fire and flood, bulldozer, city file, checkpoint and timeline file.
 `ToolGoldenMasterTest` changes with the new tool; `EngineGoldenMasterTest` and `DeterministicSimulationTest` must not.
+Tests that count tiles or list tools change too: `ModernTileNumberTest`, `TileFramesTest`, `ToolPaletteModelTest`,
+`ToolStepKeysTest` and, because every entry moves the others, `PieKeysTest` and `PieOfferTest`.
 
 ## Add a disaster
 

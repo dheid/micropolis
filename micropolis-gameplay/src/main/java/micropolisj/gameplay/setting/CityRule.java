@@ -245,7 +245,13 @@ public enum CityRule {
   WIND_POWER(53),
 
   /** The solar power plant can be built: clean and without upkeep, but dear and large (#1143). */
-  SOLAR_POWER(54);
+  SOLAR_POWER(54),
+
+  /**
+   * The museum can be built, and culture raises the land value around it (#396, shared with the
+   * buildings of #1141).
+   */
+  CULTURE(55);
 
   @Getter private final int bit;
 }

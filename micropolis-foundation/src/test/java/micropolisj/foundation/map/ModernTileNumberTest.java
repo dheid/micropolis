@@ -53,6 +53,6 @@ class ModernTileNumberTest {
 
   @Test
   void countsTheNumbersUpToTheHighestTile() {
-    assertThat(Tiles.count()).isEqualTo(TileConstants.SOLAR_PLANT + 5);
+    assertThat(Tiles.count()).isEqualTo(TileConstants.MUSEUM + 5);
   }
 }

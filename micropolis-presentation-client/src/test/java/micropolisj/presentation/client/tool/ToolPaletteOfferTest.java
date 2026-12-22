@@ -42,6 +42,13 @@ class ToolPaletteOfferTest {
   }
 
   @Test
+  void offersTheMuseumWithTheCultureRule() {
+    model.offer(rule -> rule == CityRule.CULTURE);
+
+    assertThat(offered()).containsSubsequence(MicropolisTool.AIRPORT, MicropolisTool.MUSEUM);
+  }
+
+  @Test
   void keepsEveryRowNarrowEnoughForTheSidePanel() {
     model.offer(rule -> true);
 

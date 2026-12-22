@@ -27,6 +27,15 @@ class PieOfferTest {
     assertThat(fixture.chosen()).containsExactly(MicropolisTool.SOLAR);
   }
 
+  @Test
+  void choosesTheMuseumFromTheBuildMenu() {
+    PieMenuFixture fixture = new PieMenuFixture();
+    fixture.clickTwice(0, 60);
+    fixture.menu().choose(8, 400, 360);
+
+    assertThat(fixture.chosen()).containsExactly(MicropolisTool.MUSEUM);
+  }
+
   private static List<MicropolisTool> tools(List<PieSlot> slots) {
     return slots.stream().map(PieSlot::tool).toList();
   }

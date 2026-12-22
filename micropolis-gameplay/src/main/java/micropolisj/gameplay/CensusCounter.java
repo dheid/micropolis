@@ -35,5 +35,6 @@ public enum CensusCounter {
   WIND_PLANT,
 
   /** A solar power plant (#1143). */
-  SOLAR_PLANT
+  SOLAR_PLANT,
+  MUSEUM
 }

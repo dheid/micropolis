@@ -326,6 +326,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Solar power (`CityRule.SOLAR_POWER`, [#1143](https://github.com/dheid/micropolis/issues/1143)): a solar power plant
     of 3 by 3 tiles costs 4000, supplies 325 tiles, pollutes nothing and needs no upkeep. It is a clean alternative to
     coal that costs more for less power.
+  - Culture (`CityRule.CULTURE`, [#396](https://github.com/dheid/micropolis/issues/396)): a museum of 3 by 3 tiles costs
+    2000. While it has power, it raises the land value around it, in a circle like the coverage of a station, so that
+    residents have a reason to build more than services.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

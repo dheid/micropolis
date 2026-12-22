@@ -7,6 +7,7 @@ import static micropolisj.gameplay.tool.MicropolisTool.COMMERCIAL;
 import static micropolisj.gameplay.tool.MicropolisTool.ERASER;
 import static micropolisj.gameplay.tool.MicropolisTool.FIRE;
 import static micropolisj.gameplay.tool.MicropolisTool.INDUSTRIAL;
+import static micropolisj.gameplay.tool.MicropolisTool.MUSEUM;
 import static micropolisj.gameplay.tool.MicropolisTool.NUCLEAR;
 import static micropolisj.gameplay.tool.MicropolisTool.PARK;
 import static micropolisj.gameplay.tool.MicropolisTool.POLICE;
@@ -46,7 +47,10 @@ public enum PieKind {
   TOOL(0, 64);
 
   private static final List<PieSlot> MODERN_BUILDINGS =
-      ImmutableList.of(PieSlot.tool(WIND, 34, 34, 0, 0), PieSlot.tool(SOLAR, 34, 34, 0, 0));
+      ImmutableList.of(
+          PieSlot.tool(WIND, 34, 34, 0, 0),
+          PieSlot.tool(SOLAR, 34, 34, 0, 0),
+          PieSlot.tool(MUSEUM, 34, 34, 0, 0));
 
   private final int startAngle;
   private final int radius;

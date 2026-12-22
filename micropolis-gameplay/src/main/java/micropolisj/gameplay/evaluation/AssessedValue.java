@@ -10,6 +10,7 @@ final class AssessedValue {
   private static final int WIND_PLANT_VALUE = 500;
 
   private static final int SOLAR_PLANT_VALUE = 4000;
+  private static final int MUSEUM_VALUE = 2000;
 
   private AssessedValue() {}
 
@@ -27,6 +28,7 @@ final class AssessedValue {
     z += census.get(CensusCounter.NUCLEAR_PLANT) * 6000;
     z += census.get(CensusCounter.WIND_PLANT) * WIND_PLANT_VALUE;
     z += census.get(CensusCounter.SOLAR_PLANT) * SOLAR_PLANT_VALUE;
+    z += census.get(CensusCounter.MUSEUM) * MUSEUM_VALUE;
     return z * 1000;
   }
 }

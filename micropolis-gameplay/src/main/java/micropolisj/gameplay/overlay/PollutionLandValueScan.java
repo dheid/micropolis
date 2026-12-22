@@ -53,6 +53,9 @@ final class PollutionLandValueScan implements Checkpointed {
   private static final int CRIME_PENALTY = 20;
   private static final int MAX_LAND_VALUE = 250;
 
+  /** How much culture coverage is worth one point of land value. */
+  private static final int CULTURE_PER_LAND_VALUE = 40;
+
   private final CityMap map;
   private final PopulationDensityScan population;
   private final RailNoise railNoise;
@@ -65,6 +68,10 @@ final class PollutionLandValueScan implements Checkpointed {
 
   @Getter(AccessLevel.PACKAGE)
   private final OverlayGrid landValue;
+
+  /** What the museums add, spread in a circle around each like the coverage of a station. */
+  @Getter(AccessLevel.PACKAGE)
+  private final StationCoverage culture;
 
   private final OverlayGrid terrain;
   private final OverlayGrid features;
@@ -93,6 +100,7 @@ final class PollutionLandValueScan implements Checkpointed {
     int width = map.getWidth();
     int height = map.getHeight();
     districts = new DistrictCenters(width, height);
+    culture = new StationCoverage(map, () -> false);
     pollution = new OverlayGrid(width, height, OverlayGrid.HALF);
     landValue = new OverlayGrid(width, height, OverlayGrid.HALF);
     terrain = new OverlayGrid(width, height, OverlayGrid.QUARTER);
@@ -120,6 +128,9 @@ final class PollutionLandValueScan implements Checkpointed {
     features.clear();
     if (settings.has(CityRule.DISTRICT_CENTERS)) {
       districts.find(map);
+    }
+    if (settings.has(CityRule.CULTURE)) {
+      culture.spread();
     }
     int total = 0;
     int count = 0;
@@ -220,6 +231,9 @@ final class PollutionLandValueScan implements Checkpointed {
     int value = (BASE_LAND_VALUE - distance) * 4;
     value += terrain.valueAt(column * size, row * size);
     value -= pollution.cellAt(column, row);
+    if (settings.has(CityRule.CULTURE)) {
+      value += culture.getCoverage().valueAt(column * size, row * size) / CULTURE_PER_LAND_VALUE;
+    }
     if (crime > HIGH_CRIME) {
       value -= CRIME_PENALTY;
     }

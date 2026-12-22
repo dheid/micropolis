@@ -29,6 +29,7 @@ class ToolStepKeysTest {
   void skipsAToolThatIsNotOffered(MicropolisTool from, String key, MicropolisTool to) {
     palette.remove(MicropolisTool.WIND);
     palette.remove(MicropolisTool.SOLAR);
+    palette.remove(MicropolisTool.MUSEUM);
     palette.select(from);
     keys.pressed(Shortcut.withoutModifiers(key));
 

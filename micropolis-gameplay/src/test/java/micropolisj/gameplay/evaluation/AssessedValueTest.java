@@ -23,4 +23,12 @@ class AssessedValueTest {
 
     assertThat(AssessedValue.assess(census)).isEqualTo(8_000_000);
   }
+
+  @Test
+  void valuesAMuseumAtItsPrice() {
+    Census census = new Census();
+    census.add(CensusCounter.MUSEUM, 2);
+
+    assertThat(AssessedValue.assess(census)).isEqualTo(4_000_000);
+  }
 }

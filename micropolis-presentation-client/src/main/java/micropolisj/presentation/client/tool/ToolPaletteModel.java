@@ -26,7 +26,8 @@ public final class ToolPaletteModel implements ToolSelection {
           List.of(MicropolisTool.POWERPLANT, MicropolisTool.NUCLEAR),
           List.of(MicropolisTool.WIND, MicropolisTool.SOLAR),
           List.of(MicropolisTool.STADIUM, MicropolisTool.SEAPORT),
-          List.of(MicropolisTool.AIRPORT));
+          List.of(MicropolisTool.AIRPORT),
+          List.of(MicropolisTool.MUSEUM));
 
   private final List<Runnable> subscribers = new CopyOnWriteArrayList<>();
   private final Consumer<@Nullable MicropolisTool> onSelect;
