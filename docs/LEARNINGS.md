@@ -212,6 +212,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – The function `MicropolisTheme` paints a `Surface` behind its content, so a themed overlay wrapped around a
   full-size `Box` hid the whole map while every composable test passed – size and align an overlay outside the theme,
   and test that a click beside it reaches what lies below (`NoticeCardTest`).
+- 2026-12-22 – That surface is square, so it filled the rounded corners of the notice card – give a rounded overlay its
+  colors with `ThemeValues` (no surface) and its own `Surface`, and test a corner pixel (`NoticeCardCornerTest`).
 - 2026-12-20 – A composable called in another branch of an `if` gets new layout nodes, so a map canvas that moved there
   for an effect lost the focus – keep one call site and change only its modifier (`MapCanvases`, `ShockWaveOnMapTest`).
 - 2026-12-21 – Virtual time is not free: `mainClock.advanceTimeBy` (and `waitForIdle` with `autoAdvance`) draws every
