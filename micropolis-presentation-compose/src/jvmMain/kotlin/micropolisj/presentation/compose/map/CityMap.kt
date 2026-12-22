@@ -60,6 +60,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.PanelGlint
 import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.RouteLine
 import micropolisj.presentation.client.maplook.TrafficFlow
@@ -100,8 +101,10 @@ import micropolisj.presentation.compose.map.layers.LocalMapProbe
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.HazeLook
 import micropolisj.presentation.compose.motion.HeatHazeLoop
+import micropolisj.presentation.compose.motion.PanelGlints
 import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
+import micropolisj.presentation.compose.motion.rememberPanelGlintClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
 import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.motion.rememberRotorClock
@@ -268,6 +271,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     isGradual = state.moodColors && gpu && state.particlesRunning && !state.isMotionReduced,
   )
   val rotorMillis = rememberRotors(state, layer, view, rotorsShown)
+  val panelGlints = rememberPanelGlints(state, layer, view, gpu)
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   val radiationMillis = rememberRadiation(state, layer, view, gpu)
@@ -379,6 +383,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             markColor,
             { roadless.of(state.roadlessZones) },
             rotorMillis::value,
+            panelGlints,
           )
         }
         MapParticles(
@@ -673,6 +678,34 @@ private fun rememberRotors(
 }
 
 /**
+ * The glints on the solar power plants, or null while they are left out: the switch is off, there
+ * is no GPU, motion is reduced, the game is paused or it is night. Their clock runs only while a
+ * powered plant is in view.
+ */
+@Composable
+private fun rememberPanelGlints(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): PanelGlints? {
+  val isOn =
+    state.panelGlints &&
+      gpu &&
+      state.particlesRunning &&
+      !state.isMotionReduced &&
+      !state.isNight(gpu)
+  val plants = {
+    // a scroll or a change of the tiles asks again
+    view.value
+    layer.tilesVersion
+    PanelGlint.litPlantsInView(layer.city.tiles(), state.view)
+  }
+  val millis = rememberPanelGlintClock(plants, isOn)
+  return if (isOn) PanelGlints(plants) { millis.value } else null
+}
+
+/**
  * The time of the flicker of the glow of fires: it runs while a fire lights the view, the glow is
  * on and the game runs, and asks for no frame otherwise.
  */
@@ -793,6 +826,7 @@ internal fun sceneOf(
   markColor: Color = Color.Unspecified,
   roadlessZones: () -> List<CityLocation> = { emptyList() },
   rotorMillis: () -> Int = { 0 },
+  panelGlints: PanelGlints? = null,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -859,6 +893,7 @@ internal fun sceneOf(
     reachOf = { if (state.framing) emptySet() else tools.value.reach },
     roadlessZonesOf = { if (state.framing) emptyList() else roadlessZones() },
     rotorClock = rotorMillis,
+    panelGlints = panelGlints,
   )
 }
 

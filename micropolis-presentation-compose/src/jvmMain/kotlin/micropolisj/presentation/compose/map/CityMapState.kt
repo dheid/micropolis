@@ -366,6 +366,13 @@ constructor(
    * while such a plant is in view, and the plant shows its painted picture with reduced motion.
    */
   public var turningRotors: Boolean by mutableStateOf(false)
+  /**
+   * Whether now and then a glint of the sun runs over the panels of the powered solar power plants;
+   * it needs a GPU, draws its frames only while a glint crosses a plant in view and the game runs,
+   * and shows none at night or with reduced motion.
+   */
+  public var panelGlints: Boolean by mutableStateOf(false)
+
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
 
@@ -602,6 +609,7 @@ constructor(
       MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
       MapEffect.SWAYING_TREES -> swayingTrees = shown
       MapEffect.TURNING_ROTORS -> turningRotors = shown
+      MapEffect.PANEL_GLINTS -> panelGlints = shown
       MapEffect.FIRE_LIGHT -> fireLight = shown
       MapEffect.DAY_LIGHT -> dayLight = shown
       MapEffect.SPRITE_TRAILS -> spriteTrails = shown

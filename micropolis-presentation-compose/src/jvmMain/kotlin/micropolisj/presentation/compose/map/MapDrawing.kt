@@ -49,6 +49,7 @@ import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.RotorImages
+import micropolisj.presentation.compose.motion.drawPanelGlints
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRotors
 import micropolisj.presentation.compose.roadsign.drawRoadSign
@@ -158,6 +159,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures, shown: 
   if (scene.layer.showsTowers) {
     drawRotors(scene, pictures.rotors, pictures.sprites, shown)
   }
+  drawPanelGlints(scene)
   // every shadow lies under every sprite
   drawSpriteShadows(
     scene.sprites,

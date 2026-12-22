@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import micropolisj.presentation.client.setting.EffectTexts
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.GpuUse
 import micropolisj.presentation.client.setting.MapEffect
@@ -74,7 +75,10 @@ internal fun EffectRows(
 private fun effectTexts(gpu: Boolean): (MapEffect) -> List<String> {
   val texts =
     MapEffect.entries.associateWith { effect ->
-      listOfNotNull(guiText(effect.textKey()), gpuHintKey(effect, gpu)?.let { guiText(it) })
+      listOfNotNull(
+        guiText(EffectTexts.textKeyOf(effect)),
+        gpuHintKey(effect, gpu)?.let { guiText(it) },
+      )
     }
   return { effect -> texts.getValue(effect) }
 }
@@ -104,7 +108,7 @@ private fun EffectList(
     }
     effects.forEach { effect ->
       SwitchRow(
-        effect.textKey(),
+        EffectTexts.textKeyOf(effect),
         options.effectsOn().contains(effect),
         gpuHintKey(effect, gpu),
         effectsOn,

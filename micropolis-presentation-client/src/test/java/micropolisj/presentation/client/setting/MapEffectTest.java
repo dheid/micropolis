@@ -17,12 +17,12 @@ class MapEffectTest {
 
   @Test
   void namesTheTextOfASwitchByItsKey() {
-    assertThat(MapEffect.SMOG.textKey()).isEqualTo("settings.effect.smog");
+    assertThat(EffectTexts.textKeyOf(MapEffect.SMOG)).isEqualTo("settings.effect.smog");
   }
 
   @ParameterizedTest
   @EnumSource(MapEffect.class)
   void hasAnEnglishTextForItsSwitch(MapEffect effect) {
-    assertThat(GuiStrings.STRINGS.containsKey(effect.textKey())).isTrue();
+    assertThat(GuiStrings.STRINGS.containsKey(EffectTexts.textKeyOf(effect))).isTrue();
   }
 }

@@ -863,6 +863,28 @@ internal const val FLOW_LINE_SHADER =
   }
   """
 
+/**
+ * A glint of the sun on the panels of a solar power plant, added to the map: a diagonal band whose
+ * middle lies where the column and the row of a pixel of the `picture` of the plant add up to
+ * `center`, fading out over `band` pixels to each side and `strength` bright. Only the pixels that
+ * are much bluer than red are lit, which are the panels.
+ */
+internal const val PANEL_GLINT_SHADER =
+  """
+  uniform shader picture;
+  uniform float center;
+  uniform float band;
+  uniform float strength;
+
+  half4 main(float2 position) {
+    half4 color = picture.eval(position);
+    float panel = step(0.35, color.b - color.r);
+    float distance = abs(floor(position.x) + floor(position.y) + 1.0 - center);
+    half light = half(strength * panel * (1.0 - smoothstep(0.0, band, distance)));
+    return half4(light);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -872,6 +894,7 @@ internal val MAP_SHADERS: Map<String, String> =
     "identity" to IDENTITY_EFFECT,
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
+    "panelGlint" to PANEL_GLINT_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
     "shockWave" to SHOCK_WAVE_EFFECT,
     "fireworkBurst" to FIREWORK_BURST,

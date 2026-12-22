@@ -34,6 +34,7 @@ class CityMapEffectSwitchTest {
       MapEffect.CHIMNEY_SMOKE -> state.chimneySmoke
       MapEffect.SWAYING_TREES -> state.swayingTrees
       MapEffect.TURNING_ROTORS -> state.turningRotors
+      MapEffect.PANEL_GLINTS -> state.panelGlints
       MapEffect.FIRE_LIGHT -> state.fireLight
       MapEffect.DAY_LIGHT -> state.dayLight
       MapEffect.SPRITE_TRAILS -> state.spriteTrails

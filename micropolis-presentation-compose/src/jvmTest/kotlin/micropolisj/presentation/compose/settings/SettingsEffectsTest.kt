@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.setting.EffectTexts
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.map.LocalGpuRendering
@@ -162,5 +163,5 @@ class SettingsEffectsTest {
 
   private fun effectName(effect: MapEffect): String =
     java.util.ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH)
-      .getString(effect.textKey())
+      .getString(EffectTexts.textKeyOf(effect))
 }

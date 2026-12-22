@@ -48,6 +48,8 @@ public enum MapEffect {
   SWAYING_TREES("swaying_trees", GpuUse.REQUIRED, /* animates= */ true),
   /** The blades of the wind power plants turn (#1231). */
   TURNING_ROTORS("turning_rotors", GpuUse.REQUIRED, /* animates= */ true),
+  /** A glint of the sun runs over the panels of the solar power plants (#1232). */
+  PANEL_GLINTS("panel_glints", GpuUse.REQUIRED, /* animates= */ true),
   /** Fires glow and throw sparks (#1220). */
   FIRE_LIGHT("fire_light", GpuUse.REQUIRED, /* animates= */ true),
   /** The light follows the city time (#1204). */
@@ -133,9 +135,4 @@ public enum MapEffect {
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
-
-  /** The key of the text that names the switch of the effect. */
-  public String textKey() {
-    return "settings.effect." + key;
-  }
 }
