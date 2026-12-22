@@ -69,9 +69,13 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
   through it, and hospital and church have a black one.
 - A lot of the original has a gray path, drive or parking lot that reaches the border, and a few living details: two to
   four trees at the corners, cars of 2 × 3 pixels in different colors, a flag, a bolt.
-- A new building shows **no roads, rails or cars** on its lot, because the player lays real ones beside it and the picture
-  then looks doubled (maintainer decision of 2026-12-22). A paved `square` with trees, benches and flowers takes their
-  place and ends before the border. Footpaths in a park may reach the border. The icons keep their drive (`DRIVES`).
+- A new building shows **no roads, rails, cars or trains** on its lot, because the player lays real ones beside it and the picture
+  then looks doubled (maintainer decision of 2026-12-22). Lawns with trees, benches and flowers take their
+  place, with a footpath to the door. A gray `square` soon reads as a parking lot, so at most a formal building like the
+  city hall has one. Only the icon of the station shows rails and a train.
+- An entrance tells what the building is: columns and banners at the museum, a coat of arms and wide stairs at the city
+  hall. Things that belong together are connected: the cable of the solar plant runs from the mast to the batteries.
+- Single stray pixels on the ground look like mistakes on earth; `specks` are for grass only.
 - Nothing overlaps by accident: no tree on a wall, no panel under a house (maintainer, 2026-12-22). A wall reaches as far
   to the left of its roof as it is high, so check the lower left corner enlarged.
 - What stands upright on a roof leans too: the pole of a flag rises to the upper right at 45 degrees like the edges of the

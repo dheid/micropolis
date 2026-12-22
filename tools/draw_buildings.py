@@ -24,25 +24,32 @@ from pixel_art import (BLACK, BLUE, DARK, EARTH, FOREST, GAME_IMAGES, GRASS, GRA
                        TAN, TILE, WHITE, YELLOW, Canvas)
 
 
-def solar(ground=EARTH, specks=((TAN, 14), (FOREST, 8), (GRASS, 6)), drive=False):
+def solar(ground=EARTH, specks=()):
+    """Panels on both sides of a service path that leads to the inverter house; mast and batteries hang on its cable."""
     c = Canvas(ground, TAN, YELLOW, 3, specks)
-    c.rect(35, 30, 12 if drive else 9, 4, GRAY)
+    c.rect(3, 23, 43, 2, LIGHT)
     c.step()
-    for row in range(4):
-        for column in range(3):
-            solar_panel(c, 5 + column * 10, 3 + row * 11)
+    for y, columns in ((2, 3), (12, 3), (26, 2), (36, 2)):
+        for column in range(columns):
+            solar_panel(c, 5 + column * 10, y)
     c.step()
-    # narrow enough to stand beside the panels instead of on them
-    c.box(41, 14, 6, 13, 3, GRAY, LIGHT, DARK, LIGHT, left_windows=(DARK, 2, 3), front_windows=(BLACK, 2, 2))
-    c.bolt(41, 17)
+    # the cable from the mast over the house to the batteries
+    c.rect(42, 2, 1, 11, DARK)
+    c.rect(45, 20, 1, 18, DARK)
+    c.box(39, 13, 7, 7, 4, GRAY, LIGHT, DARK, LIGHT)
+    c.bolt(39, 14)
+    # no blue here: the game lets the sun glint on everything blue of this picture
+    c.on_front((39, 19), 2, 1, 3, 4, WHITE)
     c.step()
-    c.box(40, 37, 5, 5, 3, DARK, LIGHT, BLACK, LIGHT)
-    c.dot(42, 39, RED)
-    # the mast of the power line
-    c.rect(41, 4, 1, 8, DARK)
-    c.rect(39, 5, 5, 1, DARK)
-    c.rect(39, 8, 5, 1, DARK)
-    c.dots(((39, 4), (43, 4), (39, 7), (43, 7)), ORANGE)
+    for y in (27, 37):
+        c.box(32, y, 13, 5, 3, LIGHT, WHITE, GRAY, WHITE, reach=2)
+        for x in (35, 38, 41):
+            c.rect(x, y + 2, 2, 1, GRAY)
+        c.on_front((32, y + 4), 2, 2, 1, 1, GRASS)
+        c.on_front((32, y + 4), 5, 2, 1, 1, GRASS)
+    c.rect(40, 3, 5, 1, DARK)
+    c.rect(40, 6, 5, 1, DARK)
+    c.dots(((40, 2), (44, 2), (40, 5), (44, 5)), ORANGE)
     return c
 
 
@@ -61,26 +68,27 @@ def solar_panel(c, x, y):
     c.dots(((x + 7, y + 1), (x + 6, y + 2)), WHITE)
 
 
-def museum(ground=GRASS, specks=((FOREST, 26),), drive=False):
+def museum(ground=GRASS, specks=((FOREST, 26),)):
     c = Canvas(ground, FOREST, FOREST, 5, specks)
-    if drive:
-        c.rect(14, 40, 18, 8, GRAY)
-        c.rect(1, 41, 46, 4, GRAY)
-        c.dots([(x, 43) for x in range(3, 46, 4)], WHITE)
-    else:
-        c.square(5, 38, 19, 7)
+    # the path to the entrance and to the benches under the trees
+    c.rect(11, 38, 5, 8, EARTH)
+    c.rect(16, 43, 29, 2, EARTH)
     c.step()
-    x, y, width, depth, height = 15, 4, 28, 20, 11
-    c.box(x, y, width, depth, height, LIGHT, WHITE, LIGHT)
+    x, y, width, depth, height = 15, 3, 28, 20, 11
+    c.box(x, y, width, depth, height, LIGHT, WHITE, GRAY)
+    for along in range(2, depth - 2, 5):
+        c.on_left((x, y), along, 3, 2, 6, SKY)
     c.step()
-    # white columns before a dark hall, slanted like every wall
-    for down in range(2, height - 1):
-        for along in range(width):
-            c.dot(x - down + along, y + depth - 1 + down, WHITE if along % 4 in (0, 1) else DARK)
-        for along in range(depth):
-            c.dot(x - down, y + down + along, LIGHT if along % 4 in (0, 1) else GRAY)
+    # a dark hall behind four white columns, a banner on each side
+    front = (x, y + depth - 1)
+    c.on_front(front, 7, 2, 14, 10, DARK)
+    for along in (7, 11, 15, 19):
+        c.on_front(front, along, 2, 2, 10, WHITE)
+    c.on_front(front, 6, 1, 16, 1, WHITE)
+    for along in (2, 23):
+        c.on_front(front, along, 2, 3, 7, RED)
+        c.on_front(front, along + 1, 4, 1, 2, YELLOW)
     # a pitched roof: its lit and its dark side, the ridge between them, then the skylights
-    c.rect(x, y, width // 2, depth, LIGHT)
     c.rect(x + width // 2, y, width - width // 2, depth, GRAY)
     c.rect(x + width // 2 - 1, y, 2, depth, WHITE)
     c.rim(x, y, width, depth, WHITE)
@@ -91,28 +99,22 @@ def museum(ground=GRASS, specks=((FOREST, 26),), drive=False):
         c.rect(x + 17, y + down, 7, 1, SKY)
     c.step()
     for step in range(4):
-        c.rect(x - height + 8 - step, y + depth - 1 + height + step, 12, 1, (WHITE, LIGHT)[step % 2])
-    for down in range(2, 8):
-        c.dots(((x - down + 6, y + depth - 1 + down), (x - down + 22, y + depth - 1 + down)), RED)
-    # a sculpture on the lawn
-    c.rect(38, 33, 3, 3, ORANGE)
-    c.dot(39, 32, YELLOW)
-    c.rect(38, 36, 3, 1, DARK)
+        c.rect(9 - step, 34 + step, 17, 1, (WHITE, LIGHT)[step % 2])
+    # a golden ring on its plinth
+    c.box(39, 35, 6, 2, 2, WHITE, LIGHT, GRAY, reach=2)
+    c.draw.ellipse((39, 28, 45, 35), outline=ORANGE, width=2)
+    c.draw.arc((39, 28, 45, 35), 150, 300, fill=YELLOW)
     c.tree(2, 3)
-    if drive:
-        c.dot(3, 45, FOREST)
-    else:
-        c.tree(29, 40)
-        c.tree(39, 40)
-        c.flowers(((8, 40), (13, 40), (18, 40)))
+    c.tree(29, 35)
+    for along in (24, 37):
+        c.bench(along, 40)
+    c.flowers(((3, 40), (6, 43), (18, 39)))
     return c
 
 
-def stage(ground=GRASS, specks=((FOREST, 24),), drive=False):
+def stage(ground=GRASS, specks=((FOREST, 24),)):
     c = Canvas(ground, FOREST, FOREST, 6, specks)
-    c.rect(21, 24, 5, 24 if drive else 17, GRAY)
-    if drive:
-        c.rect(1, 43, 46, 3, GRAY)
+    c.rect(21, 24, 5, 17, GRAY)
     c.step()
     for radius, color in ((13, RED), (16, LIGHT), (19, RED), (22, LIGHT)):
         for degrees in range(20, 161):
@@ -150,11 +152,7 @@ def stage(ground=GRASS, specks=((FOREST, 24),), drive=False):
         c.box(x, 17, 3, 5, 3, DARK, GRAY, BLACK, reach=1)
     for x, y in ((1, 2), (40, 2), (1, 35), (40, 36)):
         c.tree(x, y)
-    if drive:
-        c.rect(4, 44, 2, 1, YELLOW)
-        c.rect(40, 44, 2, 1, YELLOW)
-    else:
-        c.flowers(((11, 43), (16, 44), (21, 43), (26, 43), (31, 44), (35, 43)))
+    c.flowers(((11, 43), (16, 44), (21, 43), (26, 43), (31, 44), (35, 43)))
     return c
 
 
@@ -198,62 +196,65 @@ def large_park(ground=GRASS, specks=((FOREST, 40),)):
     return c
 
 
-def cityhall(ground=GRASS, specks=((FOREST, 26),), drive=False):
+def cityhall(ground=GRASS, specks=((FOREST, 26),)):
     c = Canvas(ground, FOREST, SKY, 8, specks)
-    if drive:
-        c.rect(16, 40, 13, 8, GRAY)
-        c.rect(4, 42, 38, 3, GRAY)
-        for x, color in ((7, RED), (12, BLUE), (34, YELLOW), (38, WHITE)):
-            c.car(x, 42, color)
-    else:
-        c.square(9, 39, 25, 7)
-        c.flowers(((12, 43), (17, 43), (23, 43), (28, 43)))
+    c.square(3, 40, 36, 6)
     c.step()
-    c.box(12, 10, 33, 16, 9, GRAY, LIGHT, DARK, WHITE, left_windows=(BLUE, 2, 2), front_windows=(YELLOW, 2, 3))
+    c.box(12, 11, 33, 15, 9, LIGHT, LIGHT, GRAY, WHITE)
+    for along in (22, 26, 30):
+        c.on_front((12, 25), along, 3, 2, 4, BLUE)
     c.step()
-    # the higher middle with its columns
-    c.box(20, 4, 17, 18, 13, LIGHT, WHITE, GRAY, WHITE, left_windows=(BLUE, 3, 3), shadow=False)
-    for down in range(3, 13):
-        for along in range(17):
-            c.dot(20 - down + along, 21 + down, WHITE if along % 3 == 0 else DARK)
+    # the higher middle with its columns and the coat of arms above them
+    c.box(20, 6, 17, 17, 13, GRAY, WHITE, DARK, WHITE, shadow=False)
+    c.dots(((12, 11), (13, 11), (13, 12)), WHITE)
+    for along in (3, 8, 13):
+        c.on_left((20, 6), along, 4, 2, 6, BLUE)
+    c.on_front((20, 22), 0, 1, 17, 3, LIGHT)
+    for along in (0, 5, 10, 15):
+        c.on_front((20, 22), along, 4, 2, 10, WHITE)
+    c.on_front((20, 22), 7, 1, 3, 3, RED)
+    c.on_front((20, 22), 8, 1, 1, 2, YELLOW)
     c.step()
-    # the copper dome: a dark ring, the shaded ball, its lit side and the lantern
-    c.draw.ellipse((21, 5, 35, 19), fill=DARK)
-    c.draw.ellipse((21, 4, 34, 17), fill=FOREST)
-    c.draw.ellipse((22, 5, 31, 14), fill=GRASS)
-    c.draw.ellipse((24, 7, 33, 16), fill=FOREST)
-    c.dots(((24, 7), (25, 6), (24, 8), (26, 6)), WHITE)
-    c.rect(27, 9, 3, 3, LIGHT)
-    c.dot(27, 9, WHITE)
-    c.dot(29, 11, BLACK)
-    # the flag: its pole rises to the upper right like every edge of a wall; then the steps
-    c.dots([(28 + up, 9 - up) for up in range(8)], WHITE)
-    c.dots([(29 + up, 9 - up) for up in range(5)], DARK)
+    # the copper dome: a dark ring, the shaded ball and its lit side
+    c.draw.ellipse((21, 8, 34, 21), fill=DARK)
+    c.draw.ellipse((21, 7, 33, 19), fill=FOREST)
+    c.draw.ellipse((22, 8, 30, 16), fill=GRASS)
+    c.draw.ellipse((24, 10, 32, 18), fill=FOREST)
+    c.dots(((24, 10), (25, 9), (24, 11), (26, 9)), WHITE)
+    # its top lies to the upper right of its middle; there the flag stands on a base of stone
+    c.rect(28, 9, 4, 4, LIGHT)
+    c.rect(28, 9, 4, 1, WHITE)
+    c.rect(28, 12, 4, 1, DARK)
+    c.dots([(31 + up, 9 - up) for up in range(8)], WHITE)
+    c.dots([(32 + up, 9 - up) for up in range(8)], DARK)
     for down in range(3):
-        c.rect(36 - down, 2 + down, 6, 1, RED)
-    for step in range(3):
-        c.rect(9 - step, 35 + step, 17, 1, (WHITE, LIGHT)[step % 2])
-    c.rect(12, 38, 12, 2, LIGHT)
-    for x, y in ((2, 3), (1, 39), (39, 35)):
-        c.tree(x, y)
+        c.rect(39 - down, 2 + down, 6, 1, RED)
+    # wide stairs, benches between the trees and bollards at the front of the square
+    for step in range(4):
+        c.rect(6 - step, 36 + step, 21, 1, (WHITE, LIGHT)[step % 2])
+    for x in (12, 20, 28):
+        c.bench(x, 42)
+    c.dots([(x, 45) for x in range(5, 38, 4)], DARK)
+    c.tree(2, 2)
+    c.tree(39, 33)
+    c.tree(39, 40)
     return c
 
 
-def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
-    """The hall without rails, because the player lays real ones beside it; only the icon shows some."""
+def station(ground=EARTH, specks=()):
+    """The hall behind a small garden. No rails and no train, because the player lays real ones beside it; only the icon
+    shows some."""
     c = Canvas(ground, TAN, TAN, 4, specks)
-    c.square(4, 34, 40, 11)
+    # two lawns leave the ground free as a path to the doors
+    c.rect(2, 33, 17, 13, GRASS)
+    c.rect(26, 33, 20, 13, GRASS)
     c.step()
-    station_hall(c, top=5, depth=16, doors=(11, 18, 25))
-    # benches, travelers and trees on the square
-    for x in (17, 24, 31):
-        c.rect(x, 41, 3, 1, ORANGE)
-        c.rect(x, 42, 3, 1, DARK)
-    c.dots(((9, 37), (13, 39), (21, 37), (28, 38), (15, 42), (35, 36)), BLUE)
-    c.dots(((10, 41), (18, 38), (25, 36), (32, 39)), RED)
-    c.tree(1, 1)
-    c.tree(5, 38)
-    c.tree(37, 37)
+    station_hall(c, top=4, depth=16, doors=(11, 18, 25))
+    for x, y in ((3, 35), (28, 34), (38, 34)):
+        c.tree(x, y)
+    for x, y in ((13, 38), (27, 43), (34, 43)):
+        c.bench(x, y)
+    c.flowers(((13, 34), (4, 44), (10, 44), (41, 43)))
     return c
 
 
@@ -272,13 +273,17 @@ def station_hall(c, top, depth, doors=()):
             for along in range(5):
                 color = WHITE if down == 4 else BLACK if along in (0, 4) else DARK
                 c.dot(9 - down + door + along, wall - 1 + down, color)
-    for along in range(12, 34, 3):
+    for along in range(18 if doors else 12, 34, 3):
         c.rect(9 + along, top + 3, 2, depth - 6, SKY)
         c.rect(9 + along, top + 3, 2, 1, WHITE)
         c.rect(9 + along, wall - 4, 2, 1, BLUE)
     c.step()
     tower = wall - 15
-    c.box(14, tower, 11, 10, 12, LIGHT, ORANGE, RED, WHITE, shadow=False)
+    if doors:
+        # a cornice around the clock makes it a part of the tower
+        c.box(13, tower - 1, 13, 12, 12, DARK, ORANGE, RED, LIGHT, shadow=False)
+    else:
+        c.box(14, tower, 11, 10, 12, LIGHT, ORANGE, RED, WHITE, shadow=False)
     c.draw.ellipse((15, tower + 1, 23, tower + 8), fill=WHITE, outline=BLACK)
     c.rect(19, tower + 2, 1, 3, BLACK)
     c.rect(19, tower + 4, 3, 1, BLACK)
@@ -405,8 +410,6 @@ BUILDINGS = {
 }
 # icons that show something else than their building
 SYMBOLS = {"station": station_symbol}
-# buildings with a drive in their icon only; on the map it would look like a second road beside the real one
-DRIVES = ("solar", "museum", "stage", "cityhall")
 WIND = "wind"
 # a layer that the map draws by itself lies beside the sprites, not in a sheet of tiles
 PLACES = {"wind_blades": "sprites/rotor.png"}
@@ -420,9 +423,7 @@ def pictures(name):
     else:
         building, border, ground = BUILDINGS[name]
         tiles = {name: building().framed()}
-        drive = {"drive": True} if name in DRIVES else {}
-        symbol = SYMBOLS[name]() if name in SYMBOLS else \
-            pixel_art.half(building(ground=NOTHING, specks=(), **drive).image)
+        symbol = SYMBOLS[name]() if name in SYMBOLS else pixel_art.half(building(ground=NOTHING, specks=()).image)
     icons = pixel_art.tool_icons(symbol, border, ground)
     result = {PLACES.get(tile, f"tiles/{tile}.png"): image for tile, image in tiles.items()}
     result |= {f"icons/ic{name.replace('_', '')}{suffix}.png": image for suffix, image in icons.items()}

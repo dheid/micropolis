@@ -103,6 +103,23 @@ class Canvas:
                 for along in range(1, width - 1, along_step):
                     self.dot(x - down + along, y + depth - 1 + down, color)
 
+    def on_front(self, corner, along, down, width, height, color):
+        """A door, window or column on the front wall of a block. corner is the lower left corner of its roof; along and
+        down lead from there along the wall and to the ground."""
+        for below in range(down, down + height):
+            for beside in range(along, along + width):
+                self.dot(corner[0] - below + beside, corner[1] + below, color)
+
+    def on_left(self, corner, along, down, width, height, color):
+        """The same on the left wall; corner is the upper left corner of the roof, along leads to the front."""
+        for below in range(down, down + height):
+            for beside in range(along, along + width):
+                self.dot(corner[0] - below, corner[1] + below + beside, color)
+
+    def bench(self, x, y):
+        self.rect(x, y, 4, 1, ORANGE)
+        self.rect(x, y + 1, 4, 1, DARK)
+
     def rim(self, x, y, width, depth, color):
         """The edge of a roof: lit on three sides, black on the right."""
         self.rect(x, y, width, 1, color)
