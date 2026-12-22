@@ -19,6 +19,7 @@ import micropolisj.foundation.map.TileLoops;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.TripTiles;
 import micropolisj.foundation.view.MapListener;
+import micropolisj.gameplay.power.PowerTiles;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
 public final class CityMap implements TileView {
@@ -51,6 +52,12 @@ public final class CityMap implements TileView {
 
   /** The changes of single tiles that were a gain for trips. */
   private int tripGains;
+
+  /** The changes of single tiles that made a road or removed one. */
+  private int roadChanges;
+
+  /** The changes of single tiles that the distribution of the power can see. */
+  private int powerChanges;
 
   CityMap(int width, int height, MapEvents events) {
     tiles = new char[height][width];
@@ -146,10 +153,29 @@ public final class CityMap implements TileView {
     return tripGains + events.getWholeMapChanges();
   }
 
+  /** Counts the changes that make a road or remove one, whole maps too. */
+  public int getRoadChanges() {
+    return roadChanges + events.getWholeMapChanges();
+  }
+
+  /**
+   * Counts the changes that make or remove a conductor or a power plant, whole maps too; the power
+   * flag of a tile is none.
+   */
+  public int getPowerChanges() {
+    return powerChanges + events.getWholeMapChanges();
+  }
+
   private void replaceTile(int xpos, int ypos, char newTile) {
     if (tiles[ypos][xpos] != newTile) {
       if (TripTiles.isGain(tiles[ypos][xpos], newTile)) {
         tripGains++;
+      }
+      if (TripTiles.isRoadChange(tiles[ypos][xpos], newTile)) {
+        roadChanges++;
+      }
+      if (PowerTiles.differ(tiles[ypos][xpos], newTile)) {
+        powerChanges++;
       }
       tiles[ypos][xpos] = newTile;
       knownRows[ypos] = false;
