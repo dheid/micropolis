@@ -18,6 +18,7 @@ measure it, what was measured, and the settings that look removable but are not.
   `micropolis.test-tasks` (the `Test` tasks) and `micropolis.formatting` (Spotless). The Kotlin plugins apply none of
   the Java ones, because those apply the `java` plugin, which Kotlin Multiplatform rejects. Build files stay
   declarative; real build logic belongs in a tested Java class.
+- A build cache entry is found by its inputs, without the checkout path; the entries are in `~/.gradle/caches/build-cache-1`.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,
@@ -343,4 +344,29 @@ instead of a suppression (AGENTS.md, 5.3b). Run it locally before changing a scr
 ```bash
 find packaging -name '*.sh' -print0 | xargs -0 shellcheck
 ```
+
+## Coverage reports and the coverage of main
+
+After `build`, the report of all modules is `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
+that of a module is in `<module>/build/reports/jacoco/test/html/`.
+
+To show that coverage did not decrease, compare with `main` instead of building it again: every push to `main` that needs a
+build stores the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
+
+```bash
+gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
+  "$(gh api 'repos/dheid/micropolis/actions/artifacts?name=module-coverage&per_page=1' --jq '.artifacts[0].workflow_run.id')"
+awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
+```
+
+## Static analysis
+
+- The compiler runs `-Xlint:all` without the lints that contradict AGENTS.md, Error Prone with additional opt-in checks and
+  NullAway (flags in `micropolis.java-module`). SpotBugs reports all confidence levels, main code only, into
+  `<module>/build/reports/spotbugs/`; PMD checks all Java categories.
+- CI runs SpotBugs, PMD and `spotlessCheck` once, in the Linux job `Static analysis` next to the builds, the coverage gates
+  in the Linux build, and Error Prone and the architecture tests in all but the Windows build
+  (`-Pmicropolis.skipPlatformIndependentChecks`).
+- `spotbugs-baseline.xml` holds only justified suppressions. PMD has no baseline, because Gradle's PMD plugin knows none.
+- `micropolis-distribution` has no code of its own, so its `spotbugsMain` is disabled.
 
