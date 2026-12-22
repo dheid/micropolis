@@ -172,7 +172,10 @@ public enum CityRule {
   /**
    * The citizens complain about taxes only as far as the rate slows the growth of the city (#1387).
    */
-  FAIR_TAXES_ACCEPTED(38);
+  FAIR_TAXES_ACCEPTED(38),
+
+  /** An industrial zone grows more readily beside other industrial zones (#1373). */
+  INDUSTRIAL_CLUSTERS(37);
 
   @Getter private final int bit;
 }

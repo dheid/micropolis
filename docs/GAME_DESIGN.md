@@ -113,6 +113,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     shrinks moves one of the four value classes towards the class of its clean land value, once that is 10 past a
     limit, with odds of 1 in 6 per evaluation. Only the picture changes, not the people in it. The original picks the
     class only when a building grows or shrinks, so the densest homes keep the look of the day they were built.
+  - Factories cluster together (`CityRule.INDUSTRIAL_CLUSTERS`,
+    [#1373](https://github.com/dheid/micropolis/issues/1373)): every other industrial zone center within 4 tiles in each
+    direction adds 50 to the location score of an industrial zone, at most 8 neighbors (+400, about the classic band of
+    350, so that a full park is clearly favored while demand still decides). A lone factory grows as in the original,
+    pollution stays the counterweight of a large park and no random draw changes. The original gives industry the same
+    score everywhere with a road.
   - The housing problem follows the demand (`CityRule.HOUSING_FROM_DEMAND`,
     [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
     residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a

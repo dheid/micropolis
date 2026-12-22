@@ -15,6 +15,7 @@ import static micropolisj.foundation.map.TileConstants.industrialZonePop;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.setting.CityRule;
 
 /** An industrial zone. Its value class is random, not taken from the land value. */
 final class IndustrialZone extends GrowthZone {
@@ -43,7 +44,7 @@ final class IndustrialZone extends GrowthZone {
     if (isAbandoned(drive)) {
       shrink(population, randomValueClass());
     } else if (isEvaluationDue()) {
-      int location = withVisits(ZoneEvaluation.industrial(drive));
+      int location = clustered(withVisits(ZoneEvaluation.industrial(drive)), getXpos(), getYpos());
       switch (decide(
           getDemand().getIndValve(), location, isSupplied(powered), isGrowthAllowedAfter(drive))) {
         case GROW -> {
@@ -55,6 +56,13 @@ final class IndustrialZone extends GrowthZone {
         case STAY -> {}
       }
     }
+  }
+
+  /** The score of the place of the zone at the given center. */
+  int clustered(int score, int x, int y) {
+    return has(CityRule.INDUSTRIAL_CLUSTERS)
+        ? ZoneEvaluation.clustered(score, ZoneEvaluation.industrialNeighbors(getMap(), x, y))
+        : score;
   }
 
   private int randomValueClass() {
