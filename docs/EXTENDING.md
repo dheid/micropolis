@@ -187,14 +187,14 @@ per place and the settings, the stored preferences and the gate need no further 
 
 1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
    does nothing in the classic mode.
-2. **The constant** in `MapEffect` (`micropolis-presentation-client`, `setting`): `MapEffect(key, GpuUse,
-   animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
+2. **The constant** in `MapEffect` or, for what a building does, in `BuildingEffect` (both `EffectSwitch`,
+   `micropolis-presentation-client`, `setting`): `(key, GpuUse, animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
    and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
    that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
    the stored preference `effect_<key>` and the text. A new effect is on by default (`EffectPresets.isOnByDefault`, which
    lists the one exception, the night look, in one place); an effect that changes how the whole city
    looks needs a reason to be added there.
-3. **The branch** in `CityMapState.show` (a `when` over `MapEffect`, which the compiler demands) that sets the property.
+3. **The branch** in `CityMapState.show` (a `when` over `EffectSwitch`, which the compiler demands) that sets the property.
    The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
 4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant
    (`EffectRows`) and states the GPU note from `GpuUse`, so it needs no change.
@@ -208,8 +208,9 @@ per place and the settings, the stored preferences and the gate need no further 
    frame loop of its own, which **Low** leaves out and which the game drops first when the frames are slow. Add the
    constant to the lists of `EffectPresetsTest` (the pinned members of **Low**), and only an effect that must
    stay out of the presets (it changes how the whole city looks) joins `NO_PRESET`, and `OFF_BY_DEFAULT` of `EffectPresets` if it is also off at first.
-   `MapEffect` is an enum whose every constant counts for PMD `ExcessivePublicCount` (limit 45), so keep its own public
-   methods few: logic about the effects belongs in `EffectPresets` or another class of `setting`.
+   Every constant of an enum counts for PMD `ExcessivePublicCount` (limit 45), so a full enum gets a sibling of its own
+   topic that implements `EffectSwitch`, and logic about the effects belongs in `EffectPresets` or another class of
+   `setting`.
 
 A pass that draws on the map joins exactly one group of `drawGroup` (`MapDrawing.kt`), which every picture of the map
 draws from. What it reads besides the scene (a version of the layer, a counter) is read for its group in the `observe`

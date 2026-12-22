@@ -3,14 +3,14 @@ package micropolisj.presentation.client.setting;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class EffectPresetsTest {
   /** The effects that run no loop of their own, plus the short burst after a build. */
-  private static final Set<MapEffect> LOW =
-      EnumSet.of(
+  private static final Set<EffectSwitch> LOW =
+      Set.of(
           MapEffect.SPRITE_SHADOWS,
           MapEffect.SMOG,
           MapEffect.TILT_SHIFT,
@@ -42,7 +42,7 @@ class EffectPresetsTest {
 
   @Test
   void keepsEveryEffectThatIsOnByDefaultButTheDayLightOnInTheHighPreset() {
-    Set<MapEffect> expected = EnumSet.copyOf(EffectPresets.onByDefault());
+    Set<EffectSwitch> expected = new HashSet<>(EffectPresets.onByDefault());
     expected.remove(MapEffect.DAY_LIGHT);
 
     assertThat(EffectPresets.effects(EffectQuality.HIGH))

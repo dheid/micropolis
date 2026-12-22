@@ -3,7 +3,7 @@ package micropolisj.presentation.client.settingspanel;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 
 /**
  * What the player typed to narrow the list of the effects of the modern mode in the settings: a row
@@ -39,7 +39,8 @@ public final class EffectFilter {
   }
 
   /** The {@code effects} one of whose {@code texts} matches, in their order. */
-  public List<MapEffect> apply(List<MapEffect> effects, Function<MapEffect, List<String>> texts) {
+  public List<EffectSwitch> apply(
+      List<EffectSwitch> effects, Function<EffectSwitch, List<String>> texts) {
     return effects.stream()
         .filter(effect -> matches(texts.apply(effect).toArray(String[]::new)))
         .toList();

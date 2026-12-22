@@ -2,7 +2,7 @@ package micropolisj.presentation.compose.film
 
 import java.time.LocalTime
 import micropolisj.gameplay.setting.GameMode
-import micropolisj.presentation.client.setting.MapEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.compose.picture.MapSection
 
 /**
@@ -13,7 +13,7 @@ import micropolisj.presentation.compose.picture.MapSection
  */
 public data class FilmShot(
   val section: MapSection,
-  val effects: Set<MapEffect>,
+  val effects: Set<EffectSwitch>,
   val mode: GameMode,
   val framesPerSecond: Int,
   val time: LocalTime,

@@ -2,6 +2,8 @@ package micropolisj.presentation.compose.map
 
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.maplook.NightTint
+import micropolisj.presentation.client.setting.BuildingEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.client.setting.MapEffect
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DynamicTest
@@ -14,7 +16,7 @@ class CityMapEffectSwitchTest {
   private val state = CityMapState(city.mapSource, TILE, StoppedTimer)
 
   /** What each effect changes on the state, read back. */
-  private fun isShown(state: CityMapState, effect: MapEffect): Boolean =
+  private fun isShown(state: CityMapState, effect: EffectSwitch): Boolean =
     when (effect) {
       MapEffect.NIGHT_LOOK -> state.tint === NightTint.night()
       MapEffect.SPRITE_SHADOWS -> state.spriteShadows
@@ -33,8 +35,8 @@ class CityMapEffectSwitchTest {
       MapEffect.SPRITE_HEIGHT_SCALE -> state.spriteHeightScale
       MapEffect.CHIMNEY_SMOKE -> state.chimneySmoke
       MapEffect.SWAYING_TREES -> state.swayingTrees
-      MapEffect.TURNING_ROTORS -> state.turningRotors
-      MapEffect.PANEL_GLINTS -> state.panelGlints
+      BuildingEffect.TURNING_ROTORS -> state.turningRotors
+      BuildingEffect.PANEL_GLINTS -> state.panelGlints
       MapEffect.FIRE_LIGHT -> state.fireLight
       MapEffect.DAY_LIGHT -> state.dayLight
       MapEffect.SPRITE_TRAILS -> state.spriteTrails
@@ -63,9 +65,9 @@ class CityMapEffectSwitchTest {
     }
 
   /** One test per effect, so that a new effect is covered as soon as it has a constant. */
-  private fun perEffect(check: (MapEffect) -> Unit): List<DynamicTest> =
-    MapEffect.entries.map { effect ->
-      DynamicTest.dynamicTest(effect.name) {
+  private fun perEffect(check: (EffectSwitch) -> Unit): List<DynamicTest> =
+    EffectSwitch.all().map { effect ->
+      DynamicTest.dynamicTest(effect.name()) {
         // each effect gets a state of its own
         check(effect)
       }
@@ -93,7 +95,7 @@ class CityMapEffectSwitchTest {
     val fresh = CityMapState(city.mapSource, TILE, StoppedTimer)
     fresh.show(effect, true)
 
-    assertThat(MapEffect.entries.filter { it != effect && isShown(fresh, it) }).isEmpty()
+    assertThat(EffectSwitch.all().filter { it != effect && isShown(fresh, it) }).isEmpty()
   }
 
   @Test

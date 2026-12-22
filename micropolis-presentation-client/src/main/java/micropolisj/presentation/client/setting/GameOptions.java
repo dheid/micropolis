@@ -3,6 +3,7 @@ package micropolisj.presentation.client.setting;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.With;
@@ -45,7 +46,7 @@ public record GameOptions(
     @With GameMode newCityMode,
     @With Set<DisplaySwitch> switchedOff,
     @With(AccessLevel.PRIVATE) EffectQuality effectQuality,
-    @With(AccessLevel.PRIVATE) Set<MapEffect> effectsOn) {
+    @With(AccessLevel.PRIVATE) Set<EffectSwitch> effectsOn) {
 
   private static final int DEFAULT_ZOOM = 16;
 
@@ -64,9 +65,9 @@ public record GameOptions(
   }
 
   // the two lights exclude each other; old preferences may hold both, and the day light stays
-  private static Set<MapEffect> withoutNightLookAtDayLight(Set<MapEffect> effects) {
+  private static Set<EffectSwitch> withoutNightLookAtDayLight(Set<EffectSwitch> effects) {
     if (effects.contains(MapEffect.DAY_LIGHT) && effects.contains(MapEffect.NIGHT_LOOK)) {
-      Set<MapEffect> consistent = EnumSet.copyOf(effects);
+      Set<EffectSwitch> consistent = new LinkedHashSet<>(effects);
       consistent.remove(MapEffect.NIGHT_LOOK);
       return consistent;
     }
@@ -153,9 +154,8 @@ public record GameOptions(
    * These options with that effect of the map switched on or off. The day light and the night look
    * exclude each other, so switching one on switches the other off.
    */
-  public GameOptions withEffect(MapEffect effect, boolean on) {
-    Set<MapEffect> switched = EnumSet.noneOf(MapEffect.class);
-    switched.addAll(effectsOn);
+  public GameOptions withEffect(EffectSwitch effect, boolean on) {
+    Set<EffectSwitch> switched = new LinkedHashSet<>(effectsOn);
     if (on) {
       switched.add(effect);
       if (effect == MapEffect.DAY_LIGHT) {
@@ -170,7 +170,7 @@ public record GameOptions(
   }
 
   /** These options with exactly these effects of the map on; the quality is the one they match. */
-  public GameOptions withEffects(Set<MapEffect> on) {
+  public GameOptions withEffects(Set<EffectSwitch> on) {
     return this.withEffectsOn(on).withEffectQuality(EffectPresets.qualityOf(on));
   }
 

@@ -13,7 +13,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   more exciting or more beautiful?* "Other games do it this way" alone is not a reason. Features the maintainer has
   decided on (recorded as issues), bug fixes, accessibility and changes that make the game faster or more efficient
   need no such answer.
-- **Effects are switches**: every optional effect of the map is a constant of `MapEffect` with a switch of its own in
+- **Effects are switches**: every optional effect of the map is a constant of an `EffectSwitch` enum with a switch of its own in
   the settings (on at first except the night look; the day light is on at first and the two exclude each other (`GameOptions.withEffect`); stored as a setting of the player and not in the city file), and `EffectGate` shows it
   only in the modern mode, with a GPU where it needs one, and, where it moves, with no reduced motion, a running game,
   a visible window and no battery saving ([EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).

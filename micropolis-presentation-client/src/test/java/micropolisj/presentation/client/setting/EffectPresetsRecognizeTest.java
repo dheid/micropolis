@@ -2,7 +2,6 @@ package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.EnumSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,7 +31,7 @@ class EffectPresetsRecognizeTest {
 
   @Test
   void ignoresTheNightLookAndTheDayLightWhenRecognizingAPreset() {
-    assertThat(EffectPresets.qualityOf(EnumSet.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT)))
+    assertThat(EffectPresets.qualityOf(Set.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT)))
         .isEqualTo(EffectQuality.OFF);
   }
 
@@ -41,7 +40,7 @@ class EffectPresetsRecognizeTest {
       value = EffectQuality.class,
       names = {"OFF", "LOW", "HIGH"})
   void recognizesAPresetItAppliedWhateverTheTwoIndependentSwitchesSay(EffectQuality quality) {
-    Set<MapEffect> applied =
+    Set<EffectSwitch> applied =
         EffectPresets.applying(quality, Set.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT));
 
     assertThat(EffectPresets.qualityOf(applied)).isEqualTo(quality);

@@ -1,7 +1,7 @@
 package micropolisj.presentation.client.maplook.effect;
 
-import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -10,7 +10,7 @@ import lombok.Setter;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.EffectPresets;
 import micropolisj.presentation.client.setting.EffectQuality;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 @RequiredArgsConstructor
 public final class MapEffects {
   private final EffectScreen screen;
-  private final Map<MapEffect, Boolean> shown = new EnumMap<>(MapEffect.class);
+  private final Map<EffectSwitch, Boolean> shown = new HashMap<>();
   private final EffectBudget budget = new EffectBudget();
   private final FrameMeter frames = new FrameMeter(this::showFrameAverage);
 
@@ -37,7 +37,7 @@ public final class MapEffects {
    */
   @Setter private boolean measuringFrames = true;
 
-  private Set<MapEffect> switchedOn = EnumSet.noneOf(MapEffect.class);
+  private Set<EffectSwitch> switchedOn = new LinkedHashSet<>();
   private boolean isOptionsShown;
   private EffectGate gate =
       new EffectGate(
@@ -52,8 +52,8 @@ public final class MapEffects {
   private @Nullable Boolean watched;
 
   /** The switches of the player, whether motion is reduced and the mode of the city. */
-  public void showOptions(Set<MapEffect> on, boolean reducedMotion, GameMode mode) {
-    switchedOn = EnumSet.noneOf(MapEffect.class);
+  public void showOptions(Set<EffectSwitch> on, boolean reducedMotion, GameMode mode) {
+    switchedOn = new LinkedHashSet<>();
     switchedOn.addAll(on);
     isOptionsShown = true;
     gate = gate.withReducedMotion(reducedMotion).withModern(mode == GameMode.MODERN);
@@ -121,7 +121,7 @@ public final class MapEffects {
   }
 
   private void update() {
-    for (MapEffect effect : MapEffect.values()) {
+    for (EffectSwitch effect : EffectSwitch.all()) {
       boolean now = gate.shows(effect, isWithinBudget(effect));
       if (!Boolean.valueOf(now).equals(shown.put(effect, now))) {
         screen.show(effect, now);
@@ -140,7 +140,7 @@ public final class MapEffects {
   }
 
   // on by the player and not above what the computer can afford
-  private boolean isWithinBudget(MapEffect effect) {
+  private boolean isWithinBudget(EffectSwitch effect) {
     return switchedOn.contains(effect) && EffectPresets.allows(budget.ceiling(), effect);
   }
 }

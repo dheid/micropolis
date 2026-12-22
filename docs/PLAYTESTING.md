@@ -205,7 +205,7 @@ answers with the path, the number of frames, the length in seconds and the steps
 | `name`                      | seed, week and number  | Letters, digits, `-` and `_`                                                |
 | `x`, `y`, `width`, `height` | the whole map          | The tiles to show; all four together                                        |
 | `zoom`                      | 16                     | Pixels per tile: 8, 12, 16, 24 or 32                                        |
-| `effects`                   | those on in a new game | Names of `MapEffect`; they need the modern mode                             |
+| `effects`                   | those on in a new game | Names of the effects; they need the modern mode                             |
 | `fps`                       | 30                     | 1 to 60 frames a second                                                     |
 | `speed`                     | `NORMAL`               | Speed of the game; at `NORMAL` four steps are one second                    |
 | `time`                      | `12:00`                | Time of day, which `DAY_LIGHT` follows                                      |

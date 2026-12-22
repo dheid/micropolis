@@ -3,7 +3,7 @@ package micropolisj.presentation.playtest.picture;
 import java.time.LocalTime;
 import java.util.Set;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 
 /**
  * One film to make.
@@ -18,7 +18,7 @@ import micropolisj.presentation.client.setting.MapEffect;
 public record FilmRequest(
     TileArea area,
     int tileSize,
-    Set<MapEffect> effects,
+    Set<EffectSwitch> effects,
     int framesPerSecond,
     LocalTime time,
     Speed speed) {

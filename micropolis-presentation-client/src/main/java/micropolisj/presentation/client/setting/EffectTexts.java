@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class EffectTexts {
   /** The key of the text that names the switch of {@code effect}. */
-  public static String textKeyOf(MapEffect effect) {
+  public static String textKeyOf(EffectSwitch effect) {
     return "settings.effect." + effect.getKey();
   }
 }

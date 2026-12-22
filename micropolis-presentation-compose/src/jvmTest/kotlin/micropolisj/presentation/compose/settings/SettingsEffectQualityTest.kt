@@ -17,6 +17,7 @@ import java.util.Locale
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.EffectPresets
 import micropolisj.presentation.client.setting.EffectQuality
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.client.setting.EffectTexts
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.MapEffect
@@ -119,7 +120,7 @@ class SettingsEffectQualityTest {
     onNodeWithText("High").assertIsSelected()
   }
 
-  private fun effectName(effect: MapEffect): String =
+  private fun effectName(effect: EffectSwitch): String =
     java.util.ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH)
       .getString(EffectTexts.textKeyOf(effect))
 }

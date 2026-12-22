@@ -7,12 +7,13 @@ import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.EffectQuality;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.client.setting.MapEffect;
 import org.junit.jupiter.api.Test;
 
 class MapEffectsQualityTest {
   private static final boolean STILL = false;
-  private static final Set<MapEffect> ANIMATED_AND_STILL =
+  private static final Set<EffectSwitch> ANIMATED_AND_STILL =
       Set.of(MapEffect.WILDLIFE, MapEffect.SMOG, MapEffect.NIGHT_LOOK);
   private final FakeEffectScreen screen = new FakeEffectScreen();
   private final MapEffects effects = new MapEffects(screen);

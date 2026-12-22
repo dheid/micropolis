@@ -1,20 +1,20 @@
 package micropolisj.presentation.client.maplook.effect;
 
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 
 /** Remembers what it was told. */
 final class FakeEffectScreen implements EffectScreen {
-  @Getter private final Map<MapEffect, Boolean> shown = new EnumMap<>(MapEffect.class);
+  @Getter private final Map<EffectSwitch, Boolean> shown = new HashMap<>();
   @Getter private int effectCalls;
   @Getter private boolean moving;
   @Getter private boolean watched = true;
   @Getter private int watchedCalls;
 
   @Override
-  public void show(MapEffect effect, boolean isShown) {
+  public void show(EffectSwitch effect, boolean isShown) {
     effectCalls++;
     shown.put(effect, isShown);
   }

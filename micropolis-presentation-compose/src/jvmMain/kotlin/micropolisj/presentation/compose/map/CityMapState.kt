@@ -47,6 +47,8 @@ import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.client.setting.BuildingEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.ColorGradeEffect
@@ -589,7 +591,7 @@ constructor(
    * Switches one effect of [MapEffect]; a new constant needs its branch here, which the compiler
    * demands.
    */
-  override fun show(effect: MapEffect, shown: Boolean) {
+  override fun show(effect: EffectSwitch, shown: Boolean) {
     when (effect) {
       MapEffect.NIGHT_LOOK -> tint = if (shown) NightTint.night() else TileTints.none()
       MapEffect.SPRITE_SHADOWS -> spriteShadows = shown
@@ -608,8 +610,8 @@ constructor(
       MapEffect.SPRITE_HEIGHT_SCALE -> spriteHeightScale = shown
       MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
       MapEffect.SWAYING_TREES -> swayingTrees = shown
-      MapEffect.TURNING_ROTORS -> turningRotors = shown
-      MapEffect.PANEL_GLINTS -> panelGlints = shown
+      BuildingEffect.TURNING_ROTORS -> turningRotors = shown
+      BuildingEffect.PANEL_GLINTS -> panelGlints = shown
       MapEffect.FIRE_LIGHT -> fireLight = shown
       MapEffect.DAY_LIGHT -> dayLight = shown
       MapEffect.SPRITE_TRAILS -> spriteTrails = shown

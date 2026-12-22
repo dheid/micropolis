@@ -36,7 +36,9 @@ class FilmRejectionTest {
         "'fps':0; not within",
         "'x':1; go together",
         "'name':'../x'; name takes",
-        "'effects':['NIGHT_LOOK']; modern mode"
+        "'effects':['NIGHT_LOOK']; modern mode",
+        "'effects':['PANEL_GLINTS']; modern mode",
+        "'effects':['NOPE']; must be one of NIGHT_LOOK"
       })
   void saysWhatIsWrong(String member, String problem) {
     assertThatThrownBy(() ->

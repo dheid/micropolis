@@ -3,15 +3,10 @@ package micropolisj.presentation.client.setting;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-/**
- * The optional effects of the large and the small map in the modern mode, each with a switch of its
- * own in the settings. The key names the stored preference and the texts of the switch ({@code
- * settings.effect.<key>}). A new effect appends one constant here, one branch in {@code
- * CityMapState.show} and its texts (docs/EXTENDING.md).
- */
+/** The effects of the map that belong to no building. */
 @Getter
 @RequiredArgsConstructor
-public enum MapEffect {
+public enum MapEffect implements EffectSwitch {
   /** The night look (#1096). */
   NIGHT_LOOK("night_look", GpuUse.IMPROVES, /* animates= */ false),
   /** Shadows under ships, planes and helicopters (#1097); a GPU blurs them. */
@@ -46,10 +41,6 @@ public enum MapEffect {
   CHIMNEY_SMOKE("chimney_smoke", GpuUse.REQUIRED, /* animates= */ true),
   /** Trees sway in the wind (#1212). */
   SWAYING_TREES("swaying_trees", GpuUse.REQUIRED, /* animates= */ true),
-  /** The blades of the wind power plants turn (#1231). */
-  TURNING_ROTORS("turning_rotors", GpuUse.REQUIRED, /* animates= */ true),
-  /** A glint of the sun runs over the panels of the solar power plants (#1232). */
-  PANEL_GLINTS("panel_glints", GpuUse.REQUIRED, /* animates= */ true),
   /** Fires glow and throw sparks (#1220). */
   FIRE_LIGHT("fire_light", GpuUse.REQUIRED, /* animates= */ true),
   /** The light follows the city time (#1204). */
