@@ -74,7 +74,7 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
   private final SeparateGrids separateGrids;
 
   /** The last walk, so that {@link #distribute} makes none that would only repeat it. */
-  @Getter private final PowerWalkMemory walkMemory;
+  private final PowerWalkMemory walkMemory;
 
   /** The plants of the grid being walked, taken from the listed ones. */
   private final List<CityLocation> gridPlants = new ArrayList<>();
