@@ -122,7 +122,10 @@ public enum CityRule {
    * A zone that a tool action of the player connects to a plant, or cuts off, gets or loses its
    * power at once instead of with the scans of the next two weeks (#1371).
    */
-  POWER_FLOWS_AT_ONCE(28);
+  POWER_FLOWS_AT_ONCE(28),
+
+  /** A demand moves three times as fast while it is on its way back to 0 (#1385). */
+  DEMAND_TURNS_QUICKLY(30);
 
   @Getter private final int bit;
 }

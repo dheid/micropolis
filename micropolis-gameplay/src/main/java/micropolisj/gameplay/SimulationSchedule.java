@@ -9,7 +9,6 @@
 package micropolisj.gameplay;
 
 import micropolisj.gameplay.building.MapScan;
-import micropolisj.gameplay.census.PortTrade;
 import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
@@ -98,7 +97,7 @@ final class SimulationSchedule implements SimulationStep {
               parts.getHistory(),
               parts.getFinances().getBudget().getTaxEffect(),
               parts.getSettings().getOptions().gameLevel(),
-              PortTrade.countedIn(parts.getCensus(), parts.getSettings()::has));
+              parts.getSettings()::has);
       parts.getCityEvents().demandChanged();
     }
     forgetLastScan();

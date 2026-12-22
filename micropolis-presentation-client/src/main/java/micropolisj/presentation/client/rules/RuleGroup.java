@@ -28,6 +28,7 @@ public enum RuleGroup {
       case GROWTH ->
           ImmutableList.of(
               CityRule.VISITS_DRIVE_GROWTH,
+              CityRule.DEMAND_TURNS_QUICKLY,
               CityRule.WORKING_LANDMARKS,
               CityRule.PORT_TRADE,
               CityRule.VALUED_PUBLIC_BUILDINGS,
