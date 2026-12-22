@@ -132,9 +132,10 @@ exists only once.
 
 ## A completely new set of graphics
 
-The modern mode will get new pictures for everything (issues
-[#231](https://github.com/dheid/micropolis/issues/231) to [#236](https://github.com/dheid/micropolis/issues/236)). The
-art direction itself is decided in #231; this section says what does not depend on it.
+The modern mode gets new pictures for everything (issues
+[#231](https://github.com/dheid/micropolis/issues/231) to [#236](https://github.com/dheid/micropolis/issues/236)). They
+are drawn with pxl in [`tools/art/`](../tools/art/); perspective, colors and tool chain are in
+[ART_DIRECTION.md](ART_DIRECTION.md). The Python programs above stay only for the pictures of 16 pixels in `game-images/`.
 
 ### What has to be drawn
 
@@ -159,28 +160,23 @@ The numbers come from `tiles.rc` and `SpriteKind`; look there before drawing, be
 
 ### How to go about it
 
-1. **Settle the grid first**: tile size (16 or 32 pixels, [#230](https://github.com/dheid/micropolis/issues/230)),
-   projection, direction of the light, palette by role, size of a window, a door, a car and a tree. They become the
-   constants and methods of a module like `pixel_art.py`, and nothing outside it states a color or an angle. For 32
-   pixels draw anew at 32 (`TILE`), do not enlarge.
+1. **Settle the grid first**: tile size, projection, direction of the light, palette by role, size of a window, a door, a
+   car and a tree ([ART_DIRECTION.md](ART_DIRECTION.md)). They are functions and constants of the kit, and nothing outside
+   it states a color or an angle. Draw anew at the new size, do not enlarge.
 2. **One sample per group before any series**: a shore, a crossing, a residential zone at three densities, one public
    building, one sprite, one icon, together on one map picture. Approve that, then draw the rest.
-3. **Keep the projection of buildings** unless #231 decides otherwise: walls to the lower left show height without
-   leaving the lot, which the renderer needs, because no picture can overlap the tile behind it.
+3. **Keep height inside the lot**, because no picture can overlap the tile behind it.
 4. **Generate variants, do not draw them**: the 16 shores, forest edges, road and rail pieces come from one function with
    the open sides as parameter. Edges must match every neighbor, so check them in a map picture of all combinations
    and not one by one. Ground and shadow colors match across all files.
 5. **Densities as a series**: the same function with more height, more windows and richer ground, so a zone visibly
-   grows. Keep the letter or another mark that does not rely on color.
-6. **Sprites**: one function per vehicle that draws a heading; the diagonal ones have to be drawn, because turning
+   grows. Keep a mark that does not rely on color.
+6. **Sprites**: one solid model per vehicle, drawn anew for each heading (`solid()`), because turning
    pixel art by 45 degrees tears its lines. The light stays at the left for all directions.
 7. **Order**: terrain, roads and rails, power lines, zones, public buildings, animations, sprites, icons. Each builds on
    the colors of the ones before.
 8. **Judge on the map**: a built city at 8, 16 and 32 screen pixels per tile, by day and night, in gray, beside the
    classic one. A single lot enlarged always looks better than it plays.
-
-`Canvas` covers buildings on square lots. Still to be written for a full set: edges that match their neighbors, a sheet
-of many cells, headings of sprites and numbered frames.
 
 ## What did not work: image models
 
