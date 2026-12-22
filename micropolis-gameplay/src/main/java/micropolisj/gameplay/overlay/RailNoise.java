@@ -30,7 +30,7 @@ public final class RailNoise {
   /** Half of the 75 that a road of heavy traffic emits, rounded down. */
   static final int CROWDED_RAIL_POLLUTION = 37;
 
-  private final OverlayView traffic;
+  private final OverlayView trains;
   private final CitySettings settings;
 
   /** What a tile emits in addition to its own pollution value, 0 for all but a busy rail. */
@@ -38,7 +38,7 @@ public final class RailNoise {
     if (!isRailLine(tile) || !isOn()) {
       return 0;
     }
-    int density = traffic.valueAt(x, y);
+    int density = trains.valueAt(x, y);
     if (density > CROWDED_ABOVE) {
       return CROWDED_RAIL_POLLUTION;
     }

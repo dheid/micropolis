@@ -26,7 +26,7 @@ class RailNoiseScanTest {
       new PollutionLandValueScan(
           parts.getMap(),
           new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
-          traffic.getDensity(),
+          traffic.getRails(),
           city.getRandom(),
           city.getSettings());
   private final OverlayGrid crime =
@@ -36,7 +36,7 @@ class RailNoiseScanTest {
     city.getSettings().setMode(GameMode.MODERN);
     for (int x = X - 4; x <= X + 4; x++) {
       parts.getMap().setTile(x, Y, LHRAIL);
-      traffic.getDensity().setValue(x, Y, 200);
+      traffic.getRails().setValue(x, Y, 200);
     }
   }
 
@@ -75,7 +75,7 @@ class RailNoiseScanTest {
   @Test
   void anIdleLineLeavesTheAirClean() {
     for (int x = X - 4; x <= X + 4; x++) {
-      traffic.getDensity().setValue(x, Y, 0);
+      traffic.getRails().setValue(x, Y, 0);
     }
     scanTwice();
 
@@ -85,8 +85,7 @@ class RailNoiseScanTest {
   @Test
   void theQueryNamesTheBusyRailAsTheMainSource() {
     PollutionSources sources =
-        new PollutionSources(
-            parts.getMap(), new RailNoise(traffic.getDensity(), city.getSettings()));
+        new PollutionSources(parts.getMap(), new RailNoise(traffic.getRails(), city.getSettings()));
 
     assertThat(sources.mainSourceNear(BESIDE, Y + 1)).contains(ZoneCause.BUSY_RAILS_NEARBY);
   }
@@ -95,8 +94,7 @@ class RailNoiseScanTest {
   void theQueryNamesNoSourceWithTheRuleOff() {
     city.getSettings().switchRule(CityRule.RAIL_NOISE, /* on= */ false);
     PollutionSources sources =
-        new PollutionSources(
-            parts.getMap(), new RailNoise(traffic.getDensity(), city.getSettings()));
+        new PollutionSources(parts.getMap(), new RailNoise(traffic.getRails(), city.getSettings()));
 
     assertThat(sources.mainSourceNear(BESIDE, Y + 1)).isEmpty();
   }

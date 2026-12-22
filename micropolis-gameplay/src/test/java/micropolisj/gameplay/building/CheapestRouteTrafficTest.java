@@ -26,6 +26,10 @@ class CheapestRouteTrafficTest {
   private static final int ROAD_X = 29;
 
   private static final int START_Y = 28;
+
+  /** The easternmost tile that touches the zone, where a trip to the east starts. */
+  private static final int LAST_START_X = ZONE_X + 1;
+
   private static final int BYPASS_X = 15;
   private static final int MAX_ROUTE_STEPS = TripRoads.MAX_ROUTE_STEPS;
 
@@ -92,16 +96,16 @@ class CheapestRouteTrafficTest {
 
   @Test
   void theLongestRouteArrives() {
-    buildRow(START_Y, ROAD_X, ROAD_X + MAX_ROUTE_STEPS);
-    parts.getMap().setTile(ROAD_X + MAX_ROUTE_STEPS + 1, START_Y, COMBASE);
+    buildRow(START_Y, LAST_START_X, LAST_START_X + MAX_ROUTE_STEPS);
+    parts.getMap().setTile(LAST_START_X + MAX_ROUTE_STEPS + 1, START_Y, COMBASE);
 
     assertThat(makeTraffic()).isEqualTo(1);
   }
 
   @Test
   void aLongerRouteLeadsNowhere() {
-    buildRow(START_Y, ROAD_X, ROAD_X + MAX_ROUTE_STEPS + 1);
-    parts.getMap().setTile(ROAD_X + MAX_ROUTE_STEPS + 2, START_Y, COMBASE);
+    buildRow(START_Y, LAST_START_X, LAST_START_X + MAX_ROUTE_STEPS + 1);
+    parts.getMap().setTile(LAST_START_X + MAX_ROUTE_STEPS + 2, START_Y, COMBASE);
 
     assertThat(makeTraffic()).isZero();
   }

@@ -12,6 +12,7 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.MapEvents;
@@ -70,7 +71,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     centerTrust = populationScan.getTrust();
     traffic = new TrafficMap(width, height);
     landScan =
-        new PollutionLandValueScan(map, populationScan, traffic.getDensity(), random, settings);
+        new PollutionLandValueScan(map, populationScan, traffic.getRails(), random, settings);
     crimes = new CrimeScan(width, height, random);
     homePollution = new HomePollution(map, zones);
     visits = new VisitMap(width, height);
@@ -86,7 +87,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
             fireCoverage.getCoverage(),
             policeCoverage.getCoverage(),
             landScan.getLandValue(),
-            traffic.getDensity(),
+            new TrafficView(map, traffic.getDensity(), traffic.getRails()),
             populationScan);
   }
 
@@ -119,9 +120,14 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     return map.testBounds(xpos, ypos) ? landScan.getLandValue().valueAt(xpos, ypos) : 0;
   }
 
-  /** The traffic density at a place, 0 beyond the map. */
+  /** The traffic density at a place, 0 beyond the map; on a road only that of its cars. */
   public int getTrafficDensity(int xpos, int ypos) {
-    return map.testBounds(xpos, ypos) ? traffic.getDensity().valueAt(xpos, ypos) : 0;
+    return map.testBounds(xpos, ypos) ? views.trafficDensity().valueAt(xpos, ypos) : 0;
+  }
+
+  /** The density of the trains, without the cars of a road in the same cell. */
+  public OverlayView getRailDensity() {
+    return traffic.getRails();
   }
 
   /** Whether the traffic at a place rises or eases, steady beyond the map. */
@@ -194,7 +200,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   /** The traffic average of the map as it is now, without storing it. */
   public int measureTrafficAverage() {
-    return traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
+    return TrafficMap.average(
+        views.trafficDensity(), landScan.getLandValue(), map.getWidth(), map.getHeight());
   }
 
   /** Takes over the averages of a city file. */

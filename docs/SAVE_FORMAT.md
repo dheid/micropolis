@@ -285,6 +285,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 9      | `WORKING_COUNTERS` | The counts of the stadiums, seaports and airports with power (#1306) |
 | 10     | `CITY_CENTER`      | Whether the center of the city was computed from zones (#1312)       |
 | 11     | `COASTAL_SEAPORTS` | The count of the seaports that touch water (#1399)                   |
+| 12     | `RAIL_TRAFFIC`     | The traffic of the rails, which shared the cells of the roads before |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

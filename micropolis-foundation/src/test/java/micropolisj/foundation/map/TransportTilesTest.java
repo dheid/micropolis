@@ -37,6 +37,8 @@ class TransportTilesTest {
     return Stream.of(
         connects("bridge", TileConstants::isBridge, HBRIDGE),
         doesNotConnect("bridge", TileConstants::isBridge, ROADS),
+        connects("road", TileConstants::isRoad, ROADS),
+        doesNotConnect("road", TileConstants::isRoad, HRAILROAD),
         connects("any road", TileConstants::isRoadAny, ROADS),
         connects("any road", TileConstants::isRoadAny, HRAILROAD),
         doesNotConnect("any road", TileConstants::isRoadAny, HPOWER),

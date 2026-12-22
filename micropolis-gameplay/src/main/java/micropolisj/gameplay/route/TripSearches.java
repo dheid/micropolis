@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.map.ZonePerimeter;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CitySettings;
@@ -22,8 +21,7 @@ import micropolisj.gameplay.setting.CityRule;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TripSearches {
 
-  private final TripRoads roads;
-  private final int width;
+  private final TripStarts starts;
   private final Map<ZoneType, TripSearch> searches;
   private final CitySettings settings;
 
@@ -32,8 +30,7 @@ public final class TripSearches {
       TripRoads roads, CityMap map, OverlayScans scans, CitySettings settings) {
     VisitMap visits = scans.getVisits();
     return new TripSearches(
-        roads,
-        map.getWidth(),
+        new TripStarts(roads, settings),
         Maps.toMap(
             EnumSet.allOf(ZoneType.class),
             source ->
@@ -45,45 +42,20 @@ public final class TripSearches {
   }
 
   /**
-   * Whether a trip that finds no destination from the first road around its zone is tried from the
-   * others. The random walk of the original fails by chance, so it needs cheapest routes.
-   */
-  static boolean triesEveryRoad(CitySettings settings) {
-    return settings.has(CityRule.TRIPS_USE_ALL_ROADS) && settings.has(CityRule.CHEAPEST_ROUTES);
-  }
-
-  /**
    * Searches the route of a trip of the zone with the given center, with the rules of the city.
    *
    * @return the number of cells of the route, start and goal included, 0 when there is none, or -1
    *     when no road touches the zone
    */
   public int searchAround(RouteSearch routes, ZoneType source, int centerX, int centerY) {
-    int start = roads.startAround(centerX, centerY);
-    if (start < 0) {
+    RouteStarts around = starts.around(centerX, centerY);
+    if (around.isEmpty()) {
       return -1;
     }
-    int length = search(routes, source, start % width, start / width);
-    int place =
-        length == 0 && triesEveryRoad(settings) ? roads.nextStart(centerX, centerY, 0, routes) : -1;
-    while (place >= 0) {
-      length =
-          search(
-              routes,
-              source,
-              centerX + ZonePerimeter.columnOffset(place),
-              centerY + ZonePerimeter.rowOffset(place));
-      place = length == 0 ? roads.nextStart(centerX, centerY, place + 1, routes) : -1;
-    }
-    return length;
-  }
-
-  private int search(RouteSearch routes, ZoneType source, int startX, int startY) {
     return checkNotNull(searches.get(source))
         .search(
             routes,
-            startX,
-            startY,
+            around,
             TripRoads.MAX_ROUTE_STEPS,
             settings.has(CityRule.CONGESTION_COSTS),
             sendsOnFromFullDestinations());

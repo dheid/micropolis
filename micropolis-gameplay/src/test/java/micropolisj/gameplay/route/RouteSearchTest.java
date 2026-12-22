@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 class RouteSearchTest {
 
   private static List<String> route(
-      RouteSearch search, int startX, int startY, RouteGrid grid, int maxCost) {
-    int length = search.search(startX, startY, grid, maxCost);
+      RouteSearch search, int startX, int startY, RouteGrid grid, int maxSteps) {
+    int length = search.search(OneStart.startAt(startX, startY), grid, maxSteps);
     return IntStream.range(0, length)
         .mapToObj(step -> search.routeX(step) + "," + search.routeY(step))
         .toList();
@@ -59,21 +59,14 @@ class RouteSearchTest {
   void findsNoGoalBehindACellThatIsNotPassable() {
     RouteGrid grid = new ArrayRouteGrid(new int[] {1, 0, -1});
 
-    assertThat(new RouteSearch(3, 1).search(0, 0, grid, 100)).isZero();
-  }
-
-  @Test
-  void findsNoGoalBeyondTheMaximumCost() {
-    RouteGrid grid = new ArrayRouteGrid(new int[] {1, 2, -3});
-
-    assertThat(new RouteSearch(3, 1).search(0, 0, grid, 4)).isZero();
+    assertThat(new RouteSearch(3, 1).search(OneStart.startAt(0, 0), grid, 100)).isZero();
   }
 
   @Test
   void findsTheSameRouteAgainAfterAnotherSearch() {
     RouteGrid grid = new ArrayRouteGrid(new int[] {1, 9, -1}, new int[] {1, 1, 1});
     RouteSearch used = new RouteSearch(3, 2);
-    used.search(2, 1, grid, 100);
+    used.search(OneStart.startAt(2, 1), grid, 100);
 
     assertThat(route(used, 0, 0, grid, 100))
         .isEqualTo(route(new RouteSearch(3, 2), 0, 0, grid, 100));
@@ -82,7 +75,7 @@ class RouteSearchTest {
   @Test
   void rejectsAStepOutsideTheRoute() {
     RouteSearch search = new RouteSearch(2, 1);
-    search.search(0, 0, new ArrayRouteGrid(new int[] {1, -1}), 100);
+    search.search(OneStart.startAt(0, 0), new ArrayRouteGrid(new int[] {1, -1}), 100);
 
     assertThatThrownBy(() -> search.routeX(2)).isInstanceOf(IndexOutOfBoundsException.class);
   }

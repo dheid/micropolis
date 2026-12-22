@@ -58,10 +58,21 @@ class CongestedRoadsTest {
   }
 
   @Test
-  void aJammedRailCostsFourTimesAnEmptyOneWithRailCapacity() {
+  void aRailWithACapacityBesideAJamCostsTheBaseCost() {
     parts.getSettings().setMode(GameMode.MODERN);
 
-    assertThat(costOfJammedTile(LHRAIL, 2)).isEqualTo(4 * BASE_COST);
+    assertThat(costOfJammedTile(LHRAIL, 2)).isEqualTo(BASE_COST);
+  }
+
+  @Test
+  void aJammedRailCostsFourTimesAnEmptyOneWithRailCapacity() {
+    parts.getSettings().setMode(GameMode.MODERN);
+    parts.getMap().setTile(2, 2, LHRAIL);
+    for (int train = 0; train < 20; train++) {
+      parts.getScans().getTraffic().addRailTrip(2, 2);
+    }
+
+    assertThat(congested.costOf(2, 2)).isEqualTo(4 * BASE_COST);
   }
 
   @Test

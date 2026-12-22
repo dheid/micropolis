@@ -11,16 +11,16 @@ class RouteSearchStepLimitTest {
 
   @Test
   void takesTheCostlierWayWhenTheCheaperOneHasTooManySteps() {
-    assertThat(new RouteSearch(3, 2).searchWithinSteps(0, 0, DEAR_SHORTCUT, 2)).isEqualTo(3);
+    assertThat(new RouteSearch(3, 2).search(OneStart.startAt(0, 0), DEAR_SHORTCUT, 2)).isEqualTo(3);
   }
 
   @Test
   void takesTheCheaperWayWithEnoughSteps() {
-    assertThat(new RouteSearch(3, 2).searchWithinSteps(0, 0, DEAR_SHORTCUT, 4)).isEqualTo(5);
+    assertThat(new RouteSearch(3, 2).search(OneStart.startAt(0, 0), DEAR_SHORTCUT, 4)).isEqualTo(5);
   }
 
   @Test
   void findsNoGoalBeyondTheMaximumSteps() {
-    assertThat(new RouteSearch(3, 2).searchWithinSteps(0, 0, DEAR_SHORTCUT, 1)).isZero();
+    assertThat(new RouteSearch(3, 2).search(OneStart.startAt(0, 0), DEAR_SHORTCUT, 1)).isZero();
   }
 }
