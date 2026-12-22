@@ -1,26 +1,29 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asComposeCanvas
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
 import java.util.Random
-import javax.imageio.ImageIO
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
@@ -37,10 +40,22 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.LocalEffectSpeed
+import micropolisj.presentation.compose.registerGraphics
 import micropolisj.presentation.compose.route.RoutePath
-import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.ImageInfo
+import org.jetbrains.skia.Surface
 
 internal const val TILE: Int = 16
+
+/** The sheets of the classic tiles, read once for all tests of a JVM. */
+internal val CLASSIC_SHEETS: TileSheets = TileSheets()
+
+private val CLASSIC_PICTURES =
+  MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), CLASSIC_SHEETS))
 
 /** A timer that never fires, so that no zone blinks while a test draws. */
 internal object StoppedTimer : Scheduler {
@@ -68,15 +83,14 @@ internal fun layerOf(
   nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
   reducedMotion: Boolean = true,
 ): MapLayer {
-  // Compose registers its graphics with the first scene; a picture made before fails
-  ImageComposeScene(1, 1) {}.close()
+  registerGraphics()
   val motion = MapMotion(StoppedTimer) {}
   motion.setReducedMotion(reducedMotion)
   return MapLayer(
     city.mapSource,
     motion,
     TileFrames.load(),
-    TileSheets(),
+    CLASSIC_SHEETS,
     tint,
     nowMillis = nowMillis,
   )
@@ -89,6 +103,11 @@ internal fun MapLayer.chunksChangedBy(change: () -> Unit): Int {
   val before = chunks.map { it.version }
   change()
   return chunks.map { it.version }.zip(before).count { (after, was) -> after != was }
+}
+
+/** Draws the tiles of the whole map into [MapLayer.image], as if all of it came into view. */
+internal fun MapLayer.drawEveryChunk() {
+  forEachChunkIn(IntRect(0, 0, image.width, image.height)) { _, _ -> }
 }
 
 /** The part of [layer] that a view of [width] by [height] pixels at its origin shows. */
@@ -213,22 +232,41 @@ internal fun rendered(
   width: Int,
   height: Int,
   pixelScale: Float = 1f,
-): BufferedImage {
-  val pictures = MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), TileSheets()))
-  return picture(width, height) { drawMap(scene, pictures, pixelScale) }
+): BufferedImage = picture(width, height) { drawMap(scene, CLASSIC_PICTURES, pixelScale) }
+
+/**
+ * What [draw] draws on a canvas of [width] by [height] pixels, on the kind of surface a scene draws
+ * on, but without the cost of a scene.
+ */
+internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): BufferedImage {
+  registerGraphics()
+  return Surface.makeRasterN32Premul(width, height).use { surface ->
+    CanvasDrawScope()
+      .draw(
+        Density(1f),
+        LayoutDirection.Ltr,
+        surface.canvas.asComposeCanvas(),
+        Size(width.toFloat(), height.toFloat()),
+        draw,
+      )
+    surface.makeImageSnapshot().use(::bufferedImageOf)
+  }
 }
 
-/** What [draw] draws on a canvas of [width] by [height] pixels. */
-internal fun picture(width: Int, height: Int, draw: DrawScope.() -> Unit): BufferedImage {
-  val composed =
-    ImageComposeScene(width = width, height = height) { Canvas(Modifier.fillMaxSize(), draw) }
-  val png =
-    try {
-      checkNotNull(composed.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
-    } finally {
-      composed.close()
+// a pixel is four bytes in the order BGRA, so a little-endian int is its ARGB value
+private fun bufferedImageOf(image: Image): BufferedImage {
+  val info = ImageInfo(image.width, image.height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL)
+  val bytes =
+    Bitmap().use { bitmap ->
+      bitmap.allocPixels(info)
+      check(image.readPixels(bitmap)) { "The picture has no pixels" }
+      checkNotNull(bitmap.readPixels()) { "The picture has no pixels" }
     }
-  return ImageIO.read(ByteArrayInputStream(png.bytes))
+  val pixels = IntArray(image.width * image.height)
+  ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels)
+  return BufferedImage(image.width, image.height, BufferedImage.TYPE_INT_ARGB).apply {
+    setRGB(0, 0, width, height, pixels, 0, width)
+  }
 }
 
 /** A clock that stands at [hour] o'clock local time, whatever the real time is. */

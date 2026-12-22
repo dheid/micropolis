@@ -191,7 +191,7 @@ dependency version lives in `gradle/libs.versions.toml`; after changing a depend
 
 **Speed.** Builds run in parallel (`org.gradle.parallel` in `gradle.properties`), so new tasks must be safe to run next
 to others and declare their inputs and outputs, or the build cache serves stale results. Each module's tests run in four
-JVMs at once (`maxParallelForks`), so a test must not rely on files or other state that a test class in another JVM
+JVMs at once (`maxParallelForks`; painter and distribution in one), so a test must not rely on files or other state that a test class in another JVM
 changes. Measure a build before tuning it, because guesses were wrong before; how to measure and what was measured is
 in [docs/BUILD.md](docs/BUILD.md).
 

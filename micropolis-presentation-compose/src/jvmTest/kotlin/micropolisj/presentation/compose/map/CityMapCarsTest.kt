@@ -13,20 +13,22 @@ import org.junit.jupiter.api.Test
 private const val HEADLIGHT = 0xFFFFF4B0.toInt()
 private const val DENSE = 240
 
+/** Fast enough for the cars to appear in few frames. */
+private const val SPEED = 6
+
 /** The large map drives small cars on the roads in place of the classic traffic tiles. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapCarsTest {
   private val state = CityMapState(roadCity(DENSE), TILE, StoppedTimer)
 
   // the software renderer interprets the tile shader, so the test lets little time pass
-
   private fun ComposeUiTest.map(cars: Boolean, gpu: Boolean = true): IntArray {
     mainClock.autoAdvance = false
     state.drivingCars = cars
     setContent {
-      SmallMap(state, gpu, 320, 64)
+      SmallMap(state, gpu, 320, 64, speed = SPEED)
     }
-    mainClock.advanceTimeBy(600)
+    mainClock.advanceTimeBy(200)
     return onNodeWithTag("map").captureToImage().toPixelMap().buffer
   }
 

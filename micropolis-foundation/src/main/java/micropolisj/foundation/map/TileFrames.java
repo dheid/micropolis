@@ -16,10 +16,19 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TileFrames {
+  private static final TileFrames ALL = readAll();
+
   private final List<List<TileFrame>> layersByTile;
 
-  /** Reads the layers of all tiles from the recipe ({@link TileRecipe}). */
+  /**
+   * The layers of all tiles from the recipe ({@link TileRecipe}), which is read only once, because
+   * parsing it takes several milliseconds and every map asks for them.
+   */
   public static TileFrames load() {
+    return ALL;
+  }
+
+  private static TileFrames readAll() {
     Properties recipe = TileRecipe.load();
     String[] tileNames = TileSpec.generateTileNames(recipe);
     List<TileFrame> dirt = readLayers(DIRT, tileNames, recipe);

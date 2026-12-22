@@ -1,13 +1,12 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.IntOffset
 import micropolisj.foundation.map.TileConstants.ROADS
 import micropolisj.foundation.map.TileConstants.WOODS
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -23,7 +22,7 @@ class TreeSwayRenderingTest {
 
   // a forest in the first column of tiles, a road in the second, forest again beside it
   private fun layer(reducedMotion: Boolean = false): MapLayer {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     for (y in 0 until TILES) {
       for (x in 0 until TILES) {
         val tile = if (x == ROAD_COLUMN) ROADS else WOODS
@@ -32,7 +31,7 @@ class TreeSwayRenderingTest {
     }
     val motion = MapMotion(StoppedTimer) {}
     motion.setReducedMotion(reducedMotion)
-    return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    return MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
   }
 
   private fun pixels(layer: MapLayer, loops: Int = 0, sway: Boolean = true): IntArray {

@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.IntOffset
 import java.util.Random
 import micropolisj.foundation.map.CityRect
@@ -12,7 +11,7 @@ import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.motion.BuildBounce
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -27,14 +26,14 @@ class BounceRenderingTest {
   private val view = MapView(TILES, TILES, TILE)
 
   private fun layer(): MapLayer {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     for (y in 0 until TILES) {
       for (x in 0 until TILES) {
         city.cityMap.setTile(x, y, if (x in 2..3 && y in 2..3) ROADS else 0.toChar())
       }
     }
     val motion = MapMotion(StoppedTimer) {}
-    return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    return MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
   }
 
   /** The map with a bounce [millis] old around the four tiles of the road, or none. */

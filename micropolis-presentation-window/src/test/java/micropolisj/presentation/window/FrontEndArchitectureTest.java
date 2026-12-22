@@ -5,18 +5,28 @@ import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+import static micropolisj.testing.GamePackages.CLIENT;
+import static micropolisj.testing.GamePackages.FOUNDATION;
 import static micropolisj.testing.GamePackages.FRONT_END;
+import static micropolisj.testing.GamePackages.LAUNCHER;
+import static micropolisj.testing.GamePackages.SIMULATION;
+import static micropolisj.testing.GamePackages.SUBSYSTEMS;
+import static micropolisj.testing.GamePackages.WINDOW;
 import static micropolisj.testing.ProductionClasses.violationsOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.lang.ArchRule;
 import java.awt.Desktop;
 import java.awt.FileDialog;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -24,9 +34,17 @@ import org.junit.jupiter.api.Test;
  * Architecture rules of the front end, checked in every build. The environment (prompts, sound,
  * preferences, desktop, clock) is reached only through small adapters behind interfaces, so that
  * all other front end logic runs in headless tests with fakes (AGENTS.md section 5.4a). To add an
- * adapter, name it in the matching rule.
+ * adapter, name it in the matching rule. The rules of the module and its layers are in the same
+ * class, because each test JVM that checks a rule reads all classes of the game for it, which takes
+ * several seconds of CPU time.
  */
 class FrontEndArchitectureTest {
+
+  private static final String SUBSYSTEMS_LAYER = "Subsystems";
+  private static final String WINDOW_LAYER = "Window";
+
+  /** The Compose front end, which the window module hosts on the class path (#806). */
+  private static final String COMPOSE = "micropolisj.presentation.compose..";
 
   /** Methods of java.time and System that read the clock of the computer. */
   private static final Set<String> SYSTEM_CLOCK_METHODS =
@@ -79,6 +97,60 @@ class FrontEndArchitectureTest {
           .callMethodWhere(readsTheSystemClock())
           .because("time is passed in as an InstantSource, so that tests can set it");
 
+  /**
+   * The APIs a class of the window module is bound to; Android has none of them. The classes that
+   * wire the Compose application are platform code too.
+   */
+  private static final List<String> PLATFORM_APIS =
+      List.of(
+          "java.awt..",
+          "javax.sound..",
+          "javax.imageio..",
+          "javax.accessibility..",
+          "java.util.prefs..",
+          COMPOSE);
+
+  /**
+   * Toolkit-free logic belongs in the client, so that an Android front end can use it instead of
+   * rewriting it. The subsystems are not covered, because their toolkit-free helpers serve their
+   * own platform services. Synthetic classes, such as the switch tables of the compiler, belong to
+   * the class that declares them.
+   */
+  private static final ArchRule WINDOW_MODULE_HOLDS_ONLY_PLATFORM_CODE =
+      classes()
+          .that()
+          .resideInAPackage(WINDOW)
+          .and()
+          .doNotHaveSimpleName("package-info")
+          .and()
+          .doNotHaveSimpleName("module-info")
+          .and()
+          .doNotHaveModifier(JavaModifier.SYNTHETIC)
+          .should(new PlatformDependency(PLATFORM_APIS, List.of(WINDOW)))
+          .because(
+              "toolkit-free front-end logic belongs in the client, which every front end shares");
+
+  /**
+   * The layers of the front end (docs/ARCHITECTURE.md): the window uses the subsystems, never the
+   * other way round. Both live in the window module, so only this rule keeps the order; it also
+   * fails on a class of the front end that is in none of the layers. The launcher, the client, the
+   * Compose front end and the simulation lie outside the layers.
+   */
+  private static final ArchRule FRONT_END_IS_LAYERED =
+      layeredArchitecture()
+          .consideringOnlyDependenciesInLayers()
+          .ensureAllClassesAreContainedInArchitectureIgnoring(
+              LAUNCHER, CLIENT, COMPOSE, SIMULATION, FOUNDATION)
+          .layer(SUBSYSTEMS_LAYER)
+          .definedBy(SUBSYSTEMS)
+          .layer(WINDOW_LAYER)
+          .definedBy(WINDOW)
+          .whereLayer(WINDOW_LAYER)
+          .mayNotBeAccessedByAnyLayer()
+          .whereLayer(SUBSYSTEMS_LAYER)
+          .mayOnlyBeAccessedByLayers(WINDOW_LAYER)
+          .because("platform services and sound must serve the window without knowing it");
+
   private static ArchRule onlyAdaptersUse(
       String environment, DescribedPredicate<? super JavaClass> api, String... adapters) {
     // by name, because most adapters are hidden in their packages; nested classes count too
@@ -106,6 +178,20 @@ class FrontEndArchitectureTest {
             SYSTEM_CLOCK_METHODS.contains(call.getName())
                 && ("java.time".equals(call.getTargetOwner().getPackageName())
                     || call.getTargetOwner().isEquivalentTo(System.class)));
+  }
+
+  @Test
+  void windowModuleHoldsOnlyPlatformCode() {
+    assertThat(violationsOf(WINDOW_MODULE_HOLDS_ONLY_PLATFORM_CODE))
+        .as(WINDOW_MODULE_HOLDS_ONLY_PLATFORM_CODE.getDescription())
+        .isEmpty();
+  }
+
+  @Test
+  void frontEndIsLayered() {
+    assertThat(violationsOf(FRONT_END_IS_LAYERED))
+        .as(FRONT_END_IS_LAYERED.getDescription())
+        .isEmpty();
   }
 
   @Test

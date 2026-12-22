@@ -1,12 +1,7 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.util.Random
-import micropolisj.foundation.map.TileFrames
 import micropolisj.gameplay.City
-import micropolisj.presentation.client.map.MapMotion
-import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.compose.TileSheets
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.offset
 import org.junit.jupiter.api.Test
@@ -17,19 +12,7 @@ private const val STEP = 100L
 class MapLayerBlendShareTest {
   private var now = 5_000L
 
-  private val layer: MapLayer =
-    ImageComposeScene(1, 1) {}
-      .close()
-      .let {
-        MapLayer(
-          City(Random(1)).mapSource,
-          MapMotion(StoppedTimer) {},
-          TileFrames.load(),
-          TileSheets(),
-          TileTints.none(),
-          nowMillis = { now },
-        )
-      }
+  private val layer: MapLayer = layerOf(City(Random(1)), nowMillis = { now }, reducedMotion = false)
 
   private fun twoSteps() {
     layer.tilesAnimated()

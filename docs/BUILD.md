@@ -70,6 +70,9 @@ why the tests run as they do.
   sets the lower bound. JUnit's parallel mode in one JVM broke GUI tests and slowed the engine tests down – keep
   `maxParallelForks` and split long test classes instead, but compare the sum and the maximum of the class times
   (`<module>/build/test-results`) before splitting one: on 2026-12-15 no class set the bound any more.
+- A module whose tests share an expensive start runs them in one JVM (`maxParallelForks = 1` in its `build.gradle.kts`):
+  the architecture tests of the distribution module read all classes of the game once per JVM (four times 7–11 s of class
+  time on 2026-12-22, once 3 s afterwards), and the three painter classes each started Compose in a JVM of their own.
 - `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
   JIT.
 - Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests

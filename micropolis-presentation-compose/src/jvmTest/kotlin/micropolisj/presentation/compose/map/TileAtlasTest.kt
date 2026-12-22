@@ -18,6 +18,7 @@ import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTile
 import micropolisj.presentation.compose.drawTiles
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -26,7 +27,7 @@ class TileAtlasTest {
   private val sheets = TileSheets()
 
   private fun atlas(): TileAtlas {
-    layerOf(City(Random(7)))
+    registerGraphics()
     return TileAtlas(frames, sheets, TileTints.none())
   }
 
@@ -58,6 +59,8 @@ class TileAtlasTest {
           0 until layer.image.height / 16,
         )
       }
+    layer.drawEveryChunk()
+
     assertThat(layer.image.toPixelMap().buffer).isEqualTo(expected)
   }
 

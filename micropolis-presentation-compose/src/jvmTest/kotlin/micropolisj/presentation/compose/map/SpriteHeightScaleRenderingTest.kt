@@ -1,8 +1,8 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import micropolisj.foundation.view.SpriteKind
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,7 +12,7 @@ private const val WIDTH = 48
 private fun airplane(frame: Int) = HoveringSprite(SpriteKind.AIR, frame, WIDTH)
 
 private fun drawn(sprite: HoveringSprite, heightScale: Boolean): BufferedImage {
-  ImageComposeScene(1, 1) {}.close()
+  registerGraphics()
   return picture(SIZE, SIZE) {
     drawSprites(
       arrayOf(sprite),

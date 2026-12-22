@@ -1,8 +1,8 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import micropolisj.foundation.map.TileConstants.CZB
 import micropolisj.presentation.client.setting.MapEffect
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -25,8 +25,7 @@ class DarkWithoutPowerStateTest {
         )
       }
     }
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     val state = CityMapState(city.mapSource, TILE, StoppedTimer)
     return state to state.layerOf(city.mapSource)
   }

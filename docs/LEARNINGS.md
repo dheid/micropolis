@@ -186,6 +186,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `by lazy` in the class shares nothing) – let effects run faster with the `speed` of `SmallMap` (`LocalEffectSpeed`)
   instead of advancing seconds, keep pictures that several tests compare with in the `companion object`, and check that
   a test that expects a standing picture fails when `CityMap` ignores the pause.
+- 2026-12-22 – Every `ImageComposeScene` and `runComposeUiTest` makes a font manager that loads all fonts of the system
+  again (about 20 ms of CPU time with 2,000 fonts), so scenes opened only to register the graphics of Compose or to draw on a
+  plain canvas took most of the time of the small rendering tests – call `registerGraphics()`, draw with `picture` or
+  `rendered` (`MapFixture.kt`), which need no scene, share the tile sheets (`CLASSIC_SHEETS`), and check a list of
+  languages or states in one scene that changes its state (`StatusBarWidthTest`) instead of one scene for each.
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 - 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
@@ -316,7 +321,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
   (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
+  callers with a fake; `FrontEndArchitectureTest` moves any class without a platform API to the client.
 
 ## PMD, SpotBugs and architecture tests
 

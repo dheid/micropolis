@@ -13,6 +13,11 @@ class TileFramesTest {
   private final TileFrames frames = TileFrames.load();
 
   @Test
+  void readsTheRecipeOnlyOnce() {
+    assertThat(TileFrames.load()).isSameAs(frames);
+  }
+
+  @Test
   void drawsPowerPlantSmokeOnTopOfTheBuilding() {
     assertThat(frames.layersOf(SMOKING_CHIMNEY))
         .containsExactly(new TileFrame("coal", 32, 0), new TileFrame("coal_smoke_frames", 32, 0));

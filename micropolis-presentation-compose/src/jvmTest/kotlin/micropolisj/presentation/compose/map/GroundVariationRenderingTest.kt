@@ -1,13 +1,12 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import micropolisj.foundation.map.TileConstants.DIRT
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.terrain.GroundVariation
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -24,7 +23,7 @@ class GroundVariationRenderingTest {
   private val city = builtCity()
 
   private fun landLayer(): MapLayer {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     for (y in 0 until LAND_ROWS) {
       for (x in 0 until LAND_COLUMNS) {
         city.cityMap.setTile(x, y, DIRT)
@@ -32,7 +31,7 @@ class GroundVariationRenderingTest {
     }
     val motion = MapMotion(StoppedTimer) {}
     motion.setReducedMotion(true)
-    return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    return MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
   }
 
   private fun view(layer: MapLayer, varied: Boolean): BufferedImage =

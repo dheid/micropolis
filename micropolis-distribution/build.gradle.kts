@@ -29,6 +29,10 @@ dependencies {
 // the module has no code of its own
 coverageGate { minimumLineCoverage = "0.90".toBigDecimal() }
 
+// every test here checks the architecture and each JVM reads all classes of the game first, which
+// takes longer than the checks themselves, so four forks would only do the same work four times
+tasks.named<Test>("test") { maxParallelForks = 1 }
+
 // coverage of all modules together, from the tests of each module
 // the report that jacoco-report-aggregation creates for the test suite
 tasks.check { dependsOn("testCodeCoverageReport") }
