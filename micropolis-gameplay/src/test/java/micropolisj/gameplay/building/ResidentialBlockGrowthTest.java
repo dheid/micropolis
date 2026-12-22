@@ -21,6 +21,8 @@ class ResidentialBlockGrowthTest {
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.STEADY_ZONES, /* on= */ true);
     parts.getSettings().switchRule(CityRule.HOUSES_GROW_INTO_BLOCKS, rule);
+    // The road of the town leads nowhere, which would stop all growth with this rule.
+    parts.getSettings().switchRule(CityRule.REACHABLE_DESTINATIONS, /* on= */ false);
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
         if (dx != 0 || dy != 0) {

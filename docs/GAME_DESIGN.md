@@ -185,6 +185,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     departments at full strength, the tax rate pulls the demand of all three zone kinds down as if it were one percent
     lower, never below 0. The income, the coverage and the score stay as they are, and underfunding costs nothing more
     than before. The original counts only the tax rate, not what the city does with the money.
+  - Trips need a destination (`CityRule.REACHABLE_DESTINATIONS`, only with cheapest routes,
+    [#1372](https://github.com/dheid/micropolis/issues/1372)): a residential or industrial zone with residents or work
+    grows only while a destination is in reach of its trips, also in a step in which it sends no trip, searched as the
+    query tool searches. It does not shrink because of it, an empty zone still gets its first house or factory (or
+    hospital or church), and a zone without a road is treated as before. A commercial zone never grew after a failed
+    trip. The original grows homes and factories on a road that leads nowhere.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

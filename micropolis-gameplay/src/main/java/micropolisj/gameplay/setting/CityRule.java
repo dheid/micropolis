@@ -143,7 +143,13 @@ public enum CityRule {
    * With a police and a fire station and both departments at full strength, the tax rate pulls the
    * demand down as if it were one percent lower (#1374).
    */
-  SERVICES_ATTRACT(34);
+  SERVICES_ATTRACT(34),
+
+  /**
+   * A residential or industrial zone with residents or work grows only while its trips can reach a
+   * destination, also in a step without a trip; needs {@link #CHEAPEST_ROUTES} (#1372).
+   */
+  REACHABLE_DESTINATIONS(31);
 
   @Getter private final int bit;
 }

@@ -44,8 +44,12 @@ final class IndustrialZone extends GrowthZone {
       shrink(population, randomValueClass());
     } else if (isEvaluationDue()) {
       int location = withVisits(ZoneEvaluation.industrial(drive));
-      switch (decide(getDemand().getIndValve(), location, powered, /* mayGrow= */ true)) {
-        case GROW -> grow(population, randomValueClass());
+      switch (decide(getDemand().getIndValve(), location, powered, isGrowthAllowedAfter(drive))) {
+        case GROW -> {
+          if (isDestinationInReach(population, ZoneType.INDUSTRIAL)) {
+            grow(population, randomValueClass());
+          }
+        }
         case SHRINK -> shrink(population, randomValueClass());
         case STAY -> {}
       }

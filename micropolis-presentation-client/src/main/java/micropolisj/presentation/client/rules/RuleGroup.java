@@ -42,6 +42,7 @@ public enum RuleGroup {
           ImmutableList.of(
               CityRule.CHEAPEST_ROUTES,
               CityRule.TRIPS_USE_ALL_ROADS,
+              CityRule.REACHABLE_DESTINATIONS,
               CityRule.CONGESTION_COSTS,
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,
