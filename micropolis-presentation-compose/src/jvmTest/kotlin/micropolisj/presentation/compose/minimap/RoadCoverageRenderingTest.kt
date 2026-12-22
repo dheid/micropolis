@@ -25,7 +25,7 @@ class RoadCoverageRenderingTest {
   fun drawsThePoliceCoverageAlongTheRoads() {
     val drawn = render(townWithStation().mapSource)
 
-    assertThat(GoldenImage("minimap-police-along-roads").mismatch(drawn)).isEmpty()
+    assertThat(GoldenImage.blended("minimap-police-along-roads").mismatch(drawn)).isEmpty()
   }
 
   private fun townWithStation(): City {

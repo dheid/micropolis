@@ -22,6 +22,22 @@ class GoldenImageTest {
   }
 
   @Test
+  void acceptsTheRoundingOfABlendedPicture() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xfffd0000);
+
+    assertThat(GoldenImage.blended(SELF_TEST).mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void reportsMoreThanRoundingInABlendedPicture() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xfffc0000);
+
+    assertThat(GoldenImage.blended(SELF_TEST).mismatch(image)).isPresent();
+  }
+
+  @Test
   void reportsChangedPixels() {
     BufferedImage image = blackSquare(2);
     image.setRGB(1, 0, 0xffff0000);
@@ -29,6 +45,15 @@ class GoldenImageTest {
     assertThat(new GoldenImage(SELF_TEST).mismatch(image))
         .hasValueSatisfying(
             text -> assertThat(text).startsWith("2 pixels differ, the first at 0,0"));
+  }
+
+  @Test
+  void namesTheLargestDifferenceOfAChannel() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xfffc0000);
+
+    assertThat(new GoldenImage(SELF_TEST).mismatch(image))
+        .hasValueSatisfying(text -> assertThat(text).contains("by up to 3"));
   }
 
   @Test

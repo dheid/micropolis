@@ -206,6 +206,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-19 – Skia's bilinear (smooth) scaling rounds its last bit differently on ARM and x86, so a golden image of a
   smoothly scaled picture made on Linux failed on the macOS runner – compare such a picture with a reference drawn on
   the same machine (`ChunkBorderRenderingTest`), and keep stored goldens to unscaled or pixelated pictures.
+  Translucent layers round differently too: compare such a golden with `GoldenImage.blended`, which allows two steps per
+  channel.
 - 2026-12-19 – A focusable Compose `Popup` keeps the pointer from the content below it, so a menu per popup cannot follow
   the pointer to another title or item – the menus of the bar are one window-sized layer (`MenuOverlay`) that places
   every open menu itself.
