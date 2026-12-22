@@ -31,7 +31,7 @@ class DemandGaugeTest {
   private fun ComposeUiTest.show(model: FixedDemand = demand) = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
       DemandGauge(
-        ShownDemand(model, model),
+        ShownDemand(model, model, { false }),
         DemandColors.forTheme(InterfaceTheme.LIGHT),
       ) {
         clicks.add("open")
@@ -119,7 +119,7 @@ class DemandGaugeTest {
     setContent {
       if (visible.value) {
         DemandGauge(
-          ShownDemand(demand, demand),
+          ShownDemand(demand, demand, { false }),
           DemandColors.forTheme(InterfaceTheme.LIGHT),
         ) {}
       }
@@ -137,7 +137,7 @@ class DemandGaugeTest {
     setContent {
       owner.value?.let {
         DemandGauge(
-          ShownDemand(it, it),
+          ShownDemand(it, it, { false }),
           DemandColors.forTheme(InterfaceTheme.LIGHT),
         ) {}
       }

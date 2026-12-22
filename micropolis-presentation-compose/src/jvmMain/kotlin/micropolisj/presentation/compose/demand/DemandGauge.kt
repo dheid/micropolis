@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.util.function.BooleanSupplier
 import kotlin.math.abs
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.setting.InterfaceColors
@@ -35,8 +37,9 @@ import micropolisj.gameplay.DemandView
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.event.Sound
 import micropolisj.gameplay.view.CityEventSource
-import micropolisj.presentation.client.demand.DemandBars
+import micropolisj.presentation.client.demand.DemandExplanation
 import micropolisj.presentation.client.demand.DemandZone
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
@@ -87,20 +90,12 @@ public class DemandColors(
   }
 }
 
-/** The level of each zone of a demand, from the valves. */
-internal data class DemandReading(val levels: List<Int>) {
-  companion object {
-    fun of(demand: DemandView): DemandReading {
-      val valves = listOf(demand.resValve, demand.comValve, demand.indValve)
-      return DemandReading(
-        DemandZone.entries.zip(valves) { zone, valve -> DemandBars.level(zone, valve) }
-      )
-    }
-  }
-}
-
 /** The demand of a city and the events that tell when it changed. */
-internal class ShownDemand(val demand: DemandView, val events: CityEventSource)
+internal class ShownDemand(
+  val demand: DemandView,
+  val events: CityEventSource,
+  val isModern: BooleanSupplier,
+)
 
 /**
  * The demand of the status bar: a small bar for each zone with its letter below, which opens the
@@ -111,30 +106,41 @@ internal class ShownDemand(val demand: DemandView, val events: CityEventSource)
 @Composable
 internal fun DemandGauge(shown: ShownDemand, colors: DemandColors, onClick: () -> Unit) {
   val reading by
-    rememberModelState(shown, { DemandReading.of(it.demand) }) { model, changed ->
+    rememberModelState(shown, { DemandExplanation.from(it.demand, it.isModern.asBoolean) }) {
+      model,
+      changed ->
       val listener = RedrawOnDemand(changed)
       model.events.subscribe(listener)
       val detach: () -> Unit = { model.events.unsubscribe(listener) }
       detach
     }
-  val names = DemandZone.entries.map { guiText("menu.zones.$it") }
-  val levels = names.zip(reading.levels) { name, level -> "$name: $level" }.joinToString(", ")
+  val levels = reading.text(LocalGuiLocale.current)
   val name = guiText("main.demand_accessible")
-  val tip = guiText("main.demand_tooltip")
+  val told = "${guiText("main.demand_tooltip")}\n$levels"
+  val explains = reading.isExplaining
+  val panel = rememberDemandPanelState()
   // the levels are read off the tip without telling the bars apart by their color
-  HoverTip("$tip\n$levels", TooltipAnchorPosition.Below) { tipFocus ->
-    DemandPicture(
-      reading.levels,
-      colors,
-      tipFocus
-        .pointerHoverIcon(PointerIcon.Hand)
-        .focusRing()
-        .clickable(role = Role.Button, onClick = onClick)
-        .semantics {
-          // the desktop hands no state description to screen readers
-          contentDescription = "$name. $levels"
-        },
-    )
+  Box {
+    HoverTip(told, TooltipAnchorPosition.Below, isSuppressed = explains) { tipFocus ->
+      DemandPicture(
+        reading.levels,
+        colors,
+        tipFocus
+          .then(if (explains) panel.modifier() else Modifier)
+          .pointerHoverIcon(PointerIcon.Hand)
+          .focusRing()
+          .clickable(role = Role.Button) {
+            if (explains) panel.open()
+            onClick()
+          }
+          .semantics {
+            // the desktop hands no state description to screen readers
+            contentDescription = "$name. $levels"
+          },
+      )
+    }
+    // a tooltip goes away by itself, which leaves no time to read a cause and a remedy
+    if (explains && panel.isOpen) DemandPanel(told)
   }
 }
 
@@ -180,5 +186,6 @@ private class RedrawOnDemand(private val changed: () -> Unit) : CityListener {
 
   override fun fundsChanged() = Unit
 
-  override fun optionsChanged() = Unit
+  // the mode decides what the gauge tells
+  override fun optionsChanged() = changed()
 }

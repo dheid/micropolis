@@ -143,9 +143,11 @@ until it is closed; its **Show** button leads to the place or the overlay it is 
 folded below the map. The arrow on a divider folds the tools, the side panel or the
 graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
 with the keyboard. The window cannot be made smaller than these parts need; on a screen too small for them the side
-panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; a click on the funds opens the
-budget. Esc closes the notification. In the modern mode, the notification of a fire, flood, tornado, earthquake, monster
-or meltdown also says why it happens and what you can do about it.
+panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; in the modern mode it also
+tells for each kind of zone what holds its demand back and what to do, or that it is recovering, under the pointer, with
+the keyboard focus or after a click (Esc closes it). A click on the funds opens the budget. Esc closes the
+notification. In the modern mode, the notification of a fire, flood, tornado, earthquake, monster or meltdown also says
+why it happens and what you can do about it.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once

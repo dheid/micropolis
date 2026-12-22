@@ -7,6 +7,9 @@ import micropolisj.gameplay.view.DemandBrake
 
 /** A demand with fixed valves that tells its listeners when the valves change. */
 class FixedDemand(var res: Int, var com: Int, var ind: Int) : DemandView, CityEventSource {
+  var residentialBrake: DemandBrake = DemandBrake.NONE
+  var isModern: Boolean = true
+
   private val listeners: MutableList<CityListener> = mutableListOf()
 
   val listenerCount: Int
@@ -26,7 +29,7 @@ class FixedDemand(var res: Int, var com: Int, var ind: Int) : DemandView, CityEv
 
   override fun getTotalPopulation(): Int = 0
 
-  override fun getResBrake(): DemandBrake = DemandBrake.NONE
+  override fun getResBrake(): DemandBrake = residentialBrake
 
   override fun getComBrake(): DemandBrake = DemandBrake.NONE
 
@@ -38,6 +41,11 @@ class FixedDemand(var res: Int, var com: Int, var ind: Int) : DemandView, CityEv
 
   override fun unsubscribe(listener: CityListener) {
     listeners.remove(listener)
+  }
+
+  fun changeMode(modern: Boolean) {
+    isModern = modern
+    listeners.toList().forEach { it.optionsChanged() }
   }
 
   fun change(newRes: Int) {

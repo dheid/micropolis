@@ -242,7 +242,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             map.getState(),
             windowViews.getMiniMap(),
             sidePanel,
-            demandGauge::setCity,
+            demandGauge,
             graphs.getBoard(),
             notificationBoard,
             messages,

@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
@@ -9,6 +10,7 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import org.jspecify.annotations.NullMarked;
 
@@ -28,7 +30,7 @@ final class CityViewsFixture {
             map,
             shown.getMiniMap(),
             SidePanels.create(shown, board),
-            (demand, events) -> {},
+            new DemandGaugePanel(InterfaceTheme.LIGHT, 1),
             new GraphBoard(
                 city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings())),
             board,
