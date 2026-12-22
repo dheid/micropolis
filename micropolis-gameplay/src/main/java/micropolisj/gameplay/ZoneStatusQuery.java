@@ -82,7 +82,7 @@ final class ZoneStatusQuery implements ZoneQuery {
             demand,
             new PollutionSources(map, new RailNoise(scans.getViews().trafficDensity(), settings)),
             settings,
-            new TripCheck(map));
+            new TripCheck(map, settings));
     tripRoute = new TripRoute(map, scans, settings);
   }
 

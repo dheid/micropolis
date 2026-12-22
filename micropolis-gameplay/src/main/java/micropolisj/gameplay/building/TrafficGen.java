@@ -25,9 +25,10 @@ import micropolisj.gameplay.sprite.Sprites;
 /**
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
- * CityRule#CONGESTION_COSTS}. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a cheapest route
- * counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination full of visits is
- * passed over (see {@link TripSearches}).
+ * CityRule#CONGESTION_COSTS}. With {@link CityRule#TRIPS_USE_ALL_ROADS} it starts on another road
+ * around the zone where the first leads nowhere. With {@link CityRule#VISITS_DRIVE_GROWTH} the end
+ * of a cheapest route counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination
+ * full of visits is passed over (see {@link TripSearches}).
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
@@ -72,33 +73,31 @@ final class TrafficGen {
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
-    int start = roads.startAround(xpos, ypos); // look for road on this zone's perimeter
-    if (start >= 0) {
-      mapX = start % width;
-      mapY = start / width;
-      if (drive(sourceZone)) // attempt to drive somewhere
-      {
-        // success; incr trafdensity
-        setTrafficMem();
-        return 1;
-      }
+    int arrived =
+        settings.has(CityRule.CHEAPEST_ROUTES)
+            ? driveCheapestRoute(sourceZone, xpos, ypos)
+            : walk(sourceZone, xpos, ypos);
+    if (arrived > 0) {
+      // success; incr trafdensity
+      setTrafficMem();
+    }
+    return arrived;
+  }
 
-      return 0;
-    } else {
-      // no road found
+  /** The random walk of the original: 1 for an arrival, 0 for none, -1 without a road. */
+  private int walk(ZoneType sourceZone, int xpos, int ypos) {
+    int start = roads.startAround(xpos, ypos); // look for road on this zone's perimeter
+    if (start < 0) {
       return -1;
     }
+    mapX = start % width;
+    mapY = start / width;
+    return tryDrive(sourceZone) ? 1 : 0;
   }
 
-  private boolean drive(ZoneType sourceZone) {
-    return settings.has(CityRule.CHEAPEST_ROUTES)
-        ? driveCheapestRoute(sourceZone)
-        : tryDrive(sourceZone);
-  }
-
-  /** Saves every second tile of the cheapest route, as the random walk does. */
-  private boolean driveCheapestRoute(ZoneType sourceZone) {
-    int length = searches.search(routes, sourceZone, mapX, mapY);
+  /** Saves every second tile of the cheapest route, as the random walk does; returns as that. */
+  private int driveCheapestRoute(ZoneType sourceZone, int xpos, int ypos) {
+    int length = searches.searchAround(routes, sourceZone, xpos, ypos);
     positionCount = 0;
     for (int step = 2; step < length; step += 2) {
       positions[positionCount] = routes.routeY(step) * width + routes.routeX(step);
@@ -107,7 +106,7 @@ final class TrafficGen {
     if (length > 0 && settings.has(CityRule.VISITS_DRIVE_GROWTH)) {
       visits.addVisit(routes.routeX(length - 1), routes.routeY(length - 1));
     }
-    return length > 0;
+    return Integer.signum(length);
   }
 
   private void setTrafficMem() {

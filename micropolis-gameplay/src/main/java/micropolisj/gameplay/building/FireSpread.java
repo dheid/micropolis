@@ -19,6 +19,7 @@ import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.disaster.Ruins;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.SpriteSpawner;
@@ -35,6 +36,7 @@ final class FireSpread {
   private final RandomGenerator random;
   private final OverlayScans scans;
   private final Zones zones;
+  private final Ruins ruins;
   private final SpriteSpawner spawner;
   private final CitySettings settings;
 
@@ -43,6 +45,7 @@ final class FireSpread {
     random = parts.getRandom();
     scans = parts.getScans();
     zones = parts.getZones();
+    ruins = new Ruins(parts.getSettings());
     spawner = parts.getSpawner();
     settings = parts.getSettings();
   }
@@ -83,11 +86,25 @@ final class FireSpread {
       return;
     }
     if (isZoneCenter(c)) {
-      zones.kill(x, y, c);
-      if (c > IZB) { // explode
-        spawner.explode(x, y);
-      }
+      burnZone(x, y, c);
+    } else {
+      map.setTile(x, y, (char) fire());
     }
-    map.setTile(x, y, (char) (FIRE + random.nextInt(4)));
+  }
+
+  /** Sets a zone center on fire, unless it is that of an empty zone that is spared. */
+  private void burnZone(int x, int y, int center) {
+    if (ruins.isSpared(center)) {
+      return;
+    }
+    zones.kill(x, y, center);
+    if (center > IZB) { // explode
+      spawner.explode(x, y);
+    }
+    map.setTile(x, y, (char) ruins.ruinOf(center).orElseGet(this::fire));
+  }
+
+  private int fire() {
+    return FIRE + random.nextInt(4);
   }
 }

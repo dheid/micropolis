@@ -24,6 +24,7 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.foundation.view.SpriteView;
+import micropolisj.gameplay.disaster.Ruins;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.sprite.CrashReports;
 import micropolisj.gameplay.sprite.SpriteSpawner;
@@ -78,6 +79,7 @@ public abstract class Sprite implements SpriteView {
   private final MapEvents mapEvents;
   private final SpriteSpawner spawner;
   private final Zones zones;
+  private final Ruins ruins;
 
   public Sprite(CityParts parts, SpriteKind kind) {
     map = parts.getMap();
@@ -88,6 +90,7 @@ public abstract class Sprite implements SpriteView {
     mapEvents = parts.getMapEvents();
     spawner = parts.getSpawner();
     zones = parts.getZones();
+    ruins = new Ruins(parts.getSettings());
     this.kind = kind;
   }
 
@@ -233,16 +236,17 @@ public abstract class Sprite implements SpriteView {
     if (!isCombustible(t)) {
       return; // cannot destroy it
     }
+    int wreck = checkWet(t) ? RIVER : TINYEXP;
     if (isZoneCenter(t)) {
+      if (ruins.isSpared(t)) {
+        return;
+      }
       zones.kill(xpos, ypos, t);
       if (t > RZB) {
         spawner.explode(xpos, ypos);
       }
+      wreck = ruins.ruinOf(t).orElse(wreck);
     }
-    if (checkWet(t)) {
-      map.setTile(xpos, ypos, RIVER);
-    } else {
-      map.setTile(xpos, ypos, TINYEXP);
-    }
+    map.setTile(xpos, ypos, (char) wreck);
   }
 }

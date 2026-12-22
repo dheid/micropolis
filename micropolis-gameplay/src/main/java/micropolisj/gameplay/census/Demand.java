@@ -8,11 +8,13 @@
 
 package micropolisj.gameplay.census;
 
+import java.util.function.Predicate;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.statistics.History;
 
 /**
@@ -22,11 +24,6 @@ import micropolisj.gameplay.statistics.History;
 public final class Demand implements DemandView {
   private static final int MAX_COM_VALVE = 1500;
   private static final int MAX_IND_VALVE = 1500;
-
-  /** How fast the demand follows the ratio of projected to present population. */
-  private static final int VALVE_SPEED = 600;
-
-  private static final double MAX_RATIO = 2.0;
 
   private static final int[] TAX_TABLE = {
     200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
@@ -57,22 +54,20 @@ public final class Demand implements DemandView {
 
   /** Moves the valves towards the population the job and housing market would support. */
   public void update(
-      CensusView census, History history, int taxEffect, int gameLevel, PortTrade trade) {
+      CensusView census, History history, int taxEffect, int gameLevel, Predicate<CityRule> rules) {
     totalPopulation = countPopulation(census);
-    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel, trade);
+    DemandForecast forecast =
+        DemandForecast.forecast(census, history, gameLevel, PortTrade.countedIn(census, rules));
     int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
 
-    resValve = moved(resValve, forecast.residential(), taxBonus);
-    comValve = moved(comValve, forecast.commercial(), taxBonus);
-    indValve = moved(indValve, forecast.industrial(), taxBonus);
+    ValveStep step =
+        rules.test(CityRule.DEMAND_TURNS_QUICKLY) ? ValveMovement::turned : ValveMovement::moved;
+    resValve = step.apply(resValve, forecast.residential(), taxBonus);
+    comValve = step.apply(comValve, forecast.commercial(), taxBonus);
+    indValve = step.apply(indValve, forecast.industrial(), taxBonus);
 
     clampValves();
     applyCaps();
-  }
-
-  /** The fraction is cut off from the new valve, not from its change, as in the original. */
-  private static int moved(int valve, double ratio, int taxBonus) {
-    return (int) (valve + (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus);
   }
 
   private void clampValves() {

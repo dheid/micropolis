@@ -40,6 +40,7 @@ class RuleGroupTest {
             CityRule.EARTHQUAKE_NOTICE,
             CityRule.GAUSSIAN_POLLUTION,
             CityRule.FIRE_CONTAINMENT,
+            CityRule.RUINED_ZONES_REGROW,
             CityRule.PROTECTED_REACTORS,
             CityRule.RADIATION_CLEANUP);
   }

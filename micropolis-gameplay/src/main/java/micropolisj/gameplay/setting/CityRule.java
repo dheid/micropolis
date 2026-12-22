@@ -122,7 +122,40 @@ public enum CityRule {
    * A zone that a tool action of the player connects to a plant, or cuts off, gets or loses its
    * power at once instead of with the scans of the next two weeks (#1371).
    */
-  POWER_FLOWS_AT_ONCE(28);
+  POWER_FLOWS_AT_ONCE(28),
+
+  /**
+   * A trip that finds no destination from the first road around its zone is tried from the other
+   * roads around it; needs {@link #CHEAPEST_ROUTES} (#1412).
+   */
+  TRIPS_USE_ALL_ROADS(29),
+
+  /** A demand moves three times as fast while it is on its way back to 0 (#1385). */
+  DEMAND_TURNS_QUICKLY(30),
+
+  /**
+   * A stadium, seaport or airport lifts the cap of its demand within a week of being ready, not
+   * only when the advisor looks for it (#1379).
+   */
+  LANDMARKS_LIFT_AT_ONCE(32),
+
+  /**
+   * With a police and a fire station and both departments at full strength, the tax rate pulls the
+   * demand down as if it were one percent lower (#1374).
+   */
+  SERVICES_ATTRACT(34),
+
+  /**
+   * A residential or industrial zone with residents or work grows only while its trips can reach a
+   * destination, also in a step without a trip; needs {@link #CHEAPEST_ROUTES} (#1372).
+   */
+  REACHABLE_DESTINATIONS(31),
+
+  /**
+   * A residential, commercial or industrial zone whose center is hit by fire, a flood, a monster or
+   * a tornado stays zoned: it is empty and grows again (#1411).
+   */
+  RUINED_ZONES_REGROW(39);
 
   @Getter private final int bit;
 }
