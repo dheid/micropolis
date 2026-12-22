@@ -25,7 +25,10 @@ which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md
   .claude/scripts/gradle.sh :<module>:build :<module>:build --warning-mode=fail
   ```
 
-  Run it in the foreground with a timeout of 10 minutes, never with `sleep` in a loop. Do not merge.
+  The tool moves it to the background after 3 minutes, whatever timeout you give, and nothing wakes you when it ends: call
+  `.claude/scripts/wait-run.sh`, again as long as it says `RUNNING`. It prints the output of the build and exits with its
+  status. Never use `sleep` or a loop of your own, never start the build a second time, and do not end your turn before
+  you have the result. Do not merge.
 
 - **Report** in at most ten lines: branch and commit, changed files, the red line of each new test, the build command and
   its exit code, pictures, learnings, and what is open or was not checked.

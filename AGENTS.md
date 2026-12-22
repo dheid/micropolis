@@ -143,8 +143,14 @@ own `grep` and `tail` filters hid the reason of about 4 of 10 failed builds, so 
 instead of building again.
 
 **Never wait with `sleep` or a polling loop.** Run a build in the foreground with the longest timeout of the tool (10
-minutes); one that takes longer runs in the background, and its end wakes the session. The same holds for CI: the app reports failures, so do not
+minutes); one that takes longer runs in the background, and its end wakes the main session. The tool moves every command of a
+subagent to the background after 3 minutes, whatever its timeout, and nothing wakes a subagent: it calls
+`.claude/scripts/wait-run.sh`, again as long as that says `RUNNING`. The same holds for CI: the app reports failures, so do not
 watch runs (`gh run watch`, `gh pr checks --watch`).
+
+**Prove that something still runs before you say so**, and name its last sign of life: `.claude/scripts/wait-run.sh 0` for a
+run of `gradle.sh` or `quick-check.sh`, the process and its output file for anything else. Agents reported a hung test and a command that had already failed
+as running until the maintainer asked. A test that hangs fails by itself after 5 minutes, at the latest after 10 ([docs/BUILD.md](docs/BUILD.md#tests-that-hang)).
 
 **Coverage**: each gate (`coverageGate { minimumLineCoverage }` in the `build.gradle.kts` of the module, the only place
 that states the number) counts the tests of the module itself over all its packages. The gates of the window and the
@@ -863,5 +869,6 @@ every session needs:
   the compose module and keep one call in `MainWindow`.
 - Every request sends the whole context again (about 200,000 tokens on average), so its number decides the costs: put all
   searches and reads you can already name into one message or one command, and read a file once in the range you need.
-- The working directory carries over between shell calls of an agent – start each command with `cd <worktree> &&`.
+- A `cd` lasts for the next shell call only in the main session and only inside the folders of the session; otherwise the shell
+  is back in its start folder – start each command with `cd <worktree> &&`.
 

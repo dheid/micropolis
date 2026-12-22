@@ -6,6 +6,9 @@
 # Usage: quick-check.sh <module> [--arch] [--tests <pattern>]
 set -uo pipefail
 module="${1:?usage: quick-check.sh <module> [--arch] [--tests <pattern>]}"
+# shellcheck source=.claude/scripts/record-run.sh
+source "$(dirname "${BASH_SOURCE[0]}")/record-run.sh"
+record_run "$@"
 shift
 architecture=false
 if [ "${1:-}" = "--arch" ]; then

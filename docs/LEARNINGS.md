@@ -551,7 +551,11 @@ a general rule, and delete it once it is fixed or no longer true.
 
 - 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
   reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
-  `NO TEST MATCHED --tests` means a green build that checked nothing.
+  `NO TEST MATCHED --tests` means a green build that checked nothing. Run it unfiltered: half of the first 1,100 runs were piped
+  into `tail` or `grep` all the same, and about 150 of them lost the line with the result.
+- 2026-12-22 – `.claude/scripts/wait-run.sh [seconds]` waits for the run of `gradle.sh` or `quick-check.sh` of this checkout and says
+  whether it ended (with its output and status), is `RUNNING` (with the age of the last output) or `DIED` – use it when the
+  tool moved a build to the background, and with `0` before reporting that a build still runs.
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` lets Error Prone fix the mechanical
   findings, prints the others of the compiler, PMD and SpotBugs and then runs the tests (and the coverage gate, without `--tests`) of one module, with
   `--arch` also the architecture tests of distribution – run it after each larger step
@@ -575,8 +579,9 @@ a general rule, and delete it once it is fixed or no longer true.
   Compose UI test.
 - 2026-12-20 – Killing the `java` of a measurement under `xvfb-run` left its Xvfb server running (38 of them after one
   session) – end the whole process group, and look at `pgrep -x Xvfb` and `pgrep -af micropolis` after every series.
-- 2026-12-18 – In an agent shell the working directory carries over between Bash calls, so a `cd` into a subfolder
-  makes later relative paths wrong – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
+- 2026-12-18 – In the main session a `cd` carries over to the next Bash call as long as it stays inside the folders of the
+  session, so a `cd` into a subfolder makes later relative paths wrong; after a `cd` out of them, and in a subagent, the
+  shell starts in its start folder again – start each command with `cd <worktree> &&`, and replace blocks with `Edit` or
   `sd`, never with `perl -0pi` (search-replace skill).
 - 2026-12-19 – Reviewing many issues against the code cost minutes of `gh` calls and shell loops – `.claude/scripts/issues-sync.sh
   pull <milestone> <dir>` downloads the open issue bodies once, `check <dir>` lists the files and classes they name that the code
