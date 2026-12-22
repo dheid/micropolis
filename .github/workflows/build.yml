@@ -127,8 +127,8 @@ jobs:
           retention-days: 30
       - name: Check that a new commit reuses the tests
         # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
-        # "Gradle CI caches"). Pull requests check only the modules of part 1, because part 2 ends last. Runs after
-        # the game cache is saved, so that pull requests need not wait for it.
+        # "Gradle CI caches"). Pull requests check only the modules of part 1. Runs after the game cache
+        # is saved, so that pull requests need not wait for it.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
@@ -162,9 +162,9 @@ jobs:
           retention-days: 1
 
   linux-part:
-    # Pull requests build Linux in two parts at the same time, cut as the Windows build, and restore the outputs
-    # that the Linux build of main saved, so that only what the change affects runs again (docs/BUILD.md,
-    # "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
+    # Pull requests build Linux in two parts at the same time, cut differently from the Windows build because the
+    # Compose tests are faster here, and restore the outputs that the Linux build of main saved, so that only what
+    # the change affects runs again (docs/BUILD.md, "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
     name: Linux build (part ${{ matrix.part }})
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -191,33 +191,36 @@ jobs:
           game-cache: read
           game-cache-name: build
       - name: Build, test and check coverage
-        # Part 1 builds and tests the headless modules, part 2 builds everything and tests the rest. The aggregated
-        # coverage report needs the tests of both parts, so only main writes it.
+        # Part 2 builds and tests the modules with Compose, part 1 builds everything and tests the rest, new modules
+        # included. The aggregated coverage report needs the tests of both parts, so only main writes it.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         env:
           PART: ${{ matrix.part }}
-          PART_1_MODULES: >-
-            micropolis-foundation micropolis-testing micropolis-gameplay
-            micropolis-presentation-client micropolis-presentation-playtest
+          PART_2_MODULES: >-
+            micropolis-presentation-compose micropolis-presentation-painter micropolis-presentation-window
         run: |
           tasks=()
-          for module in $PART_1_MODULES; do
-            if [ "$PART" = 1 ]; then
+          for module in $PART_2_MODULES; do
+            if [ "$PART" = 2 ]; then
               tasks+=(":$module:build")
+              continue
+            fi
+            tasks+=(-x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
+            if [ "$module" = micropolis-presentation-compose ]; then
+              tasks+=(-x ":$module:jvmTest")
             else
-              tasks+=(-x ":$module:test" -x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
+              tasks+=(-x ":$module:test" -x ":$module:compileTestJava")
             fi
           done
-          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
+          [ "$PART" = 1 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
           ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
-          # Part 2 ends last, so main checks its modules after the merge (step "Check that a new commit reuses the
-          # tests").
+          # Main checks the modules of part 2 after the merge (step "Check that a new commit reuses the tests").
           [ "$PART" = 2 ] && exit 0
           # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
           # "Gradle CI caches"). The same build once more as another commit takes seconds while that holds.
