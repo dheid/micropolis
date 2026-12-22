@@ -1,5 +1,38 @@
 # Changelog
 
+## [3.6.0](https://github.com/dheid/micropolis/compare/v3.5.0...v3.6.0) (2026-12-22)
+
+
+### Features
+
+* add a rules dialog and fix power, query card and bulldozer ([#1377](https://github.com/dheid/micropolis/issues/1377)) ([b1887db](https://github.com/dheid/micropolis/commit/b1887dbc371a7a5babe882937db9d2b5412814ac))
+* add loans and the rail road rule to the modern mode ([#1325](https://github.com/dheid/micropolis/issues/1325)) ([ee88835](https://github.com/dheid/micropolis/commit/ee8883549defe01be8c8bfc47998c73e33a31b46))
+* add six fair rules for demand, trips, services and ruins ([#1416](https://github.com/dheid/micropolis/issues/1416)) ([0af514e](https://github.com/dheid/micropolis/commit/0af514e1f8cc1f6209dc718138691a44476cc889))
+* add ten rules that make the modern mode fairer ([#1423](https://github.com/dheid/micropolis/issues/1423)) ([67e2ae1](https://github.com/dheid/micropolis/commit/67e2ae18db7f60cbf3a818ea08b0650a070d0e1e))
+* add the fair rules of the modern mode ([#1366](https://github.com/dheid/micropolis/issues/1366)) ([2c3d627](https://github.com/dheid/micropolis/commit/2c3d6277fefe664f127be0680eaa0c16904d1dbe))
+* add two fair rules for zones and a tax line in the budget ([#1421](https://github.com/dheid/micropolis/issues/1421)) ([f687ce0](https://github.com/dheid/micropolis/commit/f687ce058f8464aa4d1cd8da644855ce2c27eca6))
+* film the map effects with the playtest ([#1425](https://github.com/dheid/micropolis/issues/1425)) ([cdd46c6](https://github.com/dheid/micropolis/commit/cdd46c658af49a6629f7103595c5f976c3ba2c1b))
+* make the mini map overlays slightly transparent ([#1430](https://github.com/dheid/micropolis/issues/1430)) ([7989181](https://github.com/dheid/micropolis/commit/7989181d410e6dd375f38b101d936180663ce287))
+* make the traffic of the modern mode readable and plannable ([#1364](https://github.com/dheid/micropolis/issues/1364)) ([f5018f9](https://github.com/dheid/micropolis/commit/f5018f965fdcc3487aebd22a646a38dd69e51e1a))
+* redesign the notice card of city messages ([#1432](https://github.com/dheid/micropolis/issues/1432)) ([fe7be4b](https://github.com/dheid/micropolis/commit/fe7be4bdc80d9d77bb089579c0196101a05be968))
+* redraw zoomed-in pixel art with smooth edges in the modern mode ([#1327](https://github.com/dheid/micropolis/issues/1327)) ([acf8a1e](https://github.com/dheid/micropolis/commit/acf8a1ef963eb270900ace542e150cebc772888d))
+* show mini map vehicles and silence tool names by default ([#1429](https://github.com/dheid/micropolis/issues/1429)) ([d7688e8](https://github.com/dheid/micropolis/commit/d7688e846a078c82c2b146b54f250fd1f1ad7d9b))
+* show the causes behind what happens in the city ([#1426](https://github.com/dheid/micropolis/issues/1426)) ([fc4e478](https://github.com/dheid/micropolis/commit/fc4e47859aaf2f44431c4af1e452ed855036300f))
+
+
+### Bug Fixes
+
+* give the modern mode pictures on the website one height ([#1431](https://github.com/dheid/micropolis/issues/1431)) ([2548698](https://github.com/dheid/micropolis/commit/2548698259bc077904fddbb7cdb384b4d6e5c78c))
+* let new streets take trips off jammed ones ([#1424](https://github.com/dheid/micropolis/issues/1424)) ([bb12ed3](https://github.com/dheid/micropolis/commit/bb12ed372e709ecff2ef3f2ea5eee526f161e01a))
+* query no longer calls a powered stadium dark during a game ([#1428](https://github.com/dheid/micropolis/issues/1428)) ([665f3b8](https://github.com/dheid/micropolis/commit/665f3b8d049d8fa454586eddb2d8a56b1ff938e0))
+* start with disasters switched off ([#1408](https://github.com/dheid/micropolis/issues/1408)) ([bd4008d](https://github.com/dheid/micropolis/commit/bd4008dca9a8a4cd6316ec604928da39b119ea97))
+
+
+### Performance Improvements
+
+* draw map tiles on demand and cut the CPU load of tests ([#1414](https://github.com/dheid/micropolis/issues/1414)) ([233ccdb](https://github.com/dheid/micropolis/commit/233ccdbd69ffff337af459b1e976ac743851a977))
+* speed up the simulation step and the Gradle build ([#1433](https://github.com/dheid/micropolis/issues/1433)) ([f41a207](https://github.com/dheid/micropolis/commit/f41a207b0e5a41d9e0fc99e74ca58589f8769956))
+
 ## [3.5.0](https://github.com/dheid/micropolis/compare/v3.4.0...v3.5.0) (2026-12-21)
 
 

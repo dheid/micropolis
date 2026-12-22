@@ -23,7 +23,7 @@ class EnergyArchitectureTest {
   private static final Set<String> MAY_WAIT_ON_THEIR_OWN =
       Set.of(
           // The one timer behind Scheduler: it waits with delay() for the next due task.
-          "micropolisj.presentation.compose.window.EventThreadScheduler",
+          "micropolisj.presentation.compose.timing.EventThreadScheduler",
           // One-shot delay that ends the highlight of the pointed-at zone, no repetition.
           "micropolisj.presentation.compose.sidepanel.SidePanelScreen",
           // Three one-shot delays after a dialog was sized, which catch a late title bar.
