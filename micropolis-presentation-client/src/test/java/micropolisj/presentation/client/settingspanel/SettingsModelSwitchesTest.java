@@ -15,7 +15,7 @@ class SettingsModelSwitchesTest {
     model.setResumeLastCity(true);
     model.setUndo(true);
     model.setCityClassProgress(true);
-    model.setMiniMapVehicles(true);
+    model.setToolSounds(true);
 
     assertThat(model.getOptions())
         .isEqualTo(
@@ -24,7 +24,7 @@ class SettingsModelSwitchesTest {
                 .withResumeLastCity(true)
                 .withUndo(true)
                 .withCityClassProgress(true)
-                .withMiniMapVehicles(true));
+                .withToolSounds(true));
   }
 
   @Test
@@ -32,20 +32,20 @@ class SettingsModelSwitchesTest {
     model.setAutosave(false);
     model.setCheckpoint(false);
     model.setPauseInBackground(false);
+    model.setMiniMapVehicles(false);
     model.setPieMenu(false);
-    model.setToolSounds(false);
     model.setUpdateCheck(true);
     model.setZoom(32);
 
     assertThat(model.getOptions())
         .isEqualTo(
             GameOptions.defaults()
-                .withToolSounds(false)
                 .withUpdateCheck(true)
                 .withAutosave(false)
                 .withCheckpoint(false)
                 .withPauseInBackground(false)
                 .withPieMenu(false)
+                .withMiniMapVehicles(false)
                 .withZoom(32));
   }
 

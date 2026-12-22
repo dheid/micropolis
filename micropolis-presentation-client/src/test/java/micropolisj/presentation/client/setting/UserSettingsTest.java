@@ -85,10 +85,8 @@ class UserSettingsTest {
   }
 
   @Test
-  void playsToolNamesByDefaultForPlayersWhoMutedOnlyTheOldSoundSwitch() {
-    store.storeBoolean("sound", false);
-
-    assertThat(new UserSettings(store).getOptions().toolSounds()).isTrue();
+  void keepsToolNamesSilentByDefault() {
+    assertThat(new UserSettings(store).getOptions().toolSounds()).isFalse();
   }
 
   @Test

@@ -17,7 +17,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ false,
-                /* toolSounds= */ true,
+                /* toolSounds= */ false,
                 0,
                 "",
                 16,
@@ -38,7 +38,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
-                /* miniMapVehicles= */ false,
+                /* miniMapVehicles= */ true,
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
@@ -51,7 +51,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ true,
-                /* toolSounds= */ true,
+                /* toolSounds= */ false,
                 0,
                 "",
                 16,
@@ -72,7 +72,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
-                /* miniMapVehicles= */ false,
+                /* miniMapVehicles= */ true,
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
@@ -85,7 +85,7 @@ class GameOptionsTest {
         .isEqualTo(
             new GameOptions(
                 /* sound= */ true,
-                /* toolSounds= */ true,
+                /* toolSounds= */ false,
                 2,
                 "",
                 24,
@@ -106,7 +106,7 @@ class GameOptionsTest {
                 /* pieMenu= */ true,
                 /* updateCheck= */ false,
                 /* cityClassProgress= */ false,
-                /* miniMapVehicles= */ false,
+                /* miniMapVehicles= */ true,
                 GameMode.MODERN,
                 /* switchedOff= */ Set.of(),
                 EffectQuality.HIGH,
