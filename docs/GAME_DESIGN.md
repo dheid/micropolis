@@ -169,6 +169,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1385](https://github.com/dheid/micropolis/issues/1385)): while a demand is on its way back to 0, it moves three
     times as fast and stops at 0; away from 0 it moves as in the original. A player who removes the cause, for example
     lowers the taxes, sees the answer within months. The original creeps back from its lower limit.
+  - Landmarks lift their cap at once (`CityRule.LANDMARKS_LIFT_AT_ONCE`,
+    [#1379](https://github.com/dheid/micropolis/issues/1379)): every week, a stadium, seaport or airport that the
+    census counts lifts the cap of its demand, with `WORKING_LANDMARKS` only a powered one. The original notices it
+    only when the advisor looks for it, up to 64 weeks later. Caps are still set only in those weeks.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

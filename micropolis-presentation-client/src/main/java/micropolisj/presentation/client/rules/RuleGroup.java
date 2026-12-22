@@ -30,6 +30,7 @@ public enum RuleGroup {
               CityRule.VISITS_DRIVE_GROWTH,
               CityRule.DEMAND_TURNS_QUICKLY,
               CityRule.WORKING_LANDMARKS,
+              CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
               CityRule.VALUED_PUBLIC_BUILDINGS,
               CityRule.STEADY_ZONES,

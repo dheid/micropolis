@@ -125,7 +125,13 @@ public enum CityRule {
   POWER_FLOWS_AT_ONCE(28),
 
   /** A demand moves three times as fast while it is on its way back to 0 (#1385). */
-  DEMAND_TURNS_QUICKLY(30);
+  DEMAND_TURNS_QUICKLY(30),
+
+  /**
+   * A stadium, seaport or airport lifts the cap of its demand within a week of being ready, not
+   * only when the advisor looks for it (#1379).
+   */
+  LANDMARKS_LIFT_AT_ONCE(32);
 
   @Getter private final int bit;
 }
