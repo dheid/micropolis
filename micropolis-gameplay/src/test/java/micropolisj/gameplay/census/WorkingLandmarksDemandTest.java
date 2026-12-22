@@ -9,6 +9,7 @@ import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.statistics.History;
 import org.junit.jupiter.api.Test;
 
 class WorkingLandmarksDemandTest {
@@ -22,12 +23,11 @@ class WorkingLandmarksDemandTest {
 
   private Advisor advisorWith(boolean ruleOn) {
     return new Advisor(
-        census,
+        new CityReadings(census, new PowerTally(), new History()),
         demand,
         new CityBudget(),
         new CityEvents(),
         rule -> ruleOn && rule == CityRule.WORKING_LANDMARKS,
-        new PowerTally(),
         () -> GameMode.MODERN);
   }
 

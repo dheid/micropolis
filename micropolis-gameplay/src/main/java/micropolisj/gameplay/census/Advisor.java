@@ -13,7 +13,6 @@ import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusCounter;
-import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
@@ -22,18 +21,16 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
-import micropolisj.gameplay.view.PowerSupply;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the player about growth milestones and the problems of the city. */
 @RequiredArgsConstructor
 public final class Advisor implements Checkpointed {
-  private final CensusView census;
+  private final CityReadings readings;
   private final Demand demand;
   private final CityBudget budget;
   private final CityEvents events;
   private final Predicate<CityRule> rules;
-  private final PowerSupply power;
   private final Supplier<GameMode> mode;
 
   /** The population as of the last check for a milestone. */
@@ -50,18 +47,17 @@ public final class Advisor implements Checkpointed {
   public void advise(CityCondition city) {
     Situation situation =
         new Situation(
-            census,
+            readings,
             budget,
             demand,
             city,
             rules.test(CityRule.RAILS_COUNT_AS_ROADS),
-            power,
             mode.get() == GameMode.MODERN);
     if (city.cityTime() % 4 == 0) {
       checkGrowth(situation);
     }
 
-    GrowthCaps caps = new GrowthCaps(census, demand, rules);
+    GrowthCaps caps = new GrowthCaps(readings.census(), demand, rules);
     caps.liftBuiltCaps();
     Advice advice = Advice.ofCityTime(city.cityTime());
     if (advice == null) {
@@ -85,9 +81,9 @@ public final class Advisor implements Checkpointed {
   private void checkGrowth(Situation situation) {
     int population =
         populationOf(
-            census.get(CensusCounter.RESIDENTIAL_POPULATION),
-            census.get(CensusCounter.COMMERCIAL_POPULATION),
-            census.get(CensusCounter.INDUSTRIAL_POPULATION));
+            readings.census().get(CensusCounter.RESIDENTIAL_POPULATION),
+            readings.census().get(CensusCounter.COMMERCIAL_POPULATION),
+            readings.census().get(CensusCounter.INDUSTRIAL_POPULATION));
     if (cityPopulation != 0) {
       MicropolisMessage milestone = milestone(cityPopulation, population);
       if (milestone != null && milestone != lastMilestone) {

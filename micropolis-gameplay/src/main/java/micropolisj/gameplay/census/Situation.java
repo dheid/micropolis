@@ -12,16 +12,14 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.economy.CityBudget;
-import micropolisj.gameplay.view.PowerSupply;
 
 /** Everything an {@link Advice} is judged by. */
 record Situation(
-    CensusView census,
+    CityReadings readings,
     CityBudget budget,
     Demand demand,
     CityCondition city,
     boolean railsCountAsRoads,
-    PowerSupply power,
     boolean isModern) {
 
   /** What the original counts as the jobs of one unit of commercial or industrial population. */
@@ -34,22 +32,26 @@ record Situation(
   private static final int POWER_WARNING_PERCENT = 90;
   private static final int FULL_PERCENT = 100;
 
+  CensusView census() {
+    return readings.census();
+  }
+
   int zoneCount() {
-    return census.get(CensusCounter.RESIDENTIAL_ZONE)
-        + census.get(CensusCounter.COMMERCIAL_ZONE)
-        + census.get(CensusCounter.INDUSTRIAL_ZONE);
+    return census().get(CensusCounter.RESIDENTIAL_ZONE)
+        + census().get(CensusCounter.COMMERCIAL_ZONE)
+        + census().get(CensusCounter.INDUSTRIAL_ZONE);
   }
 
   /** The tiles that connect zones: roads, and rails too when they count as roads. */
   int connectionCount() {
-    int roads = census.get(CensusCounter.ROAD);
-    return railsCountAsRoads ? roads + census.get(CensusCounter.RAIL) : roads;
+    int roads = census().get(CensusCounter.ROAD);
+    return railsCountAsRoads ? roads + census().get(CensusCounter.RAIL) : roads;
   }
 
   boolean hasNo(CensusCounter first, CensusCounter... others) {
-    int count = census.get(first);
+    int count = census().get(first);
     for (CensusCounter other : others) {
-      count += census.get(other);
+      count += census().get(other);
     }
     return count == 0;
   }
@@ -57,10 +59,10 @@ record Situation(
   /** Residents outnumber the jobs of the commercial and industrial buildings by a quarter. */
   boolean lacksJobs() {
     int jobs =
-        (census.get(CensusCounter.COMMERCIAL_POPULATION)
-                + census.get(CensusCounter.INDUSTRIAL_POPULATION))
+        (census().get(CensusCounter.COMMERCIAL_POPULATION)
+                + census().get(CensusCounter.INDUSTRIAL_POPULATION))
             * JOBS_PER_POPULATION_UNIT;
-    return jobs != 0 && census.get(CensusCounter.RESIDENTIAL_POPULATION) * 4L > jobs * 5L;
+    return jobs != 0 && census().get(CensusCounter.RESIDENTIAL_POPULATION) * 4L > jobs * 5L;
   }
 
   boolean isPolluted() {
@@ -69,6 +71,17 @@ record Situation(
 
   boolean isCrimeRidden() {
     return city.crimeAverage() > CRIME_LIMIT;
+  }
+
+  /** Crime rose clearly within a year but has not reached the limit of the warning about it. */
+  boolean isCrimeRising() {
+    return !isCrimeRidden() && RisingTrend.isRising(readings.history().getCrime(), CRIME_LIMIT);
+  }
+
+  /** Like {@link #isCrimeRising()}, for the pollution. */
+  boolean isPollutionRising() {
+    return !isPolluted()
+        && RisingTrend.isRising(readings.history().getPollution(), POLLUTION_LIMIT);
   }
 
   boolean isCongested() {
@@ -85,14 +98,14 @@ record Situation(
    * fullest one counts, so a full grid also silences the warning about another nearly full one.
    */
   boolean isPowerReserveLow() {
-    int percent = power.getPowerUsePercent();
+    int percent = readings.power().getPowerUsePercent();
     return percent >= POWER_WARNING_PERCENT && percent < FULL_PERCENT && !isBlackout();
   }
 
   /** Less than 70 % of the zones have power. */
   boolean isBlackout() {
-    int powered = census.get(CensusCounter.POWERED_ZONE);
-    int zones = census.get(CensusCounter.UNPOWERED_ZONE) + powered;
+    int powered = census().get(CensusCounter.POWERED_ZONE);
+    int zones = census().get(CensusCounter.UNPOWERED_ZONE) + powered;
     return zones != 0 && (double) powered / zones < 0.7;
   }
 }

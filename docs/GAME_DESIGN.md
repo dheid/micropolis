@@ -110,6 +110,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     capacity, the advisor says so in week 33 of its cycle, so that the next blackout does not come without a warning.
     With separate grids the fullest one counts (`PowerSupply.getPowerUsePercent`). A full grid is left to the brownout
     report, also while another one is nearly full, and a blackout to its advice.
+  - Rising crime and pollution are announced (modern mode, an aid and no rule,
+    [#1290](https://github.com/dheid/micropolis/issues/1290)): when the value of the history is at least a quarter above
+    that of a year ago and at least half the limit of the hard warning (crime 50, pollution 30), the advisor says so in
+    week 43 (crime) or 36 (pollution) of its cycle, so that the collapse shows a course (`RisingTrend`). While the hard
+    warning applies, only that one is told. The notice opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

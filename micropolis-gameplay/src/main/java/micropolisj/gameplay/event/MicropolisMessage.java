@@ -121,7 +121,11 @@ public enum MicropolisMessage {
   ZONES_LOST_POWER(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
 
   // the plants are nearly at their limit, which the modern mode says before zones go dark
-  POWER_RESERVE_LOW(/* useNotificationPane= */ false);
+  POWER_RESERVE_LOW(/* useNotificationPane= */ false),
+
+  // crime or pollution rose clearly within a year, which the modern mode says before citizens leave
+  CRIME_RISING(/* useNotificationPane= */ true),
+  POLLUTION_RISING(/* useNotificationPane= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

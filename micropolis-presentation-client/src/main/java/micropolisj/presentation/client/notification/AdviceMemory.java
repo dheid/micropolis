@@ -18,6 +18,8 @@ final class AdviceMemory {
       EnumSet.of(
           MicropolisMessage.HIGH_POLLUTION,
           MicropolisMessage.HIGH_CRIME,
+          MicropolisMessage.CRIME_RISING,
+          MicropolisMessage.POLLUTION_RISING,
           MicropolisMessage.HIGH_TRAFFIC);
 
   private final Map<MicropolisMessage, Integer> lastSaid = new EnumMap<>(MicropolisMessage.class);

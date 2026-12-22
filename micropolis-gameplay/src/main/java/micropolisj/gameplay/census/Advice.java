@@ -53,7 +53,9 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(32, MicropolisMessage.BLACKOUTS, Situation::isBlackout),
           modern(33, MicropolisMessage.POWER_RESERVE_LOW, Situation::isPowerReserveLow),
           new Advice(35, MicropolisMessage.HIGH_POLLUTION, Situation::isPolluted),
+          modern(36, MicropolisMessage.POLLUTION_RISING, Situation::isPollutionRising),
           new Advice(42, MicropolisMessage.HIGH_CRIME, Situation::isCrimeRidden),
+          modern(43, MicropolisMessage.CRIME_RISING, Situation::isCrimeRising),
           new Advice(
               45,
               MicropolisMessage.NEED_FIRESTATION,

@@ -57,4 +57,18 @@ class AdviceMemoryTest {
 
     assertThat(memory.isNews(MicropolisMessage.HIGH_CRIME, 164)).isTrue();
   }
+
+  @Test
+  void takesTheRepeatedWarningOfRisingCrimeAsNoNews() {
+    memory.isNews(MicropolisMessage.CRIME_RISING, 107);
+
+    assertThat(memory.isNews(MicropolisMessage.CRIME_RISING, 171)).isFalse();
+  }
+
+  @Test
+  void takesTheRepeatedWarningOfRisingPollutionAsNoNews() {
+    memory.isNews(MicropolisMessage.POLLUTION_RISING, 100);
+
+    assertThat(memory.isNews(MicropolisMessage.POLLUTION_RISING, 164)).isFalse();
+  }
 }

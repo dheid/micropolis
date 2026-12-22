@@ -1,11 +1,13 @@
 package micropolisj.presentation.client.notification;
 
 import static java.util.Map.entry;
+import static micropolisj.gameplay.event.MicropolisMessage.CRIME_RISING;
 import static micropolisj.gameplay.event.MicropolisMessage.FIRE_REPORT;
 import static micropolisj.gameplay.event.MicropolisMessage.HEAVY_TRAFFIC_REPORT;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_CRIME;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_POLLUTION;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_TRAFFIC;
+import static micropolisj.gameplay.event.MicropolisMessage.POLLUTION_RISING;
 import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_CRIME;
 import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_POLLUTION;
 import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_TRAFFIC;
@@ -26,8 +28,10 @@ public final class PlaceShower {
   private static final Map<MicropolisMessage, MapState> OVERLAYS =
       Map.ofEntries(
           entry(HIGH_POLLUTION, MapState.POLLUTE_OVERLAY),
+          entry(POLLUTION_RISING, MapState.POLLUTE_OVERLAY),
           entry(POPULATION_DROP_POLLUTION, MapState.POLLUTE_OVERLAY),
           entry(HIGH_CRIME, MapState.CRIME_OVERLAY),
+          entry(CRIME_RISING, MapState.CRIME_OVERLAY),
           entry(POPULATION_DROP_CRIME, MapState.CRIME_OVERLAY),
           entry(HIGH_TRAFFIC, MapState.TRAFFIC_OVERLAY),
           entry(HEAVY_TRAFFIC_REPORT, MapState.TRAFFIC_OVERLAY),

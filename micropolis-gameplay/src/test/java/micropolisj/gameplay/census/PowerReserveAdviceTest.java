@@ -10,6 +10,7 @@ import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.statistics.History;
 import org.junit.jupiter.api.Test;
 
 /** The warning that the power plants are nearly at their limit (#1287). */
@@ -28,7 +29,12 @@ class PowerReserveAdviceTest {
     events.subscribe(recorder);
     Advisor advisor =
         new Advisor(
-            census, new Demand(), new CityBudget(), events, rule -> false, power, () -> mode);
+            new CityReadings(census, power, new History()),
+            new Demand(),
+            new CityBudget(),
+            events,
+            rule -> false,
+            () -> mode);
     advisor.advise(new CityCondition(week, 0, 0, 0, 0));
   }
 

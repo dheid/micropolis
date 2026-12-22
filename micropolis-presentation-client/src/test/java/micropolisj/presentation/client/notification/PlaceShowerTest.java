@@ -56,4 +56,18 @@ class PlaceShowerTest {
   void hasNothingToShowForAdviceWithoutAPlace() {
     assertThat(PlaceShower.canShow(MicropolisMessage.NEED_RES, null)).isFalse();
   }
+
+  @Test
+  void showsTheCrimeMapForRisingCrime() {
+    shower.show(MicropolisMessage.CRIME_RISING, null);
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.CRIME_OVERLAY);
+  }
+
+  @Test
+  void showsThePollutionMapForRisingPollution() {
+    shower.show(MicropolisMessage.POLLUTION_RISING, null);
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.POLLUTE_OVERLAY);
+  }
 }
