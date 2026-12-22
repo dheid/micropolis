@@ -10,9 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.skiaCanvas
 import kotlinx.coroutines.delay
 import micropolisj.presentation.client.maplook.effect.EffectBeat
 import micropolisj.presentation.client.maplook.effect.FrameProbe
@@ -47,7 +46,7 @@ internal fun ParticleLayer(
   onRest: () -> Unit = {},
 ) {
   val updates = remember { mutableIntStateOf(0) }
-  val paint = remember { Paint().apply { isAntiAlias = false } }
+  val batch = remember { RectBatch() }
   val reportFrame by rememberUpdatedState(onFrame)
   val reportRest by rememberUpdatedState(onRest)
   val probe = remember { FrameProbe() }
@@ -88,15 +87,14 @@ internal fun ParticleLayer(
   Canvas(modifier.fillMaxSize()) {
     // read so that each update draws anew
     updates.intValue
-    drawIntoCanvas { canvas ->
-      field?.forEach { x, y, dot, argb ->
-        val left = x * size.width
-        val top = y * size.height
-        val edge = dot * tileSize / TILE_PIXELS
-        paint.color = Color(argb)
-        canvas.drawRect(left, top, left + edge, top + edge, paint)
-      }
+    batch.clear()
+    field?.forEach { x, y, dot, argb ->
+      val left = x * size.width
+      val top = y * size.height
+      val edge = dot * tileSize / TILE_PIXELS
+      batch.add(left, top, left + edge, top + edge, argb)
     }
+    drawIntoCanvas { batch.draw(it.skiaCanvas) }
   }
 }
 
