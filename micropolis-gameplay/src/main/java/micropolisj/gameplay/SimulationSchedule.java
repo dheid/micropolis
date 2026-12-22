@@ -139,6 +139,7 @@ final class SimulationSchedule implements SimulationStep {
   }
 
   private void decayAndAdvise() {
+    parts.getPowerGrid().getLossNotice().watch(parts.getCensus());
     OverlayScans scans = parts.getScans();
     if (parts.getClock().getScycle() % GROWTH_DECAY_INTERVAL == 0) {
       scans.getGrowthRate().decay();

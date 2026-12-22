@@ -214,6 +214,8 @@ public final class CityStorage {
     parts.getFinances().getLoan().restore(city.loan());
     // no file keeps it; a checkpoint brings its own afterwards
     parts.getDisasters().getRespite().forget();
+    // the counts of the city before would tell an outage that never happened
+    parts.getPowerGrid().getLossNotice().forget();
   }
 
   /**

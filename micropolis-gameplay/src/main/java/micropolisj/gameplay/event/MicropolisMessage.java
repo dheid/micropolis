@@ -115,7 +115,10 @@ public enum MicropolisMessage {
   UNEMPLOYMENT_SOLVED_BY_JOBS(
       /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
   HOUSING_SOLVED_BY_HOMES(
-      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false);
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+
+  // zones were cut off from the power, which the modern mode says at once and shows
+  ZONES_LOST_POWER(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

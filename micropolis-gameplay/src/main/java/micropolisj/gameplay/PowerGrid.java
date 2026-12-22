@@ -20,9 +20,11 @@ import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.power.PlantCount;
 import micropolisj.gameplay.power.PlantFinder;
+import micropolisj.gameplay.power.PowerLossNotice;
 import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.power.SeparateGrids;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.state.StateLayout;
@@ -49,6 +51,9 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
   private final boolean[][] powered;
 
   @Getter private final List<CityLocation> plants = new ArrayList<>();
+
+  /** Says when zones lose their power. */
+  @Getter private final PowerLossNotice lossNotice;
 
   /**
    * The places in {@link #plants} that {@link #addPlant} added, so that a repeated scan adds none.
@@ -82,6 +87,8 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
     branches = new int[map.getHeight() * map.getWidth() + 1];
     nearestWalk = new NearestPowerWalk(map);
     separateGrids = new SeparateGrids(map);
+    lossNotice =
+        new PowerLossNotice(map, events, () -> settings.getOptions().mode() == GameMode.MODERN);
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */

@@ -319,9 +319,12 @@ helped. **Praise for Solved Problems** in the settings switches this off.
 When the population falls by a tenth or more within four weeks, the game names the most likely cause (no power, too
 few jobs, pollution, crime, traffic or taxes) and what to do about it.
 
+In the modern mode the game also says at once when three or more zones lose their power, with a button that shows them
+on the map and the power grid. **Explain Problems** in the settings switches this off too.
+
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
-to do about each. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches both explanations off.
+to do about each. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city

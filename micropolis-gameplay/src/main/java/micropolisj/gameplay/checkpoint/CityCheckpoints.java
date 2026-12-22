@@ -79,7 +79,12 @@ public final class CityCheckpoints {
                 state.since(
                     StateLayout.DISASTER_RESPITE,
                     parts.getDisasters().getRespite(),
-                    parts.getDisasters().getRespite()::forget));
+                    parts.getDisasters().getRespite()::forget),
+            state ->
+                state.since(
+                    StateLayout.ZONE_POWER_COUNTS,
+                    parts.getPowerGrid().getLossNotice(),
+                    parts.getPowerGrid().getLossNotice()::forget));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

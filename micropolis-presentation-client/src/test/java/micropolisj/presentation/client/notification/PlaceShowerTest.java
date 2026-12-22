@@ -41,6 +41,13 @@ class PlaceShowerTest {
   }
 
   @Test
+  void showsThePowerGridForZonesThatLostPower() {
+    shower.show(MicropolisMessage.ZONES_LOST_POWER, new CityLocation(30, 24));
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.POWER_OVERLAY);
+  }
+
+  @Test
   void hasSomethingToShowForAProblemWithoutAPlace() {
     assertThat(PlaceShower.canShow(MicropolisMessage.HIGH_POLLUTION, null)).isTrue();
   }

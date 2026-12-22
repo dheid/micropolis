@@ -73,10 +73,13 @@ public enum StateLayout {
   TAX_RATE(19),
 
   /** Adds when the last disaster struck by chance (#1300). */
-  DISASTER_RESPITE(20);
+  DISASTER_RESPITE(20),
+
+  /** Adds the counts of the zones with and without power, which tell an outage (#1400). */
+  ZONE_POWER_COUNTS(21);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = DISASTER_RESPITE;
+  public static final StateLayout CURRENT = ZONE_POWER_COUNTS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,
