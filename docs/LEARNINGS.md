@@ -185,9 +185,6 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-19 – A Compose `DialogWindow` composed outside the content of the `Window` has no owner, and AWT treats a
   modal dialog without an owner as modeless, so the game stayed usable behind its dialogs – `Dialogs` is an extension of
   `FrameWindowScope`; give every new window or native dialog an owner.
-- 2026-12-19 – CI draws with DejaVu, which is wider than the fonts of a desktop, so a width test of a composable can
-  pass locally and fail in CI – point `FONTCONFIG_FILE` to a `fonts.conf` whose only `<dir>` is
-  `/usr/share/fonts/truetype/dejavu` and run the test with `--rerun`.
 - 2026-12-19 – Material3's `DropdownMenuItem` stops at 280 dp, so a longer entry wrapped and was clipped in a
   one-control-high row (German Options menu, #997) – menus use `MenuItem` in `GameMenuBar.kt`, which grows to its text.
 - 2026-12-19 – A multiline text field in a dialog types Tab as a character and lets the Enter of a new line reach
@@ -332,9 +329,9 @@ a general rule, and delete it once it is fixed or no longer true.
   the narrowest width.
 - 2026-12-21 – A pixel test of the large map must check a pixel away from the query card, which is drawn at the tile of
   the answer (`CityMapRouteLineTest`).
-- 2026-12-21 – The game ships no font, so a text test measures the system's default: wider DejaVu Sans on the CI
-  runners than Noto Sans locally, and `RulesWrapTest` passed locally and failed in CI – run a test that checks line
-  breaks also with `FONTCONFIG_FILE` pointing to a fontconfig file that prepends `DejaVu Sans` to `sans-serif`.
+- 2026-12-22 – The game ships no font, so width tests measured the Noto Sans of a desktop locally and the wider DejaVu
+  Sans in CI, and failed only there (`RulesWrapTest`, `StatusBarLightWidthTest`) – on Linux every test task now draws in
+  DejaVu ([BUILD.md](BUILD.md#fonts-of-the-tests)); a limit measured in the running game still needs room for that font.
 - 2026-12-21 – Find a text field in a Compose test with `hasSetTextAction()`, not by its English text, or the test fails
   in other locales; a text field without a label needs a fixed height (56 dp), or a dialog grows by 2 px while typing.
 - 2026-12-21 – Under strong skipping a composable redraws only for a new parameter – hand it a fresh immutable view
@@ -351,7 +348,7 @@ a general rule, and delete it once it is fixed or no longer true.
   with a discarded change.
 - 2026-12-22 – `performScrollTo` never returned for a row inside a sideways and a downward scroll with DejaVu, and no
   timeout of the test ends that loop – bring the row into view with `requestFocus()`, as the keyboard does
-  (`GraphNarrowPaneTest`). Run a new width or height test once with the CI font (`FONTCONFIG_FILE`, see above).
+  (`GraphNarrowPaneTest`).
 
 ## Coverage gates
 

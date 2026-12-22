@@ -393,6 +393,16 @@ gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
 awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
 ```
 
+## Fonts of the tests
+
+The game draws in the font of the system (maintainer decision: no font dependency), so the width of a text depends on
+the machine. On Linux all test tasks therefore see only DejaVu Sans and DejaVu Sans Mono, through `FONTCONFIG_FILE` and
+[`gradle/test-fonts.conf`](../gradle/test-fonts.conf): the fonts of the CI runners, so that a width or height test gives
+the same result on a desktop as in CI. DejaVu is wider than most fonts of a desktop, so what fits in the tests fits
+there too. The tests need these fonts installed (`fonts-dejavu-core` on Debian and Ubuntu, `ttf-dejavu` on Arch). They
+have no Japanese, Chinese, Hindi or Bengali letters, so these texts are measured as boxes, as in CI. macOS and Windows
+do not read the file and use their own fonts.
+
 ## Static analysis
 
 - The compiler runs `-Xlint:all` without the lints that contradict AGENTS.md, Error Prone with additional opt-in checks and

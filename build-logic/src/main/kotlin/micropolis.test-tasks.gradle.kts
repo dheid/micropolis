@@ -16,6 +16,9 @@ val skipPlatformIndependentChecks =
 // path
 val loggingConfiguration = "../gradle/test-logging.properties"
 
+// The one font of the tests on Linux, the same on a desktop as in CI. Other systems do not read it.
+val fontConfiguration = "../gradle/test-fonts.conf"
+
 // The commit hash in the gameplay module's build.properties changes with every commit. No test
 // depends on it, so it stays out of the cache keys of the tests; otherwise the tests of gameplay
 // and
@@ -59,6 +62,10 @@ tasks.withType<Test>().configureEach {
   systemProperty("java.awt.headless", "true")
   systemProperty("java.util.logging.config.file", loggingConfiguration)
   inputs.file(loggingConfiguration).withPathSensitivity(PathSensitivity.RELATIVE)
+  // absolute, because fontconfig looks up a relative path in its own directory; the environment is
+  // no input of the task, so the path stays out of the cache key
+  environment("FONTCONFIG_FILE", file(fontConfiguration).canonicalPath)
+  inputs.file(fontConfiguration).withPathSensitivity(PathSensitivity.RELATIVE)
   // ArchUnit logs through SLF4J; without a provider SLF4J warns on every test run
   systemProperty("slf4j.internal.verbosity", "ERROR")
   // Jazzer's hooks only help while fuzzing; replaying the seeds, they slow the fuzz tests down
