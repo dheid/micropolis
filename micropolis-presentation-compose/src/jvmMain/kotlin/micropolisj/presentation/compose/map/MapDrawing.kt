@@ -107,9 +107,12 @@ internal fun DrawScope.drawGroup(
 ) {
   inMapPixels(scene, pixelScale) {
     when (group) {
-      MapGroup.TILES -> drawTiles(scene, shownPart(scene, pixelScale))
-      MapGroup.GROUND -> {
+      MapGroup.TILES -> {
+        drawTiles(scene, shownPart(scene, pixelScale))
+        // blends with the tiles, so it is drawn with them: a group kept apart has none below
         drawGround(scene)
+      }
+      MapGroup.GROUND -> {
         drawWaterDepth(scene)
         drawBuildingShadows(scene)
       }

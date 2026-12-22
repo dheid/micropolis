@@ -7,12 +7,20 @@ package micropolisj.presentation.compose.map.layers
  */
 internal enum class MapGroup(
   /** Whether the group stays sharp above the post effects. */
-  val isAboveEffects: Boolean = false
+  val isAboveEffects: Boolean = false,
+  /**
+   * Whether the group may be kept as a texture: it draws with plain source-over only, so that drawn
+   * apart and then over the groups below it looks as when drawn onto them.
+   */
+  val isKeepable: Boolean = false,
 ) {
-  /** The tiles: changed tiles, the next images of the loops and their blend, the dark windows. */
-  TILES,
-  /** Ground, depth and the shadows of the buildings: changed tiles and the glitter of the water. */
-  GROUND,
+  /**
+   * The tiles and the variation of the ground: changed tiles, the next images of the loops and
+   * their blend, the dark windows.
+   */
+  TILES(isKeepable = true),
+  /** Water depth and the shadows of the buildings: changed tiles and the glitter of the water. */
+  GROUND(isKeepable = true),
   /** Cloud shadows and smog: the drift of the clouds, which leaves the ground below as it is. */
   SHADE,
   /** Flow lines, fire, radiation, lamps, mirror and bounces: their own clocks. */

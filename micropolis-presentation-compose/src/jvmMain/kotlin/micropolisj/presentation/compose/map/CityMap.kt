@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -92,6 +93,7 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker
+import micropolisj.presentation.compose.map.layers.KeptPicture
 import micropolisj.presentation.compose.map.layers.LocalMapProbe
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.HazeLook
@@ -317,6 +319,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           state.postEffects.takeIf { gpu }.orEmpty(),
           state.pictures,
           pixelScale,
+          keeps = gpu,
+          millis = state.millis,
           observe = { group ->
             probe.drew(group)
             // what the passes of the group read besides what the scene asks for while they draw
@@ -478,17 +482,26 @@ internal fun MapCanvases(
   pictures: MapPictures,
   pixelScale: Float,
   observe: (MapGroup) -> Unit = {},
+  keeps: Boolean = false,
+  millis: () -> Long = { 0L },
   scene: () -> MapScene,
 ) {
+  val probe = LocalMapProbe.current
   val layered = effects.isNotEmpty()
   val effect =
     if (layered) Modifier.graphicsLayer { renderEffect = renderEffectOf(effects, size) }
     else Modifier
   val canvas: @Composable (MapGroup) -> Unit = { group ->
     key(group) {
+      val picture = remember { KeptPicture() }
       Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
         observe(group)
-        drawGroup(group, scene(), pictures, pixelScale)
+        val passes: DrawScope.() -> Unit = { drawGroup(group, scene(), pictures, pixelScale) }
+        if (!keeps || !group.isKeepable) {
+          passes()
+        } else if (picture.draw(this, millis(), passes)) {
+          probe.kept(group)
+        }
       }
     }
   }
