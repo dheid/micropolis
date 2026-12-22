@@ -75,6 +75,13 @@ a general rule, and delete it once it is fixed or no longer true.
   less – let a town grow for 10,000 steps, share a grown town that the tests only read, and simulate past 32,768 steps
   only for the counters of `SimulationClock` that start again there (`CityCheckpointsTest`). `CityCheckpoints.capture`
   draws a new seed, so a test that continues from a checkpoint to save time sees other numbers than an unbroken run.
+- 2026-12-22 – A zone sends few trips: a residential zone of n houses only in n of 36 steps – a rule that looks at the
+  result of a trip alone hardly works for small zones (`REACHABLE_DESTINATIONS` changed the residents of the sample
+  cities by 0.5 % that way), so it asks `TripCheck` before the zone grows, too.
+- 2026-12-22 – In several sample cities half of the roads decay within ten years, even with a full treasury, unless the
+  departments are funded fully – a measurement of traffic or growth calls `CityBudget.fundRoads(1)`,
+  `fundPoliceStations(1)` and `fundFireStations(1)` first, or it measures the decay (homes and factories without a
+  destination after ten years: about 600 instead of 80).
 
 ## Compose and its tests
 
@@ -388,6 +395,10 @@ a general rule, and delete it once it is fixed or no longer true.
   `ImmutableList.of`, as `PieKind` and `RuleGroup` do), `InconsistentOverloads` forbids overloads with another order
   of parameters, and PMD `AccessorNaming` turns a method that only assigns a field into a Lombok `@Setter`.
 - 2026-12-21 – PMD `ExcessiveImports` counts static imports too – refer to many enum constants as `CityRule.X`.
+- 2026-12-22 – PMD `TooManyMethods` leaves out `get`, `is`, `has` and `set` methods, but counts those named `can…` –
+  name a predicate of a class at the limit `is…` (`GrowthZone` is at the limit).
+- 2026-12-22 – A new rule changes the hit counts of `RulesModelSearchTest` and `RulesSearchTest` when its texts contain
+  "fire", the word they search for – run both after adding a rule; `quick-check.sh` of the engine does not.
 
 ## Performance
 
@@ -541,3 +552,5 @@ a general rule, and delete it once it is fixed or no longer true.
   works.
 - 2026-12-21 – `quick-check.sh micropolis-presentation-compose` does not run PMD of the client module, so a finding in a
   new client class shows only in its own module run – run `quick-check.sh` for every module the change touches.
+- 2026-12-22 – `git reset --soft <milestone branch>` to squash commits takes back what the branch gained since the start
+  of the work, without a message – rebase first, then squash, and read `git diff --stat <milestone branch>`.
