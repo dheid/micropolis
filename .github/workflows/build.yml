@@ -197,14 +197,23 @@ jobs:
         shell: bash
         env:
           PART: ${{ matrix.part }}
-          PART_2_MODULE: micropolis-presentation-compose
+          PART_2_MODULES: >-
+            micropolis-presentation-compose micropolis-presentation-painter micropolis-presentation-window
         run: |
-          if [ "$PART" = 2 ]; then
-            tasks=(":$PART_2_MODULE:build")
-          else
-            tasks=(build -x ":$PART_2_MODULE:jvmTest" -x ":$PART_2_MODULE:jacocoTestReport"
-              -x ":$PART_2_MODULE:jacocoTestCoverageVerification" -x testCodeCoverageReport)
-          fi
+          tasks=()
+          for module in $PART_2_MODULES; do
+            if [ "$PART" = 2 ]; then
+              tasks+=(":$module:build")
+              continue
+            fi
+            tasks+=(-x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
+            if [ "$module" = micropolis-presentation-compose ]; then
+              tasks+=(-x ":$module:jvmTest")
+            else
+              tasks+=(-x ":$module:test" -x ":$module:compileTestJava")
+            fi
+          done
+          [ "$PART" = 1 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
           ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
