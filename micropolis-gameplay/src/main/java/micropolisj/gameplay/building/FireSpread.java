@@ -21,14 +21,12 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.disaster.Ruins;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.overlay.StationCoverage;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.SpriteSpawner;
 
 /** A burning tile spreads to its neighbors and eventually burns out. */
 final class FireSpread {
-  /** The coverage above which the fire department has a burning tile well in hand. */
-  static final int GOOD_COVERAGE = 100;
-
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
 
@@ -57,11 +55,12 @@ final class FireSpread {
     }
 
     int cov = scans.getFireCoverage().getCoverage().valueAt(xpos, ypos);
-    boolean contained = settings.has(CityRule.FIRE_CONTAINMENT) && cov > GOOD_COVERAGE;
+    boolean contained =
+        settings.has(CityRule.FIRE_CONTAINMENT) && cov > StationCoverage.GOOD_COVERAGE;
 
     spreadToNeighbors(xpos, ypos, contained);
 
-    int rate = cov > GOOD_COVERAGE ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
+    int rate = cov > StationCoverage.GOOD_COVERAGE ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
 
     if (random.nextInt(rate + 1) == 0) {
       map.setTile(xpos, ypos, (char) (RUBBLE + random.nextInt(4)));

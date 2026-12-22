@@ -22,6 +22,7 @@ import micropolisj.gameplay.Disasters;
 import micropolisj.gameplay.SimulationClock;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.overlay.StationCoverage;
 import micropolisj.gameplay.setting.CityRule;
 
 /** Lets disasters strike by chance, more often at higher difficulty. */
@@ -86,11 +87,17 @@ public final class RandomDisasters {
     int x = random.nextInt(map.getWidth());
     int y = random.nextInt(map.getHeight());
 
-    if (isArsonable(map.getTile(x, y))) {
+    if (isArsonable(map.getTile(x, y)) && !isFirePrevented(x, y)) {
       events.disasterStarting();
       map.setTile(x, y, (char) (FIRE + random.nextInt(8)));
       events.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(x, y));
     }
+  }
+
+  /** With the rule FIRE_PREVENTION, good fire coverage keeps a fire from breaking out. */
+  private boolean isFirePrevented(int x, int y) {
+    return settings.has(CityRule.FIRE_PREVENTION)
+        && scans.getFireCoverage().getCoverage().valueAt(x, y) > StationCoverage.GOOD_COVERAGE;
   }
 
   private void provokeMonster() {

@@ -115,6 +115,9 @@ public enum CityRule {
   /** A nuclear plant that the fire department covers well never melts down by chance (#1318). */
   PROTECTED_REACTORS(22),
 
+  /** No fire breaks out by chance where the fire department covers the place well (#1299). */
+  FIRE_PREVENTION(48),
+
   /** No disaster strikes by chance for two years after one did (#1300). */
   DISASTER_RESPITE(47),
 

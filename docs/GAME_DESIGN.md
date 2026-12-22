@@ -147,6 +147,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     original removes one that is one too many, within weeks, and builds another elsewhere when the residents come back,
     which makes the land value around it go up and down. Two too many are still removed at the same odds, and a single
     surplus draws no random number.
+  - Good fire coverage prevents fires (`CityRule.FIRE_PREVENTION`,
+    [#1299](https://github.com/dheid/micropolis/issues/1299)): where the fire coverage of the tile picked for a random
+    fire is above 100, no fire breaks out, without a message and without a second draw in its place. Fires of crashes,
+    explosions, earthquakes, scenarios and the disaster menu break out as before.
   - A well covered fire spreads half as often (`CityRule.FIRE_CONTAINMENT`,
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station

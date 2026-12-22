@@ -22,6 +22,9 @@ import micropolisj.gameplay.state.StateLayout;
  */
 public final class StationCoverage implements Checkpointed {
 
+  /** The coverage above which a department has a place well in hand. */
+  public static final int GOOD_COVERAGE = 100;
+
   private static final int PASSES = 3;
 
   private final CityMap map;
