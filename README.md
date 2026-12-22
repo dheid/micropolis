@@ -225,6 +225,10 @@ missing to the next class, for example "To Metropolis: 4,200 more", with a thin 
 The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
 it out.
 
+Three segments left of the speeds in the status bar choose the light of the map: the light of the time of day, always day
+or always night. They are the same switches as in **Settings → Modern Mode Effects**, work only in the modern mode and
+are left out in a narrow window.
+
 **Settings → Display → Vehicles on the Mini Map** (on by default) marks trains,
 ships, airplanes, helicopters, the monster and tornadoes on the mini map, each with a shape of its own; disasters are
 red as well. A legend below the map names the marks.

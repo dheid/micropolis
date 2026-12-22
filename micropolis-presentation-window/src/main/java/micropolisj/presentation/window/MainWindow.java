@@ -42,6 +42,7 @@ import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.EarthquakeListener;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
@@ -103,6 +104,7 @@ import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.LastCity;
+import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.ScreenArea;
 import micropolisj.presentation.client.setting.SettingsActions;
@@ -395,6 +397,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             status,
             () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
             speed -> errors.guard(() -> chooseSpeed(speed)),
+            light -> errors.guard(() -> preferences.chooseLight(light)),
             currentTheme(),
             interfaceZoom);
     newCity =
@@ -647,6 +650,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         map);
     saving.apply();
     status.showCityClassProgress(settings.getOptions().cityClassProgress());
+    status.showLight(
+        MapLight.chosenIn(settings.getOptions()),
+        getPlayed().getSettings().getOptions().mode() == GameMode.MODERN);
     idle.update();
   }
 

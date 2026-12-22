@@ -3,7 +3,6 @@ package micropolisj.presentation.compose.status
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,12 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -28,15 +22,12 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,18 +37,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
-import micropolisj.presentation.compose.focus.insideFocusRing
-import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
-import micropolisj.presentation.compose.selection.SELECTION_BAR_SPACE
-import micropolisj.presentation.compose.selection.SelectionBar
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
-
-private val BUTTON_WIDTH = 38.dp
-private val TRACK_PADDING = 3.dp
-private val SEGMENT_GAP = 2.dp
-private val TRACK_SHAPE = RoundedCornerShape(8.dp)
-private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
 
 // a narrower bar leaves out the cash flow, which the budget shows, and moves its parts closer, so
 // that the rest stays whole, with the wider fonts of some systems too
@@ -66,12 +47,24 @@ private val FULL_WIDTH = 1000.dp
 // the progress to the next city class is extra, so it shows only where all values fit beside it
 private val PROGRESS_BAR_WIDTH = 1240.dp
 
+// The segments for the light give way to all else, as the settings have the same switches. All
+// values
+// are whole beside them from 1117 dp on with Noto Sans and from 1192 dp on with the wider DejaVu
+// Sans,
+// measured in every language.
+private val LIGHT_BAR_WIDTH = 1200.dp
+
+// what the light needs more while the bar shows the note that the game saves battery, which takes
+// up
+// to 190 dp with DejaVu Sans
+private val LIGHT_NOTE_ROOM = 190.dp
+
+// what the light needs more while the progress shows; it takes 173 dp in every font
+private val LIGHT_PROGRESS_ROOM = 175.dp
+
 // a fixed column, so that the values after it do not move when the numbers change
 private val PROGRESS_WIDTH = 140.dp
 private val PROGRESS_LINE = 3.dp
-
-// how much of the text color tints the track of the speeds, so that it sets off from the bar
-private const val TRACK_TINT = 0.07f
 
 // the picture of a speed at 100 %, in the units of the Swing icon it replaces
 private const val ICON_WIDTH = 22f
@@ -129,15 +122,11 @@ public class SpeedChoice(
   public val onChoose: () -> Unit,
 )
 
-/** The track behind the speeds in [scheme]: the chrome, tinted a little with the text color. */
-internal fun speedTrack(scheme: ColorScheme): Color =
-  scheme.onSurface.copy(alpha = TRACK_TINT).compositeOver(scheme.surfaceContainer)
-
 /**
  * The bar above the map on the window chrome: name with category and level, then date, funds, their
  * change in the last year and population, each a caption over its value, then the [demand], and at
- * the end the [speeds] as one segmented control. A click on the funds calls [onOpenBudget];
- * [modifier] is for the caller.
+ * the end the [speeds] as one segmented control, left of them that for the [light] of the map (null
+ * for none). A click on the funds calls [onOpenBudget]; [modifier] is for the caller.
  */
 @Composable
 public fun StatusBarContent(
@@ -145,12 +134,16 @@ public fun StatusBarContent(
   speeds: List<SpeedChoice>,
   modifier: Modifier = Modifier,
   demand: @Composable () -> Unit = {},
+  light: LightChoices? = null,
   onOpenBudget: () -> Unit,
 ) {
   BoxWithConstraints(modifier.fillMaxWidth().fillMaxHeight()) {
     val full = maxWidth >= FULL_WIDTH
     val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
     val progress = texts.progress.takeIf { maxWidth >= PROGRESS_BAR_WIDTH }
+    val noteRoom = if (texts.batterySaving.isEmpty()) 0.dp else LIGHT_NOTE_ROOM
+    val progressRoom = if (progress == null) 0.dp else LIGHT_PROGRESS_ROOM
+    val shownLight = light?.takeIf { maxWidth >= LIGHT_BAR_WIDTH + noteRoom + progressRoom }
     Row(
       Modifier.fillMaxWidth()
         .fillMaxHeight()
@@ -165,6 +158,7 @@ public fun StatusBarContent(
         demand()
       }
       BatterySavingNote(texts.batterySaving)
+      shownLight?.let { Lights(it) }
       Speeds(texts.speedLabel, speeds)
     }
   }
@@ -320,44 +314,12 @@ private fun Captioned(
 
 @Composable
 private fun Speeds(label: String, speeds: List<SpeedChoice>) {
-  Row(
-    Modifier.padding(start = MicropolisTheme.spacing.m)
-      .clip(TRACK_SHAPE)
-      .background(speedTrack(MaterialTheme.colorScheme))
-      .padding(TRACK_PADDING)
-      .selectableGroup()
-      .semantics { contentDescription = label },
-    horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
-  ) {
-    speeds.forEach { SpeedButton(it) }
-  }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SpeedButton(speed: SpeedChoice) {
-  val scheme = MaterialTheme.colorScheme
-  val fill = if (speed.selected) scheme.primary else Color.Transparent
-  val color = if (speed.selected) scheme.onPrimary else LocalContentColor.current
-  Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
-  ) {
-    HoverTip(speed.name, TooltipAnchorPosition.Below) { tipFocus ->
-      Box(
-        tipFocus
-          .size(BUTTON_WIDTH, MicropolisTheme.sizes.control - SELECTION_BAR_SPACE)
-          .focusRing()
-          .semantics { contentDescription = speed.name }
-          .selectable(selected = speed.selected, role = Role.RadioButton, onClick = speed.onChoose)
-          .insideFocusRing()
-          .background(fill, SEGMENT_SHAPE),
-        contentAlignment = Alignment.Center,
-      ) {
+  BarTrack(label) {
+    speeds.forEach { speed ->
+      BarSegment(speed.name, speed.selected, speed.onChoose) { color ->
         Canvas(Modifier.size(ICON_WIDTH.dp, ICON_HEIGHT.dp)) { drawSpeed(speed.chevrons, color) }
       }
     }
-    SelectionBar(speed.selected, ICON_WIDTH.dp)
   }
 }
 
