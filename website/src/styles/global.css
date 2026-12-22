@@ -467,7 +467,8 @@ h2.display {
   margin: 0;
 }
 
-.showcase img {
+.showcase img,
+.showcase video {
   display: block;
   width: 100%;
   height: auto;

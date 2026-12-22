@@ -1,10 +1,11 @@
 // Films the map effects with the headless playtest of the game (docs/PLAYTESTING.md, section Films), so that new videos
 // are one command away whenever the effects change. Needs a built game and ffmpeg.
 //
-// Usage: node scripts/generate-clips.mjs [path/to/micropolis.jar] [--only name,name]
+// Usage: node scripts/generate-clips.mjs [path/to/micropolis.jar] [--only name,name] [--publish]
 // Without a JAR it takes the newest build/libs/micropolis-*.jar of the repository. The videos go to build/clips.
+// With --publish the clips that the website and the README show are written to website/src/clips too.
 // Films are drawn without a graphics card and take minutes; the clips are filmed side by side.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -13,11 +14,16 @@ import { fileURLToPath } from 'node:url';
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outputFolder = path.join(repository, 'build', 'clips');
 const SAMPLE_CITIES = 'micropolis-presentation-client/src/main/resources/cities';
+const publishFolder = path.join(repository, 'website', 'src', 'clips');
+/** The clips of the start page and the README. */
+const PUBLISHED = ['water', 'fire', 'nature', 'industry'];
 
 /** 24 simulation steps are 6 seconds of film at normal speed. */
 const STEPS = 24;
 
 const args = process.argv.slice(2);
+const publishAt = args.indexOf('--publish');
+const publish = publishAt >= 0 && args.splice(publishAt, 1).length > 0;
 const onlyAt = args.indexOf('--only');
 const only = onlyAt < 0 ? null : args.splice(onlyAt, 2)[1].split(',');
 const jarArgument = args[0];
@@ -58,6 +64,20 @@ function commandsFor(clip) {
   ];
 }
 
+/**
+ * Writes what the pages show of a video: the video itself, a still picture that stands for it until it is played, and
+ * an animation for the README, which cannot play a video of the repository.
+ */
+function publishClip(name, video) {
+  const still = ['-frames:v', '1', '-c:v', 'libwebp', '-lossless', '1'];
+  const animation = ['-vf', 'fps=12,crop=480:320', '-c:v', 'libwebp_anim', '-quality', '60', '-compression_level', '6', '-loop', '0'];
+  const ffmpeg = (options, file) =>
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, ...options, path.join(publishFolder, file)]);
+  copyFileSync(video, path.join(publishFolder, `${name}.mp4`));
+  ffmpeg(still, `${name}-still.webp`);
+  ffmpeg(animation, `${name}.webp`);
+}
+
 /** Films one clip in a report folder of its own and keeps the video. */
 function filmClip(jar, clip) {
   const folder = mkdtempSync(path.join(tmpdir(), 'micropolis-clip-'));
@@ -80,6 +100,9 @@ function filmClip(jar, clip) {
         const video = path.join(outputFolder, `${clip.name}.mp4`);
         copyFileSync(path.join(folder, `${clip.name}.mp4`), video);
         console.log(video);
+        if (publish && PUBLISHED.includes(clip.name)) {
+          publishClip(clip.name, video);
+        }
         resolve();
       } catch (failure) {
         reject(failure);
@@ -93,6 +116,9 @@ function filmClip(jar, clip) {
 const jar = findJar();
 const wanted = CLIPS.filter((clip) => !only || only.includes(clip.name));
 mkdirSync(outputFolder, { recursive: true });
+if (publish) {
+  mkdirSync(publishFolder, { recursive: true });
+}
 
 const queue = [...wanted];
 const workers = Math.max(1, Math.floor(availableParallelism() / 2));
