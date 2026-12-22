@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.sample.SampleCity
 import micropolisj.presentation.compose.dialog.DialogHost
 
@@ -35,6 +36,6 @@ private fun SampleCityChooser(onDone: (SampleCity?) -> Unit) {
   SampleCityContent(items, texts, onOpen = { onDone(cities[it]) }, onCancel = { onDone(null) }) {
     index ->
     val tiles = remember(index) { cities[index].previewTiles() }
-    MapThumbnail(tiles)
+    MapThumbnail(tiles, GraphicsSet.modern())
   }
 }

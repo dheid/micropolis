@@ -20,6 +20,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -38,7 +39,7 @@ class NoticeCardHeightTest {
   fun showsTheCauseOfADisasterWithoutScrolling() = runComposeUiTest {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        NoticeCard(board, shower, { InterfaceTheme.LIGHT })
+        NoticeCard(board, shower, { InterfaceTheme.LIGHT }, GraphicsSet.classic())
       }
     }
     board.cityMessage(MicropolisMessage.MONSTER_REPORT, CityLocation(30, 24), 0)

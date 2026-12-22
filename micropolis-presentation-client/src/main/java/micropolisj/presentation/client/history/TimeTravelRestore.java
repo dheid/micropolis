@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.presentation.client.maplook.ShownMode;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
@@ -71,7 +72,8 @@ public final class TimeTravelRestore {
         MomentFacts.reading(
             city.getSimulation().time().getCityTime(),
             city.getPopulation().getAsInt(),
-            city.getBudget().getTotalFunds()));
+            city.getBudget().getTotalFunds()),
+        ShownMode.graphicsOf(city.getSettings().getOptions()));
   }
 
   private CompletionStage<Boolean> confirmed(TimeTravel travel, TimeTravelEntry entry) {

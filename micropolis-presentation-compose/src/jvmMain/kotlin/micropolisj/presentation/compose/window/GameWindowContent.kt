@@ -79,7 +79,7 @@ internal fun GameWindowContent(
               Box(propagateMinConstraints = true) {
                 MapWithNotice(
                   { parts.map.Content() },
-                  { parts.side.Notice(parts.map.state::takeFocus) },
+                  { parts.side.Notice(parts.map.state.graphics, parts.map.state::takeFocus) },
                 )
                 // the living city behind the welcome dialog, over the still empty map
                 title?.Content()

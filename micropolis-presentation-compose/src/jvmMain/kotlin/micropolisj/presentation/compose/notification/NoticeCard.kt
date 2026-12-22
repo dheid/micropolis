@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.compose.ThemeValues
@@ -43,6 +44,7 @@ public fun NoticeCard(
   board: NotificationBoard,
   shower: PlaceShower,
   theme: () -> InterfaceTheme,
+  graphics: GraphicsSet,
   modifier: Modifier = Modifier,
   onClosed: () -> Unit = {},
 ) {
@@ -66,7 +68,7 @@ public fun NoticeCard(
           shadowElevation = CARD_ELEVATION,
         ) {
           KeyboardFocusIndication {
-            NotificationScreen(board, shower, compact = true, theme = theme)
+            NotificationScreen(board, shower, graphics, compact = true, theme = theme)
           }
         }
       }

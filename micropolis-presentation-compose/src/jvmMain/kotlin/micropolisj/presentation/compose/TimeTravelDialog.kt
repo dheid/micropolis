@@ -61,7 +61,7 @@ private fun TimeTravelChooserContent(
     onDiscard = { onDone(Optional.of(TimeTravelChoice(it, true))) },
   ) { index ->
     val tiles = remember(index) { MomentPreview.tiles(view.entries()[index].moment()) }
-    MapThumbnail(tiles)
+    MapThumbnail(tiles, view.graphics())
   }
 }
 

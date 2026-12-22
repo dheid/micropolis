@@ -5,6 +5,7 @@ import static micropolisj.presentation.client.history.Moments.year;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import micropolisj.presentation.client.maplook.GraphicsSet;
 import org.junit.jupiter.api.Test;
 
 class TimeTravelViewTest {
@@ -16,7 +17,7 @@ class TimeTravelViewTest {
     timeline.record(year(0));
     timeline.record(year(48));
     timeline.travelTo(timeline.current(), year(0), left(60));
-    return TimeTravelView.showing(timeline, NOW);
+    return TimeTravelView.showing(timeline, NOW, GraphicsSet.classic());
   }
 
   @Test
@@ -43,7 +44,11 @@ class TimeTravelViewTest {
     CityTimeline timeline = new CityTimeline();
     timeline.record(year(40));
 
-    assertThat(TimeTravelView.showing(timeline, NOW).entries().getFirst().reason())
+    assertThat(
+            TimeTravelView.showing(timeline, NOW, GraphicsSet.classic())
+                .entries()
+                .getFirst()
+                .reason())
         .isEqualTo("Start of Play");
   }
 

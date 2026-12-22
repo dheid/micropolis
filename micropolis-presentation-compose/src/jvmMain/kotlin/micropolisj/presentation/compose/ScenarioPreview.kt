@@ -11,14 +11,15 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.roundToInt
 import micropolisj.foundation.map.TileView
+import micropolisj.presentation.client.maplook.GraphicsSet
 
 /**
  * The map [tiles] in the size of the small map, every tile [OVERVIEW_TILE] pixels wide, without
- * animation or sprites.
+ * animation or sprites, with the pictures of [graphics].
  */
 @Composable
-public fun MapPreview(tiles: TileView) {
-  val picture = remember(tiles) { mapOverview(tiles).toImageBitmap() }
+public fun MapPreview(tiles: TileView, graphics: GraphicsSet) {
+  val picture = remember(tiles, graphics) { mapOverview(tiles, graphics).toImageBitmap() }
   Canvas(previewSize(tiles)) { drawImage(picture) }
 }
 
@@ -28,10 +29,13 @@ public fun MapPreviewRoom(tiles: TileView) {
   Spacer(previewSize(tiles))
 }
 
-/** The map [tiles] scaled down to the room it is given, for a thumbnail. */
+/**
+ * The map [tiles] with the pictures of [graphics], scaled down to the room it is given, for a
+ * thumbnail.
+ */
 @Composable
-public fun MapThumbnail(tiles: TileView) {
-  val overview = remember(tiles) { mapOverview(tiles) }
+public fun MapThumbnail(tiles: TileView, graphics: GraphicsSet) {
+  val overview = remember(tiles, graphics) { mapOverview(tiles, graphics) }
   Spacer(
     Modifier.fillMaxSize().drawWithCache {
       val width = size.width.roundToInt().coerceAtLeast(1)

@@ -10,6 +10,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
 import micropolisj.gameplay.City
+import micropolisj.presentation.client.maplook.GraphicsSet
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Image
 import org.junit.jupiter.api.Test
@@ -67,7 +68,10 @@ class MapExcerptSpriteTest {
     shown.mapSource.let { MapSource(it.tiles(), it.overlays(), { sprites }, events) }
 
   private fun <R> inScene(use: (ImageComposeScene) -> R): R {
-    val scene = ImageComposeScene(width = EDGE, height = EDGE) { MapExcerpt(city, PLACE) }
+    val scene =
+      ImageComposeScene(width = EDGE, height = EDGE) {
+        MapExcerpt(city, PLACE, GraphicsSet.classic())
+      }
     return try {
       use(scene)
     } finally {

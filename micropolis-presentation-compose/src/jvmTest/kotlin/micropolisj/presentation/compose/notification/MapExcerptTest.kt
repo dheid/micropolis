@@ -9,6 +9,7 @@ import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.TileView
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.City
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
@@ -62,7 +63,10 @@ class MapExcerptTest {
   }
 
   private fun composed(place: CityLocation): BufferedImage {
-    val scene = ImageComposeScene(width = EDGE, height = EDGE) { MapExcerpt(mapOf(tiles), place) }
+    val scene =
+      ImageComposeScene(width = EDGE, height = EDGE) {
+        MapExcerpt(mapOf(tiles), place, GraphicsSet.classic())
+      }
     val png =
       try {
         checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }

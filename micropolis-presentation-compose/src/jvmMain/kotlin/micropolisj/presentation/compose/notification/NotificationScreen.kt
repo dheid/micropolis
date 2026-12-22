@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.notification.MessageKind
 import micropolisj.presentation.client.notification.Notice
 import micropolisj.presentation.client.notification.NoticeKind
@@ -24,13 +25,14 @@ private const val FOREGROUND = "Micropolis.notification.foreground"
 /**
  * The notification pane of [board] in the colors of the [theme] at the time: nothing while no
  * notification is open, otherwise the [NotificationContent] of the open one, with the excerpt of
- * the map around its place. It follows the board while it is in the composition, and lets go of the
- * city when the board shows another.
+ * the map around its place, with the pictures of [graphics]. It follows the board while it is in
+ * the composition, and lets go of the city when the board shows another.
  */
 @Composable
 public fun NotificationScreen(
   board: NotificationBoard,
   shower: PlaceShower,
+  graphics: GraphicsSet,
   compact: Boolean = false,
   theme: () -> InterfaceTheme,
 ) {
@@ -58,7 +60,12 @@ public fun NotificationScreen(
       kind = kindOf(current, notice.kind()),
       dismiss = guiText("notification.dismiss"),
       onDismiss = board::dismiss,
-      excerpt = place?.let { { MapExcerpt(open.city(), it) } },
+      excerpt =
+        place?.let {
+          {
+            MapExcerpt(open.city(), it, graphics)
+          }
+        },
       action = actionOf(board, shower, notice),
       compact = compact,
     )

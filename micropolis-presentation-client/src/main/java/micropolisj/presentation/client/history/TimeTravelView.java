@@ -4,13 +4,15 @@ import com.google.common.collect.Lists;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import micropolisj.presentation.client.maplook.GraphicsSet;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /**
  * What the player sees when going back in time: the moments of every branch, the newest first, and
- * the city as it is now.
+ * the city as it is now; the maps of the moments are drawn with {@code graphics}.
  */
-public record TimeTravelView(List<TimeTravelEntry> entries, MomentFacts now, Branch played) {
+public record TimeTravelView(
+    List<TimeTravelEntry> entries, MomentFacts now, Branch played, GraphicsSet graphics) {
 
   private static final int LETTERS = 26;
   private static final int WEEKS_PER_MONTH = 4;
@@ -25,13 +27,13 @@ public record TimeTravelView(List<TimeTravelEntry> entries, MomentFacts now, Bra
     entries = List.copyOf(entries);
   }
 
-  static TimeTravelView showing(CityTimeline timeline, MomentFacts now) {
+  static TimeTravelView showing(CityTimeline timeline, MomentFacts now, GraphicsSet graphics) {
     List<TimeTravelEntry> entries = new ArrayList<>();
     for (Branch branch : timeline.branches()) {
       String name = nameOf(branch, branch.equals(timeline.current()));
       Lists.reverse(branch.moments()).forEach(moment -> entries.add(entry(branch, moment, name)));
     }
-    return new TimeTravelView(entries, now, timeline.current());
+    return new TimeTravelView(entries, now, timeline.current(), graphics);
   }
 
   /** The first moment of a city is rarely kept at the turn of a year. */

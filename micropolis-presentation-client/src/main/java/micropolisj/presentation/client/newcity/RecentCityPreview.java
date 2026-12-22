@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.Random;
 import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.client.maplook.GraphicsSet;
+import micropolisj.presentation.client.maplook.ShownMode;
 
 /**
  * What the "new city" window shows of a recent city: its map [tiles] for a thumbnail and its
@@ -15,8 +17,9 @@ import micropolisj.gameplay.City;
  *
  * @param tiles the map of the city
  * @param cityTime the time of the city in weeks, for its date
+ * @param graphics the pictures of the mode the city plays in
  */
-public record RecentCityPreview(TileView tiles, int cityTime) {
+public record RecentCityPreview(TileView tiles, int cityTime, GraphicsSet graphics) {
   /** Reads the city in {@code file}; empty if it cannot be read, as the preview is no must. */
   public static Optional<RecentCityPreview> read(Path file) {
     // a seeded city, because the preview only looks at the loaded state
@@ -28,6 +31,8 @@ public record RecentCityPreview(TileView tiles, int cityTime) {
     }
     return Optional.of(
         new RecentCityPreview(
-            city.getMapSource().tiles(), city.getSimulation().time().getCityTime()));
+            city.getMapSource().tiles(),
+            city.getSimulation().time().getCityTime(),
+            ShownMode.graphicsOf(city.getSettings().getOptions())));
   }
 }

@@ -31,6 +31,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -49,7 +50,13 @@ class NoticeCardTest {
   private fun ComposeUiTest.show() {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        NoticeCard(board, PlaceShower(miniMap), { InterfaceTheme.LIGHT }, onClosed = { closed++ })
+        NoticeCard(
+          board,
+          PlaceShower(miniMap),
+          { InterfaceTheme.LIGHT },
+          GraphicsSet.classic(),
+          onClosed = { closed++ },
+        )
       }
     }
   }
@@ -91,7 +98,7 @@ class NoticeCardTest {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
         Box(Modifier.fillMaxSize()) {
           Box(Modifier.fillMaxSize().clickable { clicks++ }.testTag("below"))
-          NoticeCard(board, PlaceShower(miniMap), { InterfaceTheme.LIGHT })
+          NoticeCard(board, PlaceShower(miniMap), { InterfaceTheme.LIGHT }, GraphicsSet.classic())
         }
       }
     }

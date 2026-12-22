@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
@@ -174,15 +175,20 @@ private fun NewCityScreen(parts: NewCityParts) {
     view,
     newCityTexts(),
     handlers,
-    thumbnail = { index -> previews.getOrNull(index)?.let { MapThumbnail(it.tiles()) } },
+    thumbnail = { index ->
+      previews.getOrNull(index)?.let {
+        MapThumbnail(it.tiles(), it.graphics())
+      }
+    },
     cityPreview = { index ->
       // the room of the map while the city is read, so that the dialog keeps its size
       val city = previews.getOrNull(index)
-      if (city == null) MapPreviewRoom(shown.map().tiles()) else MapPreview(city.tiles())
+      if (city == null) MapPreviewRoom(shown.map().tiles())
+      else MapPreview(city.tiles(), city.graphics())
     },
   ) {
     val tiles = remember(shown) { shown.map().tiles() }
-    MapPreview(tiles)
+    MapPreview(tiles, GraphicsSet.modern())
   }
 }
 

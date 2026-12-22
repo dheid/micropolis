@@ -20,7 +20,7 @@ internal const val OVERVIEW_TILE = 3
  */
 internal fun mapOverview(
   tiles: TileView,
-  graphics: GraphicsSet = GraphicsSet.classic(),
+  graphics: GraphicsSet,
 ): PixelGrid {
   val frames = TileFrames.load()
   val sheets = TileSheets(graphics)

@@ -67,11 +67,14 @@ public class SidePanel(
     }
   }
 
-  /** The open notice as a card over what it is laid on; [onClosed] runs when it goes. */
+  /**
+   * The open notice as a card over what it is laid on, its map with the pictures of [graphics];
+   * [onClosed] runs when it goes.
+   */
   @Composable
-  internal fun Notice(onClosed: () -> Unit) {
+  internal fun Notice(graphics: GraphicsSet, onClosed: () -> Unit) {
     InterfaceScale(currentZoom) {
-      NoticeCard(board, shower, { currentTheme }, onClosed = onClosed)
+      NoticeCard(board, shower, { currentTheme }, graphics, onClosed = onClosed)
     }
   }
 
