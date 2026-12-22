@@ -33,6 +33,7 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
 
   private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
 
+  private static final int TILE_PIXELS = 16;
   private static final int SOUND_FREQ = 200;
   private static final int LANDING_DISTANCE = 30;
   private static final int ARRIVAL_DISTANCE = 50;
@@ -51,8 +52,8 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
     super(parts, SpriteKind.COP);
     scans = parts.getScans();
     settings = parts.getSettings();
-    setX(xpos * 16 + 8);
-    setY(ypos * 16 + 8);
+    setX(centerOf(xpos));
+    setY(centerOf(ypos));
     setWidth(32);
     setHeight(32);
     setOffx(-16);
@@ -99,9 +100,18 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
     setY(getY() + CD_Y[z]);
   }
 
+  /** Sends the helicopter to the center of a tile. */
+  void flyTo(int xpos, int ypos) {
+    destX = centerOf(xpos);
+    destY = centerOf(ypos);
+  }
+
+  private static int centerOf(int tile) {
+    return tile * TILE_PIXELS + TILE_PIXELS / 2;
+  }
+
   private void chooseDestination() {
-    destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
-    destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
+    flyTo(getRandom().nextInt(getMap().getWidth()), getRandom().nextInt(getMap().getHeight()));
   }
 
   private boolean keepsHeading(int heading) {

@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class SpritesTest {
 
+  private static final int TILE_PIXELS = 16;
+
   private final CityParts parts = TownFixture.flatParts(1);
   private final Sprites sprites = new Sprites();
 
@@ -53,6 +55,26 @@ class SpritesTest {
   @Test
   void releasesAFinishedSprite() {
     assertThat(finishedExplosion().isReleased()).isTrue();
+  }
+
+  @Test
+  void sendsTheHelicopterToATile() {
+    sprites.add(new HelicopterSprite(parts, 60, 50));
+
+    sprites.sendCopterTo(100, 80);
+
+    assertThat(closestCopterDistance(100, 80)).isLessThanOrEqualTo(3);
+  }
+
+  /** How close, in tiles, the helicopter comes to a tile while it flies for a while. */
+  private int closestCopterDistance(int xpos, int ypos) {
+    int closest = Integer.MAX_VALUE;
+    for (int i = 0; i < 300; i++) {
+      sprites.moveAll();
+      closest =
+          Math.min(closest, sprites.nearestTileDistance(SpriteKind.COP, xpos, ypos, TILE_PIXELS));
+    }
+    return closest;
   }
 
   private ReleaseProbe finishedExplosion() {
