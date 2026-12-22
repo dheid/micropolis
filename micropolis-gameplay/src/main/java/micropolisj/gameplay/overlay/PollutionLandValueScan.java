@@ -54,7 +54,7 @@ final class PollutionLandValueScan implements Checkpointed {
   private static final int MAX_LAND_VALUE = 250;
 
   /** How much culture coverage is worth one point of land value. */
-  private static final int CULTURE_PER_LAND_VALUE = 40;
+  private static final int CULTURE_PER_LAND_VALUE = 8;
 
   private final CityMap map;
   private final PopulationDensityScan population;

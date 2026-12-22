@@ -51,6 +51,14 @@ class MuseumTest {
   }
 
   @Test
+  void isWorthAboutTwentyFivePointsBesideIt() {
+    int with = value(town(MicropolisTool.MUSEUM, /* power= */ true, /* culture= */ true));
+    int without = value(town(MicropolisTool.FIRE, /* power= */ true, /* culture= */ true));
+
+    assertThat(with - without).isBetween(20, 30);
+  }
+
+  @Test
   void leavesADistantBlockAlone() {
     assertThat(
             town(MicropolisTool.MUSEUM, /* power= */ true, /* culture= */ true)
