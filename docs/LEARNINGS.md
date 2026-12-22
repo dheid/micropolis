@@ -111,6 +111,11 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Compose and its tests
 
+- 2026-12-22 – Film time (`MapFilm`): `ImageComposeScene` with a `StandardTestDispatcher(TestCoroutineScheduler)` draws
+  the map on a time of its own; what reads `System.nanoTime` instead takes `CityMapState.millis`, and the effects must
+  not measure frames (`MapEffects.setMeasuringFrames(false)`), or slow software frames switch them off. Compare frames as
+  lists, because arrays are equal by identity. Skia draws 1-2 s per 960x540 frame with the default effects.
+
 - 2026-12-12 – On a Linux machine without installed fonts Java draws no text, so panel pictures of the playtest fail
   there – install a font (maintainer decision: no font dependency).
 - 2026-12-19 – Dialogs have no fixed size any more: the window packs to its content, capped at the screen, and
@@ -340,6 +345,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – A leak test must not use the city that a field of the test holds itself, or it can never be released.
 - 2026-12-22 – `assertDoesNotExist` on a tag that no composable ever gives is always green – show such a test red once
   with a discarded change.
+- 2026-12-22 – `performScrollTo` never returned for a row inside a sideways and a downward scroll with DejaVu, and no
+  timeout of the test ends that loop – bring the row into view with `requestFocus()`, as the keyboard does
+  (`GraphNarrowPaneTest`). Run a new width or height test once with the CI font (`FONTCONFIG_FILE`, see above).
 
 ## Coverage gates
 
@@ -400,7 +408,7 @@ a general rule, and delete it once it is fixed or no longer true.
   (`setting → maplook → map → game → setting` is a cycle): `MapEffect` lives in `setting`, the gate in `maplook.effect`.
   The dialogs have no scroll of their own, so a long section scrolls inside itself (`EffectRows`).
 - 2026-12-21 – The packages `answer` and `command` of the playtest are at the 30-class limit – new commands and answers
-  go into a package of their topic (`command.loan`, `answer.loan`) with a `package-info.java` and an `opens` in
+  go into a package of their topic (`command.loan`, `answer.loan`, `answer.budget`) with a `package-info.java` and an `opens` in
   `module-info.java` for Jackson.
 - 2026-12-21 – PMD `NonPrivateMethodCanBeStatic` makes a getter of a client model that reads no state static, so Kotlin
   calls it on the class (`LoanModel.getStepText()`); helpers of a test class count toward `TooManyMethods`, so shared
@@ -470,6 +478,9 @@ a general rule, and delete it once it is fixed or no longer true.
   scan (`PowerRefreshAllocationTest`), and PMD `ForLoopCanBeForeach` forbids the index loop – remove the loop instead.
 
 ## Build, CI and packaging
+
+- 2026-12-22 – `./gradlew allDependencies --write-locks` with `ANDROID_HOME` set adds `android*` configurations to the
+  compose lock file – write locks with `env -u ANDROID_HOME -u ANDROID_SDK_ROOT`.
 
 - 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
   matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –

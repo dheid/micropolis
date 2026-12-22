@@ -10,7 +10,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
@@ -24,10 +26,11 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class GraphNarrowPaneTest {
   private fun ComposeUiTest.showAt200Percent(
-    board: GraphBoard = GraphBoard(seededHistory(), seededEvents()) { true }
+    board: GraphBoard = GraphBoard(seededHistory(), seededEvents()) { true },
+    height: Dp = 352.dp,
   ) = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.GERMAN) {
-      Box(Modifier.requiredSize(1024.dp, 352.dp)) {
+      Box(Modifier.requiredSize(1024.dp, height)) {
         InterfaceScale(2f) {
           GraphScreen(board, InterfaceTheme.LIGHT)
         }
@@ -52,11 +55,13 @@ class GraphNarrowPaneTest {
   }
 
   @Test
-  fun keepsTheButtonOfTheMomentsFromPushingACurveOut() = runComposeUiTest {
-    showAt200Percent(twoMoments())
+  fun bringsAFocusedCurveBelowTheEdgeWholeIntoView() = runComposeUiTest {
+    // so low that the last curve is cut with every font, a wide one like that of CI included
+    showAt200Percent(twoMoments(), 280.dp)
 
-    val last = onNodeWithText("Industriegebiete").fetchSemanticsNode()
+    val whole = onNodeWithText("Wohngebiete").fetchSemanticsNode().size.height
+    val last = onNodeWithText("Industriegebiete").requestFocus()
 
-    assertThat(last.boundsInRoot.height).isGreaterThanOrEqualTo(60f)
+    assertThat(last.fetchSemanticsNode().boundsInRoot.height).isEqualTo(whole.toFloat())
   }
 }

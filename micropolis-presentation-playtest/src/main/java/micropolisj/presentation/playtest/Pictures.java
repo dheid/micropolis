@@ -5,10 +5,12 @@ import java.nio.file.Path;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.presentation.playtest.answer.FilmOutcome;
 import micropolisj.presentation.playtest.answer.PictureOutcome;
 import micropolisj.presentation.playtest.check.Finding;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.command.CityCamera;
+import micropolisj.presentation.playtest.command.FilmCommand;
 import micropolisj.presentation.playtest.command.ScreenshotCommand;
 import micropolisj.presentation.playtest.picture.CityPainter;
 import micropolisj.presentation.playtest.picture.PictureRequest;
@@ -27,6 +29,13 @@ final class Pictures implements CityCamera {
   private final PlayedCity played;
   private final Findings findings;
   private int count;
+
+  private final Films films;
+
+  @Override
+  public FilmOutcome film(FilmCommand command) throws CommandException {
+    return films.make(played.wholeCity(), command);
+  }
 
   /** Takes the picture a command asks for. */
   @Override

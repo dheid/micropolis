@@ -53,6 +53,14 @@ mode and its look stay as they were.
 |                           ![A burning block beside a river with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                           |             ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)              |
 |                                                                     *A fire that glows and throws sparks*                                                                     |                                              *Zoomed far out: haze and clouds over the city*                                               |
 
+And in motion:
+
+| ![Water shimmering in a river with surf at its banks](website/src/clips/water.webp) | ![A burning block whose flames light up the houses around it](website/src/clips/fire.webp) |
+|:-----------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------:|
+|                             *Shimmering water and surf*                             |                               *A fire that lights the night*                               |
+|            ![A forest with swaying trees](website/src/clips/nature.webp)            |    ![Factories with smoke rising from their chimneys](website/src/clips/industry.webp)     |
+|                             *Swaying trees and clouds*                              |                                   *Smoke over industry*                                    |
+
 ## 🎮 Play
 
 Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**, or from the

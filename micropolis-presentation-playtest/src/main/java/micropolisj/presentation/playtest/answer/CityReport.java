@@ -11,6 +11,8 @@ import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
+import micropolisj.presentation.playtest.answer.budget.DepartmentBudget;
 import micropolisj.presentation.playtest.answer.loan.LoanReport;
 import org.jspecify.annotations.Nullable;
 

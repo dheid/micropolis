@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.answer;
+package micropolisj.presentation.playtest.answer.budget;
 
 /** What the budget pays for. */
 public enum Department {

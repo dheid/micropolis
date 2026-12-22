@@ -1,6 +1,7 @@
 package micropolisj.presentation.playtest.answer;
 
 import java.util.List;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
 import org.jspecify.annotations.Nullable;
 
 /** How far a step command came and what happened on the way. */

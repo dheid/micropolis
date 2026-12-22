@@ -6,6 +6,14 @@ import { readmeSection } from '../lib/readme.mjs';
 import { latestNews } from '../lib/news.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import * as pictures from '../lib/pictures.mjs';
+import waterStill from '../clips/water-still.webp';
+import waterVideo from '../clips/water.mp4';
+import fireStill from '../clips/fire-still.webp';
+import fireVideo from '../clips/fire.mp4';
+import natureStill from '../clips/nature-still.webp';
+import natureVideo from '../clips/nature.mp4';
+import industryStill from '../clips/industry-still.webp';
+import industryVideo from '../clips/industry.mp4';
 
 const release = await latestRelease();
 const news = latestNews(release.version);
@@ -82,6 +90,13 @@ const showcase = [
     caption: 'Zoomed far out: haze and clouds drift over the whole city',
     alt: 'A whole city seen from far away with a thin haze and a few white clouds',
   },
+];
+// Films of the map effects (scripts/generate-clips.mjs --publish). They play only when the player starts them.
+const clips = [
+  { video: waterVideo, still: waterStill, caption: 'Water that shimmers, deepens and breaks on the shore' },
+  { video: fireVideo, still: fireStill, caption: 'Flames that light up the block around them' },
+  { video: natureVideo, still: natureStill, caption: 'Swaying trees and the shadows of passing clouds' },
+  { video: industryVideo, still: industryStill, caption: 'Smoke, smog and the heat over the factories' },
 ];
 const gallery = [
   { picture: pictures.galleryFire, caption: 'Fires after an earthquake', alt: 'City blocks with fires after an earthquake' },
@@ -198,6 +213,30 @@ const structuredData = {
                   quality={90}
                 />
                 <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="showcase">
+        {
+          clips.map((clip) => (
+            <li>
+              <figure>
+                <video
+                  class="framed"
+                  src={clip.video}
+                  poster={clip.still.src}
+                  width={clip.still.width}
+                  height={clip.still.height}
+                  aria-label={`Video: ${clip.caption}`}
+                  controls
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                />
+                <figcaption>{clip.caption}</figcaption>
               </figure>
             </li>
           ))

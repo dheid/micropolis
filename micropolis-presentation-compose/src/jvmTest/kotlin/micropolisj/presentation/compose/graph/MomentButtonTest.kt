@@ -31,6 +31,16 @@ class MomentButtonTest {
   }
 
   @Test
+  fun putsTheButtonBesideTheRange() = runComposeUiTest {
+    showPane(twoMoments())
+
+    val range = onNodeWithText("10 Years").fetchSemanticsNode().boundsInRoot
+
+    assertThat(onNodeWithText(BUTTON).fetchSemanticsNode().boundsInRoot.top)
+      .isLessThan(range.bottom)
+  }
+
+  @Test
   fun tellsAScreenReaderThatTheButtonIsCollapsed() = runComposeUiTest {
     showPane(twoMoments())
 

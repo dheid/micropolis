@@ -20,6 +20,7 @@ import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.check.Inspector;
 import micropolisj.presentation.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.FilmStudio;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.Replay;
 import micropolisj.presentation.playtest.report.ReportFolder;
@@ -83,8 +84,10 @@ public final class Playtest {
       PrintWriter answers)
       throws IOException {
     CityPainter painter = ServiceLoader.load(CityPainter.class).findFirst().orElse(null);
+    FilmStudio studio = ServiceLoader.load(FilmStudio.class).findFirst().orElse(null);
     PlaytestSession session =
-        new PlaytestSession(limits.maxSteps(), inspector, painter, report, files);
+        new PlaytestSession(
+            limits.maxSteps(), inspector, painter, report, files, studio, VideoEncoder::start);
     PlaytestRunner<StatusReport> runner =
         new PlaytestRunner<>(session, limits.maxCommands(), report);
     return runner.run(commands, answers);

@@ -120,6 +120,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `eval`       |                                  | Score, size class, approval, assessed value, the problems citizens voted for (with `votesChange`, the change of the share since the evaluation before, left out while there was none) and `tripsArrivedPercent`, the share of the trips of the last year that arrived (left out while that year had no trip)             |
 | `map`        | `x`?, `y`?, `width`?, `height`?  | Without them an overview, one character per 4 × 4 tiles; with all four a section of at most 1600 tiles                                                                                                                                                                                                                   |
 | `screenshot` | see [Pictures](#pictures)        | Write a PNG of the map or a panel and answer with its path                                                                                                                                                                                                                                                               |
+| `film`       | see [Films](#films)              | Advance the city like `step` and write an MP4 of the map while it does                                                                                                                                                                                                                                                   |
 | `quit`       |                                  | End the session                                                                                                                                                                                                                                                                                                          |
 
 A city founded by `new` or `terrain` plays in the classic mode, unlike in the game, where the modern mode is the default,
@@ -187,6 +188,32 @@ show the state of the city, not of a window of the game, and are in English unle
 
 The painter (module `micropolis-presentation-painter`) draws with the composables of the game (`ImageComposeScene`, no display needed) and is found as a service (`CityPainter`), so
 pictures need the game JAR.
+
+## Films
+
+`film` advances the city by `steps` like `step` and writes the map as it moves, with the map effects of the modern
+mode, as `<name>.mp4` (H.264) into the report folder (`--report` is required, and `ffmpeg` must be on the `PATH`). It
+answers with the path, the number of frames, the length in seconds and the steps taken:
+
+```json
+{"command":"film","steps":24,"name":"water","x":30,"y":30,"width":30,"height":20,"zoom":24,"effects":["WATER_SHIMMER","SURF"]}
+```
+
+|           Member            |        Default         |                                   Meaning                                   |
+|-----------------------------|------------------------|-----------------------------------------------------------------------------|
+| `name`                      | seed, week and number  | Letters, digits, `-` and `_`                                                |
+| `x`, `y`, `width`, `height` | the whole map          | The tiles to show; all four together                                        |
+| `zoom`                      | 16                     | Pixels per tile: 8, 12, 16, 24 or 32                                        |
+| `effects`                   | those on in a new game | Names of `MapEffect`; they need the modern mode                             |
+| `fps`                       | 30                     | 1 to 60 frames a second                                                     |
+| `speed`                     | `NORMAL`               | Speed of the game; at `NORMAL` four steps are one second                    |
+| `time`                      | `12:00`                | Time of day, which `DAY_LIGHT` follows                                      |
+| `tool`                      | none                   | A `tool` command (with `"command":"tool"`) applied at the start of the film |
+
+Disasters and other commands before `film` set the scene. The same input gives the same film on a machine. Skia draws
+without a graphics card, so a frame takes a second or two and a few seconds of film take minutes; the shake of an
+earthquake belongs to the window and is not filmed. `node website/scripts/generate-clips.mjs` films a clip of each kind
+of effect into `build/clips`, several at once.
 
 ## Answers and exit codes
 

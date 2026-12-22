@@ -39,6 +39,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -47,6 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.foundation.map.CityLocation
@@ -347,6 +349,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
               particleWake.value,
               state.feedbackCalls + state.growthCalls + disasterShown.value,
             ),
+          nowMillis = state.millis,
           onFrame = state.effects::showFrame,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
@@ -432,6 +435,19 @@ internal fun MapCanvases(
 
 /** The strip beside and below the map that holds its scroll bars, at an interface size of 100 %. */
 internal val SCROLLBAR_GUTTER = 10.dp
+
+/**
+ * Lays the map out larger than its box by the room of its scroll bars, so that a box that clips
+ * shows tiles only: the title screen and a film have no scroll bars.
+ */
+internal fun Modifier.withoutScrollBars(): Modifier = layout { measurable, constraints ->
+  val extra = SCROLLBAR_GUTTER.roundToPx()
+  val placeable =
+    measurable.measure(
+      Constraints.fixed(constraints.maxWidth + extra, constraints.maxHeight + extra)
+    )
+  layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+}
 
 @Composable
 private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSnapshot>): Modifier {
