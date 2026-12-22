@@ -162,9 +162,9 @@ jobs:
           retention-days: 1
 
   linux-part:
-    # Pull requests build Linux in two parts at the same time, cut as the Windows build, and restore the outputs
-    # that the Linux build of main saved, so that only what the change affects runs again (docs/BUILD.md,
-    # "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
+    # Pull requests build Linux in two parts at the same time, cut differently from the Windows build because the
+    # Compose tests are faster here, and restore the outputs that the Linux build of main saved, so that only what
+    # the change affects runs again (docs/BUILD.md, "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
     name: Linux build (part ${{ matrix.part }})
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -191,8 +191,8 @@ jobs:
           game-cache: read
           game-cache-name: build
       - name: Build, test and check coverage
-        # Part 2 builds and tests the compose module, part 1 builds everything and tests the rest. The aggregated
-        # coverage report needs the tests of both parts, so only main writes it.
+        # Part 2 builds and tests the modules with Compose, part 1 builds everything and tests the rest, new modules
+        # included. The aggregated coverage report needs the tests of both parts, so only main writes it.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         env:
@@ -220,8 +220,7 @@ jobs:
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
-          # Part 1 checks all modules but one, so main checks that one after the merge (step "Check that a new commit
-          # reuses the tests").
+          # Main checks the modules of part 2 after the merge (step "Check that a new commit reuses the tests").
           [ "$PART" = 2 ] && exit 0
           # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
           # "Gradle CI caches"). The same build once more as another commit takes seconds while that holds.
@@ -285,8 +284,8 @@ jobs:
 
   windows-part:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
-    # (docs/BUILD.md, "The Windows build"). Part 2 builds and tests the compose module, part 1 builds everything and
-    # tests the rest, new modules included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
+    # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
+    # included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
     # "all" that builds everything and saves the outputs, which the parts of pull requests restore (game cache).
     name: Windows build (part ${{ matrix.part }})
     runs-on: windows-latest
@@ -322,11 +321,14 @@ jobs:
         shell: bash
         env:
           PART: ${{ matrix.part }}
-          PART_2_MODULE: micropolis-presentation-compose
+          PART_1_MODULES: >-
+            micropolis-foundation micropolis-testing micropolis-gameplay
+            micropolis-presentation-client micropolis-presentation-playtest
         run: |
+          tasks=()
           case "$PART" in
-            1) tasks=(build -x ":$PART_2_MODULE:jvmTest") ;;
-            2) tasks=(":$PART_2_MODULE:build") ;;
+            1) for module in $PART_1_MODULES; do tasks+=(":$module:build"); done ;;
+            2) tasks=(build); for module in $PART_1_MODULES; do tasks+=(-x ":$module:test"); done ;;
             *) tasks=(build) ;;
           esac
           ./gradlew "${tasks[@]}" --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
