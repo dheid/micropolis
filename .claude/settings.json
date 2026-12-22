@@ -17,6 +17,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-filtered-gradle.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-push-of-merged-branch.sh",
             "timeout": 20,
             "statusMessage": "Checking whether the branch was already merged"

@@ -411,6 +411,19 @@ there too. The tests need these fonts installed (`fonts-dejavu-core` on Debian a
 have no Japanese, Chinese, Hindi or Bengali letters, so these texts are measured as boxes, as in CI. macOS and Windows
 do not read the file and use their own fonts.
 
+## Tests that hang
+
+A test that never ends used to look like a slow build, once for 8 minutes until somebody asked. Two limits in
+`micropolis.test-tasks` end it, both far above what the tests need, also while other sessions build (in a build of all modules on 2026-12-22 the
+longest test took 29 s, `GuidedTripSearchesTest`, and the whole build 3 minutes):
+
+- JUnit interrupts a test method after 5 minutes, and it fails with "timed out after 5 minutes". A test that needs longer on
+  purpose, such as a probe over many simulated years, gets its own `@Timeout`.
+- Gradle stops the whole test task after 10 minutes, because a test that computes in a loop ignores the interruption.
+  Gradle lists the tests that ran at that moment as `SKIPPED`; `gradle.sh` prints them as `HUNG or skipped`.
+
+Neither limit applies while fuzzing (`JAZZER_FUZZ`), the one of JUnit not in a debugger either.
+
 ## Static analysis
 
 - The compiler runs `-Xlint:all` without the lints that contradict AGENTS.md, Error Prone with additional opt-in checks and

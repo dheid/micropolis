@@ -2,10 +2,14 @@
 # Runs Gradle for an agent: writes the whole output to a log file and prints only what decides the next
 # step: findings of the compiler, PMD and SpotBugs, failed tests with their reason, missed coverage gates and
 # other build errors, then the number of tests and, as the last line, the result with the log file.
-# The exit status is the one of Gradle. Do not filter the output again.
+# The exit status is the one of Gradle, but 4 if --tests matched no test, because such a build checked
+# nothing. Do not filter the output again (.claude/hooks/block-filtered-gradle.sh refuses it).
 # Usage: gradle.sh <arguments of ./gradlew>
 set -uo pipefail
 [ $# -gt 0 ] || { echo "usage: gradle.sh <arguments of ./gradlew>" >&2; exit 2; }
+# shellcheck source=.claude/scripts/record-run.sh
+source "$(dirname "${BASH_SOURCE[0]}")/record-run.sh"
+record_run "$@"
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2
 
 # -q would hide which tasks ran, and with them the tests to count
@@ -42,6 +46,10 @@ if [ "$status" -ne 0 ]; then
     test && /^$/ { test = 0 }
     test && /^ +at / { if (/micropolisj/) { print; test = 0 } next }
     test { print }' "$log" | cut -c1-300 | limit 80
+  # the tests that ran when the time limit of the task stopped them; Gradle calls them skipped
+  if grep -q 'exceeded its configured timeout' "$log"; then
+    grep -E '^[^ ].* > .* SKIPPED$' "$log" | sed 's/SKIPPED$/HUNG or skipped/' | limit 20
+  fi
   awk '/^\* What went wrong:/ { cause = 1; next }
     /^\* Try:/ { cause = 0 }
     cause && NF' "$log" | sed -E 's#\.? See the report at:.*##' \
@@ -60,7 +68,7 @@ counts=$(grep -oE '^> Task :[a-z-]+:(test|jvmTest|jarTest)\b' "$log" | cut -d: -
 result=FAILED
 if [ "$status" -eq 0 ]; then
   result=SUCCESSFUL
-  [[ " ${arguments[*]} " != *" --tests"* || -n "$counts" ]] || result="NO TEST MATCHED --tests"
+  [[ " ${arguments[*]} " != *" --tests"* || -n "$counts" ]] || { result="NO TEST MATCHED --tests"; status=4; }
 fi
 echo "RESULT: $result, exit=$status, log: $log"
 exit "$status"
