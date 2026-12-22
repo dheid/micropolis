@@ -3,7 +3,7 @@ package micropolisj.gameplay.overlay;
 import micropolisj.gameplay.CityMap;
 
 /** Spreads the strength of a station along the roads that a {@link RoadSearch} finds. */
-final class RoadReach {
+final class RoadReach implements StrengthSpread {
 
   private final RoadSearch roads;
 
@@ -16,7 +16,8 @@ final class RoadReach {
    * the given position reaches, falling with the distance, and the cell of the station its full
    * strength. A larger value in a cell stays.
    */
-  void spread(CityMap map, int xpos, int ypos, int strength, OverlayGrid target) {
+  @Override
+  public void spread(CityMap map, int xpos, int ypos, int strength, OverlayGrid target) {
     raise(target, xpos, ypos, strength);
     roads.find(map, xpos, ypos);
     for (int i = 0; i < roads.getCount(); i++) {

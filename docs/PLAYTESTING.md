@@ -35,9 +35,35 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 | `--scenario NAME`        |         | Play a [scenario](#scenarios), then the commands of the input              |
 | `--report FOLDER`        |         | Keep the commands, the final answer and the findings (see below)           |
 | `--replay FOLDER`        |         | Play a report folder again and judge its findings                          |
+| `--seeds FROM-TO`        |         | Play the script once for each seed (see [Sweeps](#sweeps))                 |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
+
+## Sweeps
+
+The simulation draws random numbers, so one seed proves little about a change of the balance. With `--seeds FROM-TO`
+(both inclusive, numbers from 0, at most 1000 seeds) the playtest plays the same script once for each seed, which
+replaces the `seed` member of every command that founds a city (`new`, `load`, `terrain`, `scenario`), and prints one
+line per seed instead of the answers:
+
+```bash
+printf '%s\n' '{"command":"new","seed":0}' '{"command":"tool","tool":"ROADS","x":5,"y":50,"toX":110,"toY":50}' \
+    '{"command":"step","steps":100}' \
+  | java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest --seeds 1-3
+```
+
+A line is `{"seed":1,"outlook":{…}}` with the values of the city at the end of the script, those of a
+[forecast](#forecasts), or `{"seed":1,"error":"…"}` with the first rejected command or crash of the run, or else its
+first finding that is more than an anomaly. The other seeds are played either way. The runs share nothing and are played
+side by side, one for each processor; the lines still come in the order of the seeds, each as soon as all earlier ones
+are printed, so the output is the same on every computer.
+
+The script comes from `--script` or the standard input, after the moves of `--scenario`. `--max-steps`,
+`--max-commands` and `--map-check-interval` hold for each run. A sweep writes no files: `--report`, `--replay` and a
+script with `save`, `screenshot` or `film` are refused. The exit code is the worst of its runs, as
+[a single session](#answers-and-exit-codes) would end each of them, so a rejected command alone leaves it 0: read the
+lines.
 
 ## Scenarios of the game
 

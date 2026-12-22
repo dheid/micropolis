@@ -15,8 +15,8 @@ class PowerRefreshAllocationTest {
   private static final int RUNS = 2000;
   private static final int LIMIT_BYTES = 100;
 
-  @Test
-  void allocatesNoMoreThanItsPlantAndItsCount() {
+  /** The bytes a refresh allocates on average after a warm-up. */
+  private static long allocatedPerRefresh(boolean walkAnew) {
     CityParts parts = TownFixture.townParts(3);
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.POWER_FLOWS_AT_ONCE, /* on= */ true);
@@ -25,13 +25,29 @@ class PowerRefreshAllocationTest {
     PowerRefresh refresh = new PowerRefresh(parts);
     ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
     for (int i = 0; i < RUNS; i++) {
-      refresh.refresh();
+      refresh(parts, refresh, walkAnew);
     }
     long before = threads.getCurrentThreadAllocatedBytes();
     for (int i = 0; i < RUNS; i++) {
-      refresh.refresh();
+      refresh(parts, refresh, walkAnew);
     }
+    return (threads.getCurrentThreadAllocatedBytes() - before) / RUNS;
+  }
 
-    assertThat((threads.getCurrentThreadAllocatedBytes() - before) / RUNS).isLessThan(LIMIT_BYTES);
+  private static void refresh(CityParts parts, PowerRefresh refresh, boolean walkAnew) {
+    if (walkAnew) {
+      parts.getMapEvents().wholeMapChanged();
+    }
+    refresh.refresh();
+  }
+
+  @Test
+  void allocatesNoMoreThanItsPlantAndItsCount() {
+    assertThat(allocatedPerRefresh(/* walkAnew= */ true)).isLessThan(LIMIT_BYTES);
+  }
+
+  @Test
+  void allocatesNoMoreThanThatWithoutWalking() {
+    assertThat(allocatedPerRefresh(/* walkAnew= */ false)).isLessThan(LIMIT_BYTES);
   }
 }

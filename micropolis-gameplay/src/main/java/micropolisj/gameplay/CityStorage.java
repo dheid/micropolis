@@ -24,6 +24,7 @@ import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.persistence.CityFile;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.Dozeable;
+import micropolisj.gameplay.persistence.MapSanitizer;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.Speed;
@@ -109,8 +110,20 @@ public final class CityStorage {
     parts.getCityEvents().fundsChanged();
   }
 
+  /**
+   * Reads a city file into the map and the history. A file that breaks off leaves tiles behind, so
+   * the map is then reported as changed, lest anything derived from the old tiles is kept; {@link
+   * #opened} reports a successful load once everything is restored.
+   */
   private CityRecord read(InputStream source) throws IOException {
-    return CityFile.read(source, parts.getMap().getTiles(), parts.getHistory());
+    try {
+      return CityFile.read(source, parts.getMap().getTiles(), parts.getHistory());
+    } catch (IOException e) {
+      // the read did not get as far as removing unknown tiles, which no listener can show
+      MapSanitizer.sanitize(parts.getMap().getTiles());
+      parts.getMapEvents().wholeMapChanged();
+      throw e;
+    }
   }
 
   /**

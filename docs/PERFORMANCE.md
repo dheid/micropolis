@@ -28,8 +28,8 @@ player stay untouched on Linux only, because Java stores preferences elsewhere o
 
 **Measuring a simulation step:** `tools/StepProbe.java` plays the sample city `haight.cty` without a window and prints
 the CPU time of one step of the engine, twice: first with the classic rules, then with all modern rules, because a
-sample city stores no mode and so otherwise plays with every rule off. The classic rules cost about 20 µs a step; all
-modern rules cost up to about 80 µs a step in a dense city such as `kobe`, most of it the search of the routes of
+sample city stores no mode and so otherwise plays with every rule off. The classic rules cost about 14 µs a step; all
+modern rules cost up to about 140 µs a step in a dense city such as `kobe`, most of it the search of the routes of
 trips. The two runs start from the same seed, but after a while they are not the same city, because the rules let it
 grow differently:
 
@@ -90,6 +90,14 @@ Rules:
   a rule of the stations switched) throws it away. It is built
   only after the plain searches have expanded an eighth of the cells of the map since the last relief, because a field
   in every scan made `freds` twice as slow (19 → 45 µs a step).
+- With the rule `ROAD_BOUND_COVERAGE` the roads around the fire and police stations are searched again only when the
+  stations or their strengths differ from those of the last search, or `CityMap.getRoadChanges` grew (a road built or
+  removed, a new map), because the search every week took about 13 % of the engine time of `haight`, which
+  has many stations (`StationCoverage`). Whatever else the search comes to depend on must be compared too.
+- The power grid is walked again only when its capacity, the plants or their order, the rules of the walk or
+  `CityMap.getPowerChanges` (a conductor or plant built, removed or replaced, a new map) differ from the last walk, or
+  that walk ran out of power, because walking it every week took 20 to 29 % of the engine
+  time with the classic rules (`PowerWalkMemory`). Whatever else the walk comes to depend on must be compared too, and whoever else writes its result forgets the walk.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable. `CityMap.animate` reads only the rows
   that changed since the last frame: reading all of them took 48 % of the CPU time of the gameplay tests and 30 % of the

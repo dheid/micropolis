@@ -22,6 +22,7 @@ import micropolisj.gameplay.power.PlantCount;
 import micropolisj.gameplay.power.PlantFinder;
 import micropolisj.gameplay.power.PowerLossNotice;
 import micropolisj.gameplay.power.PowerTally;
+import micropolisj.gameplay.power.PowerWalkMemory;
 import micropolisj.gameplay.power.SeparateGrids;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
@@ -72,6 +73,9 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
 
   private final SeparateGrids separateGrids;
 
+  /** The last walk, so that {@link #distribute} makes none that would only repeat it. */
+  private final PowerWalkMemory walkMemory;
+
   /** The plants of the grid being walked, taken from the listed ones. */
   private final List<CityLocation> gridPlants = new ArrayList<>();
 
@@ -87,6 +91,7 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
     branches = new int[map.getHeight() * map.getWidth() + 1];
     nearestWalk = new NearestPowerWalk(map);
     separateGrids = new SeparateGrids(map);
+    walkMemory = new PowerWalkMemory(map, settings);
     lossNotice =
         new PowerLossNotice(map, events, () -> settings.getOptions().mode() == GameMode.MODERN);
   }
@@ -130,6 +135,8 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
     census.clear(CensusCounter.WIND_PLANT);
     census.clear(CensusCounter.SOLAR_PLANT);
     forgetPlants();
+    // the loaded tiles are written before the map is told that it changed
+    walkMemory.forget();
     List<CityLocation> found = new ArrayList<>();
     PlantCount counted = PlantFinder.find(map, found);
     census.add(CensusCounter.COAL_PLANT, counted.coal());
@@ -176,9 +183,27 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
    * leaves those of the map scan alone. With {@code SEPARATE_POWER_GRIDS} every grid gets the
    * capacity of its own plants, and {@code capacity} is not used.
    *
+   * <p>A walk that would repeat the last one is not made, because it would find what {@code
+   * powered} and the tally still hold: the plants leave the list and lose their marks all the same.
+   * A walk that ran out of power is always made again, so that every shortage is reported.
+   *
    * @return false if the capacity did not suffice
    */
   public boolean distribute(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
+    if (walkMemory.isRepeat(capacity, fromPlants)) {
+      while (!fromPlants.isEmpty()) {
+        CityLocation plant = fromPlants.removeLast();
+        marks[plant.getY()][plant.getX()] = false;
+      }
+      return true;
+    }
+    walkMemory.record(capacity, fromPlants);
+    boolean enough = walk(capacity, marks, fromPlants);
+    walkMemory.setSufficed(enough);
+    return enough;
+  }
+
+  private boolean walk(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
     for (boolean[] row : powered) {
       Arrays.fill(row, false);
     }
@@ -208,22 +233,20 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
     while (left >= 0 && (branchCount > 0 || !fromPlants.isEmpty())) {
-      left = followNext(left, marks, fromPlants);
+      // the branch found last, or the plant found last once no branch is left
+      int place;
+      if (branchCount > 0) {
+        branchCount--;
+        place = branches[branchCount];
+      } else {
+        CityLocation plant = fromPlants.removeLast();
+        marks[plant.getY()][plant.getX()] = false;
+        place = plant.getY() * map.getWidth() + plant.getX();
+      }
+      left = follow(place % map.getWidth(), place / map.getWidth(), left);
     }
     tally.add(capacity, left);
     return left >= 0;
-  }
-
-  /** Follows the branch found last, or the plant found last once no branch is left. */
-  private int followNext(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
-    if (branchCount == 0) {
-      CityLocation plant = fromPlants.removeLast();
-      marks[plant.getY()][plant.getX()] = false;
-      return follow(plant.getX(), plant.getY(), capacity);
-    }
-    branchCount--;
-    int place = branches[branchCount];
-    return follow(place % map.getWidth(), place / map.getWidth(), capacity);
   }
 
   /**
@@ -265,6 +288,9 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
   /** The capacity and the use, which checkpoints of earlier layouts do not hold. */
   public void syncSupply(StateCursor state) {
     state.since(StateLayout.POWER_SUPPLY, tally, tally::clear);
+    if (state.isReading()) {
+      walkMemory.forget();
+    }
   }
 
   /** What the last scan powered and the plants the map scan has found since. */
@@ -290,6 +316,9 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
       for (int x = 0; x < row.length; x++) {
         row[x] = state.sync(row[x]);
       }
+    }
+    if (state.isReading()) {
+      walkMemory.forget();
     }
   }
 }

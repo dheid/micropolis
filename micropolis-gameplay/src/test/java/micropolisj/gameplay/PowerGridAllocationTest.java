@@ -37,12 +37,14 @@ class PowerGridAllocationTest {
     ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
     for (int i = 0; i < RUNS; i++) {
       grid.addPlant(PLANT_X, PLANT_Y);
-      grid.distribute(60);
+      // another capacity each time, so that the grid is walked and not remembered
+      grid.distribute(60 + i % 2);
     }
     long before = threads.getCurrentThreadAllocatedBytes();
     for (int i = 0; i < RUNS; i++) {
       grid.addPlant(PLANT_X, PLANT_Y);
-      grid.distribute(60);
+      // another capacity each time, so that the grid is walked and not remembered
+      grid.distribute(60 + i % 2);
     }
     return (threads.getCurrentThreadAllocatedBytes() - before) / RUNS;
   }

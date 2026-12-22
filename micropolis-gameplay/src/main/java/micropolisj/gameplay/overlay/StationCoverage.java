@@ -29,6 +29,9 @@ public final class StationCoverage implements Checkpointed {
 
   private static final int PASSES = 3;
 
+  /** No count of road changes, which are never negative: nothing was searched. */
+  private static final int NOT_SEARCHED = -1;
+
   private final CityMap map;
   private final BooleanSupplier alongRoads;
 
@@ -40,13 +43,26 @@ public final class StationCoverage implements Checkpointed {
   @Getter private final OverlayGrid coverage;
 
   private final StationList added = new StationList();
-  private final RoadReach roads;
+  private final StrengthSpread roads;
+
+  /**
+   * The stations and the road changes of the last search along roads. While both stay the same,
+   * {@link #spare} and {@link #coverage} still hold what a new search would find, so none is made.
+   * Derived, so no checkpoint keeps them.
+   */
+  private final StationList searched = new StationList();
+
+  private int searchedRoadChanges = NOT_SEARCHED;
 
   StationCoverage(CityMap map, CitySettings settings) {
     this(map, () -> settings.has(CityRule.ROAD_BOUND_COVERAGE));
   }
 
   StationCoverage(CityMap map, BooleanSupplier alongRoads) {
+    this(map, alongRoads, new RoadReach(map.getWidth(), map.getHeight()));
+  }
+
+  StationCoverage(CityMap map, BooleanSupplier alongRoads, StrengthSpread roads) {
     this.map = map;
     this.alongRoads = alongRoads;
     int width = map.getWidth();
@@ -54,7 +70,7 @@ public final class StationCoverage implements Checkpointed {
     stations = new OverlayGrid(width, height, OverlayGrid.EIGHTH);
     spare = new OverlayGrid(width, height, OverlayGrid.EIGHTH);
     coverage = new OverlayGrid(width, height, OverlayGrid.EIGHTH);
-    roads = new RoadReach(width, height);
+    this.roads = roads;
   }
 
   public void addStation(int xpos, int ypos, int strength) {
@@ -73,6 +89,7 @@ public final class StationCoverage implements Checkpointed {
     clearStations();
     spare.clear();
     coverage.clear();
+    forgetSearch();
   }
 
   void spread() {
@@ -89,9 +106,16 @@ public final class StationCoverage implements Checkpointed {
       stations.swap(spare);
     }
     coverage.copyFrom(stations);
+    forgetSearch();
   }
 
   private void spreadAlongRoads() {
+    int roadChanges = map.getRoadChanges();
+    if (roadChanges == searchedRoadChanges && added.holdsSameAs(searched)) {
+      return;
+    }
+    searched.copyFrom(added);
+    searchedRoadChanges = roadChanges;
     spare.clear();
     for (int i = 0; i < added.getSize(); i++) {
       roads.spread(map, added.getColumn(i), added.getRow(i), added.getStrength(i), spare);
@@ -105,5 +129,12 @@ public final class StationCoverage implements Checkpointed {
     spare.sync(state);
     coverage.sync(state);
     state.since(StateLayout.STATION_LISTS, added, added::clear);
+    if (state.isReading()) {
+      forgetSearch();
+    }
+  }
+
+  private void forgetSearch() {
+    searchedRoadChanges = NOT_SEARCHED;
   }
 }
