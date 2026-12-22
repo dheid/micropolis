@@ -67,6 +67,7 @@ import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
+import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.client.query.ZoneAnswer
@@ -125,6 +126,7 @@ internal class ToolSnapshot(
 public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val city = state.city
   val probe = LocalMapProbe.current
+  SideEffect { probe.composed() }
   DisposableEffect(state) {
     state.motion.start()
     onDispose { state.motion.stop() }
@@ -166,12 +168,11 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val gpu = LocalGpuRendering.current
   // before the first frame, so that a map without a GPU never shows what the budget leaves out
   SideEffect { state.effects.showGpu(gpu) }
+  // derived, so that a scroll that keeps the answer composes nothing
+  val zoomedForCars by
+    remember(view) { derivedStateOf { view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE } }
   val carsShown =
-    state.drivingCars &&
-      state.particlesRunning &&
-      !state.isMotionReduced &&
-      gpu &&
-      view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
+    state.drivingCars && state.particlesRunning && !state.isMotionReduced && gpu && zoomedForCars
   val layer = rememberLayer(state, city, carsShown)
   val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
@@ -366,22 +367,16 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             roadless.of(state.roadlessZones)
           }
         }
-        ParticleLayer(
-          shownParticles.takeUnless { state.isMotionReduced },
-          state.particlesRunning,
-          view.value.tileSize,
-          wake =
-            Triple(
-              spritesLeaveTraces.value,
-              particleWake.value,
-              state.feedbackCalls + state.growthCalls + disasterShown.value,
-            ),
-          nowMillis = state.millis,
-          onFrame = state.effects::showFrame,
-          onRest = state.effects::showRest,
+        MapParticles(
+          state,
+          shownParticles,
+          view,
+          spritesLeaveTraces,
+          particleWake,
+          disasterShown,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
-        QueryOverlay(state.query, view.value, pixelScale)
+        QueryOverlay(state.query, view, pixelScale)
         if (pie != null) {
           InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale, state.graphics) }
         }
@@ -416,6 +411,35 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       }
     }
   }
+}
+
+/**
+ * The particles over the map. It alone reads the view and what wakes the particles, so that a
+ * scroll composes it and not the whole map.
+ */
+@Composable
+private fun MapParticles(
+  state: CityMapState,
+  field: ParticleSource?,
+  view: State<ViewSnapshot>,
+  spritesLeaveTraces: State<Boolean>,
+  particleWake: State<Any?>,
+  disasterShown: State<Int>,
+) {
+  ParticleLayer(
+    field.takeUnless { state.isMotionReduced },
+    state.particlesRunning,
+    view.value.tileSize,
+    wake =
+      Triple(
+        spritesLeaveTraces.value,
+        particleWake.value,
+        state.feedbackCalls + state.growthCalls + disasterShown.value,
+      ),
+    nowMillis = state.millis,
+    onFrame = state.effects::showFrame,
+    onRest = state.effects::showRest,
+  )
 }
 
 /** The tiles of [city], whose changes reach them as long as they are shown. */

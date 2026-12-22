@@ -128,4 +128,16 @@ class CityMapRedrawTest {
 
     assertThat(drawn).containsExactlyInAnyOrderElementsOf(MapGroup.entries)
   }
+
+  @Test
+  fun `does not compose the map again when the view scrolls`() = runComposeUiTest {
+    state.particlesRunning = true
+    state.drivingCars = true
+    show()
+    val before = counter.compositions
+
+    drawnBy { state.view.scrollTo(TILE * 3, TILE) }
+
+    assertThat(counter.compositions).isEqualTo(before)
+  }
 }

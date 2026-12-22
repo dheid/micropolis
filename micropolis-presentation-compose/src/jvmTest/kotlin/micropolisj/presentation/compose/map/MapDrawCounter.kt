@@ -3,9 +3,16 @@ package micropolisj.presentation.compose.map
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.map.layers.MapProbe
 
-/** Counts which groups of the large map are drawn. */
+/** Counts how often the large map is composed and which of its groups are drawn. */
 internal class MapDrawCounter : MapProbe {
+  var compositions = 0
+    private set
+
   private val drawn = mutableListOf<MapGroup>()
+
+  override fun composed() {
+    compositions++
+  }
 
   override fun drew(group: MapGroup) {
     drawn.add(group)

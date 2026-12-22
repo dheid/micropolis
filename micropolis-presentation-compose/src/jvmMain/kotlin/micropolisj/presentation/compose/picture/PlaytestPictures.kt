@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -158,7 +159,7 @@ public object PlaytestPictures {
       val pictures = remember { MapPictures(SpriteImages(), GhostTiles(frames(), TileSheets())) }
       Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
-        QueryOverlay(board, view, 1f)
+        QueryOverlay(board, mutableStateOf(view), 1f)
       }
     }
   }

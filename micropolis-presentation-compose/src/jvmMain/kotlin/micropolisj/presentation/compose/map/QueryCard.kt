@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +52,7 @@ private val LABEL_WIDTH = 88.dp
  * pixel of the map, and stays within it.
  */
 @Composable
-internal fun QueryOverlay(board: ZoneQueryBoard, view: ViewSnapshot, pixelScale: Float) {
+internal fun QueryOverlay(board: ZoneQueryBoard, view: State<ViewSnapshot>, pixelScale: Float) {
   val answer by
     rememberModelState(
       board,
@@ -63,9 +64,11 @@ internal fun QueryOverlay(board: ZoneQueryBoard, view: ViewSnapshot, pixelScale:
       },
     )
   val shown = answer ?: return
-  val tile = view.tileSize * pixelScale
-  val left = (shown.x * view.tileSize - view.originX) * pixelScale
-  val top = (shown.y * view.tileSize - view.originY) * pixelScale
+  // read only while a card is open, so that a scroll composes nothing without one
+  val part = view.value
+  val tile = part.tileSize * pixelScale
+  val left = (shown.x * part.tileSize - part.originX) * pixelScale
+  val top = (shown.y * part.tileSize - part.originY) * pixelScale
   val gap = with(LocalDensity.current) { CARD_GAP.toPx() }
   Box(Modifier.fillMaxSize()) {
     Box(

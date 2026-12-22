@@ -107,6 +107,8 @@ Rules:
     node reruns every one that shares the layer. The layers keep the recorded drawing and are no offscreen pictures, so
     the blend modes still work across groups. A scroll, a zoom, the light of the day and an earthquake redraw all
     groups. This saves recording work on the CPU; the GPU still draws every layer in every frame. The saving has not been measured.
+  - A scroll composes nothing of the large map: the view is read while drawing, in `derivedStateOf`, or in a small
+    composable that alone depends on it (the particles, the card of a queried zone).
   - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
