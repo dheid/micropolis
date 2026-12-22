@@ -125,10 +125,12 @@ class WaterMirrorRenderingTest {
   @Test
   fun `waver moves the reflection with the time`() {
     val layer = built()
-    val at = middle(COLUMN, ROAD_ROW + 1)
+    val row = middle(COLUMN, ROAD_ROW + 1).second
+    // across the tile, because the waver moves a single pixel by one step at most
+    fun line(millis: Int): IntArray =
+      view(layer, true, millis = millis).getRGB(COLUMN * TILE, row, TILE, 1, null, 0, TILE)
 
-    assertThat(view(layer, true, millis = BEYOND_REACH_MILLIS).getRGB(at.first, at.second))
-      .isNotEqualTo(view(layer, true, millis = 0).getRGB(at.first, at.second))
+    assertThat(line(BEYOND_REACH_MILLIS)).isNotEqualTo(line(0))
   }
 
   @Test

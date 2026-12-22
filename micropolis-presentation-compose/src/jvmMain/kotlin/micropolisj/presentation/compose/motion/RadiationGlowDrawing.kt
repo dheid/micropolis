@@ -1,10 +1,5 @@
 package micropolisj.presentation.compose.motion
 
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.asComposeShader
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import micropolisj.presentation.client.maplook.motion.RadiationGlow
 import micropolisj.presentation.compose.map.SHEET_TILE
 import org.jetbrains.skia.FilterMipmap
@@ -15,6 +10,7 @@ import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.Shader
 
 // compiled once; the effect holds no state of a drawing
 private val radiationEffect: RuntimeEffect = RuntimeEffect.makeForShader(RADIATION_SHADER)
@@ -22,11 +18,10 @@ private val radiationEffect: RuntimeEffect = RuntimeEffect.makeForShader(RADIATI
 private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
 
 /**
- * Adds the green glow of the radioactive tiles of [tiles] to the map, where a tile is [tileSize]
- * pixels large and [millis] is the time of the pulse. The light is added, so it never darkens a
- * pixel. It runs for the pixels on the screen only, so the map must clip to its box.
+ * The green glow of the radioactive tiles of [tiles] on the map, where a tile is [tileSize] pixels
+ * large and [millis] is the time of the pulse. It is light to add to the map.
  */
-internal fun DrawScope.drawRadiationGlow(tiles: Image, tileSize: Int, millis: Int) {
+internal fun radiationGlowShader(tiles: Image, tileSize: Int, millis: Int): Shader {
   val s = tileSize / SHEET_TILE.toFloat()
   val builder = RuntimeShaderBuilder(radiationEffect)
   builder.child(
@@ -39,19 +34,5 @@ internal fun DrawScope.drawRadiationGlow(tiles: Image, tileSize: Int, millis: In
   builder.uniform("low", RadiationGlow.LOW)
   builder.uniform("high", RadiationGlow.HIGH)
   builder.uniform("period", RadiationGlow.PULSE_MILLIS.toFloat())
-  val paint =
-    Paint().apply {
-      isAntiAlias = false
-      blendMode = BlendMode.Plus
-      shader = builder.makeShader(Matrix33(s, 0f, 0f, 0f, s, 0f, 0f, 0f, 1f)).asComposeShader()
-    }
-  drawIntoCanvas {
-    it.drawRect(
-      0f,
-      0f,
-      (tiles.width * tileSize).toFloat(),
-      (tiles.height * tileSize).toFloat(),
-      paint,
-    )
-  }
+  return builder.makeShader(Matrix33(s, 0f, 0f, 0f, s, 0f, 0f, 0f, 1f))
 }

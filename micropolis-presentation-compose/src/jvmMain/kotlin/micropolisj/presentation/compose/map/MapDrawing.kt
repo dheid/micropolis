@@ -46,12 +46,8 @@ import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
-import micropolisj.presentation.compose.light.drawNightLights
-import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.map.layers.MapGroup
-import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
-import micropolisj.presentation.compose.motion.drawRadiationGlow
 import micropolisj.presentation.compose.roadsign.drawRoadSign
 import micropolisj.presentation.compose.roadsign.drawSiteSigns
 import micropolisj.presentation.compose.route.drawReach
@@ -121,10 +117,7 @@ internal fun DrawScope.drawGroup(
       }
       MapGroup.LIGHTS -> {
         drawFlowLines(scene, pictures)
-        drawFire(scene)
-        drawRadiation(scene)
-        drawNightLights(scene)
-        drawWaterMirror(scene)
+        drawAddedLights(scene)
         drawBounces(scene)
       }
       MapGroup.PLANNED -> drawPreview(scene, pictures)
@@ -334,42 +327,6 @@ private fun DrawScope.drawSmog(scene: MapScene) {
 private fun DrawScope.drawFlowLines(scene: MapScene, pictures: MapPictures) {
   val flow = scene.flow ?: return
   pictures.flowLines.draw(this, flow, scene.tileSize.toFloat(), scene.flowPhase)
-}
-
-// over the smog, under the sprites; a city without fire costs nothing
-private fun DrawScope.drawFire(scene: MapScene) {
-  if (scene.fireLight && scene.layer.fires.burning > 0) {
-    drawFireGlow(scene.layer.fires.picture(), scene.tileSize, scene.fireMillis)
-  }
-}
-
-// over the fire, under the sprites; a city without radioactive tiles costs nothing
-private fun DrawScope.drawRadiation(scene: MapScene) {
-  if (scene.radiation && scene.layer.radiation.glowing > 0) {
-    drawRadiationGlow(scene.layer.radiation.picture(), scene.tileSize, scene.radiationMillis)
-  }
-}
-
-// over the fire, under the sprites; a city by day or without a lamp costs nothing
-private fun DrawScope.drawNightLights(scene: MapScene) {
-  if (scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0) {
-    drawNightLights(scene.layer.lights, scene.tileSize, scene.lightLevel)
-  }
-}
-
-// over the night lights, under the sprites; a city by day or without a lamp or water costs nothing
-private fun DrawScope.drawWaterMirror(scene: MapScene) {
-  if (
-    scene.waterMirror && scene.nightLights && scene.lightLevel > 0f && scene.layer.lights.lit > 0
-  ) {
-    drawWaterMirror(
-      scene.layer.lights,
-      scene.layer.waterMask(),
-      scene.tileSize,
-      scene.lightLevel,
-      scene.mirrorMillis,
-    )
-  }
 }
 
 // only the chunks in view, so that no other chunk is copied or reaches the GPU
