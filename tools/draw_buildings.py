@@ -350,6 +350,8 @@ BUILDINGS = {
     "station": (station, (TAN, WHITE), EARTH),
 }
 WIND = "wind"
+# a layer that the map draws by itself lies beside the sprites, not in a sheet of tiles
+PLACES = {"wind_blades": "sprites/rotor.png"}
 NAMES = (WIND, *BUILDINGS)
 
 
@@ -362,7 +364,7 @@ def pictures(name):
         tiles = {name: building().framed()}
         symbol = pixel_art.half(building(ground=NOTHING, specks=()).image)
     icons = pixel_art.tool_icons(symbol, border, ground)
-    result = {f"tiles/{tile}.png": image for tile, image in tiles.items()}
+    result = {PLACES.get(tile, f"tiles/{tile}.png"): image for tile, image in tiles.items()}
     result |= {f"icons/ic{name.replace('_', '')}{suffix}.png": image for suffix, image in icons.items()}
     return result
 

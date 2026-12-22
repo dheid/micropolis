@@ -111,7 +111,7 @@ selected one on its ground and the flat one. Icons of three-tile buildings take 
 symbol happen to alternate between black and white; change one of them.
 
 **Animation.** A frame changes few pixels and keeps the rest identical. Draw what moves as its own transparent layer
-(`wind_blades.png` over `wind_tower.png`, the smoke of `coal_smoke_frames.png` over `coal.png`), so that the building
+(`sprites/rotor.png` over `tiles/wind_tower.png`, which the map turns by itself, the smoke of `coal_smoke_frames.png` over `coal.png`), so that the building
 exists only once.
 
 ## A completely new set of graphics
