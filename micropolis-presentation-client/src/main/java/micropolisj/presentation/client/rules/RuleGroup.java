@@ -65,7 +65,8 @@ public enum RuleGroup {
               CityRule.HOUSING_FROM_DEMAND,
               CityRule.POLLUTION_AT_HOMES,
               CityRule.FAIR_TAXES_ACCEPTED,
-              CityRule.EXACT_SURVEYS);
+              CityRule.EXACT_SURVEYS,
+              CityRule.LOSSES_COUNT_BY_SHARE);
       case DISASTERS ->
           ImmutableList.of(
               CityRule.EARTHQUAKE_NOTICE,

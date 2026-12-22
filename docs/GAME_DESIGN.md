@@ -127,6 +127,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     the mayor is the expected share of the score (`score * 100 / 1001`) and the votes on the problems are
     `severity * 100 / total` instead of being rolled, so an unchanged city shows the same numbers every year. The
     evaluation draws no random number, so the rest of the simulation gets other ones.
+  - A small loss of residents costs few points (`CityRule.LOSSES_COUNT_BY_SHARE`,
+    [#1388](https://github.com/dheid/micropolis/issues/1388)): when residents leave, the score falls by the share that
+    left. The original takes a flat 5 % on top, so a grown city that goes up and down a little is punished again and
+    again. Growth and a stable population are scored as before.
   - A hospital and a church take separate plots (`CityRule.SEPARATE_SERVICE_PLOTS`,
     [#1310](https://github.com/dheid/micropolis/issues/1310)): when a city needs both, an empty residential zone
     becomes the hospital and the church waits for the next empty zone, instead of replacing the hospital in the same

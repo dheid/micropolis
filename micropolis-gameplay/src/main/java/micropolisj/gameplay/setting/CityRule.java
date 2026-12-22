@@ -88,6 +88,9 @@ public enum CityRule {
    */
   EXACT_SURVEYS(19),
 
+  /** Residents who leave cost the score only the share that left (#1388). */
+  LOSSES_COUNT_BY_SHARE(40),
+
   /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
   FIRE_CONTAINMENT(20),
 
