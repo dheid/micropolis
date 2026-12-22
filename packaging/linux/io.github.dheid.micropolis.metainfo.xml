@@ -71,6 +71,32 @@
       <caption xml:lang="zh_CN">预算中的税收与拨款</caption>
       <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/budget.png</image>
     </screenshot>
+    <screenshot>
+      <caption>A monster on its way through the city</caption>
+      <caption xml:lang="bn">শহরের মধ্য দিয়ে এগিয়ে চলা এক দানব</caption>
+      <caption xml:lang="de">Ein Monster auf dem Weg durch die Stadt</caption>
+      <caption xml:lang="es">Un monstruo avanza por la ciudad</caption>
+      <caption xml:lang="fr">Un monstre traverse la ville</caption>
+      <caption xml:lang="hi">शहर से गुज़रता हुआ एक राक्षस</caption>
+      <caption xml:lang="ja">街を突き進む怪獣</caption>
+      <caption xml:lang="pt_BR">Um monstro avança pela cidade</caption>
+      <caption xml:lang="sv">Ett monster på väg genom staden</caption>
+      <caption xml:lang="zh_CN">怪兽穿行于城市之中</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/disaster.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A harbor city at night</caption>
+      <caption xml:lang="bn">রাতের একটি বন্দর শহর</caption>
+      <caption xml:lang="de">Eine Hafenstadt bei Nacht</caption>
+      <caption xml:lang="es">Una ciudad portuaria de noche</caption>
+      <caption xml:lang="fr">Une ville portuaire la nuit</caption>
+      <caption xml:lang="hi">रात में एक बंदरगाह शहर</caption>
+      <caption xml:lang="ja">夜の港町</caption>
+      <caption xml:lang="pt_BR">Uma cidade portuária à noite</caption>
+      <caption xml:lang="sv">En hamnstad på natten</caption>
+      <caption xml:lang="zh_CN">夜晚的港口城市</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/dheid/micropolis/main/packaging/screenshots/night.png</image>
+    </screenshot>
   </screenshots>
   <keywords>
     <keyword>city</keyword>

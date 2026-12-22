@@ -2,12 +2,14 @@
 
 The screenshots that software centers show for Micropolis, listed in the AppStream metadata
 (`packaging/linux/io.github.dheid.micropolis.metainfo.xml`) by their stable URLs on `main`. They were taken from the
-game itself, with the sample city Kowloon in the modern mode, and are licensed under the GPL-3.0 like the rest of the
+game itself, with the sample cities Kowloon and Kobe in the modern mode, and are licensed under the GPL-3.0 like the rest of the
 repository.
 
 To retake them, run `/play-check` in Claude Code (`.claude/skills/play-check/`): English locale, interface size 100 %,
 main window 1280 × 720 pixels, `city.png` right after opening Kowloon, `overlay.png` with the traffic density overlay
-after a simulated year, and `budget.png` with the budget window over the city after a few simulated years. Keep the
+after a simulated year, `budget.png` with the budget window over the city after a few simulated years, `disaster.png`
+with the monster in the sample city Kobe, its notices closed, and `night.png` with the harbor of Kobe and the effects
+*Night Look*, *Street Lamps at Night* and *Lights Mirrored in Water* on. Keep the
 names, because the URLs in the metadata and in the stores point to them, and each picture below 1 MB
 (the Snap Store takes up to 2 MB).
 
@@ -18,5 +20,5 @@ Xwayland has it and shows the window without a title bar, on no real screen: sta
 `WAYLAND_DISPLAY=wayland-0 Xwayland :178 -geometry 1280x720 -ac` with the same `XDG_RUNTIME_DIR`, and then the game with
 `DISPLAY=:178`. The log of the game must say `Renderer: OPENGL`.
 
-The Snap Store (and so the Ubuntu App Center) does not read these files: after retaking them, upload the three pictures
-again on the *Media* tab of the listing page on snapcraft.io ([CONTRIBUTING.md](../../CONTRIBUTING.md), releases).
+The Snap Store (and so the Ubuntu App Center) does not read these files: after retaking them, upload the five pictures
+again on the listing page on snapcraft.io, which takes five at most ([CONTRIBUTING.md](../../CONTRIBUTING.md), releases).
