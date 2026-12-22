@@ -39,4 +39,16 @@ class BulldozerTest {
 
     assertThat(city.getCityMap().getTile(30, 30)).isEqualTo(DIRT);
   }
+
+  @Test
+  void bulldozingTheFieldDuringAGameDestroysTheStadium() {
+    City city = TownFixture.flatCity(1);
+    TownFixture.buildOk(city, MicropolisTool.STADIUM, 30, 30);
+    city.getCityMap().setTile(30, 30, TileConstants.FULLSTADIUM);
+    city.getCityMap().setTile(31, 30, TileConstants.FOOTBALLGAME1);
+
+    TownFixture.buildOk(city, MicropolisTool.BULLDOZER, 31, 30);
+
+    assertThat(TileConstants.isZoneCenter(city.getCityMap().getTile(30, 30))).isFalse();
+  }
 }
