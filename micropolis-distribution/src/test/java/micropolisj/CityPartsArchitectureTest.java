@@ -31,6 +31,8 @@ class CityPartsArchitectureTest {
           // keep, show and restore the timeline of whichever city is played
           "micropolisj.presentation.client.history.PlayedHistory",
           "micropolisj.presentation.client.history.MomentPreview",
+          // bulldozes in a copy of the played city to count the zones that lose their power
+          "micropolisj.presentation.client.tool.DemolitionCheck",
           "micropolisj.presentation.client.history.TimeTravelRestore",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",
