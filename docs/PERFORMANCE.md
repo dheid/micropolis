@@ -27,7 +27,11 @@ Compare several runs of both versions on the same machine. `-Dsun.java2d.uiScale
 player stay untouched on Linux only, because Java stores preferences elsewhere on Windows and macOS.
 
 **Measuring a simulation step:** `tools/StepProbe.java` plays the sample city `haight.cty` without a window and prints
-the CPU time of one step of the engine (about 20 µs on a desktop of 2024):
+the CPU time of one step of the engine, twice: first with the classic rules, then with all modern rules, because a
+sample city stores no mode and so otherwise plays with every rule off. The classic rules cost about 20 µs a step; all
+modern rules cost up to about 120 µs a step in a dense city such as `kobe`, most of it the search of the routes of
+trips. The two runs start from the same seed, but after a while they are not the same city, because the rules let it
+grow differently:
 
 ```bash
 ./gradlew shadowJar
