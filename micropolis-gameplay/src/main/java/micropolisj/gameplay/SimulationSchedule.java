@@ -9,6 +9,7 @@
 package micropolisj.gameplay;
 
 import micropolisj.gameplay.building.MapScan;
+import micropolisj.gameplay.census.ServiceAppeal;
 import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
@@ -95,7 +96,8 @@ final class SimulationSchedule implements SimulationStep {
           .update(
               parts.getCensus(),
               parts.getHistory(),
-              parts.getFinances().getBudget().getTaxEffect(),
+              ServiceAppeal.feltTaxEffect(
+                  parts.getFinances().getBudget(), parts.getCensus(), parts.getSettings()::has),
               parts.getSettings().getOptions().gameLevel(),
               parts.getSettings()::has);
       parts.getCityEvents().demandChanged();

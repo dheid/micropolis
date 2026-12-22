@@ -137,7 +137,13 @@ public enum CityRule {
    * A stadium, seaport or airport lifts the cap of its demand within a week of being ready, not
    * only when the advisor looks for it (#1379).
    */
-  LANDMARKS_LIFT_AT_ONCE(32);
+  LANDMARKS_LIFT_AT_ONCE(32),
+
+  /**
+   * With a police and a fire station and both departments at full strength, the tax rate pulls the
+   * demand down as if it were one percent lower (#1374).
+   */
+  SERVICES_ATTRACT(34);
 
   @Getter private final int bit;
 }

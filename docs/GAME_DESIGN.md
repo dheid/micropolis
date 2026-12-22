@@ -180,6 +180,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     that road is tried from the other roads around the zone, in the same order, until one arrives; roads the search
     just before has reached are left out. A trip that arrives from the first road takes the same route as before, and
     the query tool shows the same.
+  - Good services ease the taxes (`CityRule.SERVICES_ATTRACT`,
+    [#1374](https://github.com/dheid/micropolis/issues/1374)): with at least one police and one fire station and both
+    departments at full strength, the tax rate pulls the demand of all three zone kinds down as if it were one percent
+    lower, never below 0. The income, the coverage and the score stay as they are, and underfunding costs nothing more
+    than before. The original counts only the tax rate, not what the city does with the money.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

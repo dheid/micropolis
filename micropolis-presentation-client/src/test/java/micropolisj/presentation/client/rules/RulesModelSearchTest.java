@@ -18,7 +18,7 @@ class RulesModelSearchTest {
 
     assertThat(model.view().sections())
         .extracting(RuleSection::group)
-        .containsExactly(RuleGroup.CITY_SERVICES, RuleGroup.DISASTERS);
+        .containsExactly(RuleGroup.GROWTH, RuleGroup.CITY_SERVICES, RuleGroup.DISASTERS);
   }
 
   @Test
@@ -90,6 +90,6 @@ class RulesModelSearchTest {
   void countsTheHits() {
     model.setQuery(FIRE);
 
-    assertThat(model.view().shownCount()).isEqualTo(4);
+    assertThat(model.view().shownCount()).isEqualTo(5);
   }
 }

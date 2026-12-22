@@ -103,6 +103,11 @@ public final class CityBudget implements BudgetControl, Checkpointed {
     return Collections.unmodifiableList(history);
   }
 
+  /** Whether police and fire department both work at full strength. */
+  public boolean hasFullStationStrength() {
+    return policeEffect == FULL_STATION_EFFECT && fireEffect == FULL_STATION_EFFECT;
+  }
+
   /** Remembers the result of the tax year that just ended. */
   public void addToHistory(FinancialHistory year) {
     history.addFirst(year);

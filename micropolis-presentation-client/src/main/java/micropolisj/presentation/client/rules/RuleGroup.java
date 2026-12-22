@@ -29,6 +29,7 @@ public enum RuleGroup {
           ImmutableList.of(
               CityRule.VISITS_DRIVE_GROWTH,
               CityRule.DEMAND_TURNS_QUICKLY,
+              CityRule.SERVICES_ATTRACT,
               CityRule.WORKING_LANDMARKS,
               CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
