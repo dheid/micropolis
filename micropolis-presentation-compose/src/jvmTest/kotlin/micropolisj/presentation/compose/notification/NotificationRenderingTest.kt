@@ -12,6 +12,7 @@ import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -48,7 +49,7 @@ class NotificationRenderingTest {
   }
 
   private fun board(open: (NotificationBoard) -> Unit): NotificationBoard =
-    NotificationBoard(City(Random(1)).mapSource) { false }.also(open)
+    NotificationBoard(City(Random(1)).mapSource, { false }) { GameMode.CLASSIC }.also(open)
 
   private fun draw(theme: InterfaceTheme, zoom: Float, board: NotificationBoard): ByteArray {
     val scene =

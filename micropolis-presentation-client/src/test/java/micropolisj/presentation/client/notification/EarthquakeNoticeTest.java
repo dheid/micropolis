@@ -17,7 +17,7 @@ class EarthquakeNoticeTest {
 
   private final City city = new City(new Random(1));
   private final NotificationBoard board =
-      new NotificationBoard(city.getMapSource(), city.getSettings()::has);
+      new NotificationBoard(city.getMapSource(), city.getSettings()::has, () -> GameMode.CLASSIC);
 
   @BeforeEach
   void useEnglish() {

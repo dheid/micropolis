@@ -2,6 +2,7 @@ package micropolisj.presentation.window;
 
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.map.TileAnimation;
@@ -20,7 +21,8 @@ final class CityViewsFixture {
   static CityViews viewsOf(City city) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
-    NotificationBoard board = new NotificationBoard(city.getMapSource(), rule -> false);
+    NotificationBoard board =
+        new NotificationBoard(city.getMapSource(), rule -> false, () -> GameMode.CLASSIC);
     CityViews views =
         new CityViews(
             map,

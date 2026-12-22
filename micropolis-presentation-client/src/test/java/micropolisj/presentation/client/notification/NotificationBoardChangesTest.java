@@ -9,6 +9,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,8 @@ class NotificationBoardChangesTest {
   private static final CityLocation PLACE = new CityLocation(30, 24);
 
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
+      new NotificationBoard(
+          new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
 
   @BeforeEach
   void useEnglish() {
