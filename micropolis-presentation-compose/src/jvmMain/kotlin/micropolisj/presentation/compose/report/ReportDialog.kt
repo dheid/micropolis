@@ -22,7 +22,7 @@ import micropolisj.presentation.compose.askThemed
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.guiText
-import micropolisj.presentation.compose.window.GameApplication
+import micropolisj.presentation.compose.window.GameWindow
 
 private val DIALOG_WIDTH = 480.dp
 
@@ -33,7 +33,7 @@ private const val PRIVACY = "https://micropolis.daniel-heid.de/privacy/"
  * in the colors of [theme] at the interface size [zoom]. Completes once the dialog is closed.
  */
 public fun showProblemReport(
-  application: GameApplication,
+  application: GameWindow,
   theme: InterfaceTheme,
   zoom: Float,
   report: ProblemReport,

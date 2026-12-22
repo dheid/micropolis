@@ -442,8 +442,8 @@ only a person at a screen can check gets broken unnoticed ([#159](https://github
 - **Headless by default**: every test runs without display, audio device, user input or network; the test setup (`micropolis.test-tasks`) sets
   `java.awt.headless=true`. A test that needs a display is the exception and the PR says why no headless test can do it.
 - **Logic out of windows**: The windows and dialogs of the Compose application (`GameApplication`, `DialogHost`) need a
-  display, so the classes that open them only construct and wire (`MainWindow`, `GameApplication` and `ComposeUserPrompts`
-  are the untested adapters). Decisions, state and calculations go into plain classes of the client, and composables are
+  display, so the classes that open them only construct and wire (`GameApplication` and `ComposeUserPrompts` are the
+  untested adapters; `MainWindow` wires against the `GameWindow` interface, so tests build it with a fake). Decisions, state and calculations go into plain classes of the client, and composables are
   tested with `runComposeUiTest` or drawn into an image with `ImageComposeScene`.
 - **Replaceable environment**: clock, timers, randomness, sound, files, preferences and user prompts (file chooser,
   confirmation) are passed in through constructors as small interfaces (`Scheduler`, `SoundOutput`, `PreferenceStore`,

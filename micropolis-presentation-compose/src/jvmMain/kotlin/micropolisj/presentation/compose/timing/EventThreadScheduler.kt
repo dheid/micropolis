@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.window
+package micropolisj.presentation.compose.timing
 
 import java.awt.EventQueue
 import java.util.concurrent.Executor

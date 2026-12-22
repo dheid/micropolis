@@ -372,8 +372,8 @@ a general rule, and delete it once it is fixed or no longer true.
   class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
 - 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
-  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `FrontEndArchitectureTest` moves any class without a platform API to the client.
+  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`, `GameWindow`) and
+  test the callers with a fake (`MainWindowTest`); `FrontEndArchitectureTest` moves any class without a platform API to the client.
 
 ## PMD, SpotBugs and architecture tests
 

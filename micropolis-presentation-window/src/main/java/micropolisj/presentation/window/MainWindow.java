@@ -126,9 +126,9 @@ import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
 import micropolisj.presentation.compose.status.StatusBar;
+import micropolisj.presentation.compose.timing.EventThreadScheduler;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
-import micropolisj.presentation.compose.window.EventThreadScheduler;
-import micropolisj.presentation.compose.window.GameApplication;
+import micropolisj.presentation.compose.window.GameWindow;
 import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
@@ -140,14 +140,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The main window: builds the parts of the user interface, lays them out in the window of the
- * Compose application ({@link GameApplication}) and connects them.
+ * Compose application ({@link GameWindow}) and connects them.
  */
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports", "PMD.TooManyMethods"})
 public final class MainWindow implements CityListener, EarthquakeListener {
 
   private final UserSettings settings;
   private final float interfaceZoom;
-  private final GameApplication application;
+  private final GameWindow application;
   private final CityMapPanel map;
   private final DemandGaugePanel demandGauge;
   private final MessageLog messages =
@@ -198,7 +198,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
    * @param exit ends the program with the given status
    */
   public MainWindow(
-      GameApplication application,
+      GameWindow application,
       UserSettings settings,
       float interfaceZoom,
       Supplier<City> cities,
@@ -462,7 +462,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new GameWindowParts(
             demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
         windowEvents(keys, drag));
-    new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
     PlayerViewReport.start(map.getState().getView(), playerView);
   }
 
@@ -495,6 +494,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         () -> {
           new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
           checkForUpdatesAtStart();
+          new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
         },
         files::mayDiscard,
         this::closeWindow,
@@ -504,7 +504,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
           // an autosave may have been written while the window was in the background
           showAvailableRestores();
         },
-        () -> placement.track(application.bounds(), application.isMaximized()),
+        () -> placement.track(application.getArea().bounds(), application.getArea().isMaximized()),
         idle);
   }
 
@@ -542,7 +542,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Stores the placement of the window and closes it, which ends the game. */
   private void closeWindow() {
-    placement.persist(application.bounds(), application.isMaximized());
+    placement.persist(application.getArea().bounds(), application.getArea().isMaximized());
     application.close();
   }
 
@@ -552,11 +552,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
    */
   private void placeWindow() {
     ScreenArea opening = placement.opening();
-    application.placeAt(opening);
+    application.getArea().placeAt(opening);
     // restoring a maximized window returns to these bounds instead of the full-screen size
     placement.setNormalBounds(opening);
     if (placement.opensMaximized()) {
-      application.maximize();
+      application.getArea().maximize();
     }
   }
 
