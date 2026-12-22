@@ -69,7 +69,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A rail has a capacity (`CityRule.RAIL_CAPACITY`, only with cheapest routes,
     [#1303](https://github.com/dheid/micropolis/issues/1303)): every trip adds 12 to the traffic of the rail tiles it
     saves, a quarter of the 50 of a road trip, so a rail carries about four times what a road does. With congestion
-    costs a busy line costs further trips more, like a busy road, and a rail never calls the police helicopter. The
+    costs a busy line costs further trips more, like a busy road, and a rail never calls the police helicopter. Trains and cars are
+    counted apart, so a busy line puts no cars on a road beside it and does not make that road dearer. The
     original lets a rail carry any number of trips at no cost, so that a single track between the zones beats a city of
     roads; here it stays the answer to a jammed corridor, but not to a whole city.
   - Full destinations send trips on (`CityRule.FULL_DESTINATIONS`, only with cheapest routes and visits driving growth,
@@ -234,10 +235,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A trip starts on every road beside a zone (`CityRule.TRIPS_USE_ALL_ROADS`, only with cheapest routes,
     [#1412](https://github.com/dheid/micropolis/issues/1412)): the original, and the cheapest routes without the rule,
     start every trip on the first road found clockwise around the zone, so a stub or dead end there fails all trips
-    although a street to the shops touches the other side. With the rule, only a trip that finds no destination from
-    that road is tried from the other roads around the zone, in the same order, until one arrives; roads the search
-    just before has reached are left out. A trip that arrives from the first road takes the same route as before, and
-    the query tool shows the same.
+    although a street to the shops touches the other side, and a jammed street there stays jammed although a new one
+    passes the other side. With the rule, one search starts from all roads and rails around the zone at once and takes
+    the cheapest way; with `CONGESTION_COSTS` a jammed start costs more than an empty one, so a second street beside
+    the zones takes trips off the first. The query tool shows the same route.
   - Good services ease the taxes (`CityRule.SERVICES_ATTRACT`,
     [#1374](https://github.com/dheid/micropolis/issues/1374)): with at least one police and one fire station and both
     departments at full strength, the tax rate pulls the demand of all three zone kinds down as if it were one percent

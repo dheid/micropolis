@@ -1,8 +1,7 @@
 package micropolisj.gameplay.route;
 
-import static micropolisj.foundation.map.TileConstants.POWERBASE;
-import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.isRailLine;
+import static micropolisj.foundation.map.TileConstants.isRoad;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityMap;
@@ -13,8 +12,8 @@ import micropolisj.gameplay.setting.CityRule;
 /**
  * The roads and rails of a trip with {@link
  * micropolisj.gameplay.setting.CityRule#CONGESTION_COSTS}: a road costs more the busier it is. A
- * rail does so only with {@link CityRule#RAIL_CAPACITY}; otherwise it carries no trips and costs
- * the same beside a jam, whose cell of the traffic map it can share.
+ * rail does so only with {@link CityRule#RAIL_CAPACITY}; otherwise it carries no trips. A road and
+ * a rail side by side do not fill each other.
  */
 @RequiredArgsConstructor
 public final class CongestedRoads implements RouteGrid {
@@ -33,7 +32,7 @@ public final class CongestedRoads implements RouteGrid {
 
   /** Whether trips count on a tile and fill the traffic map: a road, not a rail. */
   public static boolean carriesTraffic(int tile) {
-    return tile >= ROADBASE && tile < POWERBASE;
+    return isRoad(tile);
   }
 
   /**
@@ -46,14 +45,16 @@ public final class CongestedRoads implements RouteGrid {
   @Override
   public int costOf(int x, int y) {
     int cost = roads.costOf(x, y);
-    if (cost == 0 || !isBusy(map.getTile(x, y))) {
-      return cost;
-    }
-    return cost + scans.getTrafficDensity(x, y) / DENSITY_PER_COST;
+    return cost == 0 ? 0 : cost + densityAt(x, y) / DENSITY_PER_COST;
   }
 
-  private boolean isBusy(int tile) {
-    return carriesTraffic(tile) || (isRail(tile) && settings.has(CityRule.RAIL_CAPACITY));
+  private int densityAt(int x, int y) {
+    int tile = map.getTile(x, y);
+    if (carriesTraffic(tile)) {
+      return scans.getTrafficDensity(x, y);
+    }
+    boolean fills = isRail(tile) && settings.has(CityRule.RAIL_CAPACITY);
+    return fills ? scans.getRailDensity().valueAt(x, y) : 0;
   }
 
   @Override

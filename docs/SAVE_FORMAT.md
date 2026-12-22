@@ -295,13 +295,14 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 9      | `WORKING_COUNTERS` | The counts of the stadiums, seaports and airports with power (#1306)      |
 | 10     | `CITY_CENTER`      | Whether the center of the city was computed from zones (#1312)            |
 | 11     | `COASTAL_SEAPORTS` | The count of the seaports that touch water (#1399)                        |
-| 12     | `POWER_SUPPLY`     | The capacity of the power plants and its use (#1286)                      |
-| 13     | `DEMAND_BRAKES`    | What holds the demand of each zone kind back (#1292)                      |
-| 14     | `POWER_HISTORY`    | The series of the power use in the history (#1288)                        |
-| 15     | `EARLIER_VOTES`    | The votes on the problems of the evaluation before (#1294)                |
-| 16     | `GREATEST_LOSS`    | What cost the score the most points besides the problems (#1381)          |
-| 17     | `PROBLEM_GROWTH`   | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
-| 18     | `TAX_RATE`         | The tax rate of the year before, for the chronicle (#1296)                |
+| 12     | `RAIL_TRAFFIC`     | The traffic of the rails, which shared the cells of the roads before      |
+| 13     | `POWER_SUPPLY`     | The capacity of the power plants and its use (#1286)                      |
+| 14     | `DEMAND_BRAKES`    | What holds the demand of each zone kind back (#1292)                      |
+| 15     | `POWER_HISTORY`    | The series of the power use in the history (#1288)                        |
+| 16     | `EARLIER_VOTES`    | The votes on the problems of the evaluation before (#1294)                |
+| 17     | `GREATEST_LOSS`    | What cost the score the most points besides the problems (#1381)          |
+| 18     | `PROBLEM_GROWTH`   | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
+| 19     | `TAX_RATE`         | The tax rate of the year before, for the chronicle (#1296)                |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

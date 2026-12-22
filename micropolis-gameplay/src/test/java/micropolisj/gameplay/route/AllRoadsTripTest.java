@@ -74,18 +74,15 @@ class AllRoadsTripTest {
   }
 
   @Test
-  void aRoadThatLeadsThereKeepsItsRouteAlthoughAnotherIsShorter() {
+  void theRouteStartsOnTheRoadWithTheShorterWay() {
     for (int y = ZONE_Y - 10; y < ZONE_Y - 2; y++) {
       map.setTile(ZONE_X - 1, y, ROADS);
     }
     map.setTile(ZONE_X - 1, ZONE_Y - 11, COMBASE);
     map.setTile(ZONE_X, ROAD_Y, ROADS);
     map.setTile(ZONE_X, ROAD_Y + 1, COMBASE);
-    parts.getSettings().switchRule(CityRule.TRIPS_USE_ALL_ROADS, /* on= */ false);
-    List<CityLocation> without = routeOfTheZone();
-    parts.getSettings().switchRule(CityRule.TRIPS_USE_ALL_ROADS, /* on= */ true);
 
-    assertThat(routeOfTheZone()).isNotEmpty().isEqualTo(without);
+    assertThat(routeOfTheZone()).containsExactly(new CityLocation(ZONE_X, ROAD_Y));
   }
 
   @Test

@@ -383,7 +383,7 @@ public final class TileConstants {
    *
    * @see #isRoadAny
    */
-  private static boolean isRoad(int tile) {
+  public static boolean isRoad(int tile) {
     checkArgument((tile & LOMASK) == tile);
 
     return tile >= ROADBASE && tile < POWERBASE;

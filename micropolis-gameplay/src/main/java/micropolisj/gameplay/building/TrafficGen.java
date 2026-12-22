@@ -25,10 +25,10 @@ import micropolisj.gameplay.sprite.Sprites;
 /**
  * Contains the code for generating city traffic. A trip is a random walk as in the original, or the
  * cheapest route with {@link CityRule#CHEAPEST_ROUTES}, around jams with {@link
- * CityRule#CONGESTION_COSTS}. With {@link CityRule#TRIPS_USE_ALL_ROADS} it starts on another road
- * around the zone where the first leads nowhere. With {@link CityRule#VISITS_DRIVE_GROWTH} the end
- * of a cheapest route counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination
- * full of visits is passed over (see {@link TripSearches}).
+ * CityRule#CONGESTION_COSTS}. With {@link CityRule#TRIPS_USE_ALL_ROADS} it starts on whichever road
+ * around the zone makes it cheapest. With {@link CityRule#VISITS_DRIVE_GROWTH} the end of a
+ * cheapest route counts as a visit, and with {@link CityRule#FULL_DESTINATIONS} a destination full
+ * of visits is passed over (see {@link TripSearches}).
  */
 final class TrafficGen {
   private static final int MAX_TRAFFIC_DISTANCE = 30;
