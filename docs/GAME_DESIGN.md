@@ -108,6 +108,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1307](https://github.com/dheid/micropolis/issues/1307)): a residential zone with eight houses becomes the
     smallest block as soon as it decides to grow; the original also needs a population density above 64 around it,
     which nothing in the game shows. The pollution limit and the value class stay.
+  - Homes and shops take the look of their neighborhood (`CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD`,
+    [#1380](https://github.com/dheid/micropolis/issues/1380)): a powered full-size home or shop that neither grows nor
+    shrinks moves one of the four value classes towards the class of its clean land value, once that is 10 past a
+    limit, with odds of 1 in 6 per evaluation. Only the picture changes, not the people in it. The original picks the
+    class only when a building grows or shrinks, so the densest homes keep the look of the day they were built.
   - The housing problem follows the demand (`CityRule.HOUSING_FROM_DEMAND`,
     [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
     residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a

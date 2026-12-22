@@ -36,6 +36,9 @@ abstract class GrowthZone extends BuildingBehavior {
 
   private static final int GROWTH_RATE_SCALE = 4;
 
+  /** A building due for renovation is renovated in one of this many steps, over about a year. */
+  private static final int RENOVATION_ODDS = 6;
+
   /** Population change of one little house. */
   static final int ONE_HOUSE = 1;
 
@@ -88,14 +91,9 @@ abstract class GrowthZone extends BuildingBehavior {
         : score;
   }
 
-  /** Whether eight houses become a block without a dense neighborhood. */
-  final boolean housesGrowIntoBlocks() {
-    return settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS);
-  }
-
-  /** Whether a hospital and a church needed together take separate plots. */
-  final boolean separateServicePlots() {
-    return settings.has(CityRule.SEPARATE_SERVICE_PLOTS);
+  /** Whether the rule of the modern mode is on; asked each time, because it can be switched. */
+  final boolean has(CityRule rule) {
+    return settings.has(rule);
   }
 
   /**
@@ -166,6 +164,19 @@ abstract class GrowthZone extends BuildingBehavior {
 
   final int landValueClass() {
     return ZoneEvaluation.landValueClass(landValue(), pollution());
+  }
+
+  /**
+   * The value class that a full-size building of the class {@code current} has after this step:
+   * with {@link CityRule#BUILDINGS_FOLLOW_NEIGHBORHOOD} it sometimes moves towards the class of its
+   * place, see {@link ZoneEvaluation#renovatedClass}.
+   */
+  final int renovatedClass(int current) {
+    if (!has(CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD)) {
+      return current;
+    }
+    int target = ZoneEvaluation.renovatedClass(current, landValue(), pollution());
+    return target != current && getRandom().nextInt(RENOVATION_ODDS) == 0 ? target : current;
   }
 
   /**

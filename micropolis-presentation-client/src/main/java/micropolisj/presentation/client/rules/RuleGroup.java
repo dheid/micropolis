@@ -36,6 +36,7 @@ public enum RuleGroup {
               CityRule.VALUED_PUBLIC_BUILDINGS,
               CityRule.STEADY_ZONES,
               CityRule.HOUSES_GROW_INTO_BLOCKS,
+              CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD,
               CityRule.SEPARATE_SERVICE_PLOTS,
               CityRule.SLOW_CITY_CENTER);
       case TRAFFIC_AND_POWER ->

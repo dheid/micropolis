@@ -161,7 +161,13 @@ public enum CityRule {
    * A residential, commercial or industrial zone without a road or rail beside it behaves like one
    * without power: it never grows and declines slowly (#1389).
    */
-  ZONES_NEED_ROADS(33);
+  ZONES_NEED_ROADS(33),
+
+  /**
+   * A powered full-size home or shop takes, over time, the look that fits its clean land value;
+   * only its picture changes (#1380).
+   */
+  BUILDINGS_FOLLOW_NEIGHBORHOOD(35);
 
   @Getter private final int bit;
 }
