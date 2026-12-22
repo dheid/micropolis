@@ -8,6 +8,8 @@
 
 package micropolisj.gameplay.evaluation;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
@@ -19,6 +21,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.scenario.CityStanding;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.view.CityAverages;
 
 /**
@@ -70,6 +73,9 @@ public final class CityEval implements EvaluationView, Checkpointed {
   /** Classification of city size. 0==village, 1==town, etc. */
   @Getter @Setter private int cityClass; // 0..5
 
+  /** What besides the problems cost the score the most points. */
+  @Getter private ScoreLoss greatestLoss = ScoreLoss.NONE;
+
   /** City's top 4 (or fewer) problems as reported by citizens. */
   @Override
   public CityProblem[] getProblemOrder() {
@@ -94,6 +100,7 @@ public final class CityEval implements EvaluationView, Checkpointed {
   public void forgetProgress() {
     progress.forget();
     survey.clear();
+    greatestLoss = ScoreLoss.NONE;
   }
 
   /** Perform an evaluation. */
@@ -158,6 +165,7 @@ public final class CityEval implements EvaluationView, Checkpointed {
     cityScore = NEUTRAL_SCORE;
     deltaCityScore = 0;
     survey.clear();
+    greatestLoss = ScoreLoss.NONE;
     progress.forget();
   }
 
@@ -171,8 +179,9 @@ public final class CityEval implements EvaluationView, Checkpointed {
 
   private void calculateScore() {
     int oldCityScore = cityScore;
-    double z = ScoreAssessment.assess(city, survey, cityPop, deltaCityPop);
-    cityScore = (int) Math.round((cityScore + z) / 2.0);
+    ScoreResult result = ScoreAssessment.assess(city, survey, cityPop, deltaCityPop);
+    greatestLoss = result.greatestLoss();
+    cityScore = (int) Math.round((cityScore + result.score()) / 2.0);
     deltaCityScore = cityScore - oldCityScore;
   }
 
@@ -193,5 +202,9 @@ public final class CityEval implements EvaluationView, Checkpointed {
     cityClass = state.sync(cityClass);
     survey.sync(state);
     progress.sync(state);
+    state.since(
+        StateLayout.GREATEST_LOSS,
+        cursor -> greatestLoss = checkNotNull(cursor.sync(greatestLoss, ScoreLoss.class)),
+        () -> greatestLoss = ScoreLoss.NONE);
   }
 }

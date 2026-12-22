@@ -24,25 +24,33 @@ final class ScoreAssessment {
 
   private ScoreAssessment() {}
 
-  static double assess(CityReadings city, ProblemSurvey survey, int cityPop, int deltaCityPop) {
+  static ScoreResult assess(
+      CityReadings city, ProblemSurvey survey, int cityPop, int deltaCityPop) {
     int severity = Math.min(MAX_AVERAGE_SEVERITY, survey.totalSeverity() / 3);
-    double z = clamp((MAX_AVERAGE_SEVERITY - severity) * 4);
+    ScoreSteps z = new ScoreSteps();
+    z.setScore(clamp((MAX_AVERAGE_SEVERITY - severity) * 4));
 
     DemandView demand = city.demand();
-    z = penalize(z, demand.isResCap());
-    z = penalize(z, demand.isComCap());
-    z = penalize(z, demand.isIndCap());
-    z = fundServices(z, city.budget());
-    z = penalize(z, demand.getResValve() < LOW_DEMAND);
-    z = penalize(z, demand.getComValve() < LOW_DEMAND);
-    z = penalize(z, demand.getIndValve() < LOW_DEMAND);
+    z.take(ScoreLoss.MISSING_STADIUM, penalize(z.getScore(), demand.isResCap()));
+    z.take(ScoreLoss.MISSING_AIRPORT, penalize(z.getScore(), demand.isComCap()));
+    z.take(ScoreLoss.MISSING_SEAPORT, penalize(z.getScore(), demand.isIndCap()));
+    fundServices(z, city.budget());
+    z.take(
+        ScoreLoss.LOW_RESIDENTIAL_DEMAND,
+        penalize(z.getScore(), demand.getResValve() < LOW_DEMAND));
+    z.take(
+        ScoreLoss.LOW_COMMERCIAL_DEMAND, penalize(z.getScore(), demand.getComValve() < LOW_DEMAND));
+    z.take(
+        ScoreLoss.LOW_INDUSTRIAL_DEMAND, penalize(z.getScore(), demand.getIndValve() < LOW_DEMAND));
 
-    z *= PopulationFactor.factorOf(cityPop, deltaCityPop, city.rules());
-    z -= ProblemSurvey.fireSeverity(city.census());
-    z -= city.budget().getCityTax();
-    z *= poweredShare(city.census());
+    z.take(
+        ScoreLoss.SHRINKING_POPULATION,
+        z.getScore() * PopulationFactor.factorOf(cityPop, deltaCityPop, city.rules()));
+    z.take(ScoreLoss.FIRES, z.getScore() - ProblemSurvey.fireSeverity(city.census()));
+    z.take(ScoreLoss.TAXES, z.getScore() - city.budget().getCityTax());
+    z.take(ScoreLoss.UNPOWERED_ZONES, z.getScore() * poweredShare(city.census()));
 
-    return clamp(z);
+    return new ScoreResult(clamp(z.getScore()), z.greatestLoss());
   }
 
   private static double clamp(double x) {
@@ -53,18 +61,20 @@ final class ScoreAssessment {
     return deserved ? PENALTY_FACTOR * score : score;
   }
 
-  private static double fundServices(double score, BudgetView budget) {
-    double z = score;
+  private static void fundServices(ScoreSteps z, BudgetView budget) {
     if (budget.getRoadEffect() < FULL_ROAD_EFFECT) {
-      z -= FULL_ROAD_EFFECT - budget.getRoadEffect();
+      z.take(
+          ScoreLoss.UNDERFUNDED_ROADS, z.getScore() - (FULL_ROAD_EFFECT - budget.getRoadEffect()));
     }
     if (budget.getPoliceEffect() < FULL_SERVICE_EFFECT) {
-      z *= 0.9 + budget.getPoliceEffect() / 10_000.1;
+      z.take(
+          ScoreLoss.UNDERFUNDED_POLICE, z.getScore() * (0.9 + budget.getPoliceEffect() / 10_000.1));
     }
     if (budget.getFireEffect() < FULL_SERVICE_EFFECT) {
-      z *= 0.9 + budget.getFireEffect() / 10_000.1;
+      z.take(
+          ScoreLoss.UNDERFUNDED_FIRE_DEPARTMENT,
+          z.getScore() * (0.9 + budget.getFireEffect() / 10_000.1));
     }
-    return z;
   }
 
   private static double poweredShare(CensusView census) {

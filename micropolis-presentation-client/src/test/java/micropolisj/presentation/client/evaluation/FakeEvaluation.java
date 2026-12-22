@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.evaluation.ScoreLoss;
 
 /** An evaluation with the values a test sets. */
 @Getter
@@ -21,6 +22,7 @@ final class FakeEvaluation implements EvaluationView {
   private int cityAssValue;
   private int cityPop;
   private int deltaCityPop;
+  private ScoreLoss greatestLoss = ScoreLoss.NONE;
   private final List<CityProblem> order = new ArrayList<>();
   private final Map<CityProblem, Integer> votes = new EnumMap<>(CityProblem.class);
 

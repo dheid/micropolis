@@ -36,4 +36,10 @@ public interface EvaluationView {
    * there was no earlier evaluation of this city.
    */
   Map<CityProblem, Integer> getProblemVoteChanges();
+
+  /**
+   * What besides the problems cost the score of the latest evaluation the most points; {@link
+   * ScoreLoss#NONE} before the first one.
+   */
+  ScoreLoss getGreatestLoss();
 }

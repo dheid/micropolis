@@ -58,10 +58,13 @@ public enum StateLayout {
   POWER_HISTORY(14),
 
   /** Adds the votes on the problems of the evaluation before the latest one (#1294). */
-  EARLIER_VOTES(15);
+  EARLIER_VOTES(15),
+
+  /** Adds what besides the problems cost the score the most points (#1381). */
+  GREATEST_LOSS(16);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = EARLIER_VOTES;
+  public static final StateLayout CURRENT = GREATEST_LOSS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

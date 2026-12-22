@@ -4,6 +4,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.evaluation.ScoreLoss;
 
 /** An evaluation whose citizens name crime, with the given change of its share. */
 @RequiredArgsConstructor
@@ -53,6 +54,11 @@ final class FakeEvaluation implements EvaluationView {
   @Override
   public int getDeltaCityPop() {
     return 0;
+  }
+
+  @Override
+  public ScoreLoss getGreatestLoss() {
+    return ScoreLoss.NONE;
   }
 
   @Override
