@@ -14,6 +14,7 @@ import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.text.HousingWording;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,7 +41,9 @@ public final class NotificationBoard {
   public NotificationBoard(MapSource city, Predicate<CityRule> rules, Supplier<GameMode> mode) {
     this.city = Preconditions.checkNotNull(city);
     this.rules = Preconditions.checkNotNull(rules);
-    this.wording = new NoticeWording(mode);
+    this.wording =
+        new NoticeWording(
+            mode, HousingWording.shortageIf(() -> rules.test(CityRule.HOUSING_FROM_DEMAND)));
   }
 
   /** Whether a notification is open. */

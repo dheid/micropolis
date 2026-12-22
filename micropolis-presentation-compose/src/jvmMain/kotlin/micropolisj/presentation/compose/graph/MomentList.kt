@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.client.graph.GraphView
 import micropolisj.presentation.client.graph.MomentLine
 import micropolisj.presentation.client.graph.MomentLines
+import micropolisj.presentation.client.text.HousingWording
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.dialog.FormScrollbar
 import micropolisj.presentation.compose.focus.focusRing
@@ -60,6 +61,15 @@ private val CHART_HEIGHT = 160.dp
 // three moments of one line each, the least a list is of use with
 private val LEAST_LIST_HEIGHT = 84.dp
 private val SYMBOL_DROP = 6.dp
+
+/** The lines about the moments of [view], in the language and the words of its city. */
+@Composable
+internal fun rememberMomentLines(view: GraphView): List<MomentLine> {
+  val locale = LocalGuiLocale.current
+  return remember(view.moments(), view.housingShortage(), locale) {
+    MomentLines.newestFirst(view.moments(), HousingWording.shortageIf { view.housingShortage() })
+  }
+}
 
 /** Whether a pane of this [height] has room for the list of the moments below the plot. */
 internal fun momentListFits(height: Dp): Boolean = height - CHART_HEIGHT >= LEAST_LIST_HEIGHT
@@ -79,8 +89,7 @@ internal fun GraphChartWithMoments(
     GraphChart(view, colors, modifier)
     return
   }
-  val locale = LocalGuiLocale.current
-  val lines = remember(view.moments(), locale) { MomentLines.newestFirst(view.moments()) }
+  val lines = rememberMomentLines(view)
   BoxWithConstraints(modifier) {
     val height = maxHeight
     if (momentListFits(height)) {

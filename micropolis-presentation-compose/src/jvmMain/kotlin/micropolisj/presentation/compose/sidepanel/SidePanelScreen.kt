@@ -121,7 +121,7 @@ internal fun SidePanelScreen(
             ChronicleCount(chronicle, evaluation.events)
           }
           if (!view.chronicleFolded) {
-            ChronicleScreen(chronicle, evaluation.events)
+            ChronicleScreen(chronicle, evaluation.events, evaluation.model.housingWording)
           }
         }
       }

@@ -8,6 +8,7 @@ import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.UnpoweredZones;
+import micropolisj.presentation.client.text.HousingWording;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,7 +19,10 @@ final class NoticeWording {
   private final DisasterCauses causes;
   private int darkZones;
 
-  NoticeWording(Supplier<GameMode> mode) {
+  private final HousingWording housing;
+
+  NoticeWording(Supplier<GameMode> mode, HousingWording housing) {
+    this.housing = checkNotNull(housing);
     this.causes = new DisasterCauses(checkNotNull(mode));
   }
 
@@ -32,6 +36,6 @@ final class NoticeWording {
   Notice noticeOf(MicropolisMessage message, @Nullable CityLocation place) {
     return message == MicropolisMessage.ZONES_LOST_POWER
         ? NotificationModel.ofPowerOutage(place, darkZones)
-        : causes.noticeOf(message, place);
+        : causes.explain(message, NotificationModel.ofMessage(message, place, housing));
   }
 }

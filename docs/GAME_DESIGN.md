@@ -152,6 +152,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
     residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a
     flourishing city complain more and which no decision of the player could remove. No random draw changes.
+    The texts then speak of a housing shortage instead of costs, and the evaluation says what helps while it is the
+    top problem ([#1376](https://github.com/dheid/micropolis/issues/1376), `HousingWording`).
   - Exact surveys (`CityRule.EXACT_SURVEYS`, [#1321](https://github.com/dheid/micropolis/issues/1321)): the approval of
     the mayor is the expected share of the score (`score * 100 / 1001`) and the votes on the problems are
     `severity * 100 / total` instead of being rolled, so an unchanged city shows the same numbers every year. The

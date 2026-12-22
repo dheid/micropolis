@@ -36,7 +36,7 @@ class MessageLogLanguageTest {
     log.appendCityMessage(MicropolisMessage.NEED_ROADS, null);
 
     Locale.setDefault(Locale.GERMAN);
-    log.languageChanged();
+    log.textsChanged();
 
     assertThat(log.lines().get(0).text()).isEqualTo(german(MicropolisMessage.NEED_ROADS));
   }
@@ -46,7 +46,7 @@ class MessageLogLanguageTest {
     log.append("Secret found");
 
     Locale.setDefault(Locale.GERMAN);
-    log.languageChanged();
+    log.textsChanged();
 
     assertThat(log.lines().get(0).text()).isEqualTo("Secret found");
   }
@@ -57,7 +57,7 @@ class MessageLogLanguageTest {
     log.appendCityMessage(MicropolisMessage.NEED_ROADS, null);
 
     Locale.setDefault(Locale.GERMAN);
-    log.languageChanged();
+    log.textsChanged();
 
     assertThat(log.lines().get(0).count()).isEqualTo(2);
   }
@@ -68,7 +68,7 @@ class MessageLogLanguageTest {
     log.append("A");
 
     Locale.setDefault(Locale.JAPANESE);
-    log.languageChanged();
+    log.textsChanged();
 
     assertThat(log.lines().get(0).date()).isEqualTo(GameFormats.date(0));
   }
@@ -78,7 +78,7 @@ class MessageLogLanguageTest {
     AtomicInteger notified = new AtomicInteger();
     log.subscribe(notified::incrementAndGet);
 
-    log.languageChanged();
+    log.textsChanged();
 
     assertThat(notified).hasValue(1);
   }

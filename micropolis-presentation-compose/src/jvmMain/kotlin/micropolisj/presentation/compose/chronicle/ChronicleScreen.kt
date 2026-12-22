@@ -46,6 +46,7 @@ import micropolisj.gameplay.statistics.ChronicleEntry
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.chronicle.ChronicleLine
 import micropolisj.presentation.client.chronicle.ChronicleLines
+import micropolisj.presentation.client.text.HousingWording
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
@@ -66,11 +67,13 @@ private val DATE_WIDTH = 96.dp
 internal fun ChronicleScreen(
   chronicle: Chronicle,
   events: CityEventSource,
+  housing: HousingWording,
   copy: (String) -> Unit = ::copyText,
 ) {
   val entries by rememberEntries(chronicle, events)
+  val shortage by rememberShortage(housing, events)
   val locale = LocalGuiLocale.current
-  val lines = remember(entries, locale) { ChronicleLines.newestFirst(entries) }
+  val lines = remember(entries, shortage, locale) { ChronicleLines.newestFirst(entries, housing) }
   if (lines.isEmpty()) {
     Text(guiText("chronicle.empty"), style = MicropolisTheme.type.caption)
   } else {
@@ -86,6 +89,15 @@ internal fun ChronicleCount(chronicle: Chronicle, events: CityEventSource) {
   val entries by rememberEntries(chronicle, events)
   Text(guiText("chronicle.count", entries.size), style = MicropolisTheme.type.caption)
 }
+
+@Composable
+private fun rememberShortage(housing: HousingWording, events: CityEventSource): State<Boolean> =
+  rememberModelState(housing, { it.isShortage }) { _, changed ->
+    val listener = RedrawOnMoment(changed)
+    events.subscribe(listener)
+    val detach: () -> Unit = { events.unsubscribe(listener) }
+    detach
+  }
 
 @Composable
 private fun rememberEntries(
@@ -195,5 +207,6 @@ private class RedrawOnMoment(private val changed: () -> Unit) : CityListener {
 
   override fun fundsChanged() = Unit
 
-  override fun optionsChanged() = Unit
+  // the words about the housing problem follow a rule
+  override fun optionsChanged() = changed()
 }

@@ -9,6 +9,7 @@
 package micropolisj.presentation.client.graph;
 
 import java.util.List;
+import lombok.With;
 
 /**
  * Everything a graph shows.
@@ -21,6 +22,7 @@ import java.util.List;
  * @param historyTooShort whether the range holds too little history for a curve to show a course
  * @param moments the moments of the chronicle within the range, oldest first; none in the classic
  *     mode
+ * @param housingShortage whether the texts of the moments speak of a housing shortage
  */
 public record GraphView(
     TimePeriod period,
@@ -29,7 +31,8 @@ public record GraphView(
     List<YearMark> years,
     List<GraphCurve> curves,
     boolean historyTooShort,
-    List<GraphMoment> moments) {
+    List<GraphMoment> moments,
+    @With boolean housingShortage) {
   public GraphView {
     selected = List.copyOf(selected);
     available = List.copyOf(available);

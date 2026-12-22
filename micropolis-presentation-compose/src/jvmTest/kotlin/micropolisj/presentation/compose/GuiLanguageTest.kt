@@ -70,7 +70,7 @@ class GuiLanguageTest {
     setContent { GuiLanguage(language.value) { MessagesScreen(log) } }
 
     switchToGerman()
-    log.languageChanged()
+    log.textsChanged()
     waitForIdle()
 
     onNodeWithText(log.lines()[0].text()).assertExists()

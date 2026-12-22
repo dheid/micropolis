@@ -45,7 +45,11 @@ final class DisasterCauses {
 
   /** The notice of a message, with the cause below its detail where there is one to tell. */
   Notice noticeOf(MicropolisMessage message, @Nullable CityLocation place) {
-    Notice notice = NotificationModel.ofMessage(message, place);
+    return explain(message, NotificationModel.ofMessage(message, place));
+  }
+
+  /** The notice of the message, with the cause below its detail where there is one to tell. */
+  Notice explain(MicropolisMessage message, Notice notice) {
     if (mode.get() != GameMode.MODERN || !CAUSED.contains(message)) {
       return notice;
     }

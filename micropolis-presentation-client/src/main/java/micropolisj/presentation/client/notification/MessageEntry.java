@@ -3,6 +3,7 @@ package micropolisj.presentation.client.notification;
 import java.util.ResourceBundle;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
@@ -29,13 +30,15 @@ record MessageEntry(
   private static final ResourceBundle CITY_MESSAGE_STRINGS =
       new LocalizedBundle("strings.CityMessages");
 
-  String text() {
-    return message == null ? written : CITY_MESSAGE_STRINGS.getString(message.name());
+  String text(HousingWording housing) {
+    return message == null
+        ? written
+        : CITY_MESSAGE_STRINGS.getString(housing.keyFor(message.name()));
   }
 
-  MessageLine line() {
+  MessageLine line(HousingWording housing) {
     String date = cityTime == NO_CITY_TIME ? "" : GameFormats.date(cityTime);
-    return new MessageLine(text(), count, kind, date, place);
+    return new MessageLine(text(housing), count, kind, date, place);
   }
 
   /** This line, added at {@code time} after {@code repeats} equal ones. */

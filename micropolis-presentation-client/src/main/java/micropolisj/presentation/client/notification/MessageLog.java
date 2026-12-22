@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.notification;
 
-import com.google.common.base.Preconditions;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.function.IntSupplier;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.presentation.client.text.HousingWording;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,13 +41,23 @@ public final class MessageLog {
   private final List<MessageEntry> entries = new ArrayList<>();
   private final List<Runnable> listeners = new ArrayList<>();
   private IntSupplier cityTime = () -> MessageEntry.NO_CITY_TIME;
+  private final HousingWording housing;
 
   /** Whether new messages are written; the lines that are there stay. */
   @Setter private boolean written = true;
 
+  /** A log that calls the housing problem a matter of costs. */
+  public MessageLog() {
+    this(HousingWording.costs());
+  }
+
+  public MessageLog(HousingWording housing) {
+    this.housing = checkNotNull(housing);
+  }
+
   /** The lines, oldest first. */
   public List<MessageLine> lines() {
-    return entries.stream().map(MessageEntry::line).toList();
+    return entries.stream().map(entry -> entry.line(housing)).toList();
   }
 
   /** Adds a city message, which is shown in the language of the player at any time. */
@@ -56,7 +68,7 @@ public final class MessageLog {
 
   /** Adds a line as it is, or counts a repeat of the last line. */
   public void append(String text) {
-    Preconditions.checkNotNull(text);
+    checkNotNull(text);
     add(new MessageEntry(null, text, 1, MessageKind.ADVICE, MessageEntry.NO_CITY_TIME, null));
   }
 
@@ -66,7 +78,7 @@ public final class MessageLog {
     }
     int time = cityTime.getAsInt();
     int last = entries.size() - 1;
-    if (last >= 0 && entries.get(last).text().equals(entry.text())) {
+    if (last >= 0 && entries.get(last).text(housing).equals(entry.text(housing))) {
       entries.set(last, entry.addedAfter(entries.get(last).count(), time));
     } else {
       entries.add(entry.addedAt(time));
@@ -86,8 +98,8 @@ public final class MessageLog {
     notifyListeners();
   }
 
-  /** Tells the views that the language changed, so that they read the lines again. */
-  public void languageChanged() {
+  /** Tells the views that the language or the rules changed, so that they read the lines again. */
+  public void textsChanged() {
     notifyListeners();
   }
 

@@ -30,7 +30,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import micropolisj.presentation.client.graph.GraphView
-import micropolisj.presentation.client.graph.MomentLines
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.formatGuiText
@@ -81,8 +80,7 @@ internal fun MomentButton(view: GraphView, modifier: Modifier = Modifier) {
 
 @Composable
 private fun MomentPopup(view: GraphView, close: () -> Unit) {
-  val locale = LocalGuiLocale.current
-  val lines = remember(view.moments(), locale) { MomentLines.newestFirst(view.moments()) }
+  val lines = rememberMomentLines(view)
   val list = remember { FocusRequester() }
   Popup(
     popupPositionProvider = BesideButton,

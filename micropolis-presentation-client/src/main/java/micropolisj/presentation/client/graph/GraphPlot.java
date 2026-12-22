@@ -44,7 +44,8 @@ final class GraphPlot {
         years(history.getCityTime(), longRange),
         curves(history, selected, longRange),
         history.getCityTime() < MINIMUM_ENTRIES * unit(longRange),
-        isModern ? moments(history, longRange) : List.of());
+        isModern ? moments(history, longRange) : List.of(),
+        /* housingShortage= */ false);
   }
 
   private static List<GraphMoment> moments(HistoryView history, boolean longRange) {
