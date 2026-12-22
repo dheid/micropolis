@@ -30,15 +30,15 @@ class NotificationBoardModeTest {
     Locale.setDefault(Locale.ENGLISH);
   }
 
-  private String shownDetail() {
-    return checkNotNull(board.getView()).notice().detail();
+  private String shownCause() {
+    return checkNotNull(board.getView()).notice().cause();
   }
 
   @Test
   void tellsTheCauseOfADisasterInTheModernMode() {
     board.cityMessage(MicropolisMessage.FIRE_REPORT, null, 0);
 
-    assertThat(shownDetail()).endsWith("fund them in full.");
+    assertThat(shownCause()).endsWith("fund them in full.");
   }
 
   @Test
@@ -48,7 +48,7 @@ class NotificationBoardModeTest {
 
     board.modeChanged();
 
-    assertThat(shownDetail()).isEqualTo("A fire has been reported!");
+    assertThat(shownCause()).isEmpty();
   }
 
   @Test

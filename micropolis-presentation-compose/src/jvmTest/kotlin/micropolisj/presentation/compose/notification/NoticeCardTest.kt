@@ -107,7 +107,7 @@ class NoticeCardTest {
   fun showSwitchesTheSmallMapToWhatExplainsTheNotice() = runComposeUiTest {
     report(MicropolisMessage.HIGH_CRIME, null)
 
-    onNodeWithText("Show").performClick()
+    onNodeWithText("Show on Map").performClick()
 
     assertThat(miniMap.state).isEqualTo(MapState.CRIME_OVERLAY)
   }

@@ -14,18 +14,18 @@ class OutageNoticeTest {
     Locale.setDefault(before);
   }
 
-  private static String detailIn(Locale locale) {
+  private static String leadIn(Locale locale) {
     Locale.setDefault(locale);
-    return NotificationModel.ofPowerOutage(null, 1234).detail();
+    return NotificationModel.ofPowerOutage(null, 1234).lead();
   }
 
   @Test
   void groupsTheDigitsAsEnglishDoes() {
-    assertThat(detailIn(Locale.ENGLISH)).startsWith("1,234 zones");
+    assertThat(leadIn(Locale.ENGLISH)).startsWith("1,234 zones");
   }
 
   @Test
   void groupsTheDigitsAsGermanDoes() {
-    assertThat(detailIn(Locale.GERMAN)).startsWith("1.234 Zonen");
+    assertThat(leadIn(Locale.GERMAN)).startsWith("1.234 Zonen");
   }
 }

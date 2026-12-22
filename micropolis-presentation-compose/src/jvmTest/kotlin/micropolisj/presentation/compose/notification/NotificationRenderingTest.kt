@@ -24,8 +24,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
 
-private const val WIDTH = 260
-private const val HEIGHT = 380
+private const val WIDTH = 400
+private const val HEIGHT = 480
 private val SHOTS = File("build/reports/compose-shots")
 private val PLACE = CityLocation(30, 24)
 
@@ -70,19 +70,25 @@ class NotificationRenderingTest {
   private fun alert(board: NotificationBoard) =
     board.cityMessage(MicropolisMessage.HIGH_CRIME, PLACE, 0)
 
+  // without a place, so that no excerpt of the map could bring the same color by chance
+  private fun alertWithoutPlace(board: NotificationBoard) =
+    board.cityMessage(MicropolisMessage.HIGH_CRIME, null, 0)
+
+  private fun colorsOf(image: java.awt.image.BufferedImage): Set<Int> =
+    image
+      .getRGB(0, 0, image.width, image.height, null, 0, image.width)
+      .map { it and 0xFFFFFF }
+      .toSet()
+
   @Test
-  fun paintsTheHeadingOfAnAlertInTheAlertColorOfEachTheme() {
-    val headings =
-      InterfaceTheme.entries.associateWith {
-        render(it, 1f, "alert", ::alert).getRGB(2, 2) and 0xFFFFFF
+  fun paintsTheBadgeOfAnAlertInTheAlertColorOfEachTheme() {
+    val missing =
+      InterfaceTheme.entries.filterNot {
+        InterfaceColors.forTheme(it).getValue("Micropolis.notification.alert.background") in
+          colorsOf(render(it, 1f, "alert", ::alertWithoutPlace))
       }
 
-    assertThat(headings)
-      .isEqualTo(
-        InterfaceTheme.entries.associateWith {
-          InterfaceColors.forTheme(it).getValue("Micropolis.notification.alert.background")
-        }
-      )
+    assertThat(missing).isEmpty()
   }
 
   @Test

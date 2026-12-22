@@ -21,6 +21,9 @@ private val ICON = 12.dp
 private val ICON_TOP = 4.dp
 private val LINE = 1.5.dp
 
+// a line of a shape on a badge is this share of its edge
+private const val SHAPE_LINES = 8f
+
 // corners of the shapes as shares of the icon, x and y by turns
 private val TRIANGLE = floatArrayOf(0.5f, 0f, 1f, 1f, 0f, 1f)
 private val DIAMOND = floatArrayOf(0.5f, 0f, 1f, 0.5f, 0.5f, 1f, 0f, 0.5f)
@@ -53,19 +56,33 @@ private val PIN = floatArrayOf(0.15f, 0.4f, 0.5f, 0f, 0.85f, 0.4f, 0.5f, 1f)
 @Composable
 internal fun KindIcon(kind: MessageKind) {
   val scheme = MaterialTheme.colorScheme
-  val name = guiText("messages.kind.${kind.name.lowercase(Locale.ROOT)}")
-  Icon(name) {
+  val color =
     when (kind) {
-      MessageKind.DISASTER -> drawShape(TRIANGLE, scheme.error)
-      MessageKind.ALERT -> drawShape(DIAMOND, scheme.error, Stroke(LINE.toPx()))
-      MessageKind.MILESTONE -> drawShape(STAR, scheme.primary)
-      MessageKind.ADVICE ->
-        drawCircle(
-          scheme.onSurfaceVariant,
-          size.minDimension / 2 - LINE.toPx(),
-          style = Stroke(LINE.toPx()),
-        )
+      MessageKind.DISASTER,
+      MessageKind.ALERT -> scheme.error
+      MessageKind.MILESTONE -> scheme.primary
+      MessageKind.ADVICE -> scheme.onSurfaceVariant
     }
+  Icon(kindName(kind)) { drawKind(kind, color, LINE.toPx()) }
+}
+
+/** The name of a kind, which screen readers hear for its shape. */
+@Composable
+internal fun kindName(kind: MessageKind): String =
+  guiText("messages.kind.${kind.name.lowercase(Locale.ROOT)}")
+
+/** The shape of a kind alone, as large as the [modifier] makes it, such as on a badge. */
+@Composable
+internal fun KindShape(kind: MessageKind, color: Color, modifier: Modifier) {
+  Canvas(modifier) { drawKind(kind, color, size.minDimension / SHAPE_LINES) }
+}
+
+private fun DrawScope.drawKind(kind: MessageKind, color: Color, line: Float) {
+  when (kind) {
+    MessageKind.DISASTER -> drawShape(TRIANGLE, color)
+    MessageKind.ALERT -> drawShape(DIAMOND, color, Stroke(line))
+    MessageKind.MILESTONE -> drawShape(STAR, color)
+    MessageKind.ADVICE -> drawCircle(color, size.minDimension / 2 - line, style = Stroke(line))
   }
 }
 

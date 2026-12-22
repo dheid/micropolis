@@ -1,18 +1,20 @@
 package micropolisj.presentation.compose.notification
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -20,134 +22,213 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val EXCERPT_EDGE = 160.dp
-private const val FRAME_ALPHA = 0.35f
+private val EXCERPT_HEIGHT = 160.dp
+private val BADGE_EDGE = 44.dp
+private val BADGE_RING = 4.dp
+private val BADGE_ICON = 24.dp
 
-/** One line of the table of a queried zone. */
-public data class NotificationRow(val label: String, val value: String)
+// how far the badge and the kind reach up into the excerpt
+private val BADGE_OVERLAP = 22.dp
 
-/** The colors of the heading, which tell praise from alarm and from a query. */
-public data class NotificationColors(val heading: Color, val onHeading: Color)
+/**
+ * The sort of a notice: its [label], the [color] of its badge and label, the color [onColor] of the
+ * [icon] on the badge. The icon has its own shape for each sort, so that color alone never tells
+ * it.
+ */
+public data class NotificationKind(
+  val label: String,
+  val color: Color,
+  val onColor: Color,
+  val icon: @Composable (color: Color, modifier: Modifier) -> Unit,
+)
+
+/** The texts below the title: a [lead] line in bold, the [detail] and the [cause] box. */
+public data class NotificationText(
+  val detail: String,
+  val lead: String = "",
+  val causeHeading: String = "",
+  val cause: String = "",
+)
 
 /** A button of the notice with its [label], which calls [onClick], such as opening a page. */
 public data class NotificationAction(val label: String, val onClick: () -> Unit)
 
 /**
- * The notification pane: the [title] in the [colors] of its kind, the [excerpt] of the map in a
- * frame (none for a notice without a place), then the [detail] text or the table of [rows], and a
- * [dismiss] button that calls [onDismiss]. The middle part scrolls, so that nothing is cut off at a
- * large interface size. A [compact] notice is only as high as its content, instead of filling its
- * place.
+ * The notification pane: the [excerpt] of the map over the full width (none for a notice without a
+ * place), a badge of the [kind], the [title], the [text] and a [dismiss] button that calls
+ * [onDismiss], with the button of the [action] at its right as the main one. Without an action the
+ * dismiss button is the main one. The middle part scrolls, so that nothing is cut off at a large
+ * interface size. A [compact] notice is only as high as its content, instead of filling its place.
  */
 @Composable
 public fun NotificationContent(
   title: String,
-  detail: String,
-  rows: List<NotificationRow>,
+  text: NotificationText,
+  kind: NotificationKind,
   dismiss: String,
-  colors: NotificationColors,
   onDismiss: () -> Unit,
   excerpt: (@Composable () -> Unit)?,
   action: NotificationAction? = null,
   compact: Boolean = false,
 ) {
-  Column(if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
-    Text(
-      title,
-      Modifier.fillMaxWidth()
-        .background(colors.heading)
-        .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.xs)
-        .semantics { heading() },
-      color = colors.onHeading,
-      textAlign = TextAlign.Center,
-      style = MicropolisTheme.type.heading,
-    )
+  val ground = MaterialTheme.colorScheme.surfaceContainerLowest
+  Column((if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(ground)) {
     Column(Modifier.weight(1f, fill = !compact).verticalScroll(rememberScrollState())) {
       if (excerpt != null) {
-        Excerpt(excerpt)
+        Box(Modifier.fillMaxWidth().height(EXCERPT_HEIGHT).clearAndSetSemantics {}) { excerpt() }
+        Header(kind, ground, title, overlapping = true)
+      } else {
+        Header(kind, ground, title, overlapping = false)
       }
-      if (detail.isNotEmpty()) {
-        Text(
-          detail,
-          Modifier.fillMaxWidth()
-            .padding(MicropolisTheme.spacing.xs, MicropolisTheme.spacing.s)
-            .testTag("detail"),
-          style = MicropolisTheme.type.body,
-        )
-      }
-      Table(rows)
+      Body(text)
     }
-    if (action != null) {
-      OutlinedButton(
-        action.onClick,
-        Modifier.fillMaxWidth().buttonFocusRing(),
-        shape = MicropolisTheme.shapes.button,
-      ) {
-        Text(action.label)
-      }
-    }
-    OutlinedButton(
-      onDismiss,
-      Modifier.fillMaxWidth().buttonFocusRing(),
-      shape = MicropolisTheme.shapes.button,
-    ) {
-      Text(dismiss)
-    }
+    Buttons(dismiss, onDismiss, action)
   }
 }
 
 @Composable
-private fun Excerpt(excerpt: @Composable () -> Unit) {
+private fun Header(kind: NotificationKind, ground: Color, title: String, overlapping: Boolean) {
+  val spacing = MicropolisTheme.spacing
+  if (overlapping) {
+    Column(Modifier.padding(horizontal = spacing.m), Arrangement.spacedBy(spacing.xs)) {
+      Row(
+        Modifier.liftedBy(BADGE_OVERLAP),
+        Arrangement.spacedBy(spacing.s),
+        Alignment.Bottom,
+      ) {
+        Badge(kind, ground)
+        KindLabel(kind)
+      }
+      Title(title)
+    }
+  } else {
+    Row(
+      Modifier.padding(spacing.m, spacing.m, spacing.m, spacing.s),
+      Arrangement.spacedBy(spacing.s),
+      Alignment.CenterVertically,
+    ) {
+      Badge(kind, ground)
+      Column {
+        KindLabel(kind)
+        Title(title)
+      }
+    }
+  }
+}
+
+// moves a part up and gives up the room it leaves, unlike offset
+private fun Modifier.liftedBy(distance: Dp): Modifier = layout { measurable, constraints ->
+  val placed = measurable.measure(constraints)
+  val lift = distance.roundToPx()
+  layout(placed.width, (placed.height - lift).coerceAtLeast(0)) { placed.place(0, -lift) }
+}
+
+@Composable
+private fun Badge(kind: NotificationKind, ground: Color) {
   Box(
-    Modifier.fillMaxWidth()
-      .padding(
-        MicropolisTheme.spacing.xs,
-        MicropolisTheme.spacing.s,
-        MicropolisTheme.spacing.xs,
-        0.dp,
-      ),
+    Modifier.size(BADGE_EDGE + BADGE_RING * 2)
+      .background(ground, CircleShape)
+      .padding(BADGE_RING)
+      .background(kind.color, CircleShape),
     Alignment.Center,
   ) {
-    Box(
-      Modifier.size(EXCERPT_EDGE)
-        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = FRAME_ALPHA)))
-        .clearAndSetSemantics {}
-    ) {
-      excerpt()
+    kind.icon(kind.onColor, Modifier.size(BADGE_ICON))
+  }
+}
+
+@Composable
+private fun KindLabel(kind: NotificationKind) {
+  Text(kind.label, color = kind.color, style = MicropolisTheme.type.section)
+}
+
+@Composable
+private fun Title(title: String) {
+  Text(
+    title,
+    Modifier.semantics { heading() },
+    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+  )
+}
+
+@Composable
+private fun Body(text: NotificationText) {
+  val spacing = MicropolisTheme.spacing
+  Column(
+    Modifier.padding(spacing.m, spacing.xs, spacing.m, spacing.s),
+    Arrangement.spacedBy(spacing.s),
+  ) {
+    if (text.lead.isNotEmpty()) {
+      Text(text.lead, style = MicropolisTheme.type.body.copy(fontWeight = FontWeight.SemiBold))
+    }
+    if (text.detail.isNotEmpty()) {
+      Text(
+        text.detail,
+        Modifier.fillMaxWidth().testTag("detail"),
+        style = MicropolisTheme.type.body,
+      )
+    }
+    if (text.cause.isNotEmpty()) {
+      Cause(text)
     }
   }
 }
 
-/**
- * Labels and values side by side. A screen reader reads a line as "label value" once, from the
- * value; the label cell is hidden from it.
- */
 @Composable
-private fun Table(rows: List<NotificationRow>) {
-  if (rows.isEmpty()) {
-    return
-  }
-  Row(
-    Modifier.padding(MicropolisTheme.spacing.xs, MicropolisTheme.spacing.s),
-    Arrangement.spacedBy(MicropolisTheme.spacing.s),
+private fun Cause(text: NotificationText) {
+  val spacing = MicropolisTheme.spacing
+  Column(
+    Modifier.fillMaxWidth()
+      .background(MaterialTheme.colorScheme.surfaceContainer, MicropolisTheme.shapes.button)
+      .padding(spacing.s)
+      .testTag("cause"),
+    Arrangement.spacedBy(spacing.xs),
   ) {
-    Column {
-      rows.forEach { Text(it.label, Modifier.clearAndSetSemantics {}) }
-    }
-    Column {
-      rows.forEach {
-        Text(it.value, Modifier.semantics { contentDescription = "${it.label} ${it.value}" })
+    Text(
+      text.causeHeading,
+      Modifier.semantics { heading() },
+      color = MaterialTheme.colorScheme.primary,
+      style = MicropolisTheme.type.section,
+    )
+    Text(text.cause, style = MicropolisTheme.type.body)
+  }
+}
+
+@Composable
+private fun Buttons(dismiss: String, onDismiss: () -> Unit, action: NotificationAction?) {
+  val spacing = MicropolisTheme.spacing
+  FlowRow(
+    Modifier.fillMaxWidth().padding(spacing.m, spacing.s),
+    Arrangement.spacedBy(spacing.s, Alignment.End),
+  ) {
+    if (action == null) {
+      MainButton(dismiss, onDismiss)
+    } else {
+      OutlinedButton(
+        onDismiss,
+        Modifier.buttonFocusRing(),
+        shape = MicropolisTheme.shapes.button,
+      ) {
+        Text(dismiss)
       }
+      MainButton(action.label, action.onClick)
     }
+  }
+}
+
+@Composable
+private fun MainButton(label: String, onClick: () -> Unit) {
+  Button(onClick, Modifier.buttonFocusRing(), shape = MicropolisTheme.shapes.button) {
+    Text(label)
   }
 }
