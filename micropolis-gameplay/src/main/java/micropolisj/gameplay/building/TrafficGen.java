@@ -69,7 +69,7 @@ final class TrafficGen {
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
     roads = new TripRoads(map);
-    searches = TripSearches.over(roads, map, parts.getScans(), settings);
+    searches = TripSearches.guided(roads, map, parts.getScans(), settings);
   }
 
   /** Whether a road or rail touches the zone, so that a trip has a place to start. */

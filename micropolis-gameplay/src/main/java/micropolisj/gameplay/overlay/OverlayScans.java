@@ -55,6 +55,9 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   @Getter private int trafficAverage;
 
+  /** Counts the times the traffic or the visits may have dropped, which relieves the trips. */
+  @Getter private int tripReliefs;
+
   public OverlayScans(
       CityMap map,
       MapEvents events,
@@ -184,6 +187,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     traffic.decay();
     trafficTrend.update(traffic.getDensity());
     visits.decay();
+    tripReliefs++;
     events.overlaysChanged();
   }
 
@@ -223,5 +227,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     policeCoverage.sync(state);
     crimeAverage = state.sync(crimeAverage);
     trafficAverage = state.sync(trafficAverage);
+    if (state.isReading()) {
+      tripReliefs++;
+    }
   }
 }
