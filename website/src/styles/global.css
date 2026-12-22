@@ -474,6 +474,12 @@ h2.display {
   height: auto;
 }
 
+/* The pictures come in different shapes; one shape for all keeps the rows of the grid even. */
+.showcase img {
+  aspect-ratio: 49 / 29;
+  object-fit: cover;
+}
+
 .showcase figcaption {
   padding-top: 0.5rem;
   color: var(--text-muted);
