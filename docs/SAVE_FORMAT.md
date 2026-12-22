@@ -189,11 +189,58 @@ a modern city.
 | Mode  | Code of the mode, 0 classic, 1 modern                                           |
 | Rules | 64-bit integer, bit *n* set when the rule of the modern mode with bit *n* is on |
 
-The bits are those of `CityRule.getBit()`: 0 is `DECAYING_POWER_CROSSINGS`, 1 is `EXACT_QUERY_NAMES`, 2 is
-`EARTHQUAKE_NOTICE`, 43 is `CAREFUL_PILOTS`, 3 is `GAUSSIAN_POLLUTION`, 4 is `ROAD_BOUND_COVERAGE`, 5 is `CHEAPEST_ROUTES`, 6 is
-`CONGESTION_COSTS`, 7 is `VISITS_DRIVE_GROWTH`, 8 is `RAILS_COUNT_AS_ROADS`, 9 is `MUNICIPAL_LOAN`, 10 is `RAIL_CAPACITY`, 11 is `FULL_DESTINATIONS`, 12 is `RAIL_NOISE`, 13 is `WORKING_LANDMARKS`, 14 is `STEADY_ZONES`, 15 is `PORT_TRADE`, 36 is `SEA_TRADE_NEEDS_WATER`, 16 is `HOUSES_GROW_INTO_BLOCKS`, 17 is `SEPARATE_SERVICE_PLOTS`, 18 is `HOUSING_FROM_DEMAND`, 19 is `EXACT_SURVEYS`, 40 is `LOSSES_COUNT_BY_SHARE`, 20 is `FIRE_CONTAINMENT`, 21 is `SHARED_SHORTAGE`, 22 is `PROTECTED_REACTORS`, 23 is `VALUED_PUBLIC_BUILDINGS`, 44 is `FOUNTAINS_ARE_GREEN`, 24 is `RADIATION_CLEANUP`, 25 is `NEAREST_POWER_FIRST`, 45 is `SEPARATE_POWER_GRIDS`, 26 is `SLOW_CITY_CENTER`, 46 is `DISTRICT_CENTERS`, 27 is `UNEMPLOYMENT_CRIME`, 28 is `POWER_FLOWS_AT_ONCE`, 29 is `TRIPS_USE_ALL_ROADS`, 30 is `DEMAND_TURNS_QUICKLY`, 32 is `LANDMARKS_LIFT_AT_ONCE`, 34 is `SERVICES_ATTRACT`, 31 is `REACHABLE_DESTINATIONS`, 39 is `RUINED_ZONES_REGROW`, 33 is `ZONES_NEED_ROADS`, 35 is `BUILDINGS_FOLLOW_NEIGHBORHOOD`, 38 is `FAIR_TAXES_ACCEPTED`, 37 is `INDUSTRIAL_CLUSTERS`, 42 is `POLLUTION_AT_HOMES`, 41 is `STEADY_SERVICES`. Only
-the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city never
-changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
+The bits are those of `CityRule.getBit()`, one line per bit, so that rules added at the same time do not conflict:
+
+- 0: `DECAYING_POWER_CROSSINGS`
+- 1: `EXACT_QUERY_NAMES`
+- 2: `EARTHQUAKE_NOTICE`
+- 3: `GAUSSIAN_POLLUTION`
+- 4: `ROAD_BOUND_COVERAGE`
+- 5: `CHEAPEST_ROUTES`
+- 6: `CONGESTION_COSTS`
+- 7: `VISITS_DRIVE_GROWTH`
+- 8: `RAILS_COUNT_AS_ROADS`
+- 9: `MUNICIPAL_LOAN`
+- 10: `RAIL_CAPACITY`
+- 11: `FULL_DESTINATIONS`
+- 12: `RAIL_NOISE`
+- 13: `WORKING_LANDMARKS`
+- 14: `STEADY_ZONES`
+- 15: `PORT_TRADE`
+- 16: `HOUSES_GROW_INTO_BLOCKS`
+- 17: `SEPARATE_SERVICE_PLOTS`
+- 18: `HOUSING_FROM_DEMAND`
+- 19: `EXACT_SURVEYS`
+- 20: `FIRE_CONTAINMENT`
+- 21: `SHARED_SHORTAGE`
+- 22: `PROTECTED_REACTORS`
+- 23: `VALUED_PUBLIC_BUILDINGS`
+- 24: `RADIATION_CLEANUP`
+- 25: `NEAREST_POWER_FIRST`
+- 26: `SLOW_CITY_CENTER`
+- 27: `UNEMPLOYMENT_CRIME`
+- 28: `POWER_FLOWS_AT_ONCE`
+- 29: `TRIPS_USE_ALL_ROADS`
+- 30: `DEMAND_TURNS_QUICKLY`
+- 31: `REACHABLE_DESTINATIONS`
+- 32: `LANDMARKS_LIFT_AT_ONCE`
+- 33: `ZONES_NEED_ROADS`
+- 34: `SERVICES_ATTRACT`
+- 35: `BUILDINGS_FOLLOW_NEIGHBORHOOD`
+- 36: `SEA_TRADE_NEEDS_WATER`
+- 37: `INDUSTRIAL_CLUSTERS`
+- 38: `FAIR_TAXES_ACCEPTED`
+- 39: `RUINED_ZONES_REGROW`
+- 40: `LOSSES_COUNT_BY_SHARE`
+- 41: `STEADY_SERVICES`
+- 42: `POLLUTION_AT_HOMES`
+- 43: `CAREFUL_PILOTS`
+- 44: `FOUNTAINS_ARE_GREEN`
+- 45: `SEPARATE_POWER_GRIDS`
+- 46: `DISTRICT_CENTERS`
+
+Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
+never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
 unknown rules are dropped.
 
 A file without the section plays in the modern mode with every rule off (`GameMode.DEFAULT`, maintainer decisions of
