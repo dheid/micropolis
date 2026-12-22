@@ -14,10 +14,10 @@ import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import micropolisj.presentation.client.maplook.effect.EffectBeat
 import micropolisj.presentation.client.maplook.terrain.FrameBlend
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
 
-private const val MILLIS_PER_SECOND = 1000
 private const val NANOS_PER_MILLI = 1_000_000L
 // a minute, long enough that two frames never show the same time
 private const val BLEND_CLOCK_PERIOD_MILLIS = 60_000
@@ -31,10 +31,11 @@ internal val LocalEffectSpeed: ProvidableCompositionLocal<Int> = staticCompositi
 
 /**
  * The time of a looping effect in milliseconds, which comes round at [periodMillis]. It advances at
- * [framesPerSecond] frames a second, and only while [isOn] and [lit] is true, so an effect that has
- * nothing to show asks for no frame (AGENTS.md 6.8); [lit] may read state, and the clock follows
- * it. With [isReduced] it stays at 0, so that the effect stands still. While it is off the time
- * stands, so that the effect does not jump when it goes on.
+ * [framesPerSecond] frames a second on the beat that the effects share (`EffectBeat`), sleeps in
+ * between without asking for a frame, and runs only while [isOn] and [lit] is true, so an effect
+ * that has nothing to show asks for no frame (AGENTS.md 6.8); [lit] may read state, and the clock
+ * follows it. With [isReduced] it stays at 0, so that the effect stands still. While it is off the
+ * time stands, so that the effect does not jump when it goes on.
  */
 @Composable
 internal fun rememberLoopClock(
@@ -60,7 +61,7 @@ internal fun rememberLoopClock(
         if (!isLit) return@collectLatest
         var previous = withFrameNanos { it }
         while (true) {
-          delay((MILLIS_PER_SECOND / framesPerSecond).toLong())
+          delay(EffectBeat.delayMillis(previous, framesPerSecond))
           withFrameNanos { now ->
             val passed = (now - previous) / NANOS_PER_MILLI
             millis.intValue = ((millis.intValue + passed * speed) % periodMillis).toInt()

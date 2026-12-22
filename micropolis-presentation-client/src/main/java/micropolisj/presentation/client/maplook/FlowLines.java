@@ -6,7 +6,7 @@ package micropolisj.presentation.client.maplook;
  */
 public final class FlowLines {
   /** The frames a second the flow lines are drawn at, as long as they move. */
-  public static final int FLOW_FRAMES_PER_SECOND = 15;
+  public static final int FLOW_FRAMES_PER_SECOND = 20;
 
   /** Below this traffic density a road shows no flow lines. */
   public static final int MIN_DENSITY = 40;

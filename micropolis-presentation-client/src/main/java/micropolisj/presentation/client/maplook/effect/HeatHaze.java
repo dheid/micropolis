@@ -44,7 +44,7 @@ public final class HeatHaze {
   public static final int RIPPLE_MILLIS = 1800;
 
   /** How often the haze is drawn anew while a hot tile is in view. */
-  public static final int HAZE_FRAMES_PER_SECOND = 15;
+  public static final int HAZE_FRAMES_PER_SECOND = 20;
 
   /** For each tile number its heat, a table because a map is scanned tile by tile. */
   private static final byte[] HEAT = buildTable();

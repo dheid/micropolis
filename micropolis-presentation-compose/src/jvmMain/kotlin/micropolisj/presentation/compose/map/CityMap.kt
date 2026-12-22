@@ -183,7 +183,13 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     ) {
       state.particlesToShow(gpu)
     }
-  val traffic = rememberTraffic(city, state.view, carsShown)
+  val traffic =
+    rememberTraffic(
+      city,
+      state.view,
+      carsShown,
+      changes = { Triple(view.value, layer.overlaysVersion, layer.zonesVersion) },
+    )
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
       if (state.smog) smogPicture(city.overlays().pollution()) else null
@@ -351,6 +357,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             ),
           nowMillis = state.millis,
           onFrame = state.effects::showFrame,
+          onRest = state.effects::showRest,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view.value, pixelScale)

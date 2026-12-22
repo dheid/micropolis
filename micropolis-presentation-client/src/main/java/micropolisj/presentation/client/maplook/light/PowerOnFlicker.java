@@ -15,7 +15,7 @@ public final class PowerOnFlicker {
   public static final int FLICKER_MILLIS = 400;
 
   /** How many frames a second the blink draws, enough to show each of its three steps. */
-  public static final int FRAMES_PER_SECOND = 30;
+  public static final int FRAMES_PER_SECOND = 20;
 
   /** How long the windows stay lit first, in milliseconds. */
   static final int FIRST_LIT_MILLIS = 100;

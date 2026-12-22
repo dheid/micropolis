@@ -100,6 +100,25 @@ public final class TrafficFlow {
     spawn(seconds);
   }
 
+  /**
+   * Whether the flow needs no time in the view from column {@code fromColumn} and row {@code
+   * fromRow} up to, but not including, {@code toColumn} and {@code toRow}: no car drives and no
+   * road with traffic is in it, so that none would appear.
+   */
+  public boolean isRestingIn(int fromColumn, int fromRow, int toColumn, int toRow) {
+    if (count > 0) {
+      return false;
+    }
+    for (int y = Math.max(0, fromRow); y < Math.min(tiles.getHeight(), toRow); y++) {
+      for (int x = Math.max(0, fromColumn); x < Math.min(tiles.getWidth(), toColumn); x++) {
+        if (density.valueAt(x, y) > 0 && !RoadLanes.ways(tiles, x, y).isEmpty()) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   /** Hands every car to {@code sink}. */
   public void forEach(CarSink sink) {
     for (int car = 0; car < count; car++) {
@@ -145,14 +164,8 @@ public final class TrafficFlow {
     Heading back = in[car].opposite();
     int choices = ways.contains(back) ? ways.size() - 1 : ways.size();
     ending[car] = choices == 0;
-    out[car] = ending[car] ? in[car] : pick(ways, back, random.nextInt(choices));
+    out[car] = ending[car] ? in[car] : RoadLanes.wayOn(ways, back, random.nextInt(choices));
     return true;
-  }
-
-  private static Heading pick(List<Heading> ways, Heading back, int index) {
-    int chosen = ways.indexOf(back);
-    // skips the way back, which is not counted
-    return ways.get(chosen >= 0 && index >= chosen ? index + 1 : index);
   }
 
   private void spawn(float seconds) {

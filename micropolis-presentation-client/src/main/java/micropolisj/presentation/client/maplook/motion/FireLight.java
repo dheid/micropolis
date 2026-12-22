@@ -26,7 +26,7 @@ public final class FireLight {
   public static final float STRENGTH = 0.22f;
 
   /** How often the glow is drawn anew while a fire is in view. */
-  public static final int GLOW_FRAMES_PER_SECOND = 15;
+  public static final int GLOW_FRAMES_PER_SECOND = 20;
 
   /** The period of the slower of the two sines of the flicker. */
   public static final int SLOW_PERIOD_MILLIS = 2300;
