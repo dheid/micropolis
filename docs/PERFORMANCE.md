@@ -86,7 +86,8 @@ Rules:
   string concatenation, no logging, no exceptions for control flow.
 - The trips of the simulation share a distance field for each grid of roads (`GuidedGrid`): the cost from every cell
   to the nearest destination, which guides the search without changing its route. A relief (traffic or visits decay or
-  are restored, a new road, rail or destination, a new map, the capacity of rails switched) throws it away. It is built
+  are restored, a new road, rail, station or destination, a station that gets power, a new map, the capacity of rails or
+  the station rule switched) throws it away. It is built
   only after the plain searches have expanded an eighth of the cells of the map since the last relief, because a field
   in every scan made `freds` twice as slow (19 → 45 µs a step).
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by

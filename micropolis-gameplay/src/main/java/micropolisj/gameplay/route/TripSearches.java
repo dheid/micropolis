@@ -88,7 +88,8 @@ public final class TripSearches {
             routes,
             around,
             TripRoads.MAX_ROUTE_STEPS,
-            settings.has(CityRule.CONGESTION_COSTS),
+            // cheaper rails count in the same grid as the jams
+            settings.has(CityRule.CONGESTION_COSTS) || TripRoads.usesStations(settings),
             sendsOnFromFullDestinations());
   }
 

@@ -30,4 +30,19 @@ public final class FreeDestinations implements RouteGrid {
   public boolean isGoal(int x, int y) {
     return grid.isGoal(x, y) && visits.applyAsInt(x, y) < FULL_VISITS;
   }
+
+  @Override
+  public boolean canStep(int from, int to) {
+    return grid.canStep(from, to);
+  }
+
+  @Override
+  public boolean isCrossing(int x, int y) {
+    return grid.isCrossing(x, y);
+  }
+
+  @Override
+  public int secondCostOf(int x, int y) {
+    return grid.secondCostOf(x, y);
+  }
 }

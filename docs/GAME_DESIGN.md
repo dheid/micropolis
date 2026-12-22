@@ -48,7 +48,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#394](https://github.com/dheid/micropolis/issues/394)): where a station stands is a planning decision. The original
     protects a fixed circle.
     While a police or fire station tool is in hand, the map marks the road tiles the new station would reach.
-  - A trip takes the cheapest route over roads and rails, at most 60 tiles long (`CityRule.CHEAPEST_ROUTES`,
+  - A trip takes the cheapest route over roads and rails (between stations only, see the train station below), at most
+    60 tiles long (`CityRule.CHEAPEST_ROUTES`,
     [#391](https://github.com/dheid/micropolis/issues/391)): jams appear where the network has a bottleneck, and a bypass
     visibly helps. The original walks at random for at most 30 tiles.
   - A busy road costs a trip more, a jammed one four times an empty one (`CityRule.CONGESTION_COSTS`, only with
@@ -332,8 +333,16 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     needs no power, placed and bulldozed as one) of 3 by 3 tiles do the same with less strength ([#1141](https://github.com/dheid/micropolis/issues/1141)):
     beside them the land gains about 27 (museum), 19 (stage) and 13 (large park) points.
   - Train station (`CityRule.TRAIN_STATIONS`, [#1145](https://github.com/dheid/micropolis/issues/1145)): a station of 3 by
-    3 tiles costs 1500 and needs power. It has no effect yet; [#400](https://github.com/dheid/micropolis/issues/400) makes
-    trips use rails only between stations.
+    3 tiles costs 1500 and needs power. With cheapest routes, trips use rails only between stations
+    ([#400](https://github.com/dheid/micropolis/issues/400)): they change between road and rail only at a station with
+    power, enter and leave it on any side and pay a normal step of 10 for each of its tiles; without power its tiles are
+    no way. A step on a rail costs 5 (`TripRoads.RAIL_STEP_COST`), so a line pays off from a few tiles on. A level
+    crossing is a road for cars and a rail for trains, so no trip changes there. Trips neither start nor end on a rail:
+    a zone beside rails only has no road, and a destination counts beside a road or a station. As with the wide road,
+    the cheaper step only counts in the first search; the last resort costs every tile the same, so that a cheaper
+    but longer line never puts a destination out of reach. A station tile takes no density and makes no noise. While a
+    city has rails and no station, the advisor asks for stations instead of more rails (`NEED_STATIONS`, in week 19 of
+    its cycle of 64 weeks). The random walk of the original steps between road and rail anywhere.
   - City hall (`CityRule.CITY_HALLS`, [#397](https://github.com/dheid/micropolis/issues/397)): a city hall of 3 by 3
     tiles costs 5000 and needs power; a city may have any number. While it has power it is another center of the city:
     land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a

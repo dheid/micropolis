@@ -36,7 +36,8 @@ class SiteCheckTest {
   }
 
   @Test
-  void findsARailBesideTheZone() {
+  void findsARailBesideTheZoneWithoutTheStationRule() {
+    city.getSettings().switchRule(CityRule.TRAIN_STATIONS, /* on= */ false);
     TownFixture.buildOk(city, MicropolisTool.RAIL, 30, 28);
 
     assertThat(site().missingAt(30, 30)).doesNotContain(SiteNeed.ROAD);

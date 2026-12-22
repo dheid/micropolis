@@ -1,6 +1,7 @@
 package micropolisj.foundation.map;
 
 import static micropolisj.foundation.map.TileConstants.COMBASE;
+import static micropolisj.foundation.map.TileConstants.HRAILROAD;
 import static micropolisj.foundation.map.TileConstants.LASTRAIL;
 import static micropolisj.foundation.map.TileConstants.LHRAIL;
 import static micropolisj.foundation.map.TileConstants.POWERBASE;
@@ -8,6 +9,7 @@ import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.ROADS;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.TRAIN_STATION;
 import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -50,6 +52,17 @@ class TripTilesTest {
   @Test
   void aRemovedRoadIsNoGain() {
     assertThat(TripTiles.isGain(ROADS, RUBBLE)).isFalse();
+  }
+
+  @Test
+  void aNewStationIsAGain() {
+    assertThat(TripTiles.isGain(RUBBLE, TRAIN_STATION)).isTrue();
+  }
+
+  /** A road for cars there, which a rail is not. */
+  @Test
+  void aRailTurnedIntoALevelCrossingIsAGain() {
+    assertThat(TripTiles.isGain(LHRAIL, HRAILROAD)).isTrue();
   }
 
   @Test

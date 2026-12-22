@@ -133,7 +133,9 @@ final class ZoneStatusQuery implements ZoneQuery {
 
   @Override
   public List<CityLocation> zonesWithoutRoad() {
-    return settings.has(CityRule.ZONES_NEED_ROADS) ? new RoadlessZones(map).find() : List.of();
+    return settings.has(CityRule.ZONES_NEED_ROADS)
+        ? new RoadlessZones(map, settings).find()
+        : List.of();
   }
 
   /**

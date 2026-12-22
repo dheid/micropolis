@@ -25,8 +25,10 @@ class RailCapacityTrafficTest {
   private final CityParts parts = TownFixture.flatParts(1);
   private final RoadBuilder roads = new RoadBuilder(parts);
 
+  /** Trips start on the rail here, so the station rule is off. */
   RailCapacityTrafficTest() {
     parts.getSettings().setMode(GameMode.MODERN);
+    parts.getSettings().switchRule(CityRule.TRAIN_STATIONS, /* on= */ false);
   }
 
   /** A rail of 8 tiles from the zone to a shop. */

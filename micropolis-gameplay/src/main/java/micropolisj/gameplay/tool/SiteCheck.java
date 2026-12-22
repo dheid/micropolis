@@ -39,7 +39,7 @@ public final class SiteCheck {
   public SiteCheck(ToolTarget target) {
     tiles = target;
     zonesNeedRoads = () -> target.hasRule(CityRule.ZONES_NEED_ROADS);
-    roads = new TripRoads(target);
+    roads = new TripRoads(target, () -> TripRoads.usesStations(target::hasRule));
     queue = new int[target.getWidth() * target.getHeight()];
     seen = new boolean[queue.length];
   }

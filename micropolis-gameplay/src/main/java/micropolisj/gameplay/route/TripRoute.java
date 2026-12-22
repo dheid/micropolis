@@ -18,7 +18,7 @@ public final class TripRoute {
   private final RouteSearch routes;
 
   public TripRoute(CityMap map, OverlayScans scans, CitySettings settings) {
-    searches = TripSearches.over(new TripRoads(map), map, scans, settings);
+    searches = TripSearches.over(TripRoads.forCity(map, settings), map, scans, settings);
     routes = new RouteSearch(map.getWidth(), map.getHeight());
   }
 

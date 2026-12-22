@@ -6,7 +6,7 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.building.BuildingBehavior;
 
-/** A train station: it needs power and is counted; trips do not use it yet (#400). */
+/** A train station: it needs power and is counted; trips change between road and rail there. */
 final class TrainStation extends BuildingBehavior {
 
   private static final int REPAIR_INTERVAL = 8;

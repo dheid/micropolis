@@ -36,8 +36,9 @@ public final class TripSearch {
   /**
    * Searches the route of a trip.
    *
-   * @param aroundJams whether a busy road costs more, which is {@link
-   *     micropolisj.gameplay.setting.CityRule#CONGESTION_COSTS}
+   * @param weighted whether tiles cost differently: a busy road more with {@link
+   *     micropolisj.gameplay.setting.CityRule#CONGESTION_COSTS}, a rail less with {@link
+   *     micropolisj.gameplay.setting.CityRule#TRAIN_STATIONS}
    * @param skipFullDestinations whether a route to a destination that is not full is searched
    *     first, which is {@link micropolisj.gameplay.setting.CityRule#FULL_DESTINATIONS}
    * @return the number of cells of the route, start and goal included, or 0 when there is none
@@ -46,26 +47,26 @@ public final class TripSearch {
       RouteSearch routes,
       RouteStarts starts,
       int maxSteps,
-      boolean aroundJams,
+      boolean weighted,
       boolean skipFullDestinations) {
     if (skipFullDestinations) {
       int length =
-          searchGrids(routes, starts, maxSteps, aroundJams, congestedWithoutFull, plainWithoutFull);
+          searchGrids(routes, starts, maxSteps, weighted, congestedWithoutFull, plainWithoutFull);
       if (length > 0) {
         return length;
       }
     }
-    return searchGrids(routes, starts, maxSteps, aroundJams, congested, plain);
+    return searchGrids(routes, starts, maxSteps, weighted, congested, plain);
   }
 
   private static int searchGrids(
       RouteSearch routes,
       RouteStarts starts,
       int maxSteps,
-      boolean aroundJams,
+      boolean weighted,
       TripRouter congested,
       TripRouter plain) {
-    if (aroundJams) {
+    if (weighted) {
       int length = congested.search(routes, starts, maxSteps);
       // a jam changes the way of a trip, never whether it arrives
       if (length > 0) {

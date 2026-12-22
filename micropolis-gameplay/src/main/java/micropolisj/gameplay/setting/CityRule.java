@@ -253,7 +253,10 @@ public enum CityRule {
    */
   CULTURE(55),
 
-  /** The train station can be built (#1145); #400 makes trips use it. */
+  /**
+   * The train station can be built (#1145). With {@link #CHEAPEST_ROUTES}, trips use rails only
+   * between stations with power, and a step on a rail costs half a step of road (#400).
+   */
   TRAIN_STATIONS(57),
 
   /** The city hall can be built; with power it counts as another city center (#397). */

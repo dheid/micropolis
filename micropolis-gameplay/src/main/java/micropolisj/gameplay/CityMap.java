@@ -11,6 +11,7 @@ package micropolisj.gameplay;
 import static com.google.common.base.Preconditions.checkArgument;
 import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.PWRBIT;
+import static micropolisj.foundation.map.TileConstants.TRAIN_STATION;
 
 import java.util.Arrays;
 import lombok.Getter;
@@ -95,6 +96,10 @@ public final class CityMap implements TileView {
   }
 
   public void setTilePower(int xpos, int ypos, boolean power) {
+    // trips may change between road and rail at a station only while it has power
+    if (power && !isTilePowered(xpos, ypos) && getTile(xpos, ypos) == TRAIN_STATION) {
+      tripGains++;
+    }
     tiles[ypos][xpos] = (char) ((tiles[ypos][xpos] & ~PWRBIT) | (power ? PWRBIT : 0));
   }
 

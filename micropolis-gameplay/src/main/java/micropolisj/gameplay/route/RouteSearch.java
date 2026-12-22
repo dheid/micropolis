@@ -29,7 +29,10 @@ public final class RouteSearch {
 
   private final int height;
 
-  /** The cheapest known cost of each cell, valid where the stamp is that of this search. */
+  /** The number of cells; a node from here on is the second way through a crossing. */
+  private final int cells;
+
+  /** The cheapest known cost of each node, valid where the stamp is that of this search. */
   private final int[] costs;
 
   private final int[] predecessors;
@@ -57,14 +60,15 @@ public final class RouteSearch {
     checkArgument(width > 0 && height > 0, "empty grid: %s x %s", width, height);
     this.width = width;
     this.height = height;
-    int size = width * height;
-    costs = new int[size];
-    predecessors = new int[size];
-    steps = new int[size];
-    stamps = new int[size];
-    route = new int[size];
-    // every cell is expanded once and adds at most its neighbors, and may be a start
-    open = new CostHeap((NEIGHBORS + 1) * size);
+    cells = width * height;
+    int nodes = 2 * cells;
+    costs = new int[nodes];
+    predecessors = new int[nodes];
+    steps = new int[nodes];
+    stamps = new int[nodes];
+    route = new int[nodes];
+    // every node is expanded once and adds at most both nodes of its neighbors, and may be a start
+    open = new CostHeap((2 * NEIGHBORS + 1) * nodes);
   }
 
   /**
@@ -104,7 +108,7 @@ public final class RouteSearch {
       // a cell that was reached more cheaply later on has a second, outdated entry
       if (cost == costs[cell]) {
         expandedCells++;
-        if (grid.isGoal(cell % width, cell / width)) {
+        if (cell < cells && grid.isGoal(cell % width, cell / width)) {
           return trace(cell);
         }
         if (steps[cell] < maxSteps) {
@@ -122,24 +126,25 @@ public final class RouteSearch {
 
   /** The row of a cell of the last route; step 0 is the start. */
   public int routeY(int step) {
-    return route[checkElementIndex(step, length)] / width;
+    return route[checkElementIndex(step, length)] % cells / width;
   }
 
   /** Visits the neighbors in the order north, east, south, west. */
-  private void expand(int cell, RouteGrid grid, RemainingCosts remaining) {
+  private void expand(int node, RouteGrid grid, RemainingCosts remaining) {
+    int cell = node % cells;
     int x = cell % width;
     int y = cell / width;
     if (y > 0) {
-      enter(cell, cell - width, grid, remaining);
+      enter(node, cell - width, grid, remaining);
     }
     if (x < width - 1) {
-      enter(cell, cell + 1, grid, remaining);
+      enter(node, cell + 1, grid, remaining);
     }
     if (y < height - 1) {
-      enter(cell, cell + width, grid, remaining);
+      enter(node, cell + width, grid, remaining);
     }
     if (x > 0) {
-      enter(cell, cell - 1, grid, remaining);
+      enter(node, cell - 1, grid, remaining);
     }
   }
 
@@ -148,16 +153,27 @@ public final class RouteSearch {
     if (bound == RemainingCosts.UNREACHABLE) {
       return;
     }
-    int step = grid.costOf(to % width, to / width);
-    if (step > 0) {
-      int cost = costs[from] + step;
-      if (stamps[to] != stamp || cost < costs[to]) {
-        reach(to, cost, from, bound);
-      } else if (cost == costs[to] && predecessors[to] != to && from < predecessors[to]) {
-        // a bound changes the order of equally cheap predecessors, the route must not depend on it
-        predecessors[to] = from;
-        steps[to] = steps[from] + 1;
-      }
+    int x = to % width;
+    int y = to / width;
+    int step = grid.costOf(x, y);
+    if (step == 0) {
+      return;
+    }
+    if (grid.canStep(from, to)) {
+      relax(from, to, costs[from] + step, bound);
+    }
+    if (grid.isCrossing(x, y) && grid.canStep(from, to + cells)) {
+      relax(from, to + cells, costs[from] + grid.secondCostOf(x, y), bound);
+    }
+  }
+
+  private void relax(int from, int to, int cost, int bound) {
+    if (stamps[to] != stamp || cost < costs[to]) {
+      reach(to, cost, from, bound);
+    } else if (cost == costs[to] && predecessors[to] != to && from < predecessors[to]) {
+      // a bound changes the order of equally cheap predecessors, the route must not depend on it
+      predecessors[to] = from;
+      steps[to] = steps[from] + 1;
     }
   }
 

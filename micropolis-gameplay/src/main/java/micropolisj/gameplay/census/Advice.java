@@ -40,7 +40,12 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(
               18,
               MicropolisMessage.NEED_RAILS,
-              s -> s.zoneCount() > 50 && s.zoneCount() > s.census().get(CensusCounter.RAIL)),
+              s ->
+                  !s.lacksStations()
+                      && s.zoneCount() > 50
+                      && s.zoneCount() > s.census().get(CensusCounter.RAIL)),
+          // once in the cycle of 64 weeks, so at most once a year
+          new Advice(19, MicropolisMessage.NEED_STATIONS, Situation::lacksStations),
           new Advice(
               22,
               MicropolisMessage.NEED_POWER,

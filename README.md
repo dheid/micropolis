@@ -300,6 +300,7 @@ than one at a dead end, a river without a bridge stops it, and a station without
 Trips take the cheapest route over roads and rails to their destination instead of driving about at random, so traffic
 jams show the bottlenecks of your network and a shorter way relieves them. A busy road costs a trip up to four times as
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
+Rails are a transit line: trips get on and off only at a train station with power, and a ride costs them half of the way by road (the rule "The City Can Build Train Stations").
 Shops and industry that trips actually reach grow more readily, so a good road connection is worth it; the query card of a shop or a factory says how many visits it has.
 The city can borrow up to $10,000 and pays 10 % interest a year on the debt, which falls due with the yearly settlement of the taxes (the rule "Loans with interest"). You borrow and repay in the budget window, in steps of $1,000; its loan section shows the debt, the credit left and the interest of the running year, and stays while a debt is left even with the rule switched off.
 In the modern mode the budget window also says in words how the chosen tax rate moves the growth of the city, from drawing newcomers strongly to holding it back strongly, and the line follows the slider.

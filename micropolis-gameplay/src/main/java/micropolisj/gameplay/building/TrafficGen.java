@@ -68,7 +68,7 @@ final class TrafficGen {
     sprites = parts.getSprites();
     settings = parts.getSettings();
     routes = new RouteSearch(width, map.getHeight());
-    roads = new TripRoads(map);
+    roads = TripRoads.forCity(map, settings);
     searches = TripSearches.guided(roads, map, parts.getScans(), settings);
   }
 
