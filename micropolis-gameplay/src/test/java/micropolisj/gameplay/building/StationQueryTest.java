@@ -12,6 +12,7 @@ import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.route.RoadlessZones;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripOutcome;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,8 @@ class StationQueryTest {
 
   StationQueryTest() {
     parts.getSettings().setMode(GameMode.MODERN);
+    // the networks alone; StationWalkTripsTest covers the walks
+    parts.getSettings().switchRule(CityRule.WALK_TO_STATIONS, /* on= */ false);
     town.build();
   }
 

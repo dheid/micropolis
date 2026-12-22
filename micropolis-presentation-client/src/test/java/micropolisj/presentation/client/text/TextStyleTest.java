@@ -54,6 +54,7 @@ class TextStyleTest {
           "messages.repeated",
           "map.cursor",
           "map.reach",
+          "map.served",
           // values of the status bar below a caption
           "main.progress_value",
           "main.progress_reached",

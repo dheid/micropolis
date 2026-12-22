@@ -5,7 +5,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.google.common.collect.Maps;
 import java.util.EnumSet;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -38,6 +37,12 @@ public final class TripRoads {
   static final int RAIL_STEP_COST = 5;
 
   /**
+   * The cost of a tile on foot with {@link CityRule#WALK_TO_STATIONS}: half as much again as by
+   * road, so that a short trip takes the road and a station in the middle of its district is best.
+   */
+  static final int WALK_STEP_COST = 15;
+
+  /**
    * The most steps of a trip, twice the distance of the random walk of the original, because a
    * driver who knows the way gets further.
    */
@@ -55,24 +60,28 @@ public final class TripRoads {
   @Getter(AccessLevel.PACKAGE)
   private final TripNetworks networks;
 
+  @Getter(AccessLevel.PACKAGE)
+  private final StationWalks walks;
+
   /** Roads and rails as one network, as they are without the rules of the trips. */
   public TripRoads(TileView map) {
-    this(map, () -> false);
+    this(map, rule -> false);
   }
 
   /**
-   * @param stationsRequired whether trips use rails only between stations, see {@link
-   *     #usesStations}
+   * @param rules whether a rule is on, asked each time: whether trips use rails only between
+   *     stations, see {@link #usesStations}, and people walk to them, see {@link StationWalks}
    */
-  public TripRoads(TileView map, BooleanSupplier stationsRequired) {
+  public TripRoads(TileView map, Predicate<CityRule> rules) {
     this.map = map;
-    networks = new TripNetworks(map, stationsRequired);
+    networks = new TripNetworks(map, () -> usesStations(rules));
+    walks = new StationWalks(map, networks, () -> StationWalks.areAllowed(rules));
     grids = Maps.toMap(EnumSet.allOf(ZoneType.class), source -> new TripGrid(this, source));
   }
 
   /** The trips of the city, with its rules. */
   public static TripRoads forCity(TileView map, CitySettings settings) {
-    return new TripRoads(map, () -> usesStations(settings));
+    return new TripRoads(map, settings::has);
   }
 
   /** As {@link #usesStations(Predicate)}, for the trips of a city, which ask often. */
@@ -113,6 +122,13 @@ public final class TripRoads {
       }
     }
     return -1;
+  }
+
+  /**
+   * Whether trips of the zone at the given position have a road beside it or a station in reach.
+   */
+  public boolean isServed(int x, int y) {
+    return startAround(x, y) >= 0 || walks.isServed(x, y);
   }
 
   /** Whether a trip from a zone of the type has arrived at the tile: a destination lies beside. */

@@ -17,6 +17,7 @@ import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripOutcome;
+import micropolisj.gameplay.route.ZoneVisits;
 import micropolisj.gameplay.setting.CityRule;
 
 /** Base of the residential, commercial and industrial zones, which grow and shrink. */
@@ -61,6 +62,8 @@ abstract class GrowthZone extends BuildingBehavior {
   /** Holds the search arrays, so it is made once for all zones of this behavior. */
   private final TripCheck destinations;
 
+  private final ZoneVisits visits;
+
   GrowthZone(CityParts parts) {
     super(parts);
     traffic = new TrafficGen(parts);
@@ -68,6 +71,7 @@ abstract class GrowthZone extends BuildingBehavior {
     demand = parts.getDemand();
     settings = parts.getSettings();
     destinations = new TripCheck(parts.getMap(), settings);
+    visits = ZoneVisits.forCity(parts.getMap(), scans.getVisits(), settings);
   }
 
   /**
@@ -87,7 +91,7 @@ abstract class GrowthZone extends BuildingBehavior {
   /** The score of a workplace with what the trips that arrive there add to it. */
   final int withVisits(int score) {
     return settings.has(CityRule.VISITS_DRIVE_GROWTH) && settings.has(CityRule.CHEAPEST_ROUTES)
-        ? ZoneEvaluation.visited(score, scans.getVisits().highestAround(getXpos(), getYpos()))
+        ? ZoneEvaluation.visited(score, visits.highestAround(getXpos(), getYpos()))
         : score;
   }
 
@@ -125,11 +129,11 @@ abstract class GrowthZone extends BuildingBehavior {
 
   /**
    * Whether the zone has what it needs to grow: power and, with {@link CityRule#ZONES_NEED_ROADS},
-   * a road or rail beside it.
+   * a road or rail beside it or a train station in reach.
    */
   final boolean isSupplied(boolean powered) {
     return powered
-        && (!settings.has(CityRule.ZONES_NEED_ROADS) || traffic.isBesideRoad(getXpos(), getYpos()));
+        && (!settings.has(CityRule.ZONES_NEED_ROADS) || traffic.isServed(getXpos(), getYpos()));
   }
 
   /**

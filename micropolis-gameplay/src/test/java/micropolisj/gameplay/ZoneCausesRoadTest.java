@@ -38,6 +38,14 @@ class ZoneCausesRoadTest {
   }
 
   @Test
+  void namesOnlyTheRoadWhereNobodyWalksToStations() {
+    parts.getSettings().switchRule(CityRule.CHEAPEST_ROUTES, /* on= */ true);
+    parts.getSettings().switchRule(CityRule.WALK_TO_STATIONS, /* on= */ false);
+
+    assertThat(causes()).first().isEqualTo(ZoneCause.NO_ROAD);
+  }
+
+  @Test
   void namesNoMissingDestinationForADeadEndRoad() {
     for (int x = X - 1; x <= X + 3; x++) {
       parts.getMap().setTile(x, Y + 2, ROADS);

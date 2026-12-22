@@ -76,6 +76,7 @@ import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.client.tool.ReachKind
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.ColorGradeLoop
@@ -125,6 +126,7 @@ internal class ToolSnapshot(
   val cursor: ToolMark?,
   val preview: PlannedTilesView?,
   val reach: Set<CityLocation> = emptySet(),
+  val reachKind: ReachKind = ReachKind.ROADS,
 )
 
 /**
@@ -619,7 +621,7 @@ private fun describedMap(
   val answer = answers.answerAt(x, y)
   val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(x, y, answer.spoken()))
   if (tools.reach.isEmpty()) return "$name. $place"
-  val reach = formatGuiText(locale, "map.reach", arrayOf<Any>(tools.reach.size))
+  val reach = formatGuiText(locale, tools.reachKind.textKey, arrayOf<Any>(tools.reach.size))
   return "$name. $place, $reach"
 }
 
@@ -987,7 +989,7 @@ private fun rememberClouds(
   )
 
 private fun snapshotOf(tools: MapToolLayer): ToolSnapshot =
-  ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null), tools.reach)
+  ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null), tools.reach, tools.reachKind)
 
 private fun attachTools(tools: MapToolLayer, changed: () -> Unit): () -> Unit {
   val stop = tools.subscribe(changed)

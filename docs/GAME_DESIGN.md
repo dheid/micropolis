@@ -121,7 +121,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     tax year, the advisor says so in week 52 of its cycle and names taxes, department funding and roads and rails as
     levers. The notice opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
-    a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
+    a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it
+    (`NO_ROAD_OR_STATION` where people walk to train stations and none with power is in reach either) and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
     first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
     no fixed answer, so without the rule the query names neither.
@@ -310,7 +311,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     conducts no power, so a zone surrounded by rubble needs a power line.
   - Zones need a road (`CityRule.ZONES_NEED_ROADS`,
     [#1389](https://github.com/dheid/micropolis/issues/1389)): a residential, commercial or industrial zone that no
-    road or rail touches counts like one without power: it never grows, also gets no hospital or church, and declines
+    road or rail touches and no train station in walking distance serves counts like one without power: it never grows, also gets no hospital or church, and declines
     only when an evaluation is due, instead of losing a level at its next trip. The original grows houses on an empty
     zone without a road and tears a building down within weeks.
   - Citizens accept fair taxes (`CityRule.FAIR_TAXES_ACCEPTED`,
@@ -343,6 +344,16 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     but longer line never puts a destination out of reach. A station tile takes no density and makes no noise. While a
     city has rails and no station, the advisor asks for stations instead of more rails (`NEED_STATIONS`, in week 19 of
     its cycle of 64 weeks). The random walk of the original steps between road and rail anywhere.
+  - People walk to train stations (`CityRule.WALK_TO_STATIONS`, needs the train station and cheapest routes): a station
+    with power serves the zones up to 6 tiles from its sides without a road (`StationWalks.REACH`; the square of 15 by 15
+    tiles holds up to 24 zones), at both ends of the ride. Without it every zone would need a road or a station of its
+    own beside it. People walk straight on, whatever lies in between, water too. A tile on foot costs 15
+    (`TripRoads.WALK_STEP_COST`, a road 10), so a short trip takes the road and a station in the middle of its district is
+    best; the walk counts neither as a step of the 60 nor in the last resort. Who walks at both ends has to ride: a single
+    station does not connect homes and shops around it. The visits of a station count for every shop and factory it
+    serves. While the tool is in hand, the map marks the zones the station would serve. A reach of 6 was measured with 90
+    zones around two stations, of which it serves 44, over 10 years (average of three seeds): 13,600 people, against
+    18,500 in a town of 96 zones along roads; a reach of 8 gave 25,900 and so made roads pointless.
   - City hall (`CityRule.CITY_HALLS`, [#397](https://github.com/dheid/micropolis/issues/397)): a city hall of 3 by 3
     tiles costs 5000 and needs power; a city may have any number. While it has power it is another center of the city:
     land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a

@@ -55,6 +55,16 @@ class StationReliefsTest {
   }
 
   @Test
+  void lettingPeopleWalkToStationsIsARelief() {
+    parts.getSettings().switchRule(CityRule.WALK_TO_STATIONS, /* on= */ false);
+
+    assertThat(
+            isReliefOf(
+                () -> parts.getSettings().switchRule(CityRule.WALK_TO_STATIONS, /* on= */ true)))
+        .isTrue();
+  }
+
+  @Test
   void switchingTheCongestionCostsIsARelief() {
     assertThat(
             isReliefOf(

@@ -14,10 +14,13 @@ import lombok.Getter;
  *
  * <p>It is an A* search with {@link RemainingCosts} as the lower bound; with the bound {@link
  * RemainingCosts#NONE} a uniform-cost search. Both find the same route: the bound is consistent (at
- * most the cost of entering a neighbor plus its bound, 0 at a goal), so a cell is taken from the
- * heap with its cheapest cost, and every cell that may precede it is cheaper and so comes first. A
- * distance field stays consistent while costs only rise and goals only vanish, because no way gets
- * cheaper than it assumed.
+ * most the cost of entering a neighbor plus its bound, and at a goal the cost of the walk from it),
+ * so a cell is taken from the heap with its cheapest cost, and every cell that may precede it is
+ * cheaper and so comes first. A distance field stays consistent while costs only rise and goals
+ * only vanish, because no way gets cheaper than it assumed.
+ *
+ * <p>A route may begin with a walk to its start and end with one from its goal, which count for the
+ * cost but not as steps. A route that ends with a walk has at least one step.
  *
  * <p>All arrays are allocated once, so that a search allocates nothing.
  */
@@ -46,6 +49,8 @@ public final class RouteSearch {
 
   private final CostHeap open;
 
+  private final BestGoal best;
+
   private int stamp;
 
   private int length;
@@ -69,6 +74,7 @@ public final class RouteSearch {
     route = new int[nodes];
     // every node is expanded once and adds at most both nodes of its neighbors, and may be a start
     open = new CostHeap((2 * NEIGHBORS + 1) * nodes);
+    best = new BestGoal(width);
   }
 
   /**
@@ -92,31 +98,39 @@ public final class RouteSearch {
     stamp++;
     length = 0;
     expandedCells = 0;
+    best.clear();
     open.clear();
-    for (int start = 0; start < starts.getCount(); start++) {
-      int x = checkElementIndex(starts.columnOf(start), width);
-      int y = checkElementIndex(starts.rowOf(start), height);
-      int cell = y * width + x;
-      int bound = remaining.costFrom(cell);
-      if (bound != RemainingCosts.UNREACHABLE) {
-        reach(cell, grid.costOf(x, y), cell, bound);
-      }
-    }
-    while (!open.isEmpty()) {
+    enterStarts(starts, grid, remaining);
+    // a goal with a walk ahead may be dearer than one that is found later
+    while (!open.isEmpty() && open.firstEstimate() <= best.getCost()) {
       int cost = open.firstCost();
       int cell = open.removeFirst();
       // a cell that was reached more cheaply later on has a second, outdated entry
       if (cost == costs[cell]) {
         expandedCells++;
-        if (cell < cells && grid.isGoal(cell % width, cell / width)) {
-          return trace(cell);
+        if (cell < cells
+            && grid.isGoal(cell % width, cell / width)
+            && best.offer(cell, cost, steps[cell], grid)) {
+          break;
         }
         if (steps[cell] < maxSteps) {
           expand(cell, grid, remaining);
         }
       }
     }
-    return 0;
+    return best.isFound() ? trace(best.getCell()) : 0;
+  }
+
+  private void enterStarts(RouteStarts starts, RouteGrid grid, RemainingCosts remaining) {
+    for (int start = 0; start < starts.getCount(); start++) {
+      int x = checkElementIndex(starts.columnOf(start), width);
+      int y = checkElementIndex(starts.rowOf(start), height);
+      int cell = y * width + x;
+      int bound = remaining.costFrom(cell);
+      if (bound != RemainingCosts.UNREACHABLE) {
+        reach(cell, grid.costOf(x, y) + grid.walkCostOf(starts.walkOf(start)), cell, bound);
+      }
+    }
   }
 
   /** The column of a cell of the last route; step 0 is the start. */

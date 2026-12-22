@@ -39,7 +39,7 @@ public final class SiteCheck {
   public SiteCheck(ToolTarget target) {
     tiles = target;
     zonesNeedRoads = () -> target.hasRule(CityRule.ZONES_NEED_ROADS);
-    roads = new TripRoads(target, () -> TripRoads.usesStations(target::hasRule));
+    roads = new TripRoads(target, target::hasRule);
     queue = new int[target.getWidth() * target.getHeight()];
     seen = new boolean[queue.length];
   }
@@ -52,7 +52,7 @@ public final class SiteCheck {
     if (!zonesNeedRoads.getAsBoolean()) {
       return ImmutableSet.of();
     }
-    boolean hasRoad = roads.startAround(centerX, centerY) != -1;
+    boolean hasRoad = roads.isServed(centerX, centerY);
     if (reachesPlant(centerX, centerY)) {
       return hasRoad ? ImmutableSet.of() : ImmutableSet.of(SiteNeed.ROAD);
     }

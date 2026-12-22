@@ -53,6 +53,7 @@ public enum RuleGroup {
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,
               CityRule.TRAIN_STATIONS,
+              CityRule.WALK_TO_STATIONS,
               CityRule.WIDE_ROADS,
               CityRule.FULL_DESTINATIONS,
               CityRule.RAIL_NOISE,

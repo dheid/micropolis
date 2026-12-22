@@ -12,6 +12,16 @@ public interface RouteGrid {
   /** Whether a route may end in this cell, which it never does the second way of a crossing. */
   boolean isGoal(int x, int y);
 
+  /** The tiles people walk from a goal to the destination; 0 where it lies beside the goal. */
+  default int goalWalkOf(int x, int y) {
+    return 0;
+  }
+
+  /** The cost of walking so many tiles to a start or from a goal. */
+  default int walkCostOf(int tiles) {
+    return 0;
+  }
+
   /** Whether a route may step from one node to a neighbor node. */
   default boolean canStep(int from, int to) {
     return true;

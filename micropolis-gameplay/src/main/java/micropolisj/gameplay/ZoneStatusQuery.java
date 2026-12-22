@@ -22,6 +22,7 @@ import micropolisj.gameplay.route.RoadlessZones;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripRoute;
 import micropolisj.gameplay.route.TripSource;
+import micropolisj.gameplay.route.ZoneVisits;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
@@ -74,6 +75,7 @@ final class ZoneStatusQuery implements ZoneQuery {
   private final ZoneCauses causes;
   private final CitySettings settings;
   private final TripRoute tripRoute;
+  private final ZoneVisits visits;
   private final PlaceStrengths strengths;
 
   ZoneStatusQuery(CityMap map, OverlayScans scans, DemandView demand, CitySettings settings) {
@@ -92,6 +94,7 @@ final class ZoneStatusQuery implements ZoneQuery {
             settings,
             new TripCheck(map, settings));
     tripRoute = new TripRoute(map, scans, settings);
+    visits = ZoneVisits.forCity(map, scans.getVisits(), settings);
     strengths =
         new PlaceStrengths(map, scans.getViews().center(), scans.getCenters().getTrust(), settings);
   }
@@ -180,14 +183,12 @@ final class ZoneStatusQuery implements ZoneQuery {
     }
     // trips end beside a zone, so every tile of it shows what arrives around its center
     TileSpec spec = Tiles.require(tile);
-    int visits =
-        scans
-            .getVisits()
-            .highestAround(xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
-    if (visits == 0) {
+    int arrived =
+        visits.highestAround(xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
+    if (arrived == 0) {
       return NO_VISITS;
     }
-    return visits < FEW_VISITS ? FEW : visits < SOME_VISITS ? SOME : MANY;
+    return arrived < FEW_VISITS ? FEW : arrived < SOME_VISITS ? SOME : MANY;
   }
 
   /** The traffic level of a road, which only the modern mode rates; 0 for any other tile. */

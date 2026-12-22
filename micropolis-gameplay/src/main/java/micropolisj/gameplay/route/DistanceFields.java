@@ -12,8 +12,11 @@ import java.util.Arrays;
  */
 final class DistanceFields {
 
-  /** The ring of buckets, one more than the dearest cell; a jammed road or rail costs 40. */
-  private static final int BUCKETS = 64;
+  /**
+   * The ring of buckets, more than the dearest cell and the dearest walk cost; a jammed road or
+   * rail costs 40, the longest walk 90.
+   */
+  private static final int BUCKETS = 128;
 
   private static final int NEIGHBORS = 4;
   private static final int NONE = -1;
@@ -65,9 +68,15 @@ final class DistanceFields {
       costs[cell] = cost;
       field[cell] = RemainingCosts.UNREACHABLE;
       if (cost > 0 && grid.isGoal(cell % width, cell / width)) {
-        improve(field, cell, 0);
+        improve(field, cell, walkCost(grid, cell));
       }
     }
+  }
+
+  /** Capped as the cost of a cell, which keeps it a lower bound. */
+  private int walkCost(RouteGrid grid, int cell) {
+    int walk = grid.walkCostOf(grid.goalWalkOf(cell % width, cell / width));
+    return Math.min(walk, BUCKETS - 1);
   }
 
   /** Spreads the distance from the cells of its bucket to their neighbors. */

@@ -102,6 +102,17 @@ public final class CongestedRoads implements RouteGrid {
   }
 
   @Override
+  public int goalWalkOf(int x, int y) {
+    return roads.goalWalkOf(x, y);
+  }
+
+  /** Walking is slower than any road, so that a road is worth building where trips are short. */
+  @Override
+  public int walkCostOf(int tiles) {
+    return tiles * TripRoads.WALK_STEP_COST;
+  }
+
+  @Override
   public boolean canStep(int from, int to) {
     return roads.canStep(from, to);
   }

@@ -32,6 +32,16 @@ public final class FreeDestinations implements RouteGrid {
   }
 
   @Override
+  public int goalWalkOf(int x, int y) {
+    return grid.goalWalkOf(x, y);
+  }
+
+  @Override
+  public int walkCostOf(int tiles) {
+    return grid.walkCostOf(tiles);
+  }
+
+  @Override
   public boolean canStep(int from, int to) {
     return grid.canStep(from, to);
   }

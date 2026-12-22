@@ -43,6 +43,11 @@ final class CostHeap {
     cells[hole] = cell;
   }
 
+  /** The estimate of the first entry. */
+  int firstEstimate() {
+    return (int) (keys[0] >>> Integer.SIZE);
+  }
+
   /** The cost of the first entry. */
   int firstCost() {
     return (int) keys[0];

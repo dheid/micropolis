@@ -24,6 +24,9 @@ class ZoneCausesTripsTest {
   /** Enough trips to fill a cell of the traffic map. */
   private static final int TRIPS_TO_JAM = 5;
 
+  private static final List<ZoneCause> TRIP_CAUSES =
+      List.of(ZoneCause.NO_ROAD, ZoneCause.NO_ROAD_OR_STATION, ZoneCause.NO_DESTINATION_IN_REACH);
+
   private final CityParts parts = TownFixture.flatParts(1);
   private final City city = new City(parts);
 
@@ -43,15 +46,15 @@ class ZoneCausesTripsTest {
   }
 
   @Test
-  void namesMissingRoadFirstForAZoneWithoutOne() {
-    assertThat(causes()).first().isEqualTo(ZoneCause.NO_ROAD);
+  void namesMissingRoadAndStationFirstForAZoneWithoutEither() {
+    assertThat(causes()).first().isEqualTo(ZoneCause.NO_ROAD_OR_STATION);
   }
 
   @Test
   void namesMissingRoadFromAnyTileOfTheZone() {
     assertThat(city.getZoneQuery().statusAt(X + 1, Y + 1).getCauses())
         .first()
-        .isEqualTo(ZoneCause.NO_ROAD);
+        .isEqualTo(ZoneCause.NO_ROAD_OR_STATION);
   }
 
   @Test
@@ -66,7 +69,7 @@ class ZoneCausesTripsTest {
     road(X - 1, X + 6);
     parts.getMap().setTile(X + 7, ROAD_Y, COMBASE);
 
-    assertThat(causes()).doesNotContain(ZoneCause.NO_ROAD, ZoneCause.NO_DESTINATION_IN_REACH);
+    assertThat(causes()).doesNotContainAnyElementsOf(TRIP_CAUSES);
   }
 
   @Test
@@ -79,7 +82,7 @@ class ZoneCausesTripsTest {
       }
     }
 
-    assertThat(causes()).doesNotContain(ZoneCause.NO_ROAD, ZoneCause.NO_DESTINATION_IN_REACH);
+    assertThat(causes()).doesNotContainAnyElementsOf(TRIP_CAUSES);
   }
 
   @Test
@@ -87,14 +90,14 @@ class ZoneCausesTripsTest {
     parts.getSettings().switchRule(CityRule.CHEAPEST_ROUTES, /* on= */ false);
     parts.getSettings().switchRule(CityRule.ZONES_NEED_ROADS, /* on= */ false);
 
-    assertThat(causes()).doesNotContain(ZoneCause.NO_ROAD, ZoneCause.NO_DESTINATION_IN_REACH);
+    assertThat(causes()).doesNotContainAnyElementsOf(TRIP_CAUSES);
   }
 
   @Test
   void namesNeitherInTheClassicMode() {
     parts.getSettings().setMode(GameMode.CLASSIC);
 
-    assertThat(causes()).doesNotContain(ZoneCause.NO_ROAD, ZoneCause.NO_DESTINATION_IN_REACH);
+    assertThat(causes()).doesNotContainAnyElementsOf(TRIP_CAUSES);
   }
 
   @Test

@@ -16,6 +16,7 @@ import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.GrowthLimits;
 import micropolisj.gameplay.overlay.LandlockedSeaport;
 import micropolisj.gameplay.overlay.PollutionSources;
+import micropolisj.gameplay.route.StationWalks;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripOutcome;
 import micropolisj.gameplay.route.TripSource;
@@ -86,7 +87,11 @@ final class ZoneCauses {
     }
     TripOutcome outcome = trips.outcomeFor(source.get(), center.getX(), center.getY());
     switch (outcome) {
-      case NO_ROAD -> causes.add(ZoneCause.NO_ROAD);
+      case NO_ROAD ->
+          causes.add(
+              StationWalks.areAllowed(settings::has)
+                  ? ZoneCause.NO_ROAD_OR_STATION
+                  : ZoneCause.NO_ROAD);
       case NO_DESTINATION -> {
         if (routed) {
           causes.add(ZoneCause.NO_DESTINATION_IN_REACH);

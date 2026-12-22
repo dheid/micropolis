@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tool.ReachKind;
 import org.junit.jupiter.api.Test;
 
 class MapToolLayerTest {
@@ -60,7 +61,7 @@ class MapToolLayerTest {
 
   @Test
   void keepsTheReachedRoads() {
-    layer.showReach(ROADS);
+    layer.showReach(ReachKind.ROADS, ROADS);
 
     assertThat(layer.getReach()).isEqualTo(ROADS);
   }
@@ -70,15 +71,15 @@ class MapToolLayerTest {
     AtomicInteger calls = new AtomicInteger();
     layer.subscribe(calls::incrementAndGet);
 
-    layer.showReach(ROADS);
-    layer.showReach(new HashSet<>(ROADS));
+    layer.showReach(ReachKind.ROADS, ROADS);
+    layer.showReach(ReachKind.ROADS, new HashSet<>(ROADS));
 
     assertThat(calls).hasValue(1);
   }
 
   @Test
   void forgetsTheReachedRoadsWithTheCursor() {
-    layer.showReach(ROADS);
+    layer.showReach(ReachKind.ROADS, ROADS);
 
     layer.hideCursor();
 

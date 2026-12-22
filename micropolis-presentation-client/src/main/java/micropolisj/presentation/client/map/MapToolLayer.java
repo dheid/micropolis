@@ -13,6 +13,7 @@ import micropolisj.foundation.map.PlannedTilesView;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.SiteNeed;
 import micropolisj.gameplay.tool.ToolPreview;
+import micropolisj.presentation.client.tool.ReachKind;
 import micropolisj.presentation.client.tool.ToolMapView;
 import org.jspecify.annotations.Nullable;
 
@@ -25,8 +26,11 @@ public final class MapToolLayer implements ToolMapView {
   private @Nullable ToolMark cursor;
   private @Nullable PlannedTilesView preview;
 
-  /** The roads that the station about to be built would reach, in the order of the search. */
+  /** The places that the station about to be built would reach, in the order of the search. */
   @Getter private Set<CityLocation> reach = ImmutableSet.of();
+
+  /** What the places of the reach are. */
+  @Getter private ReachKind reachKind = ReachKind.ROADS;
 
   @Override
   public void showCursor(
@@ -51,16 +55,17 @@ public final class MapToolLayer implements ToolMapView {
   }
 
   @Override
-  public void showReach(Set<CityLocation> roads) {
-    if (!reach.equals(roads)) {
-      reach = ImmutableSet.copyOf(roads);
+  public void showReach(ReachKind kind, Set<CityLocation> places) {
+    if (kind != reachKind || !reach.equals(places)) {
+      reach = ImmutableSet.copyOf(places);
+      reachKind = kind;
       listeners.forEach(Runnable::run);
     }
   }
 
   @Override
   public void hideCursor() {
-    showReach(Set.of());
+    hideReach();
     replaceCursor(null);
   }
 

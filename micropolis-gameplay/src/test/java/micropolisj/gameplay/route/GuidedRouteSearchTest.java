@@ -16,6 +16,7 @@ class GuidedRouteSearchTest {
   private static final int GRIDS = 400;
   private static final int SEARCHES = 8;
   private static final int MOST_STARTS = 4;
+  private static final int LONGEST_WALK = 6;
 
   private final RouteSearch search = new RouteSearch(WIDTH, HEIGHT);
   private final DistanceFields fields = new DistanceFields(WIDTH, HEIGHT);
@@ -35,7 +36,7 @@ class GuidedRouteSearchTest {
     int column = random.nextInt(WIDTH - MOST_STARTS);
     for (int x = column; x < column + count; x++) {
       if (grid.costOf(x, row) > 0) {
-        starts.add(x, row);
+        starts.add(x, row, random.nextInt(LONGEST_WALK + 1));
       }
     }
     return starts;

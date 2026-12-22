@@ -11,7 +11,7 @@ import micropolisj.gameplay.tool.StationReach;
 import micropolisj.gameplay.tool.ToolTarget;
 import org.jspecify.annotations.Nullable;
 
-/** Shows the roads a station would reach that the tool in hand is about to build. */
+/** Shows what a station would reach that the tool in hand is about to build. */
 @RequiredArgsConstructor
 final class StationReachCursor {
 
@@ -34,12 +34,19 @@ final class StationReachCursor {
       searched = current;
       reach = null;
     }
-    boolean station = tool == MicropolisTool.POLICE || tool == MicropolisTool.FIRE;
-    if (station && blocked.isEmpty()) {
-      // the center of the station is one tile right of and below the corner of its area
-      map.showReach(reachIn(current).roadsFrom(area.getX() + 1, area.getY() + 1));
-    } else {
-      map.showReach(Set.of());
+    if (tool == null || !blocked.isEmpty()) {
+      map.hideReach();
+      return;
+    }
+    // the center of the station is one tile right of and below the corner of its area
+    int centerX = area.getX() + 1;
+    int centerY = area.getY() + 1;
+    switch (tool) {
+      case POLICE, FIRE ->
+          map.showReach(ReachKind.ROADS, reachIn(current).roadsFrom(centerX, centerY));
+      case TRAIN_STATION ->
+          map.showReach(ReachKind.ZONES, reachIn(current).zonesAround(centerX, centerY));
+      default -> map.hideReach();
     }
   }
 
