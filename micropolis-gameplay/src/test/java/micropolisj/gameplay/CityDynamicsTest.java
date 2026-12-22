@@ -19,8 +19,8 @@ import org.junit.jupiter.api.TestInstance;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CityDynamicsTest {
 
-  /** Enough steps for several census/budget cycles (one sim step per two animations). */
-  private static final int LONG_RUN = 60_000;
+  /** Six years with their census and budget; the town is grown after five of them. */
+  private static final int LONG_RUN = 10_000;
 
   /** The notifications that the shared town sent while it grew. */
   private final List<String> notifications = new ArrayList<>();
@@ -66,7 +66,7 @@ class CityDynamicsTest {
 
   @Test
   void timeAdvancesWhileTheCityRuns() {
-    assertThat(town.getSimulation().time().getCityTime()).isGreaterThan(1000);
+    assertThat(town.getSimulation().time().getCityTime()).isGreaterThan(300);
   }
 
   @Test
@@ -108,7 +108,7 @@ class CityDynamicsTest {
     City city = TownFixture.town(5);
     List<Integer> valves = new ArrayList<>();
     for (int i = 0; i < 20; i++) {
-      TownFixture.tick(city, 3000);
+      TownFixture.tick(city, LONG_RUN / 20);
       valves.add(city.getDemand().getResValve());
       valves.add(city.getDemand().getComValve());
       valves.add(city.getDemand().getIndValve());

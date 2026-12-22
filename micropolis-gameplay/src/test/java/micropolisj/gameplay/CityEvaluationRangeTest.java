@@ -15,7 +15,7 @@ class CityEvaluationRangeTest {
 
   private static CityEval evaluationOfAGrownTown() {
     City city = TownFixture.town(4);
-    TownFixture.tick(city, 60_000);
+    TownFixture.tick(city, 10_000);
     CityEval eval = city.getEvaluation();
     eval.cityEvaluation();
     return eval;

@@ -6,20 +6,25 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import micropolisj.gameplay.scenario.Scenario;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
-/** The evaluation of a loaded city shows its numbers at once, not zeros until the first week. */
+/**
+ * The evaluation of a loaded city shows its numbers at once, not zeros until the first week. The
+ * tests only read the loaded cities, so they share them.
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class LoadedEvaluationTest {
 
   private City opened;
   private City scenario;
   private int savedClass;
 
-  @BeforeEach
+  @BeforeAll
   void openSavedCity() throws IOException {
     City saved = TownFixture.town(5);
-    TownFixture.tick(saved, 60_000);
+    TownFixture.tick(saved, 10_000);
     savedClass = saved.getEvaluation().getCityClass();
     // as in the files of the scenarios, whose class does not fit their population
     saved.getEvaluation().setCityClass(5);

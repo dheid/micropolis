@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Test;
 /** Long simulations that push zones through growth, decline, special buildings and disasters. */
 class LongRunSimulationTest {
 
+  /** The town stops growing after about five years, 8,000 steps; more steps show nothing new. */
+  private static final int GROWN = 10_000;
+
+  /** Without power everybody has left by then, while the powered town keeps its size. */
+  private static final int DECLINED = 10_000;
+
   private static City busyTown(long seed) {
     City city = TownFixture.town(seed);
     TownFixture.buildOk(city, MicropolisTool.STADIUM, 70, 27);
@@ -37,7 +43,7 @@ class LongRunSimulationTest {
   void townGrowsWhilePowered() {
     City city = busyTown(1);
 
-    TownFixture.tick(city, 30_000);
+    TownFixture.tick(city, GROWN);
 
     assertThat(city.getDemand().getTotalPopulation()).isPositive();
   }
@@ -45,11 +51,11 @@ class LongRunSimulationTest {
   @Test
   void townDeclinesAfterABlackout() {
     City city = busyTown(1);
-    TownFixture.tick(city, 30_000);
+    TownFixture.tick(city, GROWN);
     int grownPopulation = city.getDemand().getTotalPopulation();
 
     blackOut(city);
-    TownFixture.tick(city, 60_000);
+    TownFixture.tick(city, DECLINED);
 
     assertThat(city.getDemand().getTotalPopulation()).isLessThan(grownPopulation);
   }

@@ -69,6 +69,11 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – The power bit sits on the center tile of a zone only – code that asks about a tile of a zone finds the
   center through `Tiles.get(tile).getOwnerOffsetX/Y`, with a fallback for tiles without a spec, because
   `Tiles.require` throws there (tile 960 in `EngineEventsAndBudgetTest.zoneStatusDescribesEveryTile`).
+- 2026-12-22 – The town of `TownFixture` is grown after about five years (8,000 steps) and only wavers from then on, the
+  one of seed 1 even dies out by itself after 42,000 steps, so tests that let 60,000 steps pass were slow and proved
+  less – let a town grow for 10,000 steps, share a grown town that the tests only read, and simulate past 32,768 steps
+  only for the counters of `SimulationClock` that start again there (`CityCheckpointsTest`). `CityCheckpoints.capture`
+  draws a new seed, so a test that continues from a checkpoint to save time sees other numbers than an unbroken run.
 
 ## Compose and its tests
 
