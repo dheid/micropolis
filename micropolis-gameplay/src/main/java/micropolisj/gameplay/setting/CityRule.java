@@ -83,6 +83,12 @@ public enum CityRule {
   /** Every seaport lifts the demand for industry and every airport that for commerce (#1322). */
   PORT_TRADE(15),
 
+  /**
+   * Only a seaport that touches water brings trade; needs {@link #PORT_TRADE}. An inland seaport
+   * still lifts the cap of industry (#1399).
+   */
+  SEA_TRADE_NEEDS_WATER(36),
+
   /** A hospital and a church needed together take separate plots; the church waits (#1310). */
   SEPARATE_SERVICE_PLOTS(17),
 

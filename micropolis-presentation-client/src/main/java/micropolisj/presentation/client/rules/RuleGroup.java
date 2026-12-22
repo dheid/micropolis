@@ -33,6 +33,7 @@ public enum RuleGroup {
               CityRule.WORKING_LANDMARKS,
               CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
+              CityRule.SEA_TRADE_NEEDS_WATER,
               CityRule.VALUED_PUBLIC_BUILDINGS,
               CityRule.FOUNTAINS_ARE_GREEN,
               CityRule.STEADY_ZONES,

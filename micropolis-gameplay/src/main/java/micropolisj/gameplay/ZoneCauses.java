@@ -13,6 +13,7 @@ import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.gameplay.overlay.LandlockedSeaport;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripOutcome;
@@ -54,6 +55,9 @@ final class ZoneCauses {
     if (building) {
       addTripProblem(causes, x, y, tile);
       addSupplyProblems(causes, x, y, tile);
+    }
+    if (LandlockedSeaport.isAt(map, settings::has, x, y)) {
+      causes.add(ZoneCause.PORT_WITHOUT_WATER);
     }
     addTrafficAndAirProblems(causes, x, y);
     addCrimeProblem(causes, x, y);

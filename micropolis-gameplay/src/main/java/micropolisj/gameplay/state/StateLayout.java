@@ -43,10 +43,13 @@ public enum StateLayout {
   WORKING_COUNTERS(9),
 
   /** Adds whether the center of the city can be trusted as a starting point (#1312). */
-  CITY_CENTER(10);
+  CITY_CENTER(10),
+
+  /** Adds the count of the seaports that touch water (#1399). */
+  COASTAL_SEAPORTS(11);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = CITY_CENTER;
+  public static final StateLayout CURRENT = COASTAL_SEAPORTS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

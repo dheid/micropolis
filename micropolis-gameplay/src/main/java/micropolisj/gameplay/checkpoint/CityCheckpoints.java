@@ -62,7 +62,11 @@ public final class CityCheckpoints {
                 state.since(
                     StateLayout.CITY_CENTER,
                     parts.getScans().getCenterTrust(),
-                    parts.getScans().getCenterTrust()::forget));
+                    parts.getScans().getCenterTrust()::forget),
+            state -> {
+              CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
+              state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

@@ -94,6 +94,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     demand forecast by 5 percent and each airport the projected commerce by 5 percent, at most four ports of a kind
     count (`DemandForecast`), so that a second port is worth building but ports cannot replace residents. The caps
     of the demand are unchanged; the plain `SEAPORT` and `AIRPORT` counters count, powered or not.
+  - Only a seaport at the water brings trade (`CityRule.SEA_TRADE_NEEDS_WATER`,
+    [#1399](https://github.com/dheid/micropolis/issues/1399)): with `PORT_TRADE` a seaport counts for the demand only
+    if water is among the 20 tiles around it (`COASTAL_SEAPORT`), because no ship reaches a harbor in dry land, so its
+    place becomes a decision. It still lifts the cap of industry, so that a map without water stays playable to the
+    end, and the tool still builds it anywhere, as the original does; the query names `PORT_WITHOUT_WATER` instead.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

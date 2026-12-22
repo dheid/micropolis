@@ -26,5 +26,8 @@ public enum CensusCounter {
   /** A stadium with power; the plain counter also counts a dark one (#1306). */
   WORKING_STADIUM,
   WORKING_SEAPORT,
-  WORKING_AIRPORT
+  WORKING_AIRPORT,
+
+  /** A seaport that touches water, with or without power (#1399). */
+  COASTAL_SEAPORT
 }

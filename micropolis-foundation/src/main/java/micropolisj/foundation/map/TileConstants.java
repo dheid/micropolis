@@ -352,6 +352,13 @@ public final class TileConstants {
     return tile >= FOUNTAIN && tile <= LAST_FOUNTAIN_TILE;
   }
 
+  /** Whether the tile is open water: river, channel or river edge. */
+  public static boolean isWater(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return tile >= RIVER && tile <= LASTRIVEDGE;
+  }
+
   public static boolean isRiverEdge(int tile) {
     checkArgument((tile & LOMASK) == tile);
 
