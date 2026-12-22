@@ -9,9 +9,6 @@
 package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkState;
-import static micropolisj.foundation.map.TileConstants.NUCLEAR;
-import static micropolisj.foundation.map.TileConstants.POWERPLANT;
-import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +18,10 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PlantCount;
+import micropolisj.gameplay.power.PlantFinder;
+import micropolisj.gameplay.power.SeparateGrids;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -37,17 +38,18 @@ public final class PowerGrid implements Checkpointed {
   /** A line continues in one direction and may branch off in a second one. */
   private static final int BRANCHING = 2;
 
-  /** Tiles that a coal and a nuclear power plant can supply. */
-  private static final int COAL_PLANT_CAPACITY = 700;
-
-  private static final int NUCLEAR_PLANT_CAPACITY = 2000;
-
   private final CityMap map;
   private final Census census;
   private final CityEvents events;
+  private final CitySettings settings;
   private final boolean[][] powered;
 
   @Getter private final List<CityLocation> plants = new ArrayList<>();
+
+  /**
+   * The places in {@link #plants} that {@link #addPlant} added, so that a repeated scan adds none.
+   */
+  private final boolean[][] listed;
 
   /**
    * The places where a line branched off and that still have a neighbor to follow, as {@code y *
@@ -57,23 +59,53 @@ public final class PowerGrid implements Checkpointed {
    */
   private final int[] branches;
 
+  private final NearestPowerWalk nearestWalk;
+
+  private final SeparateGrids separateGrids;
+
+  /** The plants of the grid being walked, taken from the listed ones. */
+  private final List<CityLocation> gridPlants = new ArrayList<>();
+
   private int branchCount;
 
-  PowerGrid(CityMap map, Census census, CityEvents events) {
+  PowerGrid(CityMap map, Census census, CityEvents events, CitySettings settings) {
+    this.settings = settings;
     this.map = map;
     this.census = census;
     this.events = events;
     powered = new boolean[map.getHeight()][map.getWidth()];
+    listed = new boolean[map.getHeight()][map.getWidth()];
     branches = new int[map.getHeight() * map.getWidth() + 1];
+    nearestWalk = new NearestPowerWalk(map);
+    separateGrids = new SeparateGrids(map);
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
   void scan() {
-    int capacity =
-        census.get(CensusCounter.COAL_PLANT) * COAL_PLANT_CAPACITY
-            + census.get(CensusCounter.NUCLEAR_PLANT) * NUCLEAR_PLANT_CAPACITY;
-    if (!distribute(capacity)) {
+    PlantCount counted =
+        new PlantCount(
+            census.get(CensusCounter.COAL_PLANT), census.get(CensusCounter.NUCLEAR_PLANT));
+    if (!distribute(counted.capacity())) {
       events.cityMessage(MicropolisMessage.BROWNOUTS_REPORT, null);
+    }
+  }
+
+  /**
+   * Lists the plant at a place once, until the list is forgotten or the plant is followed, so that
+   * a scan that meets a plant again allocates nothing.
+   */
+  public void addPlant(int x, int y) {
+    if (!listed[y][x]) {
+      listed[y][x] = true;
+      plants.add(new CityLocation(x, y));
+    }
+  }
+
+  /** Forgets the listed plants, before the next scan lists them again. */
+  public void forgetPlants() {
+    plants.clear();
+    for (boolean[] row : listed) {
+      Arrays.fill(row, false);
     }
   }
 
@@ -81,18 +113,13 @@ public final class PowerGrid implements Checkpointed {
   void restore() {
     census.clear(CensusCounter.COAL_PLANT);
     census.clear(CensusCounter.NUCLEAR_PLANT);
-    plants.clear();
-    for (int y = 0; y < map.getHeight(); y++) {
-      for (int x = 0; x < map.getWidth(); x++) {
-        int tile = map.getTile(x, y);
-        if (tile == NUCLEAR) {
-          census.count(CensusCounter.NUCLEAR_PLANT);
-          plants.add(new CityLocation(x, y));
-        } else if (tile == POWERPLANT) {
-          census.count(CensusCounter.COAL_PLANT);
-          plants.add(new CityLocation(x, y));
-        }
-      }
+    forgetPlants();
+    List<CityLocation> found = new ArrayList<>();
+    PlantCount counted = PlantFinder.find(map, found);
+    census.add(CensusCounter.COAL_PLANT, counted.coal());
+    census.add(CensusCounter.NUCLEAR_PLANT, counted.nuclear());
+    for (CityLocation plant : found) {
+      addPlant(plant.getX(), plant.getY());
     }
     scan();
   }
@@ -107,27 +134,52 @@ public final class PowerGrid implements Checkpointed {
    * @return false if the capacity did not suffice
    */
   boolean distribute(int capacity) {
+    return distribute(capacity, listed, plants);
+  }
+
+  /**
+   * Follows the lines from the given plants, which the walk takes out of the list and out of the
+   * marks that list them, so that the scan after an action of the player has plants of its own and
+   * leaves those of the map scan alone. With {@code SEPARATE_POWER_GRIDS} every grid gets the
+   * capacity of its own plants, and {@code capacity} is not used.
+   *
+   * @return false if the capacity did not suffice
+   */
+  public boolean distribute(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
     for (boolean[] row : powered) {
       Arrays.fill(row, false);
     }
 
-    // Note: brownouts are based on total number of power plants, not the number
-    // of powerplants connected to your map.
+    // Note: without SEPARATE_POWER_GRIDS, brownouts are based on total number of power plants,
+    // not the number of powerplants connected to your map.
     int left = capacity;
     branchCount = 0;
 
+    if (settings.has(CityRule.NEAREST_POWER_FIRST)) {
+      if (!settings.has(CityRule.SEPARATE_POWER_GRIDS)) {
+        return nearestWalk.walk(fromPlants, marks, powered, left) >= 0;
+      }
+      boolean enough = true;
+      while (!fromPlants.isEmpty()) {
+        int gridCapacity = separateGrids.takeFirstGrid(fromPlants, marks, gridPlants);
+        enough &= nearestWalk.walk(gridPlants, marks, powered, gridCapacity) >= 0;
+      }
+      return enough;
+    }
+
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at
     // this time.
-    while (left >= 0 && (branchCount > 0 || !plants.isEmpty())) {
-      left = followNext(left);
+    while (left >= 0 && (branchCount > 0 || !fromPlants.isEmpty())) {
+      left = followNext(left, marks, fromPlants);
     }
     return left >= 0;
   }
 
   /** Follows the branch found last, or the plant found last once no branch is left. */
-  private int followNext(int capacity) {
+  private int followNext(int capacity, boolean[][] marks, List<CityLocation> fromPlants) {
     if (branchCount == 0) {
-      CityLocation plant = plants.removeLast();
+      CityLocation plant = fromPlants.removeLast();
+      marks[plant.getY()][plant.getX()] = false;
       return follow(plant.getX(), plant.getY(), capacity);
     }
     branchCount--;
@@ -158,7 +210,7 @@ public final class PowerGrid implements Checkpointed {
 
       connections = 0;
       for (int dir = NORTH; dir < STAY && connections < BRANCHING; dir++) {
-        if (needsPower(x + DX[dir], y + DY[dir])) {
+        if (nearestWalk.needsPower(powered, x + DX[dir], y + DY[dir])) {
           connections++;
           direction = dir;
         }
@@ -169,15 +221,6 @@ public final class PowerGrid implements Checkpointed {
       }
     } while (connections != 0);
     return left;
-  }
-
-  /** Whether the tile there conducts and has not been reached yet. */
-  private boolean needsPower(int x, int y) {
-    if (!map.testBounds(x, y)) {
-      return false;
-    }
-    char tile = map.getTile(x, y);
-    return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
   }
 
   /** What the last scan powered and the plants the map scan has found since. */
@@ -191,7 +234,7 @@ public final class PowerGrid implements Checkpointed {
             int x = state.sync(0);
             int y = state.sync(0);
             checkState(y >= 0 && y < powered.length && x >= 0 && x < powered[y].length);
-            plants.add(new CityLocation(x, y));
+            addPlant(x, y);
           });
     } else {
       for (CityLocation plant : plants) {

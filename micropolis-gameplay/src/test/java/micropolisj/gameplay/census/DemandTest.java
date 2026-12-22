@@ -22,7 +22,7 @@ class DemandTest {
 
   @Test
   void anEmptyCityAttractsResidentsAndIndustry() {
-    demand.update(census, new History(), 7, 0);
+    demand.update(census, new History(), 7, 0, rule -> false);
 
     assertThat(new int[] {demand.getResValve(), demand.getComValve(), demand.getIndValve()})
         .containsExactly(180, -600, 600);
@@ -31,7 +31,7 @@ class DemandTest {
   @Test
   void fewerThanEightResidentsAttractNewOnesLikeAnEmptyCity() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 4);
-    demand.update(census, new History(), 7, 0);
+    demand.update(census, new History(), 7, 0, rule -> false);
 
     assertThat(demand.getResValve()).isEqualTo(180);
   }
@@ -40,7 +40,7 @@ class DemandTest {
   void dropsTheFractionOfTheNewValveLikeTheOriginal() {
     census.add(CensusCounter.COMMERCIAL_POPULATION, 3);
     demand.restore(0, 1000, 0);
-    demand.update(census, new History(), 7, 0);
+    demand.update(census, new History(), 7, 0, rule -> false);
 
     assertThat(demand.getComValve()).isEqualTo(562);
   }
@@ -56,8 +56,8 @@ class DemandTest {
   @Test
   void aMissingStadiumCapsResidentialDemand() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 501);
-    demand.assessStadiumNeed(census);
-    demand.update(new Census(), new History(), 7, 0);
+    demand.assessStadiumNeed(census, CensusCounter.STADIUM);
+    demand.update(new Census(), new History(), 7, 0, rule -> false);
 
     assertThat(demand.getResValve()).isZero();
   }
@@ -65,8 +65,8 @@ class DemandTest {
   @Test
   void aMissingSeaportCapsIndustrialDemand() {
     census.add(CensusCounter.INDUSTRIAL_POPULATION, 71);
-    demand.assessSeaportNeed(census);
-    demand.update(new Census(), new History(), 7, 0);
+    demand.assessSeaportNeed(census, CensusCounter.SEAPORT);
+    demand.update(new Census(), new History(), 7, 0, rule -> false);
 
     assertThat(demand.getIndValve()).isZero();
   }
@@ -75,7 +75,7 @@ class DemandTest {
   void anAirportLiftsTheCommercialCap() {
     census.add(CensusCounter.COMMERCIAL_POPULATION, 101);
     census.count(CensusCounter.AIRPORT);
-    demand.assessAirportNeed(census);
+    demand.assessAirportNeed(census, CensusCounter.AIRPORT);
 
     assertThat(demand.isComCap()).isFalse();
   }
@@ -83,7 +83,7 @@ class DemandTest {
   @Test
   void restoringDropsTheCaps() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 501);
-    demand.assessStadiumNeed(census);
+    demand.assessStadiumNeed(census, CensusCounter.STADIUM);
     demand.restore(0, 0, 0);
 
     assertThat(demand.isResCap()).isFalse();

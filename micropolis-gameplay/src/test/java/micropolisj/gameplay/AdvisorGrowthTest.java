@@ -14,7 +14,8 @@ class AdvisorGrowthTest {
   private final MessageRecorder recorder = new MessageRecorder();
   private final Census census = new Census();
   private final CityEvents events = new CityEvents();
-  private final Advisor advisor = new Advisor(census, new Demand(), new CityBudget(), events);
+  private final Advisor advisor =
+      new Advisor(census, new Demand(), new CityBudget(), events, rule -> false);
 
   private void advise(int cityTime) {
     advisor.advise(new CityCondition(cityTime, 0, 0, 0, 0));

@@ -179,8 +179,9 @@ private fun DrawScope.drawYears(
   for (index in marks.indices.reversed()) {
     val label = labels[index]
     val center = area.xOf(marks[index].step())
-    val left =
-      (center - label.size.width / 2.0).coerceIn(area.left(), area.right() - label.size.width)
+    // a plot narrower than the label keeps the label at its left edge
+    val rightmost = (area.right() - label.size.width).coerceAtLeast(area.left())
+    val left = (center - label.size.width / 2.0).coerceIn(area.left(), rightmost)
     val fits = left + label.size.width <= free
     if ((marks.size - 1 - index) % every == 0 && fits) {
       drawText(label, topLeft = Offset(left.toFloat(), top))

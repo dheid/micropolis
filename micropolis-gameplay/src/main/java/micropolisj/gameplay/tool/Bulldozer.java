@@ -15,11 +15,18 @@ import static micropolisj.foundation.map.TileConstants.RIVER;
 import static micropolisj.foundation.map.TileConstants.TINYEXP;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
 import static micropolisj.foundation.map.TileConstants.isOverWater;
+import static micropolisj.foundation.map.TileConstants.isRadioactive;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
+import java.util.function.IntBinaryOperator;
 import micropolisj.foundation.map.CityDimension;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.CityRule;
+import org.jspecify.annotations.Nullable;
 
 class Bulldozer extends ToolStroke {
   /** Stadium, seaport, airport and power plants; zones and stations are three tiles wide. */
@@ -31,6 +38,9 @@ class Bulldozer extends ToolStroke {
   /** Buildings covering at least this many tiles explode with both sounds. */
   private static final int HUGE_BUILDING_AREA = 36;
 
+  /** The price of clearing one radioactive tile: ten road tiles, as much as it cost to build. */
+  private static final int DECONTAMINATION_COST = 100;
+
   Bulldozer(ToolTarget target, int xpos, int ypos) {
     super(target, MicropolisTool.BULLDOZER, xpos, ypos);
   }
@@ -40,9 +50,10 @@ class Bulldozer extends ToolStroke {
     CityRect b = getBounds();
     for (int y = b.getY(); y < b.getY() + b.getHeight(); y++) {
       for (int x = b.getX(); x < b.getX() + b.getWidth(); x++) {
-        if (getTarget().testBounds(x, y)
-            && isZoneCenter(getTarget().getTile(x, y))
-            && getZoneSizeFor(getTarget().getTile(x, y)).width() >= LARGE_BUILDING_WIDTH) {
+        CityLocation center = getTarget().testBounds(x, y) ? zoneCenterAt(x, y) : null;
+        if (center != null
+            && getZoneSizeFor(getTarget().getTile(center.getX(), center.getY())).width()
+                >= LARGE_BUILDING_WIDTH) {
           return true;
         }
       }
@@ -69,17 +80,51 @@ class Bulldozer extends ToolStroke {
     }
   }
 
-  private static void dozeIfDozeable(ToolContext eff, int x, int y) {
+  private void dozeIfDozeable(ToolContext eff, int x, int y) {
     ToolContext field = new TranslatedToolEffect(eff, x, y);
     if (field.isTileDozeable()) {
       dozeField(field);
+    } else if (isRadioactive(field.getTile(0, 0))
+        && getTarget().hasRule(CityRule.RADIATION_CLEANUP)) {
+      field.setTile(0, 0, DIRT);
+      field.spend(DECONTAMINATION_COST);
     }
   }
 
+  /**
+   * Clears the zone that has a tile at the given spot, whichever of its tiles it is. A zone cleared
+   * by an earlier spot of the same stroke is rubble by now, so it is cleared and charged once.
+   */
   private void dozeIfZoneCenter(ToolContext eff, int x, int y) {
-    if (isZoneCenter(eff.getTile(x, y))) {
-      dozeZone(new TranslatedToolEffect(eff, x, y));
+    CityLocation center = zoneCenterOf(eff, x, y);
+    if (center != null) {
+      dozeZone(new TranslatedToolEffect(eff, center.getX(), center.getY()));
     }
+  }
+
+  private @Nullable CityLocation zoneCenterAt(int x, int y) {
+    return zoneCenterIn((tx, ty) -> getTarget().getTile(tx, ty), x, y);
+  }
+
+  private static @Nullable CityLocation zoneCenterOf(ToolContext eff, int x, int y) {
+    return zoneCenterIn(eff::getTile, x, y);
+  }
+
+  /** The center tile of the intact zone that covers the spot, or null if there is none. */
+  private static @Nullable CityLocation zoneCenterIn(IntBinaryOperator tileAt, int x, int y) {
+    int tile = tileAt.applyAsInt(x, y);
+    if (isZoneCenter(tile)) {
+      return new CityLocation(x, y);
+    }
+    TileSpec part = Tiles.get(tile);
+    if (part == null || part.getOwner() == null) {
+      return null;
+    }
+    int centerX = x - part.getOwnerOffsetX();
+    int centerY = y - part.getOwnerOffsetY();
+    return isZoneCenter(tileAt.applyAsInt(centerX, centerY))
+        ? new CityLocation(centerX, centerY)
+        : null;
   }
 
   private void dozeZone(ToolContext eff) {

@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.playtest.answer.FilmOutcome;
 import micropolisj.presentation.playtest.answer.StepOutcome;
@@ -25,6 +24,8 @@ import micropolisj.presentation.playtest.command.StepCommand;
 import micropolisj.presentation.playtest.command.TaxCommand;
 import micropolisj.presentation.playtest.command.TerrainCommand;
 import micropolisj.presentation.playtest.command.ToolCommand;
+import micropolisj.presentation.playtest.command.loan.BorrowCommand;
+import micropolisj.presentation.playtest.command.loan.RepayCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
@@ -52,9 +53,11 @@ final class CityHistory {
       case StepCommand step -> commands.add(taken(step, (StepOutcome) result));
       case ToolCommand tool -> commands.add(tool);
       case DisasterCommand disaster -> commands.add(disaster);
-      case FilmCommand film -> filmed(film, (FilmOutcome) result);
+      case FilmCommand film -> commands.addAll(film.replayed(((FilmOutcome) result).steps()));
       case TaxCommand tax -> commands.add(tax);
       case FundingCommand funding -> commands.add(funding);
+      case BorrowCommand borrow -> commands.add(borrow);
+      case RepayCommand repay -> commands.add(repay);
       case SetCommand option -> commands.add(option);
       case DifficultyCommand difficulty -> commands.add(difficulty);
       default -> {
@@ -91,15 +94,6 @@ final class CityHistory {
       // the city was loaded from this file a moment ago
       throw new UncheckedIOException("cannot remember " + file, new IOException(e));
     }
-  }
-
-  /** A film advances the city like its tool and steps, which a replay takes without filming. */
-  private void filmed(FilmCommand film, FilmOutcome outcome) {
-    ToolCommand tool = film.tool();
-    if (tool != null) {
-      commands.add(tool);
-    }
-    commands.add(new StepCommand(outcome.steps(), Set.of()));
   }
 
   /** A step that was cut short by a stop or the limit of the session is played again as taken. */

@@ -24,7 +24,8 @@ class ToolReactionsTest {
           () -> log.add("built"),
           message -> log.add("message " + message.name()),
           (sound, location) -> log.add("sound " + sound.name() + " " + location.getX()),
-          (tool, area) -> log.add("applied " + tool.name() + " " + area));
+          (tool, area) -> log.add("applied " + tool.name() + " " + area),
+          () -> log.add("player acted"));
 
   @Test
   void demolitionIsConfirmedByTheWindow() {
@@ -36,6 +37,13 @@ class ToolReactionsTest {
     reactions.queried(3, 4);
 
     assertThat(log).containsExactly("queried 3,4");
+  }
+
+  @Test
+  void anActionOfThePlayerReachesTheWindow() {
+    reactions.playerActed();
+
+    assertThat(log).containsExactly("player acted");
   }
 
   @Test

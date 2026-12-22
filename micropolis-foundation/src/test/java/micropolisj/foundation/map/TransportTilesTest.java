@@ -37,6 +37,8 @@ class TransportTilesTest {
     return Stream.of(
         connects("bridge", TileConstants::isBridge, HBRIDGE),
         doesNotConnect("bridge", TileConstants::isBridge, ROADS),
+        connects("road", TileConstants::isRoad, ROADS),
+        doesNotConnect("road", TileConstants::isRoad, HRAILROAD),
         connects("any road", TileConstants::isRoadAny, ROADS),
         connects("any road", TileConstants::isRoadAny, HRAILROAD),
         doesNotConnect("any road", TileConstants::isRoadAny, HPOWER),
@@ -47,6 +49,9 @@ class TransportTilesTest {
         doesNotConnect("rail", TileConstants::isRail, RESCLR),
         connects("any rail", TileConstants::isRailAny, RAILHPOWERV),
         doesNotConnect("any rail", TileConstants::isRailAny, HPOWER),
+        connects("rail line", TileConstants::isRailLine, RAILHPOWERV),
+        connects("rail line", TileConstants::isRailLine, TileConstants.LASTRAIL),
+        doesNotConnect("rail line", TileConstants::isRailLine, HPOWER),
         connects("dynamic rail", TileConstants::isRailDynamic, LHRAIL),
         doesNotConnect("dynamic rail", TileConstants::isRailDynamic, HRAIL),
         connects("dynamic wire", TileConstants::isWireDynamic, LHPOWER),

@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import micropolisj.gameplay.statistics.History;
 
 /**
  * The values of a city on their own, as a city file stores them: the classic block and the
@@ -18,7 +19,7 @@ public final class CityRecordBytes {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     DataOutputStream out = new DataOutputStream(bytes);
     CityFileCodec.writeRecord(city, out);
-    CityFileSections.write(out, city);
+    CityFileSections.write(out, city, new History());
     out.flush();
     return bytes.toByteArray();
   }
@@ -33,7 +34,7 @@ public final class CityRecordBytes {
       throw new CityFileFormatException("The values of a city have no sections");
     }
     try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(content))) {
-      CityRecord city = CityFileSections.read(in, CityFileCodec.readRecord(in));
+      CityRecord city = CityFileSections.read(in, CityFileCodec.readRecord(in), new History());
       return RecordSanitizer.sanitize(city);
     }
   }

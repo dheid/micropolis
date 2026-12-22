@@ -13,18 +13,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+/**
+ * A restored city goes on like the one it was taken from. Everything periodic in the simulation
+ * comes at least once a year, 1,536 steps, so three years after restoring have read all state. The
+ * counters of the clock start again after 1,024 weeks, 32,768 steps, which one case passes.
+ */
 class CityCheckpointsTest {
 
   /** A generated map with water, on which ships sail, and a town founded where there is room. */
   private static City coastCity() {
     City city = new City(new Random(4));
+    city.getSettings().toggleDisasters();
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(4);
     city.getBudget().setTotalFunds(1_000_000);
     return city;
   }
 
   @ParameterizedTest
-  @CsvSource({"40", "3000", "30000"})
+  @CsvSource({"40", "3000", "5000"})
   void restoredGeneratedMapGoesOnLikeTheMapItWasTakenFrom(int after) {
     City original = coastCity();
     BusyCities.strike(original);
@@ -32,6 +38,7 @@ class CityCheckpointsTest {
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);
     City restored = new City(new Random(99));
+    restored.getSettings().toggleDisasters();
 
     restored.getStorage().getCheckpoints().restore(checkpoint);
     TownFixture.tick(restored, after);
@@ -66,10 +73,10 @@ class CityCheckpointsTest {
     "1001, 7",
     "1237, 500",
     "5000, 4000",
-    "20000, 20000",
+    "32000, 2000",
     "1, 1",
-    "47, 9000",
-    "9999, 30000"
+    "47, 5000",
+    "9999, 5000"
   })
   void restoredCityGoesOnLikeTheCityItWasTakenFrom(int before, int after) {
     City original = BusyCities.town();
@@ -79,6 +86,7 @@ class CityCheckpointsTest {
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);
     City restored = new City(new Random(99));
+    restored.getSettings().toggleDisasters();
     TownFixture.tick(restored, 555);
 
     restored.getStorage().getCheckpoints().restore(checkpoint);

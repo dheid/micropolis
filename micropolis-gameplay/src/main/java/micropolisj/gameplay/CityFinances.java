@@ -8,29 +8,42 @@
 
 package micropolisj.gameplay;
 
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.census.BudgetCensus;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.economy.BudgetBasis;
 import micropolisj.gameplay.economy.BudgetCalculation;
 import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.economy.CityLoan;
+import micropolisj.gameplay.economy.ShortageSharing;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 
 /** The money of a city: the taxes it collects, what it spends and what its budget allows. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class CityFinances {
 
   @Getter private final CityBudget budget = new CityBudget();
 
-  private final TaxCollector taxCollector = new TaxCollector(budget);
+  /** The loan of the city, which only the modern mode with the rule lends. */
+  @Getter private final CityLoan loan;
+
+  private final TaxCollector taxCollector;
   private final Census census;
   private final CitySettings settings;
   private final OverlayScans scans;
   private final CityEvents events;
+
+  CityFinances(Census census, CitySettings settings, OverlayScans scans, CityEvents events) {
+    this.census = census;
+    this.settings = settings;
+    this.scans = scans;
+    this.events = events;
+    loan = new CityLoan(budget, () -> settings.has(CityRule.MUNICIPAL_LOAN), events::fundsChanged);
+    budget.setLoan(loan);
+    taxCollector = new TaxCollector(budget, loan);
+  }
 
   /** Calculates the current budget numbers. */
   BudgetNumbers generateBudget() {
@@ -48,7 +61,10 @@ public final class CityFinances {
             counted.railTotal(),
             counted.fireStationCount(),
             counted.policeCount(),
-            budget.getTotalFunds()));
+            budget.getTotalFunds(),
+            settings.has(CityRule.SHARED_SHORTAGE)
+                ? ShortageSharing.SHARED
+                : ShortageSharing.IN_ORDER));
   }
 
   public void spend(int amount) {

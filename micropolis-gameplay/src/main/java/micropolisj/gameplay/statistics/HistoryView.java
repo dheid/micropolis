@@ -17,4 +17,6 @@ public interface HistoryView {
   int[] getCrime();
 
   int[] getPollution();
+
+  int[] getTraffic();
 }

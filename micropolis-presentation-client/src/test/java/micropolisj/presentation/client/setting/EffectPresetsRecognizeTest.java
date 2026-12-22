@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class EffectPresetsRecognizeTest {
   @Test
   void recognizesTheHighPreset() {
-    assertThat(EffectPresets.qualityOf(MapEffect.onByDefault())).isEqualTo(EffectQuality.HIGH);
+    assertThat(EffectPresets.qualityOf(EffectPresets.onByDefault())).isEqualTo(EffectQuality.HIGH);
   }
 
   @Test

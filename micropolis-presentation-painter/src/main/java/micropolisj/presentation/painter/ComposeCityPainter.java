@@ -5,8 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Locale;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
-import micropolisj.presentation.client.budget.BudgetModel;
-import micropolisj.presentation.client.budget.BudgetOptionsModel;
+import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -62,19 +61,21 @@ public final class ComposeCityPainter implements CityPainter {
   }
 
   private static byte[] budget(City city, Locale locale) {
-    BudgetModel model = new BudgetModel(city.getBudget(), city.getBudgetNumbers());
-    return PlaytestPictures.budget(model, new BudgetOptionsModel(city.getSettings()), locale);
+    BudgetForm form =
+        BudgetForm.from(city.getBudget(), city.getBudgetNumbers(), city.getSettings());
+    return PlaytestPictures.budget(form, locale);
   }
 
   private static byte[] evaluation(City city, Locale locale) {
     EvaluationModel model =
-        new EvaluationModel(
-            city.getEvaluation(), () -> city.getSettings().getOptions().gameLevel());
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus());
     return PlaytestPictures.evaluation(model, city.getCityEvents(), locale);
   }
 
   private static byte[] graphs(City city, Locale locale) {
-    GraphBoard board = new GraphBoard(city.getHistory(), city.getCityEvents());
+    GraphBoard board =
+        new GraphBoard(
+            city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     try {
       return PlaytestPictures.graphs(board, locale);
     } finally {

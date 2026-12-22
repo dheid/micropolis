@@ -15,7 +15,7 @@ import micropolisj.presentation.compose.map.sceneOf
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val VIEW = 400
+private const val VIEW = 256
 private const val OPEN_LAND_FROM = 3
 private const val OPEN_LAND_TO = 14
 private const val WOOD_COLUMN = 6
@@ -103,10 +103,14 @@ class ContactShadeEdgesRenderingTest {
       on.channelSum(x, y) < off.channelSum(x, y)
     }
 
-  private fun distanceToWater(off: BufferedImage, at: Pair<Int, Int>): Double =
-    screen
-      .filter { (x, y) -> off.isWet(x, y) }
-      .minOf { (x, y) -> hypot((x - at.first).toDouble(), (y - at.second).toDouble()) }
+  private fun wetPixels(off: BufferedImage): List<Pair<Int, Int>> = screen.filter { (x, y) ->
+    off.isWet(x, y)
+  }
+
+  private fun distanceTo(water: List<Pair<Int, Int>>, at: Pair<Int, Int>): Double =
+    water.minOf { (x, y) ->
+      hypot((x - at.first).toDouble(), (y - at.second).toDouble())
+    }
 
   @Test
   fun `draws no shade around a lone wood tile`() {
@@ -131,8 +135,9 @@ class ContactShadeEdgesRenderingTest {
     val layer = landWithPond()
     val on = view(layer, true)
     val off = view(layer, false)
+    val water = wetPixels(off)
 
-    assertThat(darkened(on, off).count { distanceToWater(off, it) > REACH_PIXELS + 1.5 }).isZero()
+    assertThat(darkened(on, off).count { distanceTo(water, it) > REACH_PIXELS + 1.5 }).isZero()
   }
 
   @Test
@@ -140,9 +145,10 @@ class ContactShadeEdgesRenderingTest {
     val layer = landWithPond()
     val on = view(layer, true)
     val off = view(layer, false)
+    val water = wetPixels(off)
     val atTheEdge =
       darkened(on, off).filter { (x, y) ->
-        !off.isWet(x, y) && distanceToWater(off, x to y) <= 2.0
+        !off.isWet(x, y) && distanceTo(water, x to y) <= 2.0
       }
 
     assertThat(atTheEdge.size).isGreaterThan(WATER_FROM)

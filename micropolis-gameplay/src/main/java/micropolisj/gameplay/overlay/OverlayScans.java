@@ -12,6 +12,7 @@ import java.util.random.RandomGenerator;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.MapEvents;
@@ -20,6 +21,7 @@ import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.view.CityAverages;
+import micropolisj.gameplay.view.TrafficCourse;
 
 /** The overlays of a city and the scans that fill them, each tracking one aspect of the map. */
 public final class OverlayScans implements CityAverages, Checkpointed {
@@ -29,10 +31,16 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   private final PopulationDensityScan populationScan;
   private final PollutionLandValueScan landScan;
   private final CrimeScan crimes;
+  private final HomePollution homePollution;
+
+  /** Whether the center of the city can be trusted as a starting point. */
+  @Getter private final CityCenterTrust centerTrust;
 
   @Getter private final TrafficMap traffic;
 
   @Getter private final VisitMap visits;
+
+  private final TrafficTrend trafficTrend;
 
   @Getter private final GrowthRateMap growthRate;
 
@@ -59,11 +67,15 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     this.growthRate = growthRate;
     int width = map.getWidth();
     int height = map.getHeight();
-    populationScan = new PopulationDensityScan(map, zones);
-    landScan = new PollutionLandValueScan(map, populationScan, random, settings);
-    crimes = new CrimeScan(width, height, random);
+    populationScan = new PopulationDensityScan(map, zones, settings);
+    centerTrust = populationScan.getTrust();
     traffic = new TrafficMap(width, height);
+    landScan =
+        new PollutionLandValueScan(map, populationScan, traffic.getRails(), random, settings);
+    crimes = new CrimeScan(width, height, random);
+    homePollution = new HomePollution(map, zones);
     visits = new VisitMap(width, height);
+    trafficTrend = new TrafficTrend(traffic.getDensity());
     fireCoverage = new StationCoverage(map, settings);
     policeCoverage = new StationCoverage(map, settings);
     views =
@@ -75,7 +87,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
             fireCoverage.getCoverage(),
             policeCoverage.getCoverage(),
             landScan.getLandValue(),
-            traffic.getDensity(),
+            new TrafficView(map, traffic.getDensity(), traffic.getRails()),
             populationScan);
   }
 
@@ -94,6 +106,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   }
 
   @Override
+  public int getHomePollutionAverage() {
+    return homePollution.average(landScan.getPollution());
+  }
+
+  @Override
   public int getLandValueAverage() {
     return landScan.getLandValueAverage();
   }
@@ -103,9 +120,19 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     return map.testBounds(xpos, ypos) ? landScan.getLandValue().valueAt(xpos, ypos) : 0;
   }
 
-  /** The traffic density at a place, 0 beyond the map. */
+  /** The traffic density at a place, 0 beyond the map; on a road only that of its cars. */
   public int getTrafficDensity(int xpos, int ypos) {
-    return map.testBounds(xpos, ypos) ? traffic.getDensity().valueAt(xpos, ypos) : 0;
+    return map.testBounds(xpos, ypos) ? views.trafficDensity().valueAt(xpos, ypos) : 0;
+  }
+
+  /** The density of the trains, without the cars of a road in the same cell. */
+  public OverlayView getRailDensity() {
+    return traffic.getRails();
+  }
+
+  /** Whether the traffic at a place rises or eases, steady beyond the map. */
+  public TrafficCourse getTrafficCourse(int xpos, int ypos) {
+    return map.testBounds(xpos, ypos) ? trafficTrend.trendAt(xpos, ypos) : TrafficCourse.STEADY;
   }
 
   public int getCommercialRate(int xpos, int ypos) {
@@ -131,11 +158,20 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  public void scanCrime() {
+  /**
+   * Rates the crime.
+   *
+   * @param unemploymentRating the unemployment that raises the crime, 0 where the rule {@code
+   *     UNEMPLOYMENT_CRIME} is off
+   */
+  public void scanCrime(int unemploymentRating) {
     policeCoverage.spread();
     crimeAverage =
         crimes.scan(
-            landScan.getLandValue(), populationScan.getDensity(), policeCoverage.getCoverage());
+            landScan.getLandValue(),
+            populationScan.getDensity(),
+            policeCoverage.getCoverage(),
+            CrimeUnrest.forRating(unemploymentRating));
     events.overlaysChanged();
   }
 
@@ -146,6 +182,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
 
   public void decayTraffic() {
     traffic.decay();
+    trafficTrend.update(traffic.getDensity());
     visits.decay();
     events.overlaysChanged();
   }
@@ -156,8 +193,15 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     policeCoverage.clearStations();
   }
 
+  /** Stores the traffic average, which the evaluation and the advisor read. */
   public void updateTrafficAverage() {
-    trafficAverage = traffic.average(landScan.getLandValue(), map.getWidth(), map.getHeight());
+    trafficAverage = measureTrafficAverage();
+  }
+
+  /** The traffic average of the map as it is now, without storing it. */
+  public int measureTrafficAverage() {
+    return TrafficMap.average(
+        views.trafficDensity(), landScan.getLandValue(), map.getWidth(), map.getHeight());
   }
 
   /** Takes over the averages of a city file. */
@@ -173,6 +217,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     crimes.sync(state);
     traffic.sync(state);
     state.since(StateLayout.VISITS, visits, visits::clear);
+    state.since(StateLayout.TRAFFIC_TREND, trafficTrend, trafficTrend::clear);
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);

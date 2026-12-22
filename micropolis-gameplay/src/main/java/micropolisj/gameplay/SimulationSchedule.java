@@ -9,6 +9,8 @@
 package micropolisj.gameplay;
 
 import micropolisj.gameplay.building.MapScan;
+import micropolisj.gameplay.census.ServiceAppeal;
+import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.evaluation.CityEval;
@@ -65,7 +67,9 @@ final class SimulationSchedule implements SimulationStep {
           this::decayAndAdvise,
           this::distributePower,
           scans::scanLand,
-          scans::scanCrime,
+          () ->
+              scans.scanCrime(
+                  Unemployment.crimeRating(parts.getCensus(), parts.getSettings()::has)),
           scans::scanPopulationDensity,
           this::spreadFireCoverageAndStrike
         };
@@ -92,8 +96,10 @@ final class SimulationSchedule implements SimulationStep {
           .update(
               parts.getCensus(),
               parts.getHistory(),
-              parts.getFinances().getBudget().getTaxEffect(),
-              parts.getSettings().getOptions().gameLevel());
+              ServiceAppeal.feltTaxEffect(
+                  parts.getFinances().getBudget(), parts.getCensus(), parts.getSettings()::has),
+              parts.getSettings().getOptions().gameLevel(),
+              parts.getSettings()::has);
       parts.getCityEvents().demandChanged();
     }
     forgetLastScan();
@@ -105,7 +111,7 @@ final class SimulationSchedule implements SimulationStep {
    */
   private void forgetLastScan() {
     parts.getCensus().clear();
-    parts.getPowerGrid().getPlants().clear();
+    parts.getPowerGrid().forgetPlants();
     parts.getScans().clearStations();
   }
 
@@ -127,6 +133,7 @@ final class SimulationSchedule implements SimulationStep {
       if (totalPopulation != 0) { // the evaluation of an empty city keeps the last value
         parts.getScans().updateTrafficAverage();
       }
+      parts.getCensus().getTrips().closeYear();
       evaluation.cityEvaluation();
     }
   }

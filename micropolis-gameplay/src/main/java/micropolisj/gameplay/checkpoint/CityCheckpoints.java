@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CityStorage;
+import micropolisj.gameplay.economy.CityLoan;
 import micropolisj.gameplay.evaluation.CityEval;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.sprite.SpriteStates;
@@ -43,7 +44,29 @@ public final class CityCheckpoints {
             state ->
                 parts.getDisasters().setFloodCnt(state.sync(parts.getDisasters().getFloodCnt())),
             evaluation,
-            new SpriteStates(parts));
+            new SpriteStates(parts),
+            state -> {
+              CityLoan loan = parts.getFinances().getLoan();
+              state.since(StateLayout.LOAN, loan, loan::clear);
+            },
+            state ->
+                state.since(
+                    StateLayout.TRIP_CENSUS,
+                    parts.getCensus().getTrips(),
+                    parts.getCensus().getTrips()::clear),
+            state -> {
+              WorkingCounterState working = new WorkingCounterState(parts.getCensus());
+              state.since(StateLayout.WORKING_COUNTERS, working, working::clear);
+            },
+            state ->
+                state.since(
+                    StateLayout.CITY_CENTER,
+                    parts.getScans().getCenterTrust(),
+                    parts.getScans().getCenterTrust()::forget),
+            state -> {
+              CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
+              state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

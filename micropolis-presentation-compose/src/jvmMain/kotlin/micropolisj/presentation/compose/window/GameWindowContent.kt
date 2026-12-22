@@ -17,6 +17,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.layout.WindowLayout
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.flow.TrafficMapWatch
 import micropolisj.presentation.compose.graph.GRAPHS_HEIGHT
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.photo.PhotoBar
@@ -67,6 +68,7 @@ internal fun GameWindowContent(
         if (it) parts.map.state.takeFocus()
       },
     ) {
+      TrafficMapWatch(parts.side.views.miniMap, parts.map.state)
       GameWindowLayout(
         WindowSlots(
           menuBar = { InterfaceScale(zoom) { menuBar() } },

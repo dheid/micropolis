@@ -58,6 +58,7 @@ internal fun dashOf(data: GraphData): List<Float>? =
     GraphData.MONEY -> listOf(12f, 3f, 2f, 3f)
     GraphData.CRIME -> listOf(5f, 2f)
     GraphData.POLLUTION -> listOf(1f, 2f)
+    GraphData.TRAFFIC -> listOf(6f, 2f, 1f, 2f, 1f, 2f)
   }
 
 /**

@@ -65,6 +65,7 @@ public final class TileConstants {
   public static final char RUBBLE = 44;
   public static final char FLOOD = 48;
   public static final char RADTILE = 52;
+  private static final int RADIOACTIVE_TILE_COUNT = 4;
   public static final char FIRE = 56;
   public static final char ROADBASE = 64;
   public static final char HBRIDGE = 64;
@@ -99,7 +100,9 @@ public final class TileConstants {
   public static final char LHTHR = 249; // 12 house tiles
   public static final char HHTHR = 260;
   public static final char RZB = 265; // residential zone base
+  public static final char FIRST_HOSPITAL_TILE = 405; // the 3x3 tiles around HOSPITAL
   public static final char HOSPITAL = 409;
+  public static final char LAST_CHURCH_TILE = 422; // the church fills the 9 tiles up to here
   public static final char CHURCH = 418;
   public static final char COMBASE = 423;
   public static final char COMCLR = 427;
@@ -113,8 +116,10 @@ public final class TileConstants {
   public static final char POWERPLANT = 750;
   public static final char FIRESTATION = 765;
   public static final char POLICESTATION = 774;
+  public static final char FIRST_STADIUM_TILE = 779; // the 4x4 tiles around STADIUM
   public static final char STADIUM = 784;
   public static final char FULLSTADIUM = 800;
+  public static final char LAST_FULL_STADIUM_TILE = 810;
   public static final char NUCLEAR = 816;
   public static final char LASTZONE = 826;
   public static final char HBRDG0 = 828; // draw bridge tiles (horz)
@@ -122,6 +127,7 @@ public final class TileConstants {
   public static final char HBRDG2 = 830;
   public static final char HBRDG3 = 831;
   public static final char FOUNTAIN = 840;
+  public static final char LAST_FOUNTAIN_TILE = 843; // the fountain animation: 840 to 843
   public static final char TINYEXP = 860;
   public static final char FOOTBALLGAME1 = 932;
   public static final char FOOTBALLGAME2 = 940;
@@ -275,6 +281,11 @@ public final class TileConstants {
     return tile >= FLOOD && tile < ROADBASE;
   }
 
+  /** Whether the tile is radioactive land: {@link #RADTILE} and the three after it. */
+  public static boolean isRadioactive(int tile) {
+    return tile >= RADTILE && tile < RADTILE + RADIOACTIVE_TILE_COUNT;
+  }
+
   public static boolean isOverWater(int tile) {
     checkArgument((tile & LOMASK) == tile);
 
@@ -326,6 +337,28 @@ public final class TileConstants {
     return tile >= ROADBASE;
   }
 
+  /** Tile is part of a hospital, a church or a stadium, empty or full. */
+  public static boolean isPublicBuilding(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return (tile >= FIRST_HOSPITAL_TILE && tile <= LAST_CHURCH_TILE)
+        || (tile >= FIRST_STADIUM_TILE && tile <= LAST_FULL_STADIUM_TILE);
+  }
+
+  /** Tile is one of the four pictures of a fountain of the park tool. */
+  public static boolean isFountain(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return tile >= FOUNTAIN && tile <= LAST_FOUNTAIN_TILE;
+  }
+
+  /** Whether the tile is open water: river, channel or river edge. */
+  public static boolean isWater(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return tile >= RIVER && tile <= LASTRIVEDGE;
+  }
+
   public static boolean isRiverEdge(int tile) {
     checkArgument((tile & LOMASK) == tile);
 
@@ -350,7 +383,7 @@ public final class TileConstants {
    *
    * @see #isRoadAny
    */
-  private static boolean isRoad(int tile) {
+  public static boolean isRoad(int tile) {
     checkArgument((tile & LOMASK) == tile);
 
     return tile >= ROADBASE && tile < POWERBASE;
@@ -403,6 +436,11 @@ public final class TileConstants {
     checkArgument((tile & LOMASK) == tile);
 
     return tile >= RAILBASE && tile < RESBASE;
+  }
+
+  /** Any tile of a rail line, a rail under a power line too. */
+  public static boolean isRailLine(int tile) {
+    return tile >= RAILHPOWERV && tile <= LASTRAIL;
   }
 
   public static boolean isRailAny(int tile) {

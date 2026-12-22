@@ -30,7 +30,7 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 |        Layer        |                                    Packages                                     |     Used by     |
 |---------------------|---------------------------------------------------------------------------------|-----------------|
 | Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                      | –               |
-| Simulation services | `census`, `overlay`, `route`, `sprite`, `view`                                  | rules           |
+| Simulation services | `census`, `overlay`, `power`, `route`, `sprite`, `view`                         | rules           |
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
@@ -185,9 +185,10 @@ micropolisj
 │   ├── CityListener, EarthquakeListener   observer interfaces towards the GUI
 │   ├── CensusView, DemandView, Sprite, Disaster   read-only views and types the front end sees
 │   ├── building          internal: per-tile simulation (TileBehavior, TerrainBehavior, Drawbridge, MapScan), one class per building family (ResidentialZone, PowerPlant …)
-│   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, GrowthRateMap; values in OverlayGrid)
-│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid)
-│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor)
+│   ├── overlay           internal: overlays of the city (PopulationDensityScan, PollutionLandValueScan, CrimeScan, StationCoverage, TrafficMap, TrafficTrend, GrowthRateMap; values in OverlayGrid)
+│   ├── route             internal: the cheapest route over a grid of costs (RouteSearch, RouteGrid), the road network of trips (TripRoads) and the search of a trip with the rules of the city (TripSearches, shared by the traffic generator and the query tool)
+│   ├── power             internal: finding the plants and the scan of the power after an action of the player (PowerRefresh, PlantFinder, PlantCount)
+│   ├── census            internal: counters, demand for new zones and the advice given to the player (Census, Demand, Advisor, TripCensus)
 │   ├── sprite            internal: moving objects (trains, planes, monsters, tornado …), Sprites, SpriteSpawner
 │   ├── disaster          internal: random and roaming disasters
 │   ├── economy           budget and taxes (CityBudget, the read-only BudgetView, BudgetCalculation, TaxCollector)
@@ -216,7 +217,7 @@ micropolisj
     │   ├── loop          SimulationLoop, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, its pauses and what window events do
     │   ├── power         PowerSource: how the device is powered; a platform adapter answers
     │   ├── game, menu, keys   what the menus and keys of the main window do, as data and actions for any toolkit (GameActions, MainMenu, Shortcut, GameKeys)
-    │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard)
+    │   ├── map, maplook, minimap, chalk   what the large and the small map show and how they react, without drawing them (MapView, AnimatedTiles, TileTint, GraphicsSet, MiniMapModel, ChalkBoard; UpscaleChoice: which tiles and from which zoom the tile shader upscales)
     │   │   ├── maplook.light  the light of the map: DayLight, DayPhase and the tints that follow the local time of the day, DayLightClock: one wake-up per hour that changes the light; NightLights, LightKind, LightLevel: which tile lights the night and how far the lights burn; WindowLights, PowerOnFlicker: whether the windows of a building are lit and how they blink on when its power arrives; WaterMirror: how the lights are mirrored in the water; TileHeights, BuildingShadow: how high a tile stands and how its shadow falls and weakens with the sun; ContactShade: the soft shade at the foot of buildings (by tiles) and along the drawn edge of the water (by pixels); CloudDrift: how fast, in which direction and how dark the shadows of clouds drift; Altitude: how strong the haze and the clouds high up are for the zoom, how they move faster than the map when it scrolls, clear away around the pointer and dim with the sun
     │   │   ├── maplook.effect   when the map effects are shown (their switches, MapEffect, GpuUse and the EffectQuality presets of EffectPresets, are in setting): EffectGate (when an effect is shown), MapEffects (hands the facts and the switches to an EffectScreen, within the ceiling of EffectBudget: no GPU, battery saving, slow frames measured by FrameMeter; StepDownNotice tells the player once), PreviewGlow, PreviewContrast (the pulse, the widths and the contrast of the glowing tool preview), ViewGlider (zoom steps and key steps of the view glide, ViewGlide the ease-out curve), HeatHaze, HeatWatch (which tiles heat the air above them, how the haze ripples and whether one is in view)
     │   │   └── maplook.motion   what moves over the map in the modern mode, as a particle source (ChimneySmoke: the smoke of coal power plants and industry; FireLight, FireSparks, FireWatch: the glow, the sparks and the light range of fires; WaterWatch: whether open water is in view, for the waver of the reflections; SpriteTrails: the wake of ships, the trail of airplanes and the dust under helicopters; Wildlife: flocks of birds over woods and water; StadiumFlashes: camera flashes in a full stadium; BuildFeedback, BuildBounce: the dust and the small bounce of the tiles when a tool built or bulldozed, told by `ToolFeedback.applied`; GrowthSparkles, ZoneLevels, ZoneChange: the sparkles over a zone that grew and the gray puff over one that declined, found by comparing the center tile of a changed tile with the remembered one; TornadoDebris: the dots that circle a tornado; MonsterSteps: the ring of foam or the dust of a monster's step; RadiationGlow, RadiationWatch: which tiles glow green, how the glow pulses and whether one is in view)
@@ -226,6 +227,7 @@ micropolisj
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
+    │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
     │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
@@ -236,10 +238,13 @@ micropolisj
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, film (MapFilm, the map drawn without a window on a time of its own), graph, map, messages,
-    │                     minimap, newcity, notification, prompt, report, settings, sidepanel, status, tools, window …) and the shared parts: dialog
+    │                     minimap, newcity, notification, prompt, report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
-    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too)
+    │                     light (the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),
+    │                     flow (the flow lines along busy roads of the traffic map: FlowPicture, FlowShading and TrafficMapWatch, which tells the large
+    │                     map whether the small map shows the traffic map),
+    │                     route (the route of the trips of the queried zone over the map: RoutePath, built when the answer changes, and drawRoute, #1279)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
@@ -327,16 +332,17 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or subsystems; the city model in
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
-- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
-- `WindowModuleArchitectureTest` (window): every class of the window uses a platform API (AWT, sound, image I/O,
-  accessibility, `java.util.prefs`, Compose) directly or through another class of the module; toolkit-free logic belongs
-  in the client
-- `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the desktop front end
+- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first);
+  every class of the window uses a platform API (AWT, sound, image I/O, accessibility, `java.util.prefs`, Compose) directly
+  or through another class of the module, because toolkit-free logic belongs in the client; the
+  [inner layers of the presentation](#inner-layers-of-the-presentation) of the desktop front end
 
 The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class
 path of every module and ignores it (`GamePackages.FOUNDATION`), because `LayersArchitectureTest` places it. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is
 exactly `Owner` – use `callMethodWhere` with `isAssignableTo` for inherited methods, and check every new rule against a
-deliberate violation. Architecture tests in another package name package-private classes as strings
+deliberate violation. Every JVM that checks a rule first reads all classes of the game, several seconds of CPU time, so
+the tests of the distribution module share one JVM (`maxParallelForks = 1`); put a new rule there or into the
+architecture test its module already has. Architecture tests in another package name package-private classes as strings
 (`FrontEndArchitectureTest`) instead of widening them.

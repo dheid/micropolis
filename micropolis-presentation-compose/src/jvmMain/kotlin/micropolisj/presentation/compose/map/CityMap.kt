@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -55,6 +56,8 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.RouteLine
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
 import micropolisj.presentation.client.maplook.light.Altitude
@@ -64,6 +67,8 @@ import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
+import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.effect.ColorGradeLoop
@@ -73,10 +78,12 @@ import micropolisj.presentation.compose.effect.ParticleLayer
 import micropolisj.presentation.compose.effect.ShockWaveLoop
 import micropolisj.presentation.compose.effect.rememberBlendClock
 import micropolisj.presentation.compose.effect.rememberGlitterClock
+import micropolisj.presentation.compose.effect.rememberLoopClock
 import micropolisj.presentation.compose.effect.rememberSpriteGlide
 import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
+import micropolisj.presentation.compose.flow.flowPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberCloudClock
@@ -91,6 +98,7 @@ import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.route.RoutePath
 
 /** The cursor and the preview of the tools at one moment; every change of them is a new one. */
 internal class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
@@ -139,6 +147,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         detach
       },
     )
+  val route = rememberRoute(state.query)
+  val routeColor = MaterialTheme.colorScheme.primary
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
   // before the first frame, so that a map without a GPU never shows what the budget leaves out
@@ -168,6 +178,21 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     remember(layer, layer.overlaysVersion, state.smog) {
       if (state.smog) smogPicture(city.overlays().pollution()) else null
     }
+  val flowShown = state.showsFlowLines(gpu)
+  // the roads and the traffic change with the overlays, which the layer counts
+  val flow =
+    remember(layer, layer.overlaysVersion, flowShown) {
+      if (flowShown) flowPicture(city.tiles(), city.overlays().trafficDensity()) else null
+    }
+  // the dashes run only while the game runs and stand still, as they are, otherwise
+  val flowMillis =
+    rememberLoopClock(
+      lit = { flow != null },
+      isOn = flowShown && state.particlesRunning,
+      isReduced = state.isMotionReduced,
+      framesPerSecond = FlowLines.FLOW_FRAMES_PER_SECOND,
+      periodMillis = FLOW_PERIOD_MILLIS,
+    )
   val glide =
     rememberSpriteGlide(
       layer,
@@ -280,6 +305,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           traffic?.moves?.intValue
           state.feedbackFrames
           blendMillis.value
+          flowMillis.value
           sceneOf(
             state,
             layer,
@@ -296,6 +322,10 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             previewMillis.value,
             glitterMillis.value,
             cloudMillis.value,
+            flow,
+            flowMillis.value,
+            route,
+            routeColor,
           )
         }
         ParticleLayer(
@@ -424,18 +454,11 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     }
   }
   return Modifier.mapPointer(state, input, pixelScale) {
-      // the next click on the map closes the answer of a query; a query opens the next one
-      state.query.dismiss()
       focus.requestFocus()
     }
     // the key handler and the focus observer wrap the focusable node, so they see its events
     .onKeyEvent { event ->
-      if (
-        event.key == Key.Escape &&
-          event.type == KeyEventType.KeyDown &&
-          state.query.answer().isPresent
-      ) {
-        state.query.dismiss()
+      if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && state.query.escape()) {
         return@onKeyEvent true
       }
       var used = false
@@ -483,6 +506,27 @@ private fun describedMap(
   val answer = answers.answerAt(x, y)
   val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(x, y, answer.spoken()))
   return "$name. $place"
+}
+
+/**
+ * The route of the trips of the zone whose card is open (#1279), as the path the map draws, or null
+ * while no card is open or its zone has no route. The path is built when the answer changes only.
+ */
+@Composable
+private fun rememberRoute(board: ZoneQueryBoard): RoutePath? {
+  val tiles by
+    rememberModelState(
+      board,
+      read = { it.answer().map(ZoneAnswer::route).orElse(emptyList()) },
+      attach = { model, changed ->
+        val stop = model.subscribe(changed)
+        val detach: () -> Unit = { stop.run() }
+        detach
+      },
+    )
+  return remember(tiles) {
+    tiles.takeIf { it.isNotEmpty() }?.let { RoutePath(RouteLine.through(it)) }
+  }
 }
 
 @Composable
@@ -614,6 +658,10 @@ internal fun sceneOf(
   previewMillis: Int,
   glitterMillis: Int,
   cloudMillis: Int,
+  flow: ImageBitmap? = null,
+  flowMillis: Int = 0,
+  route: RoutePath? = null,
+  routeColor: Color = Color.Unspecified,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -667,8 +715,16 @@ internal fun sceneOf(
     blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
     darkWindows = state.darkWithoutPower && gpu,
     highClouds = state.highClouds && gpu,
+    smoothPixelArt = state.smoothPixelArt && gpu,
+    flow = flow,
+    flowPhase = flowMillis / FLOW_PERIOD_MILLIS.toFloat(),
+    route = route,
+    routeColor = routeColor,
   )
 }
+
+// the dashes of the flow lines are where they started again after this time
+private const val FLOW_PERIOD_MILLIS = FlowLines.PERIOD_SECONDS * 1000
 
 // the loops blend only while the game runs, so that a paused map shows the image it stopped at
 internal fun blendsAnimations(state: CityMapState, gpu: Boolean): Boolean =

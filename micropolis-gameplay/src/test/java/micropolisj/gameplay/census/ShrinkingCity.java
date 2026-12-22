@@ -25,7 +25,7 @@ final class ShrinkingCity {
   ShrinkingCity() {
     CityEvents events = new CityEvents();
     events.subscribe(recorder);
-    advisor = new Advisor(census, new Demand(), budget, events);
+    advisor = new Advisor(census, new Demand(), budget, events, rule -> false);
   }
 
   List<MicropolisMessage> getMessages() {

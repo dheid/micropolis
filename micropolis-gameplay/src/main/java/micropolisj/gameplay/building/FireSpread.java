@@ -17,12 +17,18 @@ import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 import java.util.random.RandomGenerator;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.disaster.Ruins;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.SpriteSpawner;
 
 /** A burning tile spreads to its neighbors and eventually burns out. */
 final class FireSpread {
+  /** The coverage above which the fire department has a burning tile well in hand. */
+  static final int GOOD_COVERAGE = 100;
+
   private static final int[] DX = {0, 1, 0, -1};
   private static final int[] DY = {-1, 0, 1, 0};
 
@@ -30,14 +36,18 @@ final class FireSpread {
   private final RandomGenerator random;
   private final OverlayScans scans;
   private final Zones zones;
+  private final Ruins ruins;
   private final SpriteSpawner spawner;
+  private final CitySettings settings;
 
   FireSpread(CityParts parts) {
     map = parts.getMap();
     random = parts.getRandom();
     scans = parts.getScans();
     zones = parts.getZones();
+    ruins = new Ruins(parts.getSettings());
     spawner = parts.getSpawner();
+    settings = parts.getSettings();
   }
 
   void burn(int xpos, int ypos) {
@@ -46,17 +56,23 @@ final class FireSpread {
       return;
     }
 
-    for (int dir = 0; dir < 4; dir++) {
-      if (random.nextInt(8) == 0) {
-        ignite(xpos + DX[dir], ypos + DY[dir]);
-      }
-    }
-
     int cov = scans.getFireCoverage().getCoverage().valueAt(xpos, ypos);
-    int rate = cov > 100 ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
+    boolean contained = settings.has(CityRule.FIRE_CONTAINMENT) && cov > GOOD_COVERAGE;
+
+    spreadToNeighbors(xpos, ypos, contained);
+
+    int rate = cov > GOOD_COVERAGE ? 1 : cov > 20 ? 2 : cov == 0 ? 10 : 3;
 
     if (random.nextInt(rate + 1) == 0) {
       map.setTile(xpos, ypos, (char) (RUBBLE + random.nextInt(4)));
+    }
+  }
+
+  private void spreadToNeighbors(int xpos, int ypos, boolean contained) {
+    for (int dir = 0; dir < 4; dir++) {
+      if (random.nextInt(8) == 0 && (!contained || random.nextInt(2) == 0)) {
+        ignite(xpos + DX[dir], ypos + DY[dir]);
+      }
     }
   }
 
@@ -70,11 +86,25 @@ final class FireSpread {
       return;
     }
     if (isZoneCenter(c)) {
-      zones.kill(x, y, c);
-      if (c > IZB) { // explode
-        spawner.explode(x, y);
-      }
+      burnZone(x, y, c);
+    } else {
+      map.setTile(x, y, (char) fire());
     }
-    map.setTile(x, y, (char) (FIRE + random.nextInt(4)));
+  }
+
+  /** Sets a zone center on fire, unless it is that of an empty zone that is spared. */
+  private void burnZone(int x, int y, int center) {
+    if (ruins.isSpared(center)) {
+      return;
+    }
+    zones.kill(x, y, center);
+    if (center > IZB) { // explode
+      spawner.explode(x, y);
+    }
+    map.setTile(x, y, (char) ruins.ruinOf(center).orElseGet(this::fire));
+  }
+
+  private int fire() {
+    return FIRE + random.nextInt(4);
   }
 }

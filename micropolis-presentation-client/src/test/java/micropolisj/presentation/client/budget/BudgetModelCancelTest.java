@@ -2,13 +2,16 @@ package micropolisj.presentation.client.budget;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Random;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 class BudgetModelCancelTest {
   private final RecordingBudget budget = new RecordingBudget();
 
   private BudgetModel model() {
-    return new BudgetModel(budget, budget::forecast);
+    return new BudgetModel(
+        budget, budget::forecast, new City(new Random(1)).getSettings()::getOptions);
   }
 
   @Test

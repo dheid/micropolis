@@ -18,6 +18,7 @@ import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.census.Census;
+import micropolisj.gameplay.setting.CityRule;
 
 /**
  * A residential zone: up to eight single houses, or one full-size building. New hospitals and
@@ -52,7 +53,7 @@ final class ResidentialZone extends GrowthZone {
 
   ResidentialZone(CityParts parts) {
     super(parts);
-    lots = new ResidentialLots(parts.getMap(), parts.getRandom());
+    lots = new ResidentialLots(parts.getMap(), parts.getRandom(), parts.getSettings());
   }
 
   @Override
@@ -67,14 +68,19 @@ final class ResidentialZone extends GrowthZone {
     count(CensusCounter.RESIDENTIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.RESIDENTIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, landValueClass());
     } else if (getTile() == RESCLR || isEvaluationDue()) {
       int location = ZoneEvaluation.residential(drive, landValue(), pollution());
-      switch (decide(getDemand().getResValve(), location, powered, /* mayGrow= */ true)) {
-        case GROW -> growOrBuildService(population);
+      switch (decide(
+          getDemand().getResValve(), location, isSupplied(powered), isGrowthAllowedAfter(drive))) {
+        case GROW -> {
+          if (isDestinationInReach(population, ZoneType.RESIDENTIAL)) {
+            growOrBuildService(population);
+          }
+        }
         case SHRINK -> shrink(population, landValueClass());
-        case STAY -> {}
+        case STAY -> renovate(powered);
       }
     }
   }
@@ -89,17 +95,21 @@ final class ResidentialZone extends GrowthZone {
 
   /**
    * Places the hospital or church the city needs. If it needs both, the church replaces the
-   * hospital in the same step, as in the original game.
+   * hospital in the same step, as in the original game, unless {@link
+   * micropolisj.gameplay.setting.CityRule#SEPARATE_SERVICE_PLOTS} holds the church back; it then
+   * stays needed for the next empty zone.
    */
   private void buildNeededServices() {
     Census census = getCensus();
+    boolean hospitalBuilt = false;
     if (census.getNeedHospital() > 0) {
       zonePlop(HOSPITAL);
       census.setNeedHospital(0);
+      hospitalBuilt = true;
     }
 
     // Deliberately no "else if": the original game has this quirk.
-    if (census.getNeedChurch() > 0) {
+    if (census.getNeedChurch() > 0 && !(hospitalBuilt && has(CityRule.SEPARATE_SERVICE_PLOTS))) {
       zonePlop(CHURCH);
       census.setNeedChurch(0);
     }
@@ -114,7 +124,7 @@ final class ResidentialZone extends GrowthZone {
       if (population < MAX_HOUSES) {
         lots.buildHouse(getXpos(), getYpos(), value);
         recordGrowth(ONE_HOUSE);
-      } else if (getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY) {
+      } else if (has(CityRule.HOUSES_GROW_INTO_BLOCKS) || isDenseNeighborhood()) {
         plop(0, value);
         recordGrowth(FULL_ZONE);
       }
@@ -122,6 +132,10 @@ final class ResidentialZone extends GrowthZone {
       plop(population / POPULATION_PER_DENSITY - 1, value);
       recordGrowth(FULL_ZONE);
     }
+  }
+
+  private boolean isDenseNeighborhood() {
+    return getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY;
   }
 
   private void shrink(int population, int value) {
@@ -138,6 +152,18 @@ final class ResidentialZone extends GrowthZone {
     } else {
       recordGrowth(-ONE_HOUSE);
       lots.removeHouse(getXpos(), getYpos());
+    }
+  }
+
+  /** Gives a powered full-size building the picture of another value class, if it is due. */
+  private void renovate(boolean powered) {
+    if (powered && getTile() != RESCLR) {
+      int picture = (getTile() - RZB) / TILES_PER_ZONE;
+      int value = picture / DENSITIES_PER_VALUE_CLASS;
+      int renovated = renovatedClass(value);
+      if (renovated != value) {
+        plop(picture % DENSITIES_PER_VALUE_CLASS, renovated);
+      }
     }
   }
 

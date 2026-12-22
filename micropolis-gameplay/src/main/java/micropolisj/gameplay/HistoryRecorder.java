@@ -77,6 +77,9 @@ final class HistoryRecorder {
     polluteRamp += (scans.getPollutionAverage() - polluteRamp) / RAMP_INERTIA;
     history.getPollution()[0] = Math.min(MAX_VALUE, polluteRamp);
 
+    // no ramp: the average of the whole map is smooth, and a ramp would hide a relief for months
+    history.getTraffic()[0] = Math.min(MAX_VALUE, scans.measureTrafficAverage());
+
     history.getMoney()[0] =
         Math.clamp(budget.getCashFlow() / CASH_FLOW_SCALE + NO_CASH_FLOW, 0, MAX_VALUE);
     history.setCityTime(clock.getCityTime());
@@ -93,6 +96,7 @@ final class HistoryRecorder {
     history.getInd()[LONG_TERM_START] = census.get(CensusCounter.INDUSTRIAL_POPULATION);
     history.getCrime()[LONG_TERM_START] = history.getCrime()[0];
     history.getPollution()[LONG_TERM_START] = history.getPollution()[0];
+    history.getTraffic()[LONG_TERM_START] = history.getTraffic()[0];
     history.getMoney()[LONG_TERM_START] = history.getMoney()[0];
   }
 
@@ -110,6 +114,7 @@ final class HistoryRecorder {
       history.getInd()[i + 1] = history.getInd()[i];
       history.getCrime()[i + 1] = history.getCrime()[i];
       history.getPollution()[i + 1] = history.getPollution()[i];
+      history.getTraffic()[i + 1] = history.getTraffic()[i];
       history.getMoney()[i + 1] = history.getMoney()[i];
     }
   }

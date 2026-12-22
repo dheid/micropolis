@@ -41,7 +41,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>Demand</strong> for that kind of zone, the bar of the demand indicator.</li>
     <li><strong>Power:</strong> a zone without power cannot grow, it can only shrink.</li>
-    <li><strong>The place:</strong> land value and pollution, and a road that leads somewhere. A zone without a road connection to destinations shrinks.</li>
+    <li><strong>The place:</strong> land value and pollution, and a road that leads somewhere. A zone without a road connection to destinations shrinks. In the modern mode, a zone that no road or rail touches does not grow and declines slowly.</li>
   </ul>
   <p>
     The demand follows the balance of the city: homes need jobs and shops, factories need workers. It is also pushed by the tax rate,
@@ -68,7 +68,7 @@ const manual = (path) => manualPath(lang, path);
     </p>
   </div>
   <p>
-    The game compares the total capacity of all plants with the city, so a plant that is not connected still counts. The power
+    The game compares the total capacity of all plants with the city, so a plant that is not connected still counts. In the modern mode a plant feeds only the grid it is connected to. The power
     overlay of the mini map shows which tiles have power.
   </p>
 

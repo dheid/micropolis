@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameMode;
@@ -58,12 +59,18 @@ final class FilmFraming {
       throws CommandException {
     boolean modern = mode == GameMode.MODERN;
     if (wanted == null) {
-      return modern ? MapEffect.onByDefault() : Set.of();
+      return modern ? onByDefault() : Set.of();
     }
     if (!modern && !wanted.isEmpty()) {
       throw new CommandException("effects need the modern mode: set MODERN_MODE first");
     }
     return wanted;
+  }
+
+  private static Set<MapEffect> onByDefault() {
+    return Arrays.stream(MapEffect.values())
+        .filter(MapEffect::isOnByDefault)
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   private static TileArea area(int mapColumns, int mapRows, FilmCommand command)

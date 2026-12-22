@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import java.awt.Point
@@ -8,6 +7,7 @@ import java.awt.image.BufferedImage
 import java.util.Random
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.gameplay.City
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -38,7 +38,7 @@ private fun brightness(image: BufferedImage, at: Point): Int {
  * neither it nor the one below is covered by the helicopter itself.
  */
 private fun underTheShadowEdge(): Point {
-  ImageComposeScene(1, 1) {}.close()
+  registerGraphics()
   val picture: ImageBitmap = checkNotNull(SpriteImages().frame(SpriteKind.COP, 0))
   val pixels = picture.toPixelMap()
   val lowest =
@@ -55,7 +55,7 @@ private fun underTheShadowEdge(): Point {
 
 /** How opaque the shadow alone is in the middle of an airplane showing [frame]. */
 private fun shadowInTheMiddle(frame: Int, altitude: Int): Int {
-  ImageComposeScene(1, 1) {}.close()
+  registerGraphics()
   val airplane = HoveringSprite(SpriteKind.AIR, frame, AIRPLANE_WIDTH)
   val alone =
     picture(SIZE, SIZE) {
@@ -128,7 +128,7 @@ class SpriteShadowRenderingTest {
   }
 
   private fun shadowOf(sprite: GlidingSprite, glidePermille: Int): BufferedImage {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     return picture(SIZE, SIZE) {
       drawSpriteShadows(
         arrayOf(sprite),

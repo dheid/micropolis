@@ -41,7 +41,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>La demande</strong> pour ce type de zone, la barre de l'indicateur de demande.</li>
     <li><strong>L'électricité :</strong> une zone sans courant ne peut pas grandir, elle ne peut que rétrécir.</li>
-    <li><strong>L'emplacement :</strong> valeur du terrain et pollution, et une route qui mène quelque part. Une zone sans liaison routière vers des destinations rétrécit.</li>
+    <li><strong>L'emplacement :</strong> valeur du terrain et pollution, et une route qui mène quelque part. Une zone sans liaison routière vers des destinations rétrécit. En mode moderne, une zone qu'aucune route ni voie ferrée ne touche ne grandit pas et décline lentement.</li>
   </ul>
   <p>
     La demande suit l'équilibre de la ville : les logements ont besoin d'emplois et de commerces, les usines ont besoin d'ouvriers. Elle est aussi influencée par le taux d'imposition,
@@ -68,7 +68,7 @@ const manual = (path) => manualPath(lang, path);
     </p>
   </div>
   <p>
-    Le jeu compare la capacité totale de toutes les centrales avec la ville : une centrale qui n'est pas raccordée compte donc quand même. Le calque d'électricité
+    Le jeu compare la capacité totale de toutes les centrales avec la ville : une centrale qui n'est pas raccordée compte donc quand même. En mode moderne, une centrale n'alimente que le réseau auquel elle est raccordée. Le calque d'électricité
     de la minicarte montre quelles cases ont du courant.
   </p>
 

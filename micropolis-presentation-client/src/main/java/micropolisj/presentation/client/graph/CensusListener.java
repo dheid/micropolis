@@ -15,7 +15,10 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import org.jspecify.annotations.Nullable;
 
-/** Runs an action whenever the census has written a new entry into the history. */
+/**
+ * Runs an action whenever the census has written a new entry into the history or the options of the
+ * city changed, with the mode among them.
+ */
 @RequiredArgsConstructor
 final class CensusListener implements CityListener {
   private final Runnable onCensus;
@@ -42,6 +45,6 @@ final class CensusListener implements CityListener {
 
   @Override
   public void optionsChanged() {
-    // nothing to do
+    onCensus.run();
   }
 }

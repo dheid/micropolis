@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
+import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.view.ZoneCause;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,12 @@ class ZoneCausesDemandTest {
             none,
             city.getMapSource().overlays().center());
     return new ZoneCauses(
-            city.getCityMap(), overlays, demand, new PollutionSources(city.getCityMap()))
+            city.getCityMap(),
+            overlays,
+            demand,
+            new PollutionSources(city.getCityMap(), new RailNoise(none, city.getSettings())),
+            city.getSettings(),
+            new TripCheck(city.getCityMap(), city.getSettings()))
         .causesAt(X, Y);
   }
 

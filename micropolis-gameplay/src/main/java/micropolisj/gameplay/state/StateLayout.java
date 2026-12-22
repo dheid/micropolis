@@ -22,10 +22,37 @@ public enum StateLayout {
   STATION_LISTS(2),
 
   /** Adds the visits of the trips (#1242). */
-  VISITS(3);
+  VISITS(3),
+
+  /** Adds the loan of the city (#1186). */
+  LOAN(4),
+
+  /** Adds the averages that tell whether the traffic of a road rises or eases (#1273). */
+  TRAFFIC_TREND(5),
+
+  /** Adds the counts of how the trips of the zones ended (#1274). */
+  TRIP_CENSUS(6),
+
+  /** Adds the series of the traffic average in the history of the city (#1280). */
+  TRAFFIC_HISTORY(7),
+
+  /** Adds the share of trips that arrived in the year before the last one (#1275). */
+  TRIP_HISTORY(8),
+
+  /** Adds the counts of the stadiums, seaports and airports that have power (#1306). */
+  WORKING_COUNTERS(9),
+
+  /** Adds whether the center of the city can be trusted as a starting point (#1312). */
+  CITY_CENTER(10),
+
+  /** Adds the count of the seaports that touch water (#1399). */
+  COASTAL_SEAPORTS(11),
+
+  /** Adds the traffic of the rails, which shared the cells of the roads before. */
+  RAIL_TRAFFIC(12);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = VISITS;
+  public static final StateLayout CURRENT = RAIL_TRAFFIC;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

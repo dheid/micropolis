@@ -1,31 +1,24 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.foundation.map.TileConstants.RADTILE
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val WASTE_COLUMN = 4
 private const val WASTE_ROW = 4
+private const val SPEED = 5
 
 /** The large map draws the debris of a tornado and the glow of radioactive tiles. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapDisasterScreenTest {
-  private val tornado = DisasterSprite(SpriteKind.TOR, 64, 64)
 
   private fun cityWith(waste: Boolean, shown: Array<SpriteView>): MapSource {
     val built = builtCity()
@@ -38,28 +31,36 @@ class CityMapDisasterScreenTest {
 
   /** The pixels of the map [millis] after it was shown, with these settings. */
   private fun pixels(
-    shown: Array<SpriteView> = emptyArray(),
+    shown: List<SpriteView> = emptyList(),
     waste: Boolean = false,
     on: Boolean = true,
     running: Boolean = true,
     reduced: Boolean = false,
     gpu: Boolean = true,
-    millis: Long = 500,
+    millis: Long = 100,
+  ): IntArray =
+    drawn.getOrPut(listOf(shown, waste, on, running, reduced, gpu, millis)) {
+      draw(shown, waste, on, running, reduced, gpu, millis)
+    }
+
+  private fun draw(
+    shown: List<SpriteView>,
+    waste: Boolean,
+    on: Boolean,
+    running: Boolean,
+    reduced: Boolean,
+    gpu: Boolean,
+    millis: Long,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
       mainClock.autoAdvance = false
-      val state = CityMapState(cityWith(waste, shown), TILE, StoppedTimer)
+      val state = CityMapState(cityWith(waste, shown.toTypedArray()), TILE, StoppedTimer)
       state.disasterEffects = on
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu, speed = SPEED)
       }
       mainClock.advanceTimeBy(millis)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
@@ -69,31 +70,31 @@ class CityMapDisasterScreenTest {
 
   @Test
   fun `draws debris around the tornado`() {
-    assertThat(pixels(arrayOf(tornado))).isNotEqualTo(pixels(arrayOf(tornado), on = false))
+    assertThat(pixels(listOf(tornado))).isNotEqualTo(pixels(listOf(tornado), on = false))
   }
 
   @Test
   fun `lets the debris stand still while the game is paused`() {
-    assertThat(pixels(arrayOf(tornado), running = false, millis = 300))
-      .isEqualTo(pixels(arrayOf(tornado), running = false, millis = 1500))
+    assertThat(pixels(listOf(tornado), running = false, millis = 60))
+      .isEqualTo(pixels(listOf(tornado), running = false, millis = 300))
   }
 
   @Test
   fun `lets the debris move while the game runs`() {
-    assertThat(pixels(arrayOf(tornado), millis = 300))
-      .isNotEqualTo(pixels(arrayOf(tornado), millis = 1500))
+    assertThat(pixels(listOf(tornado), millis = 60))
+      .isNotEqualTo(pixels(listOf(tornado), millis = 300))
   }
 
   @Test
   fun `draws no debris with reduced motion`() {
-    assertThat(pixels(arrayOf(tornado), reduced = true))
-      .isEqualTo(pixels(arrayOf(tornado), on = false, reduced = true))
+    assertThat(pixels(listOf(tornado), reduced = true))
+      .isEqualTo(pixels(listOf(tornado), on = false, reduced = true))
   }
 
   @Test
   fun `draws no debris without a GPU`() {
-    assertThat(pixels(arrayOf(tornado), gpu = false))
-      .isEqualTo(pixels(arrayOf(tornado), on = false, gpu = false))
+    assertThat(pixels(listOf(tornado), gpu = false))
+      .isEqualTo(pixels(listOf(tornado), on = false, gpu = false))
   }
 
   @Test
@@ -114,18 +115,25 @@ class CityMapDisasterScreenTest {
 
   @Test
   fun `pulses while the game runs`() {
-    assertThat(pixels(waste = true, millis = 600)).isNotEqualTo(pixels(waste = true, millis = 1800))
+    assertThat(pixels(waste = true, millis = 150)).isNotEqualTo(pixels(waste = true, millis = 350))
   }
 
   @Test
   fun `glows steadily with reduced motion`() {
-    assertThat(pixels(waste = true, reduced = true, millis = 600))
-      .isEqualTo(pixels(waste = true, reduced = true, millis = 1800))
+    assertThat(pixels(waste = true, reduced = true, millis = 150))
+      .isEqualTo(pixels(waste = true, reduced = true, millis = 350))
   }
 
   @Test
   fun `still glows with reduced motion`() {
     assertThat(pixels(waste = true, reduced = true))
       .isNotEqualTo(pixels(waste = true, on = false, reduced = true))
+  }
+
+  private companion object {
+    val tornado = DisasterSprite(SpriteKind.TOR, 64, 64)
+
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }

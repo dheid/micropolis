@@ -96,6 +96,179 @@ internal const val DRAWN_GROUND =
   }
   """
 
+/*
+ * The xBR upscaler below is an SkSL port of Hyllian's xBR-lv2 shader (corner C, with blending) of
+ * the libretro slang shaders, edge-smoothing/xbr/shaders/xbr-lv2-standalone.slang,
+ * https://github.com/libretro/slang-shaders, under this license:
+ *
+ *   Copyright (C) 2011-2022 Hyllian - sergiogdb@gmail.com
+ *
+ *   Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+ *   and associated documentation files (the "Software"), to deal in the Software without
+ *   restriction, including without limitation the rights to use, copy, modify, merge, publish,
+ *   distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+ *   Software is furnished to do so, subject to the following conditions:
+ *
+ *   The above copyright notice and this permission notice shall be included in all copies or
+ *   substantial portions of the Software.
+ *
+ *   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+ *   BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+ *   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ *   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ *   Incorporates some of the ideas from SABR shader. Thanks to Joshua Street.
+ *
+ * Changes of the port: it reads the source through `source(p)` instead of a texture, so that the
+ * tile shader can find a neighbor across a tile edge in the neighboring map cell; it counts the
+ * alpha in the color distance and blends it, so that transparent pixels of a sprite differ from
+ * black ones; colors count as different when a channel differs (the original packs red, green and
+ * blue into one number); it uses the default parameters (threshold 0.32, smoothness 0.30,
+ * blending on) as constants.
+ */
+
+/**
+ * The xBR-lv2 upscaler: `upscaled(at, scale)` is the color at the place `at` (in pixels of the
+ * source) of a source drawn `scale` screen pixels per pixel. It reads 21 pixels of the source
+ * through `half4 source(float2 p)`, the color of the whole pixel `p`, which the shader that uses it
+ * defines before this text. A uniform area keeps exactly its color; an edge between two colors is
+ * redrawn as a line whose border blends over about one screen pixel, at any scale.
+ */
+internal const val XBR_LV2 =
+  """
+  // the luma weights of the original (BT.2020); the alpha counts fully
+  float xbrDistance(half4 a, half4 b) {
+    float4 d = abs(float4(a - b));
+    return dot(d.rgb, float3(0.2627, 0.6780, 0.0593)) + d.a;
+  }
+
+  float4 xbrDistances(half4 a0, half4 a1, half4 a2, half4 a3, half4 b0, half4 b1, half4 b2,
+      half4 b3) {
+    return float4(xbrDistance(a0, b0), xbrDistance(a1, b1), xbrDistance(a2, b2),
+      xbrDistance(a3, b3));
+  }
+
+  // 1 where the colors are nearer than the threshold 0.32, else 0
+  float4 xbrNear(float4 distances) {
+    return step(distances, float4(0.32));
+  }
+
+  float xbrDiffers(half4 a, half4 b) {
+    float4 d = abs(float4(a - b));
+    return step(0.001, d.r + d.g + d.b + d.a);
+  }
+
+  float4 xbrDiffer(half4 a0, half4 a1, half4 a2, half4 a3, half4 b0, half4 b1, half4 b2,
+      half4 b3) {
+    return float4(xbrDiffers(a0, b0), xbrDiffers(a1, b1), xbrDiffers(a2, b2),
+      xbrDiffers(a3, b3));
+  }
+
+  // first, unless second lies farther from the color e
+  half4 xbrFarther(half4 e, half4 first, half4 second) {
+    return mix(first, second, half(step(xbrDistance(e, first), xbrDistance(e, second))));
+  }
+
+  half4 upscaled(float2 at, float scale) {
+    float2 p = floor(at);
+    float2 fp = at - p;
+    //    A1 B1 C1
+    // A0  A  B  C C4
+    // D0  D  E  F F4
+    // G0  G  H  I I4
+    //    G5 H5 I5
+    half4 A1 = source(p + float2(-1.0, -2.0));
+    half4 B1 = source(p + float2(0.0, -2.0));
+    half4 C1 = source(p + float2(1.0, -2.0));
+    half4 A = source(p + float2(-1.0, -1.0));
+    half4 B = source(p + float2(0.0, -1.0));
+    half4 C = source(p + float2(1.0, -1.0));
+    half4 D = source(p + float2(-1.0, 0.0));
+    half4 E = source(p);
+    half4 F = source(p + float2(1.0, 0.0));
+    half4 G = source(p + float2(-1.0, 1.0));
+    half4 H = source(p + float2(0.0, 1.0));
+    half4 I = source(p + float2(1.0, 1.0));
+    half4 G5 = source(p + float2(-1.0, 2.0));
+    half4 H5 = source(p + float2(0.0, 2.0));
+    half4 I5 = source(p + float2(1.0, 2.0));
+    half4 A0 = source(p + float2(-2.0, -1.0));
+    half4 D0 = source(p + float2(-2.0, 0.0));
+    half4 G0 = source(p + float2(-2.0, 1.0));
+    half4 C4 = source(p + float2(2.0, -1.0));
+    half4 F4 = source(p + float2(2.0, 0.0));
+    half4 I4 = source(p + float2(2.0, 1.0));
+
+    // the four corners at once, each a rotation of the neighbors: b = (B, D, H, F),
+    // c = (C, A, G, I), d = (D, H, F, B), f = (F, B, D, H), g = (G, I, C, A), h = (H, F, B, D),
+    // i = (I, C, A, G), i4 = (I4, C1, A0, G5), i5 = (I5, C4, A1, G0), h5 = (H5, F4, B1, D0),
+    // f4 = (F4, B1, D0, H5)
+    float4 fx = float4(1.0, -1.0, -1.0, 1.0) * fp.y + float4(1.0, 1.0, -1.0, -1.0) * fp.x;
+    float4 fxLeft = float4(1.0, -1.0, -1.0, 1.0) * fp.y + float4(0.5, 2.0, -0.5, -2.0) * fp.x;
+    float4 fxUp = float4(1.0, -1.0, -1.0, 1.0) * fp.y + float4(2.0, 0.5, -2.0, -0.5) * fp.x;
+    float4 Co = float4(1.5, 0.5, -0.5, 0.5);
+    float4 Cx = float4(1.0, 1.0, -0.5, 0.0);
+    float4 Cy = float4(2.0, 0.0, -1.0, 0.5);
+    float4 Ci = float4(0.25);
+
+    float4 lv0 = xbrDiffer(E, E, E, E, F, B, D, H) * xbrDiffer(E, E, E, E, H, F, B, D);
+    float4 eqEI = xbrNear(xbrDistances(E, E, E, E, I, C, A, G));
+    float4 eqEG = xbrNear(xbrDistances(E, E, E, E, G, I, C, A));
+    float4 eqEC = xbrNear(xbrDistances(E, E, E, E, C, A, G, I));
+    float4 nfb = 1.0 - xbrNear(xbrDistances(F, B, D, H, B, D, H, F));
+    float4 nfc = 1.0 - xbrNear(xbrDistances(F, B, D, H, C, A, G, I));
+    float4 nhd = 1.0 - xbrNear(xbrDistances(H, F, B, D, D, H, F, B));
+    float4 nhg = 1.0 - xbrNear(xbrDistances(H, F, B, D, G, I, C, A));
+    float4 nff4 = 1.0 - xbrNear(xbrDistances(F, B, D, H, F4, B1, D0, H5));
+    float4 nfi4 = 1.0 - xbrNear(xbrDistances(F, B, D, H, I4, C1, A0, G5));
+    float4 nhh5 = 1.0 - xbrNear(xbrDistances(H, F, B, D, H5, F4, B1, D0));
+    float4 nhi5 = 1.0 - xbrNear(xbrDistances(H, F, B, D, I5, C4, A1, G0));
+    // corner C
+    float4 lv1 = clamp(
+      lv0 * (nfb * nfc + nhd * nhg + eqEI * (nff4 * nfi4 + nhh5 * nhi5) + eqEG + eqEC), 0.0, 1.0);
+    float4 lv2Left = xbrDiffer(E, E, E, E, G, I, C, A) * xbrDiffer(D, H, F, B, G, I, C, A);
+    float4 lv2Up = xbrDiffer(E, E, E, E, C, A, G, I) * xbrDiffer(B, D, H, F, C, A, G, I);
+
+    // the border of an edge blends over about one screen pixel
+    float blending = 2.0 / scale;
+    float4 delta = float4(blending);
+    float4 deltaLeft = float4(0.5, 1.0, 0.5, 1.0) * blending;
+    float4 deltaUp = deltaLeft.yxwz;
+    float4 fx45i = clamp(0.5 + (fx - Co - Ci) / delta, 0.0, 1.0);
+    float4 fx45 = clamp(0.5 + (fx - Co) / delta, 0.0, 1.0);
+    float4 fx30 = clamp(0.5 + (fxLeft - Cx) / deltaLeft, 0.0, 1.0);
+    float4 fx60 = clamp(0.5 + (fxUp - Cy) / deltaUp, 0.0, 1.0);
+
+    float4 wd1 = xbrDistances(E, E, E, E, C, A, G, I) + xbrDistances(E, E, E, E, G, I, C, A)
+      + xbrDistances(I, C, A, G, H5, F4, B1, D0) + xbrDistances(I, C, A, G, F4, B1, D0, H5)
+      + 4.0 * xbrDistances(H, F, B, D, F, B, D, H);
+    float4 wd2 = xbrDistances(H, F, B, D, D, H, F, B) + xbrDistances(H, F, B, D, I5, C4, A1, G0)
+      + xbrDistances(F, B, D, H, I4, C1, A0, G5) + xbrDistances(F, B, D, H, B, D, H, F)
+      + 4.0 * xbrDistances(E, E, E, E, I, C, A, G);
+    float4 dfg = xbrDistances(F, B, D, H, G, I, C, A);
+    float4 dhc = xbrDistances(H, F, B, D, C, A, G, I);
+
+    // the smoothness threshold 0.30 of the original, plus 2
+    float lv2 = 2.3;
+    float4 edri = step(wd1, wd2) * lv0;
+    float4 edr = (1.0 - step(wd2, wd1)) * lv1 * (1.0 - edri.yzwx * edri.wxyz);
+    float4 edrLeft = step(lv2 * dfg, dhc) * lv2Left * edr * (1.0 - edri.yzwx) * eqEC;
+    float4 edrUp = step(lv2 * dhc, dfg) * lv2Up * edr * (1.0 - edri.wxyz) * eqEG;
+
+    float4 most = max(max(fx30 * edrLeft, fx60 * edrUp), max(fx45 * edr, fx45i * edri));
+    float4 px = step(xbrDistances(E, E, E, E, F, B, D, H), xbrDistances(E, E, E, E, H, F, B, D));
+
+    half4 first = mix(E, mix(H, F, half(px.x)), half(most.x));
+    half4 second = mix(E, mix(B, D, half(px.z)), half(most.z));
+    half4 one = xbrFarther(E, first, second);
+    first = mix(E, mix(F, B, half(px.y)), half(most.y));
+    second = mix(E, mix(D, H, half(px.w)), half(most.w));
+    half4 other = xbrFarther(E, first, second);
+    return xbrFarther(E, one, other);
+  }
+  """
+
 /**
  * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
  * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
@@ -116,8 +289,9 @@ internal const val DRAWN_GROUND =
  * screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1 for
  * smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed here,
  * because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
- * pixel. The text lies in `commonMain` because every front end shares it; it uses nothing of the
- * desktop.
+ * pixel. With `smooth` 1 the tiles that `upscale` marks (alpha, one pixel per tile) are redrawn
+ * with smooth edges by the xBR upscaler ([XBR_LV2]), the others by sharp bilinear. The text lies in
+ * `commonMain` because every front end shares it; it uses nothing of the desktop.
  */
 internal const val TILE_MAP_SHADER =
   DRAWN_GROUND +
@@ -143,6 +317,8 @@ internal const val TILE_MAP_SHADER =
   uniform float windowDark;
   uniform float windowLuma;
   uniform float3 windowUnlit;
+  uniform shader upscale;
+  uniform float smooth;
 
   // two waves at a slant make the glints, a long third one swells the surface; the phase is
   // multiplied by whole numbers only, so the picture at 2 pi is the one at 0
@@ -321,9 +497,25 @@ internal const val TILE_MAP_SHADER =
     return half4(half3(pow(sum / taps, float3(1.0 / 2.2))), half(opacity / taps));
   }
 
+  // the source of the upscaler: a neighbor across a tile edge is the pixel of the neighboring map
+  // cell, as the map shows it
+  half4 source(float2 p) {
+    return pixelAt(p);
+  }
+  """ +
+    XBR_LV2 +
+    """
+  // whether the tile at the place `at` of the map is upscaled: the alpha of `upscale`
+  bool isUpscaled(float2 at) {
+    return upscale.eval(floor(clamp(at, float2(0.0), mapSize - 1.0) / 16.0) + 0.5).a > 0.5;
+  }
+
   half4 main(float2 position) {
     if (area > 1.5) {
       return averaged(position);
+    }
+    if (smooth > 0.5 && isUpscaled(position)) {
+      return upscaled(position, max(min(scale.x, scale.y), 1.0));
     }
     if (sharp < 0.5) {
       return pixelAt(floor(position - 0.0001));
@@ -604,6 +796,57 @@ internal const val MINI_MAP_SHADER =
   }
   """
 
+/**
+ * The flow lines of the traffic map (#1230): bright dashes that run along busy roads. `flow` is the
+ * picture of `FlowMap`, two pixels for each tile (the look of the dashes, then the axes they run
+ * along), `tilePixels` the size of a tile in the pixels of the shader and `edge` the size of a
+ * screen pixel in tiles, which softens the edges of the dashes. A dash of a cycle covers its first
+ * 45 %. The green channel of the look holds the cycles a road passes in a period, which `phase` (0
+ * to 1) runs through, so that the dashes at 1 are where they were at 0.
+ */
+internal const val FLOW_LINE_SHADER =
+  """
+  uniform shader flow;
+  uniform float tilePixels;
+  uniform float edge;
+  uniform float phase;
+  uniform float maxSpacing;
+
+  // how much of the pixel a dash covers; `along` runs with the road, `across` is the distance
+  // from the middle of the road, both in tiles
+  float dashAt(float along, float across, float spacing, float cycles) {
+    float cycle = fract(along / spacing - cycles * phase);
+    float soft = max(edge / spacing, 0.0001);
+    float lengthwise = smoothstep(0.0, soft, cycle) * (1.0 - smoothstep(0.45 - soft, 0.45, cycle));
+    float half_width = max(0.08, 0.75 * edge);
+    float crosswise = 1.0 - smoothstep(half_width - edge * 0.5, half_width + edge * 0.5, abs(across));
+    return lengthwise * crosswise;
+  }
+
+  half4 main(float2 position) {
+    float2 at = position / tilePixels;
+    float2 tile = floor(at);
+    float2 fromMiddle = at - tile - 0.5;
+    float2 look_at = float2(tile.x * 2.0 + 0.5, tile.y + 0.5);
+    half4 look = flow.eval(look_at);
+    if (look.a < 0.5) {
+      return half4(0.0);
+    }
+    half4 axes = flow.eval(look_at + float2(1.0, 0.0));
+    float spacing = max(look.r * maxSpacing, 0.25);
+    float cycles = floor(float(look.g) * 255.0 + 0.5);
+    float dash = 0.0;
+    if (axes.r > 0.5) {
+      dash = max(dash, dashAt(at.x, fromMiddle.y, spacing, cycles));
+    }
+    if (axes.g > 0.5) {
+      dash = max(dash, dashAt(at.y, fromMiddle.x, spacing, cycles));
+    }
+    half strength = half(dash) * look.b;
+    return half4(half3(1.0, 0.97, 0.78) * strength, strength);
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -631,6 +874,8 @@ internal val MAP_SHADERS: Map<String, String> =
     "heatHaze" to HEAT_HAZE_EFFECT,
     "colorGrade" to COLOR_GRADE_EFFECT,
     "highCloud" to HIGH_CLOUD_SHADER,
+    "spriteUpscale" to SPRITE_UPSCALE,
+    "flowLines" to FLOW_LINE_SHADER,
   )
 
 /**
@@ -658,5 +903,32 @@ internal const val COLOR_GRADE_EFFECT =
     rgb *= half(1.0 - vignette * edge);
     color.rgb = clamp(rgb, half3(0.0), half3(color.a));
     return color;
+  }
+  """
+
+/**
+ * The upscaler for a sprite: the picture `image` (`imageSize` pixels, placed so that a pixel of the
+ * shader is a pixel of the picture) drawn `scale` screen pixels per pixel of it by [XBR_LV2];
+ * outside the picture it is transparent, so that the outline of the sprite is smoothed too.
+ */
+internal const val SPRITE_UPSCALE =
+  """
+  uniform shader image;
+  uniform float2 origin;
+  uniform float2 imageSize;
+  uniform float2 scale;
+
+  half4 source(float2 p) {
+    float2 q = p - origin;
+    if (q.x < 0.0 || q.y < 0.0 || q.x >= imageSize.x || q.y >= imageSize.y) {
+      return half4(0.0);
+    }
+    return image.eval(q + 0.5);
+  }
+  """ +
+    XBR_LV2 +
+    """
+  half4 main(float2 position) {
+    return upscaled(position, max(min(scale.x, scale.y), 1.0));
   }
   """

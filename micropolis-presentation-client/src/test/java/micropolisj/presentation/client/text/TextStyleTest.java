@@ -19,7 +19,8 @@ class TextStyleTest {
       Set.of("about.license_notice", "about.link.website", "about.trademark", "zone.24");
 
   /** Menu items whose dialog waits for input before anything happens. */
-  private static final Set<String> OPEN_A_DIALOG = Set.of("menu.game.settings");
+  private static final Set<String> OPEN_A_DIALOG =
+      Set.of("menu.game.settings", "menu.options.mode.rules");
 
   private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY");
 
@@ -36,7 +37,10 @@ class TextStyleTest {
           "main.progress_value",
           "main.progress_reached",
           "chronicle.citizens",
-          "chronicle.count");
+          "chronicle.count",
+          // the course after the level of the traffic of a road
+          "query.traffic.RISING",
+          "query.traffic.EASING");
 
   private static final Pattern SENTENCE = Pattern.compile("(?s).*(\n.*|[.?!]|\\. .*)");
 

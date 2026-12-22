@@ -73,7 +73,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             ./gradlew build
             ./gradlew :micropolis-android-check:assembleRelease :micropolis-android-check:lintRelease \
-              :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain
+              :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain \
+              :micropolis-presentation-compose:lint
           else
             extra=""
             [ "$RUNNER_OS" = macOS ] && extra="-Pmicropolis.skipPlatformIndependentChecks"

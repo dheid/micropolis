@@ -1,10 +1,13 @@
 package micropolisj.presentation.client.query;
 
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.ZoneStatus;
+import micropolisj.gameplay.view.TrafficCourse;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.LocalizedBundle;
@@ -17,12 +20,19 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  * @param y its row
  * @param title the building at the place, or a general title where there is none
  * @param levels density, land value, crime, pollution and growth, in this order, then the visits
- *     where the modern mode rates them
+ *     and the traffic where the modern mode rates them
  * @param explanations the causes of what is wrong at the place, the most important first; empty
  *     where nothing is wrong or the player switched the explanations off
+ * @param route the tiles the trips of a zone drive now, from the road beside the zone to the one
+ *     beside the destination; empty where the zone has none
  */
 public record ZoneAnswer(
-    int x, int y, String title, List<ZoneLevel> levels, List<ZoneExplanation> explanations) {
+    int x,
+    int y,
+    String title,
+    List<ZoneLevel> levels,
+    List<ZoneExplanation> explanations,
+    List<CityLocation> route) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
 
@@ -32,6 +42,7 @@ public record ZoneAnswer(
   public ZoneAnswer {
     levels = List.copyOf(levels);
     explanations = List.copyOf(explanations);
+    route = List.copyOf(route);
   }
 
   /** The answer for {@code zone} at {@code x}, {@code y}, explained as the options ask. */
@@ -41,7 +52,12 @@ public record ZoneAnswer(
             ? GuiStrings.STRINGS.getString("notification.query_hdr")
             : STATUS_STRINGS.getString("zone." + zone.getBuilding());
     return new ZoneAnswer(
-        x, y, title, levelsOf(zone), options.explanations() ? explanationsOf(zone) : List.of());
+        x,
+        y,
+        title,
+        levelsOf(zone),
+        options.explanations() ? explanationsOf(zone) : List.of(),
+        zone.getRoute());
   }
 
   private static List<ZoneLevel> levelsOf(ZoneStatus zone) {
@@ -55,6 +71,9 @@ public record ZoneAnswer(
                 good("query.growth", zone.getGrowthRate())));
     if (zone.getVisits() > 0) {
       levels.add(visits(zone.getVisits()));
+    }
+    if (zone.getTraffic() > 0) {
+      levels.add(traffic(zone.getTraffic(), zone.getTrafficCourse()));
     }
     return levels;
   }
@@ -72,8 +91,17 @@ public record ZoneAnswer(
         explanations.stream()
             .map(explanation -> explanation.cause() + " " + explanation.action())
             .collect(Collectors.joining(" "));
-    String withLevels = title + ". " + spokenLevels;
+    String withLevels = title + ". " + spokenLevels + spokenRoute();
     return spokenCauses.isEmpty() ? withLevels : withLevels + ". " + spokenCauses;
+  }
+
+  private String spokenRoute() {
+    return route.isEmpty() ? "" : ". " + MessageFormat.format(label("query.route"), routeLength());
+  }
+
+  /** The number of tiles of the route. */
+  public int routeLength() {
+    return route.size();
   }
 
   private static List<ZoneExplanation> explanationsOf(ZoneStatus zone) {
@@ -99,6 +127,19 @@ public record ZoneAnswer(
   private static ZoneLevel visits(int level) {
     return new ZoneLevel(
         label("query.visits"), label("query.visits." + level), level, /* worseWhenHigher= */ false);
+  }
+
+  /**
+   * The traffic is numbered from 1 like the visits, and the busier a road is, the worse. Its words
+   * tell the course where the traffic rises or eases, as a pattern so that a language can order
+   * them.
+   */
+  private static ZoneLevel traffic(int level, TrafficCourse course) {
+    String words = label("query.traffic." + level);
+    if (course != TrafficCourse.STEADY) {
+      words = MessageFormat.format(label("query.traffic." + course.name()), words);
+    }
+    return new ZoneLevel(label("query.traffic"), words, level, /* worseWhenHigher= */ true);
   }
 
   private static String label(String key) {

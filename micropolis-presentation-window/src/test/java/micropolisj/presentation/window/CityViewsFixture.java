@@ -27,7 +27,8 @@ final class CityViewsFixture {
             shown.getMiniMap(),
             SidePanels.create(shown, board),
             (demand, events) -> {},
-            new GraphBoard(city.getHistory(), city.getCityEvents()),
+            new GraphBoard(
+                city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings())),
             board,
             new MessageLog(),
             new StatusBarModel(),

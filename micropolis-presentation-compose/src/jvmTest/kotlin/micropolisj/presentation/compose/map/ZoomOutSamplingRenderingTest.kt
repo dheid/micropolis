@@ -1,9 +1,8 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 private const val WHITE = 0xffffffff.toInt()
@@ -28,10 +27,8 @@ private const val MID_GRAY_TO = 220
  * map is zoomed out. The tiles are made by hand, so that the expectation is known exactly.
  */
 class ZoomOutSamplingRenderingTest {
-  @BeforeEach
-  fun registerGraphics() {
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+  init {
+    registerGraphics()
   }
 
   // cell 0: stripes one pixel wide; cell 1: red; cell 2: blue; cell 3: green; one atlas row

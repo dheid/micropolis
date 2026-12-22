@@ -108,98 +108,81 @@ java -jar build/libs/micropolis-*.jar   # run the game (after shadowJar or build
 java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest < commands   # headless playtest (docs/PLAYTESTING.md)
 ```
 
-**No `clean` before a build** (maintainer decision), because it only costs time: Gradle recompiles what changed and
-removes the outputs of deleted sources itself. Add `clean` only when a build behaves inexplicably.
+**No `clean` before a build** (maintainer decision), because Gradle removes the outputs of deleted sources itself; only
+when a build behaves inexplicably.
 
-**Module builds** speed up work in progress: `-p <module>` runs the tasks of that module, and Gradle builds the modules
-it depends on automatically, so there is no `-am` and no stale artifact from a local repository. The architecture tests
-that cover all modules run in distribution, so a change to packages, dependencies or `module-info.java` of another
+**Module builds**: `-p <module>` runs the tasks of that module and builds the modules it depends on. The architecture
+tests that cover all modules run in distribution, so a change to packages, dependencies or `module-info.java` of another
 module needs the distribution module too.
 
-**Daemon and build cache**: `org.gradle.caching` is on, so a task whose inputs (sources, dependencies, build files,
-settings) did not change is not run again. Read the task lines of the output: `UP-TO-DATE` means the outputs in
-`build/` are still valid, `FROM-CACHE` means they were restored from `~/.gradle/caches/build-cache-1`, which all
-worktrees share (the keys hold no checkout path; keep absolute paths out of task inputs). **Both are real results**, not
-skipped work: a cached test run is the result of the same tests on the same code, and a cached PMD run found what it
-found. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
-`--rerun-tasks`; `--no-build-cache` ignores the cache. A change to something Gradle does not see as an input (a system
-library, a file read at run time) needs one of these. In CI, the Linux and Windows jobs of `main` save their outputs,
-which the next push and pull requests restore, so they rerun only what a change affects; the nightly run, macOS and
-releases run everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
-sessions, because one daemon serves all checkouts, so use it only when no other build runs.
+**Use the build cache everywhere** (maintainer decision): `UP-TO-DATE` and `FROM-CACHE` are real results of the same
+tests and checks on the same code, not skipped work. So no `--no-build-cache`, `--rerun-tasks` or `clean` in a normal or
+final build. Force one task with `--rerun`, needed only after a change Gradle does not see as an input (a system library,
+a file read at run time). All worktrees share the cache, so keep absolute paths out of task inputs. `./gradlew --stop`
+also kills the builds of other sessions, because it stops the daemons of all checkouts, so use it only when no other
+build runs. The caches of CI: [docs/BUILD.md](docs/BUILD.md#gradle-ci-caches).
 
-**Choosing the checks** (maintainer decision): while working, use the targeted commands above (`test --tests`,
-`pmdMain pmdTest spotbugsMain`, `-p <module> build`); a full `build` of all modules after every small step wastes
-minutes. The usual order: red and green with `-p <module> test --tests …`, static analysis with
-`-p <module> pmdMain pmdTest spotbugsMain` after each larger step, and `-p <changed module> build` once before the
-commit and again after each fix, which the build cache keeps short. No command is mandatory; combine tasks, `-p` and
-`--tests` as the task needs.
-What is mandatory is the result: before a commit, **everything the change can affect is built, tested and checked**
-with zero failures and zero warnings – the compiler with Error Prone and NullAway, the tests of every affected module
-(architecture tests and golden masters included), PMD and SpotBugs of every module with changed Java code, the
-coverage gate of every module whose production code or tests changed, and Spotless. Run the fast checks early and
-often (static analysis without tests finds most findings in seconds), not only at the end. Before a commit, `build`
-of the changed modules covers their gates, before a pull request too. Only `build` and `check` run PMD, SpotBugs and
-the coverage gates; `test` runs just the tests, so a test is often red on purpose without them. `./gradlew build` of all
-modules is only for changes to a build file, the build itself or what another module uses (exported API,
-`module-info.java`), because CI runs it for every pull request anyway (maintainer decision).
+**Choosing the checks** (maintainer decision): red and green with `-p <module> test --tests …`, static analysis with
+`-p <module> pmdMain pmdTest spotbugsMain` after each larger step (it finds most findings in seconds), and
+`-p <changed module> build` once before the commit and again after each fix. No command is mandatory, the result is:
+before a commit, **everything the change can affect is built, tested and checked** with zero failures and zero
+warnings – the compiler with Error Prone and NullAway, the tests of every affected module (architecture tests and golden
+masters included), PMD and SpotBugs of every module with changed Java code, the coverage gate of every module whose
+production code or tests changed, and Spotless. Only `build` and `check` run PMD, SpotBugs and the coverage gates; `test`
+runs just the tests, so a test is often red on purpose without them. `./gradlew build` of all modules is only for changes
+to a build file, the build itself or what another module uses (exported API, `module-info.java`), because CI runs it for
+every pull request anyway (maintainer decision).
 
-Coverage report (after `build`): `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
-per module in `<module>/build/reports/jacoco/test/html/`. Each gate (`coverageGate { minimumLineCoverage }` in the
-`build.gradle.kts` of the module, the only place that states the number) counts the tests of the module itself over all
-its packages. The window module holds the untested adapters (5.4a) and the subsystems that need the real system, the
-compose module the window and application classes that need a display, so their gates are low and sit close to the
-measured ratio.
-To show that coverage did not decrease, compare with main instead of building it again: every push to main stores
-the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).
+**Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
+give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
+them in parallel) and never run `spotlessApply` before a build, which formats by itself.
 
-```bash
-gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
-  "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
-awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
-```
+**Agents run Gradle through `.claude/scripts/gradle.sh <arguments>`** and do not filter its output: it prints the findings,
+the failed tests with their reason, the number of tests and the result, and keeps the whole output in a log file. In two weeks
+own `grep` and `tail` filters hid the reason of about 4 of 10 failed builds, so some were built again only to see it. Look for more in the log
+instead of building again.
 
-**Formatting.** Every local build runs `spotlessApply` before the compiler (a test run too), so **every build
-reformats** Java, Kotlin and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift
-cannot hide. Never fight the formatter, do not hand-format around it and do not disable it; commit its output. Do not
-edit files while a build runs in the background (the build writes over the edit), and run `./gradlew spotlessApply`
-once after the last Markdown edit. If the formatter touches files you did not intend to change, revert those hunks (or
-commit them separately as `chore: reformat code`). Every plugin or script that globs the repository must exclude
-`.claude/worktrees/**`, because agent worktrees are other checkouts.
+**Never wait with `sleep` or a polling loop.** Run a build in the foreground with the longest timeout of the tool (10
+minutes); one that takes longer runs in the background, and its end wakes the session. The same holds for CI: the app reports failures, so do not
+watch runs (`gh run watch`, `gh pr checks --watch`).
 
-**Shell scripts** in `packaging/` are checked by ShellCheck in CI when one changes; run `find packaging -name '*.sh' -print0 | xargs -0 shellcheck` before changing one, fix findings instead of silencing them ([docs/BUILD.md](docs/BUILD.md#shellcheck-for-the-packaging-scripts)).
+**Coverage**: each gate (`coverageGate { minimumLineCoverage }` in the `build.gradle.kts` of the module, the only place
+that states the number) counts the tests of the module itself over all its packages. The gates of the window and the
+compose module are low and sit close to the measured ratio, because these modules hold the untested adapters (5.4a).
+Where the reports are and how to compare with `main` without building it:
+[docs/BUILD.md](docs/BUILD.md#coverage-reports-and-the-coverage-of-main).
 
-**Static analysis** runs in every build: `javac -Xlint:all` (without the lints that contradict this file), Error Prone
-with additional opt-in checks and NullAway inside `javac` (flags in `micropolis.java-module`), SpotBugs (all confidence
-levels, main code, reports in `<module>/build/reports/spotbugs/`) and PMD (all Java categories, `pmd-ruleset.xml`, main
-and test code) before the tests of each module; CI runs SpotBugs, PMD and `spotlessCheck` once, in the Linux job `Static
-analysis` next to the builds, the coverage gates in the Linux build, and Error Prone and the architecture tests in all but the Windows build
-(`-Pmicropolis.skipPlatformIndependentChecks`, [docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). Exclude a rule only when it contradicts
-this file, Google Java Style or the compiler checks, and state the reason, because the maintainer wants every fitting
-rule active. `spotbugs-baseline.xml` holds only justified suppressions; never add entries to it,
-remove them when fixing. PMD has no baseline,
-because Gradle's PMD plugin knows none. Suppressions of any kind follow 5.3b. NullAway only checks `@NullMarked`
-packages (JSpecify, `package-info.java`); `micropolisj.gameplay`, `micropolisj.subsystem` and `micropolisj.presentation` are, tests included, and new packages should be.
-The module `micropolis-distribution` has no code of its own, so its `spotbugsMain` is disabled.
+**Formatting.** Every local build **reformats** Java, Kotlin and Markdown files before the compiler, a test run too; CI
+only runs `spotlessCheck`. Never fight, bypass or disable the formatter; commit its output. Do not edit files while a
+build runs in the background (the build writes over the edit), and run `./gradlew spotlessApply` once after the last
+Markdown edit. If it touches files you did not intend to change, revert those hunks or commit them separately as
+`chore: reformat code`. Every plugin or script that globs the repository must exclude `.claude/worktrees/**`, because
+agent worktrees are other checkouts.
 
-**Warnings break the build**, so none pile up again: javac and Error Prone warnings everywhere (`-Werror`), Gradle
-warnings through `--warning-mode=fail` (deprecations of plugins, for example) and JVM warnings in the Linux CI job,
-which searches its log. Run `./gradlew build --warning-mode=fail` before a commit that changes a build file. Fix the
-cause; silence a warning only if a library causes it and it cannot be fixed, with a comment (5.3b). Every plugin and
-dependency version lives in `gradle/libs.versions.toml`; after changing a dependency write the locks again
-(`./gradlew allDependencies --write-locks`, [docs/BUILD.md](docs/BUILD.md#gradle-lock-files)).
+**Shell scripts** in `packaging/`: run `find packaging -name '*.sh' -print0 | xargs -0 shellcheck` before changing one and
+fix findings instead of silencing them ([docs/BUILD.md](docs/BUILD.md#shellcheck-for-the-packaging-scripts)).
 
-**Speed.** Builds run in parallel (`org.gradle.parallel` in `gradle.properties`), so new tasks must be safe to run next
-to others and declare their inputs and outputs, or the build cache serves stale results. Each module's tests run in four
-JVMs at once (`maxParallelForks`), so a test must not rely on files or other state that a test class in another JVM
-changes. Measure a build before tuning it, because guesses were wrong before; how to measure and what was measured is
-in [docs/BUILD.md](docs/BUILD.md).
+**Static analysis** runs in every build before the tests: `javac -Xlint:all`, Error Prone with opt-in checks and NullAway,
+SpotBugs (main code) and PMD (`pmd-ruleset.xml`, main and test code)
+([what runs where](docs/BUILD.md#static-analysis)). Exclude a rule only when it contradicts this file, Google Java Style or
+the compiler checks, and state the reason, because the maintainer wants every fitting rule active. Never add entries to
+`spotbugs-baseline.xml`, remove them when fixing. Suppressions of any kind follow 5.3b. NullAway only checks
+`@NullMarked` packages (JSpecify, `package-info.java`), so mark new packages.
 
-**Gradle versions.** CI uses the wrapper's Gradle, as you do, so a build that passes locally should pass in CI; if it
-does not, run the CI command (`./gradlew build --warning-mode=fail`, with `CI=true`) before changing anything.
+**Warnings break the build**: javac and Error Prone warnings everywhere (`-Werror`), Gradle warnings through
+`--warning-mode=fail` and JVM warnings in the Linux CI job. Run `./gradlew build --warning-mode=fail` before a commit that
+changes a build file. Fix the cause; silence a warning only if a library causes it and it cannot be fixed, with a comment
+(5.3b). Every plugin and dependency version lives in `gradle/libs.versions.toml`; after changing a dependency write the
+locks again (`./gradlew allDependencies --write-locks`, [docs/BUILD.md](docs/BUILD.md#gradle-lock-files)).
 
-Settings in the build files with an explaining comment are needed even where they look removable; read the comment (and
-[docs/BUILD.md](docs/BUILD.md)) before removing one.
+**Speed.** Tasks and modules run in parallel, so new tasks must be safe to run next to others and declare their inputs and
+outputs, or the build cache serves stale results. Each module's tests run in several JVMs at once, so a test must not rely
+on files or other state that a test class in another JVM changes. Measure a build before tuning it, because guesses were
+wrong before ([docs/BUILD.md](docs/BUILD.md)).
+
+If a build passes locally but not in CI, run the CI command (`./gradlew build --warning-mode=fail`, with `CI=true`) before
+changing anything. Settings in the build files with an explaining comment are needed even where they look removable; read
+the comment and [docs/BUILD.md](docs/BUILD.md) before removing one.
 
 The game needs a display, the tests do not: cover engine and GUI logic with headless tests (5.4a) and start the jar
 locally only for what they cannot show (look and feel, real input).
@@ -219,7 +202,8 @@ A change is done only when **all** of the following hold:
 4. Save files written before the change still load, and the simulation still produces the same
    results for the same input – unless the change is a deliberate, documented gameplay change.
 5. Every user-visible string is in the ResourceBundles, with entries for **all** shipped locales
-   (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN). If you cannot translate reliably, add the English text to the locale file
+   (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), next to the texts of the same topic and never at the end of the
+   file, because parallel branches that add there conflict in ten files at once. If you cannot translate reliably, add the English text to the locale file
    and mark it with a `# TODO translate` comment above the key.
 6. No home-grown code or boilerplate where the JDK or a mature library does the job (5.7). Every new
    dependency, at runtime too, is welcome if it does such a job, and has a written justification in the PR.
@@ -357,6 +341,29 @@ violation.
 - Preconditions with Guava: PMD `UsePreconditions`
 - At most 10 methods per class, getters and setters not counted, test classes included: PMD `TooManyMethods`;
   split a class by topic (a test class by behavior group) instead of squeezing methods together
+
+**Write it right at once.** Many rebuilds of agents came from these findings (counted in their logs, 2026-12-22):
+
+- The 11th method of a class, test classes most of all (`TooManyMethods`): count before you add one, and start a new
+  class for a new behavior group.
+- A boolean literal as argument is written `/* isLarge= */ true` (`BooleanParameter`); types are imported, not written
+  with their package (`UnnecessarilyFullyQualified`).
+- No unused variable, parameter or method, in a red-phase stub neither (`UnusedVariable`): let the stub return a constant.
+- A field is not named like a method of its class (`AvoidFieldNameMatchingMethodName`), and a method name has at least
+  three letters, so no `of`, `at` or `to` (`ShortMethodName`).
+- What may be `null` is `@Nullable`, type arguments too: `CompletionStage<@Nullable Void>` (`NullAway`,
+  `VoidMissingNullable`).
+- A string that occurs four times in a file is a constant, in tests too (`AvoidDuplicateLiterals`).
+- Declare `List`, `Set` and `Map`, not `ArrayList` or `EnumMap` (`LooseCoupling`); no `new` inside a loop body
+  (`AvoidInstantiatingObjectsInLoops`); parentheses around mixed `&&` and `||` (`OperatorPrecedence`); no `ordinal()`
+  (`EnumOrdinal`) and no `List` field in an enum (`ImmutableEnumChecker`).
+- Do not store or return a mutable object of someone else (SpotBugs `EI_EXPOSE_REP`): copy it, or take a small interface
+  without `set…`, `add…` or `remove…` methods.
+
+`-Pmicropolis.fix` lets Error Prone write the fixes of `BooleanParameter`, `UnnecessarilyFullyQualified`,
+`MethodCanBeStatic` and `MissingOverride` into the sources (`./gradlew -p <module> testClasses -Pmicropolis.fix`;
+`quick-check.sh` does it by itself), so do not fix them by hand. It runs no other compiler check, so it is no
+verification, and `build` and `check` refuse it.
 
 `NonPrivateMethodCanBeStatic` cannot see subclasses: only for a method that
 subclasses override, this false positive may be suppressed with a reason (5.3b).
@@ -750,10 +757,10 @@ milestones.
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
-   and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `./gradlew spotlessApply`
-   (maintainer decision), because no other check reads them; CI skips the build for such pull requests too. A merge
+   and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
+   (maintainer decision), because no other check reads them; CI skips the build for such changes too. A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
-   read (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
+   read (Markdown, `docs/`, `.claude/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
@@ -847,12 +854,14 @@ task needs (section 11). Read the section of your topic before you start: Compos
 SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, tools for agents. The ones
 every session needs:
 
-- `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the findings and
+- `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` fixes the mechanical findings, prints all others of the compiler, PMD and SpotBugs in one call and
   then the tests (and the coverage gate, without `--tests`) of one module – run it right after writing a class and its
   test, because PMD findings (`TooManyMethods`, also in test classes) show in no `test --tests` run.
 - Every build reformats the sources (section 3), so text you want to replace may have changed, and `sd` reports no
   miss – look at the result with `rg` or `git diff`.
 - `MainWindow` sits at its PMD limits and the window module at its coverage gate – put new logic into the client or
   the compose module and keep one call in `MainWindow`.
+- Every request sends the whole context again (about 200,000 tokens on average), so its number decides the costs: put all
+  searches and reads you can already name into one message or one command, and read a file once in the range you need.
 - The working directory carries over between shell calls of an agent – start each command with `cd <worktree> &&`.
 

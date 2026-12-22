@@ -8,6 +8,7 @@
 
 package micropolisj.gameplay.census;
 
+import java.util.function.Predicate;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusCounter;
@@ -16,6 +17,7 @@ import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import org.jspecify.annotations.Nullable;
@@ -27,6 +29,7 @@ public final class Advisor implements Checkpointed {
   private final Demand demand;
   private final CityBudget budget;
   private final CityEvents events;
+  private final Predicate<CityRule> rules;
 
   /** The population as of the last check for a milestone. */
   @Getter private int cityPopulation;
@@ -40,30 +43,21 @@ public final class Advisor implements Checkpointed {
   private final PopulationDrop drop = new PopulationDrop();
 
   public void advise(CityCondition city) {
-    Situation situation = new Situation(census, budget, demand, city);
+    Situation situation =
+        new Situation(census, budget, demand, city, rules.test(CityRule.RAILS_COUNT_AS_ROADS));
     if (city.cityTime() % 4 == 0) {
       checkGrowth(situation);
     }
 
+    GrowthCaps caps = new GrowthCaps(census, demand, rules);
+    caps.liftBuiltCaps();
     Advice advice = Advice.ofCityTime(city.cityTime());
     if (advice == null) {
       return;
     }
-    assessDemandCap(advice.message());
+    caps.assessDemandCap(advice.message());
     if (advice.applies(situation)) {
       report(advice.message());
-    }
-  }
-
-  /** The city learns that it lacks a building when the advisor looks for it. */
-  private void assessDemandCap(MicropolisMessage message) {
-    switch (message) {
-      case NEED_STADIUM -> demand.assessStadiumNeed(census);
-      case NEED_SEAPORT -> demand.assessSeaportNeed(census);
-      case NEED_AIRPORT -> demand.assessAirportNeed(census);
-      default -> {
-        // no demand is capped by the other problems
-      }
     }
   }
 

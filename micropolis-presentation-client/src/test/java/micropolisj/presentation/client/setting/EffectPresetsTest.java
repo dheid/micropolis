@@ -31,7 +31,9 @@ class EffectPresetsTest {
           MapEffect.DARK_WITHOUT_POWER,
           MapEffect.GPU_MINI_MAP,
           MapEffect.MOOD_COLORS,
-          MapEffect.HIGH_CLOUDS);
+          MapEffect.HIGH_CLOUDS,
+          MapEffect.SMOOTH_PIXEL_ART,
+          MapEffect.FLOW_LINES);
 
   @Test
   void keepsNoEffectOnInTheOffPreset() {
@@ -40,7 +42,7 @@ class EffectPresetsTest {
 
   @Test
   void keepsEveryEffectThatIsOnByDefaultButTheDayLightOnInTheHighPreset() {
-    Set<MapEffect> expected = EnumSet.copyOf(MapEffect.onByDefault());
+    Set<MapEffect> expected = EnumSet.copyOf(EffectPresets.onByDefault());
     expected.remove(MapEffect.DAY_LIGHT);
 
     assertThat(EffectPresets.effects(EffectQuality.HIGH))
@@ -49,7 +51,7 @@ class EffectPresetsTest {
 
   @Test
   void keepsTheDayLightOnAfterChoosingTheOffPreset() {
-    assertThat(EffectPresets.applying(EffectQuality.OFF, MapEffect.onByDefault()))
+    assertThat(EffectPresets.applying(EffectQuality.OFF, EffectPresets.onByDefault()))
         .containsExactly(MapEffect.DAY_LIGHT);
   }
 

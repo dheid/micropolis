@@ -2,8 +2,10 @@ package micropolisj.presentation.playtest.command;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.client.setting.MapEffect;
@@ -39,6 +41,19 @@ public record FilmCommand(
     Set<MapEffect> ordered = EnumSet.noneOf(MapEffect.class);
     ordered.addAll(effects);
     return ordered;
+  }
+
+  /**
+   * The commands that change the city as this one did, when it took {@code taken} steps: a replay
+   * carries them out without filming.
+   */
+  public List<Command<?>> replayed(int taken) {
+    List<Command<?>> commands = new ArrayList<>();
+    if (tool != null) {
+      commands.add(tool);
+    }
+    commands.add(new StepCommand(taken, Set.of()));
+    return commands;
   }
 
   @Override

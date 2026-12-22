@@ -42,7 +42,7 @@ public final class CityParts {
   private final CitySettings settings = new CitySettings(cityEvents);
   private final Demand demand = new Demand();
   private final Sprites sprites = new Sprites();
-  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents);
+  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents, settings);
   private final Zones zones;
   private final OverlayScans scans;
   private final CityFinances finances;
@@ -61,7 +61,7 @@ public final class CityParts {
     zones = new Zones(map, powerGrid, growthRate);
     scans = new OverlayScans(map, mapEvents, zones, growthRate, random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);
-    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents);
+    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents, settings::has);
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);

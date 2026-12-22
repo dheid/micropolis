@@ -20,7 +20,7 @@ import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.statistics.FinancialHistory;
 
 /** Money of the city and the funding levels of its departments. */
-public class CityBudget implements BudgetControl, Checkpointed {
+public final class CityBudget implements BudgetControl, Checkpointed {
   /** The results of the past tax years, the latest first. */
   private final List<FinancialHistory> history = new ArrayList<>();
 
@@ -38,6 +38,12 @@ public class CityBudget implements BudgetControl, Checkpointed {
 
   /** Keeps the sum of the three escrows of a loaded city within the range of an int. */
   private static final int MAX_LOADED_ESCROW = MAX_LOADED_FUNDS / 3;
+
+  /**
+   * The loan of the city, reachable here where the player manages the money. It lends nothing until
+   * the finances of the city set their own.
+   */
+  @Getter @Setter private LoanControl loan = new CityLoan(this, () -> false, () -> {});
 
   /** The tax rate the player chose, in percent. */
   @Getter @Setter private int cityTax = DEFAULT_TAX;
@@ -95,6 +101,11 @@ public class CityBudget implements BudgetControl, Checkpointed {
   @Override
   public List<FinancialHistory> getHistory() {
     return Collections.unmodifiableList(history);
+  }
+
+  /** Whether police and fire department both work at full strength. */
+  public boolean hasFullStationStrength() {
+    return policeEffect == FULL_STATION_EFFECT && fireEffect == FULL_STATION_EFFECT;
   }
 
   /** Remembers the result of the tax year that just ended. */

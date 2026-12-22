@@ -11,7 +11,7 @@ class PowerGridTest {
   private final CityParts parts = TownFixture.flatParts(1);
   private final City city = new City(parts);
   private final PowerGrid grid =
-      new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents());
+      new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents(), parts.getSettings());
 
   private void line() {
     for (int x = 10; x < 15; x++) {

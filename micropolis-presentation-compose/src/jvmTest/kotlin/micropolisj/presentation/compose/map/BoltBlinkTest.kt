@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.util.Random
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.timing.ScheduledTask
@@ -9,7 +8,7 @@ import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -39,9 +38,9 @@ class BoltBlinkTest {
     val city = City(Random(1))
     city.budget.totalFunds = 1_000_000
     MicropolisTool.RESIDENTIAL.beginStroke(city.toolTarget, ZONE, ZONE).apply()
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
-    val shown = MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    registerGraphics()
+    val shown =
+      MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
     layer = shown
     motion.start()
     repeat(blinks) {

@@ -2,6 +2,8 @@ package micropolisj.presentation.playtest.command;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import micropolisj.presentation.playtest.command.loan.BorrowCommand;
+import micropolisj.presentation.playtest.command.loan.RepayCommand;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** One command of the protocol, read from a JSON object whose member "command" names it. */
@@ -19,6 +21,8 @@ import micropolisj.presentation.playtest.protocol.CommandException;
   @JsonSubTypes.Type(value = DisasterCommand.class, name = "disaster"),
   @JsonSubTypes.Type(value = TaxCommand.class, name = "tax"),
   @JsonSubTypes.Type(value = FundingCommand.class, name = "funding"),
+  @JsonSubTypes.Type(value = BorrowCommand.class, name = "borrow"),
+  @JsonSubTypes.Type(value = RepayCommand.class, name = "repay"),
   @JsonSubTypes.Type(value = SetCommand.class, name = "set"),
   @JsonSubTypes.Type(value = DifficultyCommand.class, name = "difficulty"),
   @JsonSubTypes.Type(value = StatusCommand.class, name = "status"),

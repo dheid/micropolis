@@ -1,11 +1,11 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.toPixelMap
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -20,8 +20,7 @@ class CarlessAtlasTest {
   }
 
   private fun atlas(withoutCars: Boolean): TileAtlas {
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     return TileAtlas(frames, TileSheets(), TileTints.none(), withoutCars)
   }
 

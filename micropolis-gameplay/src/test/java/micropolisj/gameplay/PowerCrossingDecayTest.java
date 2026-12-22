@@ -94,8 +94,12 @@ class PowerCrossingDecayTest {
   @Test
   void powerStillPassesTheDecayedCrossing() {
     city.getSettings().setMode(GameMode.MODERN);
+    // the test gives the capacity and lists a plant that is not on the map
+    city.getSettings().switchRule(CityRule.SEPARATE_POWER_GRIDS, /* on= */ false);
     cutRoadFunding();
-    PowerGrid grid = new PowerGrid(parts.getMap(), parts.getCensus(), parts.getCityEvents());
+    PowerGrid grid =
+        new PowerGrid(
+            parts.getMap(), parts.getCensus(), parts.getCityEvents(), parts.getSettings());
     parts.getMap().setTile(X - 1, Y, LHPOWER);
     parts.getMap().setTile(X + 1, Y, LHPOWER);
     grid.getPlants().add(new CityLocation(X - 1, Y));

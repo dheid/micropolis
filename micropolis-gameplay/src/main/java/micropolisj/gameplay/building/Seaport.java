@@ -10,6 +10,7 @@ package micropolisj.gameplay.building;
 
 import static micropolisj.foundation.map.TileConstants.PORT;
 
+import micropolisj.foundation.map.Waterfront;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
@@ -35,6 +36,13 @@ final class Seaport extends BuildingBehavior {
   protected void apply() {
     boolean powered = checkZonePower();
     count(CensusCounter.SEAPORT);
+    if (powered) {
+      count(CensusCounter.WORKING_SEAPORT);
+    }
+    // counted whatever the rule says, so that switching it counts at once
+    if (Waterfront.touches(getMap(), getXpos() - 1, getYpos() - 1, SIZE)) {
+      count(CensusCounter.COASTAL_SEAPORT);
+    }
     repairZoneEvery(REPAIR_INTERVAL, PORT, SIZE);
 
     if (powered && !sprites.has(SpriteKind.SHI)) {

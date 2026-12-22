@@ -5,20 +5,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.slider.ValueSlider
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -34,8 +41,10 @@ private const val NO_STEPS = 0
  * The budget form in three sections: the tax rate with the receipts it brings, the funding of the
  * services and the cash flow of the expected and the last years. Changes of the rates reach
  * [onTaxRate] and [onFund] (index in [funds], whole percent) at once; the options stand at the
- * start of the footer. [onApply] continues with the options as they are, [onCancel] takes the
- * changes back (Escape). Enter applies unless a control uses it.
+ * start of the footer. The [loan] section stands after the funding while there is one, and its
+ * buttons call [onBorrow] and [onRepay]. [taxGrowth] says below the tax rate how it moves the
+ * growth of the city, while there is something to say. [onApply] continues with the options as they
+ * are, [onCancel] takes the changes back (Escape). Enter applies unless a control uses it.
  */
 @Composable
 public fun BudgetContent(
@@ -54,6 +63,10 @@ public fun BudgetContent(
   onApply: () -> Unit,
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
+  loan: LoanItems? = null,
+  onBorrow: () -> Unit = {},
+  onRepay: () -> Unit = {},
+  taxGrowth: String? = null,
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
@@ -67,8 +80,9 @@ public fun BudgetContent(
       CheckOption(texts.pauseGame, paused, onPaused)
     },
   ) {
-    TaxSection(texts, taxRate, taxRevenue, onTaxRate)
+    TaxSection(texts, taxRate, taxRevenue, taxGrowth, onTaxRate)
     FundingSection(texts, funds, onFund)
+    if (loan != null) LoanSection(loan, onBorrow, onRepay)
     CashFlowSection(texts.cashFlowSection, balance)
   }
 }
@@ -78,6 +92,7 @@ private fun TaxSection(
   texts: BudgetTexts,
   taxRate: Int,
   taxRevenue: String,
+  taxGrowth: String?,
   onTaxRate: (Int) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
@@ -93,6 +108,10 @@ private fun TaxSection(
       LevelSlider(texts.taxRateHeader, taxRate, MAX_TAX_RATE, MAX_TAX_RATE - 1, onTaxRate)
       Amount("$taxRate%", Modifier.width(LEVEL_WIDTH))
       Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH * 2))
+    }
+    // a screen reader reads the new sentence while the slider keeps the focus
+    if (taxGrowth != null) {
+      Text(taxGrowth, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
   }
 }
@@ -117,6 +136,49 @@ private fun FundingSection(texts: BudgetTexts, funds: List<FundItem>, onFund: (I
         Amount(fund.allocation, Modifier.width(AMOUNT_WIDTH))
       }
     }
+  }
+}
+
+@Composable
+private fun LoanSection(loan: LoanItems, onBorrow: () -> Unit, onRepay: () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+    SectionHeader(loan.title)
+    loan.lines.forEach { line ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(line.label, Modifier.weight(1f))
+        Amount(line.value, Modifier.width(AMOUNT_WIDTH))
+      }
+    }
+    // the rings of the buttons need room, which the space above and below them gives
+    Row(
+      Modifier.padding(top = MicropolisTheme.spacing.s),
+      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    ) {
+      LoanButton(loan.borrow, loan.canBorrow, onBorrow)
+      LoanButton(loan.repay, loan.canRepay, onRepay)
+    }
+  }
+}
+
+/**
+ * An outlined button as the secondary ones of the footer, in the full text color, because the muted
+ * one made it look disabled; a disabled one is dimmed by Material and is no target of the pointer
+ * or of the keyboard.
+ */
+@Composable
+private fun LoanButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+  OutlinedButton(
+    onClick,
+    Modifier.buttonFocusRing(),
+    enabled = enabled,
+    shape = MicropolisTheme.shapes.button,
+    colors =
+      ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+  ) {
+    Text(text)
   }
 }
 

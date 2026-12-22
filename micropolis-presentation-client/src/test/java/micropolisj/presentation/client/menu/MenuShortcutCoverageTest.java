@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -61,6 +62,7 @@ class MenuShortcutCoverageTest {
     Map<Shortcut, Long> uses =
         commands.stream()
             .map(MenuCommand::shortcut)
+            .filter(Objects::nonNull)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 
     assertThat(uses.entrySet()).filteredOn(use -> use.getValue() > 1).isEmpty();

@@ -30,6 +30,71 @@ a general rule, and delete it once it is fixed or no longer true.
   years, so tune thresholds with that in mind.
 - 2026-12-20 – An `ExplosionSprite` may move to its second image before it first reports `spriteMoved`, so half of them
   are never reported with frame 1 – tell a new one by its instance, not by its frame (`MapExplosions`).
+- 2026-12-21 – A new `StateLayout` needs a stored checkpoint `layout-<n>.checkpoint.gz` beside the others for
+  `EarlierLayoutsTest`, and `CheckpointCodecTest` uses the next free number as its unknown layout – raise it with the
+  new layout.
+- 2026-12-21 – The census tests cannot build `CitySettings` (package-private constructor), so the `Advisor` asks the
+  rules through a `Predicate<CityRule>` (`settings::has` in `CityParts`) – do the same for a rule a census class reads.
+- 2026-12-21 – A playtest city starts in the classic mode, and the sample files store no mode (modern look, every rule
+  off) – `set MODERN_MODE` before measuring a modern rule. One playtest step is two `animate()` frames, so ten years
+  are about 15 360 of them.
+- 2026-12-21 – The traffic density saturates at 240 after about five trips on a tile, and the traffic average of the
+  map is large in small towns (`bruce.cty` has no traffic at all) – compare densities where roads are not saturated
+  (`GridTrafficTest` measures the parallel roads only).
+- 2026-12-22 – No induced demand in the modern mode (`InducedTrafficTest`, #1363; four lots, jammed trunk road, parallel
+  road after 4 years, seeds 1–6): the old road eases in the first year (density 201 → 178 of 240 on average, very
+  different from seed to seed) and is full again in the fifth (203 → 202), but the population does not rise with the road
+  (sum 70 without, 68 with; over seeds 1–24 270 and 275). The traffic returns because the town grows to its lots anyway; with
+  twice the lots the trunk road stays saturated with or without the second one.
+- 2026-12-21 – The stored checkpoint of a new `StateLayout` is easiest made with a throwaway test that writes
+  `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
+- 2026-12-22 – Without `TRIPS_USE_ALL_ROADS` every trip and the route the query shows start at the first road cell
+  around the zone; with it `TripStarts` hands all of them to one search. While the rule only helped trips that failed, a
+  new street on the other side of the zones stayed empty beside a jammed one (density 202 and 0; now 106 and 105).
+- 2026-12-22 – A cell of the traffic map holds two by two tiles, so whatever shares a cell shares its value: rails have
+  a grid of their own (`TrafficMap.getRails`), but two roads side by side in one cell still count as one road.
+- 2026-12-22 – A road keeps up with less than one trip per decay step (50 a trip, 24 to 34 a decay), so two streets of
+  equal length both saturate at two trips a step – routing alone cannot clear a road that many zones share.
+- 2026-12-21 – `CensusState` syncs a fixed range of `CensusCounter`s by position, so a new counter stays out of that
+  range and gets a state class and a `StateLayout` of its own (`WorkingCounterState`), or older checkpoints read shifted.
+- 2026-12-21 – The census is cleared at the start of each week and filled band by band by the map scan, so it is
+  complete only from `collectStatistics` on – a phase or test that reads it earlier sees partial counts; use `History`
+  or read after the last band. A `ZoneTown.with` census still holds the counts of its settling ticks, so call
+  `census.clear()` before counting in a test.
+- 2026-12-21 – `VisitGrowthTownTest` runs the modern mode with every rule on and measures growth against the dice, so a
+  new rule that changes growth or draws can break it – switch that rule off there with a comment (STEADY_ZONES,
+  HOUSES_GROW_INTO_BLOCKS, EXACT_SURVEYS are).
+- 2026-12-21 – `set MODERN_MODE` in a playtest turns every rule on, so a playtest cannot measure one rule alone –
+  compare one rule with a headless test that switches only it, or compare the player JARs of the commits before and
+  after it with the same commands: `load` a sample city, `set MODERN_MODE` off and on, 20 years, several seeds. A run
+  takes 5 seconds. Rules add up: the ten of the third round of milestone 37 raised the population of the 20 inhabited
+  sample cities by 17 % (`DISTRICT_CENTERS` alone by 12 %) and the score from 422 to 535.
+- 2026-12-22 – `switchRule` has no effect in a test city before `setMode(GameMode.MODERN)`, because the classic mode has
+  every rule off – set the mode first.
+- 2026-12-22 – `Sprite.move()` can make a ship that exploded visible again, so a test that moves a sprite many times
+  stops as soon as `isVisible()` is false (`CarefulShipTest`).
+- 2026-12-21 – `CityBudget` starts with a city tax of 7, which the survey counts as a problem – survey tests set
+  `setCityTax(0)` first. The population density is always even, so a threshold test uses even values (64 and 66).
+- 2026-12-21 – `PowerGrid.distribute` takes the plants out of the list it is given, and the weekly `PowerGrid.scan`
+  counts nothing in the census (only the map scan and `restore` count plants) – a scan between the weekly ones
+  (`PowerRefresh`) finds the plants itself and keeps its own list, or the weekly scan finds none.
+- 2026-12-21 – The power bit sits on the center tile of a zone only – code that asks about a tile of a zone finds the
+  center through `Tiles.get(tile).getOwnerOffsetX/Y`, with a fallback for tiles without a spec, because
+  `Tiles.require` throws there (tile 960 in `EngineEventsAndBudgetTest.zoneStatusDescribesEveryTile`).
+- 2026-12-22 – The town of `TownFixture` is grown after about five years (8,000 steps) and only wavers from then on, the
+  one of seed 1 even dies out by itself after 42,000 steps, so tests that let 60,000 steps pass were slow and proved
+  less – let a town grow for 10,000 steps, share a grown town that the tests only read, and simulate past 32,768 steps
+  only for the counters of `SimulationClock` that start again there (`CityCheckpointsTest`). `CityCheckpoints.capture`
+  draws a new seed, so a test that continues from a checkpoint to save time sees other numbers than an unbroken run.
+- 2026-12-22 – A zone sends few trips: a residential zone of n houses only in n of 36 steps – a rule that looks at the
+  result of a trip alone hardly works for small zones (`REACHABLE_DESTINATIONS` changed the residents of the sample
+  cities by 0.5 % that way), so it asks `TripCheck` before the zone grows, too.
+- 2026-12-22 – In several sample cities half of the roads decay within ten years, even with a full treasury, unless the
+  departments are funded fully – a measurement of traffic or growth calls `CityBudget.fundRoads(1)`,
+  `fundPoliceStations(1)` and `fundFireStations(1)` first, or it measures the decay (homes and factories without a
+  destination after ten years: about 600 instead of 80).
+- 2026-12-22 – `ZoneCause.NO_ROAD` has two rules behind it, `CHEAPEST_ROUTES` and `ZONES_NEED_ROADS` – a test that expects
+  no `NO_ROAD` in the modern mode switches both off (`ZoneCausesTripsTest`).
 
 ## Compose and its tests
 
@@ -52,11 +117,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
   lookup; a public constant there would be a separate refactoring with its own tests.
 - 2026-12-17 – `lintJvm` of `micropolis-presentation-compose` (Android lint, error `RestrictedApi` for `Density.fontScale`)
-  exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
+  runs only when called by name and with an Android SDK, so it fails in CI but not in a local `build` – avoid restricted Compose APIs (the job `Android check`
   lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
   -A3 'Lint found'` instead of rebuilding.
 - 2026-12-20 – The Android lint of the compose module (`ModifierParameter`: a composable's `Modifier` parameter is named
-  `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
+  `modifier`) fails only the CI job `Android check`, because `build` does not lint – after adding or
   changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
   (half a minute).
 
@@ -140,9 +205,18 @@ a general rule, and delete it once it is fixed or no longer true.
   16 ms frame in between, and the software renderer of `runComposeUiTest` runs the map shader for every pixel of each
   (measured 8 ms per frame for a 120 px map, 33 ms for 240 px, about 0.5 s for the full 1024 × 768 window; the window
   size itself costs nothing). Map and title tests that let seconds pass took up to 50 s alone and hit the 1 minute
-  timeout of `runTest` whenever the machine was busy – put every map that runs more than a few frames into a small
-  `Box` (60–320 dp, `CelebrationOnMapTest`, `TitleDriftTest`), never raise the timeout, and treat a compose test that
-  takes more than a few seconds alone as a finding.
+  timeout of `runTest` whenever the machine was busy – show every map in `SmallMap` (`MapFixture.kt`) as small as the
+  effect allows, never raise the timeout, and treat a compose test that takes more than a second as a finding.
+- 2026-12-22 – 82 of the 1905 compose tests took more than half of the test time, because they drew dozens of frames or
+  the full window, and drew the same comparison picture once per test (JUnit makes a new instance for each test, so
+  `by lazy` in the class shares nothing) – let effects run faster with the `speed` of `SmallMap` (`LocalEffectSpeed`)
+  instead of advancing seconds, keep pictures that several tests compare with in the `companion object`, and check that
+  a test that expects a standing picture fails when `CityMap` ignores the pause.
+- 2026-12-22 – Every `ImageComposeScene` and `runComposeUiTest` makes a font manager that loads all fonts of the system
+  again (about 20 ms of CPU time with 2,000 fonts), so scenes opened only to register the graphics of Compose or to draw on a
+  plain canvas took most of the time of the small rendering tests – call `registerGraphics()`, draw with `picture` or
+  `rendered` (`MapFixture.kt`), which need no scene, share the tile sheets (`CLASSIC_SHEETS`), and check a list of
+  languages or states in one scene that changes its state (`StatusBarWidthTest`) instead of one scene for each.
 - 2026-12-20 – A top-level `private const` in a Kotlin file adds a facade class, which pushed the package `compose.map`
   over the 30 classes of `PackageStructureTest` – put a new constant into a class that exists.
 - 2026-12-20 – A Skia `Bitmap` of `installPixels` (alpha only, `ALPHA_8` or `BGRA_8888`) used as a child shader of a runtime
@@ -226,6 +300,30 @@ a general rule, and delete it once it is fixed or no longer true.
   overlay maps keep their colors, because their legends name exact colors. The shader reads picture coordinates (a
   local matrix scales the picture to the box) and keeps the shader of the picture it last got, so a shimmer frame copies
   no bitmap – a test of it draws `MiniMapShading` straight into a canvas with a phase instead of waiting for the clock.
+- 2026-12-21 – A Kotlin `const val` that refers to a `const val` declared further down in the same file fails with
+  "must be initialized", so a shader source built from constants (`TileShader.kt`) declares the parts before the whole.
+- 2026-12-21 – A rendering test of a new way of sampling stays green against the old code when sharp bilinear has the
+  same property (only two colors, a kept checker pattern); only a measure that tells them apart, such as the largest
+  step of a diagonal, goes red first (#1238).
+- 2026-12-21 – A new `MapEffect` constant breaks the compile of `CityMapState.show` and `CityMapEffectSwitchTest` until
+  both have a branch for it.
+- 2026-12-21 – A `SideEffect` that reads a delegated state must copy it into a local `val` first.
+- 2026-12-21 – A view follows a change of the mode only through `CitySettings` → `optionsChanged()` of the city events
+  (`GraphBoard`) – subscribe to it.
+- 2026-12-21 – A third column in the legend of the graphs narrowed the plot of a small window until `drawYears` coerced
+  into an empty range and threw, and a fourth row of a column does not fit `GRAPHS_HEIGHT` (176) – test a new curve at
+  the narrowest width.
+- 2026-12-21 – A pixel test of the large map must check a pixel away from the query card, which is drawn at the tile of
+  the answer (`CityMapRouteLineTest`).
+- 2026-12-21 – The game ships no font, so a text test measures the system's default: wider DejaVu Sans on the CI
+  runners than Noto Sans locally, and `RulesWrapTest` passed locally and failed in CI – run a test that checks line
+  breaks also with `FONTCONFIG_FILE` pointing to a fontconfig file that prepends `DejaVu Sans` to `sans-serif`.
+- 2026-12-21 – Find a text field in a Compose test with `hasSetTextAction()`, not by its English text, or the test fails
+  in other locales; a text field without a label needs a fixed height (56 dp), or a dialog grows by 2 px while typing.
+- 2026-12-21 – Under strong skipping a composable redraws only for a new parameter – hand it a fresh immutable view
+  record (`RulesView`) after each change, not the mutable model.
+- 2026-12-21 – New events of `RecordingToolFeedback` need a counter of their own, not the `events` list, which
+  `ToolControllerTest` and `ToolControllerChalkTest` expect to stay empty.
 
 ## Coverage gates
 
@@ -249,12 +347,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
   (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `WindowModuleArchitectureTest` moves any class without a platform API to the client.
+  callers with a fake; `FrontEndArchitectureTest` moves any class without a platform API to the client.
 
 ## PMD, SpotBugs and architecture tests
 
 - 2026-12-14 – PMD's `CouplingBetweenObjects` counts only the types of fields, parameters and return values, not
-  those used inside method bodies, and `CityParts` sits exactly at its threshold of 20 and `City` just below it – a
+  those used inside method bodies, and `CityParts` and `City` sit exactly at its threshold of 20 – a
   new type in their signatures has to replace one, moving a call into a helper does not help.
 - 2026-12-14 – `PackageStructureTest`'s `PACKAGES_STAY_SMALL` rule already held the bare `micropolisj.gameplay` package
   at its 30-class limit before issue #503; a new public persistence facade there (`CityRecords` renamed to
@@ -268,7 +366,7 @@ a general rule, and delete it once it is fixed or no longer true.
   after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
   keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
-  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
+  `<module>/build/reports/spotbugs/main.txt`, which `quick-check.sh` prints.
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 - 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
@@ -285,6 +383,43 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – The ArchUnit slices of the client are the first package segment, so `setting` must not use `maplook.*`
   (`setting → maplook → map → game → setting` is a cycle): `MapEffect` lives in `setting`, the gate in `maplook.effect`.
   The dialogs have no scroll of their own, so a long section scrolls inside itself (`EffectRows`).
+- 2026-12-21 – The packages `answer` and `command` of the playtest are at the 30-class limit – new commands and answers
+  go into a package of their topic (`command.loan`, `answer.loan`) with a `package-info.java` and an `opens` in
+  `module-info.java` for Jackson.
+- 2026-12-21 – PMD `NonPrivateMethodCanBeStatic` makes a getter of a client model that reads no state static, so Kotlin
+  calls it on the class (`LoanModel.getStepText()`); helpers of a test class count toward `TooManyMethods`, so shared
+  ones go into a fixture class (`LoanFixture`).
+- 2026-12-21 – A map from every constant of an enum trips PMD `AvoidInstantiatingObjectsInLoops` or Error Prone
+  `EnumOrdinal` when filled by hand – build it with `Maps.toMap(EnumSet.allOf(…), …)`, and read it with
+  `checkNotNull(map.get(…))`, because NullAway takes `Map.get` as nullable.
+- 2026-12-21 – PMD `ShortMethodName` rejects a factory named `of`, PMD `UseVarargs` flags `int[]` parameters of test
+  helpers, and Error Prone `UnusedVariable` and identical branches fail red-phase stubs – let a stub return a constant.
+- 2026-12-21 – A hand-written constructor that stores `CitySettings` gets SpotBugs `EI_EXPOSE_REP2`, a Lombok one does
+  not (`lombok.config` marks it generated) – keep `@RequiredArgsConstructor` (`PollutionSources`), private with a static
+  factory where something has to be computed.
+- 2026-12-21 – `gameplay.building` was at the 30-class limit until #1278 moved `CongestedRoads` to `route`, and
+  `compose.effect` is at 30 too – a new map effect or drawing goes into a package of its topic (`compose.flow`,
+  `compose.route`).
+- 2026-12-21 – A new `query.*` fragment key must join `FRAGMENTS` of `TextStyleTest`, and a translation must carry the
+  same `choice` placeholders as the English text (`BundleCompletenessTest`), ja and zh_CN included.
+- 2026-12-21 – `CityFileSections` sits at the cyclomatic limit of 9 – a new section gets a class of its own
+  (`TrafficHistorySection`, `BudgetSection`).
+- 2026-12-21 – `TextStyleTest` wants Title Case in rule titles, prepositions of four letters included ("From"); Error
+  Prone `BooleanParameter` wants `/* rule= */ true` at a boolean argument; PMD wants the imported constants of
+  `TileConstants` and the fields of a class before its methods.
+- 2026-12-21 – The root package `micropolisj.gameplay` holds exactly 30 classes (`packagesStaySmall`) and `CityParts`
+  sits at `CouplingBetweenObjects` – a new service goes into a subpackage (`power`) and is built where it is used.
+- 2026-12-21 – Error Prone `ImmutableEnumChecker` forbids a `List` field in an enum (return it from a `switch` with
+  `ImmutableList.of`, as `PieKind` and `RuleGroup` do), `InconsistentOverloads` forbids overloads with another order
+  of parameters, and PMD `AccessorNaming` turns a method that only assigns a field into a Lombok `@Setter`.
+- 2026-12-21 – PMD `ExcessiveImports` counts static imports too – refer to many enum constants as `CityRule.X`.
+- 2026-12-22 – PMD `TooManyMethods` leaves out `get`, `is`, `has` and `set` methods, but counts those named `can…` –
+  name a predicate of a class at the limit `is…` (`GrowthZone` is at the limit).
+- 2026-12-22 – PMD `ExcessivePublicCount` counts the constants of an enum (limit 45), so `CityRule` carries the one
+  justified suppression – a new rule needs none. A public constructor that stores a `CityMap` gets SpotBugs
+  `EI_EXPOSE_REP2`; take the read-only `TileView` instead (`SeparateGrids`).
+- 2026-12-22 – A new rule changes the hit counts of `RulesModelSearchTest` and `RulesSearchTest` when its texts contain
+  "fire", the word they search for – run both after adding a rule; `quick-check.sh` of the engine does not.
 
 ## Performance
 
@@ -308,6 +443,12 @@ a general rule, and delete it once it is fixed or no longer true.
   rest is drawing the chunks), so a tint that changes with the time of the day would stutter at fast speed; the light of the
   day is mixed in the tile shader between the cached atlases of the four phases (`MapLayer.lightAtlas`, `lightMix`), which
   costs no layer and no atlas per step (#1204)
+- 2026-12-21 – `ScanAllocationTest` passed in full builds (cache, other forks warming the JIT) for several merges while
+  it failed alone: a `new CityLocation` per plant and an unmodifiable view with its iterator per bridge allocated in
+  every scan (#1321 to d78f8324) – after a change to the map scan run it alone with `-p micropolis-gameplay test
+  --tests ScanAllocationTest --rerun`.
+- 2026-12-21 – A for-each loop over an `ArrayList` allocates an iterator, enough to break the 100-byte budget of a
+  scan (`PowerRefreshAllocationTest`), and PMD `ForLoopCanBeForeach` forbids the index loop – remove the loop instead.
 
 ## Build, CI and packaging
 
@@ -360,8 +501,11 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Tools for agents
 
-- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
-  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
+- 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
+  reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
+  `NO TEST MATCHED --tests` means a green build that checked nothing.
+- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` lets Error Prone fix the mechanical
+  findings, prints the others of the compiler, PMD and SpotBugs and then runs the tests (and the coverage gate, without `--tests`) of one module, with
   `--arch` also the architecture tests of distribution – run it after each larger step
   instead of waiting for `build`. The Kotlin compose module has no PMD or `test` task, so the script runs its `build`.
 - 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a
@@ -401,7 +545,7 @@ a general rule, and delete it once it is fixed or no longer true.
   drift (`PERIOD_MILLIS`), which is a whole number of the 128-tile noise patterns along both axes (wind 0.8/0.6), so the clock
   wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
   find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
-  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests advance seconds, not minutes.
+  every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests raise the `speed` of `SmallMap`.
 - 2026-12-21 – The calm zoom-out (`ZoomOutSampling`, `area` of `TILE_MAP_SHADER`) averages in linear light over a grid of
   taps inside the footprint of the screen pixel (`1 / scale` pixels of the tile pictures); the shader's `pixelAt` is the
   one place every tap goes through, so the other effects work at every zoom. Test it with a hand-made atlas and tile
@@ -427,3 +571,13 @@ a general rule, and delete it once it is fixed or no longer true.
   `offset` uniform, so a test of the parallax draws `drawHighClouds` over an empty picture and compares alpha only (over tiles the
   blend depends on the ground). The strength comes from the device matrix at draw time (`tile * hypot`), as in `isZoomedOut`; photos
   are never smaller than 16 pixels a tile, so they stay clear.
+- 2026-12-21 – Branches that all append to the ResourceBundles conflict at every rebase – rebase with
+  `*.properties merge=union` in `$(git rev-parse --git-common-dir)/info/attributes`, remove the line afterwards, and
+  check that the `# TODO translate` lines of bn and hi survived, because twice they did not.
+- 2026-12-21 – `sd` reads `$name` in a Kotlin string template as a capture group – use `sd -F` for Kotlin.
+- 2026-12-21 – `gh issue view --comments` printed nothing in one agent session – `gh issue view <n> --json comments`
+  works.
+- 2026-12-21 – `quick-check.sh micropolis-presentation-compose` does not run PMD of the client module, so a finding in a
+  new client class shows only in its own module run – run `quick-check.sh` for every module the change touches.
+- 2026-12-22 – `git reset --soft <milestone branch>` to squash commits takes back what the branch gained since the start
+  of the work, without a message – rebase first, then squash, and read `git diff --stat <milestone branch>`.

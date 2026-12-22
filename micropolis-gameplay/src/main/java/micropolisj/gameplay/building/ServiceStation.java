@@ -11,6 +11,7 @@ package micropolisj.gameplay.building;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.overlay.StationCoverage;
+import micropolisj.gameplay.route.TripRoads;
 
 /**
  * A station that covers its surroundings. Without power or road access it works half as well each.
@@ -20,7 +21,7 @@ abstract class ServiceStation extends BuildingBehavior {
   private static final int REPAIR_INTERVAL = 8;
   private static final int SIZE = 3;
 
-  private final TrafficGen traffic;
+  private final TripRoads roads;
   private final CensusCounter counter;
   private final char center;
 
@@ -29,7 +30,7 @@ abstract class ServiceStation extends BuildingBehavior {
 
   ServiceStation(CityParts parts, CensusCounter counter, char center, StationCoverage coverage) {
     super(parts);
-    traffic = new TrafficGen(parts);
+    roads = new TripRoads(parts.getMap());
     this.coverage = coverage;
     this.counter = counter;
     this.center = center;
@@ -42,7 +43,7 @@ abstract class ServiceStation extends BuildingBehavior {
     repairZoneEvery(REPAIR_INTERVAL, center, SIZE);
 
     int strength = powered ? fundedEffect() : fundedEffect() / 2;
-    if (!traffic.findPerimeterRoad(getXpos(), getYpos())) {
+    if (roads.startAround(getXpos(), getYpos()) < 0) {
       strength /= 2;
     }
     coverage.addStation(getXpos(), getYpos(), strength);

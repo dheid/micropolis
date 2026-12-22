@@ -16,9 +16,6 @@ enum GrowthDecision {
   SHRINK,
   STAY;
 
-  /** Scores at or below the negated limit never grow, scores at or above it never shrink. */
-  private static final int SCORE_LIMIT = 350;
-
   /** Distance from zero that a random number must overcome, about 40% of its range. */
   private static final int THRESHOLD = 26_380;
 
@@ -28,12 +25,14 @@ enum GrowthDecision {
   /**
    * Draws at most one number for growth and then at most one for shrinking, and none for what the
    * score rules out, so that the sequence of random numbers is that of the original.
+   *
+   * @param bandWidth scores at or below its negation never grow, scores at or above it never shrink
    */
-  static GrowthDecision decide(int score, boolean mayGrow, RandomGenerator random) {
-    if (mayGrow && score > -SCORE_LIMIT && score - THRESHOLD > draw(random)) {
+  static GrowthDecision decide(int score, boolean mayGrow, int bandWidth, RandomGenerator random) {
+    if (mayGrow && score > -bandWidth && score - THRESHOLD > draw(random)) {
       return GROW;
     }
-    if (score < SCORE_LIMIT && score + THRESHOLD < draw(random)) {
+    if (score < bandWidth && score + THRESHOLD < draw(random)) {
       return SHRINK;
     }
     return STAY;

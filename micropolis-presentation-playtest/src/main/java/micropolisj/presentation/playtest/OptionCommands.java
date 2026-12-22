@@ -3,6 +3,8 @@ package micropolisj.presentation.playtest;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.LoanControl;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityOption;
@@ -11,6 +13,7 @@ import micropolisj.presentation.playtest.answer.Department;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.DifficultyChange;
 import micropolisj.presentation.playtest.answer.SettingChange;
+import micropolisj.presentation.playtest.answer.loan.LoanOutcome;
 import micropolisj.presentation.playtest.control.CityDecisions;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
@@ -40,6 +43,28 @@ final class OptionCommands implements CityDecisions {
       case POLICE -> city.budget().setPolicePercent(share);
     }
     return CityReport.budget(city.reported());
+  }
+
+  @Override
+  public LoanOutcome borrow(int amount) throws CommandException {
+    PlayedParts city = played.current();
+    Range.require(amount, 1, Integer.MAX_VALUE);
+    if (!city.settings().has(CityRule.MUNICIPAL_LOAN)) {
+      throw new CommandException("The rule " + CityRule.MUNICIPAL_LOAN + " is off");
+    }
+    LoanControl loan = city.budget().getLoan();
+    int before = loan.getDebt();
+    loan.borrow(amount);
+    return new LoanOutcome(loan.getDebt() - before, loan.getDebt());
+  }
+
+  @Override
+  public LoanOutcome repay(int amount) throws CommandException {
+    LoanControl loan = played.current().budget().getLoan();
+    Range.require(amount, 1, Integer.MAX_VALUE);
+    int before = loan.getDebt();
+    loan.repay(amount);
+    return new LoanOutcome(before - loan.getDebt(), loan.getDebt());
   }
 
   @Override

@@ -15,11 +15,17 @@ import static micropolisj.foundation.map.TileConstants.LHTHR;
 import static micropolisj.foundation.map.TileConstants.RESCLR;
 import static micropolisj.foundation.map.TileConstants.isRail;
 import static micropolisj.foundation.map.TileConstants.isResidentialClear;
+import static micropolisj.foundation.map.TileConstants.isResidentialZoneAny;
 import static micropolisj.foundation.map.TileConstants.isRoadAny;
+import static micropolisj.foundation.map.TileConstants.isRubble;
 
 import java.util.random.RandomGenerator;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.map.TileSpec;
+import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.setting.CityRule;
 
 /** The single houses of a residential zone, each on one of the tiles around its center. */
 @RequiredArgsConstructor
@@ -47,6 +53,7 @@ final class ResidentialLots {
 
   private final CityMap map;
   private final RandomGenerator random;
+  private final CitySettings settings;
 
   /** Builds a house on the best lot, preferably one next to roads or rails. */
   void buildHouse(int xpos, int ypos, int value) {
@@ -113,7 +120,7 @@ final class ResidentialLots {
    *     taken or off the map
    */
   private int scoreLot(int x, int y) {
-    if (!map.testBounds(x, y) || !isFree(map.getTile(x, y))) {
+    if (!map.testBounds(x, y) || !isFree(x, y)) {
       return TAKEN;
     }
 
@@ -131,8 +138,29 @@ final class ResidentialLots {
     return score;
   }
 
-  private static boolean isFree(int tile) {
-    return tile == DIRT || isResidentialClear(tile);
+  /**
+   * Bare land and the tiles of an empty zone; with the rule that ruined zones regrow, also rubble
+   * and what is left of a destroyed large residential building.
+   */
+  private boolean isFree(int x, int y) {
+    int tile = map.getTile(x, y);
+    if (tile == DIRT || isResidentialClear(tile)) {
+      return true;
+    }
+    return settings.has(CityRule.RUINED_ZONES_REGROW) && (isRubble(tile) || isLeftover(x, y, tile));
+  }
+
+  /** A tile of a large residential building whose center no longer stands where it belongs. */
+  private boolean isLeftover(int x, int y, int tile) {
+    TileSpec spec = Tiles.require(tile);
+    TileSpec owner = spec.getOwner();
+    if (owner == null || !isResidentialZoneAny(tile)) {
+      return false;
+    }
+    int centerX = x - spec.getOwnerOffsetX();
+    int centerY = y - spec.getOwnerOffsetY();
+    return !map.testBounds(centerX, centerY)
+        || map.getTile(centerX, centerY) != owner.getTileNumber();
   }
 
   private void placeHouse(int x, int y, int value) {

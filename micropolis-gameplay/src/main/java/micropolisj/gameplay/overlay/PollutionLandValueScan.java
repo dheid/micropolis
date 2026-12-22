@@ -12,6 +12,8 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.getPollutionValue;
 import static micropolisj.foundation.map.TileConstants.isConstructed;
+import static micropolisj.foundation.map.TileConstants.isFountain;
+import static micropolisj.foundation.map.TileConstants.isPublicBuilding;
 
 import java.util.random.RandomGenerator;
 import lombok.AccessLevel;
@@ -31,6 +33,10 @@ import micropolisj.gameplay.state.StateCursor;
 final class PollutionLandValueScan implements Checkpointed {
 
   private static final int TERRAIN_VALUE = 15;
+
+  /** A block of a hospital, church or stadium counts like a block of woods. */
+  private static final int PUBLIC_BUILDING_VALUE = 15;
+
   private static final int MAX_POLLUTION = 255;
   private static final int NEGATIVE_POLLUTION_REPLACEMENT = 250;
   private static final int BASE_LAND_VALUE = 34;
@@ -40,6 +46,8 @@ final class PollutionLandValueScan implements Checkpointed {
 
   private final CityMap map;
   private final PopulationDensityScan population;
+  private final RailNoise railNoise;
+  private final DistrictCenters districts;
   private final RandomGenerator random;
   private final CitySettings settings;
 
@@ -65,14 +73,17 @@ final class PollutionLandValueScan implements Checkpointed {
   PollutionLandValueScan(
       CityMap map,
       PopulationDensityScan population,
+      OverlayView trains,
       RandomGenerator random,
       CitySettings settings) {
     this.map = map;
     this.population = population;
+    railNoise = new RailNoise(trains, settings);
     this.random = random;
     this.settings = settings;
     int width = map.getWidth();
     int height = map.getHeight();
+    districts = new DistrictCenters(width, height);
     pollution = new OverlayGrid(width, height, OverlayGrid.HALF);
     landValue = new OverlayGrid(width, height, OverlayGrid.HALF);
     terrain = new OverlayGrid(width, height, OverlayGrid.QUARTER);
@@ -97,6 +108,9 @@ final class PollutionLandValueScan implements Checkpointed {
    */
   void scan(OverlayView crime) {
     features.clear();
+    if (settings.has(CityRule.DISTRICT_CENTERS)) {
+      districts.find(map);
+    }
     int total = 0;
     int count = 0;
     int size = landValue.getCellSize();
@@ -143,6 +157,8 @@ final class PollutionLandValueScan implements Checkpointed {
     int top = row * size;
     int level = 0;
     boolean developed = false;
+    boolean valuedBuildings = settings.has(CityRule.VALUED_PUBLIC_BUILDINGS);
+    boolean greenFountains = settings.has(CityRule.FOUNTAINS_ARE_GREEN);
 
     for (int x = left; x < left + size; x++) {
       for (int y = top; y < top + size; y++) {
@@ -154,7 +170,8 @@ final class PollutionLandValueScan implements Checkpointed {
           features.add(left, top, TERRAIN_VALUE);
           continue;
         }
-        level += getPollutionValue(tile);
+        addValuedFeatures(tile, left, top, valuedBuildings, greenFountains);
+        level += getPollutionValue(tile) + railNoise.pollutionOf(tile, x, y);
         developed |= isConstructed(tile);
       }
     }
@@ -166,9 +183,26 @@ final class PollutionLandValueScan implements Checkpointed {
     return developed;
   }
 
+  /**
+   * The public buildings and, with their rule, the fountains of a block add land value like woods.
+   */
+  private void addValuedFeatures(
+      int tile, int left, int top, boolean valuedBuildings, boolean greenFountains) {
+    if (valuedBuildings && isPublicBuilding(tile)) {
+      features.add(left, top, PUBLIC_BUILDING_VALUE);
+    }
+    if (greenFountains && isFountain(tile)) {
+      features.add(left, top, TERRAIN_VALUE);
+    }
+  }
+
   private int rate(int column, int row, int crime) {
     int size = landValue.getCellSize();
-    int value = (BASE_LAND_VALUE - population.distanceFromCenter(column, row)) * 4;
+    int distance = population.distanceFromCenter(column, row);
+    if (settings.has(CityRule.DISTRICT_CENTERS)) {
+      distance = Math.min(distance, districts.distanceAt(column * size, row * size));
+    }
+    int value = (BASE_LAND_VALUE - distance) * 4;
     value += terrain.valueAt(column * size, row * size);
     value -= pollution.cellAt(column, row);
     if (crime > HIGH_CRIME) {

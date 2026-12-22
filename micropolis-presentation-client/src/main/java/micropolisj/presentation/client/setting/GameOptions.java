@@ -101,7 +101,7 @@ public record GameOptions(
         GameMode.DEFAULT,
         /* switchedOff= */ Set.of(),
         EffectQuality.HIGH,
-        /* effectsOn= */ MapEffect.onByDefault());
+        /* effectsOn= */ EffectPresets.onByDefault());
   }
 
   public GameOptions withDifficultyAndZoom(int newDifficulty, int newZoom) {

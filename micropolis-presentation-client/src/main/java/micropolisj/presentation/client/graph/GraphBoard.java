@@ -10,9 +10,13 @@ package micropolisj.presentation.client.graph;
 
 import com.google.common.base.Preconditions;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.statistics.HistoryView;
 import micropolisj.gameplay.view.CityEventSource;
 
@@ -27,19 +31,42 @@ public final class GraphBoard {
   private final CensusListener census = new CensusListener(this::notifyListeners);
   private HistoryView history;
   private CityEventSource events;
+  private BooleanSupplier modern;
   private TimePeriod period = TimePeriod.TEN_YEARS;
 
-  public GraphBoard(HistoryView history, CityEventSource events) {
+  /**
+   * A board of a city whose mode {@code modern} tells each time, because the player can change it;
+   * the curves that exist only in the modern mode follow it.
+   */
+  public GraphBoard(HistoryView history, CityEventSource events, BooleanSupplier modern) {
     this.history = Preconditions.checkNotNull(history);
     this.events = Preconditions.checkNotNull(events);
+    this.modern = Preconditions.checkNotNull(modern);
     events.subscribe(census);
   }
 
-  /** Shows the history of another city and lets go of the previous one. */
+  /** A board of a classic city, which has no traffic curve. */
+  public GraphBoard(HistoryView history, CityEventSource events) {
+    this(history, events, () -> false);
+  }
+
+  /** Tells whether the city of {@code settings} plays in the modern mode, asked each time. */
+  public static BooleanSupplier modeOf(CitySettings settings) {
+    return () -> settings.getOptions().mode() == GameMode.MODERN;
+  }
+
+  /** Shows the history of a classic city and lets go of the previous one. */
   public void showCity(HistoryView nextHistory, CityEventSource nextEvents) {
+    showCity(nextHistory, nextEvents, () -> false);
+  }
+
+  /** Shows the history of another city and lets go of the previous one. */
+  public void showCity(
+      HistoryView nextHistory, CityEventSource nextEvents, BooleanSupplier nextModern) {
     events.unsubscribe(census);
     history = Preconditions.checkNotNull(nextHistory);
     events = Preconditions.checkNotNull(nextEvents);
+    modern = Preconditions.checkNotNull(nextModern);
     events.subscribe(census);
     notifyListeners();
   }
@@ -64,7 +91,21 @@ public final class GraphBoard {
 
   /** What the graphs show now. */
   public GraphView view() {
-    return GraphPlot.plot(history, period, selected);
+    List<GraphData> offered = available();
+    Set<GraphData> shown = EnumSet.noneOf(GraphData.class);
+    for (GraphData data : selected) {
+      if (offered.contains(data)) {
+        shown.add(data);
+      }
+    }
+    return GraphPlot.plot(history, period, shown, offered);
+  }
+
+  private List<GraphData> available() {
+    boolean isModern = modern.getAsBoolean();
+    return Arrays.stream(GraphData.values())
+        .filter(data -> isModern || !data.isModernOnly())
+        .toList();
   }
 
   /** Has {@code listener} called whenever {@link #view()} may have changed; returns the undo. */

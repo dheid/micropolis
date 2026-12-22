@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.Set;
+import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
@@ -25,7 +26,7 @@ class CityOptionsTest {
                 /* autoBudget= */ false,
                 /* autoGo= */ false,
                 Speed.NORMAL,
-                /* noDisasters= */ false,
+                /* noDisasters= */ true,
                 0,
                 GameMode.CLASSIC,
                 Set.of()));
@@ -78,6 +79,7 @@ class CityOptionsTest {
             /* chronicle= */ null,
             GameMode.CLASSIC,
             Set.of(),
+            LoanBalance.NONE,
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))

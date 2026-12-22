@@ -8,11 +8,14 @@
 
 package micropolisj.gameplay.census;
 
+import java.util.function.Predicate;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.economy.TaxAppeal;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.statistics.History;
 
 /**
@@ -20,19 +23,8 @@ import micropolisj.gameplay.statistics.History;
  * a missing building stops one of them from growing.
  */
 public final class Demand implements DemandView {
-  private static final int MAX_RES_VALVE = 2000;
   private static final int MAX_COM_VALVE = 1500;
   private static final int MAX_IND_VALVE = 1500;
-
-  /** How fast the demand follows the ratio of projected to present population. */
-  private static final int VALVE_SPEED = 600;
-
-  private static final double MAX_RATIO = 2.0;
-
-  private static final int[] TAX_TABLE = {
-    200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
-    -500, -550, -600
-  };
 
   /** The population as of the last update of the valves. */
   @Getter @Setter private int totalPopulation;
@@ -57,22 +49,21 @@ public final class Demand implements DemandView {
   }
 
   /** Moves the valves towards the population the job and housing market would support. */
-  public void update(CensusView census, History history, int taxEffect, int gameLevel) {
+  public void update(
+      CensusView census, History history, int taxEffect, int gameLevel, Predicate<CityRule> rules) {
     totalPopulation = countPopulation(census);
-    DemandForecast forecast = DemandForecast.forecast(census, history, gameLevel);
-    int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
+    DemandForecast forecast =
+        DemandForecast.forecast(census, history, gameLevel, PortTrade.countedIn(census, rules));
+    int taxBonus = TaxAppeal.bonus(taxEffect, gameLevel);
 
-    resValve = moved(resValve, forecast.residential(), taxBonus);
-    comValve = moved(comValve, forecast.commercial(), taxBonus);
-    indValve = moved(indValve, forecast.industrial(), taxBonus);
+    ValveStep step =
+        rules.test(CityRule.DEMAND_TURNS_QUICKLY) ? ValveMovement::turned : ValveMovement::moved;
+    resValve = step.apply(resValve, forecast.residential(), taxBonus);
+    comValve = step.apply(comValve, forecast.commercial(), taxBonus);
+    indValve = step.apply(indValve, forecast.industrial(), taxBonus);
 
     clampValves();
     applyCaps();
-  }
-
-  /** The fraction is cut off from the new valve, not from its change, as in the original. */
-  private static int moved(int valve, double ratio, int taxBonus) {
-    return (int) (valve + (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus);
   }
 
   private void clampValves() {
@@ -93,22 +84,16 @@ public final class Demand implements DemandView {
     }
   }
 
-  void assessStadiumNeed(CensusView census) {
-    resCap =
-        census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500
-            && census.get(CensusCounter.STADIUM) == 0;
+  void assessStadiumNeed(CensusView census, CensusCounter stadium) {
+    resCap = census.get(CensusCounter.RESIDENTIAL_POPULATION) > 500 && census.get(stadium) == 0;
   }
 
-  void assessSeaportNeed(CensusView census) {
-    indCap =
-        census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70
-            && census.get(CensusCounter.SEAPORT) == 0;
+  void assessSeaportNeed(CensusView census, CensusCounter seaport) {
+    indCap = census.get(CensusCounter.INDUSTRIAL_POPULATION) > 70 && census.get(seaport) == 0;
   }
 
-  void assessAirportNeed(CensusView census) {
-    comCap =
-        census.get(CensusCounter.COMMERCIAL_POPULATION) > 100
-            && census.get(CensusCounter.AIRPORT) == 0;
+  void assessAirportNeed(CensusView census, CensusCounter airport) {
+    comCap = census.get(CensusCounter.COMMERCIAL_POPULATION) > 100 && census.get(airport) == 0;
   }
 
   /** Takes over the valves of a city file, which is untrusted. */

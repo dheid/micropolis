@@ -2,12 +2,15 @@ package micropolisj.presentation.client.budget;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Random;
+import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
 /** The model shows the rates the player chose, because a front end without entries reads them. */
 class BudgetModelChosenRatesTest {
   private final RecordingBudget budget = new RecordingBudget();
-  private final BudgetModel model = new BudgetModel(budget, budget::forecast);
+  private final BudgetModel model =
+      new BudgetModel(budget, budget::forecast, new City(new Random(1)).getSettings()::getOptions);
 
   @Test
   void showsTheChosenTaxRate() {

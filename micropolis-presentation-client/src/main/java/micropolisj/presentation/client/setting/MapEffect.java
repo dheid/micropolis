@@ -1,9 +1,7 @@
 package micropolisj.presentation.client.setting;
 
-import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -118,27 +116,26 @@ public enum MapEffect {
    * drift with the clouds of the cloud shadows and stand still with reduced motion, so {@code
    * animates} is false: the layer stays, only its drift stops.
    */
-  HIGH_CLOUDS("high_clouds", GpuUse.REQUIRED, /* animates= */ false);
+  HIGH_CLOUDS("high_clouds", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * Zoomed in, the pixel art is redrawn with smooth edges by the xBR upscaler of the tile shader,
+   * the sprites by one of their own (#1238); the dithered woods stay sharp bilinear.
+   */
+  SMOOTH_PIXEL_ART("smooth_pixel_art", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * Bright dashes run along the busy roads of the traffic map shown on the small map, fast where
+   * the traffic flows and slowly, close together, where it jams (#1230). With reduced motion or a
+   * paused game they stand still and their spacing still shows the density, so {@code animates} is
+   * false: the map checks the motion itself and runs no frame loop then.
+   */
+  FLOW_LINES("flow_lines", GpuUse.REQUIRED, /* animates= */ false);
 
   /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
   private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK);
 
-  /**
-   * The night look and the change of the time of day change how the whole city looks, so no quality
-   * preset decides on them.
-   */
-  private static final Set<MapEffect> NO_PRESET = EnumSet.of(NIGHT_LOOK, DAY_LIGHT);
-
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
-
-  /** The effects that are on until the player switches them off. */
-  public static Set<MapEffect> onByDefault() {
-    return Arrays.stream(values())
-        .filter(MapEffect::isOnByDefault)
-        .collect(Collectors.toUnmodifiableSet());
-  }
 
   /**
    * Whether the effect is on until the player switches it off: every effect in the modern mode,
@@ -146,14 +143,6 @@ public enum MapEffect {
    */
   public boolean isOnByDefault() {
     return !OFF_BY_DEFAULT.contains(this);
-  }
-
-  /**
-   * Whether a quality preset decides on the effect: every effect that is on by default, but the
-   * ones that change the look of the whole city, which stay as the player set them.
-   */
-  public boolean isPreset() {
-    return isOnByDefault() && !NO_PRESET.contains(this);
   }
 
   /** The key of the text that names the switch of the effect. */

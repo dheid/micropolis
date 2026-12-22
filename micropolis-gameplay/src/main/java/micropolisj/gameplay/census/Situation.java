@@ -14,7 +14,12 @@ import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.economy.CityBudget;
 
 /** Everything an {@link Advice} is judged by. */
-record Situation(CensusView census, CityBudget budget, Demand demand, CityCondition city) {
+record Situation(
+    CensusView census,
+    CityBudget budget,
+    Demand demand,
+    CityCondition city,
+    boolean railsCountAsRoads) {
 
   /** What the original counts as the jobs of one unit of commercial or industrial population. */
   private static final int JOBS_PER_POPULATION_UNIT = 8;
@@ -28,6 +33,12 @@ record Situation(CensusView census, CityBudget budget, Demand demand, CityCondit
     return census.get(CensusCounter.RESIDENTIAL_ZONE)
         + census.get(CensusCounter.COMMERCIAL_ZONE)
         + census.get(CensusCounter.INDUSTRIAL_ZONE);
+  }
+
+  /** The tiles that connect zones: roads, and rails too when they count as roads. */
+  int connectionCount() {
+    int roads = census.get(CensusCounter.ROAD);
+    return railsCountAsRoads ? roads + census.get(CensusCounter.RAIL) : roads;
   }
 
   boolean hasNo(CensusCounter first, CensusCounter... others) {

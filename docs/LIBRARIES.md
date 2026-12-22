@@ -126,3 +126,15 @@ only Swedish keeps its `kr`. Years of the date and graphs stay ungrouped, becaus
 | JDK `NumberFormat` (CLDR)    | used; Bengali shows Bengali digits (CLDR default of `bn`), Hindi shows Latin digits with western grouping            |
 | ICU4J (lakh/crore for Hindi) | not taken: a large dependency for one grouping rule that the JDK cannot do; reconsider when Hindi players ask for it |
 
+### Pixel-art upscaler of the modern mode ([#1238](https://github.com/dheid/micropolis/issues/1238), checked 2026-12-21)
+
+The tile shader redraws the zoomed-in map with smooth edges. No library does this inside our own SkSL tile shader, so
+the shader code of a published upscaler is ported; the three candidates were drawn side by side at 2, 3 and 4 times the
+size and the maintainer chose by looking (step 1 of the issue).
+
+|                                                                               Candidate                                                                                |                                                                                                                              Decision                                                                                                                              |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| xBR-lv2, corner C (Hyllian), `edge-smoothing/xbr/shaders/xbr-lv2-standalone.slang` of [libretro/slang-shaders](https://github.com/libretro/slang-shaders), MIT license | used: ported to SkSL as `XBR_LV2` in `TileShader.kt`, license and changes of the port next to it; one pass at any scale, 21 reads per screen pixel; the dithered woods fall back to sharp bilinear (`UpscaleChoice`), because xBR turns their checker into streaks |
+| MMPX (McGuire and Gagiu 2021, MIT reference code)                                                                                                                      | not chosen in the comparison; a 2x magnifier only, so other scales need a second pass or nearest scaling                                                                                                                                                           |
+| Scale2x/EPX (Mazzoleni), Scale3x                                                                                                                                       | not chosen in the comparison; fixed factors of 2 and 3 only                                                                                                                                                                                                        |
+

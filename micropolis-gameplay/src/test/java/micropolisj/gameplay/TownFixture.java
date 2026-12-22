@@ -17,16 +17,13 @@ public final class TownFixture {
     return new City(flatParts(seed));
   }
 
-  /** The parts of a city as {@link #flatCity} makes it. */
+  /**
+   * The parts of a city as {@link #flatCity} makes it. Disasters are switched on, unlike in a new
+   * city, so that tests and golden masters see them.
+   */
   public static CityParts flatParts(long seed) {
-    CityParts parts = new CityParts(new Random(seed));
-    CityMap map = parts.getMap();
-    for (int y = 0; y < map.getHeight(); y++) {
-      for (int x = 0; x < map.getWidth(); x++) {
-        map.setTile(x, y, TileConstants.DIRT);
-      }
-    }
-    parts.getFinances().getBudget().setTotalFunds(1_000_000);
+    CityParts parts = FlatParts.drawing(new Random(seed));
+    parts.getSettings().toggleDisasters();
     return parts;
   }
 

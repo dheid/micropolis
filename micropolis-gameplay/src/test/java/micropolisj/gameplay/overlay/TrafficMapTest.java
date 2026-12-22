@@ -66,6 +66,6 @@ class TrafficMapTest {
     landValue.setCell(0, 0, 1);
 
     // four tiles with 100 each, divided by five as in the original, times 2.4
-    assertThat(traffic.average(landValue, 8, 8)).isEqualTo(192);
+    assertThat(TrafficMap.average(traffic.getDensity(), landValue, 8, 8)).isEqualTo(192);
   }
 }

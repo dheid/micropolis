@@ -20,9 +20,11 @@ public final class TaxCollector {
   public static final int TAXFREQ = 48;
 
   private final CityBudget budget;
+  private final CityLoan loan;
 
-  /** Books one week of the given yearly numbers. */
+  /** Books one week of the given yearly numbers and the interest of the debt of that week. */
   public void collectPartial(BudgetNumbers numbers) {
+    loan.accrueWeek();
     budget.setTaxFund(budget.getTaxFund() + numbers.getTaxIncome());
     budget.setRoadFundEscrow(budget.getRoadFundEscrow() - numbers.getRoadFunded());
     budget.setFireFundEscrow(budget.getFireFundEscrow() - numbers.getFireFunded());
@@ -46,7 +48,8 @@ public final class TaxCollector {
    * Pays the saved up year into the funds and returns its entry for the history.
    *
    * <p>The expenses were booked while the money was there, but the player may have spent it since,
-   * so the city pays no more than it has and the funds never drop below zero.
+   * so the city pays no more than it has and the funds never drop below zero. The services come
+   * first: the interest of a loan is paid from what is left, and the rest is added to the debt.
    */
   public FinancialHistory collect(int cityTime) {
     int revenue = budget.getTaxFund() / TAXFREQ;
@@ -54,6 +57,10 @@ public final class TaxCollector {
         -(budget.getRoadFundEscrow() + budget.getFireFundEscrow() + budget.getPoliceFundEscrow())
             / TAXFREQ;
     int expenses = Math.min(booked, budget.getTotalFunds() + revenue);
+
+    int cashBeforeInterest = budget.getTotalFunds() + revenue - expenses;
+    int interest = loan.chargeInterest(Math.max(0, cashBeforeInterest));
+    expenses += interest;
 
     budget.setCashFlow(revenue - expenses);
     budget.setTotalFunds(budget.getTotalFunds() + budget.getCashFlow());

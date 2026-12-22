@@ -3,6 +3,7 @@ package micropolisj.gameplay.census;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
+import micropolisj.gameplay.view.TripStatistics;
 
 /** Shows a census to readers without letting them count. */
 @RequiredArgsConstructor
@@ -23,5 +24,10 @@ public final class ReadOnlyCensus implements CensusView {
   @Override
   public int getNeedChurch() {
     return census.getNeedChurch();
+  }
+
+  @Override
+  public TripStatistics getTrips() {
+    return census.getTrips();
   }
 }

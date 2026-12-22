@@ -11,17 +11,17 @@ package micropolisj.gameplay.overlay;
 import static micropolisj.foundation.map.TileConstants.COMBASE;
 import static micropolisj.foundation.map.TileConstants.INDBASE;
 import static micropolisj.foundation.map.TileConstants.PORTBASE;
-import static micropolisj.foundation.map.TileConstants.RESCLR;
 import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import static micropolisj.foundation.map.TileConstants.industrialZonePop;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
-import static micropolisj.foundation.map.TileConstants.residentialZonePop;
 
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.view.CityCenter;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -38,8 +38,12 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
 
   private static final int MAX_COMMERCIAL_RATE = 64;
 
+  /** With the rule SLOW_CITY_CENTER the most tiles the center moves per scan, in each direction. */
+  private static final int MAX_CENTER_STEP = 1;
+
   private final CityMap map;
   private final Zones cityZones;
+  private final CitySettings settings;
 
   @Getter(AccessLevel.PACKAGE)
   private final OverlayGrid density;
@@ -56,7 +60,11 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
 
   @Getter private int centerY;
 
-  PopulationDensityScan(CityMap map, Zones cityZones) {
+  @Getter(AccessLevel.PACKAGE)
+  private final CityCenterTrust trust = new CityCenterTrust();
+
+  PopulationDensityScan(CityMap map, Zones cityZones, CitySettings settings) {
+    this.settings = settings;
     this.map = map;
     this.cityZones = cityZones;
     int width = map.getWidth();
@@ -111,8 +119,26 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
     // uses the center of the previous scan, as the original does
     rateCommerce();
 
-    centerX = zoneCount == 0 ? (width + 1) / 2 : xtot / zoneCount;
-    centerY = zoneCount == 0 ? (height + 1) / 2 : ytot / zoneCount;
+    moveCenter(zoneCount, xtot, ytot);
+  }
+
+  private void moveCenter(int zoneCount, int xtot, int ytot) {
+    if (zoneCount == 0) {
+      centerX = (map.getWidth() + 1) / 2;
+      centerY = (map.getHeight() + 1) / 2;
+      trust.forget();
+      return;
+    }
+    int meanX = xtot / zoneCount;
+    int meanY = ytot / zoneCount;
+    if (trust.isKnown() && settings.has(CityRule.SLOW_CITY_CENTER)) {
+      centerX += Math.clamp(meanX - centerX, -MAX_CENTER_STEP, MAX_CENTER_STEP);
+      centerY += Math.clamp(meanY - centerY, -MAX_CENTER_STEP, MAX_CENTER_STEP);
+    } else {
+      centerX = meanX;
+      centerY = meanY;
+    }
+    trust.setKnown(true);
   }
 
   private void rateCommerce() {
@@ -126,11 +152,8 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
   }
 
   private int population(int x, int y, char tile) {
-    if (tile == RESCLR) {
-      return cityZones.countHouses(x, y);
-    }
     if (tile < COMBASE) {
-      return residentialZonePop(tile);
+      return HomePollution.residents(cityZones, x, y, tile);
     }
     if (tile < INDBASE) {
       return commercialZonePop(tile) * 8;

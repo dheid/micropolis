@@ -1,5 +1,7 @@
 package micropolisj.gameplay.checkpoint;
 
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.census.BudgetCensus;
@@ -11,11 +13,15 @@ import micropolisj.gameplay.state.StateCursor;
 @RequiredArgsConstructor
 final class CensusState implements Checkpointed {
 
+  /** The counters of every layout, in the order the checkpoints keep them. */
+  private static final Set<CensusCounter> EARLIER_COUNTERS =
+      EnumSet.range(CensusCounter.POWERED_ZONE, CensusCounter.AIRPORT);
+
   private final Census census;
 
   @Override
   public void sync(StateCursor state) {
-    for (CensusCounter counter : CensusCounter.values()) {
+    for (CensusCounter counter : EARLIER_COUNTERS) {
       census.restore(counter, state.sync(census.get(counter)));
     }
     census.setNeedHospital(state.sync(census.getNeedHospital()));

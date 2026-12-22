@@ -1,22 +1,16 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.presentation.client.maplook.NightTint
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val DRIFT_MILLIS = 3_000L
+private const val DRIFT_MILLIS = 300L
+private const val SPEED = 10
 private const val CLOUD_EDGE_COLUMN = 28
 private const val CLOUD_EDGE_ROW = 3
 
@@ -33,7 +27,18 @@ class CityMapCloudShadowsTest {
     gpu: Boolean = true,
     night: Boolean = false,
     reduced: Boolean = false,
-    millis: Long = 100,
+    millis: Long = 32,
+  ): IntArray =
+    drawn.getOrPut(listOf(clouds, gpu, night, reduced, millis)) {
+      draw(clouds, gpu, night, reduced, millis)
+    }
+
+  private fun draw(
+    clouds: Boolean,
+    gpu: Boolean,
+    night: Boolean,
+    reduced: Boolean,
+    millis: Long,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
@@ -47,12 +52,7 @@ class CityMapCloudShadowsTest {
         state.tint = NightTint.night()
       }
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(state) }
-        }
+        SmallMap(state, gpu, speed = SPEED)
       }
       mainClock.advanceTimeBy(100)
       // the shadow of a cloud begins in this part of the map
@@ -91,5 +91,10 @@ class CityMapCloudShadowsTest {
   @Test
   fun `is off at first`() {
     assertThat(CityMapState(city.mapSource, TILE, StoppedTimer).cloudShadows).isFalse()
+  }
+
+  private companion object {
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }

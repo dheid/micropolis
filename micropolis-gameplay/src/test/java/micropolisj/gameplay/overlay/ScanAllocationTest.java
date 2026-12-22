@@ -35,7 +35,8 @@ class ScanAllocationTest {
 
   @Test
   void scanningThePopulationDensityAllocatesNothing() {
-    PopulationDensityScan scan = new PopulationDensityScan(parts.getMap(), parts.getZones());
+    PopulationDensityScan scan =
+        new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings());
 
     assertThat(allocatedPerRun(scan::scan)).isLessThan(100);
   }
@@ -45,7 +46,8 @@ class ScanAllocationTest {
     PollutionLandValueScan scan =
         new PollutionLandValueScan(
             parts.getMap(),
-            new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
@@ -54,12 +56,13 @@ class ScanAllocationTest {
   }
 
   @Test
-  void scanningPollutionWithTheGaussianRuleAllocatesNothing() {
+  void scanningPollutionAndLandValueOfAModernCityAllocatesNothing() {
     city.getSettings().setMode(GameMode.MODERN);
     PollutionLandValueScan scan =
         new PollutionLandValueScan(
             parts.getMap(),
-            new PopulationDensityScan(parts.getMap(), parts.getZones()),
+            new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
@@ -80,7 +83,8 @@ class ScanAllocationTest {
                 scan.scan(
                     landValue,
                     city.getMapSource().overlays().populationDensity(),
-                    city.getMapSource().overlays().policeCoverage())))
+                    city.getMapSource().overlays().policeCoverage(),
+                    0)))
         .isLessThan(100);
   }
 

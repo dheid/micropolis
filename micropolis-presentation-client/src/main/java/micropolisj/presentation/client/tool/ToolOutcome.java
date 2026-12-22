@@ -41,6 +41,11 @@ public final class ToolOutcome {
     }
   }
 
+  /** Tells the front end that the player took an action with a tool. */
+  public void playerActed() {
+    effects.playerActed();
+  }
+
   /** Uses the tool; a large building is bulldozed only once the player has confirmed it. */
   public void apply(ToolStroke stroke) {
     if (!stroke.demolishesLargeBuilding()) {

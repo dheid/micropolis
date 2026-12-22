@@ -22,6 +22,7 @@ import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTint
+import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
@@ -122,6 +123,7 @@ internal class MapLayer(
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
   private val depthMask = GroundMask(tiles, motion, WaterDepth::maskOf)
+  private val upscaleMask = GroundMask(tiles, motion, UpscaleChoice::maskOf)
 
   /** Which place burns, as the picture the glow shader reads. */
   val fires = FirePicture(city.tiles())
@@ -163,6 +165,9 @@ internal class MapLayer(
   /** Whether a tile of each chunk is [stale], row by row. */
   private val staleChunks = BooleanArray(chunks.size)
 
+  /** Whether the picture holds the tiles of each chunk, row by row; the shader needs none. */
+  private val drawnChunks = BooleanArray(chunks.size)
+
   init {
     drawAll()
   }
@@ -178,19 +183,15 @@ internal class MapLayer(
     )
   }
 
-  /** Draws every tile anew. */
+  /** Draws every tile anew, each when the map next draws its chunk. */
   fun drawAll() {
-    paint {
-      for (y in 0 until rows) {
-        for (x in 0 until columns) {
-          drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
-        }
-      }
-    }
+    drawnChunks.fill(false)
+    tilesVersion++
     chunks.forEach(MapChunk::changed)
     groundMask.markAll()
     waterMask.markAll()
     depthMask.markAll()
+    upscaleMask.markAll()
     fires.markAll()
     lights.markAll()
     windows.restart()
@@ -209,6 +210,7 @@ internal class MapLayer(
       groundMask.mark(x, y)
       waterMask.mark(x, y)
       depthMask.mark(x, y)
+      upscaleMask.mark(x, y)
       fires.mark(x, y)
       lights.mark(x, y)
       windows.mark(x, y)
@@ -262,6 +264,9 @@ internal class MapLayer(
   /** Which place holds water and how much, as the picture the depth shader reads. */
   fun depthMask(): Image = depthMask.picture()
 
+  /** Which place the tile shader upscales (`UpscaleChoice`), as the picture it reads. */
+  fun upscaleMask(): Image = upscaleMask.picture()
+
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
     chunks.forEach(MapChunk::release)
@@ -270,6 +275,7 @@ internal class MapLayer(
     groundMask.release()
     waterMask.release()
     depthMask.release()
+    upscaleMask.release()
     fires.release()
     lights.release()
     windows.release()
@@ -313,9 +319,11 @@ internal class MapLayer(
   // called while the map is drawn, so it must not count a change that would draw the map again
   private fun renew(chunk: Int) {
     val showsNextImages = shownLoopFrames[chunk] != loopFrame
-    if (!showsNextImages && !staleChunks[chunk]) {
+    val isDrawn = drawnChunks[chunk]
+    if (isDrawn && !showsNextImages && !staleChunks[chunk]) {
       return
     }
+    drawnChunks[chunk] = true
     shownLoopFrames[chunk] = loopFrame
     staleChunks[chunk] = false
     val area = chunks[chunk].area
@@ -330,6 +338,9 @@ internal class MapLayer(
           } else if (showsNextImages && tiles.isLooping(x, y)) {
             drawFromAtlas(tiles.getTile(x, y).code, x, y)
             changedTile(x, y)
+          } else if (!isDrawn) {
+            // no chunk has copied it yet, so none has to be told
+            drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
           }
         }
       }
@@ -361,11 +372,6 @@ internal class MapLayer(
         chunks[row * chunkColumns + column].changed()
       }
     }
-  }
-
-  private fun paint(block: DrawScope.() -> Unit) {
-    onPicture(block)
-    tilesVersion++
   }
 
   private fun onPicture(block: DrawScope.() -> Unit) {

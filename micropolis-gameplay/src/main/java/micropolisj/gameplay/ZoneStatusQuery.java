@@ -3,14 +3,24 @@ package micropolisj.gameplay;
 import static micropolisj.foundation.map.TileConstants.getDescriptionNumber;
 import static micropolisj.foundation.map.TileConstants.isCommercialZone;
 import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
+import static micropolisj.foundation.map.TileConstants.isRoadAny;
 
+import java.util.List;
+import java.util.Optional;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
+import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PollutionSources;
+import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.route.TripCheck;
+import micropolisj.gameplay.route.TripRoute;
+import micropolisj.gameplay.route.TripSource;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
 
 /** Answers the query tool: what stands on a tile, how its surroundings rate and why. */
@@ -35,6 +45,21 @@ final class ZoneStatusQuery implements ZoneQuery {
 
   private static final int SOME_VISITS = 160;
 
+  /**
+   * The traffic densities below which a road has none worth a word, and up to which it is light.
+   */
+  private static final int NO_TRAFFIC_BELOW = 64;
+
+  private static final int LIGHT_TRAFFIC_UP_TO = 192;
+
+  /** The density of a jam, the most the traffic map holds. */
+  private static final int JAMMED_FROM = 240;
+
+  private static final int NO_TRAFFIC = 1;
+  private static final int LIGHT_TRAFFIC = 2;
+  private static final int HEAVY_TRAFFIC = 3;
+  private static final int JAMMED_TRAFFIC = 4;
+
   private static final int NO_VISITS = 1;
   private static final int FEW = 2;
   private static final int SOME = 3;
@@ -44,12 +69,21 @@ final class ZoneStatusQuery implements ZoneQuery {
   private final OverlayScans scans;
   private final ZoneCauses causes;
   private final CitySettings settings;
+  private final TripRoute tripRoute;
 
   ZoneStatusQuery(CityMap map, OverlayScans scans, DemandView demand, CitySettings settings) {
     this.map = map;
     this.settings = settings;
     this.scans = scans;
-    causes = new ZoneCauses(map, scans.getViews(), demand, new PollutionSources(map));
+    causes =
+        new ZoneCauses(
+            map,
+            scans.getViews(),
+            demand,
+            new PollutionSources(map, new RailNoise(scans.getRailDensity(), settings)),
+            settings,
+            new TripCheck(map, settings));
+    tripRoute = new TripRoute(map, scans, settings);
   }
 
   @Override
@@ -77,8 +111,29 @@ final class ZoneStatusQuery implements ZoneQuery {
     zs.setGrowthRate(z + 1);
 
     zs.setVisits(visitsAt(xpos, ypos));
+    zs.setTraffic(trafficAt(xpos, ypos));
+    if (zs.getTraffic() != 0) {
+      zs.setTrafficCourse(scans.getTrafficCourse(xpos, ypos));
+    }
+    zs.setRoute(routeAt(xpos, ypos));
     zs.setCauses(causes.causesAt(xpos, ypos));
     return zs;
+  }
+
+  /**
+   * The route of the trips of the zone of the tile as the modern mode finds it now; empty for any
+   * other tile and where the trips do not take cheapest routes.
+   */
+  private List<CityLocation> routeAt(int xpos, int ypos) {
+    int tile = map.getTile(xpos, ypos);
+    Optional<ZoneType> source = TripSource.sourceOf(tile);
+    if (source.isEmpty() || !settings.has(CityRule.CHEAPEST_ROUTES)) {
+      return List.of();
+    }
+    // trips start at the center of the zone, whichever of its tiles was asked
+    TileSpec spec = Tiles.require(tile);
+    return tripRoute.from(
+        source.get(), xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
   }
 
   /** The visits level of the zone of the tile, from the visits that drive its growth. */
@@ -99,6 +154,21 @@ final class ZoneStatusQuery implements ZoneQuery {
       return NO_VISITS;
     }
     return visits < FEW_VISITS ? FEW : visits < SOME_VISITS ? SOME : MANY;
+  }
+
+  /** The traffic level of a road, which only the modern mode rates; 0 for any other tile. */
+  private int trafficAt(int xpos, int ypos) {
+    if (settings.getOptions().mode() != GameMode.MODERN || !isRoadAny(map.getTile(xpos, ypos))) {
+      return 0;
+    }
+    int density = scans.getTrafficDensity(xpos, ypos);
+    if (density < NO_TRAFFIC_BELOW) {
+      return NO_TRAFFIC;
+    }
+    if (density <= LIGHT_TRAFFIC_UP_TO) {
+      return LIGHT_TRAFFIC;
+    }
+    return density < JAMMED_FROM ? HEAVY_TRAFFIC : JAMMED_TRAFFIC;
   }
 
   /** The number of the name of a tile, which the modern mode tells apart more finely. */

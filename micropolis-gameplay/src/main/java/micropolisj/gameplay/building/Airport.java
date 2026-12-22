@@ -33,6 +33,9 @@ final class Airport extends BuildingBehavior {
   protected void apply() {
     boolean powered = checkZonePower();
     count(CensusCounter.AIRPORT);
+    if (powered) {
+      count(CensusCounter.WORKING_AIRPORT);
+    }
     repairZoneEvery(REPAIR_INTERVAL, AIRPORT, SIZE);
 
     if (powered) {

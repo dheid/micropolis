@@ -36,7 +36,7 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Micropolis has two modes. <strong>Classic</strong> is the original game, its graphics and its rules. <strong>Modern</strong> is the
     default for new cities: the same simulation with a few changed rules that you can switch off one by one (<em>Options → Game
-    Mode</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them.
+    Mode → Rules…</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them.
   </p>
   <p>
     A city you found starts in the mode that <em>Game → Settings…</em> names under <em>Mode of New Cities</em>, which is Modern until you
@@ -172,7 +172,8 @@ const manual = (path) => manualPath(lang, path);
     <em>Tilt-Shift Look</em> blurs a narrow band at the top and the bottom of the view, so the city looks like a miniature model.
     <em>Gliding View</em> lets the view glide when you zoom or scroll with the keys. <em>Calm Zoomed-Out Map</em> averages the
     zoomed-out map over the pixels it covers, so it no longer shimmers while you scroll, and <em>Blended Animations</em> blends smoke, fire and the
-    fountain from picture to picture instead of letting them jump.
+    fountain from picture to picture instead of letting them jump. Zoomed in, <em>Smooth Edges When Zoomed In</em> redraws the pictures
+    with smooth edges, so diagonals become lines instead of stairs.
   </p>
   <Shot name="effFarOut" lang={lang} />
   <p>
@@ -259,5 +260,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Heat Haze Over Fires and Power Plants</td><td>The air above fires and power plants shimmers.</td><td>Needs one</td><td>High</td></tr>
       <tr><td>City Mood Colors</td><td>The colors turn a little more vivid and warm when the city thrives, and paler and cooler in a crisis, with a soft vignette. The change is always slow.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Haze and Clouds When Zoomed Far Out</td><td>Zoomed far out, a thin haze and a few clouds lie over the map.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Smooth Edges When Zoomed In</td><td>Zoomed in, the pictures get smooth edges: diagonals of roofs, roads and shores are drawn as lines instead of stairs. Woods keep their pixels.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Flow Lines on the Traffic Map</td><td>While the small map shows the traffic map, dashes run along the busy roads of the large map: fast where the traffic flows, slowly and close together where it jams. With reduced motion or a paused game they stand still.</td><td>Needs one</td><td>Low and High</td></tr>
     </tbody>
   </table>

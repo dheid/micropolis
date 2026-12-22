@@ -37,6 +37,8 @@ class MapShadersTest {
         "heatHaze",
         "colorGrade",
         "highCloud",
+        "spriteUpscale",
+        "flowLines",
       )
   }
 

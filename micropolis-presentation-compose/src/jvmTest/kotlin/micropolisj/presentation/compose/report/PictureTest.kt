@@ -1,11 +1,11 @@
 package micropolisj.presentation.compose.report
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import java.awt.datatransfer.DataFlavor
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -14,8 +14,7 @@ class PictureTest {
 
   @Test
   fun isWrittenAsPng() {
-    // registers the graphics of Compose, which a bitmap needs
-    ImageComposeScene(1, 1).close()
+    registerGraphics()
 
     val written = ImageIO.read(ByteArrayInputStream(pngOf(ImageBitmap(3, 2))))
 

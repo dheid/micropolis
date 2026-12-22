@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.IntOffset
 import micropolisj.foundation.map.TileConstants.WOODS
 import micropolisj.foundation.map.TileFrames
@@ -8,7 +7,7 @@ import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.LightMix
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -23,7 +22,7 @@ class DayLightSwayTest {
   private val city = builtCity()
 
   private fun layer(): MapLayer {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     for (y in 0 until TILES) {
       for (x in 0 until TILES) {
         city.cityMap.setTile(x, y, WOODS.code.toChar())
@@ -35,7 +34,7 @@ class DayLightSwayTest {
       city.mapSource,
       motion,
       TileFrames.load(),
-      TileSheets(),
+      CLASSIC_SHEETS,
       TileTints.none(),
     )
   }

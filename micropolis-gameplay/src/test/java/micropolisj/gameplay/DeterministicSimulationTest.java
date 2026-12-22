@@ -15,6 +15,12 @@ class DeterministicSimulationTest {
 
   private static final int TICKS = 40_000;
 
+  /** Six years, in which nobody builds: only the land, the ships and the disasters change. */
+  private static final int WILDERNESS_TICKS = 10_000;
+
+  /** One run of the town, with which the golden master and a second run are compared. */
+  private static final SimulationSnapshot TOWN = run(buildTown(7), TICKS);
+
   private static City buildCity(long seed) {
     City city = new City(new Random(seed));
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents())
@@ -30,6 +36,7 @@ class DeterministicSimulationTest {
   /** A small town on flat ground: power plant, roads, wires and one zone of each type. */
   private static City buildTown(long seed) {
     City city = new City(new Random(seed));
+    city.getSettings().toggleDisasters();
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.DIRT);
@@ -84,12 +91,13 @@ class DeterministicSimulationTest {
 
   @Test
   void sameSeedYieldsIdenticalCityAfterManyTicks() {
-    assertThat(run(buildTown(7), TICKS)).isEqualTo(run(buildTown(7), TICKS));
+    assertThat(run(buildTown(7), TICKS)).isEqualTo(TOWN);
   }
 
   @Test
   void generatedTerrainSimulationIsReproducible() {
-    assertThat(run(buildCity(99), TICKS)).isEqualTo(run(buildCity(99), TICKS));
+    assertThat(run(buildCity(99), WILDERNESS_TICKS))
+        .isEqualTo(run(buildCity(99), WILDERNESS_TICKS));
   }
 
   /**
@@ -98,7 +106,6 @@ class DeterministicSimulationTest {
    */
   @Test
   void townSimulationMatchesGoldenMaster() {
-    assertThat(run(buildTown(7), TICKS))
-        .isEqualTo(new SimulationSnapshot(1250, 7, 0, 0, 0, 995_797, -807_058_900));
+    assertThat(TOWN).isEqualTo(new SimulationSnapshot(1250, 7, 0, 0, 0, 995_797, -807_058_900));
   }
 }

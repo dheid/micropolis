@@ -12,13 +12,20 @@ import java.util.function.Supplier;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.setting.CityRule;
 
-/** Everything a budget form shows and changes: the rates with the balance, and the options. */
-public record BudgetForm(BudgetModel model, BudgetOptionsModel options) {
+/**
+ * Everything a budget form shows and changes: the rates with the balance, the options and the loan.
+ */
+public record BudgetForm(BudgetModel model, BudgetOptionsModel options, LoanModel loan) {
 
   /** The form of the budget of a city; showing it changes nothing in the city. */
   public static BudgetForm from(
       BudgetControl budget, Supplier<BudgetNumbers> forecast, CitySettings settings) {
-    return new BudgetForm(new BudgetModel(budget, forecast), new BudgetOptionsModel(settings));
+    return new BudgetForm(
+        new BudgetModel(budget, forecast, settings::getOptions),
+        new BudgetOptionsModel(settings),
+        new LoanModel(
+            budget.getLoan(), budget::getTotalFunds, () -> settings.has(CityRule.MUNICIPAL_LOAN)));
   }
 }

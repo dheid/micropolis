@@ -60,10 +60,15 @@ final class ToolEdit {
   }
 
   private void restore(char[][] tiles, ToolTarget target) {
+    boolean gridTouched = false;
     for (int y = 0; y < tiles.length; y++) {
       for (int x = 0; x < tiles[y].length; x++) {
+        gridTouched |= GridTiles.touchesGrid(target.getTile(left + x, top + y), tiles[y][x]);
         target.setTile(left + x, top + y, tiles[y][x]);
       }
+    }
+    if (gridTouched) {
+      target.gridChanged();
     }
   }
 }

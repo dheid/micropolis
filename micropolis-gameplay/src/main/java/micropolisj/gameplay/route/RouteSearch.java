@@ -4,9 +4,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkElementIndex;
 
 /**
- * Finds the cheapest route from a cell to the nearest goal of a {@link RouteGrid}. Any goal ends a
- * route, so there is no distance to estimate: it is a uniform-cost search. Of goals at the same
- * cost the one with the smaller {@code y}, then the smaller {@code x}, is reached.
+ * Finds the cheapest route from the {@link RouteStarts} to the nearest goal of a {@link RouteGrid}.
+ * Any goal ends a route, so there is no distance to estimate: it is a uniform-cost search. Of goals
+ * at the same cost the one with the smaller {@code y}, then the smaller {@code x}, is reached.
  *
  * <p>All arrays are allocated once, so that a search allocates nothing.
  */
@@ -46,50 +46,39 @@ public final class RouteSearch {
     steps = new int[size];
     stamps = new int[size];
     route = new int[size];
-    // every cell is expanded once and adds at most its neighbors, plus the start
-    open = new CostHeap(NEIGHBORS * size + 1);
+    // every cell is expanded once and adds at most its neighbors, and may be a start
+    open = new CostHeap((NEIGHBORS + 1) * size);
   }
 
   /**
-   * Searches the cheapest route from the start to a goal.
+   * Searches the cheapest route from any of the starts to a goal. A start costs what entering it
+   * costs, so that a jammed one is left for an empty one. A cell keeps only its cheapest way, so a
+   * goal behind it that only a dearer, shorter way reaches within the steps is missed.
    *
-   * @return the number of cells of the route, start and goal included, or 0 when no goal is
-   *     reachable with a total cost of at most {@code maxCost}
+   * @return the number of cells of the route, start and goal included, or 0 when none of at most
+   *     {@code maxSteps} steps was found
    */
-  public int search(int startX, int startY, RouteGrid grid, int maxCost) {
-    checkArgument(maxCost >= 0, "negative maximum cost: %s", maxCost);
-    return searchLimited(startX, startY, grid, maxCost, width * height);
-  }
-
-  /**
-   * Searches a cheap route of at most {@code maxSteps} steps, whatever it costs. A cell keeps only
-   * its cheapest way, so a goal behind it that only a dearer, shorter way reaches is missed.
-   *
-   * @return the number of cells of the route, start and goal included, or 0 when none was found
-   */
-  public int searchWithinSteps(int startX, int startY, RouteGrid grid, int maxSteps) {
+  public int search(RouteStarts starts, RouteGrid grid, int maxSteps) {
     checkArgument(maxSteps >= 0, "negative maximum of steps: %s", maxSteps);
-    return searchLimited(startX, startY, grid, Integer.MAX_VALUE, maxSteps);
-  }
-
-  private int searchLimited(int startX, int startY, RouteGrid grid, int maxCost, int maxSteps) {
-    checkElementIndex(startX, width);
-    checkElementIndex(startY, height);
     stamp++;
     length = 0;
     open.clear();
-    int start = startY * width + startX;
-    reach(start, 0, start);
+    for (int start = 0; start < starts.getCount(); start++) {
+      int x = checkElementIndex(starts.columnOf(start), width);
+      int y = checkElementIndex(starts.rowOf(start), height);
+      int cell = y * width + x;
+      reach(cell, grid.costOf(x, y), cell);
+    }
     while (!open.isEmpty()) {
       int cost = open.firstCost();
       int cell = open.removeFirst();
       // a cell that was reached more cheaply later on has a second, outdated entry
       if (cost == costs[cell]) {
         if (grid.isGoal(cell % width, cell / width)) {
-          return trace(start, cell);
+          return trace(cell);
         }
         if (steps[cell] < maxSteps) {
-          expand(cell, grid, maxCost);
+          expand(cell, grid);
         }
       }
     }
@@ -107,27 +96,26 @@ public final class RouteSearch {
   }
 
   /** Visits the neighbors in the order north, east, south, west. */
-  private void expand(int cell, RouteGrid grid, int maxCost) {
+  private void expand(int cell, RouteGrid grid) {
     int x = cell % width;
     int y = cell / width;
     if (y > 0) {
-      enter(cell, cell - width, grid, maxCost);
+      enter(cell, cell - width, grid);
     }
     if (x < width - 1) {
-      enter(cell, cell + 1, grid, maxCost);
+      enter(cell, cell + 1, grid);
     }
     if (y < height - 1) {
-      enter(cell, cell + width, grid, maxCost);
+      enter(cell, cell + width, grid);
     }
     if (x > 0) {
-      enter(cell, cell - 1, grid, maxCost);
+      enter(cell, cell - 1, grid);
     }
   }
 
-  private void enter(int from, int to, RouteGrid grid, int maxCost) {
+  private void enter(int from, int to, RouteGrid grid) {
     int step = grid.costOf(to % width, to / width);
-    // compared by subtraction, so that the sum cannot overflow
-    if (step > 0 && step <= maxCost - costs[from]) {
+    if (step > 0) {
       int cost = costs[from] + step;
       if (stamps[to] != stamp || cost < costs[to]) {
         reach(to, cost, from);
@@ -143,9 +131,9 @@ public final class RouteSearch {
     open.add(cost, cell);
   }
 
-  private int trace(int start, int goal) {
+  private int trace(int goal) {
     length = 1;
-    for (int cell = goal; cell != start; cell = predecessors[cell]) {
+    for (int cell = goal; cell != predecessors[cell]; cell = predecessors[cell]) {
       length++;
     }
     int cell = goal;

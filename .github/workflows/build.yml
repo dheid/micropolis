@@ -5,7 +5,7 @@ name: Java CI
 # each that saves its outputs, which the next push and the Linux and Windows jobs of pull requests restore, so that
 # they only run what a change affects; a nightly run builds everything anew (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
-# Documentation-only pull requests skip the expensive steps but still report the required checks.
+# A change of only documentation, the website or .claude skips the expensive steps but still reports the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
 # foundation, gameplay and client with Android lint and D8, and
 # the compose module with Android lint.
@@ -37,11 +37,14 @@ jobs:
       RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   build:
     name: Build (${{ matrix.os }})
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
     needs: pick-runner
     # matrix.os stays in the name of the required checks, whichever runner the job gets.
     runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
     timeout-minutes: 20
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     strategy:
@@ -52,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -61,7 +64,9 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ matrix.os != 'ubuntu-latest' && 'off' || github.event_name == 'schedule' && 'fresh' || 'read' }}
+          # macOS: the MacBook keeps the build cache on its disk; on GitHub's runner there is no entry to
+          # restore, because main does not build on macOS, so it runs every task.
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: build
       - name: Build, test and check coverage
         # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
@@ -73,7 +78,7 @@ jobs:
         # those of the JVM.
         run: |
           ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
-            -x :micropolis-presentation-compose:lint --warning-mode=fail 2>&1 \
+            --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
@@ -128,7 +133,7 @@ jobs:
         shell: bash
         run: |
           ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
-            -x :micropolis-presentation-compose:lint --console=plain \
+            --console=plain \
             -PscmRevision=0000000000000000000000000000000000000000 > "$RUNNER_TEMP/reuse.log" \
             || { cat "$RUNNER_TEMP/reuse.log"; exit 1; }
           if grep -E '^> Task :[^ ]+:(test|jvmTest)$' "$RUNNER_TEMP/reuse.log"; then
@@ -175,7 +180,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -204,7 +209,7 @@ jobs:
               tasks+=(-x ":$module:test" -x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
             fi
           done
-          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport -x :micropolis-presentation-compose:lint)
+          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
           ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
@@ -283,6 +288,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     strategy:
@@ -293,7 +299,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -385,7 +391,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -407,13 +413,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -464,13 +471,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -570,7 +578,7 @@ jobs:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
     # (no external service, no secret). Only runs after a merge; pull requests never write.
     name: Coverage badge
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.build.outputs.code == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5

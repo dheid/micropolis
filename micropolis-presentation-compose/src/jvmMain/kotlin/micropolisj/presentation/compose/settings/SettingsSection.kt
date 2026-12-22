@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -26,7 +28,6 @@ import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.focus.focusRing
-import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the list of sections takes no more than this, so that the rows keep their room in every language
@@ -66,10 +67,18 @@ internal enum class SettingsSection(val key: String) {
   }
 }
 
-/** The list of the sections, [chosen] marked by a tint, bold text and the accent color. */
+/**
+ * The list of the sections [names], the one at the index [chosen] marked by a tint, bold text and
+ * the accent color; none is marked where [chosen] is null. [label] names the list for a screen
+ * reader, [onChoose] gets the index of the section the player chose.
+ */
 @Composable
-internal fun SectionList(chosen: SettingsSection, onChoose: (SettingsSection) -> Unit) {
-  val label = guiText("settings.sections")
+internal fun SectionList(
+  label: String,
+  names: List<String>,
+  chosen: Int?,
+  onChoose: (Int) -> Unit,
+) {
   Column(
     Modifier.widthIn(max = SECTION_LIST_MAX_WIDTH)
       .padding(end = MicropolisTheme.spacing.m)
@@ -77,9 +86,7 @@ internal fun SectionList(chosen: SettingsSection, onChoose: (SettingsSection) ->
       .selectableGroup(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
   ) {
-    SettingsSection.entries.forEach { section ->
-      SectionItem(guiText(section.key), section == chosen) { onChoose(section) }
-    }
+    names.forEachIndexed { index, name -> SectionItem(name, index == chosen) { onChoose(index) } }
   }
 }
 
@@ -224,4 +231,12 @@ private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() ->
   ) {
     change { setWheel(it) }
   }
+}
+
+/** A thin line at the start of the rows beside the list of sections, which sets them apart. */
+@Composable
+internal fun Modifier.startDivider(): Modifier {
+  val divider = MaterialTheme.colorScheme.outlineVariant
+  val line = MicropolisTheme.sizes.divider
+  return drawBehind { drawLine(divider, Offset.Zero, Offset(0f, size.height), line.toPx()) }
 }

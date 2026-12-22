@@ -15,7 +15,6 @@ import java.util.random.RandomGenerator;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
-import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.sprite.Sprites;
 
 /**
@@ -38,8 +37,6 @@ final class Drawbridge {
 
   /** One in this many steps closes an open bridge after the ship has gone. */
   private static final int CLOSING_CHANCE = 4;
-
-  private static final int NO_SHIP = 99_999;
 
   private final CityMap map;
   private final RandomGenerator random;
@@ -110,15 +107,6 @@ final class Drawbridge {
 
   /** How far away, in tiles, the nearest visible ship is. */
   private int distanceToShip(int xpos, int ypos) {
-    int dist = NO_SHIP;
-    for (Sprite sprite : sprites.view()) {
-      if (sprite.isVisible() && sprite.getKind() == SpriteKind.SHI) {
-        int x = sprite.getX() / TILE_PIXELS;
-        int y = sprite.getY() / TILE_PIXELS;
-        int d = Math.abs(xpos - x) + Math.abs(ypos - y);
-        dist = Math.min(d, dist);
-      }
-    }
-    return dist;
+    return sprites.nearestTileDistance(SpriteKind.SHI, xpos, ypos, TILE_PIXELS);
   }
 }

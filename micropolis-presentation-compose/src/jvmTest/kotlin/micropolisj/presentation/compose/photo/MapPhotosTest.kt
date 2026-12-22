@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.photo
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
@@ -16,6 +15,7 @@ import micropolisj.presentation.compose.map.StoppedTimer
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.map.builtCity
 import micropolisj.presentation.compose.motion.HazeLook
+import micropolisj.presentation.compose.registerGraphics
 import micropolisj.testing.GoldenImage
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.ColorAlphaType
@@ -30,7 +30,7 @@ class MapPhotosTest {
 
   init {
     // Compose registers its graphics with the first scene; a layer made before it fails
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
   }
 
   private val photos = MapPhotos(state)

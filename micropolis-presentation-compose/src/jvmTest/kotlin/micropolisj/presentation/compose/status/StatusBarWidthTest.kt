@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -31,15 +34,26 @@ private val LANGUAGES = listOf("en", "bn", "de", "es", "fr", "hi", "ja", "pt-BR"
 
 @OptIn(ExperimentalTestApi::class)
 class StatusBarWidthTest {
-  // the width of the population with its label, the last of the values, and of the fastest speed
+  /** How wide the parts of a bar came out. */
+  private class Widths(
+    /** The population with its label, the last of the values. */
+    val population: Float,
+    /** The button of the fastest speed. */
+    val speed: Float,
+    /** The demand gauge, the first part a narrow bar squeezes. */
+    val demand: Float,
+  )
+
+  // one bar that changes its language, because each scene loads all fonts of the system again
   private fun widths(
-    language: String,
+    languages: List<String>,
     barWidth: Int,
     cityName: String = "New City",
     progress: ProgressTexts? = null,
-  ): Pair<Float, Float> {
-    var widths = 0f to 0f
+  ): List<Widths> {
+    val widths = mutableListOf<Widths>()
     runComposeUiTest {
+      var language by mutableStateOf(languages.first())
       setContent {
         CompositionLocalProvider(LocalGuiLocale provides Locale.forLanguageTag(language)) {
           MicropolisTheme(InterfaceTheme.LIGHT) {
@@ -73,53 +87,61 @@ class StatusBarWidthTest {
           }
         }
       }
-      widths =
-        onNodeWithText("100,000").getUnclippedBoundsInRoot().width.value to
-          onNodeWithContentDescription("speed 5").getUnclippedBoundsInRoot().width.value
-      demandWidth = onNodeWithTag("demand").getUnclippedBoundsInRoot().width.value
+      languages.forEach {
+        language = it
+        waitForIdle()
+        widths +=
+          Widths(
+            onNodeWithText("100,000").getUnclippedBoundsInRoot().width.value,
+            onNodeWithContentDescription("speed 5").getUnclippedBoundsInRoot().width.value,
+            onNodeWithTag("demand").getUnclippedBoundsInRoot().width.value,
+          )
+      }
     }
     return widths
   }
 
-  // how wide the demand gauge came out, the first part a narrow bar squeezes
-  private var demandWidth = 0f
-
-  private fun isWhole(language: String, barWidth: Int): Boolean {
-    val population = widths(language, barWidth, cityName = "").first
-    val squeezed = demandWidth
-    return squeezed == DEMAND_WIDTH.value &&
-      population == widths(language, AMPLE_WIDTH, cityName = "").first
-  }
+  private fun populations(
+    languages: List<String>,
+    barWidth: Int,
+    cityName: String = "New City",
+    progress: ProgressTexts? = null,
+  ): List<Float> = widths(languages, barWidth, cityName, progress).map(Widths::population)
 
   // a window of 1600 pixels at an interface size of 200 %
   @Test
   fun aNarrowBarShowsDateFundsPopulationAndDemandWholeInEveryLanguage() {
-    assertThat(LANGUAGES.filterNot { isWhole(it, NARROW_WIDTH) }).isEmpty()
+    val whole = populations(LANGUAGES, AMPLE_WIDTH, cityName = "")
+
+    assertThat(widths(LANGUAGES, NARROW_WIDTH, cityName = "").map { it.population to it.demand })
+      .isEqualTo(whole.map { it to DEMAND_WIDTH.value })
   }
 
   @Test
   fun everyLanguageLeavesRoomForAllValues() {
-    assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH).first })
-      .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
+    assertThat(populations(LANGUAGES, STATUS_BAR_WIDTH))
+      .isEqualTo(populations(LANGUAGES, AMPLE_WIDTH))
   }
 
   @Test
   fun theProgressToTheNextClassLeavesRoomForAllValues() {
     val progress = ProgressTexts("To Megalopolis", "394,921 more", "", 0.5f)
 
-    assertThat(LANGUAGES.map { widths(it, STATUS_BAR_WIDTH, progress = progress).first })
-      .isEqualTo(LANGUAGES.map { widths(it, AMPLE_WIDTH).first })
+    assertThat(populations(LANGUAGES, STATUS_BAR_WIDTH, progress = progress))
+      .isEqualTo(populations(LANGUAGES, AMPLE_WIDTH))
   }
 
   // as wider fonts do, a long name leaves less room than the bar has
   @Test
   fun aLongNameGivesWayToTheValues() {
-    assertThat(widths("de", STATUS_BAR_WIDTH, "Llanfairpwllgwyngyll upon Micropolis").first)
-      .isEqualTo(widths("de", AMPLE_WIDTH).first)
+    val german = listOf("de")
+
+    assertThat(populations(german, STATUS_BAR_WIDTH, "Llanfairpwllgwyngyll upon Micropolis"))
+      .isEqualTo(populations(german, AMPLE_WIDTH))
   }
 
   @Test
   fun aNarrowBarCutsValuesAndKeepsTheSpeeds() {
-    assertThat(widths("en", NARROW_WIDTH).second).isEqualTo(38f)
+    assertThat(widths(listOf("en"), NARROW_WIDTH).single().speed).isEqualTo(38f)
   }
 }

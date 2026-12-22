@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -44,6 +43,7 @@ class QueryCardOnMapTest {
       "Industrial",
       java.util.List.of(ZoneLevel("Crime", "Dangerous", 4, true)),
       java.util.List.of(),
+      java.util.List.of(),
     )
 
   init {
@@ -80,6 +80,7 @@ class QueryCardOnMapTest {
           "Residential",
           java.util.List.of(),
           java.util.List.of(ZoneExplanation("No power reaches this zone.", "Build a power plant.")),
+          java.util.List.of(),
         )
       )
     }
@@ -116,11 +117,11 @@ class QueryCardOnMapTest {
   }
 
   @Test
-  fun closesByTheNextClickOnTheMap() = runComposeUiTest {
+  fun staysWhileThePointerOnlyMovesOverTheMap() = runComposeUiTest {
     show()
     runOnIdle { state.query.show(answer) }
-    onNodeWithContentDescription("City Map").performMouseInput { click(Offset(400f, 400f)) }
+    onNodeWithContentDescription("City Map").performMouseInput { moveTo(Offset(400f, 400f)) }
 
-    assertThat(state.query.answer()).isEmpty()
+    assertThat(state.query.answer()).isPresent()
   }
 }

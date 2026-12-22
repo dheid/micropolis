@@ -14,6 +14,7 @@ import lombok.Getter;
 import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 
 /**
  * The traffic density of each part of the city (0-240). Below 64 no cars are animated, up to 192
@@ -22,6 +23,13 @@ import micropolisj.gameplay.state.StateCursor;
 public final class TrafficMap implements Checkpointed {
 
   private static final int TRIP = 50;
+
+  /**
+   * What a train adds to a cell: a quarter of a car trip, rounded down, because a rail carries
+   * about four times what a road does (#1303).
+   */
+  private static final int RAIL_TRIP = 12;
+
   private static final int JAM = 240;
   private static final int JAM_ODDS = 6;
   private static final int HEAVY = 200;
@@ -31,11 +39,17 @@ public final class TrafficMap implements Checkpointed {
   /** Scales the average density to the value the city evaluation expects. */
   private static final double AVERAGE_SCALE = 2.4;
 
+  /** The cars on the roads. */
   @Getter(AccessLevel.PACKAGE)
   private final OverlayGrid density;
 
+  /** The trains, apart from the cars, because a rail beside a road lies in the same cell. */
+  @Getter(AccessLevel.PACKAGE)
+  private final OverlayGrid rails;
+
   TrafficMap(int width, int height) {
     density = new OverlayGrid(width, height, OverlayGrid.HALF);
+    rails = new OverlayGrid(width, height, OverlayGrid.HALF);
   }
 
   /**
@@ -51,28 +65,38 @@ public final class TrafficMap implements Checkpointed {
     return jammed;
   }
 
+  /** Counts a trip over a rail through this place; a rail never calls the police helicopter. */
+  public void addRailTrip(int xpos, int ypos) {
+    rails.setValue(xpos, ypos, Math.min(rails.valueAt(xpos, ypos) + RAIL_TRIP, JAM));
+  }
+
   void decay() {
-    for (int row = 0; row < density.getRows(); row++) {
-      for (int column = 0; column < density.getColumns(); column++) {
-        int value = density.cellAt(column, row);
+    decay(density);
+    decay(rails);
+  }
+
+  private static void decay(OverlayGrid grid) {
+    for (int row = 0; row < grid.getRows(); row++) {
+      for (int column = 0; column < grid.getColumns(); column++) {
+        int value = grid.cellAt(column, row);
         if (value > HEAVY) {
-          density.setCell(column, row, value - HEAVY_DECAY);
+          grid.setCell(column, row, value - HEAVY_DECAY);
         } else if (value != 0) {
-          density.setCell(column, row, Math.max(0, value - LIGHT_DECAY));
+          grid.setCell(column, row, Math.max(0, value - LIGHT_DECAY));
         }
       }
     }
   }
 
-  /** The average traffic of the tiles that have a land value. */
-  int average(OverlayView landValue, int width, int height) {
+  /** The average of the traffic over the tiles that have a land value. */
+  static int average(OverlayView traffic, OverlayView landValue, int width, int height) {
     int total = 0;
     // the original starts counting at one
     int count = 1;
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
         if (landValue.valueAt(x, y) != 0) {
-          total += density.valueAt(x, y);
+          total += traffic.valueAt(x, y);
           count++;
         }
       }
@@ -83,5 +107,6 @@ public final class TrafficMap implements Checkpointed {
   @Override
   public void sync(StateCursor state) {
     density.sync(state);
+    state.since(StateLayout.RAIL_TRAFFIC, rails, rails::clear);
   }
 }

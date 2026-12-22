@@ -8,10 +8,10 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import micropolisj.gameplay.statistics.ChronicleContent;
+import micropolisj.gameplay.statistics.History;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,12 +31,6 @@ final class CityFileSections {
 
   private static final int TAG_LENGTH = 4;
 
-  /** The tag of the section that keeps the running tax year of the budget, read as one int. */
-  private static final int BUDGET_TAG = ByteBuffer.wrap("BDGT".getBytes(US_ASCII)).getInt();
-
-  /** The values of the budget section: nine ints, which newer games may extend. */
-  private static final int BUDGET_LENGTH = 9 * Integer.BYTES;
-
   /** The tag of the section that keeps the scenario being played, read as one int. */
   private static final int SCENARIO_TAG = ByteBuffer.wrap("SCEN".getBytes(US_ASCII)).getInt();
 
@@ -52,33 +46,22 @@ final class CityFileSections {
         && Arrays.equals(content, offset, end, SIGNATURE, 0, SIGNATURE.length);
   }
 
-  static void write(DataOutputStream out, CityRecord city) throws IOException {
+  /** Writes the sections; the chronicle comes last because it pads the file. */
+  static void write(DataOutputStream out, CityRecord city, History history) throws IOException {
     out.write(SIGNATURE);
     out.writeShort(FORMAT_VERSION);
-    writeBudget(out, city.taxYear());
+    BudgetSection.write(out, city.taxYear());
     ScenarioProgress scenario = city.scenario();
     if (scenario != null) {
       writeScenario(out, scenario);
     }
     ModeSection.write(out, city);
+    LoanSection.write(out, city);
+    TrafficHistorySection.write(out, history);
     ChronicleContent chronicle = city.chronicle();
     if (chronicle != null) {
       ChronicleSection.write(out, chronicle);
     }
-  }
-
-  private static void writeBudget(DataOutput out, TaxYear year) throws IOException {
-    out.writeInt(BUDGET_TAG);
-    out.writeInt(BUDGET_LENGTH);
-    out.writeInt(year.taxFund());
-    out.writeInt(year.roadFundEscrow());
-    out.writeInt(year.fireFundEscrow());
-    out.writeInt(year.policeFundEscrow());
-    out.writeInt(year.cashFlow());
-    out.writeInt(year.taxEffect());
-    out.writeInt(year.roadEffect());
-    out.writeInt(year.policeEffect());
-    out.writeInt(year.fireEffect());
   }
 
   private static void writeScenario(DataOutput out, ScenarioProgress scenario) throws IOException {
@@ -98,7 +81,8 @@ final class CityFileSections {
    * @throws NewerCityFileException if a newer game wrote the file
    * @throws CityFileFormatException if the sections are damaged
    */
-  static CityRecord read(DataInputStream in, CityRecord city) throws IOException {
+  static CityRecord read(DataInputStream in, CityRecord city, History history) throws IOException {
+    TrafficHistorySection.clear(history);
     if (in.available() == 0) {
       return city;
     }
@@ -112,21 +96,20 @@ final class CityFileSections {
     }
     CityRecord read = city;
     while (in.available() > 0) {
-      read = readSection(in, read);
+      read = readSection(in, read, history);
     }
     return read;
   }
 
   /** Reads the next section into the city, skipping it if this game does not know its tag. */
-  private static CityRecord readSection(DataInputStream in, CityRecord city) throws IOException {
+  private static CityRecord readSection(DataInputStream in, CityRecord city, History history)
+      throws IOException {
     require(in, TAG_LENGTH + Integer.BYTES);
     int tag = in.readInt();
     int length = in.readInt();
-    if (length < 0 || length > in.available()) {
-      throw new CityFileFormatException("A section is longer than the file");
-    }
-    if (tag == BUDGET_TAG) {
-      return city.withTaxYear(readBudget(in, length));
+    requireWithinFile(in, length);
+    if (BudgetSection.hasTag(tag)) {
+      return city.withTaxYear(BudgetSection.read(in, length));
     }
     if (tag == SCENARIO_TAG) {
       return city.withScenario(readScenario(in, length));
@@ -134,31 +117,18 @@ final class CityFileSections {
     if (ModeSection.hasTag(tag)) {
       return ModeSection.read(in, length, city);
     }
+    if (LoanSection.hasTag(tag)) {
+      return LoanSection.read(in, length, city);
+    }
+    if (TrafficHistorySection.hasTag(tag)) {
+      TrafficHistorySection.read(in, length, history);
+      return city;
+    }
     if (ChronicleSection.hasTag(tag)) {
       return city.withChronicle(ChronicleSection.read(in, length));
     }
     in.skipNBytes(length);
     return city;
-  }
-
-  /** Reads the budget section and skips the values that a newer game may have appended. */
-  private static TaxYear readBudget(DataInputStream in, int length) throws IOException {
-    if (length < BUDGET_LENGTH) {
-      throw new CityFileFormatException("The budget section of the city file is too short");
-    }
-    TaxYear year =
-        new TaxYear(
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt(),
-            in.readInt());
-    in.skipNBytes(length - BUDGET_LENGTH);
-    return year;
   }
 
   /**
@@ -184,6 +154,12 @@ final class CityFileSections {
                 Math.clamp(eventWeeks, 0, scenario.getEventWeeks()),
                 Math.clamp(deadlineWeeks, 0, scenario.deadlineWeeks())))
         .orElse(null);
+  }
+
+  private static void requireWithinFile(DataInputStream in, int length) throws IOException {
+    if (length < 0 || length > in.available()) {
+      throw new CityFileFormatException("A section is longer than the file");
+    }
   }
 
   private static void require(DataInputStream in, int length) throws IOException {

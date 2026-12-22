@@ -7,7 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Random;
+import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.City;
 import org.junit.jupiter.api.Test;
 
@@ -25,16 +27,39 @@ class CityReportTest {
             String.format(Locale.ROOT, "%08x", Arrays.deepHashCode(city.getCityMap().getTiles())));
   }
 
+  @Test
+  void namesTheShareOfTheTripsThatArrived() {
+    City city = new City(new Random(1));
+
+    assertThat(
+            CityReport.evaluation(
+                    reported(city, new FakeCensus(city.getCensus(), OptionalInt.of(75))))
+                .tripsArrivedPercent())
+        .isEqualTo(75);
+  }
+
+  @Test
+  void leavesOutTheShareOfTheTripsWhileThereWasNoTrip() {
+    City city = new City(new Random(1));
+
+    assertThat(CityReport.evaluation(reported(city)).tripsArrivedPercent()).isNull();
+  }
+
   private static ReportedCity reported(City city) {
+    return reported(city, city.getCensus());
+  }
+
+  private static ReportedCity reported(City city, CensusView census) {
     return new ReportedCity(
         city.getSimulation()::time,
         city.getSettings()::getOptions,
         city.getBudget(),
         city.getBudgetNumbers(),
+        city.getBudget()::getLoan,
         city.getPopulation(),
         city.getDemand(),
         city.getEvaluation(),
-        city.getCensus(),
+        census,
         city.getCityMap(),
         Optional::empty);
   }

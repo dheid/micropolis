@@ -220,7 +220,8 @@ red as well. A legend below the map names the marks.
 As in the original, holding a letter takes up a tool until you let go: B bulldozer, R road, P power line, T rail and
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with
-any tool; the selected tool stays selected.
+any tool; the selected tool stays selected. The bulldozer clears a whole zone or building from any of its tiles, not only from
+its center.
 
 With the chalk you write notes and plans over the map, as in the original, and the eraser takes away each line it
 touches. Both are free, change nothing in the city and are chosen in the palette or the pie menu; on the keyboard,
@@ -258,14 +259,14 @@ original game. New cities start in the mode of new cities in **Settings**, which
 there; the scenarios, the sample cities and the city files of earlier versions store no mode and open with the modern
 look but the original rules, so they play exactly as before, and you can switch the rules on in **Options → Game
 Mode**, while a city that this version saves in the classic mode stays classic. **Options → Game Mode**
-switches the running city at once and lists each changed rule of the modern mode, which you can switch off on its own.
+switches the running city at once, and **Options → Game Mode → Rules…** opens a dialog with each changed rule of the modern mode, sorted into four groups (growth, traffic and power, city services, disasters) with a search over all of them and buttons to switch a group or all rules off or on; a rule that you switch off stays off until you switch it on, and nothing changes until you choose Save.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
 terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, shimmering hot air above fires and power plants, the light
 of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
-the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), and a thin haze with a few clouds drifting past when you zoom far out. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
+the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), a thin haze with a few clouds drifting past when you zoom far out, and smooth edges when you zoom in, where diagonals of roofs, roads and shores become lines instead of stairs. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
 **Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
@@ -282,6 +283,11 @@ Trips take the cheapest route over roads and rails to their destination instead 
 jams show the bottlenecks of your network and a shorter way relieves them. A busy road costs a trip up to four times as
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
 Shops and industry that trips actually reach grow more readily, so a good road connection is worth it; the query card of a shop or a factory says how many visits it has.
+The city can borrow up to $10,000 and pays 10 % interest a year on the debt, which falls due with the yearly settlement of the taxes (the rule "Loans with interest"). You borrow and repay in the budget window, in steps of $1,000; its loan section shows the debt, the credit left and the interest of the running year, and stays while a debt is left even with the rule switched off.
+In the modern mode the budget window also says in words how the chosen tax rate moves the growth of the city, from drawing newcomers strongly to holding it back strongly, and the line follows the slider.
+A rail has a capacity too: trips fill it a quarter as fast as a road, and a busy line costs more, so a single track no longer carries a whole city (the rule "Rail lines have a capacity").
+A shop or factory that is already full of visits sends further trips on to the next one, so a second commercial area relieves the roads to the first (the rule "Full shops and factories send trips on").
+A busy rail line pollutes a little, so that land beside a main line is worth less (the rule "Busy rail lines pollute").
 The city file keeps the mode; new cities start in the mode chosen in the settings.
 
 With **Options → Auto Goto**, as in the original, the view jumps to the place of a disaster, a crash or another message
@@ -314,7 +320,7 @@ few jobs, pollution, crime, traffic or taxes) and what to do about it.
 
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
-to do about each. **Explain Problems** in the settings switches both explanations off.
+to do about each. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches both explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city
@@ -334,7 +340,7 @@ chosen size comes on top of the scaling of the screen.
 
 ## ♿ Accessibility
 
-Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters, sound,
+Today you can pause or slow the game, pick one of three difficulty levels, switch disasters (off at first) and sound,
 shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. The game asks before it starts a
 disaster or bulldozes a large building. Not there yet: building with the
 keyboard alone, screen reader support, color-blind palettes, scaling the text alone and custom keys. Our targets are in the

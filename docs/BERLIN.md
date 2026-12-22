@@ -176,7 +176,7 @@ cat src/test/resources/berlin/1990-{network,west,east,grow}.jsonl src/test/resou
 cp build/berlin-2000.cty ../micropolis-presentation-client/src/main/resources/cities/berlin.cty
 ```
 
-`BerlinScenarioFileTest` and `BerlinSampleFileTest` fail when a shipped map and its scripts differ.
+`BerlinShippedCitiesTest` fails when a shipped map and its scripts differ.
 
 ## Sources and licence
 
