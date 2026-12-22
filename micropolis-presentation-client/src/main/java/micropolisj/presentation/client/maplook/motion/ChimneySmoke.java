@@ -88,9 +88,8 @@ public final class ChimneySmoke implements ParticleSource {
     if (puffs.getCount() > 0) {
       return false;
     }
-    TileView map = tiles.get();
-    inView.measure(map, view, 0);
-    return !inView.anyTile(map, ChimneyTiles::isChimney);
+    findChimneys();
+    return chimneys.getSize() == 0;
   }
 
   /** Gives each puff that is in view, at its place in parts of the view. */
@@ -128,7 +127,7 @@ public final class ChimneySmoke implements ParticleSource {
     chimneys.startAt(inView.getCenterColumn(), inView.getCenterRow());
     for (int row = inView.getFirstRow(); row <= inView.getLastRow(); row++) {
       for (int column = inView.getFirstColumn(); column <= inView.getLastColumn(); column++) {
-        if (ChimneyTiles.isChimney(map.getTile(column, row))) {
+        if (ChimneyTiles.smokes(map, column, row)) {
           chimneys.offer(column, row);
         }
       }
