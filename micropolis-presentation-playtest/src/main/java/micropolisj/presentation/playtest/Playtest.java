@@ -26,6 +26,7 @@ import micropolisj.presentation.playtest.report.Replay;
 import micropolisj.presentation.playtest.report.ReportFolder;
 import micropolisj.presentation.playtest.report.SessionRecord;
 import micropolisj.presentation.playtest.scenario.Scenario;
+import micropolisj.presentation.playtest.sweep.SeedRange;
 import org.jspecify.annotations.Nullable;
 
 /** Entry point of the headless playtest session: commands on the input, answers on the output. */
@@ -49,6 +50,12 @@ public final class Playtest {
       Path replay = options.getReplay();
       if (replay != null) {
         return new Replay(replay).run(out);
+      }
+      SeedRange seeds = options.getSeeds();
+      if (seeds != null) {
+        try (BufferedReader commands = commands(options, in)) {
+          return SweepRun.sweep(seeds, options, commands, out);
+        }
       }
       ReportFolder report = ReportFolder.open(options.getReport());
       SessionRecord session =

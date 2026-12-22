@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.scenario.Scenario;
+import micropolisj.presentation.playtest.sweep.SeedRange;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
@@ -36,9 +37,14 @@ final class PlaytestOptions {
   @Option(names = "--replay")
   private @Nullable Path replay;
 
+  @Option(names = "--seeds")
+  private @Nullable String seedRange;
+
   /** Simulation steps between two checks of the map. */
   @Option(names = "--map-check-interval", defaultValue = "1")
   private int mapCheckInterval;
+
+  private @Nullable SeedRange seeds;
 
   private PlaytestOptions() {}
 
@@ -53,6 +59,7 @@ final class PlaytestOptions {
         && (options.script != null || options.report != null || options.scenarioName != null)) {
       throw new CommandException("--replay takes its commands and report from its folder");
     }
+    options.seeds = options.parseSeeds();
     if (options.scenarioName != null) {
       options.scenario = Scenario.named(options.scenarioName);
     }
@@ -60,6 +67,17 @@ final class PlaytestOptions {
     requirePositive("--max-commands", options.getMaxCommands());
     requirePositive("--map-check-interval", options.mapCheckInterval);
     return options;
+  }
+
+  /** The seeds of a sweep, null without one. A sweep keeps no report folder. */
+  private @Nullable SeedRange parseSeeds() throws CommandException {
+    if (seedRange == null) {
+      return null;
+    }
+    if (report != null || replay != null) {
+      throw new CommandException("--seeds cannot be combined with --report or --replay");
+    }
+    return SeedRange.parse(seedRange);
   }
 
   /** The limit given on the command line, else the one of the scenario. */

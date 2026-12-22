@@ -7,6 +7,8 @@ import java.io.PrintWriter;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.playtest.answer.FinalAnswer;
 import micropolisj.presentation.playtest.answer.Problem;
@@ -43,6 +45,10 @@ public final class PlaytestRunner<S extends Record> {
   private final CommandReader reader = new CommandReader();
   private int commandCount;
   private int rejected;
+
+  /** The first rejected command or crash, which alone tells a sweep that a run failed. */
+  @Getter(AccessLevel.PACKAGE)
+  private @Nullable Problem firstProblem;
 
   // whatever the game throws is what the tester is looking for
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
@@ -179,6 +185,9 @@ public final class PlaytestRunner<S extends Record> {
       @Nullable Problem problem,
       @Nullable Integer skipped)
       throws IOException {
+    if (firstProblem == null) {
+      firstProblem = problem;
+    }
     List<Finding> fresh = game.findings().drainNew();
     int shown = Math.min(fresh.size(), MAX_FINDINGS_PER_ANSWER);
     if (!fresh.isEmpty()) {
