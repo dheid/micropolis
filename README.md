@@ -225,7 +225,7 @@ missing to the next class, for example "To Metropolis: 4,200 more", with a thin 
 The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
 it out.
 
-**Settings → Display → Vehicles on the Mini Map** (off by default, like the map window of the original) marks trains,
+**Settings → Display → Vehicles on the Mini Map** (on by default) marks trains,
 ships, airplanes, helicopters, the monster and tornadoes on the mini map, each with a shape of its own; disasters are
 red as well. A legend below the map names the marks.
 

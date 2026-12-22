@@ -9,16 +9,16 @@ class MiniMapVehiclesOptionTest {
   private final FakePreferenceStore store = new FakePreferenceStore();
 
   @Test
-  void isOffByDefault() {
-    assertThat(GameOptions.defaults().miniMapVehicles()).isFalse();
+  void isOnByDefault() {
+    assertThat(GameOptions.defaults().miniMapVehicles()).isTrue();
   }
 
   @Test
   void survivesARestart() {
     UserSettings settings = new UserSettings(store);
-    settings.setOptions(settings.getOptions().withMiniMapVehicles(true));
+    settings.setOptions(settings.getOptions().withMiniMapVehicles(false));
     settings.store();
 
-    assertThat(new UserSettings(store).getOptions().miniMapVehicles()).isTrue();
+    assertThat(new UserSettings(store).getOptions().miniMapVehicles()).isFalse();
   }
 }

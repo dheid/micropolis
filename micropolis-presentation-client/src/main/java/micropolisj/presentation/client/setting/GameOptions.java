@@ -76,7 +76,7 @@ public record GameOptions(
   public static GameOptions defaults() {
     return new GameOptions(
         /* sound= */ true,
-        /* toolSounds= */ true,
+        /* toolSounds= */ false,
         GameLevel.MIN_LEVEL,
         "",
         DEFAULT_ZOOM,
@@ -97,7 +97,7 @@ public record GameOptions(
         /* pieMenu= */ true,
         /* updateCheck= */ false,
         /* cityClassProgress= */ false,
-        /* miniMapVehicles= */ false,
+        /* miniMapVehicles= */ true,
         GameMode.DEFAULT,
         /* switchedOff= */ Set.of(),
         EffectQuality.HIGH,
