@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Alle Projektregeln für Agents sind in [AGENTS.md](AGENTS.md) zu finden; bitte lese sie und befolge diese.
+All project rules for agents are in [AGENTS.md](AGENTS.md). The last line of this file already loads it completely, so follow it and do not open it again.
 
 ## Before every task: sync with origin/main
 
