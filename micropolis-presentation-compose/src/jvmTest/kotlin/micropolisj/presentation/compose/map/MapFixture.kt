@@ -299,7 +299,8 @@ internal const val SMALL_MAP: Int = 96
 /**
  * The large map of [state] in a box of [width] by [height] pixels, which stays as small as the test
  * allows, because the software renderer of the tests runs the map shader for every pixel of every
- * frame. The effects run [speed] times faster, so that a test reaches a later state in few frames.
+ * frame. The effects run [speed] times faster, so that a test reaches a later state in few frames,
+ * and a [curtain] hides the frames the test does not look at.
  */
 @Composable
 internal fun SmallMap(
@@ -308,12 +309,14 @@ internal fun SmallMap(
   width: Int = SMALL_MAP,
   height: Int = width,
   speed: Int = 1,
+  curtain: Curtain? = null,
 ) {
   CompositionLocalProvider(
     LocalGuiLocale provides Locale.ENGLISH,
     LocalGpuRendering provides gpu,
     LocalEffectSpeed provides speed,
   ) {
-    Box(Modifier.size(width.dp, height.dp)) { CityMap(state) }
+    val behind = curtain?.modifier ?: Modifier
+    Box(Modifier.size(width.dp, height.dp).then(behind)) { CityMap(state) }
   }
 }

@@ -19,6 +19,7 @@ private const val CLOUD_EDGE_ROW = 3
  */
 @OptIn(ExperimentalTestApi::class)
 class CityMapCloudShadowsTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map with these settings, after [millis] milliseconds. */
@@ -52,12 +53,12 @@ class CityMapCloudShadowsTest {
         state.tint = NightTint.night()
       }
       setContent {
-        SmallMap(state, gpu, speed = SPEED)
+        SmallMap(state, gpu, speed = SPEED, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       // the shadow of a cloud begins in this part of the map
       state.view.scrollTo(CLOUD_EDGE_COLUMN * TILE, CLOUD_EDGE_ROW * TILE)
-      mainClock.advanceTimeBy(millis)
+      curtain.pass(mainClock, millis)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

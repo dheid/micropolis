@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 /** The large map answers a tool that was used with dust and a bounce, as far as it is allowed. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapBuildFeedbackTest {
+  private val curtain = Curtain()
   private val zone = CityRect(1, 1, 3, 3)
 
   /** The pixels of the map [millis] after a zone was built, with these settings. */
@@ -46,11 +47,11 @@ class CityMapBuildFeedbackTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        SmallMap(state, gpu)
+        SmallMap(state, gpu, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       state.toolApplied(tool, zone)
-      mainClock.advanceTimeBy(millis.toLong())
+      curtain.pass(mainClock, millis.toLong())
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

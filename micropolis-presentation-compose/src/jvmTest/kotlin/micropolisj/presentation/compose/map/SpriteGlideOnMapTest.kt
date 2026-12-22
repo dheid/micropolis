@@ -26,6 +26,7 @@ private const val SIDE = 160
 /** With smooth sprites the large map draws a sprite on its way from its last position. */
 @OptIn(ExperimentalTestApi::class)
 class SpriteGlideOnMapTest {
+  private val curtain = Curtain()
   private val events = RecordedEvents()
   // the monster glides straight; the others turn onto curves (SpriteCurveOnMapTest)
   private val sprite = GlidingSprite(FROM, TO, SpriteKind.GOD)
@@ -38,13 +39,13 @@ class SpriteGlideOnMapTest {
 
   private fun ComposeUiTest.showMap() {
     mainClock.autoAdvance = false
-    setContent { SmallMap(state, gpu = false, width = SIDE) }
-    mainClock.advanceTimeBy(100)
+    setContent { SmallMap(state, gpu = false, width = SIDE, curtain = curtain) }
+    curtain.pass(mainClock, 100)
   }
 
   private fun ComposeUiTest.move(millis: Long) {
     runOnIdle { events.send { it.spriteMoved(sprite) } }
-    mainClock.advanceTimeBy(millis)
+    curtain.pass(mainClock, millis)
   }
 
   /** Two steps, the second one [millis] after it began. */
@@ -117,7 +118,7 @@ class SpriteGlideOnMapTest {
     secondStep(2 * STEP)
     val drawn = sprite.timesDrawn
 
-    mainClock.advanceTimeBy(10 * STEP)
+    curtain.pass(mainClock, 10 * STEP)
 
     assertThat(sprite.timesDrawn).isEqualTo(drawn)
   }

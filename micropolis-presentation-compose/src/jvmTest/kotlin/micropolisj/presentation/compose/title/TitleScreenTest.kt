@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.map.Curtain
 import micropolisj.presentation.compose.map.LocalGpuRendering
 import micropolisj.testing.ReleaseProbe
 import org.assertj.core.api.Assertions.assertThat
@@ -45,7 +46,7 @@ class TitleScreenTest {
       LocalGuiLocale provides Locale.ENGLISH,
       LocalGpuRendering provides gpu,
     ) {
-      Box(Modifier.size(WIDTH.dp, HEIGHT.dp)) { title.Content() }
+      Box(Modifier.size(WIDTH.dp, HEIGHT.dp).then(Curtain().modifier)) { title.Content() }
     }
   }
 
@@ -129,7 +130,6 @@ class TitleScreenTest {
   }
 
   private companion object {
-    // small, because every frame runs the map shader for each pixel in the software renderer
     const val WIDTH = 120
     const val HEIGHT = 80
   }

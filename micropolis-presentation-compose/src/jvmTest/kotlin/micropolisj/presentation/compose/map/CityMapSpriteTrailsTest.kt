@@ -17,6 +17,7 @@ private const val SPEED = 4
 /** The large map lets an airplane in flight leave a white trail. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapSpriteTrailsTest {
+  private val curtain = Curtain()
   private val airplane = GlidingSprite(64, 80)
 
   private fun flyingCity(shown: Array<SpriteView>): MapSource {
@@ -42,9 +43,9 @@ class CityMapSpriteTrailsTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        SmallMap(state, gpu, SIDE, speed = SPEED)
+        SmallMap(state, gpu, SIDE, speed = SPEED, curtain = curtain)
       }
-      mainClock.advanceTimeBy(125)
+      curtain.pass(mainClock, 125)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

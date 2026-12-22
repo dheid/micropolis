@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 /** The large map darkens the foot of tall buildings in the modern mode, with a GPU, when on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapContactShadowsTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map with these settings. */
@@ -36,9 +37,9 @@ class CityMapContactShadowsTest {
       city.cityMap.setTile(3, 3, if (tower) NUCLEAR else DIRT)
       city.cityMap.setTile(4, 4, ROADS)
       setContent {
-        SmallMap(state, gpu)
+        SmallMap(state, gpu, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

@@ -11,12 +11,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import java.util.Random
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileConstants.FIRE
 import micropolisj.foundation.map.TileConstants.RADTILE
 import micropolisj.foundation.map.TileFrames
+import micropolisj.foundation.view.SpriteKind
 import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkLine
@@ -37,9 +39,17 @@ import micropolisj.presentation.compose.route.RoutePath
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val WIDTH = 640
-private const val HEIGHT = 448
+/** The first tile of the view, which holds the power plant and the zone without power. */
+private const val LEFT = 18
+private const val TOP = 14
+
+// just large enough for them, because every pixel runs the shaders of all effects
+private const val WIDTH = 15 * TILE
+private const val HEIGHT = 14 * TILE
 private const val MILLIS = 700
+
+private val CHALK_START = ChalkPoint(LEFT * TILE + 10, TOP * TILE + 10)
+private val CHALK_END = ChalkPoint(LEFT * TILE + 200, TOP * TILE + 90)
 
 // the picture turned negative, which shows where the effect layer ends
 private val NEGATIVE =
@@ -60,30 +70,31 @@ private val NEGATIVE =
 class LayeredMapPictureTest {
   private val city: City =
     builtCity().also {
-      it.cityMap.setTile(12, 6, FIRE)
-      it.cityMap.setTile(14, 6, RADTILE)
+      it.cityMap.setTile(LEFT + 12, TOP + 6, FIRE)
+      it.cityMap.setTile(LEFT + 14, TOP + 6, RADTILE)
     }
   private val pictures = MapPictures(SpriteImages(), GhostTiles(TileFrames.load(), CLASSIC_SHEETS))
 
   private fun scene(night: Boolean): MapScene {
     registerGraphics()
     val layer = layerOf(city)
-    val roads = roadCity(130)
-    val stroke = MicropolisTool.RESIDENTIAL.beginStroke(city.toolTarget, 8, 8)
+    val roads = roadCity(130, LEFT + 1, TOP + 1)
+    val stroke = MicropolisTool.RESIDENTIAL.beginStroke(city.toolTarget, LEFT + 8, TOP + 8)
     val feedback = BuildFeedback(CityMapState(city.mapSource, TILE, StoppedTimer).view, Random(1))
-    feedback.applied(MicropolisTool.POLICE, CityRect(5, 5, 3, 3))
+    feedback.applied(MicropolisTool.POLICE, CityRect(LEFT + 5, TOP + 5, 3, 3))
     feedback.advance(100)
     val phase = if (night) DayPhase.NIGHT else DayPhase.DAY
     val cursor =
       ToolMark(
-        CursorArea(10, 3, 3, 3),
+        CursorArea(LEFT + 10, TOP + 3, 3, 3),
         ToolCursorColors(0xFF00FF00.toInt(), 0x6000FF00),
-        setOf(CityLocation(10, 3)),
+        setOf(CityLocation(LEFT + 10, TOP + 3)),
         setOf(),
       )
     return sceneOf(
       layer,
-      sprites = arrayOf(GlidingSprite(0, 96)),
+      origin = IntOffset(LEFT * TILE, TOP * TILE),
+      sprites = arrayOf(DisasterSprite(SpriteKind.AIR, (LEFT + 6) * TILE, (TOP + 4) * TILE)),
       tilesByShader = true,
       spriteShadows = SpriteShadow.SOFT,
       smog = smogPicture(city.mapSource.overlays().pollution()),
@@ -118,13 +129,13 @@ class LayeredMapPictureTest {
       highClouds = true,
       flow = flowPicture(roads.tiles(), roads.overlays().trafficDensity()),
       flowPhase = 0.3f,
-      route = RoutePath(RouteLine.through((2..9).map { CityLocation(it, 2) })),
+      route = RoutePath(RouteLine.through((2..9).map { CityLocation(LEFT + it, TOP + 2) })),
       markColor = Color.Magenta,
-      reach = setOf(CityLocation(3, 3), CityLocation(4, 3)),
-      roadlessZones = listOf(CityLocation(6, 12)),
+      reach = setOf(CityLocation(LEFT + 3, TOP + 3), CityLocation(LEFT + 4, TOP + 3)),
+      roadlessZones = listOf(CityLocation(LEFT + 6, TOP + 12)),
       cursor = cursor,
       preview = stroke.preview,
-      chalk = listOf(ChalkLine(listOf(ChalkPoint(10, 10), ChalkPoint(200, 90)))),
+      chalk = listOf(ChalkLine(listOf(CHALK_START, CHALK_END))),
     )
   }
 

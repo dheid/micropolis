@@ -23,6 +23,8 @@ private const val SIDE = 160
 /** With smooth sprites the large map draws a turning airplane on a curve. */
 @OptIn(ExperimentalTestApi::class)
 class SpriteCurveOnMapTest {
+  private val curtain = Curtain()
+
   /**
    * The map after an airplane flew east and turned south; [prepare] sets the state before and
    * [afterwards] after the flight.
@@ -40,12 +42,12 @@ class SpriteCurveOnMapTest {
       val state = CityMapState(source, TILE, StoppedTimer)
       state.prepare()
       mainClock.autoAdvance = false
-      setContent { SmallMap(state, gpu = false, width = SIDE) }
-      mainClock.advanceTimeBy(100)
+      setContent { SmallMap(state, gpu = false, width = SIDE, curtain = curtain) }
+      curtain.pass(mainClock, 100)
       repeat(6) { fly(events, sprite, SPEED, 0, EAST) }
       repeat(3) { fly(events, sprite, 0, SPEED, SOUTH) }
       runOnIdle { state.afterwards() }
-      mainClock.advanceTimeBy(2 * STEP)
+      curtain.pass(mainClock, 2 * STEP)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result
@@ -62,7 +64,7 @@ class SpriteCurveOnMapTest {
       sprite.step(dx, dy, frame)
       events.send { it.spriteMoved(sprite) }
     }
-    mainClock.advanceTimeBy(STEP)
+    curtain.pass(mainClock, STEP)
   }
 
   private val asTheSimulationPlacedIt: IntArray by lazy { flown() }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test
  */
 @OptIn(ExperimentalTestApi::class)
 class CityMapWaterMirrorTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map with these settings. */
@@ -40,9 +41,9 @@ class CityMapWaterMirrorTest {
         city.cityMap.setTile(3, 4, RIVER)
       }
       setContent {
-        SmallMap(state, gpu)
+        SmallMap(state, gpu, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result
