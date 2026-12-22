@@ -1,13 +1,15 @@
 package micropolisj.presentation.compose.graph
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalScrollbarStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -42,8 +44,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import micropolisj.presentation.client.graph.GraphView
 import micropolisj.presentation.client.graph.MomentLine
 import micropolisj.presentation.client.graph.MomentLines
@@ -55,13 +57,17 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the height of the plot and its years in the pane as the window folds it out first
 private val CHART_HEIGHT = 160.dp
-// one moment of the list, which shows even in the lowest pane
-private val LEAST_LIST_HEIGHT = 28.dp
+// three moments of one line each, the least a list is of use with
+private val LEAST_LIST_HEIGHT = 84.dp
 private val SYMBOL_DROP = 6.dp
+
+/** Whether a pane of this [height] has room for the list of the moments below the plot. */
+internal fun momentListFits(height: Dp): Boolean = height - CHART_HEIGHT >= LEAST_LIST_HEIGHT
 
 /**
  * The plot of [view] with the list of its moments below it. The list takes the height the plot does
- * not need, at least one moment, and scrolls; without a moment the plot has all of it.
+ * not need and scrolls; without a moment, or in a pane too low for a list, the plot has all of it,
+ * and [MomentButton] opens the list.
  */
 @Composable
 internal fun GraphChartWithMoments(
@@ -76,11 +82,14 @@ internal fun GraphChartWithMoments(
   val locale = LocalGuiLocale.current
   val lines = remember(view.moments(), locale) { MomentLines.newestFirst(view.moments()) }
   BoxWithConstraints(modifier) {
-    val listHeight = max(LEAST_LIST_HEIGHT, maxHeight - CHART_HEIGHT)
-    val chartHeight = maxHeight - listHeight
-    Column {
-      GraphChart(view, colors, Modifier.fillMaxWidth().height(chartHeight))
-      MomentList(lines, Modifier.height(listHeight))
+    val height = maxHeight
+    if (momentListFits(height)) {
+      Column {
+        GraphChart(view, colors, Modifier.fillMaxWidth().height(CHART_HEIGHT))
+        MomentList(lines, Modifier.height(height - CHART_HEIGHT))
+      }
+    } else {
+      GraphChart(view, colors, Modifier.fillMaxSize())
     }
   }
 }
@@ -90,7 +99,7 @@ internal fun GraphChartWithMoments(
  * moment and bring it into view.
  */
 @Composable
-private fun MomentList(lines: List<MomentLine>, modifier: Modifier) {
+internal fun MomentList(lines: List<MomentLine>, modifier: Modifier) {
   var chosen by remember { mutableIntStateOf(0) }
   var focused by remember { mutableStateOf(false) }
   // a shorter list of another range must not leave the choice behind its end
@@ -98,10 +107,10 @@ private fun MomentList(lines: List<MomentLine>, modifier: Modifier) {
   val scroll = rememberScrollState()
   val reader = rememberTallRows(scroll)
   val name = guiText("graph.moments")
-  Row(modifier.fillMaxWidth()) {
+  // the list decides the height where it is not given, and the scroll bar follows it
+  Box(modifier.fillMaxWidth(), propagateMinConstraints = true) {
     Column(
-      Modifier.weight(1f)
-        .fillMaxHeight()
+      Modifier.padding(end = LocalScrollbarStyle.current.thickness)
         .testTag("graph-moments")
         .focusRing(MicropolisTheme.shapes.control)
         .onFocusChanged { focused = it.isFocused }
@@ -117,7 +126,7 @@ private fun MomentList(lines: List<MomentLine>, modifier: Modifier) {
         MomentRow(line, index == selected, focused, Modifier.onPlaced { reader.placed(index, it) })
       }
     }
-    FormScrollbar(scroll, Modifier.fillMaxHeight(), Alignment.Center)
+    FormScrollbar(scroll, Modifier.matchParentSize(), Alignment.CenterEnd)
   }
 }
 

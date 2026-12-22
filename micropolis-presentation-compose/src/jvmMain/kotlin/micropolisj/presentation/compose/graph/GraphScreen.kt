@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -57,7 +59,9 @@ private const val YEARS_GAP_DP = 4f
 private const val YEAR_GAP_DP = 8f
 private const val PERCENT = 100.0
 // what the plot keeps beside a legend that is wider than the pane
-private val PLOT_MINIMUM_WIDTH = 160.dp
+private val PLOT_MINIMUM_WIDTH = 140.dp
+// what the legend keeps in the narrowest pane, for the range
+private val LEGEND_MINIMUM_WIDTH = 200.dp
 
 /**
  * The graphs of the city history: the range and the legend of the curves left of the plot. It
@@ -84,9 +88,16 @@ public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
         Modifier.fillMaxSize()
           .padding(horizontal = MicropolisTheme.spacing.m, vertical = MicropolisTheme.spacing.s)
       ) {
-        val legendWidth = maxWidth - PLOT_MINIMUM_WIDTH - MicropolisTheme.spacing.m
+        val legendWidth =
+          (maxWidth - PLOT_MINIMUM_WIDTH - MicropolisTheme.spacing.m).coerceAtLeast(
+            LEGEND_MINIMUM_WIDTH
+          )
+        val offersMoments = !momentListFits(maxHeight)
         Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
-          ScrollingLegend(Modifier.widthIn(max = legendWidth.coerceAtLeast(0.dp))) {
+          ScrollingLegend(
+            Modifier.widthIn(max = legendWidth),
+            header = { GraphRange(board, view, offersMoments) },
+          ) {
             GraphTools(board, view, colors)
           }
           GraphChartWithMoments(view, colors, Modifier.weight(1f).fillMaxHeight())
@@ -97,20 +108,32 @@ public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
 }
 
 /**
- * The [legend], scrolled sideways where it is wider than it may be, as with large text in a narrow
- * window: the plot keeps its room, and the focus brings a curve into view.
+ * The [header] above the [legend], which is scrolled sideways where it is wider than it may be, as
+ * with large text in a narrow window: the plot keeps its room, and the focus brings a curve into
+ * view.
  */
 @Composable
-private fun ScrollingLegend(modifier: Modifier, legend: @Composable () -> Unit) {
+private fun ScrollingLegend(
+  modifier: Modifier,
+  header: @Composable () -> Unit,
+  legend: @Composable () -> Unit,
+) {
   val scroll = rememberScrollState()
-  Box(modifier.fillMaxHeight()) {
-    Box(Modifier.horizontalScroll(scroll)) { legend() }
-    // unknown (the largest number) until the first layout
-    if (scroll.maxValue in 1 until Int.MAX_VALUE) {
-      HorizontalScrollbar(
-        rememberScrollbarAdapter(scroll),
-        Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom),
-      )
+  Column(
+    modifier.fillMaxHeight(),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+  ) {
+    header()
+    Box(Modifier.weight(1f)) {
+      // down too, where the button of the moments takes a line of its own
+      Box(Modifier.horizontalScroll(scroll).verticalScroll(rememberScrollState())) { legend() }
+      // unknown (the largest number) until the first layout
+      if (scroll.maxValue in 1 until Int.MAX_VALUE) {
+        HorizontalScrollbar(
+          rememberScrollbarAdapter(scroll),
+          Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom),
+        )
+      }
     }
   }
 }

@@ -23,14 +23,13 @@ import org.junit.jupiter.api.Test
 /** The pane of the graphs in German at 200 % in a window 1024 px wide: the legend is wider. */
 @OptIn(ExperimentalTestApi::class)
 class GraphNarrowPaneTest {
-  private fun ComposeUiTest.showAt200Percent() = setContent {
+  private fun ComposeUiTest.showAt200Percent(
+    board: GraphBoard = GraphBoard(seededHistory(), seededEvents()) { true }
+  ) = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.GERMAN) {
       Box(Modifier.requiredSize(1024.dp, 352.dp)) {
         InterfaceScale(2f) {
-          GraphScreen(
-            GraphBoard(seededHistory(), seededEvents()) { true },
-            InterfaceTheme.LIGHT,
-          )
+          GraphScreen(board, InterfaceTheme.LIGHT)
         }
       }
     }
@@ -42,7 +41,7 @@ class GraphNarrowPaneTest {
 
     val plot = onNodeWithContentDescription("Diagramm", substring = true).fetchSemanticsNode()
 
-    assertThat(plot.size.width).isGreaterThanOrEqualTo(300)
+    assertThat(plot.size.width).isGreaterThanOrEqualTo(260)
   }
 
   @Test
@@ -50,5 +49,14 @@ class GraphNarrowPaneTest {
     showAt200Percent()
 
     onNodeWithText("Stromverbrauch").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun keepsTheButtonOfTheMomentsFromPushingACurveOut() = runComposeUiTest {
+    showAt200Percent(twoMoments())
+
+    val last = onNodeWithText("Industriegebiete").fetchSemanticsNode()
+
+    assertThat(last.boundsInRoot.height).isGreaterThanOrEqualTo(60f)
   }
 }

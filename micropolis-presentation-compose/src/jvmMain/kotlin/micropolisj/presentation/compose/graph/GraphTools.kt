@@ -15,7 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.graph.GraphData
 import micropolisj.presentation.client.graph.GraphView
@@ -40,19 +42,60 @@ private val COLUMNS =
  */
 @Composable
 internal fun GraphTools(board: GraphBoard, view: GraphView, colors: GraphColors) {
-  Column(
-    Modifier.width(IntrinsicSize.Max),
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-  ) {
-    RangeControl(view.period(), board::setPeriod)
-    Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
-      for (column in COLUMNS.filter { it.any(view.available()::contains) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
-          for (data in column) {
-            CurveCheckBox(data, view.selected().contains(data), colors) { board.toggle(data) }
-          }
+  Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+    for (column in COLUMNS.filter { it.any(view.available()::contains) }) {
+      Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+        for (data in column) {
+          CurveCheckBox(data, view.selected().contains(data), colors) { board.toggle(data) }
         }
       }
+    }
+  }
+}
+
+/** The range and, where the pane is too low for the list of the moments, their button beside it. */
+@Composable
+internal fun GraphRange(board: GraphBoard, view: GraphView, offersMoments: Boolean) {
+  BesideOrBelow(MicropolisTheme.spacing.s) {
+    RangeControl(view.period(), board::setPeriod)
+    if (offersMoments && view.moments().isNotEmpty()) {
+      MomentButton(view)
+    }
+  }
+}
+
+/**
+ * The second part of [content] beside the first while its longest word fits there, so that its text
+ * wraps instead of taking a line of the low pane, else below it.
+ */
+@Composable
+private fun BesideOrBelow(gap: Dp, content: @Composable () -> Unit) {
+  Layout(content) { parts, constraints ->
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val first = parts.first().measure(loose)
+    val space = gap.roundToPx()
+    val left = constraints.maxWidth - first.width - space
+    val second = parts.getOrNull(1)
+    val beside = second != null && second.minIntrinsicWidth(constraints.maxHeight) <= left
+    val other = second?.measure(if (beside) loose.copy(maxWidth = left) else loose)
+    val height =
+      when {
+        other == null -> first.height
+        beside -> maxOf(first.height, other.height)
+        else -> first.height + space + other.height
+      }
+    val width =
+      when {
+        other == null -> first.width
+        beside -> first.width + space + other.width
+        else -> maxOf(first.width, other.width)
+      }
+    layout(width, height) {
+      first.place(0, if (beside) (height - first.height) / 2 else 0)
+      other?.place(
+        if (beside) first.width + space else 0,
+        if (beside) (height - other.height) / 2 else first.height + space,
+      )
     }
   }
 }

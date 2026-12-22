@@ -20,7 +20,9 @@ import micropolisj.gameplay.statistics.ChronicleEvent
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.junit.jupiter.api.Test
 
-/** The list in a pane so low and narrow that one moment does not fit into it. */
+/**
+ * The list in a pane so narrow that one moment does not fit into the lowest list below the plot.
+ */
 @OptIn(ExperimentalTestApi::class)
 class MomentListScrollTest {
   private val board =
@@ -30,7 +32,7 @@ class MomentListScrollTest {
   fun readsTheRestOfATallMomentBeforeMovingOn() = runComposeUiTest {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        Box(Modifier.size(600.dp, 176.dp)) { GraphScreen(board, InterfaceTheme.LIGHT) }
+        Box(Modifier.size(330.dp, 260.dp)) { GraphScreen(board, InterfaceTheme.LIGHT) }
       }
     }
     onNodeWithTag("graph-moments").requestFocus()
