@@ -71,8 +71,8 @@ final class PollutionLandValueScan implements Checkpointed {
   private final OverlayGrid emitted;
   private final OverlayGrid smoothed;
 
-  /** Scratch of the Gaussian kernel, overwritten by each pass, so it is no state. */
-  private final OverlayGrid spare;
+  private final PollutionSpread spread;
+  private final UnfilteredPollution unfiltered;
 
   @Getter private int pollutionAverage;
   @Getter private int landValueAverage;
@@ -99,7 +99,8 @@ final class PollutionLandValueScan implements Checkpointed {
     features = new OverlayGrid(width, height, OverlayGrid.QUARTER);
     emitted = new OverlayGrid(width, height, OverlayGrid.HALF);
     smoothed = new OverlayGrid(width, height, OverlayGrid.HALF);
-    spare = new OverlayGrid(width, height, OverlayGrid.HALF);
+    spread = new PollutionSpread(settings, width, height);
+    unfiltered = new UnfilteredPollution(spread, width, height);
   }
 
   /** Takes over the averages of a city file until the next scan. */
@@ -138,21 +139,10 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     landValueAverage = count == 0 ? 0 : total / count;
 
-    spreadPollution();
+    spread.spread(emitted, smoothed);
     applyPollution();
 
     Smoothing.blendTerrain(features, terrain);
-  }
-
-  /** Smooths the emissions twice, the result ends in {@code emitted} again. */
-  private void spreadPollution() {
-    if (settings.has(CityRule.GAUSSIAN_POLLUTION)) {
-      Smoothing.gaussian(emitted, spare, smoothed);
-      Smoothing.gaussian(smoothed, spare, emitted);
-    } else {
-      Smoothing.diffuse(emitted, smoothed);
-      Smoothing.diffuse(smoothed, emitted);
-    }
   }
 
   /**
@@ -165,6 +155,7 @@ final class PollutionLandValueScan implements Checkpointed {
     int left = column * size;
     int top = row * size;
     int level = 0;
+    int filtered = 0;
     boolean developed = false;
     boolean valuedBuildings = settings.has(CityRule.VALUED_PUBLIC_BUILDINGS);
     boolean greenFountains = settings.has(CityRule.FOUNTAINS_ARE_GREEN);
@@ -177,7 +168,7 @@ final class PollutionLandValueScan implements Checkpointed {
           continue;
         }
         if (greenFilters) {
-          level -= filteredBy(tile);
+          filtered += filteredBy(tile);
         }
         if (tile < RUBBLE) { // natural land features
           features.add(left, top, TERRAIN_VALUE);
@@ -189,7 +180,10 @@ final class PollutionLandValueScan implements Checkpointed {
       }
     }
 
-    if (level < 0 && !greenFilters) {
+    if (greenFilters) {
+      unfiltered.emit(column, row, Math.min(level, MAX_POLLUTION));
+      level -= filtered;
+    } else if (level < 0) {
       level = NEGATIVE_POLLUTION_REPLACEMENT;
     }
     emitted.setCell(column, row, Math.min(level, MAX_POLLUTION));
@@ -253,7 +247,9 @@ final class PollutionLandValueScan implements Checkpointed {
         }
       }
     }
-    pollutionAverage = count == 0 ? 0 : total / count;
+    int blocks =
+        settings.has(CityRule.GREEN_FILTERS_POLLUTION) ? unfiltered.spreadAndCount() : count;
+    pollutionAverage = blocks == 0 ? 0 : total / blocks;
   }
 
   @Override

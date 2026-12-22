@@ -215,7 +215,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Woods and parks filter pollution (`CityRule.GREEN_FILTERS_POLLUTION`,
     [#1302](https://github.com/dheid/micropolis/issues/1302)): in the pollution of its block, a tile of woods counts
     −4 and a tile of a park (a lawn or a fountain of the park tool) −8; a place never falls below 0. A belt of trees
-    between industry and housing then helps, as players expect. In the original, woods and parks change only the land
+    between industry and housing then helps, as players expect. The average pollution counts every place that would be
+    polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
     value.
   - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
     [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
