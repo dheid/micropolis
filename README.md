@@ -44,7 +44,7 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 
 Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
 the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
-[forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
+[more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
 
