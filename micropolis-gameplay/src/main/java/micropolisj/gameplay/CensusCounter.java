@@ -32,5 +32,8 @@ public enum CensusCounter {
   COASTAL_SEAPORT,
 
   /** A wind power plant (#398). */
-  WIND_PLANT
+  WIND_PLANT,
+
+  /** A solar power plant (#1143). */
+  SOLAR_PLANT
 }

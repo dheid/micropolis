@@ -12,6 +12,6 @@ class MiniMapUnknownTileTest {
     registerGraphics()
     val images = MiniMapTileImages(TileFrames.load())
 
-    assertThat(images.of(1028)).isEqualTo(images.of(TileConstants.DIRT.code))
+    assertThat(images.of(1039)).isEqualTo(images.of(TileConstants.DIRT.code))
   }
 }

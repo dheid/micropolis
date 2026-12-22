@@ -17,6 +17,7 @@ import static micropolisj.foundation.map.TileConstants.RADTILE;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.isCombustible;
 import static micropolisj.foundation.map.TileConstants.isFloodable;
+import static micropolisj.foundation.map.TileConstants.isModernBuildingPart;
 import static micropolisj.foundation.map.TileConstants.isRiverEdge;
 import static micropolisj.foundation.map.TileConstants.isVulnerable;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
@@ -141,12 +142,16 @@ public final class Disasters {
       int x = random.nextInt(map.getWidth());
       int y = random.nextInt(map.getHeight());
       int tile = map.getTile(x, y);
-      if (!isZoneCenter(tile) && isCombustible(tile) && tile > 21 && tile < LASTZONE) {
+      if (!isZoneCenter(tile) && isCombustible(tile) && isBurnableByDisaster(tile)) {
         map.setTile(x, y, (char) (FIRE + random.nextInt(8)));
         reportAt(MicropolisMessage.FIRE_REPORT, x, y);
         return;
       }
     }
+  }
+
+  private static boolean isBurnableByDisaster(int tile) {
+    return (tile > 21 && tile < LASTZONE) || isModernBuildingPart(tile);
   }
 
   /**

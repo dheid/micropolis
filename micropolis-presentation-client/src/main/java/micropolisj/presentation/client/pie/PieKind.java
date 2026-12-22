@@ -16,6 +16,7 @@ import static micropolisj.gameplay.tool.MicropolisTool.RAIL;
 import static micropolisj.gameplay.tool.MicropolisTool.RESIDENTIAL;
 import static micropolisj.gameplay.tool.MicropolisTool.ROADS;
 import static micropolisj.gameplay.tool.MicropolisTool.SEAPORT;
+import static micropolisj.gameplay.tool.MicropolisTool.SOLAR;
 import static micropolisj.gameplay.tool.MicropolisTool.STADIUM;
 import static micropolisj.gameplay.tool.MicropolisTool.WIND;
 import static micropolisj.gameplay.tool.MicropolisTool.WIRE;
@@ -44,15 +45,18 @@ public enum PieKind {
   /** The first menu, with the lines and the bulldozer and the way to the two others. */
   TOOL(0, 64);
 
+  private static final List<PieSlot> MODERN_BUILDINGS =
+      ImmutableList.of(PieSlot.tool(WIND, 34, 34, 0, 0), PieSlot.tool(SOLAR, 34, 34, 0, 0));
+
   private final int startAngle;
   private final int radius;
 
   /** The entries of the menu with the modern tools that {@code offers} lets through. */
   public List<PieSlot> slots(Predicate<MicropolisTool> offers) {
     List<PieSlot> slots = new ArrayList<>(slots());
-    if (this == BUILD && offers.test(WIND)) {
-      // beside the power plants; the menu of the original stays as it is without the rule
-      slots.add(PieSlot.tool(WIND, 34, 34, 0, 0));
+    if (this == BUILD) {
+      // beside the power plants; the menu of the original stays as it is without the rules
+      MODERN_BUILDINGS.stream().filter(slot -> offers.test(slot.tool())).forEach(slots::add);
     }
     return ImmutableList.copyOf(slots);
   }

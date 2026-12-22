@@ -15,4 +15,12 @@ class AssessedValueTest {
 
     assertThat(AssessedValue.assess(census)).isEqualTo(1_000_000);
   }
+
+  @Test
+  void valuesASolarPlantAtItsPrice() {
+    Census census = new Census();
+    census.add(CensusCounter.SOLAR_PLANT, 2);
+
+    assertThat(AssessedValue.assess(census)).isEqualTo(8_000_000);
+  }
 }

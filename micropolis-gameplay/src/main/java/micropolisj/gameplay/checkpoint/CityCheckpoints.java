@@ -88,6 +88,10 @@ public final class CityCheckpoints {
             state -> {
               WindPlantState wind = new WindPlantState(parts.getCensus());
               state.since(StateLayout.WIND_PLANTS, wind, wind::forget);
+            },
+            state -> {
+              SolarPlantState solar = new SolarPlantState(parts.getCensus());
+              state.since(StateLayout.SOLAR_PLANTS, solar, solar::forget);
             });
   }
 

@@ -63,9 +63,10 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 
 ## Add a building of the modern mode
 
-A building that the original does not have, offered only while its rule is on. Model: the wind power plant
-([#398](https://github.com/dheid/micropolis/issues/398)), one tile with behavior `WIND`; search for `WIND_PLANT`,
-`WIND_POWER` and `MicropolisTool.WIND` to see every place. With the rule off the tool is not offered and refuses, a
+A building that the original does not have, offered only while its rule is on. Models: the wind power plant
+([#398](https://github.com/dheid/micropolis/issues/398)), one tile with behavior `WIND`, and the solar power plant
+([#1143](https://github.com/dheid/micropolis/issues/1143)), 3 by 3 tiles with behavior `SOLAR`; search for
+`SOLAR_PLANT`, `SOLAR_POWER` and `MicropolisTool.SOLAR` to see every place. With the rule off the tool is not offered and refuses, a
 building that already stands keeps working.
 
 Tiles and pictures:
@@ -73,9 +74,10 @@ Tiles and pictures:
 1. `graphics/tiles.rc` (`micropolis-foundation`): numbers from the [table of reserved numbers](SAVE_FORMAT.md#tile-numbers),
    from 1024 up, at the end of the file. The center tile carries `(zone)(building=...)(behavior=...)`, `(conducts)` if
    power passes, `(description=#<n>)` with a free number, and `(standin=...)` if a classic file shall not show dirt.
-2. `TileConstants`: the center constant. Ranges of numbers there (`isArsonable`, `isVulnerable`) end at `LASTZONE`, so
-   the member tiles of a building larger than one tile must be added to them, or they survive fire and earthquake. The
-   center needs nothing: `isZoneAny` and `isConstructed` count every number from the zones up.
+2. `TileConstants`: the center constant. A building larger than one tile takes the numbers around the center row by
+   row (center at `first + width + 1`), and its other tiles carry `(conducts)` if power passes. Nothing else is needed
+   for them: `isModernBuildingPart` lets them burn and shake down like those of classic buildings, and the bulldozer
+   finds the center through their owner.
 3. Pictures, drawn as [DRAWING.md](DRAWING.md) describes, in `game-images/tiles/` (16 px per tile) and `game-images/icons/` (`ic<name>.png`, `ic<name>hi.png`,
    `ic<name>flat.png`), each with a row in [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md).
    The unselected icon has the checkerboard of the originals, and `tools/flatten_tool_icons.py` writes the flat one from it
@@ -89,19 +91,20 @@ Simulation (`micropolis-gameplay`):
 5. `MicropolisTool`: a constant with a `BuildingTool`, and its rule in `getRule()`. `ToolStroke` refuses a tool whose
    rule is off (`PlacementProblem.RULE_OFF`), for preview and apply.
 6. A behavior in the package `micropolisj.gameplay.modernbuilding` (extends `BuildingBehavior`) and its entry in
-   `ModernBuildings.behaviors`, keyed by the `behavior=` name.
+   `ModernBuildings.behaviors`, keyed by the `behavior=` name. A building of 3 tiles or more calls `repairZoneEvery`,
+   as the classic buildings do.
 7. A count is a new constant at the **end** of `CensusCounter`, synced by a new class in `checkpoint` under a new
    `StateLayout` (row in the layout table of SAVE_FORMAT.md, fixture `layout-<n>.checkpoint.gz` as
    `EarlierLayoutsTest` describes, unknown number in `CheckpointCodecTest`).
 8. `AssessedValue` (the value in the city), and `Advice` if it covers a need.
-9. Only a power plant: `PlantCount` (capacity), `PlantFinder`, `PowerGrid.scan` and `restore`,
-   `Zones.isPowerPlant`, `NearestPowerWalk.needsPower`, `SiteCheck`.
+9. Only a power plant: `PlantCount` (capacity; `isPlant` follows from it), `PlantFinder`, `PowerGrid.scan` and
+   `restore`.
 10. Buildings smaller than three tiles stand on their center: `Zones.replaceImages` and `Bulldozer` handle it.
     `Zones.plop` and `repair` (growth and repair) assume three or more.
 
 Front end (`micropolis-presentation-client` unless named):
 
-11. `ToolPaletteModel.TOOL_ROWS`, `ToolKeys.ORDER`, `ToolSoundFiles`, `PieKind.slots(Predicate)` (the classic menu
+11. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER`, `ToolSoundFiles`, `PieKind.MODERN_BUILDINGS` (the classic menu
     stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
     pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
 12. `GuiStrings*.properties`: `tool.<NAME>.name`, `.tip`, `.icon`, `.selected_icon`, `.flat_icon`, `.border`,

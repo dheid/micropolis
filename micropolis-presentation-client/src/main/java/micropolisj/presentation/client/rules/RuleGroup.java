@@ -55,6 +55,7 @@ public enum RuleGroup {
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
               CityRule.WIND_POWER,
+              CityRule.SOLAR_POWER,
               CityRule.NEAREST_POWER_FIRST,
               CityRule.SEPARATE_POWER_GRIDS,
               CityRule.POWER_FLOWS_AT_ONCE,

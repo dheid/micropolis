@@ -9,6 +9,8 @@ final class AssessedValue {
   /** In thousands, as the other factors: a wind plant is worth what it costs. */
   private static final int WIND_PLANT_VALUE = 500;
 
+  private static final int SOLAR_PLANT_VALUE = 4000;
+
   private AssessedValue() {}
 
   static int assess(CensusView census) {
@@ -24,6 +26,7 @@ final class AssessedValue {
     z += census.get(CensusCounter.COAL_PLANT) * 3000;
     z += census.get(CensusCounter.NUCLEAR_PLANT) * 6000;
     z += census.get(CensusCounter.WIND_PLANT) * WIND_PLANT_VALUE;
+    z += census.get(CensusCounter.SOLAR_PLANT) * SOLAR_PLANT_VALUE;
     return z * 1000;
   }
 }

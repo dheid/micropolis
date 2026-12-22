@@ -23,7 +23,8 @@ public final class ToolPaletteModel implements ToolSelection {
           List.of(MicropolisTool.CHALK, MicropolisTool.ERASER),
           List.of(MicropolisTool.RESIDENTIAL, MicropolisTool.COMMERCIAL, MicropolisTool.INDUSTRIAL),
           List.of(MicropolisTool.FIRE, MicropolisTool.QUERY, MicropolisTool.POLICE),
-          List.of(MicropolisTool.POWERPLANT, MicropolisTool.NUCLEAR, MicropolisTool.WIND),
+          List.of(MicropolisTool.POWERPLANT, MicropolisTool.NUCLEAR),
+          List.of(MicropolisTool.WIND, MicropolisTool.SOLAR),
           List.of(MicropolisTool.STADIUM, MicropolisTool.SEAPORT),
           List.of(MicropolisTool.AIRPORT));
 
@@ -50,7 +51,10 @@ public final class ToolPaletteModel implements ToolSelection {
 
   /** The rows of the palette with the tools that are offered. */
   public List<List<MicropolisTool>> offeredRows() {
-    return TOOL_ROWS.stream().map(row -> row.stream().filter(this::offers).toList()).toList();
+    return TOOL_ROWS.stream()
+        .map(row -> row.stream().filter(this::offers).toList())
+        .filter(row -> !row.isEmpty())
+        .toList();
   }
 
   /** The tools as the rows of the palette, from top to bottom. */

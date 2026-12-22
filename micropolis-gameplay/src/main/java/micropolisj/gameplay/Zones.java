@@ -10,9 +10,6 @@ package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.foundation.map.TileConstants.NUCLEAR;
-import static micropolisj.foundation.map.TileConstants.POWERPLANT;
-import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
 import static micropolisj.foundation.map.TileConstants.isAnimated;
 import static micropolisj.foundation.map.TileConstants.isIndestructible;
@@ -27,6 +24,7 @@ import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.overlay.GrowthLimits;
 import micropolisj.gameplay.overlay.GrowthRateMap;
+import micropolisj.gameplay.power.PlantCount;
 import org.jspecify.annotations.Nullable;
 
 /** Operations on the zones of a city, which cover several tiles around their center. */
@@ -104,7 +102,7 @@ public final class Zones {
    */
   public boolean updatePower(int xpos, int ypos, int zoneTile) {
     boolean wasPowered = map.isTilePowered(xpos, ypos);
-    boolean powered = isPowerPlant(zoneTile) || powerGrid.isPowered(xpos, ypos);
+    boolean powered = PlantCount.isPlant((char) zoneTile) || powerGrid.isPowered(xpos, ypos);
 
     if (powered && !wasPowered) {
       map.setTilePower(xpos, ypos, /* power= */ true);
@@ -115,10 +113,6 @@ public final class Zones {
     }
 
     return powered;
-  }
-
-  private static boolean isPowerPlant(int zoneTile) {
-    return zoneTile == NUCLEAR || zoneTile == POWERPLANT || zoneTile == WIND_PLANT;
   }
 
   /**

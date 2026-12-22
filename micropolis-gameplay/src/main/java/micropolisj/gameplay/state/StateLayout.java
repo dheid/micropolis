@@ -79,10 +79,13 @@ public enum StateLayout {
   ZONE_POWER_COUNTS(21),
 
   /** Adds the count of the wind power plants (#398). */
-  WIND_PLANTS(22);
+  WIND_PLANTS(22),
+
+  /** Adds the count of the solar power plants (#1143). */
+  SOLAR_PLANTS(23);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = WIND_PLANTS;
+  public static final StateLayout CURRENT = SOLAR_PLANTS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

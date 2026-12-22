@@ -111,6 +111,12 @@ public enum MicropolisTool {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.WIND_PLANT);
     }
   },
+  SOLAR(3, 4000) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.SOLAR_PLANT);
+    }
+  },
   AIRPORT(6, 10_000) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
@@ -163,7 +169,11 @@ public enum MicropolisTool {
 
   /** The rule of the modern mode that offers this tool, empty for a tool of the original. */
   public Optional<CityRule> getRule() {
-    return this == WIND ? Optional.of(CityRule.WIND_POWER) : Optional.empty();
+    return switch (this) {
+      case WIND -> Optional.of(CityRule.WIND_POWER);
+      case SOLAR -> Optional.of(CityRule.SOLAR_POWER);
+      default -> Optional.empty();
+    };
   }
 
   /** Starts using this tool at the given place; drag and apply the returned stroke. */

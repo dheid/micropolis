@@ -145,9 +145,11 @@ public final class TileConstants {
   public static final char VBRDG3 = 951;
 
   // the buildings of the modern mode, from 1024 up (docs/SAVE_FORMAT.md, "Tile numbers")
+  private static final char FIRST_MODERN_TILE = 1024;
   public static final char WIND_PLANT = 1024;
   // the tile of the plant while its rotor is drawn turning (maplook.RotorSpin); no city holds it
   public static final char WIND_TOWER = 1025;
+  public static final char SOLAR_PLANT = 1032; // the 3x3 tiles around it: 1028 to 1036
   private static final char FIRSTRIVEDGE = 5;
   private static final char LASTRIVEDGE = 20;
   private static final char LASTRUBBLE = 47;
@@ -266,7 +268,8 @@ public final class TileConstants {
   public static boolean isArsonable(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return !isZoneCenter(tile) && tile >= LHTHR && tile <= LASTZONE;
+    return !isZoneCenter(tile)
+        && ((tile >= LHTHR && tile <= LASTZONE) || isModernBuildingPart(tile));
   }
 
   // used by Sprite::destroyTile
@@ -330,7 +333,19 @@ public final class TileConstants {
   public static boolean isVulnerable(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return tile >= RESBASE && tile <= LASTZONE && !isZoneCenter(tile);
+    return ((tile >= RESBASE && tile <= LASTZONE) || isModernBuildingPart(tile))
+        && !isZoneCenter(tile);
+  }
+
+  /**
+   * Tile is part of a building of the modern mode around its center. They lie above the ranges of
+   * the classic tiles, so that the tile definitions have to tell them apart.
+   */
+  public static boolean isModernBuildingPart(int tile) {
+    checkArgument((tile & NUMBER_MASK) == tile);
+
+    TileSpec spec = tile >= FIRST_MODERN_TILE ? Tiles.get(tile) : null;
+    return spec != null && spec.getOwner() != null;
   }
 
   public static boolean checkWet(int tile) {

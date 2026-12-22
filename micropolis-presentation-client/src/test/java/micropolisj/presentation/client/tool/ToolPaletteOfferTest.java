@@ -35,6 +35,20 @@ class ToolPaletteOfferTest {
   }
 
   @Test
+  void offersTheSolarPlantWithItsRule() {
+    model.offer(rule -> rule == CityRule.SOLAR_POWER);
+
+    assertThat(offered()).containsSubsequence(MicropolisTool.NUCLEAR, MicropolisTool.SOLAR);
+  }
+
+  @Test
+  void keepsEveryRowNarrowEnoughForTheSidePanel() {
+    model.offer(rule -> true);
+
+    assertThat(model.offeredRows()).allSatisfy(row -> assertThat(row).hasSizeBetween(1, 3));
+  }
+
+  @Test
   void refusesToTakeUpAToolThatIsNotOffered() {
     model.select(MicropolisTool.WIND);
 

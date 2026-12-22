@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 /** Numbers of the modern mode start above the ten bits of the classic file layout. */
 class ModernTileNumberTest {
-  private static final int MODERN = 1028;
+  private static final int MODERN = 1039;
 
   @Test
   void hasNoDescription() {
@@ -53,6 +53,6 @@ class ModernTileNumberTest {
 
   @Test
   void countsTheNumbersUpToTheHighestTile() {
-    assertThat(Tiles.count()).isEqualTo(TileConstants.WIND_TOWER + 1);
+    assertThat(Tiles.count()).isEqualTo(TileConstants.SOLAR_PLANT + 5);
   }
 }

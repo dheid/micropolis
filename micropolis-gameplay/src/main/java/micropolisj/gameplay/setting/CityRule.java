@@ -242,7 +242,10 @@ public enum CityRule {
   POLLUTION_AT_HOMES(42),
 
   /** The wind power plant can be built: clean, but it supplies little power (#398). */
-  WIND_POWER(53);
+  WIND_POWER(53),
+
+  /** The solar power plant can be built: clean and without upkeep, but dear and large (#1143). */
+  SOLAR_POWER(54);
 
   @Getter private final int bit;
 }

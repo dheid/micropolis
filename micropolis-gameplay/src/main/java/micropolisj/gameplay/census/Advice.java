@@ -49,7 +49,8 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
                       && s.hasNo(
                           CensusCounter.NUCLEAR_PLANT,
                           CensusCounter.COAL_PLANT,
-                          CensusCounter.WIND_PLANT)),
+                          CensusCounter.WIND_PLANT,
+                          CensusCounter.SOLAR_PLANT)),
           new Advice(26, MicropolisMessage.NEED_STADIUM, s -> s.demand().isResCap()),
           new Advice(28, MicropolisMessage.NEED_SEAPORT, s -> s.demand().isIndCap()),
           new Advice(30, MicropolisMessage.NEED_AIRPORT, s -> s.demand().isComCap()),

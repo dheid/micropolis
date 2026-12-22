@@ -28,6 +28,7 @@ class ToolStepKeysTest {
   @CsvSource({"NUCLEAR, X, AIRPORT", "AIRPORT, Z, NUCLEAR"})
   void skipsAToolThatIsNotOffered(MicropolisTool from, String key, MicropolisTool to) {
     palette.remove(MicropolisTool.WIND);
+    palette.remove(MicropolisTool.SOLAR);
     palette.select(from);
     keys.pressed(Shortcut.withoutModifiers(key));
 

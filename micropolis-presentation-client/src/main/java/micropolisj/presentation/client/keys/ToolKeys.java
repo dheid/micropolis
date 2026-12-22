@@ -37,6 +37,7 @@ public final class ToolKeys {
           MicropolisTool.POWERPLANT,
           MicropolisTool.NUCLEAR,
           MicropolisTool.WIND,
+          MicropolisTool.SOLAR,
           MicropolisTool.AIRPORT);
 
   private final ToolSelection tools;

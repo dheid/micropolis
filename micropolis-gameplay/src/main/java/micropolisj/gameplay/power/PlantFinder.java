@@ -2,6 +2,7 @@ package micropolisj.gameplay.power;
 
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.SOLAR_PLANT;
 import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public final class PlantFinder {
     int coal = 0;
     int nuclear = 0;
     int wind = 0;
+    int solar = 0;
     for (int y = 0; y < map.getHeight(); y++) {
       for (int x = 0; x < map.getWidth(); x++) {
         switch (map.getTile(x, y)) {
@@ -36,12 +38,16 @@ public final class PlantFinder {
             wind++;
             found.add(new CityLocation(x, y));
           }
+          case SOLAR_PLANT -> {
+            solar++;
+            found.add(new CityLocation(x, y));
+          }
           default -> {
             // no plant
           }
         }
       }
     }
-    return new PlantCount(coal, nuclear, wind);
+    return new PlantCount(coal, nuclear, wind, solar);
   }
 }

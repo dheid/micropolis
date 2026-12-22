@@ -32,6 +32,7 @@ final class ToolSoundFiles {
     NAMES.put(MicropolisTool.POWERPLANT, "coal");
     NAMES.put(MicropolisTool.NUCLEAR, "nuclear");
     NAMES.put(MicropolisTool.WIND, "wire");
+    NAMES.put(MicropolisTool.SOLAR, "wire");
     NAMES.put(MicropolisTool.AIRPORT, "airport");
     NAMES.put(MicropolisTool.CHALK, "chalk");
     NAMES.put(MicropolisTool.ERASER, "eraser");

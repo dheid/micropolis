@@ -83,6 +83,6 @@ class ToolGoldenMasterTest {
       }
     }
 
-    assertThat(digest.getValue()).isEqualTo(1_712_279_105L);
+    assertThat(digest.getValue()).isEqualTo(2_787_233_827L);
   }
 }

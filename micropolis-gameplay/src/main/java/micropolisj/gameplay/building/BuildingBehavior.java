@@ -54,7 +54,7 @@ public abstract class BuildingBehavior extends TileBehavior {
   }
 
   /** Repairs the zone if the city time is a multiple of {@code interval}. */
-  final void repairZoneEvery(int interval, char zoneCenter, int zoneSize) {
+  protected final void repairZoneEvery(int interval, char zoneCenter, int zoneSize) {
     if (getCityTime() % interval == 0) {
       zones.repair(getXpos(), getYpos(), zoneCenter, zoneSize);
     }

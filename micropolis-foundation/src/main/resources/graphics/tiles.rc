@@ -1014,3 +1014,14 @@
 1024  wind@0,0         (zone)(conducts)(building=1x1)(behavior=WIND)(description=#32)
 # the tower alone, shown in place of 1024 while the modern mode turns its blades
 1025  wind_tower@0,0
+# BEGIN SOLAR POWER #
+#   a building of the modern mode (#1143)
+1028  solar@0,0         (conducts)
+1029  solar@16,0        (conducts)
+1030  solar@32,0        (conducts)
+1031  solar@0,16        (conducts)
+1032  solar@16,16       (zone)(conducts)(building=3x3)(behavior=SOLAR)(description=#33)
+1033  solar@32,16       (conducts)
+1034  solar@0,32        (conducts)
+1035  solar@16,32       (conducts)
+1036  solar@32,32       (conducts)

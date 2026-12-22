@@ -18,13 +18,22 @@ class PieOfferTest {
     assertThat(fixture.chosen()).containsExactly(MicropolisTool.WIND);
   }
 
+  @Test
+  void choosesTheSolarPlantFromTheBuildMenu() {
+    PieMenuFixture fixture = new PieMenuFixture();
+    fixture.clickTwice(0, 60);
+    fixture.menu().choose(7, 400, 360);
+
+    assertThat(fixture.chosen()).containsExactly(MicropolisTool.SOLAR);
+  }
+
   private static List<MicropolisTool> tools(List<PieSlot> slots) {
     return slots.stream().map(PieSlot::tool).toList();
   }
 
   @Test
   void keepsTheMenuOfTheOriginalWithoutTheWindPlant() {
-    assertThat(PieKind.BUILD.slots(tool -> tool != MicropolisTool.WIND))
+    assertThat(PieKind.BUILD.slots(tool -> tool.getRule().isEmpty()))
         .isEqualTo(PieKind.BUILD.slots());
   }
 

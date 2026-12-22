@@ -61,7 +61,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score, problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
-            new HelpEntry(new MapCommand(0, 0, 40, 20), "at most 1600 tiles; none: whole map"),
+            new HelpEntry(new MapCommand(0, 0, 40, 20), "max 1600 tiles; none: whole map"),
             new HelpEntry(
                 new ScreenshotCommand(
                     PictureView.MAP, null, null, null, null, null, null, null, null),
