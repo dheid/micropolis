@@ -344,7 +344,7 @@ The first table of the baseline is older than these changes.
 | Work of each step on the event thread         | The maps drew every looping tile for each step, five times a frame at `SUPER_FAST`; now listeners only note changes and the frame draws them once: 7.2 ms → 0.05 ms a step ([#928](https://github.com/dheid/micropolis/issues/928)) |
 | Uploading changed chunks of the map (GPU)     | Up to 153 MB/s of new textures at `SUPER_FAST`; gone since the [tile shader](#drawn-by-the-tile-shader), which copies chunks only during a shake and at the start ([#1052](https://github.com/dheid/micropolis/issues/1052))        |
 | The just-in-time compiler in the first minute | Fewer threads or other collectors saved nothing; the class archive of the first run does ([JVM options](#jvm-options), [#927](https://github.com/dheid/micropolis/issues/927))                                                      |
-| Drawing the frame                             | What is left: about 3 ms a frame without a GPU. The engine itself takes 20 µs a step ([PERFORMANCE.md](PERFORMANCE.md))                                                                                                             |
+| Drawing the frame                             | What is left: about 3 ms a frame without a GPU. The engine itself takes 20 µs a step with the classic rules and up to about 80 µs with all modern ones in a dense city ([PERFORMANCE.md](PERFORMANCE.md))                           |
 
 ## JVM options
 

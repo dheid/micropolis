@@ -58,8 +58,10 @@ final class DistanceFields {
 
   private void readGrid(int[] field, RouteGrid grid) {
     for (int cell = 0; cell < costs.length; cell++) {
-      int cost = grid.costOf(cell % width, cell / width);
-      checkArgument(cost < BUCKETS, "a cell too dear for a field: %s", cost);
+      // only the traffic of a damaged file makes a cell dearer than the ring holds; a lower cost
+      // is still a consistent lower bound of the grid as read, so the guided search stays exact on
+      // it
+      int cost = Math.min(grid.costOf(cell % width, cell / width), BUCKETS - 1);
       costs[cell] = cost;
       field[cell] = RemainingCosts.UNREACHABLE;
       if (cost > 0 && grid.isGoal(cell % width, cell / width)) {

@@ -1,7 +1,6 @@
 package micropolisj.gameplay.route;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
@@ -51,12 +50,5 @@ class DistanceFieldsTest {
     fields.fill(field, new ArrayRouteGrid(new int[] {1, 1, -1}));
 
     assertThat(field).containsExactly(2, 1, 0);
-  }
-
-  @Test
-  void rejectsACellTooDearForTheBuckets() {
-    assertThatThrownBy(() -> fieldOf(2, new int[] {64, -1}))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("too dear");
   }
 }
