@@ -31,6 +31,21 @@ class TextStyleTest {
   private static final Set<String> FRAGMENTS =
       Set.of(
           "about.unknown",
+          // a line of the evaluation and the causes it names
+          "evaluation.score_loss",
+          "score_loss.MISSING_STADIUM",
+          "score_loss.MISSING_AIRPORT",
+          "score_loss.MISSING_SEAPORT",
+          "score_loss.UNDERFUNDED_ROADS",
+          "score_loss.UNDERFUNDED_POLICE",
+          "score_loss.UNDERFUNDED_FIRE_DEPARTMENT",
+          "score_loss.LOW_RESIDENTIAL_DEMAND",
+          "score_loss.LOW_COMMERCIAL_DEMAND",
+          "score_loss.LOW_INDUSTRIAL_DEMAND",
+          "score_loss.SHRINKING_POPULATION",
+          "score_loss.FIRES",
+          "score_loss.TAXES",
+          "score_loss.UNPOWERED_ZONES",
           // a sentence with plural forms that ends inside its choice, part of the demolition
           // question
           "demolish.power",

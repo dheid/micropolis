@@ -18,6 +18,7 @@ import micropolisj.gameplay.evaluation.CityProblem
 import micropolisj.gameplay.evaluation.EvaluationView
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.ProblemChanges
+import micropolisj.presentation.client.evaluation.ScoreLossLine
 import micropolisj.presentation.client.evaluation.TripShare
 import micropolisj.presentation.client.text.HousingWording
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -57,6 +58,7 @@ class ProblemChangeScreenTest {
         TripShare(FakeTrips(0, 0), { false }),
         HousingWording.costs(),
         ProblemChanges { true },
+        ScoreLossLine.hidden(),
       )
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {

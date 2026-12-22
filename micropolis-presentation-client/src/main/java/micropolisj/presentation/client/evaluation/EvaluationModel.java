@@ -43,6 +43,7 @@ public final class EvaluationModel {
   @Getter private final HousingWording housingWording;
 
   private final ProblemChanges changes;
+  private final ScoreLossLine scoreLoss;
 
   /** An evaluation without the changes of its problems, as the classic mode shows it. */
   public EvaluationModel(
@@ -50,7 +51,13 @@ public final class EvaluationModel {
       IntSupplier gameLevel,
       TripShare trips,
       HousingWording housingWording) {
-    this(evaluation, gameLevel, trips, housingWording, ProblemChanges.hidden());
+    this(
+        evaluation,
+        gameLevel,
+        trips,
+        housingWording,
+        ProblemChanges.hidden(),
+        ScoreLossLine.hidden());
   }
 
   /** An evaluation that calls the housing problem a matter of costs. */
@@ -76,7 +83,8 @@ public final class EvaluationModel {
         () -> settings.getOptions().gameLevel(),
         trips,
         HousingWording.forCity(() -> settings),
-        new ProblemChanges(modern));
+        new ProblemChanges(modern),
+        new ScoreLossLine(modern));
   }
 
   /** Whether any citizen voted on the mayor yet; a new city has no opinion. */
@@ -162,6 +170,11 @@ public final class EvaluationModel {
   /** The change of that share against the evaluation before, in percentage points. */
   public Optional<String> getTripsChangeText() {
     return trips.getChangeText();
+  }
+
+  /** What else costs the most points; empty in the classic mode and without such a loss. */
+  public Optional<String> getScoreLossText() {
+    return scoreLoss.getText(evaluation.getGreatestLoss());
   }
 
   private static String percent(int whole) {

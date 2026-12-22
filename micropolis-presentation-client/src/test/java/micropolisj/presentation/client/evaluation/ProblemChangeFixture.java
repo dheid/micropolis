@@ -29,7 +29,8 @@ final class ProblemChangeFixture {
             () -> 0,
             new TripShare(new NoTrips(), () -> false),
             HousingWording.costs(),
-            new ProblemChanges(modern));
+            new ProblemChanges(modern),
+            ScoreLossLine.hidden());
     return model.getProblems().get(0).change();
   }
 
