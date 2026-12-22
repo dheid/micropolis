@@ -286,6 +286,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 10     | `CITY_CENTER`      | Whether the center of the city was computed from zones (#1312)       |
 | 11     | `COASTAL_SEAPORTS` | The count of the seaports that touch water (#1399)                   |
 | 12     | `POWER_SUPPLY`     | The capacity of the power plants and its use (#1286)                 |
+| 13     | `DEMAND_BRAKES`    | What holds the demand of each zone kind back (#1292)                 |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

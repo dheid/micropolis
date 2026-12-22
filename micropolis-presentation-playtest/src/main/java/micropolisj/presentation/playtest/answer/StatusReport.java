@@ -13,6 +13,7 @@ public record StatusReport(
     int funds,
     int population,
     ByZone demand,
+    BrakesByZone demandBrakes,
     int taxPercent,
     int score,
     List<String> problems,

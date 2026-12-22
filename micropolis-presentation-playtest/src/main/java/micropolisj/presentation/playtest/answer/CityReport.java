@@ -39,6 +39,11 @@ public final class CityReport {
         city.demand().getResValve(), city.demand().getComValve(), city.demand().getIndValve());
   }
 
+  static BrakesByZone demandBrakes(ReportedCity city) {
+    return new BrakesByZone(
+        city.demand().getResBrake(), city.demand().getComBrake(), city.demand().getIndBrake());
+  }
+
   static List<String> problems(ReportedCity city) {
     return Arrays.stream(city.evaluation().getProblemOrder()).map(CityProblem::name).toList();
   }
@@ -67,6 +72,7 @@ public final class CityReport {
         city.budget().getTotalFunds(),
         city.population().getAsInt(),
         demand(city),
+        demandBrakes(city),
         city.budget().getCityTax(),
         city.evaluation().getCityScore(),
         problems(city),

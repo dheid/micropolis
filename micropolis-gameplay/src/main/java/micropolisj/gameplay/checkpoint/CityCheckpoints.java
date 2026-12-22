@@ -30,12 +30,13 @@ public final class CityCheckpoints {
   public CityCheckpoints(CityParts parts, CityEval evaluation, CityStorage storage) {
     this.parts = parts;
     this.storage = storage;
+    DemandState demand = new DemandState(parts.getDemand());
     states =
         List.of(
             parts.getClock(),
             new MapState(parts.getMap()),
             new CensusState(parts.getCensus()),
-            new DemandState(parts.getDemand()),
+            demand,
             parts.getAdvisor(),
             parts.getFinances().getBudget(),
             new HistoryState(parts.getHistory()),
@@ -67,7 +68,8 @@ public final class CityCheckpoints {
               CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
             },
-            state -> parts.getPowerGrid().syncSupply(state));
+            state -> parts.getPowerGrid().syncSupply(state),
+            demand::syncBrakes);
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

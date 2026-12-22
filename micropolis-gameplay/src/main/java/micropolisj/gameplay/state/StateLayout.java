@@ -49,10 +49,13 @@ public enum StateLayout {
   COASTAL_SEAPORTS(11),
 
   /** Adds the capacity and the use of the power plants (#1286). */
-  POWER_SUPPLY(12);
+  POWER_SUPPLY(12),
+
+  /** Adds what holds the demand of each zone kind back (#1292). */
+  DEMAND_BRAKES(13);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = POWER_SUPPLY;
+  public static final StateLayout CURRENT = DEMAND_BRAKES;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

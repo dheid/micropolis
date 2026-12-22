@@ -191,8 +191,10 @@ pictures need the game JAR.
 ## Answers and exit codes
 
 Each answer is `{"result":…}` or `{"error":{"title":…,"detail":…}}`, and the session goes on after an error. The
-short status `changes` consists of `date`, `funds`, `population`, `demand`, `problems` (the citizens' complaints) and
-`unpowered` (zones without power); `new`, `load`, `tool`, `disaster`, `step` and `status` report only the values that
+short status `changes` consists of `date`, `funds`, `population`, `demand`, `demandBrakes`, `problems` (the citizens'
+complaints) and `unpowered` (zones without power). `demandBrakes` names per zone kind what holds a `demand` of 0 or
+less back: `MISSING_STADIUM`, `MISSING_AIRPORT`, `MISSING_SEAPORT`, `FEW_JOBS`, `FEW_CUSTOMERS`, `FEW_WORKERS`,
+`HIGH_TAXES`, `RECOVERING` (no brake: still low, but already rising) or `NONE`. `new`, `load`, `tool`, `disaster`, `step` and `status` report only the values that
 changed since they were last reported. Commands that change the city also list in `events` what happened in it (at
 most 10, the rest is counted in `moreEvents`). `step` also reports `steps`, `stoppedBy` (the stop of `stops` that ended
 it, `DONE`, or `STEP_LIMIT` when the session ran out of steps) and, when it stopped for the yearly budget, `budget`.
