@@ -30,7 +30,7 @@ import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.budget.BudgetScreen
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
-import micropolisj.presentation.compose.graph.GraphChart
+import micropolisj.presentation.compose.graph.GraphChartWithMoments
 import micropolisj.presentation.compose.graph.GraphColors
 import micropolisj.presentation.compose.map.GhostTiles
 import micropolisj.presentation.compose.map.MapLayer
@@ -119,7 +119,7 @@ public object PlaytestPictures {
   @JvmStatic
   public fun graphs(board: GraphBoard, locale: Locale): ByteArray =
     renderFixedPanel(GRAPHS_WIDTH, GRAPHS_HEIGHT, locale) {
-      GraphChart(board.view(), GraphColors.forTheme(THEME), Modifier.fillMaxSize())
+      GraphChartWithMoments(board.view(), GraphColors.forTheme(THEME), Modifier.fillMaxSize())
     }
 
   /**

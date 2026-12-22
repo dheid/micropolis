@@ -82,9 +82,11 @@ internal fun DrawScope.drawPlot(view: GraphView, colors: GraphColors, area: Plot
     val x = area.xOf(mark.step()).toFloat()
     drawLine(grid, Offset(x, top), Offset(x, bottom))
   }
+  drawMomentLines(view, colors, area)
   drawRect(colors.axis.copy(alpha = FRAME_ALPHA), Offset(left, top), plotSize, style = Stroke(1f))
   // money below zero would run into the years below the plot
   clipRect(left, top, right, bottom) { drawCurves(view, colors, area) }
+  drawMomentSymbols(view, colors, area)
 }
 
 private fun DrawScope.drawCurves(view: GraphView, colors: GraphColors, area: PlotArea) {

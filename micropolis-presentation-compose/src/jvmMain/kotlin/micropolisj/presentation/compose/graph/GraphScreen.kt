@@ -74,7 +74,7 @@ public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
         horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
       ) {
         GraphTools(board, view, colors)
-        GraphChart(view, colors, Modifier.weight(1f).fillMaxHeight())
+        GraphChartWithMoments(view, colors, Modifier.weight(1f).fillMaxHeight())
       }
     }
   }
@@ -101,10 +101,12 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   ) {
     val style = labelStyle
     val yearHeight = measurer.measure("0", style).size.height
+    // the symbols of the moments stand above the plot
+    val band = if (view.moments().isEmpty()) 0f else MOMENT_BAND_DP * density
     val area =
       PlotArea(
         0.0,
-        0.0,
+        band.toDouble(),
         size.width.toDouble(),
         (size.height - yearHeight - YEARS_GAP_DP * density).toDouble(),
       )

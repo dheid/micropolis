@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class GraphMomentListTest {
   private final History history = new History();
-  private final GraphBoard board = new GraphBoard(history, new RecordingEvents());
+  private final GraphBoard board = new GraphBoard(history, new RecordingEvents(), () -> true);
 
   @Test
   void listsNothingWithoutAChronicle() {
@@ -42,7 +42,7 @@ class GraphMomentListTest {
   void dropsTheMomentsOfAReplacedCity() {
     history.getChronicle().enter(ChronicleEvent.FOUNDED, 0);
 
-    board.showCity(new History(), new RecordingEvents());
+    board.showCity(new History(), new RecordingEvents(), () -> true);
 
     assertThat(board.view().moments()).isEmpty();
   }

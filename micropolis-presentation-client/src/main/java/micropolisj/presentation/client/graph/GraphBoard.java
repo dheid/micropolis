@@ -91,18 +91,18 @@ public final class GraphBoard {
 
   /** What the graphs show now. */
   public GraphView view() {
-    List<GraphData> offered = available();
+    boolean isModern = modern.getAsBoolean();
+    List<GraphData> offered = available(isModern);
     Set<GraphData> shown = EnumSet.noneOf(GraphData.class);
     for (GraphData data : selected) {
       if (offered.contains(data)) {
         shown.add(data);
       }
     }
-    return GraphPlot.plot(history, period, shown, offered);
+    return GraphPlot.plot(history, period, shown, offered, isModern);
   }
 
-  private List<GraphData> available() {
-    boolean isModern = modern.getAsBoolean();
+  private static List<GraphData> available(boolean isModern) {
     return Arrays.stream(GraphData.values())
         .filter(data -> isModern || !data.isModernOnly())
         .toList();

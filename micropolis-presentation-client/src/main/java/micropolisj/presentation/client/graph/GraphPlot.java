@@ -31,7 +31,11 @@ final class GraphPlot {
   private GraphPlot() {}
 
   static GraphView plot(
-      HistoryView history, TimePeriod period, Set<GraphData> selected, List<GraphData> available) {
+      HistoryView history,
+      TimePeriod period,
+      Set<GraphData> selected,
+      List<GraphData> available,
+      boolean isModern) {
     boolean longRange = period == TimePeriod.ONETWENTY_YEARS;
     return new GraphView(
         period,
@@ -40,7 +44,7 @@ final class GraphPlot {
         years(history.getCityTime(), longRange),
         curves(history, selected, longRange),
         history.getCityTime() < MINIMUM_ENTRIES * unit(longRange),
-        moments(history, longRange));
+        isModern ? moments(history, longRange) : List.of());
   }
 
   private static List<GraphMoment> moments(HistoryView history, boolean longRange) {

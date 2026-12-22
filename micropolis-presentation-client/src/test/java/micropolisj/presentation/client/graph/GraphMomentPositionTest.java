@@ -16,7 +16,7 @@ class GraphMomentPositionTest {
   private List<GraphMoment> momentsOfATax(int now, int taxTime, TimePeriod period) {
     history.setCityTime(now);
     history.getChronicle().enter(ChronicleEvent.TAXES_RAISED, taxTime);
-    GraphBoard board = new GraphBoard(history, new RecordingEvents());
+    GraphBoard board = new GraphBoard(history, new RecordingEvents(), () -> true);
     board.setPeriod(period);
     return board.view().moments();
   }
