@@ -89,6 +89,8 @@ class ToolPaletteModelTest {
             MicropolisTool.SEAPORT,
             MicropolisTool.AIRPORT,
             MicropolisTool.MUSEUM,
-            MicropolisTool.TRAIN_STATION);
+            MicropolisTool.TRAIN_STATION,
+            MicropolisTool.STAGE,
+            MicropolisTool.LARGE_PARK);
   }
 }

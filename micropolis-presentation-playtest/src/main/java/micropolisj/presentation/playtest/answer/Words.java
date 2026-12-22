@@ -45,8 +45,8 @@ public final class Words {
           "WIND_POWER_PLANT",
           "SOLAR_POWER_PLANT",
           "MUSEUM",
-          UNKNOWN,
-          UNKNOWN,
+          "OPEN_AIR_STAGE",
+          "LARGE_PARK",
           UNKNOWN,
           "TRAIN_STATION");
 

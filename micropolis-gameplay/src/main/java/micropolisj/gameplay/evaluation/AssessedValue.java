@@ -12,6 +12,8 @@ final class AssessedValue {
   private static final int SOLAR_PLANT_VALUE = 4000;
   private static final int MUSEUM_VALUE = 2000;
   private static final int TRAIN_STATION_VALUE = 1500;
+  private static final int OPEN_AIR_STAGE_VALUE = 1500;
+  private static final int LARGE_PARK_VALUE = 800;
 
   private AssessedValue() {}
 
@@ -31,6 +33,8 @@ final class AssessedValue {
     z += census.get(CensusCounter.SOLAR_PLANT) * SOLAR_PLANT_VALUE;
     z += census.get(CensusCounter.MUSEUM) * MUSEUM_VALUE;
     z += census.get(CensusCounter.TRAIN_STATION) * TRAIN_STATION_VALUE;
+    z += census.get(CensusCounter.OPEN_AIR_STAGE) * OPEN_AIR_STAGE_VALUE;
+    z += census.get(CensusCounter.LARGE_PARK) * LARGE_PARK_VALUE;
     return z * 1000;
   }
 }

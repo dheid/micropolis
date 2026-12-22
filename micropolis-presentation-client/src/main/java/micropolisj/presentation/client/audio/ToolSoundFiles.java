@@ -13,6 +13,8 @@ import micropolisj.gameplay.tool.MicropolisTool;
  * original.
  */
 final class ToolSoundFiles {
+
+  private static final String PARK_SOUND = "park";
   private static final Map<MicropolisTool, String> NAMES = new EnumMap<>(MicropolisTool.class);
 
   static {
@@ -27,14 +29,16 @@ final class ToolSoundFiles {
     NAMES.put(MicropolisTool.RAIL, "rail");
     NAMES.put(MicropolisTool.ROADS, "road");
     NAMES.put(MicropolisTool.STADIUM, "stadium");
-    NAMES.put(MicropolisTool.PARK, "park");
+    NAMES.put(MicropolisTool.PARK, PARK_SOUND);
     NAMES.put(MicropolisTool.SEAPORT, "seaport");
     NAMES.put(MicropolisTool.POWERPLANT, "coal");
     NAMES.put(MicropolisTool.NUCLEAR, "nuclear");
     NAMES.put(MicropolisTool.WIND, "wire");
     NAMES.put(MicropolisTool.SOLAR, "wire");
-    NAMES.put(MicropolisTool.MUSEUM, "park");
+    NAMES.put(MicropolisTool.MUSEUM, PARK_SOUND);
     NAMES.put(MicropolisTool.TRAIN_STATION, "rail");
+    NAMES.put(MicropolisTool.STAGE, PARK_SOUND);
+    NAMES.put(MicropolisTool.LARGE_PARK, PARK_SOUND);
     NAMES.put(MicropolisTool.AIRPORT, "airport");
     NAMES.put(MicropolisTool.CHALK, "chalk");
     NAMES.put(MicropolisTool.ERASER, "eraser");

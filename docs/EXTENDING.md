@@ -95,6 +95,8 @@ Simulation (`micropolis-gameplay`):
 6. A behavior in the package `micropolisj.gameplay.modernbuilding` (extends `BuildingBehavior`) and its entry in
    `ModernBuildings.behaviors`, keyed by the `behavior=` name. A building of 3 tiles or more calls `repairZoneEvery`,
    as the classic buildings do.
+   A building that needs no power (the large park) is named in `Zones.updatePower`, so that it never shows as unpowered, and
+   calls `Zones.updatePower` instead of `checkZonePower`, which would count it.
 7. A count is a new constant at the **end** of `CensusCounter`, synced by a new class in `checkpoint` (added to the
    list in `CityCheckpoints`) under a new `StateLayout` (row in the layout table of SAVE_FORMAT.md, fixture `layout-<n>.checkpoint.gz` as
    `EarlierLayoutsTest` describes, unknown number in `CheckpointCodecTest`).

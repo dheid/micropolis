@@ -10,6 +10,7 @@ package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static micropolisj.foundation.map.TileConstants.LARGE_PARK;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
 import static micropolisj.foundation.map.TileConstants.isAnimated;
 import static micropolisj.foundation.map.TileConstants.isIndestructible;
@@ -98,11 +99,15 @@ public final class Zones {
   /**
    * Switches the zone at the given center on or off as the power grid says.
    *
-   * @return whether the zone has power; power plants always have
+   * @return whether the zone has power; power plants and large parks always have
    */
   public boolean updatePower(int xpos, int ypos, int zoneTile) {
     boolean wasPowered = map.isTilePowered(xpos, ypos);
-    boolean powered = PlantCount.isPlant((char) zoneTile) || powerGrid.isPowered(xpos, ypos);
+    // a plant feeds itself, and a large park uses no power at all (#1141)
+    boolean powered =
+        zoneTile == LARGE_PARK
+            || PlantCount.isPlant((char) zoneTile)
+            || powerGrid.isPowered(xpos, ypos);
 
     if (powered && !wasPowered) {
       map.setTilePower(xpos, ypos, /* power= */ true);

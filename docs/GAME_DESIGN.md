@@ -229,7 +229,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     they count only as developed land with their pollution.
   - Woods and parks filter pollution (`CityRule.GREEN_FILTERS_POLLUTION`,
     [#1302](https://github.com/dheid/micropolis/issues/1302)): in the pollution of its block, a tile of woods counts
-    −4 and a tile of a park (a lawn or a fountain of the park tool) −8; a place never falls below 0. A belt of trees
+    −4 and a tile of a park (a lawn or a fountain of the park tool, or any tile of a large park) −8; a place never falls below 0. A belt of trees
     between industry and housing then helps, as players expect. The average pollution counts every place that would be
     polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
     value.
@@ -328,7 +328,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     coal that costs more for less power.
   - Culture (`CityRule.CULTURE`, [#396](https://github.com/dheid/micropolis/issues/396)): a museum of 3 by 3 tiles costs
     2000. While it has power, it raises the land value around it, in a circle like the coverage of a station, so that
-    residents have a reason to build more than services.
+    residents have a reason to build more than services. An open-air stage (1500, needs power) and a large park (800,
+    needs no power, placed and bulldozed as one) of 3 by 3 tiles do the same with less strength ([#1141](https://github.com/dheid/micropolis/issues/1141)):
+    beside them the land gains about 27 (museum), 19 (stage) and 13 (large park) points.
   - Train station (`CityRule.TRAIN_STATIONS`, [#1145](https://github.com/dheid/micropolis/issues/1145)): a station of 3 by
     3 tiles costs 1500 and needs power. It has no effect yet; [#400](https://github.com/dheid/micropolis/issues/400) makes
     trips use rails only between stations.

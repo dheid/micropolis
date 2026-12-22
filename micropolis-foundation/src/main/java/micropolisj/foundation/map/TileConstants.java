@@ -151,6 +151,8 @@ public final class TileConstants {
   public static final char WIND_TOWER = 1025;
   public static final char SOLAR_PLANT = 1032; // the 3x3 tiles around it: 1028 to 1036
   public static final char MUSEUM = 1074; // the 3x3 tiles around it: 1070 to 1078
+  public static final char OPEN_AIR_STAGE = 1084; // the 3x3 tiles around it: 1080 to 1088
+  public static final char LARGE_PARK = 1094; // the 3x3 tiles around it: 1090 to 1098
   public static final char TRAIN_STATION = 1114; // the 3x3 tiles around it: 1110 to 1118
   private static final char FIRSTRIVEDGE = 5;
   private static final char LASTRIVEDGE = 20;

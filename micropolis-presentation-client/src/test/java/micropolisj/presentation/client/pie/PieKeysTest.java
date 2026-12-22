@@ -36,8 +36,7 @@ class PieKeysTest {
       keys.turn(1);
     }
     keys.take();
-    // the upper entry, then one further to the seventh one
-    keys.turn(1);
+    // the upper entry is the seventh one
     keys.turn(1);
     keys.take();
 

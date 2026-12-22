@@ -13,6 +13,16 @@ class WordsModernBuildingTest {
   }
 
   @Test
+  void namesTheOpenAirStage() {
+    assertThat(Words.building(35)).isEqualTo("OPEN_AIR_STAGE");
+  }
+
+  @Test
+  void namesTheLargePark() {
+    assertThat(Words.building(36)).isEqualTo("LARGE_PARK");
+  }
+
+  @Test
   void namesTheTrainStation() {
     assertThat(Words.building(38)).isEqualTo("TRAIN_STATION");
   }

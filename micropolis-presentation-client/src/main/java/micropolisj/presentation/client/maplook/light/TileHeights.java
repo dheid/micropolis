@@ -7,9 +7,11 @@ import static micropolisj.foundation.map.TileConstants.FOOTBALLGAME1;
 import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
 import static micropolisj.foundation.map.TileConstants.HHTHR;
 import static micropolisj.foundation.map.TileConstants.HOSPITAL;
+import static micropolisj.foundation.map.TileConstants.LARGE_PARK;
 import static micropolisj.foundation.map.TileConstants.LHTHR;
 import static micropolisj.foundation.map.TileConstants.MUSEUM;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.OPEN_AIR_STAGE;
 import static micropolisj.foundation.map.TileConstants.POLICESTATION;
 import static micropolisj.foundation.map.TileConstants.PORT;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
@@ -149,9 +151,16 @@ public final class TileHeights {
       case POWERPLANT -> COAL_POWER_PLANT_HEIGHT;
       case STADIUM, FULLSTADIUM -> STADIUM_HEIGHT;
       case NUCLEAR -> NUCLEAR_POWER_PLANT_HEIGHT;
+      default -> modernBuildingHeight(center);
+    };
+  }
+
+  private static int modernBuildingHeight(int center) {
+    return switch (center) {
       case WIND_PLANT -> WIND_PLANT_HEIGHT;
       case SOLAR_PLANT -> SOLAR_PLANT_HEIGHT;
-      case MUSEUM, TRAIN_STATION -> PUBLIC_BUILDING_HEIGHT;
+      case MUSEUM, TRAIN_STATION, OPEN_AIR_STAGE -> PUBLIC_BUILDING_HEIGHT;
+      case LARGE_PARK -> TREE_HEIGHT;
       default -> 0;
     };
   }

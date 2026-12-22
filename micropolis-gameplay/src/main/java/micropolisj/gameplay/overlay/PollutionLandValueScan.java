@@ -9,6 +9,7 @@
 package micropolisj.gameplay.overlay;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.LARGE_PARK;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.WOODS2;
 import static micropolisj.foundation.map.TileConstants.WOODS5;
@@ -52,6 +53,9 @@ final class PollutionLandValueScan implements Checkpointed {
   private static final int HIGH_CRIME = 190;
   private static final int CRIME_PENALTY = 20;
   private static final int MAX_LAND_VALUE = 250;
+
+  /** The tiles from the center of the large park to its first and last one. */
+  private static final int LARGE_PARK_REACH = 4;
 
   /** How much culture coverage is worth one point of land value. */
   private static final int CULTURE_PER_LAND_VALUE = 8;
@@ -205,8 +209,12 @@ final class PollutionLandValueScan implements Checkpointed {
     if (isTree((char) tile)) {
       return WOODS_FILTER;
     }
-    boolean park = (tile >= WOODS2 && tile <= WOODS5) || isFountain(tile);
+    boolean park = (tile >= WOODS2 && tile <= WOODS5) || isFountain(tile) || isLargePark(tile);
     return park ? PARK_FILTER : 0;
+  }
+
+  private static boolean isLargePark(int tile) {
+    return tile >= LARGE_PARK - LARGE_PARK_REACH && tile <= LARGE_PARK + LARGE_PARK_REACH;
   }
 
   /**

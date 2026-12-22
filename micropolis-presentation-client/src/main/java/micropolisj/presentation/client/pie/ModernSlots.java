@@ -1,7 +1,9 @@
 package micropolisj.presentation.client.pie;
 
+import static micropolisj.gameplay.tool.MicropolisTool.LARGE_PARK;
 import static micropolisj.gameplay.tool.MicropolisTool.MUSEUM;
 import static micropolisj.gameplay.tool.MicropolisTool.SOLAR;
+import static micropolisj.gameplay.tool.MicropolisTool.STAGE;
 import static micropolisj.gameplay.tool.MicropolisTool.TRAIN_STATION;
 import static micropolisj.gameplay.tool.MicropolisTool.WIND;
 
@@ -16,7 +18,9 @@ final class ModernSlots {
           PieSlot.tool(WIND, 34, 34, 0, 0),
           PieSlot.tool(SOLAR, 34, 34, 0, 0),
           PieSlot.tool(MUSEUM, 34, 34, 0, 0),
-          PieSlot.tool(TRAIN_STATION, 34, 34, 0, 0));
+          PieSlot.tool(TRAIN_STATION, 34, 34, 0, 0),
+          PieSlot.tool(STAGE, 34, 34, 0, 0),
+          PieSlot.tool(LARGE_PARK, 34, 34, 0, 0));
 
   private ModernSlots() {}
 }

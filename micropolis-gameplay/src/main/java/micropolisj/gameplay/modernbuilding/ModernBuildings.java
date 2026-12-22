@@ -20,6 +20,10 @@ public final class ModernBuildings {
         "MUSEUM",
         new Museum(parts),
         "TRAIN_STATION",
-        new TrainStation(parts));
+        new TrainStation(parts),
+        "STAGE",
+        new OpenAirStage(parts),
+        "LARGE_PARK",
+        new LargePark(parts));
   }
 }

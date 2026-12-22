@@ -40,6 +40,8 @@ public final class ToolKeys {
           MicropolisTool.SOLAR,
           MicropolisTool.MUSEUM,
           MicropolisTool.TRAIN_STATION,
+          MicropolisTool.STAGE,
+          MicropolisTool.LARGE_PARK,
           MicropolisTool.AIRPORT);
 
   private final ToolSelection tools;

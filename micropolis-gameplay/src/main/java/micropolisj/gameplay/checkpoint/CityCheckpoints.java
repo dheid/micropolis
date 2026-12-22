@@ -100,6 +100,10 @@ public final class CityCheckpoints {
             state -> {
               TrainStationState stations = new TrainStationState(parts.getCensus());
               state.since(StateLayout.TRAIN_STATIONS, stations, stations::forget);
+            },
+            state -> {
+              CultureBuildingState culture = new CultureBuildingState(parts.getCensus());
+              state.since(StateLayout.CULTURE_BUILDINGS, culture, culture::forget);
             });
   }
 

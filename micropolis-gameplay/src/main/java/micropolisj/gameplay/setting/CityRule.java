@@ -248,8 +248,8 @@ public enum CityRule {
   SOLAR_POWER(54),
 
   /**
-   * The museum can be built, and culture raises the land value around it (#396, shared with the
-   * buildings of #1141).
+   * The museum, the open-air stage and the large park can be built, and culture raises the land
+   * value around them (#396, #1141).
    */
   CULTURE(55),
 

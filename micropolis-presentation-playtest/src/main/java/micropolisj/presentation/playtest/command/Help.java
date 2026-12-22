@@ -25,8 +25,8 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 + " after an error.",
             "Defaults may be omitted."),
         List.of(
-            new HelpEntry(new NewCommand(42, Difficulty.EASY), "found a city; EASY MEDIUM HARD"),
-            new HelpEntry(new LoadCommand(1, "my.cty"), "load city"),
+            new HelpEntry(new NewCommand(42, Difficulty.EASY), "new city; EASY MEDIUM HARD"),
+            new HelpEntry(new LoadCommand(1, "my.cty"), "load"),
             new HelpEntry(new TerrainCommand(1, "terrain.txt"), "empty city on sketch"),
             new HelpEntry(new FundsCommand(100_000), "after terrain"),
             new HelpEntry(
@@ -47,7 +47,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                     + "; toX toY drag"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "tool, + steps 1-10000: with and without"),
+                "+ steps 1-10000: with and without"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
@@ -61,7 +61,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score, problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
-            new HelpEntry(new MapCommand(0, 0, 40, 20), "max 1600 tiles; none: all"),
+            new HelpEntry(new MapCommand(0, 0, 40, 20), "max 1600; none: all"),
             new HelpEntry(
                 new ScreenshotCommand(
                     PictureView.MAP, null, null, null, null, null, null, null, null),

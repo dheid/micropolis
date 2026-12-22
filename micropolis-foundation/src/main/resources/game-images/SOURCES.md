@@ -23,3 +23,11 @@ New pictures of the game and where they come from. Add a row for every picture t
 | icons/icstation.png    | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 | icons/icstationhi.png  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 | icons/icstationflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| tiles/stage.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstage.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstagehi.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstageflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| tiles/large_park.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/iclargepark.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/iclargeparkhi.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/iclargeparkflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
