@@ -3,9 +3,7 @@ package micropolisj.presentation.client.notification;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.IntSupplier;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
@@ -22,21 +20,6 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MessageLog {
   private static final String REPORT = "_REPORT";
-  private static final Set<MicropolisMessage> DISASTERS =
-      EnumSet.of(
-          MicropolisMessage.FIRE_REPORT,
-          MicropolisMessage.MONSTER_REPORT,
-          MicropolisMessage.TORNADO_REPORT,
-          MicropolisMessage.EARTHQUAKE_REPORT,
-          MicropolisMessage.PLANECRASH_REPORT,
-          MicropolisMessage.SHIPWRECK_REPORT,
-          MicropolisMessage.TRAIN_CRASH_REPORT,
-          MicropolisMessage.COPTER_CRASH_REPORT,
-          MicropolisMessage.FIREBOMBING_REPORT,
-          MicropolisMessage.EXPLOSION_REPORT,
-          MicropolisMessage.FLOOD_REPORT,
-          MicropolisMessage.MELTDOWN_REPORT,
-          MicropolisMessage.RIOTING_REPORT);
 
   private final List<MessageEntry> entries = new ArrayList<>();
   private final List<Runnable> listeners = new ArrayList<>();
@@ -111,10 +94,11 @@ public final class MessageLog {
 
   // reports of disasters are alerts even where the original shows no notification for them
   private static MessageKind kindOf(MicropolisMessage message) {
-    if (NotificationModel.kindOf(message) == NoticeKind.MILESTONE) {
+    NoticeKind kind = NotificationModel.kindOf(message);
+    if (kind == NoticeKind.MILESTONE) {
       return MessageKind.MILESTONE;
     }
-    if (DISASTERS.contains(message)) {
+    if (kind == NoticeKind.DISASTER) {
       return MessageKind.DISASTER;
     }
     boolean alert = message.isUseNotificationPane() || message.name().endsWith(REPORT);

@@ -12,6 +12,10 @@ package micropolisj.presentation.client.notification;
 public enum NoticeKind {
   /** Something went wrong in the city. */
   ALERT,
+  /** A disaster or an accident. */
+  DISASTER,
+  /** News that is neither, such as a newer release. */
+  INFO,
   /** Something to celebrate. */
   MILESTONE
 }

@@ -64,6 +64,12 @@ class NotificationModelTest {
   }
 
   @Test
+  void callsADisasterADisaster() {
+    Notice notice = NotificationModel.ofMessage(MicropolisMessage.MONSTER_REPORT, PLACE);
+    assertThat(notice.kind()).isEqualTo(NoticeKind.DISASTER);
+  }
+
+  @Test
   void callsAProblemAnAlert() {
     Notice notice = NotificationModel.ofMessage(MicropolisMessage.HIGH_CRIME, PLACE);
 

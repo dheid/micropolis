@@ -44,7 +44,7 @@ class NoticeCardHeightTest {
     board.cityMessage(MicropolisMessage.MONSTER_REPORT, CityLocation(30, 24), 0)
     waitForIdle()
 
-    assertThat(onNodeWithTag("detail").getUnclippedBoundsInRoot().bottom)
-      .isLessThanOrEqualTo(onNodeWithText("Show").getUnclippedBoundsInRoot().top)
+    assertThat(onNodeWithTag("cause").getUnclippedBoundsInRoot().bottom)
+      .isLessThanOrEqualTo(onNodeWithText("Show on Map").getUnclippedBoundsInRoot().top)
   }
 }

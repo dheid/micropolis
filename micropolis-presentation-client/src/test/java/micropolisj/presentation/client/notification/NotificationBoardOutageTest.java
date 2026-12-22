@@ -42,29 +42,29 @@ class NotificationBoardOutageTest {
     board.cityMessage(MicropolisMessage.ZONES_LOST_POWER, null, 0);
   }
 
-  private String shownDetail() {
-    return checkNotNull(board.getView()).notice().detail();
+  private String shownLead() {
+    return checkNotNull(board.getView()).notice().lead();
   }
 
   @Test
-  void startsWithTheNumberOfDarkZones() {
+  void leadsWithTheNumberOfDarkZones() {
     openOutageNotice(18);
 
-    assertThat(shownDetail()).startsWith("18 zones have no power.\n\nA power plant");
+    assertThat(shownLead()).isEqualTo("18 zones have no power.");
   }
 
   @Test
   void speaksOfOneZoneInTheSingular() {
     openOutageNotice(1);
 
-    assertThat(shownDetail()).startsWith("1 zone has no power.\n\n");
+    assertThat(shownLead()).isEqualTo("1 zone has no power.");
   }
 
   @Test
   void leavesTheNumberOutWhereNoZoneIsDark() {
     openOutageNotice(0);
 
-    assertThat(shownDetail()).startsWith("A power plant");
+    assertThat(shownLead()).isEmpty();
   }
 
   @Test
@@ -75,7 +75,7 @@ class NotificationBoardOutageTest {
 
     board.languageChanged();
 
-    assertThat(shownDetail()).startsWith("18 Zonen haben keinen Strom.\n\n");
+    assertThat(shownLead()).isEqualTo("18 Zonen haben keinen Strom.");
   }
 
   @Test
@@ -86,6 +86,6 @@ class NotificationBoardOutageTest {
 
     board.modeChanged();
 
-    assertThat(shownDetail()).startsWith("18 zones have no power.");
+    assertThat(shownLead()).isEqualTo("18 zones have no power.");
   }
 }

@@ -119,6 +119,17 @@ public fun micropolisColorScheme(theme: InterfaceTheme): ColorScheme {
  */
 @Composable
 public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Unit) {
+  ThemeValues(theme) {
+    Surface(color = MaterialTheme.colorScheme.surface) { KeyboardFocusIndication(content) }
+  }
+}
+
+/**
+ * The colors, spacing, sizes, shapes and type roles of [MicropolisTheme] without its surface, for
+ * [content] that brings a surface of its own, such as a card with rounded corners over the map.
+ */
+@Composable
+internal fun ThemeValues(theme: InterfaceTheme, content: @Composable () -> Unit) {
   val scheme = remember(theme) { micropolisColorScheme(theme) }
   CompositionLocalProvider(
     LocalSpacing provides DEFAULT_SPACING,
@@ -126,9 +137,7 @@ public fun MicropolisTheme(theme: InterfaceTheme, content: @Composable () -> Uni
     LocalShapeRoles provides DEFAULT_SHAPES,
     LocalScrollbarStyle provides remember(scheme) { micropolisScrollbarStyle(scheme) },
   ) {
-    MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY) {
-      Surface(color = scheme.surface) { KeyboardFocusIndication(content) }
-    }
+    MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY, content = content)
   }
 }
 

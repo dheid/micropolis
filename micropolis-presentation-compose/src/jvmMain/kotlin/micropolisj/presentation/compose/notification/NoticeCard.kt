@@ -1,11 +1,13 @@
 package micropolisj.presentation.compose.notification
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,13 +23,14 @@ import androidx.compose.ui.unit.dp
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
-import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.ThemeValues
+import micropolisj.presentation.compose.focus.KeyboardFocusIndication
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.DEFAULT_SPACING
 
-private val CARD_WIDTH = 280.dp
+private val CARD_WIDTH = 400.dp
 private val CARD_MAX_HEIGHT = 720.dp
-private val CARD_SHAPE = RoundedCornerShape(10.dp)
+private val CARD_SHAPE = RoundedCornerShape(12.dp)
 private val CARD_ELEVATION = 6.dp
 
 /**
@@ -49,19 +52,22 @@ public fun NoticeCard(
   }
   val closed by rememberUpdatedState(onClosed)
   DisposableEffect(Unit) { onDispose { closed() } }
-  // the theme paints its own background, so it must be no larger than the card
+  // no theme surface here, which would fill the rounded corners of the card
   Box(modifier.fillMaxSize(), Alignment.TopEnd) {
     Box(Modifier.padding(DEFAULT_SPACING.s)) {
-      MicropolisTheme(theme()) {
+      ThemeValues(theme()) {
         Surface(
           Modifier.width(CARD_WIDTH)
             .heightIn(max = CARD_MAX_HEIGHT)
             .testTag("notice.card")
             .semantics { liveRegion = LiveRegionMode.Polite },
           shape = CARD_SHAPE,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
           shadowElevation = CARD_ELEVATION,
         ) {
-          NotificationScreen(board, shower, compact = true, theme = theme)
+          KeyboardFocusIndication {
+            NotificationScreen(board, shower, compact = true, theme = theme)
+          }
         }
       }
     }
