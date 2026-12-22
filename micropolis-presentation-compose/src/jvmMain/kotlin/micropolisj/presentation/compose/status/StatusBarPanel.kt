@@ -158,7 +158,13 @@ internal fun StatusBarScreen(
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
   }
-  StatusBarContent(texts, speeds, Modifier.speedKeys(onChoose), demand, onOpenBudget)
+  StatusBarContent(
+    texts,
+    speeds,
+    Modifier.speedKeys(onChoose),
+    demand,
+    onOpenBudget = onOpenBudget,
+  )
 }
 
 // gain and loss are told apart by the direction of the arrow, not by color

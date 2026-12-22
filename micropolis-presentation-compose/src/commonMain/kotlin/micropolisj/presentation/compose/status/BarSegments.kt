@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.status
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +66,8 @@ internal fun BarTrack(label: String, segments: @Composable RowScope.() -> Unit) 
 
 /**
  * One segment of a [BarTrack]: its [name] is the tooltip and what a screen reader says, [picture]
- * draws it in the color it gets.
+ * draws it in the color it gets. While [unavailable] is not empty, the segment is disabled, has no
+ * accent fill and a muted picture, and [unavailable] is its tooltip; the keyboard still reaches it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,22 +75,36 @@ internal fun BarSegment(
   name: String,
   selected: Boolean,
   onClick: () -> Unit,
+  unavailable: String = "",
   picture: @Composable (Color) -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
-  val fill = if (selected) scheme.primary else Color.Transparent
-  val color = if (selected) scheme.onPrimary else LocalContentColor.current
+  val enabled = unavailable.isEmpty()
+  val fill = if (enabled && selected) scheme.primary else Color.Transparent
+  val color =
+    when {
+      !enabled -> scheme.onSurfaceVariant
+      selected -> scheme.onPrimary
+      else -> LocalContentColor.current
+    }
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(SELECTION_BAR_GAP),
   ) {
-    HoverTip(name, TooltipAnchorPosition.Below) { tipFocus ->
+    HoverTip(unavailable.ifEmpty { name }, TooltipAnchorPosition.Below) { tipFocus ->
       Box(
         tipFocus
           .size(SEGMENT_WIDTH, MicropolisTheme.sizes.control - SELECTION_BAR_SPACE)
           .focusRing()
           .semantics { contentDescription = name }
-          .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+          .selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onClick,
+          )
+          // a disabled segment takes the focus too, so that the keyboard reaches the reason
+          .then(if (enabled) Modifier else Modifier.focusable())
           .insideFocusRing()
           .background(fill, SEGMENT_SHAPE),
         contentAlignment = Alignment.Center,

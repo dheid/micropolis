@@ -47,6 +47,18 @@ private val FULL_WIDTH = 1000.dp
 // the progress to the next city class is extra, so it shows only where all values fit beside it
 private val PROGRESS_BAR_WIDTH = 1240.dp
 
+// The segments for the light give way to all else, as the settings have the same switches. With
+// their gap they take 140 dp; the values need 944 dp in German, the longest language, so 1084 with
+// them, and some room for wider fonts.
+private val LIGHT_BAR_WIDTH = 1140.dp
+
+// what the light needs more while the bar shows the note that the game saves battery, so that the
+// demand gauge stays whole beside it in French too (132 dp are free at 1240 dp)
+private val LIGHT_NOTE_ROOM = 120.dp
+
+// what the light needs more while the progress shows, which takes 173 dp
+private val LIGHT_PROGRESS_ROOM = 240.dp
+
 // a fixed column, so that the values after it do not move when the numbers change
 private val PROGRESS_WIDTH = 140.dp
 private val PROGRESS_LINE = 3.dp
@@ -110,8 +122,8 @@ public class SpeedChoice(
 /**
  * The bar above the map on the window chrome: name with category and level, then date, funds, their
  * change in the last year and population, each a caption over its value, then the [demand], and at
- * the end the [speeds] as one segmented control. A click on the funds calls [onOpenBudget];
- * [modifier] is for the caller.
+ * the end the [speeds] as one segmented control, left of them that for the [light] of the map (null
+ * for none). A click on the funds calls [onOpenBudget]; [modifier] is for the caller.
  */
 @Composable
 public fun StatusBarContent(
@@ -119,12 +131,16 @@ public fun StatusBarContent(
   speeds: List<SpeedChoice>,
   modifier: Modifier = Modifier,
   demand: @Composable () -> Unit = {},
+  light: LightChoices? = null,
   onOpenBudget: () -> Unit,
 ) {
   BoxWithConstraints(modifier.fillMaxWidth().fillMaxHeight()) {
     val full = maxWidth >= FULL_WIDTH
     val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
     val progress = texts.progress.takeIf { maxWidth >= PROGRESS_BAR_WIDTH }
+    val noteRoom = if (texts.batterySaving.isEmpty()) 0.dp else LIGHT_NOTE_ROOM
+    val progressRoom = if (progress == null) 0.dp else LIGHT_PROGRESS_ROOM
+    val shownLight = light?.takeIf { maxWidth >= LIGHT_BAR_WIDTH + noteRoom + progressRoom }
     Row(
       Modifier.fillMaxWidth()
         .fillMaxHeight()
@@ -139,6 +155,7 @@ public fun StatusBarContent(
         demand()
       }
       BatterySavingNote(texts.batterySaving)
+      shownLight?.let { Lights(it) }
       Speeds(texts.speedLabel, speeds)
     }
   }

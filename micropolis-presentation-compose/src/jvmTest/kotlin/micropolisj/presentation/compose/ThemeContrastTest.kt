@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.notification.NoticeKind
+import micropolisj.presentation.compose.status.segmentTrack
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -96,6 +97,18 @@ class ThemeContrastTest {
       contrastRatio(scheme.onPrimary, scheme.primary),
       contrastRatio(scheme.onSurface, scheme.surface),
     )
+
+  // the muted icons of disabled segments on their track (WCAG 2.2, 1.4.11)
+  @Test
+  fun iconsOfDisabledSegmentsStandOutInEveryTheme() {
+    val ratios =
+      InterfaceTheme.entries.map {
+        val scheme = micropolisColorScheme(it)
+        contrastRatio(scheme.onSurfaceVariant, segmentTrack(scheme))
+      }
+
+    assertThat(ratios).allSatisfy { assertThat(it).isGreaterThanOrEqualTo(3.0) }
+  }
 
   @Test
   fun selectionIndicatorsStandOutInEveryTheme() {
