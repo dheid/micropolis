@@ -48,12 +48,13 @@ Rules for every issue a maintainer or an agent opens or triages:
 
 You need:
 
-|  Tool   |     Version     |                                  Notes                                   |
-|---------|-----------------|--------------------------------------------------------------------------|
-| JDK     | **25 or newer** | e.g. [Temurin](https://adoptium.net/). The build refuses older versions. |
-| Git     | any recent      |                                                                          |
-| IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: open the folder as a Gradle project.  |
-| Display | –               | Only to *play*. Build and tests run headless.                            |
+|  Tool   |     Version     |                                                 Notes                                                 |
+|---------|-----------------|-------------------------------------------------------------------------------------------------------|
+| JDK     | **25 or newer** | e.g. [Temurin](https://adoptium.net/). The build refuses older versions.                              |
+| Git     | any recent      |                                                                                                       |
+| IDE     | any             | IntelliJ IDEA / Eclipse / VS Code: open the folder as a Gradle project.                               |
+| Display | –               | Only to *play*. Build and tests run headless.                                                         |
+| Fonts   | DejaVu          | Linux only: the tests draw in it ([why](docs/BUILD.md#fonts-of-the-tests)), e.g. `fonts-dejavu-core`. |
 
 Nothing else needs installing: the Gradle wrapper `./gradlew` downloads Gradle itself, and Gradle uses the JDK on your
 `PATH` or in `JAVA_HOME` (it downloads none, so make that the JDK 25). The first build downloads the dependencies.
