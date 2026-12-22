@@ -40,8 +40,8 @@ before, such decisions arrived one by one and the same code was changed three ti
   the milestone. A blocker is done when its issue is closed on GitHub or its commit is in the milestone branch
   (`git log main..HEAD --grep '#<n>'`); the label `blocked` alone says nothing.
 - Estimate which files each issue changes. Two issues that change the same files never run at the same time; put them
-  in the same lane, one after the other. Files many issues only append to (a list of switches, the ResourceBundles):
-  agents append at the end and reformat nothing.
+  in the same lane, one after the other. Files many issues only add to (a list of switches, the ResourceBundles):
+  agents add next to the entries of the same topic, not at the end, and reformat nothing.
 - Skip an issue that needs a decision you did not get, whose blocker outside the milestone is open, or that only
   collects other issues; name it with the reason at the end.
 - Show the plan (lanes, order, skipped issues) and start without asking again. The state of the run is the history of
@@ -69,7 +69,7 @@ One branch after another, in the main checkout:
    so the build cache answers quickly; the build of all modules runs once, at the end (step 7):
 
    ```bash
-   cd <worktree> && mkdir -p build && ./gradlew :<module>:build :<module>:build --warning-mode=fail > build/milestone-build.log 2>&1; echo "exit=$?"
+   cd <worktree> && .claude/scripts/gradle.sh :<module>:build :<module>:build --warning-mode=fail
    ```
 4. `git merge --ff-only <branch>`. If it fails because the milestone branch moved, send the agent back with
    `SendMessage`: rebase, build, report again.
@@ -87,7 +87,7 @@ come back and hand them to **one** agent per batch, not one agent and one full b
 ## 7. Finish
 
 1. Add the learnings the agents reported to `docs/LEARNINGS.md` in a commit of their own (section 11).
-2. Run `./gradlew build --warning-mode=fail` once on the finished branch, judged by its exit code.
+2. Run `.claude/scripts/gradle.sh build --warning-mode=fail` once on the finished branch, judged by its exit code.
 3. Open the pull request with [/open-pr](../open-pr/SKILL.md); its body has one `Closes #<n>` line per merged issue,
    because the squash merge keeps only the body.
 4. Report: merged issues with their commit, skipped ones with the reason, open questions, and what nobody looked at.

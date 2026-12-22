@@ -10,8 +10,8 @@ which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md
   with `cd <your worktree> &&`.
 - **Red first** (5.4): run each new test before its production code exists and keep the line of the output that shows
   it failing for the expected reason; the report quotes it. A test that never was red is not accepted.
-- **Shared files** that other issues extend too (lists of switches, the ResourceBundles): append at the end and reformat
-  nothing, so that the rebase stays small.
+- **Shared files** that other issues extend too (lists of switches, the ResourceBundles): add next to the entries of the same
+  topic, never at the end, where every other issue adds too, and reformat nothing, so that the rebase has no conflict.
 - **`docs/LEARNINGS.md` stays untouched**; name learnings in the report instead, because every agent would add there.
 - **Visible changes**: render what the player sees into pictures without a display (`ImageComposeScene`, the golden
   image tests show how) and name the files in the report. Say plainly that you did not see a GPU effect on a real
@@ -22,10 +22,10 @@ which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md
   you builds everything once at the end):
 
   ```bash
-  mkdir -p build && ./gradlew :<module>:build :<module>:build --warning-mode=fail > build/milestone-build.log 2>&1; echo "exit=$?"
+  .claude/scripts/gradle.sh :<module>:build :<module>:build --warning-mode=fail
   ```
 
-  Read the log only to find a failure. Do not merge.
+  Run it in the foreground with a timeout of 10 minutes, never with `sleep` in a loop. Do not merge.
 
 - **Report** in at most ten lines: branch and commit, changed files, the red line of each new test, the build command and
   its exit code, pictures, learnings, and what is open or was not checked.
