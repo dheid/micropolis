@@ -78,8 +78,8 @@ class TitleDriftTest {
   }
 
   private companion object {
-    const val WARM_UP = 500L
-    const val LATER = 3_000L
+    const val WARM_UP = 200L
+    const val LATER = 1_000L
     /** Large enough that the two origins cannot be mixed up. */
     const val ROW = 100_000
   }

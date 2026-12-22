@@ -7,6 +7,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.map.TileConstants.RIVER
+import micropolisj.gameplay.City
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,12 +18,23 @@ import org.junit.jupiter.api.Test
  */
 @OptIn(ExperimentalTestApi::class)
 class CityMapSoftBordersTest {
-  private val state = CityMapState(builtCity().mapSource, TILE, StoppedTimer)
+  private val state = CityMapState(cityWithPond().mapSource, TILE, StoppedTimer)
   private val gpu = mutableStateOf(true)
+
+  /** The corner of the map that a small view shows has the border between land and water. */
+  private fun cityWithPond(): City {
+    val city = builtCity()
+    for (y in 2..3) {
+      for (x in 2..3) {
+        city.cityMap.setTile(x, y, RIVER)
+      }
+    }
+    return city
+  }
 
   private fun ComposeUiTest.showMap() {
     setContent {
-      SmallMap(state, gpu.value, 480)
+      SmallMap(state, gpu.value)
     }
   }
 

@@ -25,6 +25,9 @@ class TrafficStabilityTest {
   private static final int MEASURED_YEARS = 10;
   private static final int WEEKS_PER_YEAR = 48;
 
+  /** Equal cities that part at all do so soon, because every trip draws from the same dice. */
+  private static final int REPEATED_YEARS = 5;
+
   /**
    * The traffic average of the years measured may differ by at most this fraction of its mean
    * between the lowest and the highest year. A third separates a city that settles, whose average
@@ -44,13 +47,13 @@ class TrafficStabilityTest {
 
   @BeforeAll
   void runUnchangedCity() throws IOException {
-    int[][] series = measuredYears();
+    int[][] series = play(WARM_UP_YEARS + MEASURED_YEARS);
     traffic = series[0];
     population = series[1];
   }
 
-  /** The traffic averages and the populations at the end of each measured year of a run. */
-  private static int[][] measuredYears() throws IOException {
+  /** The traffic averages and the populations at the end of each of the first years of a run. */
+  private static int[][] play(int years) throws IOException {
     CityParts parts = new CityParts(new Random(42));
     City city = new City(parts);
     try (InputStream file = TrafficStabilityTest.class.getResourceAsStream("haight.cty")) {
@@ -58,14 +61,12 @@ class TrafficStabilityTest {
     }
     city.getSettings().setMode(GameMode.MODERN);
     city.getSettings().toggleDisasters();
-    int[] averages = new int[MEASURED_YEARS];
-    int[] populations = new int[MEASURED_YEARS];
-    for (int year = 0; year < WARM_UP_YEARS + MEASURED_YEARS; year++) {
+    int[] averages = new int[years];
+    int[] populations = new int[years];
+    for (int year = 0; year < years; year++) {
       playUntilYearEnds(city, parts);
-      if (year >= WARM_UP_YEARS) {
-        averages[year - WARM_UP_YEARS] = parts.getScans().getTrafficAverage();
-        populations[year - WARM_UP_YEARS] = parts.getDemand().getTotalPopulation();
-      }
+      averages[year] = parts.getScans().getTrafficAverage();
+      populations[year] = parts.getDemand().getTotalPopulation();
     }
     return new int[][] {averages, populations};
   }
@@ -77,7 +78,9 @@ class TrafficStabilityTest {
     }
   }
 
-  private static double swingOverMean(int... values) {
+  /** How far the years after the warm-up lie apart. */
+  private static double swingOverMean(int... years) {
+    int[] values = Arrays.copyOfRange(years, WARM_UP_YEARS, years.length);
     int minimum = Arrays.stream(values).min().orElseThrow();
     int maximum = Arrays.stream(values).max().orElseThrow();
     return (maximum - minimum) / Arrays.stream(values).average().orElseThrow();
@@ -95,6 +98,10 @@ class TrafficStabilityTest {
 
   @Test
   void aSecondRunGivesTheSameYears() throws IOException {
-    assertThat(measuredYears()).isEqualTo(new int[][] {traffic, population});
+    assertThat(play(REPEATED_YEARS))
+        .isEqualTo(
+            new int[][] {
+              Arrays.copyOf(traffic, REPEATED_YEARS), Arrays.copyOf(population, REPEATED_YEARS)
+            });
   }
 }

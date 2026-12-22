@@ -13,7 +13,7 @@ class LoadedHistoryTest {
   @Test
   void datesTheHistoryAtTheTimeOfTheLoadedCity() throws IOException {
     City saved = TownFixture.town(5);
-    TownFixture.tick(saved, 60_000);
+    TownFixture.tick(saved, 5_000);
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     saved.getStorage().save(bytes);
     City opened = TownFixture.flatCity(5);

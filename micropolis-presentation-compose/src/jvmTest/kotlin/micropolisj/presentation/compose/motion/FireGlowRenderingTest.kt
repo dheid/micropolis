@@ -13,7 +13,8 @@ import micropolisj.presentation.compose.map.sceneOf
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val VIEW = 400
+// as small as holds the fire and the pixel four tiles away, because the shader runs for every pixel
+private const val VIEW = 8 * TILE
 private const val FIRE_COLUMN = 3
 private const val FIRE_ROW = 3
 
@@ -45,10 +46,10 @@ class FireGlowRenderingTest {
   @Test
   fun `lights the tile beside a fire`() {
     val layer = burn()
-    val total =
-      listOf(16, 8, 0).sumOf { gain(view(layer, true), view(layer, false), it, beside(-1)) }
+    val on = view(layer, true)
+    val off = view(layer, false)
 
-    assertThat(total).isPositive()
+    assertThat(listOf(16, 8, 0).sumOf { gain(on, off, it, beside(-1)) }).isPositive()
   }
 
   @Test

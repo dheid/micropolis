@@ -15,7 +15,9 @@ private const val DRIFT_MILLIS = 300L
 private const val SPEED = 40
 private const val FAR_OUT = 0.25f
 private const val NEAR = 1f
-private const val BOX = 320
+
+// the side of the map in pixels of the screen at every zoom; the haze lies over each of them
+private const val SIDE = 80
 
 /** The large map lays haze and clouds over the city when zoomed far out, with a GPU, when on. */
 @OptIn(ExperimentalTestApi::class)
@@ -53,7 +55,7 @@ class CityMapHighCloudsTest {
       state.particlesRunning = running
       setContent {
         CompositionLocalProvider(LocalDensity provides Density(density)) {
-          SmallMap(state, gpu, BOX, speed = SPEED)
+          SmallMap(state, gpu, (SIDE / density).toInt(), speed = SPEED)
         }
       }
       mainClock.advanceTimeBy(100)
