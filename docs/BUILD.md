@@ -40,12 +40,13 @@ measure it, what was measured, and the settings that look removable but are not.
   them with `sdkmanager "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0"`); run
   `./gradlew :micropolis-android-check:lintRelease :micropolis-android-check:assembleRelease`. The CI job `Android check`
   does the same next to the other jobs. The Android Gradle Plugin 9.5 runs on JDK 25.
-- The same SDK detection (`androidSdkPresent` in `settings.gradle.kts`) gives `micropolis-presentation-compose` an
+- The same place (`androidRequested` in `settings.gradle.kts`) gives `micropolis-presentation-compose` an
   Android target and Android lint (warnings are errors, `NewApi` too, `minSdk` 35). It needs the platform `android-37.1`
-  as well, because the Compose libraries ask for it. A build without SDK does not configure the Android Gradle Plugin;
-  with an SDK even `build` does, and `--warning-mode=fail` may then reject its deprecation warnings. `build` and
-  `check` do not lint (maintainer decision 2026-12-22), because the three analyses took 163 s of task time in an uncached
-  build. After changing a composable run
+  as well, because the Compose libraries ask for it. Only a build that names a task with `android` or
+  `lint` in it (or an IDE import) configures the Android Gradle Plugin; `build` does not, even with an SDK, because it
+  compiled all composables a second time and packed an Android library nobody used (since 2026-12-22). `build` and
+  `check` do not lint either (maintainer decision 2026-12-22), because the three analyses took 163 s of task time in an
+  uncached build. After changing a composable run
   `./gradlew :micropolis-presentation-compose:lintAndroidMain :micropolis-presentation-compose:lint`;
   the CI job `Android check` does too, together with `:micropolis-presentation-compose:lint` (the JVM code) and the
   tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
@@ -67,6 +68,11 @@ Develocity account and is not used. Measure cold builds with `--no-build-cache` 
 and a change in between with a comment added to a class. Sort test times with `LC_ALL=C sort -n`, because a German
 locale reads `17.86` as 1786.
 
+To see where the tests of a module spend their time, record them with JFR through an init script outside of the
+repository (`allprojects { tasks.withType<Test>().configureEach { jvmArgs("-XX:StartFlightRecording=settings=profile,filename=<folder>/") } }`,
+`./gradlew -I <script> -p <module> test --rerun`) and count the samples by method. On 2026-12-22 that found one method of
+the game, `CityMap.animate`, behind 48 % of the gameplay test time, which no build setting could have saved.
+
 ## Measured so far
 
 Some of these numbers were measured before the switch to Gradle (2026-12-16); they explain how the modules are cut and
@@ -82,8 +88,12 @@ why the tests run as they do.
 - A module whose tests share an expensive start runs them in one JVM (`maxParallelForks = 1` in its `build.gradle.kts`):
   the architecture tests of the distribution module read all classes of the game once per JVM (four times 7–11 s of class
   time on 2026-12-22, once 3 s afterwards), and the three painter classes each started Compose in a JVM of their own.
-- `-XX:TieredStopAtLevel=1` made the build slower (Error Prone, PMD and Spotless profit from C2) – keep the default
-  JIT.
+- `-XX:TieredStopAtLevel=1` for the whole build made it slower (Error Prone, PMD and Spotless profit from C2) – keep the
+  default JIT for the daemon, the compilers and the analyses. The test JVMs run with it (`micropolis.test-tasks`),
+  because they end before C2 pays off: in a running build of 2026-12-22 the C2 threads of a client test JVM had used 5–6
+  of 8–9 s CPU time, its test thread 2 s. The tests of gameplay and playtest simulate years in hot loops and check
+  allocations that only C2 removes, so their `build.gradle.kts` turns C2 on again. Garbage collection took 2 %, so
+  another collector is not worth trying. Not measured on the reference machine yet.
 - Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
   about 60 s, SpotBugs about 17 s) is not incremental.
 - PMD and SpotBugs run before the tests of their module, so a finding fails a build early: a deliberate PMD violation
@@ -350,8 +360,16 @@ find packaging -name '*.sh' -print0 | xargs -0 shellcheck
 
 ## Coverage reports and the coverage of main
 
-After `build`, the report of all modules is `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`,
-that of a module is in `<module>/build/reports/jacoco/test/html/`.
+A local `build` checks the coverage gates but writes no report (since 2026-12-22), because the reports read all classes
+and execution data once more and took about 58 s of task time in an uncached build. Ask for them after a build; the tests
+are up to date then, so it takes seconds:
+
+```bash
+./gradlew -p micropolis-gameplay jacocoTestReport          # <module>/build/reports/jacoco/test/ (XML, CSV, html/)
+./gradlew :micropolis-distribution:testCodeCoverageReport  # all modules: micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/
+```
+
+CI (environment variable `CI`) writes them in every build, those of the modules without the HTML pages.
 
 To show that coverage did not decrease, compare with `main` instead of building it again: every push to `main` that needs a
 build stores the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days).

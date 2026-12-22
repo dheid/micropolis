@@ -31,9 +31,9 @@ kotlin {
 }
 
 // The Android target needs an Android SDK and the Android Gradle Plugin, whose deprecation
-// warnings --warning-mode=fail rejects, so a build without SDK does not apply it.
-// settings.gradle.kts detects the SDK (docs/BUILD.md).
-if (gradle.extra["androidSdkPresent"] == true) {
+// warnings --warning-mode=fail rejects, so a build applies it only with an SDK
+// and for a task that needs it, which settings.gradle.kts decides (docs/BUILD.md).
+if (gradle.extra["androidRequested"] == true) {
   apply(plugin = "com.android.kotlin.multiplatform.library")
   // the KMP library plugin has no lint of its own; the standalone plugin lints the Kotlin
   // Multiplatform module, the Compose checks of the AndroidX libraries included

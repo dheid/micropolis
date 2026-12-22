@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.checkpoint.CityCheckpoint;
 import org.junit.jupiter.api.Test;
 
 /** What the frames between the simulation steps change on the map, and what they only show. */
@@ -70,5 +71,51 @@ class TileAnimationTest {
     city.getSimulation().step().animate();
 
     assertThat(listener.getEvents()).isEmpty();
+  }
+
+  @Test
+  void tellsTheListenersInEveryFrameWhileATileLoops() {
+    city.getCityMap().setTile(60, 50, TileConstants.FOUNTAIN);
+    city.getMapEvents().subscribe(listener);
+
+    TownFixture.tick(city, 3);
+
+    assertThat(listener.getEvents()).hasSize(3).containsOnly("animation");
+  }
+
+  @Test
+  void reportsNothingOnceTheLoopingTileIsGone() {
+    city.getCityMap().setTile(60, 50, TileConstants.FOUNTAIN);
+    TownFixture.tick(city, 2);
+    city.getCityMap().setTile(60, 50, TileConstants.DIRT);
+    city.getMapEvents().subscribe(listener);
+
+    TownFixture.tick(city, 1);
+
+    assertThat(listener.getEvents()).isEmpty();
+  }
+
+  @Test
+  void anExplosionRunsOnAMapThatStoodStillBefore() {
+    TownFixture.tick(city, 5);
+    city.getCityMap().setTile(60, 50, TileConstants.TINYEXP);
+
+    TownFixture.tick(city, 3);
+
+    assertThat(city.getCityMap().getTile(60, 50)).isEqualTo((char) (TileConstants.TINYEXP + 3));
+  }
+
+  /** Loading and checkpoints write the tiles without going through the methods of the map. */
+  @Test
+  void anExplosionOfARestoredCityRunsOnAMapThatStoodStillBefore() {
+    city.getCityMap().setTile(60, 50, TileConstants.TINYEXP);
+    CityCheckpoint exploding = city.getStorage().getCheckpoints().capture();
+    City still = TownFixture.flatCity(1);
+    TownFixture.tick(still, 5);
+    still.getStorage().getCheckpoints().restore(exploding);
+
+    TownFixture.tick(still, 1);
+
+    assertThat(still.getCityMap().getTile(60, 50)).isEqualTo((char) (TileConstants.TINYEXP + 1));
   }
 }

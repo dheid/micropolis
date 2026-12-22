@@ -15,6 +15,9 @@ val jvmTest = tasks.named("jvmTest")
 val classes = layout.buildDirectory.dir("classes/kotlin/jvm/main")
 val sources = files("src/commonMain/kotlin", "src/jvmMain/kotlin")
 
+// as in micropolis.coverage: a local build writes no report unless asked for
+val ci = providers.environmentVariable("CI").isPresent
+
 val report =
   tasks.register<JacocoReport>("jacocoTestReport") {
     group = "verification"
@@ -23,11 +26,11 @@ val report =
     executionData(layout.buildDirectory.file("jacoco/jvmTest.exec"))
     classDirectories.setFrom(classes)
     sourceDirectories.setFrom(sources)
-    // CI uploads the CSV files
+    // CI uploads the CSV files and nobody opens the pages there
     reports {
       xml.required = true
       csv.required = true
-      html.required = true
+      html.required = !ci
     }
   }
 
@@ -51,4 +54,7 @@ val verification =
     }
   }
 
-tasks.named("check") { dependsOn(report, verification) }
+tasks.named("check") {
+  dependsOn(verification)
+  if (ci) dependsOn(report)
+}

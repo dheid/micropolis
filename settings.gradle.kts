@@ -48,14 +48,22 @@ include(
 
 // The Android Gradle Plugin needs an Android SDK, and it prints Gradle deprecation warnings that
 // --warning-mode=fail rejects. So the Android parts are applied only when an SDK is present
-// (docs/BUILD.md). This is the one detection; projects read it as the extra property
-// "androidSdkPresent" (the convention plugin micropolis.kotlin-compose).
+// and only when a task for them is asked for by name (or an IDE imports the project), because
+// every other build would configure them and compile the composables a second time (docs/BUILD.md).
+// This is the one detection; projects read it as the extra property "androidRequested" (the
+// convention plugin micropolis.kotlin-compose).
 val androidSdkPresent =
   !System.getenv("ANDROID_HOME").isNullOrBlank() ||
     !System.getenv("ANDROID_SDK_ROOT").isNullOrBlank() ||
     file("local.properties").let { it.isFile && it.readText().contains("sdk.dir") }
 
-gradle.extra["androidSdkPresent"] = androidSdkPresent
+val androidTaskNamed =
+  gradle.startParameter.taskNames.any {
+    it.contains("android", ignoreCase = true) || it.substringAfterLast(':').startsWith("lint")
+  }
+val ideImport = providers.systemProperty("idea.sync.active").orNull.toBoolean()
+
+gradle.extra["androidRequested"] = androidSdkPresent && (androidTaskNamed || ideImport)
 
 // The module micropolis-android-check also needs a task of it asked for by name.
 if (androidSdkPresent && gradle.startParameter.taskNames.any { "micropolis-android-check" in it }) {

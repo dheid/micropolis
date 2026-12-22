@@ -41,6 +41,9 @@ tasks.withType<Test>().configureEach {
   if (name == "test") {
     exclude("**/ShadedJar*Test*")
   }
+  // Most test JVMs end before code compiled by C2 pays off: in the client module C2 took more CPU
+  // time than the tests. The modules that simulate for years turn it on again (docs/BUILD.md).
+  jvmArgs("-XX:TieredStopAtLevel=1")
   // Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings.
   // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with
   // class data sharing. A JVM that runs out of memory leaves a heap dump in the build directory.

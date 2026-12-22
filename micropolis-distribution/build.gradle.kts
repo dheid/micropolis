@@ -35,7 +35,10 @@ tasks.named<Test>("test") { maxParallelForks = 1 }
 
 // coverage of all modules together, from the tests of each module
 // the report that jacoco-report-aggregation creates for the test suite
-tasks.check { dependsOn("testCodeCoverageReport") }
+// a local build writes it only when asked for (docs/BUILD.md)
+if (providers.environmentVariable("CI").isPresent) {
+  tasks.check { dependsOn("testCodeCoverageReport") }
+}
 
 tasks.named<JacocoReport>("testCodeCoverageReport") { reports.csv.required = true }
 

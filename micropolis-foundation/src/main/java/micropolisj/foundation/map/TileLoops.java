@@ -21,7 +21,7 @@ public final class TileLoops {
 
   /**
    * For each tile the one that takes its place on the map with the next frame, itself for most. A
-   * table, because the city asks for every tile of the map in every simulation step.
+   * table, because the city asks for every tile of a changed row in every simulation step.
    */
   private static final int[] SUCCESSORS =
       IntStream.rangeClosed(0, LOMASK).map(TileLoops::successorOnMap).toArray();

@@ -355,6 +355,8 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Coverage gates
 
+- 2026-12-22 – A local `build` writes no coverage report; the files named below appear after
+  `./gradlew -p <module> jacocoTestReport` ([BUILD.md](BUILD.md#coverage-reports-and-the-coverage-of-main)).
 - 2026-12-14 – JaCoCo's gate counts a source line once, while summing the class rows of `jacoco.csv` counts a line
   shared by several classes once per class, so the sum reads slightly higher (playtest: 96.90 % against 96.89 %) –
   take a new gate from the last `LINE` counter in `<module>/build/reports/jacoco/test/jacocoTestReport.xml`.
@@ -483,9 +485,6 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Build, CI and packaging
 
-- 2026-12-22 – `./gradlew allDependencies --write-locks` with `ANDROID_HOME` set adds `android*` configurations to the
-  compose lock file – write locks with `env -u ANDROID_HOME -u ANDROID_SDK_ROOT`.
-
 - 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
   matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
   a plain JAR start cannot show the icon without writing files.
@@ -516,9 +515,6 @@ a general rule, and delete it once it is fixed or no longer true.
   the window icons, so `java -jar` showed the Java icon – nothing headless can show the Dock, so the tests only pin the
   image and that systems without a taskbar are ignored; the name under the icon stays "java" without `-Xdock:name`
   or a jpackage app bundle.
-- 2026-12-19 – On a machine with an Android SDK `./gradlew allDependencies --write-locks` also writes the Android
-  configurations into `micropolis-presentation-compose/gradle.lockfile` – restore that file if the dependency you
-  changed is not one of that module.
 - 2026-12-20 – jpackage resets the modification time of the JAR on every copy (also from a finished app image into a deb),
   and an AOT cache (JEP 483) or any archive made beforehand checks it, so only an archive the installed game writes on
   its first run can match (`packaging/jvm-options.sh`); the runtime that jlink makes has no CDS archive unless

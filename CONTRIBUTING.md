@@ -121,8 +121,9 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   (bundled with IntelliJ IDEA; Eclipse and VS Code need the Lombok plugin).
 - Kotlin (`micropolis-presentation-compose`): IntelliJ IDEA with its bundled Kotlin plugin; Android Studio for the Android
   target. Both open the folder as a Gradle project, like the Java modules.
-- Coverage report after `build`: `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`; each
-  module has its own gate and report in `<module>/build/reports/jacoco/test/`.
+- Coverage report: `./gradlew :micropolis-distribution:testCodeCoverageReport` writes
+  `micropolis-distribution/build/reports/jacoco/testCodeCoverageReport/html/index.html`, and `jacocoTestReport` the one of
+  a module, which has its own gate, to `<module>/build/reports/jacoco/test/`; `build` only checks the gates.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
   `micropolis-presentation-playtest` (the headless playtest session),
