@@ -117,8 +117,9 @@ Front end (`micropolis-presentation-client` unless named):
 13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
     `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
     locales.
-14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze` and the night lights (which skip numbers above
-    `LASTZONE`).
+14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze`. `WindowTiles` finds the building by its `zone` and `building`
+    attributes and leaves its bright pixels lit at night, so exclude a building without windows there; `ChimneyTiles` lists the
+    buildings whose chimneys smoke.
 15. Playtest: the name of the description in `Words.BUILDINGS` (its index is the number, so fill the numbers in between with `UNKNOWN`), the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
     every tool, so shorten a text of `Help` for the new name.
 

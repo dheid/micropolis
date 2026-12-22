@@ -1,8 +1,6 @@
 package micropolisj.presentation.client.maplook;
 
 import static micropolisj.foundation.map.TileConstants.FIRE;
-import static micropolisj.foundation.map.TileConstants.HOUSE;
-import static micropolisj.foundation.map.TileConstants.LASTZONE;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.TINYEXP;
 
@@ -39,7 +37,7 @@ public final class NightTint {
   }
 
   private static boolean isWindow(int cell, int argb) {
-    return cell >= HOUSE && cell <= LASTZONE && luminance(argb) >= LIGHT_LUMINANCE;
+    return WindowTiles.hasWindows(cell) && luminance(argb) >= LIGHT_LUMINANCE;
   }
 
   // only the flame pixels, so that the ground around a fire is as dark as elsewhere

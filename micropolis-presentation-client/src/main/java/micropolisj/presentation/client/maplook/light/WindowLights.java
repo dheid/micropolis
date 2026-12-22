@@ -1,14 +1,11 @@
 package micropolisj.presentation.client.maplook.light;
 
-import static micropolisj.foundation.map.TileConstants.HOUSE;
-import static micropolisj.foundation.map.TileConstants.LASTZONE;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.TileView;
-import micropolisj.foundation.map.Tiles;
 import micropolisj.presentation.client.maplook.NightTint;
+import micropolisj.presentation.client.maplook.WindowTiles;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,22 +33,17 @@ public final class WindowLights {
   /** The share of the blue channel that a window without power keeps. */
   public static final float UNLIT_BLUE = NightTint.BLUE_PERMILLE / 1000f;
 
-  /** Whether the tile with the number {@code tile} has windows that a tint may leave lit. */
-  public static boolean hasWindows(int tile) {
-    return tile >= HOUSE && tile <= LASTZONE;
-  }
-
   /**
    * The place whose power bit decides whether the windows of the tile at {@code x} and {@code y}
    * are lit, counted as {@code y * width + x}; {@link #NO_SOURCE} for a tile without windows.
    */
   public static int powerSourceOf(TileView tiles, int x, int y) {
     int tile = tiles.getTile(x, y);
-    if (!hasWindows(tile)) {
+    if (!WindowTiles.hasWindows(tile)) {
       return NO_SOURCE;
     }
-    @Nullable TileSpec part = Tiles.get(tile);
-    if (part == null || part.getOwner() == null) {
+    @Nullable TileSpec part = WindowTiles.buildingPartOf(tile);
+    if (part == null) {
       return y * tiles.getWidth() + x;
     }
     int centerX = x - part.getOwnerOffsetX();
