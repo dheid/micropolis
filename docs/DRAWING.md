@@ -72,6 +72,10 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
 - A new building shows **no roads, rails or cars** on its lot, because the player lays real ones beside it and the picture
   then looks doubled (maintainer decision of 2026-12-22). A paved `square` with trees, benches and flowers takes their
   place and ends before the border. Footpaths in a park may reach the border. The icons keep their drive (`DRIVES`).
+- Nothing overlaps by accident: no tree on a wall, no panel under a house (maintainer, 2026-12-22). A wall reaches as far
+  to the left of its roof as it is high, so check the lower left corner enlarged.
+- What stands upright on a roof leans too: the pole of a flag rises to the upper right at 45 degrees like the edges of the
+  walls (maintainer, 2026-12-22).
 - Leave calm areas. A lot of 48 × 48 pixels bears one main building with one mark that tells what it is (dome, columns,
   clock, panels) and at most five kinds of details. The mark must be visible at half the size and in gray.
 - Zone centers carry the letter R, C or I as part of the roof.

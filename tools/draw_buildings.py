@@ -32,8 +32,9 @@ def solar(ground=EARTH, specks=((TAN, 14), (FOREST, 8), (GRASS, 6)), drive=False
         for column in range(3):
             solar_panel(c, 5 + column * 10, 3 + row * 11)
     c.step()
-    c.box(38, 14, 8, 13, 4, GRAY, LIGHT, DARK, LIGHT, left_windows=(DARK, 2, 3), front_windows=(BLACK, 2, 2))
-    c.bolt(40, 17)
+    # narrow enough to stand beside the panels instead of on them
+    c.box(41, 14, 6, 13, 3, GRAY, LIGHT, DARK, LIGHT, left_windows=(DARK, 2, 3), front_windows=(BLACK, 2, 2))
+    c.bolt(41, 17)
     c.step()
     c.box(40, 37, 5, 5, 3, DARK, LIGHT, BLACK, LIGHT)
     c.dot(42, 39, RED)
@@ -98,7 +99,6 @@ def museum(ground=GRASS, specks=((FOREST, 26),), drive=False):
     c.dot(39, 32, YELLOW)
     c.rect(38, 36, 3, 1, DARK)
     c.tree(2, 3)
-    c.tree(1, 12)
     if drive:
         c.dot(3, 45, FOREST)
     else:
@@ -220,13 +220,15 @@ def cityhall(ground=GRASS, specks=((FOREST, 26),), drive=False):
     c.rect(27, 9, 3, 3, LIGHT)
     c.dot(27, 9, WHITE)
     c.dot(29, 11, BLACK)
-    # the flag, then the steps
-    c.rect(28, 1, 1, 9, WHITE)
-    c.rect(29, 1, 5, 3, RED)
+    # the flag: its pole rises to the upper right like every edge of a wall; then the steps
+    c.dots([(28 + up, 9 - up) for up in range(8)], WHITE)
+    c.dots([(29 + up, 9 - up) for up in range(5)], DARK)
+    for down in range(3):
+        c.rect(36 - down, 2 + down, 6, 1, RED)
     for step in range(3):
         c.rect(9 - step, 35 + step, 17, 1, (WHITE, LIGHT)[step % 2])
     c.rect(12, 38, 12, 2, LIGHT)
-    for x, y in ((2, 3), (1, 33), (39, 35)):
+    for x, y in ((2, 3), (1, 39), (39, 35)):
         c.tree(x, y)
     return c
 
@@ -236,7 +238,7 @@ def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
     c = Canvas(ground, TAN, TAN, 4, specks)
     c.square(4, 34, 40, 11)
     c.step()
-    station_hall(c, top=5, depth=16)
+    station_hall(c, top=5, depth=16, doors=(11, 18, 25))
     # benches, travelers and trees on the square
     for x in (17, 24, 31):
         c.rect(x, 41, 3, 1, ORANGE)
@@ -249,14 +251,21 @@ def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
     return c
 
 
-def station_hall(c, top, depth):
-    """The hall with its glass roof and the tower with clock and gate; its roof begins at top and is depth deep."""
+def station_hall(c, top, depth, doors=()):
+    """The hall with its glass roof and the tower with clock and gate; its roof begins at top and is depth deep. Each of
+    the doors begins that many pixels right of the left corner of the front."""
     c.box(9, top, 36, depth, 8, DARK, RED, RED, RED, left_windows=(TAN, 2, 2))
     wall = top + depth
-    for down in range(2, 8, 2):
+    # windows over the whole wall, or one row of them above the doors
+    for down in range(2, 4 if doors else 8, 2):
         for along in range(1, 35, 3):
             c.dot(9 - down + along, wall - 1 + down, YELLOW)
             c.dot(10 - down + along, wall - 1 + down, BLACK)
+    for door in doors:
+        for down in range(4, 9):
+            for along in range(5):
+                color = WHITE if down == 4 else BLACK if along in (0, 4) else DARK
+                c.dot(9 - down + door + along, wall - 1 + down, color)
     for along in range(12, 34, 3):
         c.rect(9 + along, top + 3, 2, depth - 6, SKY)
         c.rect(9 + along, top + 3, 2, 1, WHITE)
