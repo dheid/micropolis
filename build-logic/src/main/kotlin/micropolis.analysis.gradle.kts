@@ -26,10 +26,11 @@ spotbugs {
   excludeFilter = rootProject.file("spotbugs-baseline.xml")
 }
 
-// only the main code (AGENTS.md section 3)
-tasks.named("spotbugsTest") { enabled = false }
+// only the main code (AGENTS.md section 3); the test fixtures are test code too
+tasks.withType<SpotBugsTask>().configureEach { enabled = name == "spotbugsMain" }
 
 tasks.withType<SpotBugsTask>().configureEach {
+  jvmArgs.add(WITHOUT_C2)
   reports.create("html") { required = true }
   // one line per finding, for quick-check.sh
   reports.create("text") { required = true }
