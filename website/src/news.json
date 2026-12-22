@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.6.0",
+    "title": "Know your city inside out",
+    "points": [
+      { "benefit": "Know why it happens", "text": "the game names the cause and what helps, and warns you before power or money runs out." },
+      { "benefit": "Untangle your traffic", "text": "query a zone to see the route its people take, and watch whether a jam grows or eases." },
+      { "benefit": "Play a fairer game", "text": "dozens of new rules reward good planning, each with its own switch, and a loan helps in lean times." }
+    ]
+  },
+  {
     "version": "3.5.0",
     "title": "A city that comes alive",
     "points": [
