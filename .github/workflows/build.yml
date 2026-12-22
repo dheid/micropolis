@@ -188,7 +188,7 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: fresh
+          game-cache: read
           game-cache-name: build
       - name: Build, test and check coverage
         # Part 2 builds and tests the compose module, part 1 builds everything and tests the rest. The aggregated
@@ -303,7 +303,7 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: fresh
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: windows
       - name: Build and test
         # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
@@ -629,13 +629,3 @@ jobs:
             | ($all | map(select(.key | endswith("-" + $run)) | .job)) as $saved
             | $all[] | select((.key | endswith("-" + $run) | not) and (.job as $job | $saved | index($job))) | .id
           ' <<< "$caches" | while read -r id; do gh cache delete "$id"; done
-
-  measurement:
-    name: Measurement finished
-    needs: [linux-part, windows-part]
-    if: github.event_name == 'pull_request' && always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    permissions: {}
-    steps:
-      - run: exit 1
