@@ -47,7 +47,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                     + "; toX toY drag"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "tool, + steps 1-10000: city with and without it"),
+                "tool, + steps 1-10000: city with and without"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
@@ -56,10 +56,10 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(
                 new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
                 names(CityOption.values())),
-            new HelpEntry(new DifficultyCommand(Difficulty.HARD), "set difficulty"),
-            new HelpEntry(new StatusCommand(/* full= */ false), "changes, or all if full"),
+            new HelpEntry(new DifficultyCommand(Difficulty.HARD), "difficulty"),
+            new HelpEntry(new StatusCommand(/* full= */ false), "changes; full: all"),
             new HelpEntry(new BudgetCommand(), "budget"),
-            new HelpEntry(new EvalCommand(), "score and problems"),
+            new HelpEntry(new EvalCommand(), "score, problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
             new HelpEntry(new MapCommand(0, 0, 40, 20), "at most 1600 tiles; none: whole map"),
             new HelpEntry(
