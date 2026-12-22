@@ -203,6 +203,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
     to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule
     they count only as developed land with their pollution.
+  - Woods and parks filter pollution (`CityRule.GREEN_FILTERS_POLLUTION`,
+    [#1302](https://github.com/dheid/micropolis/issues/1302)): in the pollution of its block, a tile of woods counts
+    −4 and a tile of a park (a lawn or a fountain of the park tool) −8; a place never falls below 0. A belt of trees
+    between industry and housing then helps, as players expect. In the original, woods and parks change only the land
+    value.
   - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
     [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
     natural features of its block, as a lawn does, so the land value around it rises like around a park. The tool still

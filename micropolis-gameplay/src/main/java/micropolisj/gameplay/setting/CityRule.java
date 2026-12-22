@@ -31,6 +31,9 @@ public enum CityRule {
   /** Pollution falls smoothly with the distance from its source (#403). */
   GAUSSIAN_POLLUTION(3),
 
+  /** Woods and parks take pollution out of the air around them (#1302). */
+  GREEN_FILTERS_POLLUTION(49),
+
   /** Police and fire stations protect what they reach along roads (#394). */
   ROAD_BOUND_COVERAGE(4),
 
