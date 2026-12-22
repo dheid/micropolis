@@ -37,6 +37,12 @@ public enum CityRule {
   /** A tornado follows a winding track in any direction instead of creeping south-east. */
   TORNADO_TRACK(51),
 
+  /**
+   * Ships and trains go straight on where they can, a helicopter flies on to another place once it
+   * reached one, and aircraft do not swing between two headings.
+   */
+  STEADY_COURSES(52),
+
   /** Pollution falls smoothly with the distance from its source (#403). */
   GAUSSIAN_POLLUTION(3),
 

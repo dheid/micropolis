@@ -12,10 +12,12 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -26,12 +28,14 @@ import micropolisj.gameplay.state.StateCursor;
  */
 public final class HelicopterSprite extends Sprite implements Checkpointed {
   private final OverlayScans scans;
+  private final CitySettings settings;
   private static final int[] CD_X = {0, 0, 3, 5, 3, 0, -3, -5, -3};
 
   private static final int[] CD_Y = {0, -5, -3, 0, 3, 5, 3, 0, -3};
 
   private static final int SOUND_FREQ = 200;
   private static final int LANDING_DISTANCE = 30;
+  private static final int ARRIVAL_DISTANCE = 50;
 
   private int origX;
 
@@ -46,6 +50,7 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
   public HelicopterSprite(CityParts parts, int xpos, int ypos) {
     super(parts, SpriteKind.COP);
     scans = parts.getScans();
+    settings = parts.getSettings();
     setX(xpos * 16 + 8);
     setY(ypos * 16 + 8);
     setWidth(32);
@@ -53,8 +58,7 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
     setOffx(-16);
     setOffy(-16);
 
-    destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
-    destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
+    chooseDestination();
 
     origX = getX();
     origY = getY();
@@ -75,6 +79,10 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
         setFrame(0);
         return;
       }
+    } else if (settings.has(CityRule.STEADY_COURSES)
+        && getDis(getX(), getY(), destX, destY) < ARRIVAL_DISTANCE) {
+      // the original circles there until it returns
+      chooseDestination();
     }
 
     if (getClock().getAcycle() % SOUND_FREQ == 0) {
@@ -82,13 +90,23 @@ public final class HelicopterSprite extends Sprite implements Checkpointed {
     }
 
     int z = getFrame();
-    if (getClock().getAcycle() % 3 == 0) {
+    if (getClock().getAcycle() % 3 == 0 && !keepsHeading(z)) {
       int d = getDir(getX(), getY(), destX, destY);
       z = turnTo(z, d);
       setFrame(z);
     }
     setX(getX() + CD_X[z]);
     setY(getY() + CD_Y[z]);
+  }
+
+  private void chooseDestination() {
+    destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
+    destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
+  }
+
+  private boolean keepsHeading(int heading) {
+    return settings.has(CityRule.STEADY_COURSES)
+        && Courses.isGoodFor(CD_X[heading], CD_Y[heading], destX - getX(), destY - getY());
   }
 
   /** Attracts the copter to monster and tornado, so that it blows up more often. */

@@ -202,6 +202,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A tornado follows a track (`CityRule.TORNADO_TRACK`): it takes a random heading and turns now and then by one eighth,
     instead of creeping south-east as the uneven steps of the original make it. It is tuned to destroy about as much: 65
     instead of 55 tiles on average (measured the same way).
+  - Ships, trains and aircraft keep their course (`CityRule.STEADY_COURSES`): a ship looks for the channel straight
+    ahead first and then with the smallest turn, a train goes straight on at every second junction and turns left as often as right, a helicopter flies on
+    to another place once it reached its target instead of circling there until it goes home, and aircraft keep a
+    heading up to 35 degrees off instead of swinging between two. In a played city (40 seeds) the helicopter
+    circled for 1128 of its 1652 steps before and for none with the rule, and the trains turned left 1882 and right 1298 times before,
+    1363 and 1228 times with it.
   - The bulldozer clears radioactive land (`CityRule.RADIATION_CLEANUP`,
     [#1319](https://github.com/dheid/micropolis/issues/1319)): it turns a radioactive tile into dirt for 100 per tile,
     shown in the preview of the stroke like every other cost, instead of refusing it as the original does. Without the

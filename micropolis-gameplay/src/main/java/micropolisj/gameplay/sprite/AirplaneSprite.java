@@ -83,11 +83,16 @@ public final class AirplaneSprite extends Sprite implements Checkpointed {
       if (z < FIRST_TAKE_OFF_FRAME) {
         z = CLIMBING_FRAME;
       }
-    } else { // go to destination
+    } else if (!keepsHeading(z)) { // go to destination
       z = turnTo(z, getDir(getX(), getY(), destX, destY));
     }
     setFrame(z);
     return z;
+  }
+
+  private boolean keepsHeading(int heading) {
+    return settings.has(CityRule.STEADY_COURSES)
+        && Courses.isGoodFor(CD_X[heading], CD_Y[heading], destX - getX(), destY - getY());
   }
 
   private void crashIntoAircraft() {

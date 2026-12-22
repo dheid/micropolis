@@ -78,6 +78,7 @@ public enum RuleGroup {
               CityRule.CAREFUL_PILOTS,
               CityRule.PURPOSEFUL_MONSTER,
               CityRule.TORNADO_TRACK,
+              CityRule.STEADY_COURSES,
               CityRule.GAUSSIAN_POLLUTION,
               CityRule.GREEN_FILTERS_POLLUTION,
               CityRule.FIRE_PREVENTION,

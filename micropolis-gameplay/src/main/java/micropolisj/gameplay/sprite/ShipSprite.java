@@ -15,6 +15,7 @@ import static micropolisj.foundation.map.TileConstants.POWERBASE;
 import static micropolisj.foundation.map.TileConstants.RAILBASE;
 import static micropolisj.foundation.map.TileConstants.RIVER;
 
+import java.util.stream.IntStream;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
@@ -115,15 +116,13 @@ public final class ShipSprite extends Sprite implements Checkpointed {
   }
 
   /**
-   * Looks for water ahead, beginning with a random heading.
+   * Looks for water ahead, beginning with a random heading or, on a steady course, straight on.
    *
    * @return the last tile that was looked at
    */
   private int chooseCourse() {
     int t = RIVER;
-    int tem = getRandom().nextInt(HEADINGS);
-    for (int pem = tem; pem < tem + HEADINGS; pem++) {
-      int z = pem % HEADINGS + 1;
+    for (int z : headingsToTry()) {
       int xpos = toTile(getX()) + BD_X[z];
       int ypos = toTile(getY()) + BD_Y[z];
       if (z == getDir() || !getMap().testBounds(xpos, ypos)) {
@@ -147,6 +146,14 @@ public final class ShipSprite extends Sprite implements Checkpointed {
     setDir(NO_COURSE);
     newDir = getRandom().nextInt(HEADINGS) + 1;
     return t;
+  }
+
+  private int[] headingsToTry() {
+    if (settings.has(CityRule.STEADY_COURSES)) {
+      return Courses.bySmallestTurn(getFrame(), getRandom());
+    }
+    int first = getRandom().nextInt(HEADINGS);
+    return IntStream.range(first, first + HEADINGS).map(i -> i % HEADINGS + 1).toArray();
   }
 
   /** Heads back where the ship came from; a ship without that way either leaves the map. */
