@@ -19,7 +19,8 @@ dependencies {
 // the coverage the playtest had inside the gameplay module (96.89 %, 2026-12-14); never lower
 coverageGate { minimumLineCoverage = "0.968".toBigDecimal() }
 
-// simulating cities for years is hot code, which C2 pays off for; the last flag wins over the one
-// of
-// micropolis.test-tasks
-tasks.test { jvmArgs("-XX:TieredStopAtLevel=4") }
+// simulating cities for years is hot code, which C2 pays off for
+tasks.test {
+  jvmArgs(C2_FOR_HOT_CODE)
+  jvmArgs(WITHOUT_CLASS_DATA_SHARING)
+}

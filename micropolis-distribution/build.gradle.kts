@@ -44,3 +44,5 @@ tasks.named<JacocoReport>("testCodeCoverageReport") { reports.csv.required = tru
 
 // no code of its own, only module-info
 tasks.named("spotbugsMain") { enabled = false }
+
+tasks.named("pmdMain") { enabled = false }
