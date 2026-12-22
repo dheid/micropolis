@@ -178,14 +178,14 @@ private fun sceneOf(city: MapSource, section: MapSection): MapScene {
   val tile = section.tileSize
   return MapScene(
     layer = MapLayer(city, stillMotion(), frames(), TileSheets(), TileTints.none()),
-    sprites = city.sprites().get(),
+    spriteSource = { city.sprites().get() },
     originX = section.x * tile,
     originY = section.y * tile,
     tileSize = tile,
     rowOffset = { 0 },
-    cursor = null,
-    preview = null,
-    chalk = emptyList(),
+    cursorOf = { null },
+    previewOf = { null },
+    chalkOf = { emptyList() },
     scaling = if (tile == SHEET_TILE) MapScaling.PIXELATED else MapScaling.SMOOTH,
   )
 }

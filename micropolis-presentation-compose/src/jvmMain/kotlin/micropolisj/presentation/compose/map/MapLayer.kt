@@ -361,6 +361,8 @@ internal class MapLayer(
     tiles.restartAll()
     steps.reset()
     drawAll()
+    // the sprites of the new tiles need not have moved yet
+    spritesVersion++
     onTilesReplaced()
   }
 

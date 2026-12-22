@@ -101,6 +101,12 @@ Rules:
     the next picture reads only the places that hold a zone center again, and it is uploaded only when a pixel
     differs. A loop is computed in the shader from its tile, its phase and the frame (the table of the loops), so the next
     images upload nothing; a looping tile costs one more read per tap than a still one.
+  - The large map is drawn in one canvas per group of passes (`MapGroup` in `compose.map.layers`: tiles, ground and
+    shadows, moving lights, planned tiles, cars and sprites, high clouds, marks), each with a graphics layer of its own,
+    so that a tick of a clock runs the draw code of its group only; without a layer of its own, invalidating one draw
+    node reruns every one that shares the layer. The layers keep the recorded drawing and are no offscreen pictures, so
+    the blend modes still work across groups. A scroll, a zoom, the light of the day and an earthquake redraw all
+    groups. This saves recording work on the CPU; the GPU still draws every layer in every frame. The saving has not been measured.
   - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and

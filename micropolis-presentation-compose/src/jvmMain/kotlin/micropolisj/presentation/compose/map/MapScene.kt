@@ -13,6 +13,7 @@ import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
+import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.route.RoutePath
 
 /**
@@ -42,17 +43,20 @@ import micropolisj.presentation.compose.route.RoutePath
  * the trips of the queried zone as a line over everything but the chalk. The road tiles of [reach],
  * which a station tool in hand would protect, are marked with dots. Both marks are drawn in
  * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
+ *
+ * What the clocks, the tool and the chalk change is asked for when a pass uses it, so that a map
+ * drawn in groups redraws a group only for what it shows (see [MapGroup]).
  */
 internal class MapScene(
   val layer: MapLayer,
-  val sprites: Array<SpriteView>,
+  spriteSource: () -> Array<SpriteView>,
   val originX: Int,
   val originY: Int,
   val tileSize: Int,
   val rowOffset: (Int) -> Int,
-  val cursor: ToolMark?,
-  val preview: PlannedTilesView?,
-  val chalk: List<ChalkLine>,
+  private val cursorOf: () -> ToolMark?,
+  private val previewOf: () -> PlannedTilesView?,
+  private val chalkOf: () -> List<ChalkLine>,
   val scaling: MapScaling,
   val tilesByShader: Boolean = false,
   val spriteShadows: SpriteShadow = SpriteShadow.NONE,
@@ -62,44 +66,88 @@ internal class MapScene(
   val night: Boolean = false,
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
-  val glidePermille: Int = 1000,
+  private val glideClock: () -> Int = { 1000 },
   val spritePoses: SpritePoses = SpritePoses(SpritePoses::straight),
   val spriteHeightScale: Boolean = false,
   val groundVariation: Boolean = false,
   val softBorders: Boolean = false,
   val swayingTrees: Boolean = false,
   val fireLight: Boolean = false,
-  val fireMillis: Int = 0,
+  private val fireClock: () -> Int = { 0 },
   val light: LightMix? = null,
   val tint: TileTint = TileTints.none(),
   val nightLights: Boolean = false,
   val lightLevel: Float = 0f,
   val waterMirror: Boolean = false,
-  val mirrorMillis: Int = 0,
+  private val mirrorClock: () -> Int = { 0 },
   val surf: Boolean = false,
   val bounces: BuildFeedback? = null,
   val buildingShadows: Boolean = false,
   val shadowLevel: Float = 0f,
   val radiation: Boolean = false,
-  val radiationMillis: Int = 0,
+  private val radiationClock: () -> Int = { 0 },
   val contactShadows: Boolean = false,
   val previewGlow: Boolean = false,
-  val previewMillis: Int = 0,
+  private val previewClock: () -> Int = { 0 },
   val waterDepth: Boolean = false,
   val glitterLevel: Float = 0f,
-  val glitterMillis: Int = 0,
+  private val glitterClock: () -> Int = { 0 },
   val cloudShadows: Boolean = false,
-  val cloudMillis: Int = 0,
+  private val cloudClock: () -> Int = { 0 },
   val calmZoomOut: Boolean = false,
   val blendedAnimations: Boolean = false,
-  val blendShare: Float = 0f,
+  private val blendShareOf: () -> Float = { 0f },
   val darkWindows: Boolean = false,
   val highClouds: Boolean = false,
   val smoothPixelArt: Boolean = false,
   val flow: ImageBitmap? = null,
-  val flowPhase: Float = 0f,
+  private val flowPhaseOf: () -> Float = { 0f },
   val route: RoutePath? = null,
   val markColor: Color = Color.Unspecified,
-  val reach: Set<CityLocation> = emptySet(),
-  val roadlessZones: List<CityLocation> = emptyList(),
-)
+  private val reachOf: () -> Set<CityLocation> = { emptySet() },
+  private val roadlessZonesOf: () -> List<CityLocation> = { emptyList() },
+) {
+  val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)
+
+  val cursor: ToolMark?
+    get() = cursorOf()
+
+  val preview: PlannedTilesView?
+    get() = previewOf()
+
+  val chalk: List<ChalkLine>
+    get() = chalkOf()
+
+  val glidePermille: Int
+    get() = glideClock()
+
+  val fireMillis: Int
+    get() = fireClock()
+
+  val mirrorMillis: Int
+    get() = mirrorClock()
+
+  val radiationMillis: Int
+    get() = radiationClock()
+
+  val previewMillis: Int
+    get() = previewClock()
+
+  val glitterMillis: Int
+    get() = glitterClock()
+
+  val cloudMillis: Int
+    get() = cloudClock()
+
+  val blendShare: Float
+    get() = blendShareOf()
+
+  val flowPhase: Float
+    get() = flowPhaseOf()
+
+  val reach: Set<CityLocation>
+    get() = reachOf()
+
+  val roadlessZones: List<CityLocation>
+    get() = roadlessZonesOf()
+}

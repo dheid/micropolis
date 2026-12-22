@@ -48,6 +48,7 @@ import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
 import micropolisj.presentation.compose.light.drawNightLights
 import micropolisj.presentation.compose.light.drawWaterMirror
+import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
@@ -78,26 +79,8 @@ internal class MapPictures(
  * the tiles, the planned tiles over them, the sprites, the chalk and the cursor of the tool on top.
  */
 internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
-  inMapPixels(scene, pixelScale) {
-    drawTiles(scene, shownPart(scene, pixelScale))
-    drawGround(scene)
-    drawWaterDepth(scene)
-    drawBuildingShadows(scene)
-    drawCloudShadows(scene)
-    drawSmog(scene)
-    drawFlowLines(scene, pictures)
-    drawFire(scene)
-    drawRadiation(scene)
-    drawNightLights(scene)
-    drawWaterMirror(scene)
-    drawBounces(scene)
-    drawPreview(scene, pictures)
-    drawMovers(scene, pictures)
-    drawHighClouds(scene)
-    drawRoadSigns(scene)
-    drawReach(scene, shownPart(scene, pixelScale))
-    drawRoute(scene)
-    drawNotes(scene, pictures)
+  for (group in MapGroup.entries) {
+    drawGroup(group, scene, pictures, pixelScale)
   }
 }
 
@@ -107,32 +90,53 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
  * sprites, because they must stay out of the effect.
  */
 internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
-  inMapPixels(scene, pixelScale) {
-    drawTiles(scene, shownPart(scene, pixelScale))
-    drawGround(scene)
-    drawWaterDepth(scene)
-    drawBuildingShadows(scene)
-    drawCloudShadows(scene)
-    drawSmog(scene)
-    drawFlowLines(scene, pictures)
-    drawFire(scene)
-    drawRadiation(scene)
-    drawNightLights(scene)
-    drawWaterMirror(scene)
-    drawBounces(scene)
-    drawMovers(scene, pictures)
-    drawHighClouds(scene)
+  for (group in MapGroup.entries.filterNot { it.isAboveEffects }) {
+    drawGroup(group, scene, pictures, pixelScale)
   }
 }
 
 /** The planned tiles, the chalk and the cursor of the tool, which stay sharp above an effect. */
 internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
+  for (group in MapGroup.entries.filter { it.isAboveEffects }) {
+    drawGroup(group, scene, pictures, pixelScale)
+  }
+}
+
+/** The passes of [group], in their order; every pass of the map is in exactly one group. */
+internal fun DrawScope.drawGroup(
+  group: MapGroup,
+  scene: MapScene,
+  pictures: MapPictures,
+  pixelScale: Float,
+) {
   inMapPixels(scene, pixelScale) {
-    drawPreview(scene, pictures)
-    drawRoadSigns(scene)
-    drawReach(scene, shownPart(scene, pixelScale))
-    drawRoute(scene)
-    drawNotes(scene, pictures)
+    when (group) {
+      MapGroup.TILES -> drawTiles(scene, shownPart(scene, pixelScale))
+      MapGroup.GROUND -> {
+        drawGround(scene)
+        drawWaterDepth(scene)
+        drawBuildingShadows(scene)
+        drawCloudShadows(scene)
+        drawSmog(scene)
+      }
+      MapGroup.LIGHTS -> {
+        drawFlowLines(scene, pictures)
+        drawFire(scene)
+        drawRadiation(scene)
+        drawNightLights(scene)
+        drawWaterMirror(scene)
+        drawBounces(scene)
+      }
+      MapGroup.PLANNED -> drawPreview(scene, pictures)
+      MapGroup.MOVERS -> drawMovers(scene, pictures)
+      MapGroup.SKY -> drawHighClouds(scene)
+      MapGroup.MARKS -> {
+        drawRoadSigns(scene)
+        drawReach(scene, shownPart(scene, pixelScale))
+        drawRoute(scene)
+        drawNotes(scene, pictures)
+      }
+    }
   }
 }
 
@@ -183,7 +187,8 @@ private fun DrawScope.drawRoadSigns(scene: MapScene) {
 
 // under the route; the shown part is in pixels of the sheets
 private fun DrawScope.drawReach(scene: MapScene, shown: IntRect) {
-  if (scene.reach.isEmpty()) return
+  val reach = scene.reach
+  if (reach.isEmpty()) return
   val tiles =
     IntRect(
       shown.left / SHEET_TILE,
@@ -191,7 +196,7 @@ private fun DrawScope.drawReach(scene: MapScene, shown: IntRect) {
       shown.right / SHEET_TILE + 1,
       shown.bottom / SHEET_TILE + 1,
     )
-  drawReach(scene.reach, scene.tileSize, scene.markColor, tiles)
+  drawReach(reach, scene.tileSize, scene.markColor, tiles)
 }
 
 // over the sprites and the clouds, under the chalk; without an open query card it costs nothing
