@@ -479,6 +479,9 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Tools for agents
 
+- 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
+  reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
+  `NO TEST MATCHED --tests` means a green build that checked nothing.
 - 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` lets Error Prone fix the mechanical
   findings, prints the others of the compiler, PMD and SpotBugs and then runs the tests (and the coverage gate, without `--tests`) of one module, with
   `--arch` also the architecture tests of distribution – run it after each larger step

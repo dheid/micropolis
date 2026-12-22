@@ -135,8 +135,16 @@ every pull request anyway (maintainer decision).
 
 **Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
 give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
-them in parallel), never run `spotlessApply` before a build, which formats by itself, and write a long output to a file
-and search that instead of building again with another filter.
+them in parallel) and never run `spotlessApply` before a build, which formats by itself.
+
+**Agents run Gradle through `.claude/scripts/gradle.sh <arguments>`** and do not filter its output: it prints the findings,
+the failed tests with their reason, the number of tests and the result, and keeps the whole output in a log file. In two weeks
+own `grep` and `tail` filters hid the reason of about 4 of 10 failed builds, so some were built again only to see it. Look for more in the log
+instead of building again.
+
+**Never wait with `sleep` or a polling loop.** Run a build in the foreground with the longest timeout of the tool (10
+minutes); one that takes longer runs in the background, and its end wakes the session. The same holds for CI: the app reports failures, so do not
+watch runs (`gh run watch`, `gh pr checks --watch`).
 
 **Coverage**: each gate (`coverageGate { minimumLineCoverage }` in the `build.gradle.kts` of the module, the only place
 that states the number) counts the tests of the module itself over all its packages. The gates of the window and the
@@ -194,7 +202,8 @@ A change is done only when **all** of the following hold:
 4. Save files written before the change still load, and the simulation still produces the same
    results for the same input – unless the change is a deliberate, documented gameplay change.
 5. Every user-visible string is in the ResourceBundles, with entries for **all** shipped locales
-   (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN). If you cannot translate reliably, add the English text to the locale file
+   (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN), next to the texts of the same topic and never at the end of the
+   file, because parallel branches that add there conflict in ten files at once. If you cannot translate reliably, add the English text to the locale file
    and mark it with a `# TODO translate` comment above the key.
 6. No home-grown code or boilerplate where the JDK or a mature library does the job (5.7). Every new
    dependency, at runtime too, is welcome if it does such a job, and has a written justification in the PR.
@@ -852,5 +861,7 @@ every session needs:
   miss – look at the result with `rg` or `git diff`.
 - `MainWindow` sits at its PMD limits and the window module at its coverage gate – put new logic into the client or
   the compose module and keep one call in `MainWindow`.
+- Every request sends the whole context again (about 200,000 tokens on average), so its number decides the costs: put all
+  searches and reads you can already name into one message or one command, and read a file once in the range you need.
 - The working directory carries over between shell calls of an agent – start each command with `cd <worktree> &&`.
 

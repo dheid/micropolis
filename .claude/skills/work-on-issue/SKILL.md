@@ -51,11 +51,12 @@ For each behavior: write the test, run it alone and see it fail **on its asserti
 passes, then refactor with the tests green.
 
 ```bash
-./gradlew -p micropolis-gameplay test --tests <TestClass>.<method>   # or -p micropolis-presentation-window
+.claude/scripts/gradle.sh -p micropolis-gameplay test --tests <TestClass>.<method>   # or -p micropolis-presentation-window
 ```
 
 One assertion per test, fixed seeds, explicit `Locale`, no `var`, honest APIs (no `@VisibleForTesting`, no reflection).
-User-visible text goes into the bundles of all shipped locales (`# TODO translate` where unsure).
+User-visible text goes into the bundles of all shipped locales (`# TODO translate` where unsure), next to the texts
+of the same topic and not at the end of the file.
 
 ## 4. Check everything the change affects (section 3)
 
@@ -75,19 +76,16 @@ the headless tests never pack the window (a start crash passed all of them, #906
 module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
 
 ```bash
-./gradlew :<module>:build :<module>:build   # all changed modules in one call
+.claude/scripts/gradle.sh :<module>:build :<module>:build   # all changed modules in one call
 ```
 
-A `build` prints a lot, so keep only what matters; the pipe hides the exit status, so read the `BUILD` line:
-
-```bash
-{ <command above>; } 2>&1 | grep -E '\.java:[0-9]+:|FAILED|warning|BUILD|Rule violated' | sort -u | head -80
-```
+The script prints every finding, each failed test with its reason and the result, so do not filter its output; the rest is
+in the log file it names.
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).
 - `build` of the changed modules covers what the CI job `Static analysis` checks. Only if you ran nothing but `test --tests`
   or `jvmTest`, which skip PMD, SpotBugs and `spotlessCheck`, also run before the commit:
-  `./gradlew spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail`.
+  `.claude/scripts/gradle.sh spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail`.
 - `./gradlew build` of all modules only for a build file, the build itself or API used by another module; CI runs it for
   every pull request anyway. Never add `--no-build-cache`, `--rerun-tasks` or `clean` (AGENTS.md, section 3).
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, the Compose rendering tests such as `TileMapRenderingTest`) must not change unless the
