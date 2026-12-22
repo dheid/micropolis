@@ -28,7 +28,10 @@ public enum CityRule {
    */
   CAREFUL_PILOTS(43),
 
-  /** A monster turns towards its target, not to a random side. */
+  /**
+   * A monster turns towards its target, not to a random side, and tramples on to other places
+   * before it goes home.
+   */
   PURPOSEFUL_MONSTER(50),
 
   /** A tornado follows a winding track in any direction instead of creeping south-east. */
