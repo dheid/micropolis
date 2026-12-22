@@ -171,8 +171,8 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
 - The main window cannot be made smaller than its parts need (`WindowLayout` in the client, capped at the usable screen);
   the status bar decides the width (`STATUS_BAR_WIDTH`, checked in every language by `StatusBarWidthTest`); a narrower
   status bar leaves out the cash flow of the last year, which the budget shows, so that no other value is cut; the progress to the next city class shows only from that width on. The segments for the light of the map give way to all
-  else, as the settings have the same switches: they show from 1140 dp, plus 120 dp while the bar says that the game
-  saves battery, plus 240 dp while it shows the progress (`StatusBarLightWidthTest`). In a window
+  else, as the settings have the same switches: they show from 1200 dp, plus 190 dp while the bar says that the game
+  saves battery, plus 175 dp while it shows the progress (`StatusBarLightWidthTest`). In a window
   that is smaller anyway, because the screen is, first the side panel and then the graphs fold to make room, never the
   tools (`FoldingPart.fitWindow`).
 - Composables apply the second part through `InterfaceScale`, which multiplies `LocalDensity`; the window already has

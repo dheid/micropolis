@@ -47,17 +47,20 @@ private val FULL_WIDTH = 1000.dp
 // the progress to the next city class is extra, so it shows only where all values fit beside it
 private val PROGRESS_BAR_WIDTH = 1240.dp
 
-// The segments for the light give way to all else, as the settings have the same switches. With
-// their gap they take 140 dp; the values need 944 dp in German, the longest language, so 1084 with
-// them, and some room for wider fonts.
-private val LIGHT_BAR_WIDTH = 1140.dp
+// The segments for the light give way to all else, as the settings have the same switches. All
+// values
+// are whole beside them from 1117 dp on with Noto Sans and from 1192 dp on with the wider DejaVu
+// Sans,
+// measured in every language.
+private val LIGHT_BAR_WIDTH = 1200.dp
 
-// what the light needs more while the bar shows the note that the game saves battery, so that the
-// demand gauge stays whole beside it in French too (132 dp are free at 1240 dp)
-private val LIGHT_NOTE_ROOM = 120.dp
+// what the light needs more while the bar shows the note that the game saves battery, which takes
+// up
+// to 190 dp with DejaVu Sans
+private val LIGHT_NOTE_ROOM = 190.dp
 
-// what the light needs more while the progress shows, which takes 173 dp
-private val LIGHT_PROGRESS_ROOM = 240.dp
+// what the light needs more while the progress shows; it takes 173 dp in every font
+private val LIGHT_PROGRESS_ROOM = 175.dp
 
 // a fixed column, so that the values after it do not move when the numbers change
 private val PROGRESS_WIDTH = 140.dp

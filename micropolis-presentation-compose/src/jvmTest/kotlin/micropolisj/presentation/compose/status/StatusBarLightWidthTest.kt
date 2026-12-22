@@ -3,9 +3,10 @@ package micropolisj.presentation.compose.status
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private const val LIGHT_WIDTH = 1140
-private const val LIGHT_BESIDE_NOTE_WIDTH = 1260
-private const val LIGHT_BESIDE_PROGRESS_WIDTH = 1380
+private const val LIGHT_WIDTH = 1200
+private const val LIGHT_BESIDE_NOTE_WIDTH = 1390
+private const val LIGHT_BESIDE_PROGRESS_WIDTH = 1375
+private const val LIGHT_BESIDE_BOTH_WIDTH = 1565
 
 /** Where the segments for the light fit into the bar: they give way to all else. */
 class StatusBarLightWidthTest {
@@ -61,5 +62,12 @@ class StatusBarLightWidthTest {
   fun theLightAndTheProgressLeaveRoomForAllValuesAndTheDemand() {
     assertThat(whole(Bar(LIGHT_BESIDE_PROGRESS_WIDTH, progress = PROGRESS, light = true)))
       .isEqualTo(wholeWithLight())
+  }
+
+  @Test
+  fun theLightTheNoteAndTheProgressLeaveRoomForAllValuesAndTheDemand() {
+    val bar = Bar(LIGHT_BESIDE_BOTH_WIDTH, progress = PROGRESS, light = true, batterySaving = true)
+
+    assertThat(whole(bar)).isEqualTo(wholeWithLight())
   }
 }

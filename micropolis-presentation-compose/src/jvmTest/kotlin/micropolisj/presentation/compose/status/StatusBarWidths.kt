@@ -30,7 +30,9 @@ internal const val AMPLE_WIDTH = 2000
 internal val DEMAND_WIDTH = 42.dp
 private val DEMAND_HEIGHT = 44.dp
 internal val LANGUAGES = listOf("en", "bn", "de", "es", "fr", "hi", "ja", "pt-BR", "sv", "zh-CN")
-private val LIGHT = LightChoices("Light", listOf(LightChoice("day", LightIcon.SUN, true) {}))
+// all three segments, because their width is what the bar has to spare
+private val LIGHT =
+  LightChoices("Light", LightIcon.entries.map { LightChoice(it.name, it, it == LightIcon.SUN) {} })
 internal val PROGRESS = ProgressTexts("To Megalopolis", "394,921 more", "", 0.5f)
 
 /** How wide the parts of a bar came out. */
