@@ -1,0 +1,148 @@
+# Art direction of the modern mode
+
+How the pictures of the modern mode look, so that all of them belong to one game. Read it before drawing or reviewing a
+modern picture. The style of the classic mode is in [DRAWING.md](DRAWING.md); the rules for the look of both modes are in
+[GAME_DESIGN.md](GAME_DESIGN.md#rules).
+
+**In one sentence**: a cheerful toy city of 2026 in the sun – seen from above with the fronts of its houses, full of small
+jokes, and readable at a glance.
+
+![The same city with the classic pictures and with the modern ones](images/art-direction-map.png)
+
+## Perspective
+
+**A roof is the undistorted ground plan of its building, moved straight up by the height; below it only the front wall
+(south) is seen.** There is no side wall, no 45-degree slant and no vanishing point. The original leans every building to
+the lower left, which distorts it; this projection shows height inside the lot too, which the renderer needs, because no
+picture can overlap the tile behind it.
+
+- What is `z` pixels high moves up by `z` pixels. This holds for everything that stands: houses, trees, signs, masts, the
+  leaves of an open bridge, and all sprites. Only roads, rails, water and fields are flat.
+- Everything that turns (airplane, ship, bus, train, helicopter, monster) is a small solid model that `solid()` of
+  [`solid.px.js`](../tools/art/solid.px.js) draws for each heading, so perspective and light are the same in all of them.
+- The helicopter is always in the air: nose down, skids free, the blades a turning veil. The airplane shows no wheels.
+
+## Tile size
+
+**32 pixels per tile**, for tiles and sprites; icons keep the size of the classic ones. 32 is the largest zoom level
+(`ZoomLevels`), so the closest view shows every pixel as it was drawn, and 16 and 8 are exact halves and quarters. A
+picture is drawn at 32, never enlarged from 16. The game cannot show tiles of this size before
+[#230](https://github.com/dheid/micropolis/issues/230).
+
+## Palette
+
+[`tools/art/palette.px.js`](../tools/art/palette.px.js) holds all colors, in ramps from dark to light with a comment for
+their role. No other file states a color, with one exception: the half-transparent veil of the turning rotor (`veil()`).
+
+### Colors the map effects read
+
+The shaders recognize things by the color of a pixel. A picture that breaks one of these rules glows, glitters or ripples
+in the wrong place:
+
+|                                                              Rule                                                               |                                      Reason                                      |
+|---------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| On terrain, roads and rails only water is blue. Pools and fountains are turquoise and glass is teal, with more green than blue. | `wetPixel` in `TileShader.kt` finds the shore by blue, the small map its shimmer |
+| On a building only `W`, `L`, `M` and `$` have a brightness of 200 or more; the lightest wall and paving is `w`.                 | `NightTint.LIGHT_LUMINANCE`: brighter pixels are the lit windows of the night    |
+| Only flames (`8`, `9`, `$`) have a red of 240 or more with a blue of 32 or less.                                                | `NightTint` lets fire and explosions burn on at night                            |
+| Solar panels are blue: at least 90 more blue than red.                                                                          | `PANEL_GLINTS` moves the glint of the sun over them                              |
+| The mouth of a chimney that smokes lies at (16, 12) of its tile.                                                                | `ChimneyTiles`: there the smoke rises                                            |
+
+## Light and shadow
+
+- **The sun stands at the upper left**: roofs are light with a lit edge at the top and left, front walls are one tone
+  darker.
+- **The picture holds only the short shadow on its own lot**, to the lower right and at most 9 pixels long.
+- **The effects add the rest**, and a picture must not paint it: smoke, long shadows, the shadow below sprites, foam,
+  swaying trees, night and glow. All effects can be off, so a picture is complete without them.
+- **Night is prepared by day**: a part of the windows is painted in lamp light (`L`). By day it is a pane in the sun, at
+  night a lit window. There is no picture for the night.
+
+![The city at night: the same pictures with the night tint](images/art-direction-night.png)
+
+## What the pictures tell
+
+**A player sees at once what a thing is**, without a letter and without knowing the game:
+
+|            |              Ground and edge              |                                  Buildings                                  |
+|------------|-------------------------------------------|-----------------------------------------------------------------------------|
+| Homes      | lawn or earth, hedge or wooden fence      | windows, tiled roofs, gardens                                               |
+| Shops      | light paving with a teal line             | awnings and shop windows; a giant thing on the roof (donut, sneaker, crown) |
+| Industry   | dark asphalt with a yellow and black edge | **always a chimney**; saw-tooth roofs, tanks, sludge                        |
+| Public     | lawn with a stone edge                    | one giant mark: star badge, flame, heart, clock, anchor, dinosaur           |
+| Empty zone | the ground and the edge of its kind       | a sign with a house, a shopping bag or a gear                               |
+
+**The value of the land changes everything**, not only the color of a wall. Industry has two values, the others four:
+
+|           |             Poor              |           Plain            |                Good                |                Rich                 |
+|-----------|-------------------------------|----------------------------|------------------------------------|-------------------------------------|
+| **Homes** | dusty earth, trailers, slabs  | pale lawn, brick and tiles | green lawn, wooden cubes, solar    | villas, palms, pools, gold          |
+| **Shops** | cracked slabs, stalls, neon   | gray paving, brick         | warm stone, glass, plants on roofs | light stone, red carpets, fountains |
+| **Works** | old brick, rust, green sludge |                            |                                    | white halls, chips, rockets         |
+
+**Density** is height and number of storeys, not more detail.
+
+- **Cheerful**: every lot may have one joke (a rubber duck in the pool, a flying cow in the tornado, a donut at the
+  police), and it must not hide what the building is.
+- **No people and no moving vehicles in a picture**, because they would stand still. A full stadium holds up colored
+  cards.
+- **One main building with one mark, and at most five kinds of details.** No roads, rails or cars on a lot.
+- **No emblem that is protected or belongs to a brand**: the hospital has a heart, not a red cross.
+
+## Readability
+
+Zone type, land value and density are told apart by brightness, edge and shape, not by color alone: at 32, 16 and 8 screen
+pixels per tile and in gray ([accessibility rules](UI_GUIDELINES.md#accessibility-rules)). The small map averages a tile
+to 3 × 3 pixels, so the ground of the three zones and the four values differs clearly.
+
+![The city at 32, 16 and 8 pixels per tile and in gray](images/art-direction-sizes.png)
+
+**Tool icons** show the thing itself in the same perspective. The three states differ in frame and brightness: the normal
+one is a raised dark button, the selected one has bright ground in a thick white frame, the flat one is a light card.
+
+## Animation
+
+- A loop keeps the number of frames and the cells of its classic file, because `tiles.rc` addresses them. The part that
+  moves is drawn by the function of its building with another phase (`moving()` in
+  [`city.px.js`](../tools/art/city.px.js)), so it always fits the still picture around it.
+- What moves: water, fire, the fountain, the radar, the lamp of the old factory, the atom of the nuclear plant, the ball
+  of the match. Nothing flashes more than three times a second.
+- Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty.
+
+![All sprites](images/art-direction-sprites.png)
+
+## How pictures are made
+
+**An agent writes them as code with [pxl](https://github.com/uilianks/pxl)** (maintainer decision of 2026-12-22): no
+artist and no image model ([why](DRAWING.md#what-did-not-work-image-models)). pxl is a drawing tool only: not shipped, no
+dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup is in the head of
+[`tools/draw_modern.py`](../tools/draw_modern.py).
+
+```bash
+python3 tools/draw_modern.py                    # draws everything into tools/art/pictures/
+python3 tools/draw_modern.py --check            # whether the committed pictures are those of the art files
+python3 tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
+python3 tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
+```
+
+|            File in `tools/art/`             |                               What it draws                                |
+|---------------------------------------------|----------------------------------------------------------------------------|
+| `palette.px.js`, `kit.px.js`, `solid.px.js` | nothing by themselves: colors, blocks, roofs, windows, trees, solid models |
+| `terrain.px.js`, `networks.px.js`           | land, water, shores, woods, disasters; roads, rails, wires, cars           |
+| `homes.px.js`, `shops.px.js`, `works.px.js` | the three zones and the single houses                                      |
+| `public.px.js`, `city.px.js`                | public buildings and power plants; their sheets and the animations         |
+| `sprites.px.js`, `icons.px.js`              | everything that moves; the tool icons                                      |
+
+A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. The pictures stay in
+`tools/art/pictures/` until #230 lets the game draw them; then `OUTPUT` in `draw_modern.py` becomes `game-images/modern/`.
+
+**License**: every picture is an original work of the Micropolis contributors under GPL-3.0. Nothing is taken or traced
+from another game or from the web; `image()` and `trace` of pxl are only for pictures this repository drew itself. A
+picture that ships gets a row in `game-images/SOURCES.md` that names its art file.
+
+## Before a picture is accepted
+
+1. `draw_modern.py --check` passes and the color rules of the map effects hold.
+2. It was seen in the example city beside its neighbors: by day, at night, on the small map, at three sizes and in gray.
+3. Its edges fit every neighbor.
+4. The maintainer has seen it.
+
