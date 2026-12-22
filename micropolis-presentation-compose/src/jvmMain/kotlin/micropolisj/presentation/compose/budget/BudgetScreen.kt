@@ -42,10 +42,12 @@ internal fun BudgetScreen(
   val funds = remember(model, revision) { fundItems(model, roads, police, fire) }
   val balance = remember(model, revision) { balanceItems(model.balance) }
   val loanItems = loanItems(loan)
+  val taxGrowth = model.taxGrowth.orElse(null)?.let { guiText(it.key) }
   BudgetContent(
     texts = texts,
     taxRate = model.taxRate,
     taxRevenue = model.taxRevenueText,
+    taxGrowth = taxGrowth,
     onTaxRate = {
       model.chooseTaxRate(it)
       revision++

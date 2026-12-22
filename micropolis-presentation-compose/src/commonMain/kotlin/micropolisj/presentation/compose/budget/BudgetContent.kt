@@ -16,8 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,8 +42,9 @@ private const val NO_STEPS = 0
  * services and the cash flow of the expected and the last years. Changes of the rates reach
  * [onTaxRate] and [onFund] (index in [funds], whole percent) at once; the options stand at the
  * start of the footer. The [loan] section stands after the funding while there is one, and its
- * buttons call [onBorrow] and [onRepay]. [onApply] continues with the options as they are,
- * [onCancel] takes the changes back (Escape). Enter applies unless a control uses it.
+ * buttons call [onBorrow] and [onRepay]. [taxGrowth] says below the tax rate how it moves the
+ * growth of the city, while there is something to say. [onApply] continues with the options as they
+ * are, [onCancel] takes the changes back (Escape). Enter applies unless a control uses it.
  */
 @Composable
 public fun BudgetContent(
@@ -63,6 +66,7 @@ public fun BudgetContent(
   loan: LoanItems? = null,
   onBorrow: () -> Unit = {},
   onRepay: () -> Unit = {},
+  taxGrowth: String? = null,
 ) {
   DialogButtons(
     primary = DialogAction(texts.apply, onApply),
@@ -76,7 +80,7 @@ public fun BudgetContent(
       CheckOption(texts.pauseGame, paused, onPaused)
     },
   ) {
-    TaxSection(texts, taxRate, taxRevenue, onTaxRate)
+    TaxSection(texts, taxRate, taxRevenue, taxGrowth, onTaxRate)
     FundingSection(texts, funds, onFund)
     if (loan != null) LoanSection(loan, onBorrow, onRepay)
     CashFlowSection(texts.cashFlowSection, balance)
@@ -88,6 +92,7 @@ private fun TaxSection(
   texts: BudgetTexts,
   taxRate: Int,
   taxRevenue: String,
+  taxGrowth: String?,
   onTaxRate: (Int) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
@@ -103,6 +108,10 @@ private fun TaxSection(
       LevelSlider(texts.taxRateHeader, taxRate, MAX_TAX_RATE, MAX_TAX_RATE - 1, onTaxRate)
       Amount("$taxRate%", Modifier.width(LEVEL_WIDTH))
       Amount(taxRevenue, Modifier.width(AMOUNT_WIDTH * 2))
+    }
+    // a screen reader reads the new sentence while the slider keeps the focus
+    if (taxGrowth != null) {
+      Text(taxGrowth, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
   }
 }

@@ -8,10 +8,14 @@
 
 package micropolisj.presentation.client.budget;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.Getter;
+import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.economy.BudgetNumbers;
+import micropolisj.gameplay.economy.TaxAppeal;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.text.GameFormats;
 
 /**
@@ -25,6 +29,7 @@ public final class BudgetModel {
   private final BudgetControl budget;
   private final Supplier<BudgetNumbers> forecast;
   private final BudgetRates originalRates;
+  private final Supplier<CityOptions> options;
   private BudgetNumbers numbers;
 
   @Getter private int taxRate;
@@ -33,8 +38,10 @@ public final class BudgetModel {
   @Getter private int firePercent;
 
   /** Shows the budget as it is, without changing the funding of the city. */
-  public BudgetModel(BudgetControl budget, Supplier<BudgetNumbers> forecast) {
+  public BudgetModel(
+      BudgetControl budget, Supplier<BudgetNumbers> forecast, Supplier<CityOptions> options) {
     this.budget = budget;
+    this.options = options;
     this.forecast = forecast;
     originalRates = BudgetRates.from(budget);
     numbers = forecast.get();
@@ -80,6 +87,14 @@ public final class BudgetModel {
   /** The balance with the year that runs as the rates chosen now let it close. */
   public BalanceTable getBalance() {
     return BalanceTable.from(budget, numbers);
+  }
+
+  /** How the chosen tax rate moves the growth; only the modern mode tells it. */
+  public Optional<TaxGrowth> getTaxGrowth() {
+    CityOptions current = options.get();
+    return current.mode() == GameMode.MODERN
+        ? Optional.of(TaxGrowth.fromBonus(TaxAppeal.bonus(taxRate, current.gameLevel())))
+        : Optional.empty();
   }
 
   public String getTaxRevenueText() {

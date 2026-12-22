@@ -14,6 +14,7 @@ import lombok.Setter;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.DemandView;
+import micropolisj.gameplay.economy.TaxAppeal;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.statistics.History;
 
@@ -24,11 +25,6 @@ import micropolisj.gameplay.statistics.History;
 public final class Demand implements DemandView {
   private static final int MAX_COM_VALVE = 1500;
   private static final int MAX_IND_VALVE = 1500;
-
-  private static final int[] TAX_TABLE = {
-    200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
-    -500, -550, -600
-  };
 
   /** The population as of the last update of the valves. */
   @Getter @Setter private int totalPopulation;
@@ -58,7 +54,7 @@ public final class Demand implements DemandView {
     totalPopulation = countPopulation(census);
     DemandForecast forecast =
         DemandForecast.forecast(census, history, gameLevel, PortTrade.countedIn(census, rules));
-    int taxBonus = TAX_TABLE[Math.min(TAX_TABLE.length - 1, taxEffect + gameLevel)];
+    int taxBonus = TaxAppeal.bonus(taxEffect, gameLevel);
 
     ValveStep step =
         rules.test(CityRule.DEMAND_TURNS_QUICKLY) ? ValveMovement::turned : ValveMovement::moved;

@@ -23,7 +23,7 @@ public record BudgetForm(BudgetModel model, BudgetOptionsModel options, LoanMode
   public static BudgetForm from(
       BudgetControl budget, Supplier<BudgetNumbers> forecast, CitySettings settings) {
     return new BudgetForm(
-        new BudgetModel(budget, forecast),
+        new BudgetModel(budget, forecast, settings::getOptions),
         new BudgetOptionsModel(settings),
         new LoanModel(
             budget.getLoan(), budget::getTotalFunds, () -> settings.has(CityRule.MUNICIPAL_LOAN)));

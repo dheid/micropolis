@@ -60,7 +60,7 @@ class BudgetScreenTest {
   private fun ComposeUiTest.show(city: City) = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
       BudgetScreen(
-        BudgetModel(city.budget, city.budgetNumbers),
+        BudgetModel(city.budget, city.budgetNumbers, city.settings::getOptions),
         BudgetOptionsModel(city.settings),
         loanOf(city),
         onClose = { closed++ },
@@ -215,7 +215,7 @@ class BudgetScreenTest {
     setContent {
       shown.value?.let {
         BudgetScreen(
-          BudgetModel(it.budget, it.budgetNumbers),
+          BudgetModel(it.budget, it.budgetNumbers, it.settings::getOptions),
           BudgetOptionsModel(it.settings),
           loanOf(it),
           onClose = {},
