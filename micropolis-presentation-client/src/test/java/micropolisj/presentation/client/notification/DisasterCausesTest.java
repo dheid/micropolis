@@ -25,8 +25,8 @@ class DisasterCausesTest {
     Locale.setDefault(Locale.ENGLISH);
   }
 
-  private static String detailOf(MicropolisMessage message, GameMode mode) {
-    return new DisasterCauses(() -> mode).noticeOf(message, null).detail();
+  private static String causeOf(MicropolisMessage message, GameMode mode) {
+    return new DisasterCauses(() -> mode).noticeOf(message, null).cause();
   }
 
   @ParameterizedTest
@@ -40,28 +40,25 @@ class DisasterCausesTest {
         "MONSTER_REPORT",
         "MELTDOWN_REPORT"
       })
-  void addsAParagraphToADisasterInTheModernMode(MicropolisMessage message) {
-    assertThat(detailOf(message, GameMode.MODERN))
-        .startsWith(detailOf(message, GameMode.CLASSIC) + "\n\n");
+  void tellsTheCauseOfADisasterInTheModernMode(MicropolisMessage message) {
+    assertThat(causeOf(message, GameMode.MODERN)).isNotEmpty();
   }
 
   @Test
-  void endsTheMonsterNoticeWithItsCause() {
-    assertThat(detailOf(MicropolisMessage.MONSTER_REPORT, GameMode.MODERN))
-        .endsWith(
+  void tellsWhyAMonsterCame() {
+    assertThat(causeOf(MicropolisMessage.MONSTER_REPORT, GameMode.MODERN))
+        .isEqualTo(
             "Monsters come by chance only to heavily polluted cities. To cut pollution, ease"
                 + " traffic jams and use nuclear instead of coal power.");
   }
 
   @Test
-  void keepsTheNoticeOfTheClassicMode() {
-    assertThat(detailOf(MicropolisMessage.MONSTER_REPORT, GameMode.CLASSIC))
-        .isEqualTo(NotificationModel.ofMessage(MicropolisMessage.MONSTER_REPORT, null).detail());
+  void tellsNoCauseInTheClassicMode() {
+    assertThat(causeOf(MicropolisMessage.MONSTER_REPORT, GameMode.CLASSIC)).isEmpty();
   }
 
   @Test
-  void keepsTheNoticeOfAMessageWithoutACause() {
-    assertThat(detailOf(MicropolisMessage.HIGH_CRIME, GameMode.MODERN))
-        .isEqualTo(NotificationModel.ofMessage(MicropolisMessage.HIGH_CRIME, null).detail());
+  void tellsNoCauseForAMessageWithoutOne() {
+    assertThat(causeOf(MicropolisMessage.HIGH_CRIME, GameMode.MODERN)).isEmpty();
   }
 }

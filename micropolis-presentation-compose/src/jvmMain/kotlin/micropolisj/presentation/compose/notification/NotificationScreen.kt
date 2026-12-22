@@ -2,11 +2,11 @@ package micropolisj.presentation.compose.notification
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.notification.MessageKind
 import micropolisj.presentation.client.notification.Notice
 import micropolisj.presentation.client.notification.NoticeKind
 import micropolisj.presentation.client.notification.NotificationBoard
@@ -14,6 +14,8 @@ import micropolisj.presentation.client.notification.NotificationView
 import micropolisj.presentation.client.notification.PlaceShower
 import micropolisj.presentation.compose.MicropolisTheme
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.messages.KindShape
+import micropolisj.presentation.compose.messages.kindName
 import micropolisj.presentation.compose.rememberModelState
 
 private const val OPAQUE = 0xFF000000.toInt()
@@ -42,15 +44,19 @@ public fun NotificationScreen(
   val notice = open.notice()
   // read again whenever the notification changes, so that a new theme shows with the next one
   val current = theme()
-  val colors = remember(current, notice.kind()) { headingColors(current, notice.kind()) }
   val place = notice.location()
   MicropolisTheme(current) {
     NotificationContent(
       title = notice.title(),
-      detail = notice.detail(),
-      rows = emptyList(),
+      text =
+        NotificationText(
+          notice.detail(),
+          notice.lead(),
+          guiText("notification.cause"),
+          notice.cause(),
+        ),
+      kind = kindOf(current, notice.kind()),
       dismiss = guiText("notification.dismiss"),
-      colors = colors,
       onDismiss = board::dismiss,
       excerpt = place?.let { { MapExcerpt(open.city(), it) } },
       action = actionOf(board, shower, notice),
@@ -72,18 +78,28 @@ private fun actionOf(
   if (!PlaceShower.canShow(board.openMessage, notice.location())) {
     return null
   }
-  return NotificationAction(guiText("notification.show")) {
+  return NotificationAction(guiText("messages.show_place")) {
     shower.show(board.openMessage, notice.location())
   }
 }
 
-private fun headingColors(theme: InterfaceTheme, kind: NoticeKind): NotificationColors {
+@Composable
+private fun kindOf(theme: InterfaceTheme, kind: NoticeKind): NotificationKind {
   val palette = InterfaceColors.forTheme(theme)
-  val background =
+  val color =
     palette.getValue("Micropolis.notification.${kind.name.lowercase(Locale.ROOT)}.background")
-  return NotificationColors(
-    heading = Color(OPAQUE or background),
-    onHeading = Color(OPAQUE or palette.getValue(FOREGROUND)),
+  val message =
+    when (kind) {
+      NoticeKind.ALERT -> MessageKind.ALERT
+      NoticeKind.DISASTER -> MessageKind.DISASTER
+      NoticeKind.MILESTONE -> MessageKind.MILESTONE
+      NoticeKind.INFO -> MessageKind.ADVICE
+    }
+  return NotificationKind(
+    label = kindName(message),
+    color = Color(OPAQUE or color),
+    onColor = Color(OPAQUE or palette.getValue(FOREGROUND)),
+    icon = { onColor, modifier -> KindShape(message, onColor, modifier) },
   )
 }
 

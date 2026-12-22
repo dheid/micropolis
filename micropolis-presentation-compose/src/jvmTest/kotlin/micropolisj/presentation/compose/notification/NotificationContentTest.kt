@@ -12,9 +12,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -22,9 +22,7 @@ import androidx.compose.ui.unit.dp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private val COLORS = NotificationColors(heading = Color(0xFFFF6B6B), onHeading = Color.Black)
-private val ROWS =
-  listOf(NotificationRow("Zone:", "Residential"), NotificationRow("Density:", "Medium"))
+private val KIND = NotificationKind("Warning", Color(0xFF8A5A00), Color.White) { _, _ -> }
 
 @OptIn(ExperimentalTestApi::class)
 class NotificationContentTest {
@@ -32,17 +30,16 @@ class NotificationContentTest {
   private var opened = 0
 
   private fun ComposeUiTest.show(
-    detail: String = "Crime is out of hand.",
-    rows: List<NotificationRow> = emptyList(),
+    text: NotificationText = NotificationText("Crime is out of hand."),
     withExcerpt: Boolean = true,
+    action: NotificationAction? = null,
   ) {
     setContent {
       NotificationContent(
         title = "Crime Alert!",
-        detail = detail,
-        rows = rows,
+        text = text,
+        kind = KIND,
         dismiss = "Close",
-        colors = COLORS,
         onDismiss = { dismissals++ },
         excerpt =
           if (withExcerpt) {
@@ -50,6 +47,7 @@ class NotificationContentTest {
           } else {
             null
           },
+        action = action,
       )
     }
   }
@@ -70,10 +68,40 @@ class NotificationContentTest {
   }
 
   @Test
+  fun namesTheKindBesideTheBadge() = runComposeUiTest {
+    show()
+
+    onNodeWithText("Warning").assertIsDisplayed()
+  }
+
+  @Test
   fun showsTheDetail() = runComposeUiTest {
     show()
 
     onNodeWithText("Crime is out of hand.").assertIsDisplayed()
+  }
+
+  @Test
+  fun showsTheLeadAboveTheDetail() = runComposeUiTest {
+    show(NotificationText("Build a plant.", lead = "14 zones have no power."))
+
+    assertThat(onNodeWithText("14 zones have no power.").getUnclippedBoundsInRoot().bottom)
+      .isLessThanOrEqualTo(onNodeWithText("Build a plant.").getUnclippedBoundsInRoot().top)
+  }
+
+  @Test
+  fun showsTheCauseUnderItsHeading() = runComposeUiTest {
+    show(NotificationText("A fire.", causeHeading = "Why it happened", cause = "Fund the fire."))
+
+    assertThat(onNodeWithText("Why it happened").getUnclippedBoundsInRoot().bottom)
+      .isLessThanOrEqualTo(onNodeWithText("Fund the fire.").getUnclippedBoundsInRoot().top)
+  }
+
+  @Test
+  fun showsNoCauseBoxWithoutACause() = runComposeUiTest {
+    show(NotificationText("A fire.", causeHeading = "Why it happened"))
+
+    onAllNodesWithTag("cause").assertCountEquals(0)
   }
 
   @Test
@@ -91,20 +119,6 @@ class NotificationContentTest {
   }
 
   @Test
-  fun readsALineOfTheTableAsLabelAndValue() = runComposeUiTest {
-    show(detail = "", rows = ROWS)
-
-    onNodeWithContentDescription("Zone: Residential").assertIsDisplayed()
-  }
-
-  @Test
-  fun showsTheValuesOfTheTable() = runComposeUiTest {
-    show(detail = "", rows = ROWS)
-
-    onNodeWithText("Medium").assertIsDisplayed()
-  }
-
-  @Test
   fun dismissesWithTheCloseButton() = runComposeUiTest {
     show()
 
@@ -115,18 +129,7 @@ class NotificationContentTest {
 
   @Test
   fun offersTheActionOfTheNotice() = runComposeUiTest {
-    setContent {
-      NotificationContent(
-        title = "Update Available",
-        detail = "Version 2.10.0 is available.",
-        rows = emptyList(),
-        dismiss = "Close",
-        colors = COLORS,
-        onDismiss = {},
-        excerpt = null,
-        action = NotificationAction("Open Release Page") { opened++ },
-      )
-    }
+    show(action = NotificationAction("Open Release Page") { opened++ })
 
     onNodeWithText("Open Release Page").performClick()
 
@@ -134,16 +137,17 @@ class NotificationContentTest {
   }
 
   @Test
+  fun putsTheActionAtTheRightOfTheCloseButton() = runComposeUiTest {
+    show(action = NotificationAction("Show on Map") {})
+
+    assertThat(onNodeWithText("Close").getUnclippedBoundsInRoot().right)
+      .isLessThanOrEqualTo(onNodeWithText("Show on Map").getUnclippedBoundsInRoot().left)
+  }
+
+  @Test
   fun showsNoActionByDefault() = runComposeUiTest {
     show()
 
     onAllNodesWithText("Open Release Page").assertCountEquals(0)
-  }
-
-  @Test
-  fun leavesOutTheDetailOfAQuery() = runComposeUiTest {
-    show(detail = "", rows = ROWS)
-
-    onAllNodesWithTag("detail").assertCountEquals(0)
   }
 }

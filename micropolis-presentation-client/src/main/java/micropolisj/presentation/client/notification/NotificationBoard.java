@@ -79,8 +79,10 @@ public final class NotificationBoard {
     open(
         new Notice(
             STRINGS.getString("update.notice_title"),
+            "",
             MessageFormat.format(STRINGS.getString("update.newer"), version),
-            NoticeKind.MILESTONE,
+            "",
+            NoticeKind.INFO,
             null,
             address));
   }

@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import micropolisj.foundation.setting.InterfaceColors
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.notification.NoticeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -49,6 +50,25 @@ class ThemeContrastTest {
   @Test
   fun captionsMeetAAInEveryTheme() {
     assertThat(InterfaceTheme.entries.map { captions(it) }).allSatisfy {
+      assertThat(it).isGreaterThanOrEqualTo(4.5)
+    }
+  }
+
+  // the badge of each sort of notice: its icon on it, and the sort written beside it on the card
+  private fun badges(theme: InterfaceTheme): Double {
+    val colors = InterfaceColors.forTheme(theme)
+    fun color(key: String) = Color(0xFF000000.toInt() or colors.getValue(key))
+    val icon = color("Micropolis.notification.foreground")
+    val card = micropolisColorScheme(theme).surfaceContainerLowest
+    return NoticeKind.entries.minOf {
+      val badge = color("Micropolis.notification.${it.name.lowercase()}.background")
+      minOf(contrastRatio(icon, badge), contrastRatio(badge, card))
+    }
+  }
+
+  @Test
+  fun noticeBadgesAndKindsMeetAAInEveryTheme() {
+    assertThat(InterfaceTheme.entries.map { badges(it) }).allSatisfy {
       assertThat(it).isGreaterThanOrEqualTo(4.5)
     }
   }

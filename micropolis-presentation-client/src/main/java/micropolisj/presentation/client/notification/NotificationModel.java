@@ -9,7 +9,9 @@
 package micropolisj.presentation.client.notification;
 
 import java.text.MessageFormat;
+import java.util.EnumSet;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.function.Predicate;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -25,7 +27,21 @@ public final class NotificationModel {
   /** The markup of the texts that starts a new line. */
   private static final String LINE_BREAK = "<br>";
 
-  private static final String PARAGRAPH = "\n\n";
+  private static final Set<MicropolisMessage> DISASTERS =
+      EnumSet.of(
+          MicropolisMessage.FIRE_REPORT,
+          MicropolisMessage.MONSTER_REPORT,
+          MicropolisMessage.TORNADO_REPORT,
+          MicropolisMessage.EARTHQUAKE_REPORT,
+          MicropolisMessage.PLANECRASH_REPORT,
+          MicropolisMessage.SHIPWRECK_REPORT,
+          MicropolisMessage.TRAIN_CRASH_REPORT,
+          MicropolisMessage.COPTER_CRASH_REPORT,
+          MicropolisMessage.FIREBOMBING_REPORT,
+          MicropolisMessage.EXPLOSION_REPORT,
+          MicropolisMessage.FLOOD_REPORT,
+          MicropolisMessage.MELTDOWN_REPORT,
+          MicropolisMessage.RIOTING_REPORT);
 
   private NotificationModel() {}
 
@@ -47,7 +63,7 @@ public final class NotificationModel {
     String key = housing.keyFor(message.name());
     String detail = MESSAGE_STRINGS.getString(key + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
-        MESSAGE_STRINGS.getString(key + ".title"), detail, kindOf(message), place, "");
+        MESSAGE_STRINGS.getString(key + ".title"), "", detail, "", kindOf(message), place, "");
   }
 
   /** The notice of a power outage that left so many zones dark. */
@@ -60,7 +76,9 @@ public final class NotificationModel {
         MessageFormat.format(MESSAGE_STRINGS.getString("ZONES_LOST_POWER.count"), darkZones);
     return new Notice(
         notice.title(),
-        count + PARAGRAPH + notice.detail(),
+        count,
+        notice.detail(),
+        notice.cause(),
         notice.kind(),
         notice.location(),
         notice.link());
@@ -78,7 +96,7 @@ public final class NotificationModel {
           POP_500K_REACHED,
           SCENARIO_WON ->
           NoticeKind.MILESTONE;
-      default -> NoticeKind.ALERT;
+      default -> DISASTERS.contains(message) ? NoticeKind.DISASTER : NoticeKind.ALERT;
     };
   }
 }
