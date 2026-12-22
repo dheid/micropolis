@@ -18,6 +18,9 @@ measure it, what was measured, and the settings that look removable but are not.
   `micropolis.test-tasks` (the `Test` tasks) and `micropolis.formatting` (Spotless). The Kotlin plugins apply none of
   the Java ones, because those apply the `java` plugin, which Kotlin Multiplatform rejects. Build files stay
   declarative; real build logic belongs in a tested Java class.
+- `-Pmicropolis.fix` turns the compilation into a repair run: Error Prone patches the checks of `automaticFixes` in place and
+  runs no other check, and `-Werror` is off, because a failed compilation writes no patch. `WildcardImport` is left out:
+  its fix and that of `UnnecessarilyFullyQualified` lose an import when both hit one file.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,

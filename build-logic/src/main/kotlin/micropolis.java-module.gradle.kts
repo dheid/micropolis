@@ -43,14 +43,37 @@ val errorProneChecks =
     "WildcardImport",
   )
 
+// -Pmicropolis.fix: Error Prone writes the fixes of these checks into the sources instead of
+// failing,
+// because they are mechanical and broken often, and each finding costs another build. It runs no
+// other check then, NullAway included, so a red-phase stub compiles too.
+val automaticFixes =
+  listOf(
+    "BooleanParameter",
+    "MethodCanBeStatic",
+    "MissingOverride",
+    "UnnecessarilyFullyQualified",
+  )
+val isFixing = providers.gradleProperty("micropolis.fix").isPresent
+
+if (
+  isFixing && gradle.startParameter.taskNames.any { it.endsWith("build") || it.endsWith("check") }
+) {
+  throw GradleException(
+    "-Pmicropolis.fix skips all other compiler checks, so run the checks without it"
+  )
+}
+
 tasks.withType<JavaCompile>().configureEach {
   options.release = 21
   options.encoding = "UTF-8"
   // left out: processing (annotations without processor), serial (banned, AGENTS.md section 8),
   // exports and missing-explicit-ctor (internal packages and Lombok make them deliberate)
   options.compilerArgs.addAll(
-    listOf("-Xlint:all,-processing,-serial,-exports,-missing-explicit-ctor", "-Werror")
+    listOf("-Xlint:all,-processing,-serial,-exports,-missing-explicit-ctor")
   )
+  // a failed compilation writes no fixes
+  if (!isFixing) options.compilerArgs.add("-Werror")
   // Lombok uses sun.misc.Unsafe; allowed so that the compiler does not warn
   options.isFork = true
   options.forkOptions.jvmArgs!!.add("--sun-misc-unsafe-memory-access=allow")
@@ -67,6 +90,12 @@ tasks.withType<JavaCompile>().configureEach {
     disableWarningsInGeneratedCode = true
     for (check in errorProneChecks) {
       error(check)
+    }
+    if (isFixing) {
+      errorproneArgs.addAll(
+        "-XepPatchChecks:${automaticFixes.joinToString(",")}",
+        "-XepPatchLocation:IN_PLACE",
+      )
     }
     option("NullAway:OnlyNullMarked", "true")
     option("NullAway:JSpecifyMode", "true")

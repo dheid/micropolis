@@ -365,6 +365,29 @@ violation.
 - At most 10 methods per class, getters and setters not counted, test classes included: PMD `TooManyMethods`;
   split a class by topic (a test class by behavior group) instead of squeezing methods together
 
+**Write it right at once.** Many rebuilds of agents came from these findings (counted in their logs, 2026-12-22):
+
+- The 11th method of a class, test classes most of all (`TooManyMethods`): count before you add one, and start a new
+  class for a new behavior group.
+- A boolean literal as argument is written `/* isLarge= */ true` (`BooleanParameter`); types are imported, not written
+  with their package (`UnnecessarilyFullyQualified`).
+- No unused variable, parameter or method, in a red-phase stub neither (`UnusedVariable`): let the stub return a constant.
+- A field is not named like a method of its class (`AvoidFieldNameMatchingMethodName`), and a method name has at least
+  three letters, so no `of`, `at` or `to` (`ShortMethodName`).
+- What may be `null` is `@Nullable`, type arguments too: `CompletionStage<@Nullable Void>` (`NullAway`,
+  `VoidMissingNullable`).
+- A string that occurs four times in a file is a constant, in tests too (`AvoidDuplicateLiterals`).
+- Declare `List`, `Set` and `Map`, not `ArrayList` or `EnumMap` (`LooseCoupling`); no `new` inside a loop body
+  (`AvoidInstantiatingObjectsInLoops`); parentheses around mixed `&&` and `||` (`OperatorPrecedence`); no `ordinal()`
+  (`EnumOrdinal`) and no `List` field in an enum (`ImmutableEnumChecker`).
+- Do not store or return a mutable object of someone else (SpotBugs `EI_EXPOSE_REP`): copy it, or take a small interface
+  without `set…`, `add…` or `remove…` methods.
+
+`-Pmicropolis.fix` lets Error Prone write the fixes of `BooleanParameter`, `UnnecessarilyFullyQualified`,
+`MethodCanBeStatic` and `MissingOverride` into the sources (`./gradlew -p <module> testClasses -Pmicropolis.fix`;
+`quick-check.sh` does it by itself), so do not fix them by hand. It runs no other compiler check, so it is no
+verification, and `build` and `check` refuse it.
+
 `NonPrivateMethodCanBeStatic` cannot see subclasses: only for a method that
 subclasses override, this false positive may be suppressed with a reason (5.3b).
 
@@ -854,7 +877,7 @@ task needs (section 11). Read the section of your topic before you start: Compos
 SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, tools for agents. The ones
 every session needs:
 
-- `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the findings and
+- `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` fixes the mechanical findings, prints all others of the compiler, PMD and SpotBugs in one call and
   then the tests (and the coverage gate, without `--tests`) of one module – run it right after writing a class and its
   test, because PMD findings (`TooManyMethods`, also in test classes) show in no `test --tests` run.
 - Every build reformats the sources (section 3), so text you want to replace may have changed, and `sd` reports no
