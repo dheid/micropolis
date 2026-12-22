@@ -165,7 +165,7 @@ jobs:
     # Pull requests build Linux in two parts at the same time, cut as the Windows build, and restore the outputs
     # that the Linux build of main saved, so that only what the change affects runs again (docs/BUILD.md,
     # "Gradle CI caches"). "Build (ubuntu-latest)" reports for both.
-    name: Linux build (part ${{ matrix.part }})
+    name: Linux build (part ${{ matrix.part }}, cut ${{ matrix.cut }}, sample ${{ matrix.sample }})
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -173,9 +173,11 @@ jobs:
       contents: read
       pull-requests: read
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         part: [1, 2]
+        cut: [A, B]
+        sample: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,7 +190,7 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: read
+          game-cache: fresh
           game-cache-name: build
       - name: Build, test and check coverage
         # Part 2 builds and tests the compose module, part 1 builds everything and tests the rest. The aggregated
@@ -197,10 +199,12 @@ jobs:
         shell: bash
         env:
           PART: ${{ matrix.part }}
+          CUT: ${{ matrix.cut }}
           PART_2_MODULES: >-
             micropolis-presentation-compose micropolis-presentation-painter micropolis-presentation-window
         run: |
           tasks=()
+          [ "$CUT" = A ] && PART_2_MODULES=micropolis-presentation-compose
           for module in $PART_2_MODULES; do
             if [ "$PART" = 2 ]; then
               tasks+=(":$module:build")
@@ -288,7 +292,7 @@ jobs:
     # (docs/BUILD.md, "The Windows build"). Part 2 builds and tests the compose module, part 1 builds everything and
     # tests the rest, new modules included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
     # "all" that builds everything and saves the outputs, which the parts of pull requests restore (game cache).
-    name: Windows build (part ${{ matrix.part }})
+    name: Windows build (part ${{ matrix.part }}, sample ${{ matrix.sample }})
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
@@ -296,9 +300,10 @@ jobs:
       contents: read
       pull-requests: read
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         part: ${{ fromJSON(github.event_name == 'pull_request' && '["1","2"]' || '["all"]') }}
+        sample: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -312,7 +317,7 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
+          game-cache: fresh
           game-cache-name: windows
       - name: Build and test
         # PMD, SpotBugs, Error Prone and the architecture tests check the same code on every system,
@@ -638,3 +643,13 @@ jobs:
             | ($all | map(select(.key | endswith("-" + $run)) | .job)) as $saved
             | $all[] | select((.key | endswith("-" + $run) | not) and (.job as $job | $saved | index($job))) | .id
           ' <<< "$caches" | while read -r id; do gh cache delete "$id"; done
+
+  measurement:
+    name: Measurement finished
+    needs: [linux-part, windows-part]
+    if: github.event_name == 'pull_request' && always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: exit 1
