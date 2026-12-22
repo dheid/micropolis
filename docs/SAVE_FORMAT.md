@@ -116,7 +116,7 @@ section.
 ### `CHRN`: the chronicle
 
 The important moments of the city, which the side panel lists (town, city and the like, first
-buildings, disasters, solved problems, a budget back in surplus):
+buildings, disasters, solved problems, a budget back in surplus, raised and lowered taxes):
 
 |        Value        |                                            Content                                             |
 |---------------------|------------------------------------------------------------------------------------------------|
@@ -126,7 +126,7 @@ buildings, disasters, solved problems, a budget back in surplus):
 
 The codes are those of `ChronicleEvent`: 1 founding, 2 to 6 town to megalopolis, 7 to 9 first seaport, airport and
 stadium, 16 to 21 tornado, earthquake, flood, monster, meltdown and fire, 24 budget surplus, 32 to 38 solved crime,
-pollution, housing, taxes, traffic, unemployment and fires. A code is never used again for another kind.
+pollution, housing, taxes, traffic, unemployment and fires, 40 and 41 taxes raised and lowered (modern mode). A code is never used again for another kind.
 
 A file without the section loads with an empty chronicle, and what the city has already (its size and its first
 buildings) counts as past. The loader rejects a section that is too short or claims more than 200 entries, leaves out
@@ -301,6 +301,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 15     | `EARLIER_VOTES`    | The votes on the problems of the evaluation before (#1294)                |
 | 16     | `GREATEST_LOSS`    | What cost the score the most points besides the problems (#1381)          |
 | 17     | `PROBLEM_GROWTH`   | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
+| 18     | `TAX_RATE`         | The tax rate of the year before, for the chronicle (#1296)                |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

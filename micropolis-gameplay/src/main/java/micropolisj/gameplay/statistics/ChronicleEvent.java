@@ -27,6 +27,8 @@ public enum ChronicleEvent {
   MELTDOWN(20, /* unique= */ false),
   FIRE(21, /* unique= */ false),
   BUDGET_SURPLUS(24, /* unique= */ false),
+  TAXES_RAISED(40, /* unique= */ false),
+  TAXES_LOWERED(41, /* unique= */ false),
   CRIME_SOLVED(32, /* unique= */ false),
   POLLUTION_SOLVED(33, /* unique= */ false),
   HOUSING_SOLVED(34, /* unique= */ false),

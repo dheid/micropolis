@@ -5,9 +5,11 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import micropolisj.gameplay.state.Checkpointed;
+import micropolisj.gameplay.state.StateCursor;
 
 /** The important moments of a city, which the player can look back at. */
-public final class Chronicle {
+public final class Chronicle implements Checkpointed {
 
   /** The most moments a chronicle keeps, so that a city file stays small. */
   public static final int MAX_ENTRIES = 200;
@@ -15,11 +17,16 @@ public final class Chronicle {
   /** A repeating moment is recorded once in this time, so that no series of it fills the list. */
   private static final int WEEKS_BETWEEN_REPEATS = 48;
 
+  private static final int NO_RATE = -1;
+
   private final List<ChronicleEntry> entries = new ArrayList<>();
 
   private final Set<ChronicleEvent> past = EnumSet.noneOf(ChronicleEvent.class);
 
   private boolean inDeficit;
+
+  /** The tax rate of the year before, {@link #NO_RATE} before the first year. */
+  private int taxRate = NO_RATE;
 
   /**
    * Puts a moment into the chronicle, unless it is a unique one that happened already or a
@@ -55,6 +62,24 @@ public final class Chronicle {
       inDeficit = false;
       enter(ChronicleEvent.BUDGET_SURPLUS, cityTime);
     }
+  }
+
+  /** Records a change of the tax rate since the year before; call it once a year. */
+  public void noteTaxRate(int rate, int cityTime) {
+    if (taxRate != NO_RATE && rate != taxRate) {
+      enter(rate > taxRate ? ChronicleEvent.TAXES_RAISED : ChronicleEvent.TAXES_LOWERED, cityTime);
+    }
+    taxRate = rate;
+  }
+
+  /** Forgets the rate of the year before. */
+  public void forgetTaxRate() {
+    taxRate = NO_RATE;
+  }
+
+  @Override
+  public void sync(StateCursor state) {
+    taxRate = state.sync(taxRate);
   }
 
   /** The moments, oldest first. */

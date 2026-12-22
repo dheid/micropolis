@@ -200,6 +200,8 @@ public final class CityStorage {
         .getHistory()
         .getChronicle()
         .restore(chronicle != null ? chronicle : ChronicleContent.EMPTY);
+    // no file keeps the rate of the year before; a checkpoint brings its own afterwards
+    parts.getHistory().getChronicle().forgetTaxRate();
 
     CityBudget budget = parts.getFinances().getBudget();
     budget.setTotalFunds(city.totalFunds());

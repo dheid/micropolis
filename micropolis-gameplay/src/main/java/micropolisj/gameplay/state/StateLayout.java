@@ -64,10 +64,13 @@ public enum StateLayout {
   GREATEST_LOSS(16),
 
   /** Adds the tax rate, workplaces and homes of the year a problem of the city appeared (#1317). */
-  PROBLEM_GROWTH(17);
+  PROBLEM_GROWTH(17),
+
+  /** Adds the tax rate of the year before, which the chronicle compares with (#1296). */
+  TAX_RATE(18);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = PROBLEM_GROWTH;
+  public static final StateLayout CURRENT = TAX_RATE;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

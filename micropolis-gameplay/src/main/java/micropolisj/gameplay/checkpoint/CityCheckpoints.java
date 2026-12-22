@@ -14,6 +14,7 @@ import micropolisj.gameplay.sprite.SpriteStates;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.state.StateLayout;
+import micropolisj.gameplay.statistics.Chronicle;
 import micropolisj.gameplay.statistics.ChronicleContent;
 
 /**
@@ -69,7 +70,11 @@ public final class CityCheckpoints {
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
             },
             state -> parts.getPowerGrid().syncSupply(state),
-            demand::syncBrakes);
+            demand::syncBrakes,
+            state -> {
+              Chronicle chronicle = parts.getHistory().getChronicle();
+              state.since(StateLayout.TAX_RATE, chronicle, chronicle::forgetTaxRate);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

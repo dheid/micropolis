@@ -30,7 +30,7 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.
 - **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
-  population milestones, disasters and solved problems.
+  population milestones, disasters, solved problems and, in the modern mode, changes of the tax rate.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel

@@ -67,6 +67,7 @@ public final class CityParts {
     disasters = new Disasters(this);
     zoneStatus = new ZoneStatusQuery(map, scans, demand, settings);
     cityEvents.subscribe(
-        new ChronicleRecorder(history.getChronicle(), census, clock, finances.getBudget()));
+        new ChronicleRecorder(
+            history.getChronicle(), census, clock, finances.getBudget(), settings));
   }
 }

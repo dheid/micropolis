@@ -12,10 +12,13 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.CityMap;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.SimulationClock;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.statistics.Chronicle;
 import micropolisj.gameplay.statistics.ChronicleEvent;
 import micropolisj.gameplay.statistics.History;
@@ -33,6 +36,7 @@ public final class ChronicleRecorder implements CityListener {
   private final CensusView census;
   private final SimulationClock clock;
   private final CityBudget budget;
+  private final CitySettings settings;
 
   /**
    * Marks everything that a city had before its chronicle was kept, as a city file of an older game
@@ -73,6 +77,21 @@ public final class ChronicleRecorder implements CityListener {
     enterIfBuilt(CensusCounter.AIRPORT, ChronicleEvent.FIRST_AIRPORT);
     enterIfBuilt(CensusCounter.STADIUM, ChronicleEvent.FIRST_STADIUM);
     chronicle.noteCashFlow(budget.getTaxYear().cashFlow(), clock.getCityTime());
+    if (clock.getCityTime() % TaxCollector.TAXFREQ == 0) {
+      noteTaxRate();
+    }
+  }
+
+  /**
+   * Compares the tax rate once a year in the modern mode. The classic mode forgets it, so that
+   * switching back compares nothing with a rate of long ago; the founding week is no year.
+   */
+  private void noteTaxRate() {
+    if (settings.getOptions().mode() == GameMode.CLASSIC) {
+      chronicle.forgetTaxRate();
+    } else if (clock.getCityTime() > 0) {
+      chronicle.noteTaxRate(budget.getCityTax(), clock.getCityTime());
+    }
   }
 
   private void enterIfBuilt(CensusCounter counter, ChronicleEvent event) {
