@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.light
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +17,7 @@ import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.map.TileAtlas
 
 /**
  * The tiles of the game in the light of each phase of the day. Each atlas is built once, by the

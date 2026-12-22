@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.light
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,6 +9,12 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import micropolisj.gameplay.City
 import micropolisj.presentation.compose.LocalGuiLocale
+import micropolisj.presentation.compose.map.CityMap
+import micropolisj.presentation.compose.map.CityMapState
+import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.map.StoppedTimer
+import micropolisj.presentation.compose.map.TILE
+import micropolisj.presentation.compose.map.clockAt
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

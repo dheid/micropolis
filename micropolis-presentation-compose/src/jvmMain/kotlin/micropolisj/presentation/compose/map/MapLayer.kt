@@ -31,6 +31,7 @@ import micropolisj.presentation.client.maplook.terrain.WaterDepth
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
+import micropolisj.presentation.compose.light.LightAtlases
 import micropolisj.presentation.compose.light.LightPicture
 import micropolisj.presentation.compose.light.WindowPicture
 import micropolisj.presentation.compose.light.heightPicture

@@ -90,6 +90,7 @@ import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.flow.flowPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.light.PrepareLightAtlases
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker

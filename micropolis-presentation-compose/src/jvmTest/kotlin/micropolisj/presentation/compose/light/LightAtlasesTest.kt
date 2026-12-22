@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.light
 
 import androidx.compose.ui.graphics.toPixelMap
 import java.util.Collections
@@ -11,6 +11,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.map.TileAtlas
 import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

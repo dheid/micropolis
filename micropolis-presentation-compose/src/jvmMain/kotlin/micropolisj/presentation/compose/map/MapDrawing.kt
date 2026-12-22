@@ -42,6 +42,7 @@ import micropolisj.presentation.compose.effect.drawSmogPicture
 import micropolisj.presentation.compose.effect.drawWaterDepth
 import micropolisj.presentation.compose.flow.FlowShading
 import micropolisj.presentation.compose.light.CloudSky
+import micropolisj.presentation.compose.light.drawAddedLights
 import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows

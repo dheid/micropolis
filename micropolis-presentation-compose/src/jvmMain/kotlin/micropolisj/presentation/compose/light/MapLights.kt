@@ -1,12 +1,11 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.light
 
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import micropolisj.presentation.compose.light.nightLightShader
-import micropolisj.presentation.compose.light.waterMirrorShader
+import micropolisj.presentation.compose.map.MapScene
 import micropolisj.presentation.compose.motion.fireGlowShader
 import micropolisj.presentation.compose.motion.radiationGlowShader
 import org.jetbrains.skia.BlendMode as SkiaBlendMode

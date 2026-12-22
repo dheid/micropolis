@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.light
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -15,7 +15,18 @@ import micropolisj.foundation.map.TileConstants.RADTILE
 import micropolisj.foundation.map.TileConstants.RIVER
 import micropolisj.foundation.map.TileConstants.ROADS
 import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.compose.map.CLASSIC_SHEETS
+import micropolisj.presentation.compose.map.GhostTiles
+import micropolisj.presentation.compose.map.MapLayer
+import micropolisj.presentation.compose.map.MapPictures
+import micropolisj.presentation.compose.map.MapScene
+import micropolisj.presentation.compose.map.SpriteImages
+import micropolisj.presentation.compose.map.builtCity
+import micropolisj.presentation.compose.map.drawGroup
+import micropolisj.presentation.compose.map.layerOf
 import micropolisj.presentation.compose.map.layers.MapGroup
+import micropolisj.presentation.compose.map.rendered
+import micropolisj.presentation.compose.map.sceneOf
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Surface
 import org.junit.jupiter.api.Test
