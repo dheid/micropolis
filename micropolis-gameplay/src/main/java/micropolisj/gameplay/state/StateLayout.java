@@ -70,10 +70,13 @@ public enum StateLayout {
   PROBLEM_GROWTH(18),
 
   /** Adds the tax rate of the year before, which the chronicle compares with (#1296). */
-  TAX_RATE(19);
+  TAX_RATE(19),
+
+  /** Adds when the last disaster struck by chance (#1300). */
+  DISASTER_RESPITE(20);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = TAX_RATE;
+  public static final StateLayout CURRENT = DISASTER_RESPITE;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

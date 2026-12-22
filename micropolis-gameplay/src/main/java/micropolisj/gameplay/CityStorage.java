@@ -212,6 +212,8 @@ public final class CityStorage {
     budget.restore(city.taxYear());
     budget.sanitizeLoaded();
     parts.getFinances().getLoan().restore(city.loan());
+    // no file keeps it; a checkpoint brings its own afterwards
+    parts.getDisasters().getRespite().forget();
   }
 
   /**

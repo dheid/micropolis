@@ -248,6 +248,7 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 44: `FOUNTAINS_ARE_GREEN`
 - 45: `SEPARATE_POWER_GRIDS`
 - 46: `DISTRICT_CENTERS`
+- 47: `DISASTER_RESPITE`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
@@ -303,6 +304,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 17     | `GREATEST_LOSS`    | What cost the score the most points besides the problems (#1381)          |
 | 18     | `PROBLEM_GROWTH`   | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
 | 19     | `TAX_RATE`         | The tax rate of the year before, for the chronicle (#1296)                |
+| 20     | `DISASTER_RESPITE` | When the last disaster struck by chance (#1300)                           |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

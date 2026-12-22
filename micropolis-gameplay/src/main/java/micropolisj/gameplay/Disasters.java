@@ -29,6 +29,7 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.disaster.AirCrash;
+import micropolisj.gameplay.disaster.DisasterRespite;
 import micropolisj.gameplay.disaster.RoamingDisasters;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
@@ -48,6 +49,9 @@ public final class Disasters {
   private final Sprites sprites;
 
   private final AirCrash airplaneCrash;
+
+  /** How long chance leaves the city alone after its last disaster. */
+  @Getter private final DisasterRespite respite = new DisasterRespite();
 
   /** The number of turns the flood will last. */
   @Getter @Setter private int floodCnt;

@@ -74,7 +74,12 @@ public final class CityCheckpoints {
             state -> {
               Chronicle chronicle = parts.getHistory().getChronicle();
               state.since(StateLayout.TAX_RATE, chronicle, chronicle::forgetTaxRate);
-            });
+            },
+            state ->
+                state.since(
+                    StateLayout.DISASTER_RESPITE,
+                    parts.getDisasters().getRespite(),
+                    parts.getDisasters().getRespite()::forget));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */
