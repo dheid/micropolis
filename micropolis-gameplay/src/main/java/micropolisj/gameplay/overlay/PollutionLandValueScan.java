@@ -73,12 +73,12 @@ final class PollutionLandValueScan implements Checkpointed {
   PollutionLandValueScan(
       CityMap map,
       PopulationDensityScan population,
-      OverlayView traffic,
+      OverlayView trains,
       RandomGenerator random,
       CitySettings settings) {
     this.map = map;
     this.population = population;
-    railNoise = new RailNoise(traffic, settings);
+    railNoise = new RailNoise(trains, settings);
     this.random = random;
     this.settings = settings;
     int width = map.getWidth();

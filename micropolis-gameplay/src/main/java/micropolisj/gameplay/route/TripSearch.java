@@ -38,37 +38,34 @@ public final class TripSearch {
    */
   public int search(
       RouteSearch routes,
-      int startX,
-      int startY,
+      RouteStarts starts,
       int maxSteps,
       boolean aroundJams,
       boolean skipFullDestinations) {
     if (skipFullDestinations) {
       int length =
-          searchGrids(
-              routes, startX, startY, maxSteps, aroundJams, congestedWithoutFull, plainWithoutFull);
+          searchGrids(routes, starts, maxSteps, aroundJams, congestedWithoutFull, plainWithoutFull);
       if (length > 0) {
         return length;
       }
     }
-    return searchGrids(routes, startX, startY, maxSteps, aroundJams, congested, plain);
+    return searchGrids(routes, starts, maxSteps, aroundJams, congested, plain);
   }
 
   private static int searchGrids(
       RouteSearch routes,
-      int startX,
-      int startY,
+      RouteStarts starts,
       int maxSteps,
       boolean aroundJams,
       RouteGrid congested,
       RouteGrid plain) {
     if (aroundJams) {
-      int length = routes.searchWithinSteps(startX, startY, congested, maxSteps);
+      int length = routes.search(starts, congested, maxSteps);
       // a jam changes the way of a trip, never whether it arrives
       if (length > 0) {
         return length;
       }
     }
-    return routes.search(startX, startY, plain, maxSteps * TripRoads.STEP_COST);
+    return routes.search(starts, plain, maxSteps);
   }
 }

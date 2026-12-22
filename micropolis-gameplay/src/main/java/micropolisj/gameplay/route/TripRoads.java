@@ -69,24 +69,6 @@ public final class TripRoads {
     return -1;
   }
 
-  /**
-   * The next place around the zone where a trip that found no destination can start: a road that
-   * the last search did not reach, because a reached one belongs to the network that just failed.
-   *
-   * @param from the first place of the {@link ZonePerimeter} that is asked
-   * @return the place on the perimeter, at or after {@code from}, or -1 when there is none
-   */
-  public int nextStart(int centerX, int centerY, int from, RouteSearch searched) {
-    for (int place = from; place < ZonePerimeter.SIZE; place++) {
-      int x = centerX + ZonePerimeter.columnOffset(place);
-      int y = centerY + ZonePerimeter.rowOffset(place);
-      if (isPassable(x, y) && !searched.hasReached(x, y)) {
-        return place;
-      }
-    }
-    return -1;
-  }
-
   /** Whether a trip from a zone of the type has arrived at the tile: a destination lies beside. */
   public boolean isBesideDestination(ZoneType source, int x, int y) {
     for (int direction = 0; direction < DX.length; direction++) {

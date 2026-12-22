@@ -12,7 +12,7 @@ class TrafficMapRailTest {
   void aTrainCountsAQuarterOfACarTrip() {
     traffic.addRailTrip(0, 0);
 
-    assertThat(traffic.getDensity().valueAt(0, 0)).isEqualTo(12);
+    assertThat(traffic.getRails().valueAt(0, 0)).isEqualTo(12);
   }
 
   @Test
@@ -21,6 +21,6 @@ class TrafficMapRailTest {
       traffic.addRailTrip(0, 0);
     }
 
-    assertThat(traffic.getDensity().valueAt(0, 0)).isEqualTo(240);
+    assertThat(traffic.getRails().valueAt(0, 0)).isEqualTo(240);
   }
 }

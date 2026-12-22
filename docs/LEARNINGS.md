@@ -48,9 +48,13 @@ a general rule, and delete it once it is fixed or no longer true.
   twice the lots the trunk road stays saturated with or without the second one.
 - 2026-12-21 – The stored checkpoint of a new `StateLayout` is easiest made with a throwaway test that writes
   `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
-- 2026-12-21 – The route the query shows starts at the first road cell `TripRoads.startAround` finds around the zone,
-  not at the one nearest the destination; with `TRIPS_USE_ALL_ROADS` a trip that does not arrive from there starts at
-  the first further road of the perimeter that leads to one.
+- 2026-12-22 – Without `TRIPS_USE_ALL_ROADS` every trip and the route the query shows start at the first road cell
+  around the zone; with it `TripStarts` hands all of them to one search. While the rule only helped trips that failed, a
+  new street on the other side of the zones stayed empty beside a jammed one (density 202 and 0; now 106 and 105).
+- 2026-12-22 – A cell of the traffic map holds two by two tiles, so whatever shares a cell shares its value: rails have
+  a grid of their own (`TrafficMap.getRails`), but two roads side by side in one cell still count as one road.
+- 2026-12-22 – A road keeps up with less than one trip per decay step (50 a trip, 24 to 34 a decay), so two streets of
+  equal length both saturate at two trips a step – routing alone cannot clear a road that many zones share.
 - 2026-12-21 – `CensusState` syncs a fixed range of `CensusCounter`s by position, so a new counter stays out of that
   range and gets a state class and a `StateLayout` of its own (`WorkingCounterState`), or older checkpoints read shifted.
 - 2026-12-21 – The census is cleared at the start of each week and filled band by band by the map scan, so it is

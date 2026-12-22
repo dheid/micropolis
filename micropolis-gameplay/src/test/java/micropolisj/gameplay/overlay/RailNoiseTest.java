@@ -18,14 +18,14 @@ class RailNoiseTest {
 
   private final TrafficMap traffic = new TrafficMap(8, 8);
   private final CitySettings settings = TownFixture.flatParts(1).getSettings();
-  private final RailNoise noise = new RailNoise(traffic.getDensity(), settings);
+  private final RailNoise noise = new RailNoise(traffic.getRails(), settings);
 
   RailNoiseTest() {
     settings.setMode(GameMode.MODERN);
   }
 
   private int noiseOfARailWithDensity(int density) {
-    traffic.getDensity().setValue(2, 2, density);
+    traffic.getRails().setValue(2, 2, density);
     return noise.pollutionOf(LHRAIL, 2, 2);
   }
 
@@ -51,14 +51,14 @@ class RailNoiseTest {
 
   @Test
   void aRailUnderAPowerLineEmitsToo() {
-    traffic.getDensity().setValue(2, 2, 100);
+    traffic.getRails().setValue(2, 2, 100);
 
     assertThat(noise.pollutionOf(RAILHPOWERV, 2, 2)).isPositive();
   }
 
   @Test
   void aRoadEmitsNothingMore() {
-    traffic.getDensity().setValue(2, 2, 200);
+    traffic.getRails().setValue(2, 2, 200);
 
     assertThat(noise.pollutionOf(HTRFBASE, 2, 2)).isZero();
   }

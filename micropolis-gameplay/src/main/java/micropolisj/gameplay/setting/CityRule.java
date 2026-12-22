@@ -162,8 +162,8 @@ public enum CityRule {
   POWER_FLOWS_AT_ONCE(28),
 
   /**
-   * A trip that finds no destination from the first road around its zone is tried from the other
-   * roads around it; needs {@link #CHEAPEST_ROUTES} (#1412).
+   * A trip starts on whichever road around its zone leads to a destination most cheaply, not always
+   * on the first one; needs {@link #CHEAPEST_ROUTES} (#1412).
    */
   TRIPS_USE_ALL_ROADS(29),
 
