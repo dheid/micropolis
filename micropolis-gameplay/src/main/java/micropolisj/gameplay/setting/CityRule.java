@@ -155,7 +155,13 @@ public enum CityRule {
    * A residential, commercial or industrial zone whose center is hit by fire, a flood, a monster or
    * a tornado stays zoned: it is empty and grows again (#1411).
    */
-  RUINED_ZONES_REGROW(39);
+  RUINED_ZONES_REGROW(39),
+
+  /**
+   * A residential, commercial or industrial zone without a road or rail beside it behaves like one
+   * without power: it never grows and declines slowly (#1389).
+   */
+  ZONES_NEED_ROADS(33);
 
   @Getter private final int bit;
 }

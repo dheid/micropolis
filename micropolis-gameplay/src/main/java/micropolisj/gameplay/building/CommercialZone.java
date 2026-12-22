@@ -40,12 +40,12 @@ final class CommercialZone extends GrowthZone {
     count(CensusCounter.COMMERCIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.COMMERCIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, landValueClass());
     } else if (isEvaluationDue()) {
       int rate = getScans().getCommercialRate(getXpos(), getYpos());
       int location = withVisits(ZoneEvaluation.commercial(drive, rate));
-      switch (decide(getDemand().getComValve(), location, powered, drive != 0)) {
+      switch (decide(getDemand().getComValve(), location, isSupplied(powered), drive != 0)) {
         case GROW -> grow(population, landValueClass());
         case SHRINK -> shrink(population, landValueClass());
         case STAY -> {}

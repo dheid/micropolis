@@ -72,6 +72,11 @@ final class TrafficGen {
     searches = TripSearches.over(roads, map, parts.getScans(), settings);
   }
 
+  /** Whether a road or rail touches the zone, so that a trip has a place to start. */
+  boolean isBesideRoad(int x, int y) {
+    return roads.startAround(x, y) >= 0;
+  }
+
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {
     int arrived =
         settings.has(CityRule.CHEAPEST_ROUTES)

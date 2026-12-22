@@ -40,11 +40,12 @@ final class IndustrialZone extends GrowthZone {
     count(CensusCounter.INDUSTRIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.INDUSTRIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, randomValueClass());
     } else if (isEvaluationDue()) {
       int location = withVisits(ZoneEvaluation.industrial(drive));
-      switch (decide(getDemand().getIndValve(), location, powered, isGrowthAllowedAfter(drive))) {
+      switch (decide(
+          getDemand().getIndValve(), location, isSupplied(powered), isGrowthAllowedAfter(drive))) {
         case GROW -> {
           if (isDestinationInReach(population, ZoneType.INDUSTRIAL)) {
             grow(population, randomValueClass());

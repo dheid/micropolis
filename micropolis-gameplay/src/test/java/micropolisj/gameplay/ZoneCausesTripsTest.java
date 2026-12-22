@@ -83,8 +83,9 @@ class ZoneCausesTripsTest {
   }
 
   @Test
-  void namesNeitherWithoutTheRule() {
+  void namesNeitherWithoutTheRules() {
     parts.getSettings().switchRule(CityRule.CHEAPEST_ROUTES, /* on= */ false);
+    parts.getSettings().switchRule(CityRule.ZONES_NEED_ROADS, /* on= */ false);
 
     assertThat(causes()).doesNotContain(ZoneCause.NO_ROAD, ZoneCause.NO_DESTINATION_IN_REACH);
   }

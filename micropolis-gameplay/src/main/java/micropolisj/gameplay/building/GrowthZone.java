@@ -125,6 +125,23 @@ abstract class GrowthZone extends BuildingBehavior {
     return settings.has(CityRule.REACHABLE_DESTINATIONS) && settings.has(CityRule.CHEAPEST_ROUTES);
   }
 
+  /**
+   * Whether the zone has what it needs to grow: power and, with {@link CityRule#ZONES_NEED_ROADS},
+   * a road or rail beside it.
+   */
+  final boolean isSupplied(boolean powered) {
+    return powered
+        && (!settings.has(CityRule.ZONES_NEED_ROADS) || traffic.isBesideRoad(getXpos(), getYpos()));
+  }
+
+  /**
+   * Whether a zone without a road shrinks at once, as in the original, after trips with this
+   * result; with {@link CityRule#ZONES_NEED_ROADS} it is evaluated like one without power instead.
+   */
+  final boolean isAbandoned(int drive) {
+    return drive == -1 && !settings.has(CityRule.ZONES_NEED_ROADS);
+  }
+
   final boolean isEvaluationDue() {
     return getRandom().nextInt(EVALUATION_ODDS) == 0;
   }

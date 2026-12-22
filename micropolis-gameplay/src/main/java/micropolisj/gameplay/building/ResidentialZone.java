@@ -67,11 +67,12 @@ final class ResidentialZone extends GrowthZone {
     count(CensusCounter.RESIDENTIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.RESIDENTIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, landValueClass());
     } else if (getTile() == RESCLR || isEvaluationDue()) {
       int location = ZoneEvaluation.residential(drive, landValue(), pollution());
-      switch (decide(getDemand().getResValve(), location, powered, isGrowthAllowedAfter(drive))) {
+      switch (decide(
+          getDemand().getResValve(), location, isSupplied(powered), isGrowthAllowedAfter(drive))) {
         case GROW -> {
           if (isDestinationInReach(population, ZoneType.RESIDENTIAL)) {
             growOrBuildService(population);

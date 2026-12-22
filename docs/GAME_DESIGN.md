@@ -197,6 +197,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     not clear and zone again. Lots of an empty residential zone with rubble, or with a leftover tile of a destroyed
     large residential building, count as free and take houses. The center of an empty zone stays as it is. Rubble
     conducts no power, so a zone surrounded by rubble needs a power line.
+  - Zones need a road (`CityRule.ZONES_NEED_ROADS`,
+    [#1389](https://github.com/dheid/micropolis/issues/1389)): a residential, commercial or industrial zone that no
+    road or rail touches counts like one without power: it never grows, also gets no hospital or church, and declines
+    only when an evaluation is due, instead of losing a level at its next trip. The original grows houses on an empty
+    zone without a road and tears a building down within weeks.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
