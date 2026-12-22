@@ -112,6 +112,8 @@ internal fun DrawScope.drawGroup(
         drawGround(scene)
         drawWaterDepth(scene)
         drawBuildingShadows(scene)
+      }
+      MapGroup.SHADE -> {
         drawCloudShadows(scene)
         drawSmog(scene)
       }

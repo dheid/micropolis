@@ -11,8 +11,10 @@ internal enum class MapGroup(
 ) {
   /** The tiles: changed tiles, the next images of the loops and their blend, the dark windows. */
   TILES,
-  /** Ground, depth, shadows and smog: the glitter of the water and the drift of the clouds. */
+  /** Ground, depth and the shadows of the buildings: changed tiles and the glitter of the water. */
   GROUND,
+  /** Cloud shadows and smog: the drift of the clouds, which leaves the ground below as it is. */
+  SHADE,
   /** Flow lines, fire, radiation, lamps, mirror and bounces: their own clocks. */
   LIGHTS,
   /** The planned tiles of a stroke: the tool. */

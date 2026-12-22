@@ -101,14 +101,14 @@ class CityMapRedrawTest {
   }
 
   @Test
-  fun `draws the ground alone for a tick of the clouds`() = runComposeUiTest {
+  fun `draws the shade alone for a tick of the clouds`() = runComposeUiTest {
     state.cloudShadows = true
     state.particlesRunning = true
     show()
 
     val drawn = drawnByTicks()
 
-    assertThat(drawn).containsExactly(MapGroup.GROUND)
+    assertThat(drawn).containsExactly(MapGroup.SHADE)
   }
 
   @Test

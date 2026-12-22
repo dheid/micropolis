@@ -337,6 +337,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
                 layer.spritesVersion
                 traffic?.moves?.intValue
               }
+              MapGroup.SHADE,
               MapGroup.PLANNED,
               MapGroup.SKY,
               MapGroup.MARKS -> {}
