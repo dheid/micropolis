@@ -1,0 +1,58 @@
+package micropolisj.presentation.playtest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import micropolisj.gameplay.City;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * The shipped cities of Berlin, the scenario of 1990 and the sample city of 2000, are the ones that
+ * their scripts build (docs/BERLIN.md). Both come from one game, because the city of 2000 goes on
+ * from that of 1990.
+ */
+class BerlinShippedCitiesTest {
+
+  private static City shippedScenario;
+  private static City builtScenario;
+  private static City shippedSample;
+  private static City builtSample;
+
+  @BeforeAll
+  static void buildTheCities(@TempDir Path folder) throws IOException {
+    shippedScenario = BerlinCityFiles.shipped("/scenarios/berlin.cty");
+    shippedSample = BerlinCityFiles.shipped("/cities/berlin.cty");
+    BerlinCityFiles.build(folder);
+    builtScenario = BerlinCityFiles.built(folder, BerlinCityFiles.CITY_OF_1990);
+    builtSample = BerlinCityFiles.built(folder, BerlinCityFiles.CITY_OF_2000);
+  }
+
+  @Test
+  void theScenarioMapIsTheOneTheScriptsBuild() {
+    assertThat(BerlinCityFiles.tiles(shippedScenario))
+        .isEqualTo(BerlinCityFiles.tiles(builtScenario));
+  }
+
+  @Test
+  void theSampleMapIsTheOneTheScriptsBuild() {
+    assertThat(BerlinCityFiles.tiles(shippedSample)).isEqualTo(BerlinCityFiles.tiles(builtSample));
+  }
+
+  @Test
+  void theScenarioStartsWithAScoreBelow500() {
+    assertThat(shippedScenario.getEvaluation().getCityScore()).isLessThan(500);
+  }
+
+  @Test
+  void theScenarioHasItsFunds() {
+    assertThat(shippedScenario.getBudget().getTotalFunds()).isEqualTo(20_000);
+  }
+
+  @Test
+  void theSampleCityHasFundsToBuildOn() {
+    assertThat(shippedSample.getBudget().getTotalFunds()).isEqualTo(20_000);
+  }
+}
