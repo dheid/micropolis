@@ -167,7 +167,12 @@ public enum CityRule {
    * A powered full-size home or shop takes, over time, the look that fits its clean land value;
    * only its picture changes (#1380).
    */
-  BUILDINGS_FOLLOW_NEIGHBORHOOD(35);
+  BUILDINGS_FOLLOW_NEIGHBORHOOD(35),
+
+  /**
+   * The citizens complain about taxes only as far as the rate slows the growth of the city (#1387).
+   */
+  FAIR_TAXES_ACCEPTED(38);
 
   @Getter private final int bit;
 }

@@ -118,7 +118,14 @@ public final class City {
     toolTarget = new CityToolTarget(parts);
     evaluation =
         new CityEval(
-            new CityReadings(census, parts.getScans(), demand, budget, population, settings::has),
+            new CityReadings(
+                census,
+                parts.getScans(),
+                demand,
+                budget,
+                population,
+                () -> settings.getOptions().gameLevel(),
+                settings::has),
             new ScenarioRun(cityEvents, disasters),
             cityEvents,
             random);

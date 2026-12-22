@@ -20,7 +20,13 @@ class HousingFromDemandTest {
     demand.restore(residentialValve, 0, 0);
     CityReadings city =
         new CityReadings(
-            new Census(), new FlatAverages(), demand, new CityBudget(), () -> 0, rules::contains);
+            new Census(),
+            new FlatAverages(),
+            demand,
+            new CityBudget(),
+            () -> 0,
+            () -> 0,
+            rules::contains);
     ProblemSurvey survey = new ProblemSurvey();
     survey.conduct(city, new Random(1));
     return survey.severities().getOrDefault(CityProblem.HOUSING, -1);

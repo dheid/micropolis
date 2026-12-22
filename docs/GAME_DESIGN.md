@@ -207,6 +207,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     road or rail touches counts like one without power: it never grows, also gets no hospital or church, and declines
     only when an evaluation is due, instead of losing a level at its next trip. The original grows houses on an empty
     zone without a road and tears a building down within weeks.
+  - Citizens accept fair taxes (`CityRule.FAIR_TAXES_ACCEPTED`,
+    [#1387](https://github.com/dheid/micropolis/issues/1387)): the citizens complain about taxes only as far as the rate
+    takes from the demand (7 % is neutral on the easy level, 6 % on medium, 5 % on hard), never more than without the
+    rule. The original rates every rate as a problem, so "taxes" is always on the list and tells the player nothing.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

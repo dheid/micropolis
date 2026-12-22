@@ -61,6 +61,7 @@ public enum RuleGroup {
               CityRule.UNEMPLOYMENT_CRIME,
               CityRule.EXACT_QUERY_NAMES,
               CityRule.HOUSING_FROM_DEMAND,
+              CityRule.FAIR_TAXES_ACCEPTED,
               CityRule.EXACT_SURVEYS);
       case DISASTERS ->
           ImmutableList.of(

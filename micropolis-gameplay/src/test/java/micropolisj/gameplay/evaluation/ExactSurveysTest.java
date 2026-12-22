@@ -43,7 +43,8 @@ class ExactSurveysTest {
     CityBudget budget = new CityBudget();
     budget.setCityTax(0);
     CityReadings city =
-        new CityReadings(new Census(), averages, new Demand(), budget, () -> 0, rules::contains);
+        new CityReadings(
+            new Census(), averages, new Demand(), budget, () -> 0, () -> 0, rules::contains);
     ProblemSurvey survey = new ProblemSurvey();
     survey.conduct(city, random);
     return survey;
