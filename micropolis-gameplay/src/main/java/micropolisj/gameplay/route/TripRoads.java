@@ -20,6 +20,12 @@ public final class TripRoads {
   public static final int STEP_COST = 10;
 
   /**
+   * The cost of a tile of wide road where it counts (see {@link CongestedRoads#isWideForTrips}), so
+   * that routes prefer it.
+   */
+  static final int WIDE_STEP_COST = 7;
+
+  /**
    * The most steps of a trip, twice the distance of the random walk of the original, because a
    * driver who knows the way gets further.
    */

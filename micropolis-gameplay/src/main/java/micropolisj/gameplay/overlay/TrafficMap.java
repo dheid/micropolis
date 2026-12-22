@@ -24,6 +24,9 @@ public final class TrafficMap implements Checkpointed {
 
   private static final int TRIP = 50;
 
+  /** What a trip adds on a wide road: half, so that it jams at twice the traffic (#399). */
+  private static final int WIDE_TRIP = TRIP / 2;
+
   /**
    * What a train adds to a cell: a quarter of a car trip, rounded down, because a rail carries
    * about four times what a road does (#1303).
@@ -58,7 +61,16 @@ public final class TrafficMap implements Checkpointed {
    * @return true if the place is so jammed that it is worth a police helicopter
    */
   public boolean addTrip(int xpos, int ypos, RandomGenerator random) {
-    int value = density.valueAt(xpos, ypos) + TRIP;
+    return addCars(xpos, ypos, TRIP, random);
+  }
+
+  /** The same for a trip over a wide road, which fills half as much. */
+  public boolean addWideTrip(int xpos, int ypos, RandomGenerator random) {
+    return addCars(xpos, ypos, WIDE_TRIP, random);
+  }
+
+  private boolean addCars(int xpos, int ypos, int cars, RandomGenerator random) {
+    int value = density.valueAt(xpos, ypos) + cars;
     boolean jammed = value > JAM && random.nextInt(JAM_ODDS) == 0;
     // the original caps only when jammed and lets its byte wrap around, so jams looked empty
     density.setValue(xpos, ypos, Math.min(value, JAM));

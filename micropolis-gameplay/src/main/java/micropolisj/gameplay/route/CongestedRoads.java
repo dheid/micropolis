@@ -2,6 +2,7 @@ package micropolisj.gameplay.route;
 
 import static micropolisj.foundation.map.TileConstants.isRailLine;
 import static micropolisj.foundation.map.TileConstants.isRoad;
+import static micropolisj.foundation.map.TileConstants.isWideRoad;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityMap;
@@ -13,7 +14,9 @@ import micropolisj.gameplay.setting.CityRule;
  * The roads and rails of a trip with {@link
  * micropolisj.gameplay.setting.CityRule#CONGESTION_COSTS}: a road costs more the busier it is. A
  * rail does so only with {@link CityRule#RAIL_CAPACITY}; otherwise it carries no trips. A road and
- * a rail side by side do not fill each other.
+ * a rail side by side do not fill each other. A wide road is cheaper with {@link
+ * CityRule#WIDE_ROADS}. Only this grid knows that: the plain one, which searches where this one
+ * finds nothing, costs every tile the same, so a width never puts a destination out of reach.
  */
 @RequiredArgsConstructor
 public final class CongestedRoads implements RouteGrid {
@@ -42,10 +45,25 @@ public final class CongestedRoads implements RouteGrid {
     return isRailLine(tile);
   }
 
+  /**
+   * Whether trips treat the tile as a wide road: they prefer it and fill it half as much. That
+   * takes cheapest routes and congestion costs, without which a wide road only looks different.
+   */
+  public static boolean isWideForTrips(int tile, CitySettings settings) {
+    return isWideRoad(tile)
+        && settings.has(CityRule.WIDE_ROADS)
+        && settings.has(CityRule.CHEAPEST_ROUTES)
+        && settings.has(CityRule.CONGESTION_COSTS);
+  }
+
   @Override
   public int costOf(int x, int y) {
     int cost = roads.costOf(x, y);
-    return cost == 0 ? 0 : cost + densityAt(x, y) / DENSITY_PER_COST;
+    return cost == 0 ? 0 : stepCost(x, y, cost) + densityAt(x, y) / DENSITY_PER_COST;
+  }
+
+  private int stepCost(int x, int y, int plain) {
+    return isWideForTrips(map.getTile(x, y), settings) ? TripRoads.WIDE_STEP_COST : plain;
   }
 
   private int densityAt(int x, int y) {

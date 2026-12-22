@@ -259,7 +259,10 @@ public enum CityRule {
   /** The city hall can be built; with power it counts as another city center (#397). */
   CITY_HALLS(56),
 
-  /** The wide road can be built (#1144); #399 makes it carry more traffic. */
+  /**
+   * The wide road can be built (#1144). With cheapest routes and congestion costs, trips prefer it
+   * and fill it half as much as a road (#399).
+   */
   WIDE_ROADS(58);
 
   @Getter private final int bit;

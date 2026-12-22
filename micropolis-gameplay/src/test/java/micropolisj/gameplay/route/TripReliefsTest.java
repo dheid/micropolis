@@ -61,6 +61,15 @@ class TripReliefsTest {
   }
 
   @Test
+  void switchingTheWideRoadsIsARelief() {
+    parts.getSettings().setMode(GameMode.MODERN);
+    boolean wasOn = parts.getSettings().has(CityRule.WIDE_ROADS);
+
+    assertThat(isReliefOf(() -> parts.getSettings().switchRule(CityRule.WIDE_ROADS, !wasOn)))
+        .isTrue();
+  }
+
+  @Test
   void restoringTheOverlaysIsARelief() {
     StateCursor written = StateCursor.writing();
     parts.getScans().sync(written);

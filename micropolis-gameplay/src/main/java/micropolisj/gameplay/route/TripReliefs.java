@@ -9,8 +9,9 @@ import micropolisj.gameplay.setting.CityRule;
 
 /**
  * Counts the reliefs of the trips of a city: whatever may make a trip cheaper or add a goal. These
- * are the decay or restoring of traffic and visits, a new road, rail or destination, a new map and
- * the capacity of rails, which decides whether the trains on a rail cost a trip.
+ * are the decay or restoring of traffic and visits, a new road, wide road, rail or destination, a
+ * new map, the capacity of rails, which decides whether the trains on a rail cost a trip, and the
+ * rule that makes wide roads cheaper.
  */
 @RequiredArgsConstructor
 final class TripReliefs implements LongSupplier {
@@ -23,6 +24,9 @@ final class TripReliefs implements LongSupplier {
   @Override
   public long getAsLong() {
     long counted = (long) map.getTripReliefs() + scans.getTripReliefs();
-    return 2 * counted + (settings.has(CityRule.RAIL_CAPACITY) ? 1 : 0);
+    int switched =
+        (settings.has(CityRule.RAIL_CAPACITY) ? 1 : 0)
+            + (settings.has(CityRule.WIDE_ROADS) ? 2 : 0);
+    return 4 * counted + switched;
   }
 }

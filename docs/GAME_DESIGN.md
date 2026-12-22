@@ -339,9 +339,13 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a
     second district, for example across a river, can be worth as much as the old center.
   - Wide road (`CityRule.WIDE_ROADS`, [#1144](https://github.com/dheid/micropolis/issues/1144)): costs 30 a tile and
-    twice the upkeep of a road, joins normal roads and crosses neither water, rails nor power lines. It has no other
-    effect yet; [#399](https://github.com/dheid/micropolis/issues/399) lets it carry more traffic. A busy wide road
-    pollutes like a busy road, although no traffic is drawn on it yet.
+    twice the upkeep of a road, joins normal roads and crosses neither water, rails nor power lines. With cheapest routes
+    and congestion costs it is the main road ([#399](https://github.com/dheid/micropolis/issues/399)): a step onto it
+    costs a trip 7 instead of 10, and a trip adds half the density to it, so it jams at twice the traffic; without those
+    rules it only looks different. The width never changes which destinations a trip can reach. A busy wide road
+    pollutes like a busy road, although no traffic is drawn on it yet; as it takes half the density, the same trips
+    pollute less, and because the decay of the traffic is that of a normal road, a wide road with few trips empties
+    almost completely.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

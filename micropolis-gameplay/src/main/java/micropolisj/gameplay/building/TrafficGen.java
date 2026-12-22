@@ -125,7 +125,7 @@ final class TrafficGen {
       // check for road/rail
       int tile = map.getTile(mapX, mapY);
       if (CongestedRoads.carriesTraffic(tile)) {
-        addTrip();
+        addTrip(tile);
       } else if (CongestedRoads.isRail(tile) && hasRailCapacity()) {
         traffic.addRailTrip(mapX, mapY);
       }
@@ -138,8 +138,12 @@ final class TrafficGen {
   }
 
   /** Counts a trip at the current position; a jam calls the police helicopter. */
-  private void addTrip() {
-    if (traffic.addTrip(mapX, mapY, random)) {
+  private void addTrip(int tile) {
+    boolean jammed =
+        CongestedRoads.isWideForTrips(tile, settings)
+            ? traffic.addWideTrip(mapX, mapY, random)
+            : traffic.addTrip(mapX, mapY, random);
+    if (jammed) {
       sprites.sendCopterTo(mapX, mapY);
     }
   }

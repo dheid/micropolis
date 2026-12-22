@@ -8,6 +8,7 @@ import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.ROADS;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.IntStream;
@@ -39,6 +40,11 @@ class TripTilesTest {
   @Test
   void aRoadTurnedIntoARailIsAGain() {
     assertThat(TripTiles.isGain(ROADS, LHRAIL)).isTrue();
+  }
+
+  @Test
+  void aRoadTurnedIntoAWideRoadIsAGain() {
+    assertThat(TripTiles.isGain(ROADS, WIDE_ROADS)).isTrue();
   }
 
   @Test
