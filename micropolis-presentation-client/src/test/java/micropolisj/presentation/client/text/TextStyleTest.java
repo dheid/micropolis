@@ -34,6 +34,8 @@ class TextStyleTest {
           // a sentence with plural forms that ends inside its choice, part of the demolition
           // question
           "demolish.power",
+          // the same for the dark zones of a power outage
+          "ZONES_LOST_POWER.count",
           "messages.repeated",
           "map.cursor",
           "map.reach",

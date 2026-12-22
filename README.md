@@ -321,7 +321,8 @@ When the population falls by a tenth or more within four weeks, the game names t
 few jobs, pollution, crime, traffic or taxes) and what to do about it.
 
 In the modern mode the game also says at once when three or more zones lose their power, with a button that shows them
-on the map and the power grid. **Explain Problems** in the settings switches this off too.
+on the map and the power grid. The notice tells how many zones have no power when it opens. **Explain Problems** in the
+settings switches this off too.
 
 In the modern mode the advisor also warns when a power grid uses at least 90 % of what its plants can supply, so that
 you can connect another one before zones go dark.

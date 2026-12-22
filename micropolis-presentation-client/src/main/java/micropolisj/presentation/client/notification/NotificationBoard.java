@@ -32,7 +32,7 @@ public final class NotificationBoard {
   private boolean opening = true;
   private final AdviceMemory advice = new AdviceMemory();
 
-  private final DisasterCauses causes;
+  private final NoticeWording wording;
 
   /** The message of the open notice, or null for a notice that is no city message. */
   @Getter private @Nullable MicropolisMessage openMessage;
@@ -40,7 +40,7 @@ public final class NotificationBoard {
   public NotificationBoard(MapSource city, Predicate<CityRule> rules, Supplier<GameMode> mode) {
     this.city = Preconditions.checkNotNull(city);
     this.rules = Preconditions.checkNotNull(rules);
-    this.causes = new DisasterCauses(mode);
+    this.wording = new NoticeWording(mode);
   }
 
   /** Whether a notification is open. */
@@ -61,7 +61,8 @@ public final class NotificationBoard {
     boolean news = advice.isNews(message, cityTime);
     if (news && opening && NotificationModel.opensNotice(message, rules)) {
       openMessage = message;
-      open(causes.noticeOf(message, place));
+      wording.opens(message, city.tiles());
+      open(wording.noticeOf(message, place));
     }
   }
 
@@ -91,7 +92,7 @@ public final class NotificationBoard {
   /** Words the open notice in the new language, and tells the views. */
   public void languageChanged() {
     if (openMessage != null && view != null) {
-      open(causes.noticeOf(openMessage, view.notice().location()));
+      open(wording.noticeOf(openMessage, view.notice().location()));
     } else {
       listeners.run();
     }
@@ -100,7 +101,7 @@ public final class NotificationBoard {
   /** Words the open notice for the mode of the city, which the player may have changed. */
   public void modeChanged() {
     if (openMessage != null && view != null) {
-      Notice notice = causes.noticeOf(openMessage, view.notice().location());
+      Notice notice = wording.noticeOf(openMessage, view.notice().location());
       if (!notice.equals(view.notice())) {
         open(notice);
       }

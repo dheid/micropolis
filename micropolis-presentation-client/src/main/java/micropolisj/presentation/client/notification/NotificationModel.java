@@ -8,6 +8,7 @@
 
 package micropolisj.presentation.client.notification;
 
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.function.Predicate;
 import micropolisj.foundation.map.CityLocation;
@@ -23,6 +24,8 @@ public final class NotificationModel {
   /** The markup of the texts that starts a new line. */
   private static final String LINE_BREAK = "<br>";
 
+  private static final String PARAGRAPH = "\n\n";
+
   private NotificationModel() {}
 
   /** Whether the message opens a notice, or is only advice shown in the message line. */
@@ -37,6 +40,22 @@ public final class NotificationModel {
     String detail = MESSAGE_STRINGS.getString(message.name() + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
         MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place, "");
+  }
+
+  /** The notice of a power outage that left so many zones dark. */
+  static Notice ofPowerOutage(@Nullable CityLocation place, int darkZones) {
+    Notice notice = ofMessage(MicropolisMessage.ZONES_LOST_POWER, place);
+    if (darkZones == 0) {
+      return notice;
+    }
+    String count =
+        MessageFormat.format(MESSAGE_STRINGS.getString("ZONES_LOST_POWER.count"), darkZones);
+    return new Notice(
+        notice.title(),
+        count + PARAGRAPH + notice.detail(),
+        notice.kind(),
+        notice.location(),
+        notice.link());
   }
 
   static NoticeKind kindOf(MicropolisMessage message) {
