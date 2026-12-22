@@ -45,6 +45,12 @@ public final class SettingsActions {
     optionsChanged.run();
   }
 
+  public void chooseLight(MapLight light) {
+    settings.setOptions(light.appliedTo(settings.getOptions()));
+    settings.store();
+    optionsChanged.run();
+  }
+
   /** The options in effect now; a loaded city brings its own difficulty. */
   public GameOptions currentOptions() {
     return settings.getOptions().withDifficultyAndZoom(surface.difficulty(), surface.zoom());

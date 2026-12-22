@@ -10,9 +10,9 @@ import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedNumbers;
-import org.jspecify.annotations.Nullable;
 
 /**
  * What the status bar shows: name, category and game level, date, funds, change of the funds,
@@ -47,6 +47,9 @@ public final class StatusBarModel {
   private boolean batterySaving;
 
   @Getter(AccessLevel.NONE)
+  private LightSwitch lightSwitch = new LightSwitch(MapLight.TIME_OF_DAY, /* changeable= */ false);
+
+  @Getter(AccessLevel.NONE)
   private boolean progressShown;
 
   @Getter(AccessLevel.NONE)
@@ -55,25 +58,15 @@ public final class StatusBarModel {
   // What the census showed last: the simulation reports every tick, but the city time changes only
   // every few steps, so the texts are formatted again only when one of the three changed.
   @Getter(AccessLevel.NONE)
-  private int shownCityTime = -1;
-
-  @Getter(AccessLevel.NONE)
-  private int shownPopulation = -1;
-
-  @Getter(AccessLevel.NONE)
-  private @Nullable Locale shownLocale;
+  private ShownCensus census = new ShownCensus(-1, -1, /* locale= */ null);
 
   public void showCensus(SimulationTime time, int cityPopulation) {
     int cityTime = time.getCityTime();
-    Locale locale = Locale.getDefault();
-    if (cityTime == shownCityTime
-        && cityPopulation == shownPopulation
-        && locale.equals(shownLocale)) {
+    ShownCensus next = new ShownCensus(cityTime, cityPopulation, Locale.getDefault());
+    if (next.equals(census)) {
       return;
     }
-    shownCityTime = cityTime;
-    shownPopulation = cityPopulation;
-    shownLocale = locale;
+    census = next;
     date = GameFormats.date(cityTime);
     population = LocalizedNumbers.number(cityPopulation);
     changed();
@@ -122,6 +115,25 @@ public final class StatusBarModel {
     }
   }
 
+  /** Shows the light of the map; the classic mode has no light effects, so none to choose. */
+  public void showLight(MapLight shown, boolean changeable) {
+    LightSwitch next = new LightSwitch(shown, changeable);
+    if (!next.equals(lightSwitch)) {
+      lightSwitch = next;
+      changed();
+    }
+  }
+
+  /** The light of the map the switch shows as chosen. */
+  public MapLight getLight() {
+    return lightSwitch.light();
+  }
+
+  /** Whether the player can choose another light. */
+  public boolean isLightChangeable() {
+    return lightSwitch.changeable();
+  }
+
   /** Switches the progress to the next city class on or off. */
   public void showCityClassProgress(boolean shown) {
     if (shown != progressShown) {
@@ -133,7 +145,7 @@ public final class StatusBarModel {
   /** The progress to the next city class; empty while switched off or without a target. */
   public Optional<CityClassProgress> getProgress() {
     return progressShown
-        ? CityClassProgress.towardsNext(rankClass, shownPopulation)
+        ? CityClassProgress.towardsNext(rankClass, census.population())
         : Optional.empty();
   }
 
