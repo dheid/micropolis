@@ -24,7 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -133,6 +135,9 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
       if (answer.strengths().isNotEmpty()) {
         Strengths(answer.strengths())
       }
+      if (answer.note().isNotEmpty()) {
+        Note(answer.note())
+      }
     }
   }
 }
@@ -176,6 +181,19 @@ private fun Strengths(strengths: List<String>) {
     )
     strengths.forEach { Text(it, style = MicropolisTheme.type.body) }
   }
+}
+
+/** What the query did besides showing the card, announced to a screen reader. */
+@Composable
+private fun Note(note: String) {
+  Text(
+    note,
+    Modifier.padding(end = MicropolisTheme.spacing.s, top = MicropolisTheme.spacing.xs).semantics {
+      liveRegion = LiveRegionMode.Polite
+    },
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    style = MicropolisTheme.type.caption,
+  )
 }
 
 @Composable

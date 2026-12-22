@@ -45,6 +45,7 @@ class QueryCardOnMapTest {
       java.util.List.of(),
       java.util.List.of(),
       java.util.List.of(),
+      "",
     )
 
   init {
@@ -83,6 +84,7 @@ class QueryCardOnMapTest {
           java.util.List.of(ZoneExplanation("No power reaches this zone.", "Build a power plant.")),
           java.util.List.of(),
           java.util.List.of(),
+          "",
         )
       )
     }

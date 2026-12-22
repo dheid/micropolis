@@ -53,6 +53,7 @@ class MapSemanticsTest {
         java.util.List.of(),
         java.util.List.of(),
         java.util.List.of(),
+        "",
       )
     }
   }

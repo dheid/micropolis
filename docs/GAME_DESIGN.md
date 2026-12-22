@@ -337,7 +337,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - City hall (`CityRule.CITY_HALLS`, [#397](https://github.com/dheid/micropolis/issues/397)): a city hall of 3 by 3
     tiles costs 5000 and needs power; a city may have any number. While it has power it is another center of the city:
     land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a
-    second district, for example across a river, can be worth as much as the old center.
+    second district, for example across a river, can be worth as much as the old center. A query on a city hall also
+    opens the city evaluation ([#1142](https://github.com/dheid/micropolis/issues/1142)), powered or not.
   - Wide road (`CityRule.WIDE_ROADS`, [#1144](https://github.com/dheid/micropolis/issues/1144)): costs 30 a tile and
     twice the upkeep of a road, joins normal roads and crosses neither water, rails nor power lines. With cheapest routes
     and congestion costs it is the main road ([#399](https://github.com/dheid/micropolis/issues/399)): a step onto it
