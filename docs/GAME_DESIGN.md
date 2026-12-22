@@ -106,6 +106,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
     first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
     no fixed answer, so without the rule the query names neither.
+  - The query names two limits of growth ([#1308](https://github.com/dheid/micropolis/issues/1308), `GrowthLimits`, in
+    both modes and without changing the simulation): `LAND_VALUE_LIMITS_SIZE` for a commercial zone that is as large as
+    its land value allows and `SPARSE_NEIGHBORHOOD` for eight houses that wait for a denser neighborhood. Only a
+    powered zone with demand and without a failing trip gets them, because otherwise the remedy would not make it grow.
   - A zone grows or shrinks, never both (`CityRule.STEADY_ZONES`,
     [#1309](https://github.com/dheid/micropolis/issues/1309)): a zone whose score (demand plus place) is above 0
     never shrinks and one below 0 never grows; at exactly 0 it stays. The original lets both happen between −350 and

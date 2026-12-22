@@ -20,13 +20,15 @@ import org.junit.jupiter.api.Test
 private val SHOTS = File("build/reports/compose-shots")
 
 /**
- * Renders the card of a residential zone whose trips fail off screen and keeps the pictures in
+ * Renders the card of a zone that does not grow off screen and keeps the pictures in
  * `build/reports/compose-shots/`, so that a pull request can show them without starting the game.
  */
 class QueryCardTripCausesTest {
   private fun answer(cause: ZoneCause): ZoneAnswer {
     val zone = ZoneStatus()
-    zone.building = TileConstants.getDescriptionNumber(TileConstants.RESCLR.code)
+    val tile =
+      if (cause == ZoneCause.LAND_VALUE_LIMITS_SIZE) TileConstants.CZB else TileConstants.RESCLR
+    zone.building = TileConstants.getDescriptionNumber(tile.code)
     zone.popDensity = 1
     zone.landValue = 6
     zone.crimeLevel = 9
@@ -58,5 +60,15 @@ class QueryCardTripCausesTest {
   @Test
   fun drawsTheCardOfAZoneWithoutADestination() {
     assertThat(render(ZoneCause.NO_DESTINATION_IN_REACH)).isNotEmpty()
+  }
+
+  @Test
+  fun drawsTheCardOfAShopThatItsLandValueHoldsBack() {
+    assertThat(render(ZoneCause.LAND_VALUE_LIMITS_SIZE)).isNotEmpty()
+  }
+
+  @Test
+  fun drawsTheCardOfHousesInASparseNeighborhood() {
+    assertThat(render(ZoneCause.SPARSE_NEIGHBORHOOD)).isNotEmpty()
   }
 }

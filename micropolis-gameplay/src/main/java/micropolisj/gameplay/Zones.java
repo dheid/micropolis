@@ -10,8 +10,6 @@ package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.foundation.map.TileConstants.HHTHR;
-import static micropolisj.foundation.map.TileConstants.LHTHR;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
@@ -26,6 +24,7 @@ import micropolisj.foundation.map.BuildingInfo;
 import micropolisj.foundation.map.CityDimension;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
+import micropolisj.gameplay.overlay.GrowthLimits;
 import micropolisj.gameplay.overlay.GrowthRateMap;
 import org.jspecify.annotations.Nullable;
 
@@ -192,19 +191,6 @@ public final class Zones {
 
   /** Counts the single houses that make up the population of an empty residential zone. */
   public int countHouses(int xpos, int ypos) {
-    int count = 0;
-
-    for (int x = xpos - 1; x <= xpos + 1; x++) {
-      for (int y = ypos - 1; y <= ypos + 1; y++) {
-        if (map.testBounds(x, y)) {
-          char loc = map.getTile(x, y);
-          if (loc >= LHTHR && loc <= HHTHR) {
-            count++;
-          }
-        }
-      }
-    }
-
-    return count;
+    return GrowthLimits.countHouses(map, xpos, ypos);
   }
 }
