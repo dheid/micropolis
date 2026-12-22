@@ -166,14 +166,31 @@ The numbers come from `tiles.rc` and `SpriteKind`; look there before drawing, be
 `Canvas` covers buildings on square lots. Still to be written for a full set: edges that match their neighbors, a sheet
 of many cells, headings of sprites and numbered frames.
 
-## What did not work
+## What did not work: image models
 
-Tried on 2026-12-22 with SDXL on a local GPU, each time judged by the maintainer as not fitting:
+On 2026-12-22 the six buildings of milestone 33 were first generated with Stable Diffusion XL on a local GPU (16 GB). None
+of the pictures was usable; the maintainer's verdict was that they did not fit the original even remotely. Do not repeat
+these attempts without a new reason, such as a model trained on this projection.
 
-- **A pixel-art LoRA on SDXL**: fantasy villages; it knows neither a solar power plant nor this projection.
-- **SDXL without it, then reduced to 48 pixels**: recognizable but blurry, isometric angle, far too many details.
-- **A sketch in the right projection as input**: the model turns walls into frontal facades.
-- **The same seed or all buildings on one sheet**: helps the colors a little, not the angle.
+Common to all: `stabilityai/stable-diffusion-xl-base-1.0` with the VAE `madebyollin/sdxl-vae-fp16-fix`, 1024 × 1024
+pixels, 28 steps (36 with a sketch), guidance 6.5 to 7.5, six to eight seeds per building; then averaged down to 46 × 46,
+sharpened, each pixel set to the nearest color of the palette, and framed.
 
-An image model can serve for ideas. If one is used for a picture that ships, `SOURCES.md` names the model and its
-license.
+|                                       Attempt                                        |                                                    Result                                                    |
+|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| Text prompt with the LoRA `nerijs/pixel-art-xl` ("1989 city builder, EGA palette …") | houses of a fantasy village; no solar power plant among them; "pixels" of uneven size that match no grid     |
+| Text prompt without a LoRA ("flat vector illustration, bird's eye view …")           | recognizable buildings in good colors, but isometric or frontal, and a blur after the reduction to 48 pixels |
+| Own sketch in the right projection as input (image to image, strength 0.35 to 0.62)  | weak: hardly more than the sketch; strong: the walls turn into frontal facades and the 45 degrees are lost   |
+
+Why it failed, which holds for other image models too:
+
+- **The projection is unusual.** An undistorted roof with walls to the lower left occurs in hardly any training picture, so
+  the model drifts to isometric or frontal views, whatever the prompt says.
+- **The grid is too coarse.** 48 × 48 pixels leave about 2300 deliberate decisions. A model draws a thousand times as much
+  detail around the building, and averaging turns it into noise; a line of one pixel does not survive.
+- **Consistency cannot be prompted.** The same seed or all buildings on one sheet bring the colors closer together, but
+  neither the angle nor the light nor the size of windows and trees.
+- **Correcting costs more than drawing.** A generated picture cannot be changed in one place, a line of the program can.
+
+An image model may still serve for ideas, for example which features make a building recognizable. If one is ever used
+for a picture that ships, `SOURCES.md` names the model and its license.

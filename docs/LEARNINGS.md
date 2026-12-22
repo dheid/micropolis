@@ -539,6 +539,9 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Tools for agents
 
+- 2026-12-22 – Stable Diffusion XL, with and without a pixel-art LoRA and with an own sketch as input, produced no usable
+  building: wrong angle, far too much detail for 48 × 48 pixels, no common style – draw pictures with a program instead
+  ([DRAWING.md](DRAWING.md#what-did-not-work-image-models) has the settings and the reasons).
 - 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
   reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
   `NO TEST MATCHED --tests` means a green build that checked nothing.
