@@ -38,8 +38,8 @@ class GraphTrafficTest {
   }
 
   @Test
-  void offersTrafficAsTheSeventhCurveInTheModernMode() {
-    assertThat(board.view().available()).hasSize(7).endsWith(GraphData.TRAFFIC);
+  void offersTrafficAfterTheSixClassicCurvesInTheModernMode() {
+    assertThat(board.view().available()).containsSequence(GraphData.POLLUTION, GraphData.TRAFFIC);
   }
 
   @Test

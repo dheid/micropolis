@@ -20,6 +20,8 @@ import micropolisj.presentation.client.graph.PlotArea
 
 private const val OPAQUE = 0xFF000000.toInt()
 private const val CURVE_WIDTH_DP = 2f
+// the power curve is heavier besides its long dashes, so that it shows in grayscale
+private const val POWER_WIDTH_DP = 3.5f
 private const val QUARTERS = 4
 private const val GRID_ALPHA = 0.12f
 private const val FRAME_ALPHA = 0.3f
@@ -59,7 +61,11 @@ internal fun dashOf(data: GraphData): List<Float>? =
     GraphData.CRIME -> listOf(5f, 2f)
     GraphData.POLLUTION -> listOf(1f, 2f)
     GraphData.TRAFFIC -> listOf(6f, 2f, 1f, 2f, 1f, 2f)
+    GraphData.POWER -> listOf(18f, 6f)
   }
+
+private fun widthOf(data: GraphData): Float =
+  if (data == GraphData.POWER) POWER_WIDTH_DP else CURVE_WIDTH_DP
 
 /**
  * Draws the frame, the year and quarter lines and the curves of [view] in [area], without any text:
@@ -101,7 +107,10 @@ private fun DrawScope.drawCurves(view: GraphView, colors: GraphColors, area: Plo
       path,
       colors.curves.getValue(curve.data()),
       style =
-        Stroke(CURVE_WIDTH_DP * density, pathEffect = dash?.let { PathEffect.dashPathEffect(it) }),
+        Stroke(
+          widthOf(curve.data()) * density,
+          pathEffect = dash?.let { PathEffect.dashPathEffect(it) },
+        ),
     )
   }
 }

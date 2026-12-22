@@ -30,13 +30,13 @@ private val COLUMNS =
   listOf(
     listOf(GraphData.RESPOP, GraphData.COMPOP, GraphData.INDPOP),
     listOf(GraphData.MONEY, GraphData.CRIME, GraphData.POLLUTION),
-    listOf(GraphData.TRAFFIC),
+    listOf(GraphData.TRAFFIC, GraphData.POWER),
   )
 
 /**
- * The range above the legend of the curves the city offers (six, and the traffic in the modern
- * mode) in columns: each a check box with the classic picture of the curve, its name and a swatch
- * of its line, so that color is not the only cue.
+ * The range above the legend of the curves the city offers (six, and the traffic and the power use
+ * in the modern mode) in columns: each a check box with the classic picture of the curve, its name
+ * and a swatch of its line, so that color is not the only cue.
  */
 @Composable
 internal fun GraphTools(board: GraphBoard, view: GraphView, colors: GraphColors) {

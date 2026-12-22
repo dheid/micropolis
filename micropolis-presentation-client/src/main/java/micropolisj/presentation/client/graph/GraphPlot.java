@@ -87,7 +87,7 @@ final class GraphPlot {
     int[] series = data.series(history);
     List<Double> heights = new ArrayList<>(POINTS);
     for (int step = 0; step < POINTS; step++) {
-      heights.add(series[end - step] / scale);
+      heights.add(series[end - step] / data.fullHeight(scale));
     }
     int latest = series[end - (POINTS - 1)];
     return new GraphCurve(data, heights, latest, latest - series[end]);
