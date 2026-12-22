@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.type
 import java.util.function.Consumer
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.setting.Speed
+import micropolisj.presentation.client.setting.MapLight
 import micropolisj.presentation.client.status.LongestValues
 import micropolisj.presentation.client.status.StatusBarModel
 import micropolisj.presentation.compose.Appearance
@@ -58,12 +59,14 @@ private val SPEED_KEYS =
 
 /**
  * The status bar of the main window right of the demand gauge: the [StatusBarContent] of [model].
- * [onOpenBudget] runs on a click on the funds or the budget icon, [onChoose] on a click on a speed.
+ * [onOpenBudget] runs on a click on the funds or the budget icon, [onChoose] on a click on a speed
+ * and [onChooseLight] on one on the light of the map.
  */
 public class StatusBar(
   private val model: StatusBarModel,
   private val onOpenBudget: Runnable,
   private val onChoose: Consumer<Speed>,
+  private val onChooseLight: Consumer<MapLight>,
   theme: InterfaceTheme,
   zoom: Float,
 ) : Appearance {
@@ -75,7 +78,13 @@ public class StatusBar(
   internal fun Content(demand: @Composable () -> Unit) {
     InterfaceScale(currentZoom) {
       MicropolisTheme(currentTheme) {
-        StatusBarScreen(model, { onOpenBudget.run() }, { onChoose.accept(it) }, demand)
+        StatusBarScreen(
+          model,
+          { onOpenBudget.run() },
+          { onChoose.accept(it) },
+          { onChooseLight.accept(it) },
+          demand,
+        )
       }
     }
   }
@@ -96,6 +105,8 @@ private data class StatusReading(
   val gameLevel: String,
   val population: String,
   val speed: Speed,
+  val light: MapLight,
+  val lightChangeable: Boolean,
   val batterySaving: Boolean,
   val progress: ProgressTexts?,
 )
@@ -105,6 +116,7 @@ internal fun StatusBarScreen(
   model: StatusBarModel,
   onOpenBudget: () -> Unit,
   onChoose: (Speed) -> Unit,
+  onChooseLight: (MapLight) -> Unit = {},
   demand: @Composable () -> Unit = {},
 ) {
   val reading by
@@ -121,6 +133,8 @@ internal fun StatusBarScreen(
           it.gameLevel,
           it.population,
           it.speed,
+          it.light,
+          it.isLightChangeable,
           it.isBatterySaving,
           it.progress
             .map { next -> ProgressTexts(next.label, next.value, next.description, next.share) }
@@ -163,9 +177,32 @@ internal fun StatusBarScreen(
     speeds,
     Modifier.speedKeys(onChoose),
     demand,
-    onOpenBudget = onOpenBudget,
+    lightChoices(reading.light, reading.lightChangeable, onChooseLight),
+    onOpenBudget,
   )
 }
+
+// the order of the day, which starts with following the clock
+private val LIGHTS =
+  listOf(
+    MapLight.TIME_OF_DAY to LightIcon.CLOCK,
+    MapLight.DAY to LightIcon.SUN,
+    MapLight.NIGHT to LightIcon.MOON,
+  )
+
+@Composable
+private fun lightChoices(
+  shown: MapLight,
+  changeable: Boolean,
+  onChoose: (MapLight) -> Unit,
+): LightChoices =
+  LightChoices(
+    guiText("light"),
+    LIGHTS.map { (light, icon) ->
+      LightChoice(guiText("light.${light.name}"), icon, light == shown) { onChoose(light) }
+    },
+    if (changeable) "" else guiText("light.needs_modern"),
+  )
 
 // gain and loss are told apart by the direction of the arrow, not by color
 private fun arrow(trend: Int): String =
