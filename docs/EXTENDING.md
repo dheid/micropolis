@@ -76,7 +76,7 @@ Tiles and pictures:
 2. `TileConstants`: the center constant. Ranges of numbers there (`isArsonable`, `isVulnerable`) end at `LASTZONE`, so
    the member tiles of a building larger than one tile must be added to them, or they survive fire and earthquake. The
    center needs nothing: `isZoneAny` and `isConstructed` count every number from the zones up.
-3. Pictures in `game-images/tiles/` (16 px per tile) and `game-images/icons/` (`ic<name>.png`, `ic<name>hi.png`,
+3. Pictures, drawn as [DRAWING.md](DRAWING.md) describes, in `game-images/tiles/` (16 px per tile) and `game-images/icons/` (`ic<name>.png`, `ic<name>hi.png`,
    `ic<name>flat.png`), each with a row in [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md).
    The unselected icon has the checkerboard of the originals, and `tools/flatten_tool_icons.py` writes the flat one from it
    (`FlatToolIconsTest` checks the pair).

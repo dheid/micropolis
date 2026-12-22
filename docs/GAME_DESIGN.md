@@ -352,7 +352,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
 
 ## Checking classic assets
 
-New assets of the classic mode are checked against the existing ones:
+New assets of the classic mode are checked against the existing ones (the measured style and how to draw in it:
+[DRAWING.md](DRAWING.md)):
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|
