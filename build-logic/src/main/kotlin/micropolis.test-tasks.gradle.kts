@@ -1,6 +1,7 @@
 // Configuration of the Test tasks (JUnit Platform, forks, heap, JVM arguments, headless, logging)
 // for every module with tests (#721, #770). It applies no plugin, because the Java modules get the
 // java plugin from micropolis.testing and the Kotlin Multiplatform module rejects it.
+import java.time.Duration
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
@@ -73,13 +74,20 @@ tasks.withType<Test>().configureEach {
   // lets --tests pick a class of one module
   filter.isFailOnNoMatchingTests = false
   testLogging {
-    events("failed")
+    // Gradle counts the test it stopped at the time limit of the task as skipped
+    events("failed", "skipped")
     exceptionFormat = TestExceptionFormat.FULL
   }
-  // every fuzzing run searches new inputs, so an earlier result never stands in for it
   if (fuzzing) {
+    // every fuzzing run searches new inputs, so an earlier result never stands in for it
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
+  } else {
+    // A test that hangs fails instead of looking like a slow build (docs/BUILD.md, "Tests that
+    // hang"). JUnit interrupts it; the limit of the task ends the ones that ignore that.
+    systemProperty("junit.jupiter.execution.timeout.default", "5 m")
+    systemProperty("junit.jupiter.execution.timeout.mode", "disabled_on_debug")
+    timeout = Duration.ofMinutes(10)
   }
 }
 
