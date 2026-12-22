@@ -25,6 +25,18 @@ class CityMapBuildFeedbackTest {
     reduced: Boolean = false,
     gpu: Boolean = true,
     tool: MicropolisTool = MicropolisTool.RESIDENTIAL,
+  ): IntArray =
+    drawn.getOrPut(listOf(millis, on, running, reduced, gpu, tool)) {
+      draw(millis, on, running, reduced, gpu, tool)
+    }
+
+  private fun draw(
+    millis: Int,
+    on: Boolean,
+    running: Boolean,
+    reduced: Boolean,
+    gpu: Boolean,
+    tool: MicropolisTool,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
@@ -44,7 +56,8 @@ class CityMapBuildFeedbackTest {
     return result
   }
 
-  private val withoutSwitch: IntArray by lazy { pixels(millis = 100, on = false) }
+  private val withoutSwitch: IntArray
+    get() = pixels(millis = 100, on = false)
 
   @Test
   fun `draws dust and a bounce right after a zone was built`() {
@@ -87,5 +100,10 @@ class CityMapBuildFeedbackTest {
   @Test
   fun `draws dust for a stroke of road`() {
     assertThat(pixels(millis = 100, tool = MicropolisTool.ROADS)).isNotEqualTo(withoutSwitch)
+  }
+
+  private companion object {
+    // several tests compare with the same picture, so each is drawn only once
+    val drawn = mutableMapOf<List<Any>, IntArray>()
   }
 }
