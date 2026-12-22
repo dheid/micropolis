@@ -11,7 +11,7 @@ import sv from '../manual/sv/meta.mjs';
 import zhCn from '../manual/zh-cn/meta.mjs';
 
 /** The chapters in reading order; the names of the files in src/manual/<language>/ and of the pages. */
-export const CHAPTER_SLUGS = ['getting-started', 'controls', 'mechanics', 'world', 'modern-mode', 'tips'];
+export const CHAPTER_SLUGS = ['getting-started', 'controls', 'mechanics', 'world', 'modern-mode', 'how-it-thinks', 'tips'];
 
 /** The language of the source text and the fallback of every other one; its pages have no language prefix. */
 export const SOURCE_LANGUAGE = 'en';

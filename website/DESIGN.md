@@ -33,7 +33,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   from the positions in `src/lib/windowMarkers.mjs`, and the legend per language is `LEGENDS` in `src/lib/shots.mjs`
   (English where a language has none). After retaking `window.webp`, move the markers and run `npm run pictures --
   --placeholders` to look at the result. Keep the screenshots lossless WebP, no other binary files.
-- **Manual**: a hub and six chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
+- **Manual**: a hub and seven chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
   is the Astro file `src/manual/<language>/<chapter>.astro`; `src/pages/` only holds the routes, and `src/lib/manual.mjs` the chapter and
   language lists. English is the source and the fallback, and `npm test` fails when a language lacks a chapter or changes a heading,
   table, link or picture. The chapters are written from the engine code and reached from the *Guide* link of the header. The tool icons are the

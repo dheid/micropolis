@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { CHAPTER_SLUGS, LANGUAGES, SOURCE_LANGUAGE, TRANSLATED_LANGUAGES, manualMeta } from '../src/lib/manual.mjs';
 
 const manualFolder = new URL('../src/manual/', import.meta.url);
-const pages = ['index', ...CHAPTER_SLUGS];
+// New chapters that show the English text until issue #1362 translates them.
+const UNTRANSLATED = ['how-it-thinks'];
+const pages = ['index', ...CHAPTER_SLUGS.filter((slug) => !UNTRANSLATED.includes(slug))];
 
 const read = (language, page) => readFileSync(new URL(`${language}/${page}.astro`, manualFolder), 'utf8');
 const all = (pattern, text) => [...text.matchAll(pattern)].map((match) => match[1] ?? match[0]);

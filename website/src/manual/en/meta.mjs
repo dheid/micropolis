@@ -39,6 +39,11 @@ export default {
       description:
         'The map effects of the modern mode of Micropolis: light that follows the clock, shadows, water, fire and disaster effects, the effect quality, what needs a graphics card, photo mode and the living title screen.',
     },
+    'how-it-thinks': {
+      title: 'How the model thinks',
+      summary: 'What the simulation assumes, where it exaggerates and which switch changes it.',
+      description: 'The assumptions behind the Micropolis city simulation: jobs, taxes, traffic, land value, pollution and more, what is exaggerated and which rule changes it.',
+    },
     tips: {
       title: 'Tips, FAQ and credits',
       summary: 'Beginner tips, troubleshooting, answers, support and the credits.',
