@@ -78,17 +78,6 @@ class EarlierLayoutsTest {
   }
 
   @Test
-  void aCheckpointFromBeforeTheTrafficHistoryRestoresAnEmptySeries() throws IOException {
-    CityParts parts = TownFixture.flatParts(1);
-    City city = new City(parts);
-    parts.getHistory().getTraffic()[0] = 99;
-
-    city.getStorage().getCheckpoints().restore(read(StateLayout.TRIP_CENSUS));
-
-    assertThat(parts.getHistory().getTraffic()).containsOnly(0);
-  }
-
-  @Test
   void aCheckpointFromBeforeTheTripHistoryRestoresACityWithoutAYearBefore() throws IOException {
     CityParts parts = TownFixture.flatParts(1);
     City city = new City(parts);

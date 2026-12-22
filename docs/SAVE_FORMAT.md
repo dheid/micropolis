@@ -135,13 +135,23 @@ last and appends zero bytes where the file would otherwise be 27,248 to 27,264 b
 
 ### `TRAF`: the traffic history
 
-The series of the traffic graph has 240 values, the oldest first, as the other series of the history. The classic
+The series of the traffic graph has 240 values, the newest first, as the other series of the history. The classic
 layout has no room for it, so the section holds 240 unsigned bytes, 0 to 255 each.
 
 The writer writes the section only when one value is not 0, so that a classic city and a new city keep the bytes they
 always had. It comes before the chronicle, which stays last. A file without the section loads with an empty series.
 The loader rejects a section shorter than 240 bytes as damaged and ignores what follows the 240 values. Releases before
 the section skip it (a new section keeps the format version), so they load the city without its curve.
+
+### `POWR`: the power history of the modern mode
+
+The history keeps the share of the power capacity in use at every census, 240 percentages with the newest first, as the
+other series. The section holds 240 unsigned bytes, 0 to 100 each.
+
+The writer writes the section only for a city of the modern mode and only when one value is not 0, so that a classic
+city keeps the bytes it always had. It comes before the chronicle. A file without the section loads with an empty series.
+The loader rejects a section shorter than 240 bytes as damaged, reads values above 100 as 100 and ignores what follows
+the 240 values. Releases before the section skip it.
 
 ### `LOAN`: the loan of the modern mode
 
@@ -287,6 +297,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 11     | `COASTAL_SEAPORTS` | The count of the seaports that touch water (#1399)                   |
 | 12     | `POWER_SUPPLY`     | The capacity of the power plants and its use (#1286)                 |
 | 13     | `DEMAND_BRAKES`    | What holds the demand of each zone kind back (#1292)                 |
+| 14     | `POWER_HISTORY`    | The series of the power use in the history (#1288)                   |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

@@ -18,6 +18,7 @@ import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.statistics.History;
+import micropolisj.gameplay.view.PowerSupply;
 
 /** Writes the census of a city into its history, which the graphs show. */
 final class HistoryRecorder {
@@ -47,6 +48,7 @@ final class HistoryRecorder {
   private final OverlayScans scans;
   private final SimulationClock clock;
   private final CityMap map;
+  private final PowerSupply power;
 
   /** Crime and pollution as the history shows them, following the averages slowly. */
   @Getter(AccessLevel.PACKAGE)
@@ -62,6 +64,7 @@ final class HistoryRecorder {
     scans = parts.getScans();
     clock = parts.getClock();
     map = parts.getMap();
+    power = parts.getPowerGrid();
   }
 
   /** Records the census collected in this cycle in the short-term history. */
@@ -80,6 +83,8 @@ final class HistoryRecorder {
     // no ramp: the average of the whole map is smooth, and a ramp would hide a relief for months
     history.getTraffic()[0] = Math.min(MAX_VALUE, scans.measureTrafficAverage());
 
+    history.getPower()[0] = power.getPowerUsePercent();
+
     history.getMoney()[0] =
         Math.clamp(budget.getCashFlow() / CASH_FLOW_SCALE + NO_CASH_FLOW, 0, MAX_VALUE);
     history.setCityTime(clock.getCityTime());
@@ -97,6 +102,7 @@ final class HistoryRecorder {
     history.getCrime()[LONG_TERM_START] = history.getCrime()[0];
     history.getPollution()[LONG_TERM_START] = history.getPollution()[0];
     history.getTraffic()[LONG_TERM_START] = history.getTraffic()[0];
+    history.getPower()[LONG_TERM_START] = history.getPower()[0];
     history.getMoney()[LONG_TERM_START] = history.getMoney()[0];
   }
 
@@ -115,6 +121,7 @@ final class HistoryRecorder {
       history.getCrime()[i + 1] = history.getCrime()[i];
       history.getPollution()[i + 1] = history.getPollution()[i];
       history.getTraffic()[i + 1] = history.getTraffic()[i];
+      history.getPower()[i + 1] = history.getPower()[i];
       history.getMoney()[i + 1] = history.getMoney()[i];
     }
   }

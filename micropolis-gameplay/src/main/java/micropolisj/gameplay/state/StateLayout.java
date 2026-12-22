@@ -52,10 +52,13 @@ public enum StateLayout {
   POWER_SUPPLY(12),
 
   /** Adds what holds the demand of each zone kind back (#1292). */
-  DEMAND_BRAKES(13);
+  DEMAND_BRAKES(13),
+
+  /** Adds the series of the power use in the history of the city (#1288). */
+  POWER_HISTORY(14);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = DEMAND_BRAKES;
+  public static final StateLayout CURRENT = POWER_HISTORY;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

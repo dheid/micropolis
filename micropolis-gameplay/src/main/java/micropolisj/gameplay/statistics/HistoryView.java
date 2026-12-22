@@ -19,4 +19,7 @@ public interface HistoryView {
   int[] getPollution();
 
   int[] getTraffic();
+
+  /** The share of the power capacity in use in percent, 0 to 100. */
+  int[] getPower();
 }
