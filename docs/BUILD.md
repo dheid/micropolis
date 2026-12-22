@@ -18,7 +18,6 @@ measure it, what was measured, and the settings that look removable but are not.
   `micropolis.test-tasks` (the `Test` tasks) and `micropolis.formatting` (Spotless). The Kotlin plugins apply none of
   the Java ones, because those apply the `java` plugin, which Kotlin Multiplatform rejects. Build files stay
   declarative; real build logic belongs in a tested Java class.
-- A build cache entry is found by its inputs, without the checkout path; the entries are in `~/.gradle/caches/build-cache-1`.
 - The compiler is forked (`options.isFork`): the Error Prone plugin then gives it the `--add-exports` it needs itself,
   which `org.gradle.jvmargs` would repeat by hand and force on the whole Gradle daemon.
 - Test fakes that other modules use live in `src/testFixtures` (plugin `java-test-fixtures`; foundation, client,
@@ -47,6 +46,7 @@ measure it, what was measured, and the settings that look removable but are not.
   `./gradlew :micropolis-presentation-compose:lintAndroidMain :micropolis-presentation-compose:lint`;
   the CI job `Android check` does too, together with `:micropolis-presentation-compose:lint` (the JVM code) and the
   tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
+- A build cache entry is found by its inputs, without the checkout path; the entries are in `~/.gradle/caches/build-cache-1`.
 
 ### How to add a module
 
