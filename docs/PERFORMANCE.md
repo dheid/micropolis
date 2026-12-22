@@ -101,12 +101,27 @@ Rules:
     the next picture reads only the places that hold a zone center again, and it is uploaded only when a pixel
     differs. A loop is computed in the shader from its tile, its phase and the frame (the table of the loops), so the next
     images upload nothing; a looping tile costs one more read per tap than a still one.
-  - The large map is drawn in one canvas per group of passes (`MapGroup` in `compose.map.layers`: tiles, ground and
-    shadows, moving lights, planned tiles, cars and sprites, high clouds, marks), each with a graphics layer of its own,
+  - The large map is drawn in one canvas per group of passes (`MapGroup` in `compose.map.layers`: tiles, ground
+    shadows, drifting shade, moving lights, planned tiles, cars and sprites, high clouds, marks), each with a graphics layer of its own,
     so that a tick of a clock runs the draw code of its group only; without a layer of its own, invalidating one draw
     node reruns every one that shares the layer. The layers keep the recorded drawing and are no offscreen pictures, so
     the blend modes still work across groups. A scroll, a zoom, the light of the day and an earthquake redraw all
-    groups. This saves recording work on the CPU; the GPU still draws every layer in every frame. The saving has not been measured.
+    groups. The GPU replays the recorded passes of every layer in every frame, except those kept as textures (next point).
+  - With a GPU a group that rests (`MapGroup.isKeepable`: the tiles and the shadows of the ground) is kept as textures
+    (`KeptPicture`), so that a frame that moves only cars, sprites or particles runs neither the tile shader nor the
+    contact shadows again. `LayerRest` keeps a group only if its last drawing is at least 100 ms old, because a texture
+    that changes in every frame costs more than none: at normal speed the loops step every 125 ms and are kept in
+    between, at fast speed, while a loop blends (tiles) or the water glitters (ground) and during a scroll the group is
+    drawn directly. After a scroll in a paused game it stays so until its next change. A keepable group may only draw
+    with source-over or blend with what it drew itself, so the ground variation (soft light) belongs to the tiles. The
+    textures are at most 1024 pixels wide and high, because Skia shrinks, and so blurs, a picture shader of more than
+    about 2048 × 2048 pixels in area. Measured with a test program and a heavy shader on Skia's OpenGL backend (llvmpipe,
+    1000 × 700, 2026-12-22): 38 ms for a frame that replays the shader, 0.6 ms from the texture, 40 ms if the picture
+    changes in every frame. The saving in the game on a real GPU has not been measured.
+  - The lights that are added to the map (fire, radiation, lamps, their reflection) are summed in one shader and blended
+    in one pass (`drawAddedLights`), so a new additive light joins that sum instead of drawing a pass of its own.
+  - The atlases of the four phases of the day are built in the background once the map shows the light of the day
+    (`LightAtlases`), so that no frame waits for the atlas of a new phase; `TileSheets` may be used from any thread.
   - A scroll composes nothing of the large map: the view is read while drawing, in `derivedStateOf`, or in a small
     composable that alone depends on it (the particles, the card of a queried zone).
   - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile

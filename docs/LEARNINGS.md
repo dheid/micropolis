@@ -247,7 +247,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – Each group of passes of the large map (`MapGroup`, `drawGroup` in `MapDrawing.kt`) has a graphics layer of
   its own and draws again only for the state it reads: what a pass reads that is no state goes into `observe` of `CityMap`,
   or the game shows a stale picture while a test that draws with `rendered` (one canvas) looks right. In Compose an
-  invalidated draw node runs every other one that shares its graphics layer.
+  invalidated draw node runs every other one that shares its graphics layer. `CompositingStrategy.Offscreen` caches nothing
+  on the desktop (a `saveLayer` in every frame); a `Picture` drawn as a shader does (`KeptPicture`).
 - 2026-12-20 – A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change,
   because `setTilePower` reports no tile: `CityMapState.showDate` reads the light picture anew each date.
 - 2026-12-20 – `GroundMask` takes the function that says which tile counts (`maskOf`, natural ground by default), so a
@@ -476,7 +477,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – A map layer with a new tint takes about 70 ms to build in a test JVM (the atlas alone 4–12 ms warm, the
   rest is drawing the chunks), so a tint that changes with the time of the day would stutter at fast speed; the light of the
   day is mixed in the tile shader between the cached atlases of the four phases (`MapLayer.lightAtlas`, `lightMix`), which
-  costs no layer and no atlas per step (#1204)
+  costs no layer and no atlas per step (#1204); the four are built in the background (`LightAtlases`)
 - 2026-12-21 – `ScanAllocationTest` passed in full builds (cache, other forks warming the JIT) for several merges while
   it failed alone: a `new CityLocation` per plant and an unmodifiable view with its iterator per bridge allocated in
   every scan (#1321 to d78f8324) – after a change to the map scan run it alone with `-p micropolis-gameplay test

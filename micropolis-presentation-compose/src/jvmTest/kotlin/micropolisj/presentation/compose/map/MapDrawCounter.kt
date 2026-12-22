@@ -9,6 +9,7 @@ internal class MapDrawCounter : MapProbe {
     private set
 
   private val drawn = mutableListOf<MapGroup>()
+  private val keptGroups = mutableListOf<MapGroup>()
 
   override fun composed() {
     compositions++
@@ -18,11 +19,20 @@ internal class MapDrawCounter : MapProbe {
     drawn.add(group)
   }
 
+  override fun kept(group: MapGroup) {
+    keptGroups.add(group)
+  }
+
+  /** The groups kept as textures since the last call of [forget]. */
+  val kept: Set<MapGroup>
+    get() = keptGroups.toSet()
+
   /** The groups drawn since the last call of [forget]. */
   val groups: Set<MapGroup>
     get() = drawn.toSet()
 
   fun forget() {
     drawn.clear()
+    keptGroups.clear()
   }
 }

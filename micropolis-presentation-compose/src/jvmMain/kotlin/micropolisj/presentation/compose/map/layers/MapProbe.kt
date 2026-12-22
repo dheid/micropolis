@@ -7,6 +7,8 @@ internal interface MapProbe {
   fun composed() {}
 
   fun drew(group: MapGroup) {}
+
+  fun kept(group: MapGroup) {}
 }
 
 internal val LocalMapProbe = staticCompositionLocalOf<MapProbe> { object : MapProbe {} }
