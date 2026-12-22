@@ -16,6 +16,7 @@ import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.route.RoadlessZones;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripRoute;
 import micropolisj.gameplay.route.TripSource;
@@ -118,6 +119,11 @@ final class ZoneStatusQuery implements ZoneQuery {
     zs.setRoute(routeAt(xpos, ypos));
     zs.setCauses(causes.causesAt(xpos, ypos));
     return zs;
+  }
+
+  @Override
+  public List<CityLocation> zonesWithoutRoad() {
+    return settings.has(CityRule.ZONES_NEED_ROADS) ? new RoadlessZones(map).find() : List.of();
   }
 
   /**
