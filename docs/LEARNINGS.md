@@ -348,7 +348,7 @@ a general rule, and delete it once it is fixed or no longer true.
   after a new test run `-p <module> pmdTest` at once, and put a new behavior group into a test class of its own.
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` flags a constructor that stores a collaborator with `set*`/`toggle`-like methods;
   keep only the actions instead (`MenuActions`: a map of method references by key), and read the findings in
-  `<module>/build/reports/spotbugs/main.html` – `quick-check.sh` now prints the failed SpotBugs task.
+  `<module>/build/reports/spotbugs/main.txt`, which `quick-check.sh` prints.
 - 2026-12-18 – SpotBugs `EI_EXPOSE_REP2` also fires for the private setters that Kotlin generates for delegated properties
   (`by mutableStateOf`) – keep `MutableState` fields instead of delegates in classes that store collaborators.
 - 2026-12-18 – The root package `micropolisj.presentation.compose` is at the 30-class limit of `PackageStructureTest`, so one
@@ -477,8 +477,8 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Tools for agents
 
-- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` runs PMD and SpotBugs, prints the PMD
-  findings as `file: line rule` and then the tests (and the coverage gate, without `--tests`) of one module, with
+- 2026-12-17 – `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` lets Error Prone fix the mechanical
+  findings, prints the others of the compiler, PMD and SpotBugs and then runs the tests (and the coverage gate, without `--tests`) of one module, with
   `--arch` also the architecture tests of distribution – run it after each larger step
   instead of waiting for `build`. The Kotlin compose module has no PMD or `test` task, so the script runs its `build`.
 - 2026-12-14 – Spotless' Markdown formatter (flexmark) breaks YAML front matter (it turns the closing `---` into a

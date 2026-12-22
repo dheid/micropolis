@@ -60,7 +60,8 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 ## 4. Check everything the change affects (section 3)
 
 Right after a new class and its test, run `.claude/scripts/quick-check.sh <module>`: it shows the PMD findings (`TooManyMethods`
-in tests, `AccessorNaming`, …) in seconds instead of after the `build` of the module. Add `--arch` after a new class, package or
+in tests, `AccessorNaming`, …) in seconds instead of after the `build` of the module. It prints every finding of the compiler,
+PMD and SpotBugs, so fix all of them before the next call; the rules broken most often are in AGENTS.md, section 5.3a. Add `--arch` after a new class, package or
 `module-info.java` change, so that the architecture tests of distribution (cycles, `CityPartsArchitectureTest`,
 `LayersArchitectureTest`) report at once instead of in CI.
 
@@ -80,7 +81,7 @@ module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has
 A `build` prints a lot, so keep only what matters; the pipe hides the exit status, so read the `BUILD` line:
 
 ```bash
-{ <command above>; } 2>&1 | grep -E 'FAILED|warning|BUILD|Rule violated' | tail -30
+{ <command above>; } 2>&1 | grep -E '\.java:[0-9]+:|FAILED|warning|BUILD|Rule violated' | sort -u | head -80
 ```
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).

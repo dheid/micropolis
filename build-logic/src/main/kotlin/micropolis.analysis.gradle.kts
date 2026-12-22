@@ -29,7 +29,11 @@ spotbugs {
 // only the main code (AGENTS.md section 3)
 tasks.named("spotbugsTest") { enabled = false }
 
-tasks.withType<SpotBugsTask>().configureEach { reports.create("html") { required = true } }
+tasks.withType<SpotBugsTask>().configureEach {
+  reports.create("html") { required = true }
+  // one line per finding, for quick-check.sh
+  reports.create("text") { required = true }
+}
 
 // a finding fails the build before the tests of the module run; no
 // dependency, so that "test" alone analyzes nothing
