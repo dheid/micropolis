@@ -166,6 +166,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     their power and the farthest ones go dark, instead of a district in the middle, which the line-by-line walk of the
     original switches off. Returning to a branch costs no tile of power either. A grid with enough power is powered as
     before.
+  - Each power grid lives on its own plants (`CityRule.SEPARATE_POWER_GRIDS`,
+    [#1409](https://github.com/dheid/micropolis/issues/1409)): a plant feeds only the grid it is connected to, instead of
+    all plants of the city filling one pool for all grids, so that a plant connected to nothing helps nobody and one
+    district cannot use up the power of another. Each grid that is short darkens its own far end. It has an effect only
+    together with `CityRule.NEAREST_POWER_FIRST`.
   - Public buildings are valued (`CityRule.VALUED_PUBLIC_BUILDINGS`,
     [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
     to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule

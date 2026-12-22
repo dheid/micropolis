@@ -53,6 +53,7 @@ public enum RuleGroup {
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
               CityRule.NEAREST_POWER_FIRST,
+              CityRule.SEPARATE_POWER_GRIDS,
               CityRule.POWER_FLOWS_AT_ONCE,
               CityRule.ZONES_NEED_ROADS);
       case CITY_SERVICES ->

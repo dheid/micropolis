@@ -21,6 +21,8 @@ class NearestPowerFirstPlantsTest {
     City city = new City(parts);
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.NEAREST_POWER_FIRST, /* on= */ true);
+    // the tests give the capacity and list plants that are not on the map
+    parts.getSettings().switchRule(CityRule.SEPARATE_POWER_GRIDS, /* on= */ false);
     TownFixture.buildOk(city, MicropolisTool.WIRE, PLANT + 1, PLANT);
     grid.addPlant(PLANT, PLANT);
   }

@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
  * at most 64 rules fit.
  */
 @RequiredArgsConstructor
+// One constant per rule, and a new rule always adds one: the rules are one closed set, stored as
+// the bits of one number and listed by values(), so splitting the enum would only split that set.
+@SuppressWarnings("PMD.ExcessivePublicCount")
 public enum CityRule {
   /** Roads and rails that a power line crosses decay like the others and leave the line (#438). */
   DECAYING_POWER_CROSSINGS(0),
@@ -114,6 +117,13 @@ public enum CityRule {
    * goes dark (#1315).
    */
   NEAREST_POWER_FIRST(25),
+
+  /**
+   * Every power grid lives on the plants that are connected to it, instead of all grids sharing the
+   * capacity of all plants of the city (#1409). It has an effect only together with {@link
+   * #NEAREST_POWER_FIRST}, because only that walk treats all plants of a grid alike.
+   */
+  SEPARATE_POWER_GRIDS(45),
 
   /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
   VALUED_PUBLIC_BUILDINGS(23),
