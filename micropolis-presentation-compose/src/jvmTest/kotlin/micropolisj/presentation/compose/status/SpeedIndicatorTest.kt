@@ -108,7 +108,7 @@ class SpeedIndicatorTest {
     show()
 
     assertThat(pixels().below(bounds("Slow")))
-      .isEqualTo(speedTrack(micropolisColorScheme(InterfaceTheme.LIGHT)))
+      .isEqualTo(segmentTrack(micropolisColorScheme(InterfaceTheme.LIGHT)))
   }
 
   @Test
