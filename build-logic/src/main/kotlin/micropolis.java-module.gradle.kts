@@ -77,6 +77,7 @@ tasks.withType<JavaCompile>().configureEach {
   // Lombok uses sun.misc.Unsafe; allowed so that the compiler does not warn
   options.isFork = true
   options.forkOptions.jvmArgs!!.add("--sun-misc-unsafe-memory-access=allow")
+  options.forkOptions.jvmArgs!!.add(WITHOUT_C2)
   // the flags of the -Xplugin:ErrorProne argument; the plugin adds -XDcompilePolicy,
   // --should-stop and, forking the compiler, the JDK flags of the build
   options.errorprone {

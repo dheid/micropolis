@@ -30,6 +30,7 @@ import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.SpriteView
 import micropolisj.gameplay.City
+import micropolisj.gameplay.checkpoint.CityCheckpoint
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapMotion
@@ -63,11 +64,22 @@ internal object StoppedTimer : Scheduler {
   override fun repeat(delayMillis: Int, action: Runnable): ScheduledTask = ScheduledTask {}
 }
 
+/** The city of [builtCity], simulated once for all tests of a JVM, because about 90 of them ask. */
+private val BUILT_CITY: CityCheckpoint by lazy { builtCity {}.storage.checkpoints.capture() }
+
+/** A city with a power plant and a zone without power, the same on every run. */
+internal fun builtCity(): City {
+  val city = City(Random(7))
+  city.settings.toggleDisasters()
+  city.storage.checkpoints.restore(BUILT_CITY)
+  return city
+}
+
 /**
- * A city with a power plant and a zone without power, the same on every run; [watch] gets it before
- * anything is built, so that a map can follow it from the start.
+ * The same city; [watch] gets it before anything is built, so that a map can follow it from the
+ * start.
  */
-internal fun builtCity(watch: (City) -> Unit = {}): City {
+internal fun builtCity(watch: (City) -> Unit): City {
   val city = City(Random(7))
   city.settings.toggleDisasters()
   watch(city)
