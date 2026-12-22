@@ -121,10 +121,12 @@ settings) did not change is not run again. Read the task lines of the output: `U
 `build/` are still valid, `FROM-CACHE` means they were restored from `~/.gradle/caches/build-cache-1`, which all
 worktrees share (the keys hold no checkout path; keep absolute paths out of task inputs). **Both are real results**, not
 skipped work: a cached test run is the result of the same tests on the same code, and a cached PMD run found what it
-found. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
-`--rerun-tasks`; `--no-build-cache` ignores the cache. A change to something Gradle does not see as an input (a system
+found. So **use the build cache everywhere** (maintainer decision): no `--no-build-cache`, `--rerun-tasks` or `clean` in
+a normal or final build, because they only repeat work; they are for measuring a build and for one that behaves
+inexplicably. Force a task with `--rerun` (`./gradlew -p micropolis-gameplay test --rerun`) and everything with
+`--rerun-tasks`. A change to something Gradle does not see as an input (a system
 library, a file read at run time) needs one of these. In CI, the Linux and Windows jobs of `main` save their outputs,
-which the next push and pull requests restore, so they rerun only what a change affects; the nightly run, macOS and
+which the next push and pull requests restore, so they rerun only what a change affects; macOS uses the cache on the disk of the MacBook, and the nightly run and
 releases run everything ([docs/BUILD.md](docs/BUILD.md#gradle-ci-caches)). `./gradlew --stop` also kills the builds of other
 sessions, because one daemon serves all checkouts, so use it only when no other build runs.
 
@@ -158,6 +160,11 @@ gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
   "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
 awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
 ```
+
+**Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
+give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
+them in parallel), never run `spotlessApply` before a build, which formats by itself, and write a long output to a file
+and search that instead of building again with another filter.
 
 **Formatting.** Every local build runs `spotlessApply` before the compiler (a test run too), so **every build
 reformats** Java, Kotlin and Markdown files; CI (environment variable `CI`) only runs `spotlessCheck`, so that drift

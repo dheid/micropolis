@@ -1,4 +1,6 @@
 // Spotless (#724).
+import com.diffplug.spotless.LineEnding
+
 plugins { id("com.diffplug.spotless") }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -36,6 +38,9 @@ fun files(pattern: String) =
 
 spotless {
   isEnforceCheck = ci
+  // as in .editorconfig; the default asks Git for every file while Gradle stores the configuration,
+  // so each edit of a source made the configuration cache useless
+  lineEndings = LineEnding.UNIX
   // Kotlin Multiplatform modules do not apply the java plugin, which the Java format needs
   pluginManager.withPlugin("java") {
     java {

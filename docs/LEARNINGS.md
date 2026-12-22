@@ -91,11 +91,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `micropolis-presentation-compose` (`GuiText.kt`), because `GuiStrings` exposes no base name for a locale-specific
   lookup; a public constant there would be a separate refactoring with its own tests.
 - 2026-12-17 – `lintJvm` of `micropolis-presentation-compose` (Android lint, error `RestrictedApi` for `Density.fontScale`)
-  exists only with an Android SDK, so it fails in CI but not locally – avoid restricted Compose APIs (the build
+  runs only when called by name and with an Android SDK, so it fails in CI but not in a local `build` – avoid restricted Compose APIs (the job `Android check`
   lists them in `build/reports/lint-results.html` of CI) and read the CI log with `gh run view <id> --log-failed | grep
   -A3 'Lint found'` instead of rebuilding.
 - 2026-12-20 – The Android lint of the compose module (`ModifierParameter`: a composable's `Modifier` parameter is named
-  `modifier`) fails only the CI job `Android check`, because the build finds no SDK without `ANDROID_HOME` – after adding or
+  `modifier`) fails only the CI job `Android check`, because `build` does not lint – after adding or
   changing a composable's parameters run `ANDROID_HOME=~/Android/Sdk ./gradlew :micropolis-presentation-compose:lintAndroidMain`
   (half a minute).
 

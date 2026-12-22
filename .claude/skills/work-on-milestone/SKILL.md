@@ -64,11 +64,12 @@ One branch after another, in the main checkout:
    back.
 2. Read the diff against the "Done when" list of the issue; the report is no proof. No golden image of the classic
    look may change, and nothing outside the issue.
-3. Run the build yourself in the worktree of the agent and judge it by the exit code alone, never by the report or by
-   words in the output. The tree is the one the agent built, so the build cache answers quickly:
+3. Run the build of the changed modules (and of those that use a changed API) yourself in the worktree of the agent and
+   judge it by the exit code alone, never by the report or by words in the output. The tree is the one the agent built,
+   so the build cache answers quickly; the build of all modules runs once, at the end (step 7):
 
    ```bash
-   cd <worktree> && mkdir -p build && ./gradlew build --warning-mode=fail > build/milestone-build.log 2>&1; echo "exit=$?"
+   cd <worktree> && mkdir -p build && ./gradlew :<module>:build :<module>:build --warning-mode=fail > build/milestone-build.log 2>&1; echo "exit=$?"
    ```
 4. `git merge --ff-only <branch>`. If it fails because the milestone branch moved, send the agent back with
    `SendMessage`: rebase, build, report again.
