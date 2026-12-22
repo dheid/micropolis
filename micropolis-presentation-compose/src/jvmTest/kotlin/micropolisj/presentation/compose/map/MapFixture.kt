@@ -53,6 +53,7 @@ internal object StoppedTimer : Scheduler {
  */
 internal fun builtCity(watch: (City) -> Unit = {}): City {
   val city = City(Random(7))
+  city.settings.toggleDisasters()
   watch(city)
   city.budget.totalFunds = 1_000_000
   MicropolisTool.POWERPLANT.beginStroke(city.toolTarget, 20, 24).apply()

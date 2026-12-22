@@ -17,9 +17,14 @@ public final class TownFixture {
     return new City(flatParts(seed));
   }
 
-  /** The parts of a city as {@link #flatCity} makes it. */
+  /**
+   * The parts of a city as {@link #flatCity} makes it. Disasters are switched on, unlike in a new
+   * city, so that tests and golden masters see them.
+   */
   public static CityParts flatParts(long seed) {
-    return FlatParts.drawing(new Random(seed));
+    CityParts parts = FlatParts.drawing(new Random(seed));
+    parts.getSettings().toggleDisasters();
+    return parts;
   }
 
   public static ToolResult build(City city, MicropolisTool tool, int x, int y) {

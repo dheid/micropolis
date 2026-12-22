@@ -18,6 +18,7 @@ class VisitCheckpointTest {
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, 500);
     City restored = new City(new Random(99));
+    restored.getSettings().toggleDisasters();
 
     restored.getStorage().getCheckpoints().restore(checkpoint);
     TownFixture.tick(restored, 500);
