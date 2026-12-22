@@ -39,7 +39,8 @@ import micropolisj.presentation.compose.route.RoutePath
  * busy roads of the traffic map, [flowPhase] (0 to 1) of the way through their period. With a
  * [route] the map shows the trips of the queried zone as a line over everything but the chalk. The
  * road tiles of [reach], which a station tool in hand would protect, are marked with dots. Both
- * marks are drawn in [markColor].
+ * marks are drawn in [markColor]. Each zone of [roadlessZones] carries the sign of a missing road,
+ * under these marks.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -98,4 +99,5 @@ internal class MapScene(
   val route: RoutePath? = null,
   val markColor: Color = Color.Unspecified,
   val reach: Set<CityLocation> = emptySet(),
+  val roadlessZones: List<CityLocation> = emptyList(),
 )

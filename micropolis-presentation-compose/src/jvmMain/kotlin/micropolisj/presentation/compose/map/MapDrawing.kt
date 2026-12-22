@@ -49,6 +49,7 @@ import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
+import micropolisj.presentation.compose.roadsign.drawRoadSign
 import micropolisj.presentation.compose.route.drawReach
 import micropolisj.presentation.compose.route.drawRoute
 
@@ -90,6 +91,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawHighClouds(scene)
+    drawRoadSigns(scene)
     drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
     drawNotes(scene)
@@ -124,6 +126,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
 internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawPreview(scene, pictures)
+    drawRoadSigns(scene)
     drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
     drawNotes(scene)
@@ -164,6 +167,13 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.tint,
     scene.smoothPixelArt,
   )
+}
+
+// over the sprites and the clouds, under the reach and the route
+private fun DrawScope.drawRoadSigns(scene: MapScene) {
+  for (zone in scene.roadlessZones) {
+    drawRoadSign(zone, scene.tileSize)
+  }
 }
 
 // under the route; the shown part is in pixels of the sheets

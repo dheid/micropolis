@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.time.Clock
 import java.util.Random
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
@@ -84,6 +85,12 @@ constructor(
    * Where the map asks what lies under the keyboard cursor, so that it can tell a screen reader.
    */
   public var zoneAnswers: ZoneAnswers? = null
+
+  /**
+   * Where the map asks which zones no road touches, to mark them with a sign; it asks again after
+   * the city changed.
+   */
+  public var roadlessZones: (() -> List<CityLocation>)? by mutableStateOf(null)
 
   /** How often the map was asked to take the focus. */
   internal var focusCalls: Int by mutableStateOf(0)

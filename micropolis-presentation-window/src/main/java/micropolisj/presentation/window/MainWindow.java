@@ -710,6 +710,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
     // the map tells a screen reader what a query would find under the keyboard cursor
     map.getState().setZoneAnswers(this::zoneAnswerAt);
+    map.getState().setRoadlessZones(() -> getPlayed().getZoneQuery().zonesWithoutRoad());
     return new ToolReactions(
         () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
         (x, y) -> {

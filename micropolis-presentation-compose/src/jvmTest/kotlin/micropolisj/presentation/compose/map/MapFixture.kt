@@ -172,6 +172,7 @@ internal fun sceneOf(
   route: RoutePath? = null,
   markColor: Color = Color.Unspecified,
   reach: Set<CityLocation> = emptySet(),
+  roadlessZones: List<CityLocation> = emptyList(),
 ): MapScene =
   MapScene(
     layer = layer,
@@ -225,6 +226,7 @@ internal fun sceneOf(
     route = route,
     markColor = markColor,
     reach = reach,
+    roadlessZones = roadlessZones,
   )
 
 /**

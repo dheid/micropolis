@@ -286,7 +286,7 @@ in the game world's space?
 |    Level     | Fiction | Spatial |                     In Micropolis                      |
 |--------------|---------|---------|--------------------------------------------------------|
 | Diegetic     | yes     | yes     | Traffic on roads, fire, smoke, growing buildings       |
-| Spatial      | no      | yes     | Tool preview, unpowered-zone bolt, map overlays        |
+| Spatial      | no      | yes     | Tool preview, no-power bolt, no-road sign, overlays    |
 | Meta         | yes     | no      | Screen shake during an earthquake                      |
 | Non-diegetic | no      | no      | Toolbar, funds, demand indicator, budget, graphs, news |
 

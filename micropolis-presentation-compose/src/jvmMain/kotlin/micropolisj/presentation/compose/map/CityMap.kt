@@ -97,6 +97,7 @@ import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.roadsign.RoadlessZones
 import micropolisj.presentation.compose.route.RoutePath
 
 /**
@@ -166,6 +167,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       gpu &&
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
+  val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
     remember(
       state.particles,
@@ -332,6 +334,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             flowMillis.value,
             route,
             markColor,
+            roadless.of(state.roadlessZones),
           )
         }
         ParticleLayer(
@@ -657,6 +660,7 @@ internal fun sceneOf(
   flowMillis: Int = 0,
   route: RoutePath? = null,
   markColor: Color = Color.Unspecified,
+  roadlessZones: List<CityLocation> = emptyList(),
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -716,6 +720,7 @@ internal fun sceneOf(
     route = route,
     markColor = markColor,
     reach = if (state.framing) emptySet() else tools.value.reach,
+    roadlessZones = if (state.framing) emptyList() else roadlessZones,
   )
 }
 
