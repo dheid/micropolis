@@ -138,6 +138,12 @@ public enum CityRule {
   SLOW_CITY_CENTER(26),
 
   /**
+   * A built-up district is a small center of its own: its land is valued from the zones around it,
+   * also far from the center of the city (#1398).
+   */
+  DISTRICT_CENTERS(46),
+
+  /**
    * The unemployment of the city raises the crime of every place by up to 31, so that work for the
    * residents lowers crime like a police station does (#1313).
    */

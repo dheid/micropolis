@@ -185,6 +185,23 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     shops are measured moves at most one tile per scan towards the center of mass of the zones, instead of jumping
     there. The first scan with zones of a new or loaded city (and the first after the city had none) still sets it
     directly; the checkpoint keeps whether the center is known.
+  - Built-up districts are small centers of their own (`CityRule.DISTRICT_CENTERS`,
+    [#1398](https://github.com/dheid/micropolis/issues/1398)): the original has one center, so a district far from it
+    stays poor whatever the player builds there. With the rule each land value scan counts the zones and buildings,
+    empty ones too, in each block of 8 × 8 tiles and smooths the counts once with the neighbor blocks. The count, at most
+    4, gives a district distance that replaces the distance to the city center wherever it is smaller, so no land loses
+    value and the best district stays below the main center:
+
+    | Smoothed count | Distance | Land value before terrain, pollution and crime |
+    |---:|---:|---:|
+    | 0 | 32 | 8 |
+    | 1 | 27 | 28 |
+    | 2 | 22 | 48 |
+    | 3 | 17 | 68 |
+    | 4 or more | 12 | 88 |
+
+    Residents are not counted, because a distant district stays poor and would never get any. The counts are no state,
+    and the attraction of shops still measures from the one center.
   - Unemployment raises crime (`CityRule.UNEMPLOYMENT_CRIME`,
     [#1313](https://github.com/dheid/micropolis/issues/1313)): the unemployment rating of the evaluation (0 to 255,
     `Unemployment.rating`) divided by 8 is added to the crime of every place before the police is subtracted, at most

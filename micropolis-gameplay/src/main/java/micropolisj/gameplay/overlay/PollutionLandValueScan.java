@@ -47,6 +47,7 @@ final class PollutionLandValueScan implements Checkpointed {
   private final CityMap map;
   private final PopulationDensityScan population;
   private final RailNoise railNoise;
+  private final DistrictCenters districts;
   private final RandomGenerator random;
   private final CitySettings settings;
 
@@ -82,6 +83,7 @@ final class PollutionLandValueScan implements Checkpointed {
     this.settings = settings;
     int width = map.getWidth();
     int height = map.getHeight();
+    districts = new DistrictCenters(width, height);
     pollution = new OverlayGrid(width, height, OverlayGrid.HALF);
     landValue = new OverlayGrid(width, height, OverlayGrid.HALF);
     terrain = new OverlayGrid(width, height, OverlayGrid.QUARTER);
@@ -106,6 +108,9 @@ final class PollutionLandValueScan implements Checkpointed {
    */
   void scan(OverlayView crime) {
     features.clear();
+    if (settings.has(CityRule.DISTRICT_CENTERS)) {
+      districts.find(map);
+    }
     int total = 0;
     int count = 0;
     int size = landValue.getCellSize();
@@ -193,7 +198,11 @@ final class PollutionLandValueScan implements Checkpointed {
 
   private int rate(int column, int row, int crime) {
     int size = landValue.getCellSize();
-    int value = (BASE_LAND_VALUE - population.distanceFromCenter(column, row)) * 4;
+    int distance = population.distanceFromCenter(column, row);
+    if (settings.has(CityRule.DISTRICT_CENTERS)) {
+      distance = Math.min(distance, districts.distanceAt(column * size, row * size));
+    }
+    int value = (BASE_LAND_VALUE - distance) * 4;
     value += terrain.valueAt(column * size, row * size);
     value -= pollution.cellAt(column, row);
     if (crime > HIGH_CRIME) {
