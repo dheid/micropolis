@@ -127,8 +127,8 @@ jobs:
           retention-days: 30
       - name: Check that a new commit reuses the tests
         # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
-        # "Gradle CI caches"). Pull requests check only the modules of part 1, because part 2 ends last. Runs after
-        # the game cache is saved, so that pull requests need not wait for it.
+        # "Gradle CI caches"). Pull requests check only the modules of part 1. Runs after the game cache
+        # is saved, so that pull requests need not wait for it.
         if: steps.scope.outputs.code == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
@@ -191,33 +191,28 @@ jobs:
           game-cache: read
           game-cache-name: build
       - name: Build, test and check coverage
-        # Part 1 builds and tests the headless modules, part 2 builds everything and tests the rest. The aggregated
+        # Part 2 builds and tests the compose module, part 1 builds everything and tests the rest. The aggregated
         # coverage report needs the tests of both parts, so only main writes it.
         if: steps.scope.outputs.code == 'true'
         shell: bash
         env:
           PART: ${{ matrix.part }}
-          PART_1_MODULES: >-
-            micropolis-foundation micropolis-testing micropolis-gameplay
-            micropolis-presentation-client micropolis-presentation-playtest
+          PART_2_MODULE: micropolis-presentation-compose
         run: |
-          tasks=()
-          for module in $PART_1_MODULES; do
-            if [ "$PART" = 1 ]; then
-              tasks+=(":$module:build")
-            else
-              tasks+=(-x ":$module:test" -x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
-            fi
-          done
-          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
+          if [ "$PART" = 2 ]; then
+            tasks=(":$PART_2_MODULE:build")
+          else
+            tasks=(build -x ":$PART_2_MODULE:jvmTest" -x ":$PART_2_MODULE:jacocoTestReport"
+              -x ":$PART_2_MODULE:jacocoTestCoverageVerification" -x testCodeCoverageReport)
+          fi
           ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
             exit 1
           fi
-          # Part 2 ends last, so main checks its modules after the merge (step "Check that a new commit reuses the
-          # tests").
+          # Part 1 checks all modules but one, so main checks that one after the merge (step "Check that a new commit
+          # reuses the tests").
           [ "$PART" = 2 ] && exit 0
           # A new commit alone must not run a test again, or the caches of main are useless (docs/BUILD.md,
           # "Gradle CI caches"). The same build once more as another commit takes seconds while that holds.
@@ -281,8 +276,8 @@ jobs:
 
   windows-part:
     # The Windows build is the slowest of a pull request, so its tests run in two parts at the same time
-    # (docs/BUILD.md, "The Windows build"). Part 1 tests the core, the client and the playtest, part 2 everything else, new modules
-    # included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
+    # (docs/BUILD.md, "The Windows build"). Part 2 builds and tests the compose module, part 1 builds everything and
+    # tests the rest, new modules included. Not a required check: "Build (windows-latest)" below reports for both. A push to main runs one part
     # "all" that builds everything and saves the outputs, which the parts of pull requests restore (game cache).
     name: Windows build (part ${{ matrix.part }})
     runs-on: windows-latest
@@ -318,14 +313,11 @@ jobs:
         shell: bash
         env:
           PART: ${{ matrix.part }}
-          PART_1_MODULES: >-
-            micropolis-foundation micropolis-testing micropolis-gameplay
-            micropolis-presentation-client micropolis-presentation-playtest
+          PART_2_MODULE: micropolis-presentation-compose
         run: |
-          tasks=()
           case "$PART" in
-            1) for module in $PART_1_MODULES; do tasks+=(":$module:build"); done ;;
-            2) tasks=(build); for module in $PART_1_MODULES; do tasks+=(-x ":$module:test"); done ;;
+            1) tasks=(build -x ":$PART_2_MODULE:jvmTest") ;;
+            2) tasks=(":$PART_2_MODULE:build") ;;
             *) tasks=(build) ;;
           esac
           ./gradlew "${tasks[@]}" --warning-mode=fail -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
