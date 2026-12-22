@@ -5,14 +5,12 @@ import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import static micropolisj.foundation.map.TileConstants.isCommercialZone;
 import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
 import static micropolisj.foundation.map.TileConstants.isResidentialZoneAny;
-import static micropolisj.foundation.map.TileConstants.isZoneAny;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.map.TileSpec;
-import micropolisj.foundation.map.Tiles;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.GrowthLimits;
@@ -53,41 +51,40 @@ final class ZoneCauses {
   /** The causes at {@code x}, {@code y}, the most important first. */
   List<ZoneCause> causesAt(int x, int y) {
     List<ZoneCause> causes = new ArrayList<>();
-    int tile = map.getTile(x, y);
-    boolean building = isZoneAny(tile);
-    if (building) {
-      addTripProblem(causes, x, y, tile);
-      addSupplyProblems(causes, x, y, tile);
-    }
-    // a limit of growth is worth naming only where nothing else keeps the zone from growing
-    if (building && causes.isEmpty() && !isWithoutDemand(tile)) {
-      addGrowthLimit(causes, x, y, tile);
-    }
+    Optional<CityLocation> center = new BuildingCenters(map).centerOf(x, y);
+    center.ifPresent(building -> addBuildingProblems(causes, building, x, y));
     if (LandlockedSeaport.isAt(map, settings::has, x, y)) {
       causes.add(ZoneCause.PORT_WITHOUT_WATER);
     }
     addTrafficAndAirProblems(causes, x, y);
     addCrimeProblem(causes, x, y);
-    if (building && isCheapForNoOtherReason(x, y)) {
+    if (center.isPresent() && isCheapForNoOtherReason(x, y)) {
       causes.add(ZoneCause.REMOTE_LOCATION);
     }
     return causes;
+  }
+
+  private void addBuildingProblems(List<ZoneCause> causes, CityLocation center, int x, int y) {
+    int tile = map.getTile(center.getX(), center.getY());
+    addTripProblem(causes, center, tile);
+    addSupplyProblems(causes, center, x, y);
+    // a limit of growth is worth naming only where nothing else keeps the zone from growing
+    if (causes.isEmpty() && !isWithoutDemand(tile)) {
+      addGrowthLimit(causes, center, tile);
+    }
   }
 
   /**
    * Adds why the trips of a zone fail. A missing road is named with cheapest routes or with zones
    * that need roads; only cheapest routes can tell a missing destination.
    */
-  private void addTripProblem(List<ZoneCause> causes, int x, int y, int tile) {
+  private void addTripProblem(List<ZoneCause> causes, CityLocation center, int tile) {
     Optional<ZoneType> source = TripSource.sourceOf(tile);
     boolean routed = settings.has(CityRule.CHEAPEST_ROUTES);
     if (source.isEmpty() || !(routed || settings.has(CityRule.ZONES_NEED_ROADS))) {
       return;
     }
-    // trips start at the center of the zone, whichever of its tiles was asked
-    TileSpec spec = Tiles.require(tile);
-    TripOutcome outcome =
-        trips.outcomeFor(source.get(), x - spec.getOwnerOffsetX(), y - spec.getOwnerOffsetY());
+    TripOutcome outcome = trips.outcomeFor(source.get(), center.getX(), center.getY());
     switch (outcome) {
       case NO_ROAD -> causes.add(ZoneCause.NO_ROAD);
       case NO_DESTINATION -> {
@@ -102,14 +99,11 @@ final class ZoneCauses {
   }
 
   /** Adds the limit at which a zone with power and demand stops growing. */
-  private void addGrowthLimit(List<ZoneCause> causes, int x, int y, int tile) {
-    TileSpec spec = Tiles.require(tile);
-    int centerX = x - spec.getOwnerOffsetX();
-    int centerY = y - spec.getOwnerOffsetY();
+  private void addGrowthLimit(List<ZoneCause> causes, CityLocation center, int tile) {
     if (isCommercialZone(tile)) {
-      addLandValueLimit(causes, centerX, centerY);
-    } else if (isResidentialZoneAny(tile)) {
-      addSparseNeighborhood(causes, centerX, centerY);
+      addLandValueLimit(causes, center.getX(), center.getY());
+    } else if (tile == RESCLR) {
+      addSparseNeighborhood(causes, center.getX(), center.getY());
     }
   }
 
@@ -122,22 +116,12 @@ final class ZoneCauses {
     }
   }
 
-  /**
-   * A house has no center of its own, so the empty zone it stands in is the one whose center lies
-   * beside it: the center of any other zone is farther away.
-   */
   private void addSparseNeighborhood(List<ZoneCause> causes, int x, int y) {
-    for (int column = x - 1; column <= x + 1; column++) {
-      for (int row = y - 1; row <= y + 1; row++) {
-        if (map.testBounds(column, row)
-            && map.getTile(column, row) == RESCLR
-            && GrowthLimits.countHouses(map, column, row) == GrowthLimits.MAX_HOUSES
-            && GrowthLimits.waitsForNeighbors(
-                settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS),
-                overlays.populationDensity().valueAt(column, row))) {
-          causes.add(ZoneCause.SPARSE_NEIGHBORHOOD);
-        }
-      }
+    if (GrowthLimits.countHouses(map, x, y) == GrowthLimits.MAX_HOUSES
+        && GrowthLimits.waitsForNeighbors(
+            settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS),
+            overlays.populationDensity().valueAt(x, y))) {
+      causes.add(ZoneCause.SPARSE_NEIGHBORHOOD);
     }
   }
 
@@ -172,22 +156,15 @@ final class ZoneCauses {
   }
 
   /** Adds what keeps a building from working or growing: its power and the demand for it. */
-  private void addSupplyProblems(List<ZoneCause> causes, int x, int y, int tile) {
+  private void addSupplyProblems(List<ZoneCause> causes, CityLocation center, int x, int y) {
     // only the center tile of a zone carries the power bit, whichever of its tiles was asked
-    if (!isPowered(x, y, tile)) {
+    if (!map.isTilePowered(center.getX(), center.getY())) {
       causes.add(ZoneCause.NO_POWER);
     }
-    if (overlays.growthRate().valueAt(x, y) <= 0 && isWithoutDemand(tile)) {
+    if (overlays.growthRate().valueAt(x, y) <= 0
+        && isWithoutDemand(map.getTile(center.getX(), center.getY()))) {
       causes.add(ZoneCause.NO_DEMAND);
     }
-  }
-
-  private boolean isPowered(int x, int y, int tile) {
-    TileSpec spec = Tiles.get(tile);
-    if (spec == null) {
-      return map.isTilePowered(x, y);
-    }
-    return map.isTilePowered(x - spec.getOwnerOffsetX(), y - spec.getOwnerOffsetY());
   }
 
   private boolean isWithoutDemand(int tile) {
