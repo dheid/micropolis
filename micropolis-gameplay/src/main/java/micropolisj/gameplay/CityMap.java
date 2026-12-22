@@ -52,6 +52,9 @@ public final class CityMap implements TileView {
   /** The changes of single tiles that were a gain for trips. */
   private int tripGains;
 
+  /** The changes of single tiles that made a road or removed one. */
+  private int roadChanges;
+
   CityMap(int width, int height, MapEvents events) {
     tiles = new char[height][width];
     this.events = events;
@@ -146,10 +149,18 @@ public final class CityMap implements TileView {
     return tripGains + events.getWholeMapChanges();
   }
 
+  /** Counts the changes that make a road or remove one, whole maps too. */
+  public int getRoadChanges() {
+    return roadChanges + events.getWholeMapChanges();
+  }
+
   private void replaceTile(int xpos, int ypos, char newTile) {
     if (tiles[ypos][xpos] != newTile) {
       if (TripTiles.isGain(tiles[ypos][xpos], newTile)) {
         tripGains++;
+      }
+      if (TripTiles.isRoadChange(tiles[ypos][xpos], newTile)) {
+        roadChanges++;
       }
       tiles[ypos][xpos] = newTile;
       knownRows[ypos] = false;

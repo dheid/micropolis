@@ -30,6 +30,22 @@ final class StationList implements Checkpointed {
     size = 0;
   }
 
+  /** Makes this list hold the stations of the other one, in their order. */
+  void copyFrom(StationList other) {
+    reserve(other.size);
+    size = other.size;
+    System.arraycopy(other.columns, 0, columns, 0, size);
+    System.arraycopy(other.rows, 0, rows, 0, size);
+    System.arraycopy(other.strengths, 0, strengths, 0, size);
+  }
+
+  /** Whether the other list holds the same stations in the same order. */
+  boolean holdsSameAs(StationList other) {
+    return Arrays.equals(columns, 0, size, other.columns, 0, other.size)
+        && Arrays.equals(rows, 0, size, other.rows, 0, other.size)
+        && Arrays.equals(strengths, 0, size, other.strengths, 0, other.size);
+  }
+
   int getColumn(int index) {
     return columns[index];
   }

@@ -90,6 +90,10 @@ Rules:
   a rule of the stations switched) throws it away. It is built
   only after the plain searches have expanded an eighth of the cells of the map since the last relief, because a field
   in every scan made `freds` twice as slow (19 → 45 µs a step).
+- With the rule `ROAD_BOUND_COVERAGE` the roads around the fire and police stations are searched again only when the
+  stations or their strengths differ from those of the last search, or `CityMap.getRoadChanges` grew (a road built or
+  removed, a new map), because the search every week was up to about 20 % of the engine time of a city with many
+  stations (`StationCoverage`). Whatever else the search comes to depend on must be compared too.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable. `CityMap.animate` reads only the rows
   that changed since the last frame: reading all of them took 48 % of the CPU time of the gameplay tests and 30 % of the

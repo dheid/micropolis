@@ -68,6 +68,11 @@ public final class TripTiles {
     return (kindsOf(newTile & NUMBER_MASK) & ~kindsOf(oldTile & NUMBER_MASK)) != 0;
   }
 
+  /** Whether one of the two tiles is a road and the other is not; flag bits are ignored. */
+  public static boolean isRoadChange(int oldTile, int newTile) {
+    return ((kindsOf(oldTile & NUMBER_MASK) ^ kindsOf(newTile & NUMBER_MASK)) & ROAD) != 0;
+  }
+
   private static int kindsOf(int tile) {
     return tile < KINDS_BY_TILE.length ? KINDS_BY_TILE[tile] : 0;
   }
