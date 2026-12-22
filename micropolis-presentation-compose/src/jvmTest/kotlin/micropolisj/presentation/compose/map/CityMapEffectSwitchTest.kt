@@ -37,6 +37,7 @@ class CityMapEffectSwitchTest {
       MapEffect.SWAYING_TREES -> state.swayingTrees
       BuildingEffect.TURNING_ROTORS -> state.turningRotors
       BuildingEffect.PANEL_GLINTS -> state.panelGlints
+      BuildingEffect.STAGE_LIGHTS -> state.stageLights
       MapEffect.FIRE_LIGHT -> state.fireLight
       MapEffect.DAY_LIGHT -> state.dayLight
       MapEffect.SPRITE_TRAILS -> state.spriteTrails

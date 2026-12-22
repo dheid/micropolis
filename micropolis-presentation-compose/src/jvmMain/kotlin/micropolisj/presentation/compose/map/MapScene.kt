@@ -15,6 +15,7 @@ import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.PanelGlints
+import micropolisj.presentation.compose.motion.StageLightSweep
 import micropolisj.presentation.compose.route.RoutePath
 
 /**
@@ -110,6 +111,7 @@ internal class MapScene(
   private val roadlessZonesOf: () -> List<CityLocation> = { emptyList() },
   private val rotorClock: () -> Int = { 0 },
   val panelGlints: PanelGlints? = null,
+  val stageLights: StageLightSweep? = null,
 ) {
   val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)
 

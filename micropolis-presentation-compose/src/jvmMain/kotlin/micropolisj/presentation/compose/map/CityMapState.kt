@@ -375,6 +375,13 @@ constructor(
    */
   public var panelGlints: Boolean by mutableStateOf(false)
 
+  /**
+   * Whether colored beams sweep over the powered open-air stage at night; it needs a GPU, draws its
+   * frames only while such a stage is in view and the game runs, and the beams stand still with
+   * reduced motion.
+   */
+  public var stageLights: Boolean by mutableStateOf(false)
+
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
 
@@ -612,6 +619,7 @@ constructor(
       MapEffect.SWAYING_TREES -> swayingTrees = shown
       BuildingEffect.TURNING_ROTORS -> turningRotors = shown
       BuildingEffect.PANEL_GLINTS -> panelGlints = shown
+      BuildingEffect.STAGE_LIGHTS -> stageLights = shown
       MapEffect.FIRE_LIGHT -> fireLight = shown
       MapEffect.DAY_LIGHT -> dayLight = shown
       MapEffect.SPRITE_TRAILS -> spriteTrails = shown

@@ -45,6 +45,9 @@ class EnergyArchitectureTest {
           // Sleeps through the 7 seconds between two glints and asks for 20 frames a second only
           // while a glint runs over a solar power plant in view and the game runs.
           "micropolisj.presentation.compose.motion.PanelGlintClock",
+          // Frame loop of 12 frames a second of the stage lights, only at night while a powered
+          // open-air stage is in view, the game runs and motion is not reduced.
+          "micropolisj.presentation.compose.motion.StageLightClock",
           // Frame loop of 10 frames a second of the water mirror and the glitter, only while their
           // water is
           // in view and the game runs.

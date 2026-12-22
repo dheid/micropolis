@@ -36,6 +36,7 @@ class MapShadersTest {
         "miniMap",
         "heatHaze",
         "panelGlint",
+        "stageLight",
         "colorGrade",
         "highCloud",
         "spriteUpscale",

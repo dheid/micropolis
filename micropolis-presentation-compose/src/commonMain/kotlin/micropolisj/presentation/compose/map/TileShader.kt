@@ -885,6 +885,42 @@ internal const val PANEL_GLINT_SHADER =
   }
   """
 
+/**
+ * The beams of the stage lights, added to the map: three soft cones that start at `origin`, lean
+ * `angle0` to `angle2` radians from straight up, reach `reach` pixels and widen on the way. Each
+ * adds its color, all together at most `strength` of each channel, so they never darken.
+ */
+internal const val STAGE_LIGHT_SHADER =
+  """
+  uniform float2 origin;
+  uniform float reach;
+  uniform float angle0;
+  uniform float angle1;
+  uniform float angle2;
+  uniform float3 color0;
+  uniform float3 color1;
+  uniform float3 color2;
+  uniform float strength;
+
+  float cone(float2 point, float angle) {
+    float2 axis = float2(sin(angle), -cos(angle));
+    float along = dot(point, axis);
+    float across = abs(point.x * axis.y - point.y * axis.x);
+    float width = 0.04 * reach + 0.18 * max(along, 0.0);
+    float side = 1.0 - smoothstep(0.0, width, across);
+    float ends = smoothstep(0.0, 0.15 * reach, along) * (1.0 - smoothstep(0.55 * reach, reach, along));
+    return side * ends;
+  }
+
+  half4 main(float2 position) {
+    float2 point = position - origin;
+    float3 sum = color0 * cone(point, angle0) + color1 * cone(point, angle1)
+        + color2 * cone(point, angle2);
+    float3 light = min(sum * 1.6, float3(1.0)) * strength;
+    return half4(half3(light), half(max(light.r, max(light.g, light.b))));
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -895,6 +931,7 @@ internal val MAP_SHADERS: Map<String, String> =
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
     "panelGlint" to PANEL_GLINT_SHADER,
+    "stageLight" to STAGE_LIGHT_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
     "shockWave" to SHOCK_WAVE_EFFECT,
     "fireworkBurst" to FIREWORK_BURST,

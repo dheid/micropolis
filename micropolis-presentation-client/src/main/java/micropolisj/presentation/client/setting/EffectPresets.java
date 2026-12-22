@@ -10,14 +10,15 @@ import java.util.stream.Collectors;
 
 /**
  * The effects of the map that each {@link EffectQuality} switches on, decided here for every
- * effect, so that a new {@link MapEffect} falls into the presets without further code:
+ * effect, so that a new {@link EffectSwitch} falls into the presets without further code:
  *
  * <ul>
  *   <li>{@code HIGH} holds every effect that is a preset (on by default and not in {@link
  *       #NO_PRESET}), so all but the night look and the day light. They are switches of their own
  *       that no preset changes and that stay as the player set them under every quality.
  *   <li>{@code LOW} holds the effects of {@code HIGH} that keep no frame loop of their own, which
- *       {@link MapEffect#isAnimates} says. The exceptions are the {@link #BURSTS}.
+ *       {@link EffectSwitch#isAnimates} says. The exceptions are the {@link #BURSTS} and the {@link
+ *       #STANDING_LOOPS}.
  *   <li>{@code OFF} holds none.
  * </ul>
  */
@@ -28,6 +29,12 @@ public final class EffectPresets {
    * is built.
    */
   private static final Set<EffectSwitch> BURSTS = Set.of(MapEffect.BUILD_FEEDBACK);
+
+  /**
+   * The effects that stay on with reduced motion and stand still then, so that {@code animates} is
+   * false, but that run a loop of their own on a resting map otherwise.
+   */
+  private static final Set<EffectSwitch> STANDING_LOOPS = Set.of(BuildingEffect.STAGE_LIGHTS);
 
   /**
    * The night look and the change of the time of day change how the whole city looks, so no quality
@@ -103,7 +110,9 @@ public final class EffectPresets {
   }
 
   private static boolean isInLowQuality(EffectSwitch effect) {
-    return isPreset(effect) && (!effect.isAnimates() || BURSTS.contains(effect));
+    return isPreset(effect)
+        && !STANDING_LOOPS.contains(effect)
+        && (!effect.isAnimates() || BURSTS.contains(effect));
   }
 
   private static Set<EffectSwitch> effectsWhere(Predicate<EffectSwitch> condition) {

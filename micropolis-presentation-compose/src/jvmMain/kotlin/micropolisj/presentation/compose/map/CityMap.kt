@@ -63,6 +63,7 @@ import micropolisj.presentation.client.maplook.FlowLines
 import micropolisj.presentation.client.maplook.PanelGlint
 import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.RouteLine
+import micropolisj.presentation.client.maplook.StageLights
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
 import micropolisj.presentation.client.maplook.light.Altitude
@@ -102,12 +103,14 @@ import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.HazeLook
 import micropolisj.presentation.compose.motion.HeatHazeLoop
 import micropolisj.presentation.compose.motion.PanelGlints
+import micropolisj.presentation.compose.motion.StageLightSweep
 import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.motion.rememberPanelGlintClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
 import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.motion.rememberRotorClock
+import micropolisj.presentation.compose.motion.rememberStageLightClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
@@ -272,6 +275,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   )
   val rotorMillis = rememberRotors(state, layer, view, rotorsShown)
   val panelGlints = rememberPanelGlints(state, layer, view, gpu)
+  val stageLights = rememberStageLights(state, layer, view, gpu)
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   val radiationMillis = rememberRadiation(state, layer, view, gpu)
@@ -384,6 +388,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             { roadless.of(state.roadlessZones) },
             rotorMillis::value,
             panelGlints,
+            stageLights,
           )
         }
         MapParticles(
@@ -706,6 +711,34 @@ private fun rememberPanelGlints(
 }
 
 /**
+ * The beams over the open-air stages, or null while they are left out: the switch is off, there is
+ * no GPU or it is day. Their clock runs only while a powered stage is in view, the game runs and
+ * motion is not reduced.
+ */
+@Composable
+private fun rememberStageLights(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  gpu: Boolean,
+): StageLightSweep? {
+  val isOn = state.stageLights && gpu && state.isNight(gpu)
+  val stages = {
+    // a scroll or a change of the tiles asks again
+    view.value
+    layer.tilesVersion
+    StageLights.litStagesInView(layer.city.tiles(), state.view)
+  }
+  val millis =
+    rememberStageLightClock(
+      stages,
+      isSweeping = isOn && state.particlesRunning && !state.isMotionReduced,
+      isStill = state.isMotionReduced,
+    )
+  return if (isOn) StageLightSweep(stages) { millis.value } else null
+}
+
+/**
  * The time of the flicker of the glow of fires: it runs while a fire lights the view, the glow is
  * on and the game runs, and asks for no frame otherwise.
  */
@@ -827,6 +860,7 @@ internal fun sceneOf(
   roadlessZones: () -> List<CityLocation> = { emptyList() },
   rotorMillis: () -> Int = { 0 },
   panelGlints: PanelGlints? = null,
+  stageLights: StageLightSweep? = null,
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -894,6 +928,7 @@ internal fun sceneOf(
     roadlessZonesOf = { if (state.framing) emptyList() else roadlessZones() },
     rotorClock = rotorMillis,
     panelGlints = panelGlints,
+    stageLights = stageLights,
   )
 }
 
