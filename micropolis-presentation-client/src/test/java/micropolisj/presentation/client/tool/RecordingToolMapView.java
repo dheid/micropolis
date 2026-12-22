@@ -7,6 +7,7 @@ import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.gameplay.tool.SiteNeed;
 import micropolisj.gameplay.tool.ToolPreview;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +20,11 @@ class RecordingToolMapView implements ToolMapView {
   private final List<String> events = new ArrayList<>();
 
   @Override
-  public void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked) {
+  public void showCursor(
+      CityRect area,
+      @Nullable MicropolisTool tool,
+      Set<CityLocation> blocked,
+      Set<SiteNeed> missing) {
     cursors.add(area);
     cursorTools.add(tool);
     blockedTiles.add(blocked);

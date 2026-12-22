@@ -27,7 +27,8 @@ class MapToolLayerTest {
             new ToolMark(
                 CursorArea.covering(AREA),
                 ToolCursorPalette.forTool(MicropolisTool.RESIDENTIAL),
-                Set.of(new CityLocation(6, 11))));
+                Set.of(new CityLocation(6, 11)),
+                Set.of()));
   }
 
   @Test

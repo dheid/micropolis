@@ -11,6 +11,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.PlannedTilesView;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.gameplay.tool.SiteNeed;
 import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.presentation.client.tool.ToolMapView;
 import org.jspecify.annotations.Nullable;
@@ -28,12 +29,25 @@ public final class MapToolLayer implements ToolMapView {
   @Getter private Set<CityLocation> reach = ImmutableSet.of();
 
   @Override
-  public void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked) {
+  public void showCursor(
+      CityRect area,
+      @Nullable MicropolisTool tool,
+      Set<CityLocation> blocked,
+      Set<SiteNeed> missing) {
     replaceCursor(
         new ToolMark(
             CursorArea.covering(area),
             tool == null ? ToolCursorPalette.plain() : ToolCursorPalette.forTool(tool),
-            blocked));
+            blocked,
+            missing));
+  }
+
+  @Override
+  public void hideNeeds() {
+    ToolMark shown = cursor;
+    if (shown != null) {
+      replaceCursor(new ToolMark(shown.area(), shown.colors(), shown.blocked(), Set.of()));
+    }
   }
 
   @Override

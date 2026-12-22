@@ -50,6 +50,7 @@ import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
 import micropolisj.presentation.compose.roadsign.drawRoadSign
+import micropolisj.presentation.compose.roadsign.drawSiteSigns
 import micropolisj.presentation.compose.route.drawReach
 import micropolisj.presentation.compose.route.drawRoute
 
@@ -94,7 +95,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawRoadSigns(scene)
     drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
-    drawNotes(scene)
+    drawNotes(scene, pictures)
   }
 }
 
@@ -129,7 +130,7 @@ internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixe
     drawRoadSigns(scene)
     drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
-    drawNotes(scene)
+    drawNotes(scene, pictures)
   }
 }
 
@@ -195,11 +196,25 @@ private fun DrawScope.drawRoute(scene: MapScene) {
   drawRoute(route, scene.tileSize, scene.markColor)
 }
 
-private fun DrawScope.drawNotes(scene: MapScene) {
+private fun DrawScope.drawNotes(scene: MapScene, pictures: MapPictures) {
   drawChalk(scene.chalk, scene.tileSize)
   scene.cursor?.let { drawCursor(it, scene.tileSize) }
   if (scene.previewGlow) {
     scene.cursor?.let { drawPreviewGlow(it, scene.tileSize, scene.previewMillis) }
+  }
+  scene.cursor?.let { drawNeeds(it, scene, pictures) }
+}
+
+// inside the frame of the cursor, over its fill and glow
+private fun DrawScope.drawNeeds(cursor: ToolMark, scene: MapScene, pictures: MapPictures) {
+  val tile = scene.tileSize
+  drawSiteSigns(cursor, tile) { at ->
+    drawPixels(
+      pictures.ghosts.of(TileConstants.LIGHTNINGBOLT.code),
+      scene.scaling,
+      dstOffset = IntOffset(at.x * tile, at.y * tile),
+      dstSize = IntSize(tile, tile),
+    )
   }
 }
 

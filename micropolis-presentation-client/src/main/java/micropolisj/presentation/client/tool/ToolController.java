@@ -29,6 +29,7 @@ public final class ToolController implements PointerTools {
   private final Supplier<ToolTarget> target;
   private final ToolOutcome outcome;
   private final StationReachCursor reachCursor;
+  private final SiteNeedCursor needCursor;
 
   @Getter(onMethod_ = @Override)
   private final ChalkPen pen;
@@ -58,6 +59,7 @@ public final class ToolController implements PointerTools {
     this.outcome = outcome;
     this.pen = pen;
     reachCursor = new StationReachCursor(map, target);
+    needCursor = new SiteNeedCursor(target);
   }
 
   /** Takes up the tool that the player chose, or none. */
@@ -66,6 +68,7 @@ public final class ToolController implements PointerTools {
       outcome.playerActed();
       // the reach of the old tool would stay until the pointer moves again
       map.showReach(Set.of());
+      map.hideNeeds();
     }
     tool = chosen;
     pen.take(chosen);
@@ -120,7 +123,7 @@ public final class ToolController implements PointerTools {
     lastY = y;
     if (current == null) {
       CityRect single = new CityRect(x, y, SINGLE_TILE, SINGLE_TILE);
-      map.showCursor(single, null, Set.of());
+      map.showCursor(single, null, Set.of(), needCursor.missing(null, single, Set.of()));
       reachCursor.show(null, single, Set.of());
     } else {
       // the tiles that would keep the tool from building if it were used here
@@ -129,7 +132,7 @@ public final class ToolController implements PointerTools {
               ? current.beginStroke(target.get(), x, y).getPreview().getBlocked().keySet()
               : Set.of();
       CityRect area = current.areaAt(x, y);
-      map.showCursor(area, current, blocked);
+      map.showCursor(area, current, blocked, needCursor.missing(current, area, blocked));
       reachCursor.show(current, area, blocked);
     }
   }
