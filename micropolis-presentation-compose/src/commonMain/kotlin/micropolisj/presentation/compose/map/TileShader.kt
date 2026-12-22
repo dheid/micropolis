@@ -22,15 +22,18 @@ internal val LocalGpuRendering = staticCompositionLocalOf { false }
 
 /**
  * What the tile shader and the contact shade share to know which pixel of the tile pictures the map
- * shows at a place, to be put in front of a shader: the children `numbers` and `atlas` and what
- * they need, `wetPixel(p)` (is the pixel `p` water in the atlas), the children and numbers of the
- * soft borders and `bentPlace(p)`, the place natural ground looks up instead of `p` with them, so
- * that a shader that draws over the map can follow the edges as they are drawn and not as the tiles
- * lie. `drawnWet(p)` says whether the map shows water at the pixel `p`.
+ * shows at a place, to be put in front of a shader: the children `numbers`, `loops` and `atlas`,
+ * the frame `loopFrame` of the loops and what they need (`MapScaling.bindNumbers` binds the first
+ * three), `wetPixel(p)` (is the pixel `p` water in the atlas), the children and numbers of the soft
+ * borders and `bentPlace(p)`, the place natural ground looks up instead of `p` with them, so that a
+ * shader that draws over the map can follow the edges as they are drawn and not as the tiles lie.
+ * `drawnWet(p)` says whether the map shows water at the pixel `p`.
  */
 internal const val DRAWN_GROUND =
   """
   uniform shader numbers;
+  uniform shader loops;
+  uniform float loopFrame;
   uniform shader atlas;
   uniform float2 mapSize;
   uniform float atlasColumns;
@@ -40,13 +43,29 @@ internal const val DRAWN_GROUND =
   uniform float softWave;
   uniform float softBlend;
 
+  // the number of the tile in a pixel of numbers or loops
+  float numberOf(half4 entry) {
+    return floor(entry.r * 255.0 + 0.5) + mod(floor(entry.g * 255.0 + 0.5), 4.0) * 256.0;
+  }
+
+  // the phase plus one of the loop at a place, from its pixel of numbers; 0 without a loop
+  float phaseOf(half4 code) {
+    return floor(floor(code.g * 255.0 + 0.5) / 4.0);
+  }
+
+  // the pixel that holds the number of the image a place shows, from its pixel of numbers: that
+  // pixel, or for a loop the entry of the frame in the row of its tile
+  half4 imageOf(half4 code) {
+    float phase = phaseOf(code);
+    return phase < 0.5 ? code : loops.eval(float2(loopFrame + phase - 1.0, numberOf(code)) + 0.5);
+  }
+
   // whether the pixel p (a whole pixel of the tile pictures) is water in the atlas: blue clearly
   // stronger than red and green; read unlit, so that the light of the day cannot change the border
   bool wetPixel(float2 p) {
     float2 q = clamp(p, float2(0.0), mapSize - 1.0);
     float2 tile = floor(q / 16.0);
-    half4 code = numbers.eval(tile + 0.5);
-    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    float number = numberOf(imageOf(numbers.eval(tile + 0.5)));
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
     half4 c = atlas.eval(inAtlas + (q - tile * 16.0) + 0.5);
@@ -270,28 +289,29 @@ internal const val XBR_LV2 =
   """
 
 /**
- * The shader that draws all tiles of the large map in one call. It has two pictures: `numbers`, one
- * pixel per tile, with the number of the tile shown there (low byte in red, high byte in green),
- * and `atlas`, all tiles of the game, 16 pixels each, `atlasColumns` of them in a row. For every
- * pixel of the screen it finds the tile that lies there and takes the color from the atlas; with
- * `lightMix` above 0 it mixes in that part of the color from `atlasTo`, the same tiles in the light
- * of another phase of the day, for every read of the atlas. With `water` 1 it lets the pixels of
- * open water (blue byte 1) glint and swell, moved by `waterPhase` (0 to 2 pi) and computed from the
- * pixel of the tile pictures, so the pattern runs across tiles. With `flood` 1 the pixels of flood
- * water (blue byte 2) churn by the same phase. With `softBorders` 1 natural ground (alpha of
- * `soft`, one pixel per tile) looks up a place moved by up to `softShift` pixels, waves `softWave`
- * long, and the two sides of a border blend over `softBlend` pixels; the middle of a tile and
- * everything that is not natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3)
- * shift sideways by up to `swayShift` pixels, the more the higher they are in the tile, in a wave
- * `swayWave` tiles long moved by `waterPhase`. With `blend` above 0 the tiles of the loops that
- * flow (smoke, fire) are mixed, by that part, with the image that follows them, whose number
- * `following` holds as `numbers` does. `scale` is the size of a pixel of the tile pictures in
- * screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and `sharp` is 1 for
- * smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four neighbors mixed here,
- * because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0 for the nearest
- * pixel. With `smooth` 1 the tiles that `upscale` marks (alpha, one pixel per tile) are redrawn
- * with smooth edges by the xBR upscaler ([XBR_LV2]), the others by sharp bilinear. The text lies in
- * `commonMain` because every front end shares it; it uses nothing of the desktop.
+ * The shader that draws all tiles of the large map in one call. It has three pictures: `numbers`,
+ * one pixel per tile, with the number of the tile shown there (low byte in red, high byte in
+ * green), and for a loop its phase (`TileNumbers`); `loops`, the images of each loop, which it
+ * reads at `loopFrame` plus that phase (the table of the loops); and `atlas`, all tiles of the
+ * game, 16 pixels each, `atlasColumns` of them in a row. For every pixel of the screen it finds the
+ * tile that lies there and takes the color from the atlas; with `lightMix` above 0 it mixes in that
+ * part of the color from `atlasTo`, the same tiles in the light of another phase of the day, for
+ * every read of the atlas. With `water` 1 it lets the pixels of open water (blue byte 1) glint and
+ * swell, moved by `waterPhase` (0 to 2 pi) and computed from the pixel of the tile pictures, so the
+ * pattern runs across tiles. With `flood` 1 the pixels of flood water (blue byte 2) churn by the
+ * same phase. With `softBorders` 1 natural ground (alpha of `soft`, one pixel per tile) looks up a
+ * place moved by up to `softShift` pixels, waves `softWave` long, and the two sides of a border
+ * blend over `softBlend` pixels; the middle of a tile and everything that is not natural stay as
+ * they are. With `sway` 1 the pixels of woods (blue byte 3) shift sideways by up to `swayShift`
+ * pixels, the more the higher they are in the tile, in a wave `swayWave` tiles long moved by
+ * `waterPhase`. With `blend` above 0 the tiles of the loops that flow (smoke, fire) are mixed, by
+ * that part, with the image that follows them in `loops`. `scale` is the size of a pixel of the
+ * tile pictures in screen pixels, `mapSize` the size of the map in pixels of the tile pictures, and
+ * `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of `MapScaling`, with the four
+ * neighbors mixed here, because a neighbor on the edge of a tile lies elsewhere in the atlas) and 0
+ * for the nearest pixel. With `smooth` 1 the tiles that `upscale` marks (alpha, one pixel per tile)
+ * are redrawn with smooth edges by the xBR upscaler ([XBR_LV2]), the others by sharp bilinear. The
+ * text lies in `commonMain` because every front end shares it; it uses nothing of the desktop.
  */
 internal const val TILE_MAP_SHADER =
   DRAWN_GROUND +
@@ -311,7 +331,6 @@ internal const val TILE_MAP_SHADER =
   uniform float surfMax;
   uniform float surfStill;
   uniform float area;
-  uniform shader following;
   uniform float blend;
   uniform shader windows;
   uniform float windowDark;
@@ -388,19 +407,14 @@ internal const val TILE_MAP_SHADER =
   }
 
   // the color of a pixel of a tile that loops, mixed with the same pixel of the image that follows
-  // it in its loop, blend of it; a tile without a loop that blends has itself as follower and
-  // reads the atlas once
-  half4 blended(half4 color, float2 tile, float2 local) {
-    if (blend <= 0.0) {
+  // it in its loop, blend of it; only the images of the loops that flow blend (green of their entry
+  // from 4 on), so that every other place reads the atlas once
+  half4 blended(half4 color, half4 code, half4 image, float2 local) {
+    float phase = phaseOf(code);
+    if (blend <= 0.0 || phase < 0.5 || floor(image.g * 255.0 + 0.5) < 4.0) {
       return color;
     }
-    half4 code = following.eval(tile + 0.5);
-    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
-    half4 own = numbers.eval(tile + 0.5);
-    float ownNumber = floor(own.r * 255.0 + 0.5) + floor(own.g * 255.0 + 0.5) * 256.0;
-    if (number == ownNumber) {
-      return color;
-    }
+    float number = numberOf(loops.eval(float2(loopFrame + phase, numberOf(code)) + 0.5));
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
     return mix(color, lit(inAtlas + local + 0.5), half(blend));
@@ -423,14 +437,16 @@ internal const val TILE_MAP_SHADER =
   half4 tileAt(float2 p) {
     float2 tile = floor(p / 16.0);
     half4 code = numbers.eval(tile + 0.5);
-    float number = floor(code.r * 255.0 + 0.5) + floor(code.g * 255.0 + 0.5) * 256.0;
+    half4 image = imageOf(code);
+    float number = numberOf(image);
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
     float surface = floor(code.b * 255.0 + 0.5);
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
-    half4 color = unlit(blended(lit(inAtlas + (p - tile * 16.0) + 0.5), tile, p - tile * 16.0), tile);
+    float2 local = p - tile * 16.0;
+    half4 color = unlit(blended(lit(inAtlas + local + 0.5), code, image, local), tile);
     if (surf > 0.5 && surface == 4.0) {
       return foamed(color, p);
     }

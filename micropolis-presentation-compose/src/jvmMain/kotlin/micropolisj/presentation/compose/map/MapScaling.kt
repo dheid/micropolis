@@ -14,16 +14,24 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.google.common.base.Preconditions.checkState
 import kotlin.math.hypot
+import micropolisj.foundation.map.TileFrames
+import micropolisj.foundation.map.TileLoops
 import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.light.WindowLights
+import micropolisj.presentation.client.maplook.terrain.FrameBlend
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.bindSoftBorders
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.RuntimeEffect
@@ -228,6 +236,50 @@ internal fun DrawScope.drawSeamless(
   }
 }
 
+/** The bits of the green byte of a pixel of the numbers that hold the high bits of a number. */
+internal const val NUMBER_HIGH_VALUES: Int = 4
+
+/** The largest phase plus one that the green byte of a pixel of the numbers can hold. */
+private const val MOST_PHASES = 63
+private const val BYTE_MASK = 0xff
+private const val BYTE_BITS = 8
+private const val BYTES_PER_PIXEL = 4
+
+/**
+ * The images of the loops as a picture for the tile shader: the row of a tile holds in its column
+ * `k` the tile it shows `k` frames later (`TileLoops`), the low byte of the number in red, the high
+ * one in green, and in green [NUMBER_HIGH_VALUES] more if that image blends into the next one
+ * (`FrameBlend`). The shader reads the columns up to the frame of the period, plus the phase of a
+ * place, plus one for the next image, so two periods are enough. Made once, because the loops never
+ * change.
+ */
+private val LOOP_TABLE: Bitmap by lazy { loopTable(TileFrames.load()) }
+
+private fun loopTable(frames: TileFrames): Bitmap {
+  val period = TileLoops.period()
+  checkState(period <= MOST_PHASES, "a period of %s frames does not fit the numbers", period)
+  val width = 2 * period
+  val bytes = ByteArray(width * frames.tileCount * BYTES_PER_PIXEL)
+  var at = 0
+  for (tile in 0 until frames.tileCount) {
+    for (column in 0 until width) {
+      val image = TileLoops.imageAfter(tile, column)
+      val number = frames.tileNumber(image)
+      val blends = if (FrameBlend.blends(image)) NUMBER_HIGH_VALUES else 0
+      // BGRA, so green is the second byte and red the third
+      bytes[at + 1] = (number shr BYTE_BITS or blends).toByte()
+      bytes[at + 2] = (number and BYTE_MASK).toByte()
+      bytes[at + 3] = BYTE_MASK.toByte()
+      at += BYTES_PER_PIXEL
+    }
+  }
+  val info = ImageInfo(width, frames.tileCount, ColorType.BGRA_8888, ColorAlphaType.PREMUL)
+  return Bitmap().apply {
+    installPixels(info, bytes, info.minRowBytes)
+    setImmutable()
+  }
+}
+
 private const val PERMILLE = 1000f
 
 internal fun atlasShader(atlas: TileAtlas): Shader =
@@ -249,9 +301,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val rows = layer.image.height / SHEET_TILE
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   val builder = RuntimeShaderBuilder(tileMap)
-  val numbers =
-    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
-  builder.child("numbers", numbers)
+  val numbers = bindNumbers(builder, layer)
   val light = scene.light
   builder.child(
     "atlas",
@@ -285,7 +335,8 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
   builder.uniform("area", samplesPerAxis(scene.calmZoomOut, tileOnScreen))
   bindUpscale(builder, layer, upscaled, numbers)
-  bindBlend(builder, layer, scene, numbers)
+  val blend = if (scene.blendedAnimations && !layer.isReducedMotion) scene.blendShare else 0f
+  builder.uniform("blend", blend)
   bindWindows(builder, layer, scene, numbers)
   val paint =
     Paint().apply {
@@ -295,6 +346,22 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   drawIntoCanvas {
     it.drawRect(0f, 0f, (columns * tileSize).toFloat(), (rows * tileSize).toFloat(), paint)
   }
+}
+
+/**
+ * Gives a shader that reads which tile lies where ([DRAWN_GROUND]) the numbers of [layer], the
+ * images of its loops and their frame; the result is the shader of the numbers.
+ */
+internal fun bindNumbers(builder: RuntimeShaderBuilder, layer: MapLayer): Shader {
+  val numbers =
+    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
+  builder.child("numbers", numbers)
+  builder.child(
+    "loops",
+    LOOP_TABLE.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null),
+  )
+  builder.uniform("loopFrame", layer.loopFrameInPeriod.toFloat())
+  return numbers
 }
 
 // the samples per axis the tile shader averages for tiles [tileOnScreen] pixels wide, 1 when the
@@ -318,25 +385,6 @@ private fun bindUpscale(
     }
   builder.child("upscale", mask)
   builder.uniform("smooth", if (upscaled) 1f else 0f)
-}
-
-// the blend of the loops: the picture of the following images and its share, or the tile numbers
-// again (which no tile differs from) while nothing blends, so that no picture is made for nothing
-private fun bindBlend(
-  builder: RuntimeShaderBuilder,
-  layer: MapLayer,
-  scene: MapScene,
-  numbers: Shader,
-) {
-  val share = if (scene.blendedAnimations && !layer.isReducedMotion) scene.blendShare else 0f
-  val following =
-    if (share > 0f) {
-      layer.followers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
-    } else {
-      numbers
-    }
-  builder.child("following", following)
-  builder.uniform("blend", share)
 }
 
 // the windows without power: the picture of the dark windows and the level of the night, or the

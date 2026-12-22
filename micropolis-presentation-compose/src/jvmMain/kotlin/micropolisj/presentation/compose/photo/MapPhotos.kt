@@ -83,14 +83,14 @@ internal class MapPhotos(
           chalk = chalk,
           gpu = true,
           smog = smog,
-          glidePermille = FULL_GLIDE,
+          glidePermille = { FULL_GLIDE },
           cars = null,
-          fireMillis = millis,
-          mirrorMillis = millis,
-          radiationMillis = millis,
-          previewMillis = millis,
-          glitterMillis = millis,
-          cloudMillis = millis,
+          fireMillis = { millis },
+          mirrorMillis = { millis },
+          radiationMillis = { millis },
+          previewMillis = { millis },
+          glitterMillis = { millis },
+          cloudMillis = { millis },
         )
       return renderPng(frame.pixelWidth(), frame.pixelHeight()) {
         CompositionLocalProvider(LocalGpuRendering provides true) {

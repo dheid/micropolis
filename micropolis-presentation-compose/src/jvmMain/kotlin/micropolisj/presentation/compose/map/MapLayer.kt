@@ -124,7 +124,6 @@ internal class MapLayer(
     private set
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
-  private val followerNumbers by lazy { TileNumbers(tiles, motion, frames, followers = true) }
   private val steps = StepClock()
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
@@ -198,6 +197,7 @@ internal class MapLayer(
     drawnChunks.fill(false)
     tilesVersion++
     chunks.forEach(MapChunk::changed)
+    tileNumbers.markAll()
     groundMask.markAll()
     waterMask.markAll()
     depthMask.markAll()
@@ -217,6 +217,7 @@ internal class MapLayer(
   fun redraw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
       stale[y * columns + x] = true
+      tileNumbers.mark(x, y)
       groundMask.mark(x, y)
       waterMask.mark(x, y)
       depthMask.mark(x, y)
@@ -253,11 +254,9 @@ internal class MapLayer(
   /** The number of the tile at each place, as the picture the tile shader reads. */
   fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
 
-  /**
-   * The image that follows the tile at each place in its loop, as the picture the tile shader
-   * reads.
-   */
-  fun followers(): Bitmap = followerNumbers.picture(tilesVersion)
+  /** The frame of the loops, within their period, which the tile shader counts from. */
+  val loopFrameInPeriod: Int
+    get() = tiles.frameInPeriod()
 
   /**
    * How far the loops that blend are into the step they are in, 0 to 1, from the time since the
@@ -281,7 +280,6 @@ internal class MapLayer(
   fun release() {
     chunks.forEach(MapChunk::release)
     tileNumbers.release()
-    followerNumbers.release()
     groundMask.release()
     waterMask.release()
     depthMask.release()
@@ -363,6 +361,8 @@ internal class MapLayer(
     tiles.restartAll()
     steps.reset()
     drawAll()
+    // the sprites of the new tiles need not have moved yet
+    spritesVersion++
     onTilesReplaced()
   }
 

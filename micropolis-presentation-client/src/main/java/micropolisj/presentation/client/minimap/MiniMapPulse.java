@@ -15,7 +15,7 @@ public record MiniMapPulse(float radiusTiles, float opacity) {
   public static final int PULSE_MILLIS = 1200;
 
   /** The frames a second of the pulse. */
-  public static final int PULSE_FRAMES_PER_SECOND = 15;
+  public static final int PULSE_FRAMES_PER_SECOND = 20;
 
   /** The ring {@code millis} after the disaster appeared; every {@link #PULSE_MILLIS} a new one. */
   public static MiniMapPulse after(long millis) {

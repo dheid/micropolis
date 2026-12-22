@@ -63,4 +63,24 @@ class TileNumbersTest {
 
     assertThat(layer.numbers().getColor(5, 5) and BYTE_MASK).isEqualTo(0)
   }
+
+  @Test
+  fun `a changed tile reads no other place again`() {
+    val before = layer.numbers().getColor(5, 5)
+
+    city.cityMap.setTile(5, 5, FOUNTAIN)
+    layer.redraw(SHOWN_X, SHOWN_Y)
+
+    assertThat(layer.numbers().getColor(5, 5)).isEqualTo(before)
+  }
+
+  @Test
+  fun `the next image of a loop makes no other picture`() {
+    city.cityMap.setTile(5, 5, FOUNTAIN)
+    val before = layer.numbers()
+
+    layer.tilesAnimated()
+
+    assertThat(layer.numbers()).isSameAs(before)
+  }
 }

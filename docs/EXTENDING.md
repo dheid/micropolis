@@ -144,6 +144,11 @@ per place and the settings, the stored preferences and the gate need no further 
    `MapEffect` is an enum whose every constant counts for PMD `ExcessivePublicCount` (limit 45), so keep its own public
    methods few: logic about the effects belongs in `EffectPresets` or another class of `setting`.
 
+A pass that draws on the map joins exactly one group of `drawGroup` (`MapDrawing.kt`), which every picture of the map
+draws from. What it reads besides the scene (a version of the layer, a counter) is read for its group in the `observe`
+block of `CityMap`, or it stays stale on screen; the value of a clock is passed to `MapScene` as a function, read while
+the pass draws. `CityMapRedrawTest` pins which group a change redraws.
+
 Photo mode (`compose.photo.MapPhotos`) draws its pictures with the same `sceneOf` as the window, so a property that
 `sceneOf` passes on shows in the picture without more code; an effect with a layer of its own (particles, overlays)
 needs a branch there too.

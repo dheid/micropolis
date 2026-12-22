@@ -14,10 +14,10 @@ class ParticleClockTest {
   }
 
   @Test
-  fun waitsUntilAThirtiethOfASecondPassed() {
+  fun waitsForTheNextBeat() {
     clock.millisDue(0)
 
-    assertThat(clock.millisDue(32 * MILLIS)).isZero()
+    assertThat(clock.millisDue(49 * MILLIS)).isZero()
   }
 
   @Test
@@ -25,7 +25,15 @@ class ParticleClockTest {
     clock.millisDue(0)
     clock.millisDue(16 * MILLIS)
 
-    assertThat(clock.millisDue(40 * MILLIS)).isEqualTo(40)
+    assertThat(clock.millisDue(66 * MILLIS)).isEqualTo(66)
+  }
+
+  @Test
+  fun makesUpNoTimeOfARest() {
+    clock.millisDue(0)
+    clock.reset()
+
+    assertThat(clock.millisDue(5000 * MILLIS)).isZero()
   }
 
   @Test

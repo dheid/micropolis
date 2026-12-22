@@ -16,7 +16,7 @@ public final class FrameMeter {
   public static final int SAMPLE_FRAMES = 120;
 
   // a frame that took longer than a quarter of a second is a stop of the map, not a slow frame
-  private static final long REST_NANOS = 250_000_000L;
+  static final long REST_NANOS = 250_000_000L;
   private static final double NANOS_PER_MILLI = 1_000_000.0;
 
   private final DoubleConsumer averages;
@@ -37,6 +37,14 @@ public final class FrameMeter {
     if (counts) {
       add(interval);
     }
+  }
+
+  /**
+   * The next frame does not follow the last one directly, so the time up to it does not count. Who
+   * sleeps between frames says so, or the sleep would count as a slow frame.
+   */
+  public void rest() {
+    hasPrevious = false;
   }
 
   private void add(long intervalNanos) {

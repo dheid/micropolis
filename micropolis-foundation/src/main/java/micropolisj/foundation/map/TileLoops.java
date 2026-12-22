@@ -2,6 +2,7 @@ package micropolisj.foundation.map;
 
 import static micropolisj.foundation.map.TileConstants.LOMASK;
 
+import com.google.common.math.IntMath;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +30,19 @@ public final class TileLoops {
   /** Whether each tile is an image of a loop, which every map asks for every tile and frame. */
   private static final boolean[] LOOPING = loops();
 
+  private static final int COMMON_PERIOD = leastCommonMultipleOfLoops();
+
   private TileLoops() {}
+
+  private static int leastCommonMultipleOfLoops() {
+    int period = 1;
+    for (int[] images : IMAGES) {
+      if (images.length > 0) {
+        period *= images.length / IntMath.gcd(period, images.length);
+      }
+    }
+    return period;
+  }
 
   private static boolean[] loops() {
     boolean[] loops = new boolean[IMAGES.length];
@@ -70,6 +83,16 @@ public final class TileLoops {
     @Nullable TileSpec spec = Tiles.get(tile);
     @Nullable TileSpec following = spec == null ? null : spec.getAnimNext();
     return following == null ? -1 : following.getTileNumber();
+  }
+
+  /** The number of images of the loop of the tile, 0 if it is still. */
+  public static int lengthOf(int tile) {
+    return IMAGES[tile].length;
+  }
+
+  /** The number of frames after which every loop shows its first image again. */
+  public static int period() {
+    return COMMON_PERIOD;
   }
 
   /** Checks whether the tile is an image of a loop. */

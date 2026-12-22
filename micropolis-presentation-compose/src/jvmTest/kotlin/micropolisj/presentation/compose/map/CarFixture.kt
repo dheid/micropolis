@@ -8,27 +8,30 @@ import micropolisj.gameplay.City
 import micropolisj.gameplay.tool.MicropolisTool
 
 /** The density of the traffic everywhere. */
-private class SameDensity(private val value: Int) : OverlayView {
+private class SameDensity(private val value: () -> Int) : OverlayView {
   override fun getCellSize(): Int = 1
 
   override fun getColumns(): Int = 1
 
   override fun getRows(): Int = 1
 
-  override fun cellAt(column: Int, row: Int): Int = value
+  override fun cellAt(column: Int, row: Int): Int = value()
 
-  override fun valueAt(xpos: Int, ypos: Int): Int = value
+  override fun valueAt(xpos: Int, ypos: Int): Int = value()
 }
 
 /** A city with a long road on which the traffic is as dense as [density]. */
-internal fun roadCity(density: Int): MapSource {
+internal fun roadCity(density: Int): MapSource = changingRoadCity { density }
+
+/** The road city with a traffic that changes. */
+internal fun changingRoadCity(density: () -> Int): MapSource {
   val city = City(Random(7))
   city.budget.totalFunds = 1_000_000
   MicropolisTool.ROADS.beginStroke(city.toolTarget, 2, 2).apply { dragTo(20, 2) }.apply()
   return city.withTraffic(density)
 }
 
-private fun City.withTraffic(density: Int): MapSource {
+private fun City.withTraffic(density: () -> Int): MapSource {
   val source = mapSource
   val overlays = source.overlays()
   return MapSource(

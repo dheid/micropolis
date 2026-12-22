@@ -94,6 +94,11 @@ public final class MapEffects {
     }
   }
 
+  /** The next frame of the map does not follow the last one directly: it sleeps in between. */
+  public void showRest() {
+    frames.rest();
+  }
+
   /** The player chose in the settings, so that the quality steps up again as far as it may. */
   public void showEffectsChosen() {
     budget.reset();
@@ -108,13 +113,11 @@ public final class MapEffects {
       return;
     }
     update();
-    if (switchedOn.stream().anyMatch(effect -> loses(effect, before, after))) {
+    if (switchedOn.stream()
+        .anyMatch(effect ->
+            EffectPresets.allows(before, effect) && !EffectPresets.allows(after, effect))) {
       stepDownListener.accept(after);
     }
-  }
-
-  private static boolean loses(MapEffect effect, EffectQuality before, EffectQuality after) {
-    return EffectPresets.allows(before, effect) && !EffectPresets.allows(after, effect);
   }
 
   private void update() {

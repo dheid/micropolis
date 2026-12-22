@@ -25,6 +25,7 @@ import java.time.ZoneOffset
 import java.util.Locale
 import java.util.Random
 import micropolisj.foundation.map.CityLocation
+import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
@@ -141,6 +142,7 @@ internal fun sceneOf(
   scaling: MapScaling = MapScaling.PIXELATED,
   rowOffset: (Int) -> Int = { 0 },
   cursor: ToolMark? = null,
+  preview: PlannedTilesView? = null,
   chalk: List<ChalkLine> = emptyList(),
   sprites: Array<SpriteView> = layer.city.sprites().get(),
   tilesByShader: Boolean = false,
@@ -188,14 +190,14 @@ internal fun sceneOf(
 ): MapScene =
   MapScene(
     layer = layer,
-    sprites = sprites,
+    spriteSource = { sprites },
     originX = origin.x,
     originY = origin.y,
     tileSize = tileSize,
     rowOffset = rowOffset,
-    cursor = cursor,
-    preview = null,
-    chalk = chalk,
+    cursorOf = { cursor },
+    previewOf = { preview },
+    chalkOf = { chalk },
     scaling = scaling,
     tilesByShader = tilesByShader,
     spriteShadows = spriteShadows,
@@ -207,38 +209,38 @@ internal fun sceneOf(
     softBorders = softBorders,
     swayingTrees = swayingTrees,
     fireLight = fireLight,
-    fireMillis = fireMillis,
+    fireClock = { fireMillis },
     light = light,
     nightLights = nightLights,
     lightLevel = lightLevel,
     waterMirror = waterMirror,
-    mirrorMillis = mirrorMillis,
+    mirrorClock = { mirrorMillis },
     surf = surf,
     bounces = bounces,
     buildingShadows = buildingShadows,
     shadowLevel = shadowLevel,
     radiation = radiation,
-    radiationMillis = radiationMillis,
+    radiationClock = { radiationMillis },
     contactShadows = contactShadows,
     previewGlow = previewGlow,
-    previewMillis = previewMillis,
+    previewClock = { previewMillis },
     waterDepth = waterDepth,
     glitterLevel = glitterLevel,
-    glitterMillis = glitterMillis,
+    glitterClock = { glitterMillis },
     cloudShadows = cloudShadows,
-    cloudMillis = cloudMillis,
+    cloudClock = { cloudMillis },
     calmZoomOut = calmZoomOut,
     blendedAnimations = blendedAnimations,
-    blendShare = blendShare,
+    blendShareOf = { blendShare },
     darkWindows = darkWindows,
     highClouds = highClouds,
     smoothPixelArt = smoothPixelArt,
     flow = flow,
-    flowPhase = flowPhase,
+    flowPhaseOf = { flowPhase },
     route = route,
     markColor = markColor,
-    reach = reach,
-    roadlessZones = roadlessZones,
+    reachOf = { reach },
+    roadlessZonesOf = { roadlessZones },
   )
 
 /**

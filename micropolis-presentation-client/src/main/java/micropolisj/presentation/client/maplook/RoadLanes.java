@@ -73,6 +73,12 @@ public final class RoadLanes {
     return LISTS.get(ways);
   }
 
+  /** The {@code index}-th of the {@code ways}, not counting the way {@code back}. */
+  static Heading wayOn(List<Heading> ways, Heading back, int index) {
+    int skipped = ways.indexOf(back);
+    return ways.get(skipped >= 0 && index >= skipped ? index + 1 : index);
+  }
+
   private static boolean leadsBack(TileView tiles, int x, int y, Heading back) {
     return tiles.testBounds(x, y) && (shapeWays(tiles.getTile(x, y) & LOMASK) & back.getBit()) != 0;
   }

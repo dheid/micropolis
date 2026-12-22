@@ -22,6 +22,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,6 +67,7 @@ import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
+import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
 import micropolisj.presentation.client.query.ZoneAnswer
@@ -90,6 +92,8 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker
+import micropolisj.presentation.compose.map.layers.LocalMapProbe
+import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.HazeLook
 import micropolisj.presentation.compose.motion.HeatHazeLoop
 import micropolisj.presentation.compose.motion.ViewGlideLoop
@@ -121,6 +125,8 @@ internal class ToolSnapshot(
 @Composable
 public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val city = state.city
+  val probe = LocalMapProbe.current
+  SideEffect { probe.composed() }
   DisposableEffect(state) {
     state.motion.start()
     onDispose { state.motion.stop() }
@@ -162,12 +168,11 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val gpu = LocalGpuRendering.current
   // before the first frame, so that a map without a GPU never shows what the budget leaves out
   SideEffect { state.effects.showGpu(gpu) }
+  // derived, so that a scroll that keeps the answer composes nothing
+  val zoomedForCars by
+    remember(view) { derivedStateOf { view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE } }
   val carsShown =
-    state.drivingCars &&
-      state.particlesRunning &&
-      !state.isMotionReduced &&
-      gpu &&
-      view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
+    state.drivingCars && state.particlesRunning && !state.isMotionReduced && gpu && zoomedForCars
   val layer = rememberLayer(state, city, carsShown)
   val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
@@ -183,7 +188,13 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     ) {
       state.particlesToShow(gpu)
     }
-  val traffic = rememberTraffic(city, state.view, carsShown)
+  val traffic =
+    rememberTraffic(
+      city,
+      state.view,
+      carsShown,
+      changes = { Triple(view.value, layer.overlaysVersion, layer.zonesVersion) },
+    )
   val smog =
     remember(layer, layer.overlaysVersion, state.smog) {
       if (state.smog) smogPicture(city.overlays().pollution()) else null
@@ -305,17 +316,32 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           state.postEffects.takeIf { gpu }.orEmpty(),
           state.pictures,
           pixelScale,
+          observe = { group ->
+            probe.drew(group)
+            // what the passes of the group read besides what the scene asks for while they draw
+            shake.value
+            when (group) {
+              MapGroup.TILES -> {
+                layer.tilesVersion
+                layer.windows.version
+              }
+              MapGroup.GROUND -> layer.tilesVersion
+              MapGroup.LIGHTS -> {
+                layer.tilesVersion
+                layer.lights.version
+                layer.windows.version
+                state.feedbackFrames
+              }
+              MapGroup.MOVERS -> {
+                layer.spritesVersion
+                traffic?.moves?.intValue
+              }
+              MapGroup.PLANNED,
+              MapGroup.SKY,
+              MapGroup.MARKS -> {}
+            }
+          },
         ) {
-          // read while drawing, so that a change draws the map again without composing it again
-          layer.tilesVersion
-          layer.spritesVersion
-          layer.lights.version
-          layer.windows.version
-          shake.value
-          traffic?.moves?.intValue
-          state.feedbackFrames
-          blendMillis.value
-          flowMillis.value
           sceneOf(
             state,
             layer,
@@ -324,36 +350,33 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             chalk,
             gpu,
             smog,
-            glide.value,
+            glide::value,
             traffic?.flow,
-            fireMillis.value,
-            mirrorMillis.value,
-            radiationMillis.value,
-            previewMillis.value,
-            glitterMillis.value,
-            cloudMillis.value,
+            fireMillis::value,
+            mirrorMillis::value,
+            radiationMillis::value,
+            previewMillis::value,
+            glitterMillis::value,
+            cloudMillis::value,
+            blendMillis::value,
             flow,
-            flowMillis.value,
+            flowMillis::value,
             route,
             markColor,
-            roadless.of(state.roadlessZones),
-          )
+          ) {
+            roadless.of(state.roadlessZones)
+          }
         }
-        ParticleLayer(
-          shownParticles.takeUnless { state.isMotionReduced },
-          state.particlesRunning,
-          view.value.tileSize,
-          wake =
-            Triple(
-              spritesLeaveTraces.value,
-              particleWake.value,
-              state.feedbackCalls + state.growthCalls + disasterShown.value,
-            ),
-          nowMillis = state.millis,
-          onFrame = state.effects::showFrame,
+        MapParticles(
+          state,
+          shownParticles,
+          view,
+          spritesLeaveTraces,
+          particleWake,
+          disasterShown,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
-        QueryOverlay(state.query, view.value, pixelScale)
+        QueryOverlay(state.query, view, pixelScale)
         if (pie != null) {
           InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale, state.graphics) }
         }
@@ -390,6 +413,35 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   }
 }
 
+/**
+ * The particles over the map. It alone reads the view and what wakes the particles, so that a
+ * scroll composes it and not the whole map.
+ */
+@Composable
+private fun MapParticles(
+  state: CityMapState,
+  field: ParticleSource?,
+  view: State<ViewSnapshot>,
+  spritesLeaveTraces: State<Boolean>,
+  particleWake: State<Any?>,
+  disasterShown: State<Int>,
+) {
+  ParticleLayer(
+    field.takeUnless { state.isMotionReduced },
+    state.particlesRunning,
+    view.value.tileSize,
+    wake =
+      Triple(
+        spritesLeaveTraces.value,
+        particleWake.value,
+        state.feedbackCalls + state.growthCalls + disasterShown.value,
+      ),
+    nowMillis = state.millis,
+    onFrame = state.effects::showFrame,
+    onRest = state.effects::showRest,
+  )
+}
+
 /** The tiles of [city], whose changes reach them as long as they are shown. */
 @Composable
 private fun rememberLayer(state: CityMapState, city: MapSource, withoutCars: Boolean): MapLayer {
@@ -406,10 +458,16 @@ private fun rememberLayer(state: CityMapState, city: MapSource, withoutCars: Boo
 }
 
 /**
- * The map of [scene]: one canvas draws it whole. Only with post [effects] the preview, the chalk
- * and the cursor go on a second canvas above the first, which gets the effects; it takes no input,
- * so every click still reaches the first. An empty layer would cost an offscreen picture, so there
- * is none without an effect.
+ * The map of [scene] in a canvas for each [MapGroup], each with a graphics layer of its own, so
+ * that what only one group reads redraws only that group. Such a layer keeps the recorded drawing
+ * and is no offscreen picture, so a blend mode of a group still blends with the groups below.
+ * [observe] is called when a group is drawn, with what it reads.
+ *
+ * With post [effects] the groups below them are in a parent that carries the effects; the planned
+ * tiles and the marks lie above it, and they take no input, so every click still reaches
+ * [modifier]. An empty layer would cost an offscreen picture, so the parent has none without an
+ * effect. The software path draws the same way: it needs no second branch, and a recorded layer
+ * costs nothing that one canvas would not.
  */
 @Composable
 internal fun MapCanvases(
@@ -417,19 +475,29 @@ internal fun MapCanvases(
   effects: List<MapPostEffect>,
   pictures: MapPictures,
   pixelScale: Float,
+  observe: (MapGroup) -> Unit = {},
   scene: () -> MapScene,
 ) {
-  // one call site for the first canvas, so that it keeps the focus when an effect comes or goes
   val layered = effects.isNotEmpty()
   val effect =
     if (layered) Modifier.graphicsLayer { renderEffect = renderEffectOf(effects, size) }
     else Modifier
-  Canvas(modifier.then(effect)) {
-    if (layered) drawMapGround(scene(), pictures, pixelScale)
-    else drawMap(scene(), pictures, pixelScale)
+  val canvas: @Composable (MapGroup) -> Unit = { group ->
+    key(group) {
+      Canvas(Modifier.fillMaxSize().graphicsLayer {}) {
+        observe(group)
+        drawGroup(group, scene(), pictures, pixelScale)
+      }
+    }
   }
-  if (layered) {
-    Canvas(Modifier.fillMaxSize()) { drawMapMarks(scene(), pictures, pixelScale) }
+  // one call site for the node of [modifier], so that it keeps the focus when an effect comes
+  Box(modifier) {
+    Box(Modifier.fillMaxSize().then(effect)) {
+      MapGroup.entries.filterNot { layered && it.isAboveEffects }.forEach { canvas(it) }
+    }
+    if (layered) {
+      MapGroup.entries.filter { it.isAboveEffects }.forEach { canvas(it) }
+    }
   }
 }
 
@@ -664,31 +732,32 @@ internal fun sceneOf(
   chalk: State<List<ChalkLine>>,
   gpu: Boolean,
   smog: ImageBitmap?,
-  glidePermille: Int,
+  glidePermille: () -> Int,
   cars: TrafficFlow?,
-  fireMillis: Int,
-  mirrorMillis: Int,
-  radiationMillis: Int,
-  previewMillis: Int,
-  glitterMillis: Int,
-  cloudMillis: Int,
+  fireMillis: () -> Int,
+  mirrorMillis: () -> Int,
+  radiationMillis: () -> Int,
+  previewMillis: () -> Int,
+  glitterMillis: () -> Int,
+  cloudMillis: () -> Int,
+  blendMillis: () -> Int = { 0 },
   flow: ImageBitmap? = null,
-  flowMillis: Int = 0,
+  flowMillis: () -> Int = { 0 },
   route: RoutePath? = null,
   markColor: Color = Color.Unspecified,
-  roadlessZones: List<CityLocation> = emptyList(),
+  roadlessZones: () -> List<CityLocation> = { emptyList() },
 ): MapScene {
   val shown = view.value
   return MapScene(
     layer = layer,
-    sprites = layer.city.sprites().get(),
+    spriteSource = { layer.city.sprites().get() },
     originX = shown.originX,
     originY = shown.originY,
     tileSize = shown.tileSize,
     rowOffset = state.motion::rowOffset,
-    cursor = tools.value.cursor.takeUnless { state.framing },
-    preview = tools.value.preview.takeUnless { state.framing },
-    chalk = chalk.value,
+    cursorOf = { tools.value.cursor.takeUnless { state.framing } },
+    previewOf = { tools.value.preview.takeUnless { state.framing } },
+    chalkOf = { chalk.value },
     scaling = state.scaling,
     tilesByShader = gpu,
     smog = smog,
@@ -699,45 +768,49 @@ internal fun sceneOf(
     tint = state.tint,
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
-    glidePermille = glidePermille,
+    glideClock = glidePermille,
     spritePoses = state.spritePosesOf(layer),
     spriteHeightScale = state.spriteHeightScale && gpu,
     groundVariation = state.groundVariation && gpu,
     softBorders = state.softBorders && gpu,
     swayingTrees = state.swayingTrees && gpu,
     fireLight = state.fireLight && gpu,
-    fireMillis = fireMillis,
+    fireClock = fireMillis,
     nightLights = state.nightLights && gpu,
     lightLevel = state.lightLevel(gpu),
     waterMirror = state.waterMirror && gpu,
     spriteShadows = state.spriteShadow(gpu),
-    mirrorMillis = mirrorMillis,
+    mirrorClock = mirrorMillis,
     surf = state.surf && gpu,
     bounces = state.bouncesToShow(gpu),
     buildingShadows = state.buildingShadows && gpu,
     shadowLevel = state.shadowLevel(gpu),
     radiation = state.disasterEffects && gpu,
-    radiationMillis = radiationMillis,
+    radiationClock = radiationMillis,
     contactShadows = state.contactShadows && gpu,
     previewGlow = state.glowingPreview && gpu,
-    previewMillis = previewMillis,
+    previewClock = previewMillis,
     waterDepth = state.waterDepth && gpu,
     glitterLevel = state.glitterLevel(gpu),
-    glitterMillis = glitterMillis,
+    glitterClock = glitterMillis,
     cloudShadows = state.cloudShadows && gpu,
-    cloudMillis = cloudMillis,
+    cloudClock = cloudMillis,
     calmZoomOut = state.calmZoomOut && gpu,
     blendedAnimations = blendsAnimations(state, gpu),
-    blendShare = if (blendsAnimations(state, gpu)) layer.blendShare() else 0f,
+    blendShareOf = {
+      // the clock only says when the share has changed
+      blendMillis()
+      if (blendsAnimations(state, gpu)) layer.blendShare() else 0f
+    },
     darkWindows = state.darkWithoutPower && gpu,
     highClouds = state.highClouds && gpu,
     smoothPixelArt = state.smoothPixelArt && gpu,
     flow = flow,
-    flowPhase = flowMillis / FLOW_PERIOD_MILLIS.toFloat(),
+    flowPhaseOf = { flowMillis() / FLOW_PERIOD_MILLIS.toFloat() },
     route = route,
     markColor = markColor,
-    reach = if (state.framing) emptySet() else tools.value.reach,
-    roadlessZones = if (state.framing) emptyList() else roadlessZones,
+    reachOf = { if (state.framing) emptySet() else tools.value.reach },
+    roadlessZonesOf = { if (state.framing) emptyList() else roadlessZones() },
   )
 }
 

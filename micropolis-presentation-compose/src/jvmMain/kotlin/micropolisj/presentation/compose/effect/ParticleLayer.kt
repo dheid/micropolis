@@ -10,10 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.skiaCanvas
 import kotlinx.coroutines.delay
+import micropolisj.presentation.client.maplook.effect.EffectBeat
+import micropolisj.presentation.client.maplook.effect.FrameProbe
 import micropolisj.presentation.client.particle.ParticleSource
 
 /** The edge of a tile in the pixels that the size of a particle is given in. */
@@ -25,9 +26,13 @@ private const val TILE_PIXELS = 16f
  * [wake] starts the frames again after the field settled. A settled field that says when it needs
  * frames again (`nextChangeInMillis`) is waited for with one delay and no frame, [nowMillis] tells
  * how long the wait lasted if a wake cuts it short. The layer takes no input and says nothing to a
- * screen reader, because it is decoration. Every frame it asks for is reported to [onFrame] with
- * the time of the frame clock in nanoseconds, which is how the speed of the frames is measured
- * without a loop of its own.
+ * screen reader, because it is decoration.
+ *
+ * It sleeps between the beats that the effects share (`EffectBeat`) and asks only for the frames it
+ * uses. Every one of them is reported to [onFrame] with the time of the frame clock in nanoseconds,
+ * and [onRest] says that the next one does not follow directly, which is how the speed of the
+ * frames is measured without a loop of its own: the `FrameProbe` asks for a burst of frames at the
+ * start and for a pair now and then.
  */
 @Composable
 internal fun ParticleLayer(
@@ -38,46 +43,65 @@ internal fun ParticleLayer(
   wake: Any? = null,
   nowMillis: () -> Long = ::systemMillis,
   onFrame: (Long) -> Unit = {},
+  onRest: () -> Unit = {},
 ) {
   val updates = remember { mutableIntStateOf(0) }
-  val paint = remember { Paint().apply { isAntiAlias = false } }
+  val batch = remember { RectBatch() }
   val reportFrame by rememberUpdatedState(onFrame)
+  val reportRest by rememberUpdatedState(onRest)
+  val probe = remember { FrameProbe() }
+  // kept while the effect starts again, so that a wake-up between two beats loses no time
+  val clock = remember(field, running) { ParticleClock() }
   val speed = LocalEffectSpeed.current
   LaunchedEffect(field, running, wake, speed) {
     if (field == null || !running) return@LaunchedEffect
-    val clock = ParticleClock()
+    rest(probe, reportRest)
     while (true) {
       if (field.isSettled()) {
         // no frame while it rests: one delay up to the time it needs frames again, if it says so
+        clock.reset()
+        rest(probe, reportRest)
         val due = field.nextChangeInMillis()
         if (!due.isPresent) return@LaunchedEffect
         waitFor(field, due.asLong, nowMillis)
         updates.intValue++
         continue
       }
-      val millis = withFrameNanos { now ->
+      var isMeasuring = false
+      val frame = withFrameNanos { now ->
         reportFrame(now)
-        clock.millisDue(now)
+        isMeasuring = probe.wantsFollower(now)
+        val millis = clock.millisDue(now)
+        if (millis > 0) {
+          repeat(speed) { field.advance(millis) }
+          updates.intValue++
+        }
+        now
       }
-      if (millis > 0) {
-        repeat(speed) { field.advance(millis) }
-        updates.intValue++
+      if (!isMeasuring && !field.isSettled()) {
+        rest(probe, reportRest)
+        delay(EffectBeat.delayMillis(frame, EffectBeat.BEATS_PER_SECOND))
       }
     }
   }
   Canvas(modifier.fillMaxSize()) {
     // read so that each update draws anew
     updates.intValue
-    drawIntoCanvas { canvas ->
-      field?.forEach { x, y, dot, argb ->
-        val left = x * size.width
-        val top = y * size.height
-        val edge = dot * tileSize / TILE_PIXELS
-        paint.color = Color(argb)
-        canvas.drawRect(left, top, left + edge, top + edge, paint)
-      }
+    batch.clear()
+    field?.forEach { x, y, dot, argb ->
+      val left = x * size.width
+      val top = y * size.height
+      val edge = dot * tileSize / TILE_PIXELS
+      batch.add(left, top, left + edge, top + edge, argb)
     }
+    drawIntoCanvas { batch.draw(it.skiaCanvas) }
   }
+}
+
+/** The next frame of the layer does not follow the last one directly. */
+private fun rest(probe: FrameProbe, onRest: () -> Unit) {
+  probe.rest()
+  onRest()
 }
 
 /**

@@ -244,10 +244,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – `mainClock.advanceTimeBy(8)` in a Compose UI test advances by a whole frame of 16 ms, so a test that counts
   the changes of a clock in steps of 8 ms sees twice the time – step by the frame length. A loop that sleeps with `delay`
   between frames (`rememberFireClock`) does follow `mainClock`, so a frame rate can be tested without real time.
-- 2026-12-20 – `drawMap` and `drawMapGround` of `MapDrawing.kt` are two functions with the same layers: a new layer of
-  the map goes into both, or a test that draws with `rendered` (which uses `drawMap`) shows nothing while the game shows
-  it. A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change, because
-  `setTilePower` reports no tile: `CityMapState.showDate` reads the light picture anew each date.
+- 2026-12-22 – Each group of passes of the large map (`MapGroup`, `drawGroup` in `MapDrawing.kt`) has a graphics layer of
+  its own and draws again only for the state it reads: what a pass reads that is no state goes into `observe` of `CityMap`,
+  or the game shows a stale picture while a test that draws with `rendered` (one canvas) looks right. In Compose an
+  invalidated draw node runs every other one that shares its graphics layer.
+- 2026-12-20 – A light that a power bit decides (`NightLights`, a zone glows when powered) does not see the bit change,
+  because `setTilePower` reports no tile: `CityMapState.showDate` reads the light picture anew each date.
 - 2026-12-20 – `GroundMask` takes the function that says which tile counts (`maskOf`, natural ground by default), so a
   further one-pixel-per-tile mask for a shader (`MapLayer.waterMask()` of the water mirror, `WaterMirror.maskOf`) is one
   more instance, not another copy of the class.
@@ -481,6 +483,15 @@ a general rule, and delete it once it is fixed or no longer true.
   --tests ScanAllocationTest --rerun`.
 - 2026-12-21 – A for-each loop over an `ArrayList` allocates an iterator, enough to break the 100-byte budget of a
   scan (`PowerRefreshAllocationTest`), and PMD `ForLoopCanBeForeach` forbids the index loop – remove the loop instead.
+- 2026-12-22 – A coroutine that waits in `withFrameNanos` makes Compose render the window even if it then changes nothing
+  (`FrameRecomposer` invalidates while the frame clock has awaiters), so a loop that skipped frames by itself still drew
+  at the rate of the display – sleep with `delay` up to the next beat (`EffectBeat`) and decide by the number of the beat, not by
+  a minimum step, because jitter would halve the rate. Whoever sleeps between frames tells the `FrameMeter` so
+  (`rest()`), or the budget of the effects takes the sleep for a slow computer. A test of aligned clocks must start them
+  several frames apart, or they are aligned by accident.
+- 2026-12-22 – `Canvas.drawVertices` has no anti-aliasing and draws its arrays whole: good for many particles in one call
+  (`RectBatch`, the unused rest holds triangles without an area), but cars at fractional places changed their shape at
+  most zooms, so they stay single rectangles.
 
 ## Build, CI and packaging
 
@@ -578,9 +589,9 @@ a general rule, and delete it once it is fixed or no longer true.
   numbers drawn by `shadedMap` (`HandMadeTiles.kt`), not with the real tiles: dirt has a texture of single pixels, so a
   mean over scroll positions of a real city only measures rounding. Keep a hand-made map larger than the view, because
   the shader clamps to the edge pixel outside the map.
-- 2026-12-21 – The blend of the animations (`FrameBlend`, `StepClock`, `blended` of `TILE_MAP_SHADER`) reads a second
-  picture of tile numbers, `following` (`TileNumbers` with `followers = true`, made only while the share is above 0;
-  otherwise `numbers` is bound again), so the blended pixel goes through `lit` like every other read of the atlas. The
+- 2026-12-21 – The blend of the animations (`FrameBlend`, `StepClock`, `blended` of `TILE_MAP_SHADER`) reads the
+  next image from the table of the loops (`LOOP_TABLE` in `MapScaling.kt`), as it reads the image of now, so the blended
+  pixel goes through `lit` like every other read of the atlas. The
   next step is unknown, so the share comes from the time since the last step and the length of the one before
   (`MapLayer.blendShare`, a clock passed in); a rendering test gives the share to the scene and compares pictures by
   what they have in common (colors between the two images), not by pixels at hand-picked spots. `MapScaling.kt` binds

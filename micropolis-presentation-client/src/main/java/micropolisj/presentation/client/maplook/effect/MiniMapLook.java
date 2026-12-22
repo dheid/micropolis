@@ -23,7 +23,7 @@ public record MiniMapLook(float red, float green, float blue, boolean isMoving) 
   public static final float SHIMMER = 0.05f;
 
   /** The frames a second of the shimmer of the water. */
-  public static final int SHIMMER_FRAMES_PER_SECOND = 8;
+  public static final int SHIMMER_FRAMES_PER_SECOND = 10;
 
   private static final int WHITE = 0xFFFFFFFF;
   private static final int BYTE = 0xFF;

@@ -20,7 +20,7 @@ public final class PreviewGlow {
   public static final int PERIOD_MILLIS = 1200;
 
   /** How many frames a second the pulse draws while it runs. */
-  public static final int FRAMES_PER_SECOND = 30;
+  public static final int FRAMES_PER_SECOND = 20;
 
   /** The width of the outline, in sixteenths of a tile. */
   public static final int OUTLINE_SIXTEENTHS = 2;

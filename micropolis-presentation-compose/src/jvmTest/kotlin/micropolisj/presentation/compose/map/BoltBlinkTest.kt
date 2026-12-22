@@ -16,7 +16,7 @@ private const val ZONE = 3
 private const val EDGE = 2 * ZONE * TILE
 
 /** A timer that a test fires by hand. */
-private class HandTimer : Scheduler {
+internal class HandTimer : Scheduler {
   private val actions = mutableListOf<Runnable>()
 
   override fun repeat(delayMillis: Int, action: Runnable): ScheduledTask {

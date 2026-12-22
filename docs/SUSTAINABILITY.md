@@ -9,6 +9,10 @@ The game runs for hours, often paused or in the background, so idle work costs m
 
 - No new periodic timer, animation or repaint that runs while nothing changes, the game is paused or the window is
   minimized.
+- A loop never waits for a frame it does not use: it sleeps with `delay` up to its next step and only then asks with
+  `withFrameNanos`, because in Compose Multiplatform a coroutine that waits for the frame clock alone already makes the
+  window render. Ambient effects tick on the shared beat ([performance](PERFORMANCE.md)), and one with nothing to move
+  rests until something changes.
 - Saving energy that the player can notice, such as pausing in the background, is a persisted option.
 - A change to the game loop or painting says in the PR what it does to the work per step and per frame (a test, a
   profile or reasoning), and names the measurement that is missing. The CPU seconds of [`energy.sh`](#measuring)
