@@ -1,5 +1,6 @@
 package micropolisj.gameplay.statistics;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,4 +33,9 @@ public class History implements HistoryView {
   @Getter private final int[] power = new int[240];
 
   @Getter @Setter private int cityTime;
+
+  @Override
+  public List<ChronicleEntry> getChronicleEntries() {
+    return chronicle.getEntries();
+  }
 }

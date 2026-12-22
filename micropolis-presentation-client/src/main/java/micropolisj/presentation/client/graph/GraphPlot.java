@@ -39,7 +39,15 @@ final class GraphPlot {
         available,
         years(history.getCityTime(), longRange),
         curves(history, selected, longRange),
-        history.getCityTime() < MINIMUM_ENTRIES * unit(longRange));
+        history.getCityTime() < MINIMUM_ENTRIES * unit(longRange),
+        moments(history, longRange));
+  }
+
+  private static List<GraphMoment> moments(HistoryView history, boolean longRange) {
+    int unit = unit(longRange);
+    // the newest entry of the range, as for the years
+    int end = history.getCityTime() / unit * unit;
+    return GraphMoments.place(history.getChronicleEntries(), end, POINTS * unit);
   }
 
   /** The weeks between two entries of the history of a range. */

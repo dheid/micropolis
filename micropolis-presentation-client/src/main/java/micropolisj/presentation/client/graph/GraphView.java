@@ -19,6 +19,7 @@ import java.util.List;
  * @param years the labeled years of the time axis
  * @param curves the curves of {@code selected}, the one ending lowest first
  * @param historyTooShort whether the range holds too little history for a curve to show a course
+ * @param moments the moments of the chronicle within the range, oldest first
  */
 public record GraphView(
     TimePeriod period,
@@ -26,11 +27,13 @@ public record GraphView(
     List<GraphData> available,
     List<YearMark> years,
     List<GraphCurve> curves,
-    boolean historyTooShort) {
+    boolean historyTooShort,
+    List<GraphMoment> moments) {
   public GraphView {
     selected = List.copyOf(selected);
     available = List.copyOf(available);
     years = List.copyOf(years);
     curves = List.copyOf(curves);
+    moments = List.copyOf(moments);
   }
 }
