@@ -61,7 +61,9 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          game-cache: ${{ matrix.os != 'ubuntu-latest' && 'off' || github.event_name == 'schedule' && 'fresh' || 'read' }}
+          # macOS: the MacBook keeps the build cache on its disk; on GitHub's runner there is no entry to
+          # restore, because main does not build on macOS, so it runs every task.
+          game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: build
       - name: Build, test and check coverage
         # The coverage gates (coverageGate in the build.gradle.kts files) only need to run once. Formatting, PMD and
@@ -73,7 +75,7 @@ jobs:
         # those of the JVM.
         run: |
           ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
-            -x :micropolis-presentation-compose:lint --warning-mode=fail 2>&1 \
+            --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then
             echo "::error::The build printed warnings, see the lines above."
@@ -128,7 +130,7 @@ jobs:
         shell: bash
         run: |
           ./gradlew build -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
-            -x :micropolis-presentation-compose:lint --console=plain \
+            --console=plain \
             -PscmRevision=0000000000000000000000000000000000000000 > "$RUNNER_TEMP/reuse.log" \
             || { cat "$RUNNER_TEMP/reuse.log"; exit 1; }
           if grep -E '^> Task :[^ ]+:(test|jvmTest)$' "$RUNNER_TEMP/reuse.log"; then
@@ -204,7 +206,7 @@ jobs:
               tasks+=(-x ":$module:test" -x ":$module:jacocoTestReport" -x ":$module:jacocoTestCoverageVerification")
             fi
           done
-          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport -x :micropolis-presentation-compose:lint)
+          [ "$PART" = 2 ] && tasks=(build "${tasks[@]}" -x testCodeCoverageReport)
           ./gradlew "${tasks[@]}" -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain --warning-mode=fail 2>&1 \
             | tee "$RUNNER_TEMP/build.log"
           if grep -E '^WARNING:|^w: | VM warning:' "$RUNNER_TEMP/build.log"; then

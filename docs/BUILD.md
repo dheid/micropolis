@@ -24,8 +24,11 @@ measure it, what was measured, and the settings that look removable but are not.
   window); consumers write `testImplementation(testFixtures(project(":…")))`. PMD and Spotless cover the
   source set, JaCoCo counts only the production classes, and the convention plugin gives it Lombok.
 - Spotless formats before every compile locally and only checks in CI (environment variable `CI`). Excluding
-  `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build.
-- The build cache is on locally (`org.gradle.caching`); the configuration cache too.
+  `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build. `lineEndings` is fixed to LF: the default asks Git for the line ending of every file while Gradle
+  stores the configuration cache, which made every source an input of it, so each edit configured the build anew (2026-12-22).
+- The build cache is on locally (`org.gradle.caching`); the configuration cache too. Only `shadowJar` stays out of the
+  build cache: the player JAR has 85 MB and names the commit in its manifest, so every commit stored another copy that
+  was hardly ever used again (115 copies, 9.8 of 11 GB, within two days on 2026-12-22), while packing it anew takes 7–16 s.
 - The module `micropolis-android-check` (Android Gradle Plugin from the catalog, lint and D8 of the sources of foundation,
   gameplay and client, [ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)) is included only when an Android SDK is
   present (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or `sdk.dir` in `local.properties`) and a task of the module is named on the
@@ -37,8 +40,10 @@ measure it, what was measured, and the settings that look removable but are not.
 - The same SDK detection (`androidSdkPresent` in `settings.gradle.kts`) gives `micropolis-presentation-compose` an
   Android target and Android lint (warnings are errors, `NewApi` too, `minSdk` 35). It needs the platform `android-37.1`
   as well, because the Compose libraries ask for it. A build without SDK does not configure the Android Gradle Plugin;
-  with an SDK even `build` does, and `--warning-mode=fail` may then reject its deprecation warnings. Run
-  `./gradlew :micropolis-presentation-compose:compileAndroidMain :micropolis-presentation-compose:lintAndroidMain`;
+  with an SDK even `build` does, and `--warning-mode=fail` may then reject its deprecation warnings. `build` and
+  `check` do not lint (maintainer decision 2026-12-22), because the three analyses took 163 s of task time in an uncached
+  build. After changing a composable run
+  `./gradlew :micropolis-presentation-compose:lintAndroidMain :micropolis-presentation-compose:lint`;
   the CI job `Android check` does too, together with `:micropolis-presentation-compose:lint` (the JVM code) and the
   tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
 
@@ -80,6 +85,10 @@ why the tests run as they do.
 - PMD and SpotBugs run before the tests of their module, so a finding fails a build early: a deliberate PMD violation
   in the foundation failed after 13 s without running a test, and a whole analysis plus build took 2:05 min instead of
   1:09 plus 1:55 min.
+- Parallel sessions end each other's warm daemons: as soon as a second daemon with the same JVM arguments runs, Gradle
+  stops the one used less recently after seconds of idling, whatever `org.gradle.daemon.idletimeout` says. That ended 375 of
+  429 daemons within a week (2026-12-22); the first build of a daemon took 33 s in the median, a later one 10 s.
+  Daemons with different JVM arguments leave each other alone (tried with a different `-XX:HeapDumpPath` per checkout).
 - Tests and static analysis run in separate CI jobs: one job for everything made the pull request pipeline 1.5 to
   2.5 minutes slower.
 - Rejected: `resolveMissingDependenciesFromClassPath=false` in `archunit.properties` made the architecture tests about
@@ -156,7 +165,10 @@ why the tests run as they do.
   (2026-12-20). Part 1 of the Linux build of a pull request and the Linux build of `main` run their build a second time
   as another commit and fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit.
   Part 2 leaves its modules to `main`, because it usually ends last and the second build took it 16–18 s (four runs,
-  2026-12-20). macOS keeps running everything. The Linux
+  2026-12-20). macOS uses the cache too (maintainer decision 2026-12-22): the MacBook keeps the build cache in its Gradle
+  home between the jobs, which pull requests from forks never reach, and Gradle deletes entries unused for 7 days. On
+  GitHub's macOS runner every task runs, because `main` does not build on macOS and so saves no entry; `cache-warm.yml`
+  runs every task on macOS twice a week. The Linux
   build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
   collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
@@ -195,10 +207,9 @@ run, because only `main` saves the Gradle home.
 
 - The checks that read the compiled code or the sources give the same result on every system, so the Windows build
   leaves them to the Linux jobs: PMD, SpotBugs and the coverage gates by task exclusion, Error Prone and the ArchUnit
-  tests (`*ArchitectureTest`, `PackageStructureTest`) and the lint of the compose module by the property
+  tests (`*ArchitectureTest`, `PackageStructureTest`) by the property
   `micropolis.skipPlatformIndependentChecks`. Error Prone halved the compilation locally, the 14 architecture test
-  classes took 191 of 1016 s of test time, and lint added a minute at the end of part 2 (2026-12-18); the Linux builds
-  exclude that lint too, and the job `Android check` runs it.
+  classes took 191 of 1016 s of test time (2026-12-18). No build lints the compose module; the job `Android check` does.
   The simulation and determinism tests stay, because results must be the same on every system (AGENTS.md 6.1).
 - Its tests run in two parts on two runners at the same time (job `windows-part` in `build.yml`, maintainer decision,
   2026-12-17): part 1 builds and tests foundation, testing, gameplay, client and playtest, part 2 builds

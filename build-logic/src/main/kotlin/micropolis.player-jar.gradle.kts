@@ -21,6 +21,9 @@ val playerJar =
     archiveFileName = jarName
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
+    // 85 MB per entry, and the commit in the manifest makes the key new with every commit, so the
+    // entries are hardly ever used again; up-to-date checks still work
+    outputs.cacheIf { false }
 
     exclude("module-info.class", "META-INF/versions/*/module-info.class")
     // only the Kotlin compiler reads them; the Shadow transformer warned 46 times about their

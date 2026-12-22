@@ -60,11 +60,11 @@ User-visible text goes into the bundles of all shipped locales (`# TODO translat
 ## 4. Check everything the change affects (section 3)
 
 Right after a new class and its test, run `.claude/scripts/quick-check.sh <module>`: it shows the PMD findings (`TooManyMethods`
-in tests, `AccessorNaming`, …) in seconds instead of after the full `build`. Add `--arch` after a new class, package or
+in tests, `AccessorNaming`, …) in seconds instead of after the `build` of the module. Add `--arch` after a new class, package or
 `module-info.java` change, so that the architecture tests of distribution (cycles, `CityPartsArchitectureTest`,
-`LayersArchitectureTest`) report at once instead of in the full build.
+`LayersArchitectureTest`) report at once instead of in CI.
 
-Merge `origin/main` before the first full `build` (`git fetch origin main && git merge origin/main`), not just before
+Merge `origin/main` before the first `build` of a module (`git fetch origin main && git merge origin/main`), not just before
 the push: a merge after the build makes it run twice, and conflicts show while the change is still small.
 
 A change to the window, a panel, a dialog or what the start shows: run `/play-check` before the first push, because
@@ -74,7 +74,7 @@ the headless tests never pack the window (a start crash passed all of them, #906
 module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
 
 ```bash
-./gradlew -p <module> build   # once per changed module
+./gradlew :<module>:build :<module>:build   # all changed modules in one call
 ```
 
 A `build` prints a lot, so keep only what matters; the pipe hides the exit status, so read the `BUILD` line:
@@ -84,10 +84,11 @@ A `build` prints a lot, so keep only what matters; the pipe hides the exit statu
 ```
 
 - Engine changes that touch packages, dependencies or `module-info.java` also need the distribution module (architecture tests).
-- Before the commit also run what the CI job `Static analysis` runs (cached, so it is quick), because `test --tests`
-  and `jvmTest` skip PMD, SpotBugs and `spotlessCheck`:
+- `build` of the changed modules covers what the CI job `Static analysis` checks. Only if you ran nothing but `test --tests`
+  or `jvmTest`, which skip PMD, SpotBugs and `spotlessCheck`, also run before the commit:
   `./gradlew spotlessCheck classes testClasses pmdMain pmdTest spotbugsMain --warning-mode=fail`.
-- A full `./gradlew build` only for a build file, the build itself or API used by another module.
+- `./gradlew build` of all modules only for a build file, the build itself or API used by another module; CI runs it for
+  every pull request anyway. Never add `--no-build-cache`, `--rerun-tasks` or `clean` (AGENTS.md, section 3).
 - Golden masters (`EngineGoldenMasterTest`, `DeterministicSimulationTest`, the Compose rendering tests such as `TileMapRenderingTest`) must not change unless the
   change is deliberate; then explain it in the PR.
 - Zero failures, zero warnings. Fix findings; never suppress or baseline them (5.3b).
