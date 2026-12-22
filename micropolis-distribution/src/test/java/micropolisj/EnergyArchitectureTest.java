@@ -67,7 +67,11 @@ class EnergyArchitectureTest {
           // Frame loop that runs only on the way of the colors of the map to a new mood (about 13
           // seconds at most), while the game runs and motion is not reduced; otherwise the mood is
           // set at once.
-          "micropolisj.presentation.compose.effect.ColorGradeLoop");
+          "micropolisj.presentation.compose.effect.ColorGradeLoop",
+          // Two frames, only when a picture of the window is taken, so that it draws without the
+          // GPU
+          // first.
+          "micropolisj.presentation.compose.window.WindowPicture");
 
   private static final ArchRule NO_TIMER_BEHIND_THE_SCHEDULER =
       noClasses()

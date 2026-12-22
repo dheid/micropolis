@@ -192,6 +192,11 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-19 – The footer of `DialogButtons` gives a third button its full width and the primary one what is left, so a
   long label in a narrow dialog left "Send" 0 dp wide while `DialogFitsTest` passed – leave a third action out or put it into
   the content, and check the width in a long language (`ReportDialogTest.hasRoomForTheSendButtonBesideLongLabels`).
+- 2026-12-22 – `GraphicsLayer.toImageBitmap()` draws again on the CPU and on the UI thread, shaders included: the picture of a
+  large GPU drawn window froze the game for about 18 s (Report a Problem) – take pictures of the window without the GPU
+  effects (`WindowPicture.PlainWhileTaken`). Xvfb has no GL context for Skiko; `gnome-shell --headless
+  --virtual-monitor` in a `dbus-run-session` of its own runs the game on the real GPU, keys through
+  `org.gnome.Mutter.RemoteDesktop`.
 - 2026-12-19 – The language switches while the game runs (#409): `SettingsActions.apply` sets the default locale, then
   `ShownLanguage` (called first in `MainWindow.reloadOptions`) gives the window `GuiLanguage`, which provides
   `LocalGuiLocale` and makes every `rememberModelState` read again (`LocalModelReading`). A model that keeps a formatted
