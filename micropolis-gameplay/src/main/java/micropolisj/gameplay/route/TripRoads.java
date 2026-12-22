@@ -1,15 +1,12 @@
 package micropolisj.gameplay.route;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static micropolisj.foundation.map.TileConstants.LASTRAIL;
-import static micropolisj.foundation.map.TileConstants.POWERBASE;
-import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
-import static micropolisj.foundation.map.TileConstants.ROADBASE;
 
 import com.google.common.collect.Maps;
 import java.util.EnumSet;
 import java.util.Map;
 import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.map.TripTiles;
 import micropolisj.foundation.map.ZonePerimeter;
 import micropolisj.foundation.map.ZoneType;
 
@@ -43,14 +40,7 @@ public final class TripRoads {
 
   /** Whether the tile is a road or rail that a trip can take. */
   public boolean isPassable(int x, int y) {
-    if (!map.testBounds(x, y)) {
-      return false;
-    }
-    char tile = map.getTile(x, y);
-    if (tile < ROADBASE || tile > LASTRAIL) {
-      return false;
-    }
-    return tile < POWERBASE || tile >= RAILHPOWERV;
+    return map.testBounds(x, y) && TripTiles.isPassable(map.getTile(x, y));
   }
 
   /**

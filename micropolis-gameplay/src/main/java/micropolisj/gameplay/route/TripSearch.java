@@ -1,5 +1,6 @@
 package micropolisj.gameplay.route;
 
+import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
 
 /**
@@ -10,21 +11,26 @@ import java.util.function.IntBinaryOperator;
  */
 public final class TripSearch {
 
-  private final RouteGrid plain;
-  private final RouteGrid congested;
-  private final RouteGrid plainWithoutFull;
-  private final RouteGrid congestedWithoutFull;
+  private final TripRouter plain;
+  private final TripRouter congested;
+  private final TripRouter plainWithoutFull;
+  private final TripRouter congestedWithoutFull;
 
   /**
    * @param plain the roads and rails with a cost of one step each
    * @param congested the same, with the cost of a busy road raised
    * @param visits the visits at a cell, given its column and row, that tell which goals are full
+   * @param routers makes the searches over a grid
    */
-  public TripSearch(RouteGrid plain, RouteGrid congested, IntBinaryOperator visits) {
-    this.plain = plain;
-    this.congested = congested;
-    plainWithoutFull = new FreeDestinations(plain, visits);
-    congestedWithoutFull = new FreeDestinations(congested, visits);
+  TripSearch(
+      RouteGrid plain,
+      RouteGrid congested,
+      IntBinaryOperator visits,
+      Function<RouteGrid, TripRouter> routers) {
+    this.plain = routers.apply(plain);
+    this.congested = routers.apply(congested);
+    plainWithoutFull = routers.apply(new FreeDestinations(plain, visits));
+    congestedWithoutFull = routers.apply(new FreeDestinations(congested, visits));
   }
 
   /**
@@ -57,15 +63,15 @@ public final class TripSearch {
       RouteStarts starts,
       int maxSteps,
       boolean aroundJams,
-      RouteGrid congested,
-      RouteGrid plain) {
+      TripRouter congested,
+      TripRouter plain) {
     if (aroundJams) {
-      int length = routes.search(starts, congested, maxSteps);
+      int length = congested.search(routes, starts, maxSteps);
       // a jam changes the way of a trip, never whether it arrives
       if (length > 0) {
         return length;
       }
     }
-    return routes.search(starts, plain, maxSteps);
+    return plain.search(routes, starts, maxSteps);
   }
 }

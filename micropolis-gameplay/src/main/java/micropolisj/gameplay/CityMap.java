@@ -17,6 +17,7 @@ import java.util.Arrays;
 import lombok.Getter;
 import micropolisj.foundation.map.TileLoops;
 import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.map.TripTiles;
 import micropolisj.foundation.view.MapListener;
 
 /** The tiles of a city; tells the listeners of the map about every changed tile. */
@@ -47,6 +48,9 @@ public final class CityMap implements TileView {
 
   /** The changes of the whole map that the known rows include. */
   private int knownMapChanges;
+
+  /** The changes of single tiles that were a gain for trips. */
+  private int tripGains;
 
   CityMap(int width, int height, MapEvents events) {
     tiles = new char[height][width];
@@ -133,8 +137,16 @@ public final class CityMap implements TileView {
     loopingRows[ypos] = looping;
   }
 
+  /** Counts the changes that can make a trip cheaper or add a destination, whole maps too. */
+  public int getTripReliefs() {
+    return tripGains + events.getWholeMapChanges();
+  }
+
   private void replaceTile(int xpos, int ypos, char newTile) {
     if (tiles[ypos][xpos] != newTile) {
+      if (TripTiles.isGain(tiles[ypos][xpos], newTile)) {
+        tripGains++;
+      }
       tiles[ypos][xpos] = newTile;
       knownRows[ypos] = false;
       events.tileChanged(xpos, ypos);

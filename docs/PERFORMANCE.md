@@ -27,7 +27,11 @@ Compare several runs of both versions on the same machine. `-Dsun.java2d.uiScale
 player stay untouched on Linux only, because Java stores preferences elsewhere on Windows and macOS.
 
 **Measuring a simulation step:** `tools/StepProbe.java` plays the sample city `haight.cty` without a window and prints
-the CPU time of one step of the engine (about 20 µs on a desktop of 2024):
+the CPU time of one step of the engine, twice: first with the classic rules, then with all modern rules, because a
+sample city stores no mode and so otherwise plays with every rule off. The classic rules cost about 20 µs a step; all
+modern rules cost up to about 80 µs a step in a dense city such as `kobe`, most of it the search of the routes of
+trips. The two runs start from the same seed, but after a while they are not the same city, because the rules let it
+grow differently:
 
 ```bash
 ./gradlew shadowJar
@@ -80,6 +84,11 @@ Rules:
 - Hot paths (map scan, `TileBehavior` and its subclasses, power scan, traffic generation, `animate()`, tile
   painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
   string concatenation, no logging, no exceptions for control flow.
+- The trips of the simulation share a distance field for each grid of roads (`GuidedGrid`): the cost from every cell
+  to the nearest destination, which guides the search without changing its route. A relief (traffic or visits decay or
+  are restored, a new road, rail or destination, a new map, the capacity of rails switched) throws it away. It is built
+  only after the plain searches have expanded an eighth of the cells of the map since the last relief, because a field
+  in every scan made `freds` twice as slow (19 → 45 µs a step).
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
   maintaining incremental state (dirty flags, counters) – but keep it testable. `CityMap.animate` reads only the rows
   that changed since the last frame: reading all of them took 48 % of the CPU time of the gameplay tests and 30 % of the
@@ -173,4 +182,5 @@ Rules:
   playback.
 - Big-O matters: no O(n²) scans over the whole map inside per-tile processing.
 - Do not trade readability for micro-optimizations that were not measured to matter.
+- Whole copies of a city may run in parallel (`ToolForecast`), one city never does, because of determinism (AGENTS.md 6.1).
 

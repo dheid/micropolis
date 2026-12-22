@@ -3,10 +3,21 @@ package micropolisj.gameplay.route;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkElementIndex;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 /**
  * Finds the cheapest route from the {@link RouteStarts} to the nearest goal of a {@link RouteGrid}.
- * Any goal ends a route, so there is no distance to estimate: it is a uniform-cost search. Of goals
- * at the same cost the one with the smaller {@code y}, then the smaller {@code x}, is reached.
+ * Any goal ends a route. Of goals at the same cost the one with the smaller {@code y}, then the
+ * smaller {@code x}, is reached, and of the ways there of the same cost the one over the cell with
+ * the smaller {@code y}, then {@code x}.
+ *
+ * <p>It is an A* search with {@link RemainingCosts} as the lower bound; with the bound {@link
+ * RemainingCosts#NONE} a uniform-cost search. Both find the same route: the bound is consistent (at
+ * most the cost of entering a neighbor plus its bound, 0 at a goal), so a cell is taken from the
+ * heap with its cheapest cost, and every cell that may precede it is cheaper and so comes first. A
+ * distance field stays consistent while costs only rise and goals only vanish, because no way gets
+ * cheaper than it assumed.
  *
  * <p>All arrays are allocated once, so that a search allocates nothing.
  */
@@ -36,6 +47,12 @@ public final class RouteSearch {
 
   private int length;
 
+  /**
+   * The cells the last search took from the heap with their cheapest cost, a measure of its work.
+   */
+  @Getter(AccessLevel.PACKAGE)
+  private int expandedCells;
+
   public RouteSearch(int width, int height) {
     checkArgument(width > 0 && height > 0, "empty grid: %s x %s", width, height);
     this.width = width;
@@ -59,26 +76,39 @@ public final class RouteSearch {
    *     {@code maxSteps} steps was found
    */
   public int search(RouteStarts starts, RouteGrid grid, int maxSteps) {
+    return search(starts, grid, maxSteps, RemainingCosts.NONE);
+  }
+
+  /**
+   * The same search, guided by a lower bound of the cost ahead; it finds the same route, given that
+   * the starts are passable.
+   */
+  int search(RouteStarts starts, RouteGrid grid, int maxSteps, RemainingCosts remaining) {
     checkArgument(maxSteps >= 0, "negative maximum of steps: %s", maxSteps);
     stamp++;
     length = 0;
+    expandedCells = 0;
     open.clear();
     for (int start = 0; start < starts.getCount(); start++) {
       int x = checkElementIndex(starts.columnOf(start), width);
       int y = checkElementIndex(starts.rowOf(start), height);
       int cell = y * width + x;
-      reach(cell, grid.costOf(x, y), cell);
+      int bound = remaining.costFrom(cell);
+      if (bound != RemainingCosts.UNREACHABLE) {
+        reach(cell, grid.costOf(x, y), cell, bound);
+      }
     }
     while (!open.isEmpty()) {
       int cost = open.firstCost();
       int cell = open.removeFirst();
       // a cell that was reached more cheaply later on has a second, outdated entry
       if (cost == costs[cell]) {
+        expandedCells++;
         if (grid.isGoal(cell % width, cell / width)) {
           return trace(cell);
         }
         if (steps[cell] < maxSteps) {
-          expand(cell, grid);
+          expand(cell, grid, remaining);
         }
       }
     }
@@ -96,39 +126,47 @@ public final class RouteSearch {
   }
 
   /** Visits the neighbors in the order north, east, south, west. */
-  private void expand(int cell, RouteGrid grid) {
+  private void expand(int cell, RouteGrid grid, RemainingCosts remaining) {
     int x = cell % width;
     int y = cell / width;
     if (y > 0) {
-      enter(cell, cell - width, grid);
+      enter(cell, cell - width, grid, remaining);
     }
     if (x < width - 1) {
-      enter(cell, cell + 1, grid);
+      enter(cell, cell + 1, grid, remaining);
     }
     if (y < height - 1) {
-      enter(cell, cell + width, grid);
+      enter(cell, cell + width, grid, remaining);
     }
     if (x > 0) {
-      enter(cell, cell - 1, grid);
+      enter(cell, cell - 1, grid, remaining);
     }
   }
 
-  private void enter(int from, int to, RouteGrid grid) {
+  private void enter(int from, int to, RouteGrid grid, RemainingCosts remaining) {
+    int bound = remaining.costFrom(to);
+    if (bound == RemainingCosts.UNREACHABLE) {
+      return;
+    }
     int step = grid.costOf(to % width, to / width);
     if (step > 0) {
       int cost = costs[from] + step;
       if (stamps[to] != stamp || cost < costs[to]) {
-        reach(to, cost, from);
+        reach(to, cost, from, bound);
+      } else if (cost == costs[to] && predecessors[to] != to && from < predecessors[to]) {
+        // a bound changes the order of equally cheap predecessors, the route must not depend on it
+        predecessors[to] = from;
+        steps[to] = steps[from] + 1;
       }
     }
   }
 
-  private void reach(int cell, int cost, int predecessor) {
+  private void reach(int cell, int cost, int predecessor, int bound) {
     stamps[cell] = stamp;
     costs[cell] = cost;
     predecessors[cell] = predecessor;
     steps[cell] = cell == predecessor ? 0 : steps[predecessor] + 1;
-    open.add(cost, cell);
+    open.add(cost + bound, cost, cell);
   }
 
   private int trace(int goal) {
