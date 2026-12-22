@@ -298,6 +298,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 12     | `POWER_SUPPLY`     | The capacity of the power plants and its use (#1286)                 |
 | 13     | `DEMAND_BRAKES`    | What holds the demand of each zone kind back (#1292)                 |
 | 14     | `POWER_HISTORY`    | The series of the power use in the history (#1288)                   |
+| 15     | `EARLIER_VOTES`    | The votes on the problems of the evaluation before (#1294)           |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

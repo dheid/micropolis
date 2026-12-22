@@ -59,7 +59,9 @@ public final class CityReport {
         Arrays.stream(evaluation.getProblemOrder())
             .map(problem ->
                 new ProblemVotes(
-                    problem.name(), evaluation.getProblemVotes().getOrDefault(problem, 0)))
+                    problem.name(),
+                    evaluation.getProblemVotes().getOrDefault(problem, 0),
+                    evaluation.getProblemVoteChanges().get(problem)))
             .toList(),
         city.census().getTrips().getArrivedPercent().stream().boxed().findFirst().orElse(null));
   }

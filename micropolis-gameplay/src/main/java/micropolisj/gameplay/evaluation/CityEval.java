@@ -82,9 +82,18 @@ public final class CityEval implements EvaluationView, Checkpointed {
     return survey.getProblemVotes();
   }
 
-  /** Forgets what was a problem before, so that the next city earns no praise for old work. */
+  @Override
+  public Map<CityProblem, Integer> getProblemVoteChanges() {
+    return survey.getProblemVoteChanges();
+  }
+
+  /**
+   * Forgets what was a problem before, so that the next city earns no praise for old work and shows
+   * no change of the votes against the city before it.
+   */
   public void forgetProgress() {
     progress.forget();
+    survey.clear();
   }
 
   /** Perform an evaluation. */

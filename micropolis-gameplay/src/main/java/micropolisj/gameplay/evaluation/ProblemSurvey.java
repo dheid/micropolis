@@ -22,6 +22,7 @@ import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 import micropolisj.gameplay.view.CityAverages;
 
 /** Asks the citizens which problems of the city bother them most. */
@@ -41,6 +42,19 @@ final class ProblemSurvey implements Checkpointed {
 
   @Getter private Map<CityProblem, Integer> problemVotes = new EnumMap<>(CityProblem.class);
 
+  /** The votes of the survey before the latest one; empty while there was none. */
+  private final Map<CityProblem, Integer> earlierVotes = new EnumMap<>(CityProblem.class);
+
+  Map<CityProblem, Integer> getProblemVoteChanges() {
+    Map<CityProblem, Integer> changes = new EnumMap<>(CityProblem.class);
+    if (!earlierVotes.isEmpty()) {
+      for (CityProblem problem : CityProblem.values()) {
+        changes.put(problem, votesFor(problem) - earlierVotes.getOrDefault(problem, 0));
+      }
+    }
+    return Collections.unmodifiableMap(changes);
+  }
+
   /** How bad each problem was at the last survey. */
   Map<CityProblem, Integer> severities() {
     return Collections.unmodifiableMap(problemTable);
@@ -58,6 +72,7 @@ final class ProblemSurvey implements Checkpointed {
   /** Forgets the problems, as an empty city has none. */
   void clear() {
     problemVotes.clear();
+    earlierVotes.clear();
     problemOrder = NO_CITY_PROBLEMS;
   }
 
@@ -73,6 +88,8 @@ final class ProblemSurvey implements Checkpointed {
     problemTable.put(CityProblem.UNEMPLOYMENT, Unemployment.rating(city.census()));
     problemTable.put(CityProblem.FIRE, fireSeverity(city.census()));
 
+    earlierVotes.clear();
+    earlierVotes.putAll(problemVotes);
     problemVotes =
         city.rules().test(CityRule.EXACT_SURVEYS)
             ? ExactVotes.shares(problemTable)
@@ -132,6 +149,8 @@ final class ProblemSurvey implements Checkpointed {
     problemOrder = order;
     syncVotes(problemTable, state);
     syncVotes(problemVotes, state);
+    state.since(
+        StateLayout.EARLIER_VOTES, cursor -> syncVotes(earlierVotes, cursor), earlierVotes::clear);
   }
 
   private static void syncVotes(Map<CityProblem, Integer> votes, StateCursor state) {

@@ -30,4 +30,10 @@ public interface EvaluationView {
 
   /** The votes for each of these problems. */
   Map<CityProblem, Integer> getProblemVotes();
+
+  /**
+   * The votes of the latest evaluation less those of the one before, for every problem; empty while
+   * there was no earlier evaluation of this city.
+   */
+  Map<CityProblem, Integer> getProblemVoteChanges();
 }

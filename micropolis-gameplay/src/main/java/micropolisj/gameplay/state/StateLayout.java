@@ -55,10 +55,13 @@ public enum StateLayout {
   DEMAND_BRAKES(13),
 
   /** Adds the series of the power use in the history of the city (#1288). */
-  POWER_HISTORY(14);
+  POWER_HISTORY(14),
+
+  /** Adds the votes on the problems of the evaluation before the latest one (#1294). */
+  EARLIER_VOTES(15);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = POWER_HISTORY;
+  public static final StateLayout CURRENT = EARLIER_VOTES;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

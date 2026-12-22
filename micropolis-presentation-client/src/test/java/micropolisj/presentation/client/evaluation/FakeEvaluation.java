@@ -39,4 +39,9 @@ final class FakeEvaluation implements EvaluationView {
   public Map<CityProblem, Integer> getProblemVotes() {
     return Map.copyOf(votes);
   }
+
+  @Override
+  public Map<CityProblem, Integer> getProblemVoteChanges() {
+    return Map.of();
+  }
 }
