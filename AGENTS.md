@@ -139,8 +139,8 @@ them in parallel) and never run `spotlessApply` before a build, which formats by
 
 **Agents run Gradle through `.claude/scripts/gradle.sh <arguments>`** and do not filter its output: it prints the findings,
 the failed tests with their reason, the number of tests and the result, and keeps the whole output in a log file. In two weeks
-own `grep` and `tail` filters hid the reason of about 4 of 10 failed builds, so some were built again only to see it. Look for more in the log
-instead of building again.
+own `grep` and `tail` filters hid the reason of about 4 of 10 failed builds, so some were built again only to see it, and a pipe returns the status of the filter, so a hook refuses it. Look for more in the log
+instead of building again. A `--tests` that matches no test fails with status 4.
 
 **Never wait with `sleep` or a polling loop.** Run a build in the foreground with the longest timeout of the tool (10
 minutes); one that takes longer runs in the background, and its end wakes the main session. The tool moves every command of a

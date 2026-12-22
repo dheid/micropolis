@@ -2,7 +2,8 @@
 # Runs Gradle for an agent: writes the whole output to a log file and prints only what decides the next
 # step: findings of the compiler, PMD and SpotBugs, failed tests with their reason, missed coverage gates and
 # other build errors, then the number of tests and, as the last line, the result with the log file.
-# The exit status is the one of Gradle. Do not filter the output again.
+# The exit status is the one of Gradle, but 4 if --tests matched no test, because such a build checked
+# nothing. Do not filter the output again (.claude/hooks/block-filtered-gradle.sh refuses it).
 # Usage: gradle.sh <arguments of ./gradlew>
 set -uo pipefail
 [ $# -gt 0 ] || { echo "usage: gradle.sh <arguments of ./gradlew>" >&2; exit 2; }
@@ -67,7 +68,7 @@ counts=$(grep -oE '^> Task :[a-z-]+:(test|jvmTest|jarTest)\b' "$log" | cut -d: -
 result=FAILED
 if [ "$status" -eq 0 ]; then
   result=SUCCESSFUL
-  [[ " ${arguments[*]} " != *" --tests"* || -n "$counts" ]] || result="NO TEST MATCHED --tests"
+  [[ " ${arguments[*]} " != *" --tests"* || -n "$counts" ]] || { result="NO TEST MATCHED --tests"; status=4; }
 fi
 echo "RESULT: $result, exit=$status, log: $log"
 exit "$status"

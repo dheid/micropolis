@@ -551,8 +551,8 @@ a general rule, and delete it once it is fixed or no longer true.
 
 - 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
   reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
-  `NO TEST MATCHED --tests` means a green build that checked nothing. Run it unfiltered: half of the first 1,100 runs were piped
-  into `tail` or `grep` all the same, and about 150 of them lost the line with the result.
+  `NO TEST MATCHED --tests` (exit status 4) means a green build that checked nothing. Run it unfiltered: about half of the runs of the first
+  day were piped into `tail` or `grep` despite the rule, so the hook `block-filtered-gradle.sh` refuses that now.
 - 2026-12-22 – `.claude/scripts/wait-run.sh [seconds]` waits for the run of `gradle.sh` or `quick-check.sh` of this checkout and says
   whether it ended (with its output and status), is `RUNNING` (with the age of the last output) or `DIED` – use it when the
   tool moved a build to the background, and with `0` before reporting that a build still runs.
