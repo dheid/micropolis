@@ -1,6 +1,6 @@
 package micropolisj.presentation.playtest.check;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ final class MapChecks {
   }
 
   private static void inspectTile(TileView city, int x, int y, List<Observation> seen) {
-    int number = city.getTile(x, y) & LOMASK;
+    int number = city.getTile(x, y) & NUMBER_MASK;
     TileSpec spec = Tiles.get(number);
     if (spec == null) {
       seen.add(Observation.onTile(Check.TILE_VALUES, "UNKNOWN_TILE", x, y, "tile " + number));
@@ -73,7 +73,7 @@ final class MapChecks {
   }
 
   private static boolean isZoneCenter(TileView city, int x, int y) {
-    TileSpec spec = Tiles.get(city.getTile(x, y) & LOMASK);
+    TileSpec spec = Tiles.get(city.getTile(x, y) & NUMBER_MASK);
     return spec != null && spec.isZone();
   }
 

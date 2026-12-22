@@ -29,7 +29,7 @@ enum LineNetwork {
   void noteGaps(ToolContext eff, CityRect line) {
     for (int y = line.getY(); y < line.getY() + line.getHeight(); y++) {
       for (int x = line.getX(); x < line.getX() + line.getWidth(); x++) {
-        int tile = eff.getTile(x, y) & TileConstants.LOMASK;
+        int tile = eff.getTile(x, y) & TileConstants.NUMBER_MASK;
         if (!runsOver(TileConstants.neutralizeRoad(tile))) {
           eff.block(x, y, PlacementProblem.onTile(tile));
         }

@@ -50,7 +50,8 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 1. **Tiles**: the sprite rows and the center tile in `tiles.rc`, the center tagged
    `(zone)(building=4x4)(behavior=SEAPORT)(description=#13)`; the center constant in `TileConstants`; the name of the
    `description` number as `zone.<n>` in `StatusMessages*.properties` (all locales). Do not renumber tiles, because
-   saves store them ([SAVE_FORMAT.md](SAVE_FORMAT.md)).
+   saves store them ([SAVE_FORMAT.md](SAVE_FORMAT.md)). A building of the modern mode takes its numbers from the
+   [table of reserved numbers](SAVE_FORMAT.md#tile-numbers), from 1024 up.
 2. **Behavior**: a class `Seaport extends BuildingBehavior` in `micropolisj.gameplay.building` with `apply()`
    (power check, census count, repairs, sprites) and its entry in the table of `MapScan`, keyed by the `behavior=` name
    of `tiles.rc`. A building without behavior (a plain tile) needs no class.

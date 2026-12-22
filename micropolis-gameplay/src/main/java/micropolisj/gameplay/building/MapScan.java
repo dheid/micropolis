@@ -9,10 +9,10 @@
 package micropolisj.gameplay.building;
 
 import static java.util.Map.entry;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.getTileBehavior;
 
 import java.util.Map;
+import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import org.jspecify.annotations.Nullable;
@@ -27,7 +27,7 @@ public final class MapScan {
    * the scan asks for every tile of the map once a week, and the tile definitions name the behavior
    * as a text.
    */
-  private final @Nullable TileBehavior[] behaviors = new TileBehavior[LOMASK + 1];
+  private final @Nullable TileBehavior[] behaviors = new TileBehavior[Tiles.count()];
 
   public MapScan(CityParts parts) {
     map = parts.getMap();
@@ -67,7 +67,8 @@ public final class MapScan {
   }
 
   private void scanTile(int xpos, int ypos) {
-    TileBehavior behavior = behaviors[map.getTile(xpos, ypos)];
+    int tile = map.getTile(xpos, ypos);
+    TileBehavior behavior = tile < behaviors.length ? behaviors[tile] : null;
     if (behavior != null) {
       behavior.processTile(xpos, ypos);
     }

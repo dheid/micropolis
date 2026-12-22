@@ -8,7 +8,6 @@ import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
 import static micropolisj.foundation.map.TileConstants.HHTHR;
 import static micropolisj.foundation.map.TileConstants.HOSPITAL;
 import static micropolisj.foundation.map.TileConstants.LHTHR;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POLICESTATION;
 import static micropolisj.foundation.map.TileConstants.PORT;
@@ -72,7 +71,7 @@ public final class TileHeights {
   }
 
   private static byte[] buildTable() {
-    byte[] table = new byte[LOMASK + 1];
+    byte[] table = new byte[Tiles.count()];
     for (int tile = 0; tile < table.length; tile++) {
       table[tile] = (byte) computeHeight(tile);
     }

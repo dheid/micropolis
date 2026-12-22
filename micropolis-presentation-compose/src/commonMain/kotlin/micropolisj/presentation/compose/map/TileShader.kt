@@ -45,12 +45,12 @@ internal const val DRAWN_GROUND =
 
   // the number of the tile in a pixel of numbers or loops
   float numberOf(half4 entry) {
-    return floor(entry.r * 255.0 + 0.5) + mod(floor(entry.g * 255.0 + 0.5), 4.0) * 256.0;
+    return floor(entry.r * 255.0 + 0.5) + floor(entry.g * 255.0 + 0.5) * 256.0;
   }
 
   // the phase plus one of the loop at a place, from its pixel of numbers; 0 without a loop
   float phaseOf(half4 code) {
-    return floor(floor(code.g * 255.0 + 0.5) / 4.0);
+    return floor(floor(code.b * 255.0 + 0.5) / 8.0);
   }
 
   // the pixel that holds the number of the image a place shows, from its pixel of numbers: that
@@ -407,11 +407,11 @@ internal const val TILE_MAP_SHADER =
   }
 
   // the color of a pixel of a tile that loops, mixed with the same pixel of the image that follows
-  // it in its loop, blend of it; only the images of the loops that flow blend (green of their entry
-  // from 4 on), so that every other place reads the atlas once
+  // it in its loop, blend of it; only the images of the loops that flow blend (blue of their entry
+  // is 1), so that every other place reads the atlas once
   half4 blended(half4 color, half4 code, half4 image, float2 local) {
     float phase = phaseOf(code);
-    if (blend <= 0.0 || phase < 0.5 || floor(image.g * 255.0 + 0.5) < 4.0) {
+    if (blend <= 0.0 || phase < 0.5 || floor(image.b * 255.0 + 0.5) < 1.0) {
       return color;
     }
     float number = numberOf(loops.eval(float2(loopFrame + phase, numberOf(code)) + 0.5));
@@ -441,7 +441,7 @@ internal const val TILE_MAP_SHADER =
     float number = numberOf(image);
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    float surface = floor(code.b * 255.0 + 0.5);
+    float surface = mod(floor(code.b * 255.0 + 0.5), 8.0);
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }

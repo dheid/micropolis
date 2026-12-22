@@ -1,7 +1,5 @@
 package micropolisj.foundation.map;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
-
 import com.google.common.math.IntMath;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
@@ -18,14 +16,14 @@ public final class TileLoops {
 
   /** For each tile the images it shows one after the other, itself first; empty if it is still. */
   private static final int[][] IMAGES =
-      IntStream.rangeClosed(0, LOMASK).mapToObj(TileLoops::loopFrom).toArray(int[][]::new);
+      IntStream.range(0, Tiles.count()).mapToObj(TileLoops::loopFrom).toArray(int[][]::new);
 
   /**
    * For each tile the one that takes its place on the map with the next frame, itself for most. A
    * table, because the city asks for every tile of a changed row in every simulation step.
    */
   private static final int[] SUCCESSORS =
-      IntStream.rangeClosed(0, LOMASK).map(TileLoops::successorOnMap).toArray();
+      IntStream.range(0, Tiles.count()).map(TileLoops::successorOnMap).toArray();
 
   /** Whether each tile is an image of a loop, which every map asks for every tile and frame. */
   private static final boolean[] LOOPING = loops();
@@ -69,7 +67,7 @@ public final class TileLoops {
   private static int lengthOfLoop(int tile) {
     int image = tile;
     // no sequence is longer than there are tiles
-    for (int length = 1; length <= LOMASK; length++) {
+    for (int length = 1; length <= Tiles.count(); length++) {
       image = next(image);
       if (image == tile) {
         return length;
@@ -87,7 +85,7 @@ public final class TileLoops {
 
   /** The number of images of the loop of the tile, 0 if it is still. */
   public static int lengthOf(int tile) {
-    return IMAGES[tile].length;
+    return tile < IMAGES.length ? IMAGES[tile].length : 0;
   }
 
   /** The number of frames after which every loop shows its first image again. */
@@ -97,12 +95,12 @@ public final class TileLoops {
 
   /** Checks whether the tile is an image of a loop. */
   public static boolean isLooping(int tile) {
-    return LOOPING[tile];
+    return tile < LOOPING.length && LOOPING[tile];
   }
 
   /** The image that a tile shows after the given number of frames; a still tile shows itself. */
   public static int imageAfter(int tile, int frames) {
-    int[] images = IMAGES[tile];
+    int[] images = tile < IMAGES.length ? IMAGES[tile] : STILL;
     return images.length == 0 ? tile : images[Math.floorMod(frames, images.length)];
   }
 
@@ -111,6 +109,6 @@ public final class TileLoops {
    * a sequence that ends, as that of an explosion; a still tile and the image of a loop stay.
    */
   public static int successorOf(int tile) {
-    return SUCCESSORS[tile];
+    return tile < SUCCESSORS.length ? SUCCESSORS[tile] : tile;
   }
 }

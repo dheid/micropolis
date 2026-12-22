@@ -27,6 +27,28 @@ the original, so that the format stays as it is and notes never change a shared 
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 | 0x69F0 | Sections (format version 1 and later)                    |
 
+### Tile numbers
+
+In memory a map cell is 16 bits: the tile number in bits 0 to 14 (`TileConstants.NUMBER_MASK`) and the power flag in bit
+15 (`PWRBIT`). In the file the classic layout has room for the numbers up to 1023 (`LOMASK`) only, because bits 10 to 14
+hold the flags of the classic game. A cell with a higher number is written as dirt, until the file gets a section for it
+([#1133](https://github.com/dheid/micropolis/issues/1133)).
+
+The numbers of the modern mode start at 1024; 960 to 1023 stay free. Reserved, so that parallel work does not collide:
+
+|       Numbers        |            For             |                          Issue                           |
+|----------------------|----------------------------|----------------------------------------------------------|
+| 1024–1027            | wind power plant           | [#398](https://github.com/dheid/micropolis/issues/398)   |
+| 1028–1036            | solar power plant          | [#1143](https://github.com/dheid/micropolis/issues/1143) |
+| 1040–1048            | school                     | [#1136](https://github.com/dheid/micropolis/issues/1136) |
+| 1050–1058, 1060–1068 | the two universities       | [#1138](https://github.com/dheid/micropolis/issues/1138) |
+| 1070–1078            | museum                     | [#396](https://github.com/dheid/micropolis/issues/396)   |
+| 1080–1088, 1090–1098 | open-air stage, large park | [#1141](https://github.com/dheid/micropolis/issues/1141) |
+| 1100–1108            | city hall                  | [#397](https://github.com/dheid/micropolis/issues/397)   |
+| 1110–1118            | train station              | [#1145](https://github.com/dheid/micropolis/issues/1145) |
+| 1120–1151            | wide road                  | [#1144](https://github.com/dheid/micropolis/issues/1144) |
+| 1152–1156            | landmarks                  | [#265](https://github.com/dheid/micropolis/issues/265)   |
+
 ### Animated tiles
 
 A tile that repeats its images without an end (fire, cars, smoke, radar, fountain, football game, nuclear plant) is

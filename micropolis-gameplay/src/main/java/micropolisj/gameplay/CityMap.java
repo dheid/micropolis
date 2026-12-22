@@ -9,8 +9,7 @@
 package micropolisj.gameplay;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static micropolisj.foundation.map.TileConstants.ALLBITS;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
 import java.util.Arrays;
@@ -71,7 +70,7 @@ public final class CityMap implements TileView {
 
   @Override
   public char getTile(int xpos, int ypos) {
-    return (char) (tiles[ypos][xpos] & LOMASK);
+    return (char) (tiles[ypos][xpos] & NUMBER_MASK);
   }
 
   @Override
@@ -86,13 +85,13 @@ public final class CityMap implements TileView {
 
   /** Note: this method clears the PWRBIT of the given location. */
   public void setTile(int xpos, int ypos, char newTile) {
-    checkArgument((newTile & LOMASK) == newTile, "tile with flag bits: %s", (int) newTile);
+    checkArgument((newTile & NUMBER_MASK) == newTile, "tile with flag bits: %s", (int) newTile);
     replaceTile(xpos, ypos, newTile);
   }
 
   /** Changes the kind of a tile but keeps its flags, such as whether it is powered. */
   void replaceTileKeepingFlags(int xpos, int ypos, int tileNumber) {
-    replaceTile(xpos, ypos, (char) (tileNumber | (tiles[ypos][xpos] & ALLBITS)));
+    replaceTile(xpos, ypos, (char) (tileNumber | (tiles[ypos][xpos] & PWRBIT)));
   }
 
   public void setTilePower(int xpos, int ypos, boolean power) {
@@ -126,7 +125,7 @@ public final class CityMap implements TileView {
     boolean looping = false;
     char[] row = tiles[ypos];
     for (int x = 0; x < row.length; x++) {
-      int tile = row[x] & LOMASK;
+      int tile = row[x] & NUMBER_MASK;
       int successor = TileLoops.successorOf(tile);
       if (successor == tile) {
         looping |= TileLoops.isLooping(tile);

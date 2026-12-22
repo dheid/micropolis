@@ -31,7 +31,7 @@ public final class GroundVariation {
 
   /** Whether the tile {@code cell} (flags are ignored) is natural ground. */
   public static boolean isNaturalGround(int cell) {
-    int tile = cell & TileConstants.LOMASK;
+    int tile = cell & TileConstants.NUMBER_MASK;
     return tile >= FIRST_NATURAL && tile <= LAST_NATURAL;
   }
 

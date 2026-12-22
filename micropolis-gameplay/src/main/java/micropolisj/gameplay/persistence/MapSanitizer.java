@@ -2,7 +2,7 @@ package micropolisj.gameplay.persistence;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 
 import micropolisj.foundation.map.CityDimension;
 import micropolisj.foundation.map.TileSpec;
@@ -19,7 +19,7 @@ public final class MapSanitizer {
   public static void sanitize(char[]... map) {
     for (int y = 0; y < map.length; y++) {
       for (int x = 0; x < map[y].length; x++) {
-        TileSpec spec = Tiles.get(map[y][x] & LOMASK);
+        TileSpec spec = Tiles.get(map[y][x] & NUMBER_MASK);
         if (spec == null
             || (spec.isZone() && !fitsOnMap(checkNotNull(spec.getBuildingSize()), map, x, y))) {
           map[y][x] = DIRT;

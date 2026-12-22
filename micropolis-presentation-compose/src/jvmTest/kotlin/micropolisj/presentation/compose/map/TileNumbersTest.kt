@@ -51,6 +51,25 @@ class TileNumbersTest {
   }
 
   @Test
+  fun `the green byte holds the high byte of a number alone, in a loop too`() {
+    city.cityMap.setTile(5, 5, 1024.toChar())
+    city.cityMap.setTile(6, 5, FOUNTAIN)
+
+    val numbers = layer.numbers()
+
+    val above = numbers.getColor(5, 5)
+    val looping = numbers.getColor(6, 5)
+    assertThat(
+        listOf(
+          above shr RED_SHIFT and BYTE_MASK,
+          above and GREEN_MASK shr 8,
+          looping and GREEN_MASK shr 8,
+        )
+      )
+      .containsExactly(0, 4, FOUNTAIN.code shr 8)
+  }
+
+  @Test
   fun `the blue byte of a river tile says open water`() {
     city.cityMap.setTile(5, 5, RIVER)
 

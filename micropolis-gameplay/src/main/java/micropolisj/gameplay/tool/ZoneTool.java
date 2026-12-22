@@ -10,7 +10,7 @@ package micropolisj.gameplay.tool;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.canAutoBulldozeZ;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
@@ -51,7 +51,7 @@ class ZoneTool extends ToolStroke {
     boolean obstructed = false;
     for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
-        int tileValue = eff.getTile(columnNum, rowNum) & LOMASK;
+        int tileValue = eff.getTile(columnNum, rowNum) & NUMBER_MASK;
         if (tileValue != DIRT) {
           if (!getTarget().isAutoBulldoze() || !canAutoBulldozeZ((char) tileValue)) {
             eff.block(columnNum, rowNum, PlacementProblem.onTile(tileValue));

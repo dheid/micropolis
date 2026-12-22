@@ -23,7 +23,7 @@ public final class TreeSway {
 
   /** Whether the tile {@code cell} (flags are ignored) shows woods. */
   public static boolean isTree(int cell) {
-    int tile = cell & TileConstants.LOMASK;
+    int tile = cell & TileConstants.NUMBER_MASK;
     return tile >= TileConstants.WOODS_LOW && tile <= TileConstants.WOODS5;
   }
 

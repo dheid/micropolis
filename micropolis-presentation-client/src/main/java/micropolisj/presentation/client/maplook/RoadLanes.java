@@ -1,8 +1,8 @@
 package micropolisj.presentation.client.maplook;
 
 import static micropolisj.foundation.map.TileConstants.HRAILROAD;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.LTRFBASE;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.POWERBASE;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.VRAILROAD;
@@ -63,7 +63,7 @@ public final class RoadLanes {
    * back. The list is shared, so that asking allocates nothing.
    */
   public static List<Heading> ways(TileView tiles, int x, int y) {
-    int shape = shapeWays(tiles.getTile(x, y) & LOMASK);
+    int shape = shapeWays(tiles.getTile(x, y) & NUMBER_MASK);
     int ways = 0;
     for (Heading heading : LISTS.get(shape)) {
       if (leadsBack(tiles, x + heading.getDx(), y + heading.getDy(), heading.opposite())) {
@@ -80,7 +80,8 @@ public final class RoadLanes {
   }
 
   private static boolean leadsBack(TileView tiles, int x, int y, Heading back) {
-    return tiles.testBounds(x, y) && (shapeWays(tiles.getTile(x, y) & LOMASK) & back.getBit()) != 0;
+    return tiles.testBounds(x, y)
+        && (shapeWays(tiles.getTile(x, y) & NUMBER_MASK) & back.getBit()) != 0;
   }
 
   private static int shapeWays(int tile) {

@@ -8,7 +8,9 @@
 
 package micropolisj.gameplay.persistence;
 
+import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.isAnimated;
 import static micropolisj.foundation.map.TileConstants.isCombustible;
 import static micropolisj.foundation.map.TileConstants.isConductive;
@@ -179,7 +181,10 @@ public final class CityFileCodec {
   public static void writeMap(char[][] map, Dozeable dozeable, DataOutput out) throws IOException {
     for (int x = 0; x < map[0].length; x++) {
       for (int y = 0; y < map.length; y++) {
-        out.writeShort(withClassicBits(map[y][x], dozeable.test(x, y)));
+        int tile = map[y][x];
+        // the layout has no room for a number above LOMASK, which would leak into the flag bits
+        boolean fits = (tile & NUMBER_MASK) <= LOMASK;
+        out.writeShort(withClassicBits(fits ? tile : DIRT, fits && dozeable.test(x, y)));
       }
     }
   }

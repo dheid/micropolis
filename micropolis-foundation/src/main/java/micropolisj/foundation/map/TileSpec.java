@@ -8,9 +8,11 @@
 
 package micropolisj.foundation.map;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Properties of one tile as defined in the tile resources. */
 public final class TileSpec {
+  private static final Pattern NUMBER = Pattern.compile("\\d+");
+
   private static final String[] IMAGES = new String[0];
 
   @Getter private final int tileNumber;
@@ -87,30 +91,32 @@ public final class TileSpec {
     return new TileSpec(tileNumber, tileName, TileSpecNotation.read(inStr, tilesRc));
   }
 
-  public static String[] generateTileNames(Map<?, ?> recipe) {
-    int ntiles = recipe.size();
-    String[] tileNames = new String[ntiles];
-    ntiles = 0;
-    for (int i = 0; recipe.containsKey(Integer.toString(i)); i++) {
-      tileNames[ntiles] = Integer.toString(i);
-      ntiles++;
-    }
-    int naturalNumberTiles = ntiles;
-
+  /**
+   * The names of the tiles by their number. A number without an entry in the recipe is null; named
+   * tiles follow after the highest number.
+   */
+  public static @Nullable String[] generateTileNames(Map<?, ?> recipe) {
+    int numbers = 0;
+    List<String> named = new ArrayList<>();
     for (Object key : recipe.keySet()) {
-      String n = (String) key;
-      if (n.matches("^\\d+$")) {
-        int x = Integer.parseInt(n);
-        if (x >= 0 && x < naturalNumberTiles) {
-          assert tileNames[x].equals(n);
-          continue;
-        }
+      String name = (String) key;
+      if (NUMBER.matcher(name).matches()) {
+        numbers = Math.max(numbers, Integer.parseInt(name) + 1);
+      } else {
+        named.add(name);
       }
-      assert ntiles < tileNames.length;
-      tileNames[ntiles] = n;
-      ntiles++;
     }
-    assert ntiles == tileNames.length;
+
+    @Nullable String[] tileNames = new String[numbers + named.size()];
+    for (int i = 0; i < numbers; i++) {
+      String name = Integer.toString(i);
+      if (recipe.containsKey(name)) {
+        tileNames[i] = name;
+      }
+    }
+    for (int i = 0; i < named.size(); i++) {
+      tileNames[numbers + i] = named.get(i);
+    }
     return tileNames;
   }
 

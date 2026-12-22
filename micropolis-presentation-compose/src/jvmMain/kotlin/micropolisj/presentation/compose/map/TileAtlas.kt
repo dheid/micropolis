@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.IntBuffer
-import micropolisj.foundation.map.TileConstants
+import micropolisj.foundation.map.TileConstants.DIRT
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.RoadLanes
 import micropolisj.presentation.client.maplook.TileTint
@@ -30,6 +30,7 @@ internal class TileAtlas(
   withoutCars: Boolean = false,
 ) {
   val image: ImageBitmap
+  private val tileCount = frames.tileCount
 
   init {
     val rows = (frames.tileCount + COLUMNS - 1) / COLUMNS
@@ -59,12 +60,8 @@ internal class TileAtlas(
     val bytes = checkNotNull(skia.readPixels()) { "The atlas has no pixels" }
     // a pixel is four bytes in the order BGRA, so a little-endian int is its ARGB value
     val pixels = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
-    val cells = cellsByNumber(frames)
-    for (number in cells.indices) {
-      val cell = cells[number]
-      if (cell != NO_CELL) {
-        recolorTile(pixels, bitmap.width, origin(number), cell, tint)
-      }
+    for (number in 0 until frames.tileCount) {
+      recolorTile(pixels, bitmap.width, origin(number), number, tint)
     }
     check(skia.installPixels(bytes)) { "The atlas takes no pixels" }
   }
@@ -90,37 +87,26 @@ internal class TileAtlas(
   private fun picturesByNumber(frames: TileFrames, withoutCars: Boolean): IntArray {
     val pictures = IntArray(frames.tileCount) { it }
     if (withoutCars) {
-      for (cell in 0..TileConstants.LOMASK.code) {
-        val number = frames.tileNumber(cell)
-        if (number in pictures.indices) {
-          pictures[number] = frames.tileNumber(RoadLanes.withoutCars(cell))
-        }
+      for (number in pictures.indices) {
+        pictures[number] = RoadLanes.withoutCars(number)
       }
     }
     return pictures
   }
 
-  // the lowest cell that shows each tile, or NO_CELL for a tile that no cell shows
-  private fun cellsByNumber(frames: TileFrames): IntArray {
-    val cells = IntArray(frames.tileCount) { NO_CELL }
-    for (cell in 0..TileConstants.LOMASK.code) {
-      val number = frames.tileNumber(cell)
-      if (number in cells.indices && cells[number] == NO_CELL) {
-        cells[number] = cell
-      }
-    }
-    return cells
+  /**
+   * The top left pixel of the tile with [number] in [image]; that of dirt for a number above all
+   * tiles.
+   */
+  fun origin(number: Int): IntOffset {
+    val shown = if (number < tileCount) number else DIRT.code
+    return IntOffset(shown % COLUMNS * SHEET_TILE, shown / COLUMNS * SHEET_TILE)
   }
-
-  /** The top left pixel of the tile with [number] in [image]. */
-  fun origin(number: Int): IntOffset =
-    IntOffset(number % COLUMNS * SHEET_TILE, number / COLUMNS * SHEET_TILE)
 
   companion object {
     /** The number of tiles in a row of the picture. */
     const val COLUMNS = 32
 
-    private const val NO_CELL = -1
     private const val COLOR_MASK = 0x00FFFFFF
   }
 }

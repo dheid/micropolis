@@ -180,7 +180,8 @@ internal const val CONTACT_SHADE_SHADER =
     float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0);
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
-        float surface = floor(numbers.eval(tile + float2(float(dx), float(dy)) + 0.5).b * 255.0 + 0.5);
+        float surface = mod(
+          floor(numbers.eval(tile + float2(float(dx), float(dy)) + 0.5).b * 255.0 + 0.5), 8.0);
         if (surface == 1.0 || surface == 2.0 || surface == 4.0) {
           return true;
         }

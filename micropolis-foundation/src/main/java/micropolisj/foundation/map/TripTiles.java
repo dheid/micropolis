@@ -1,6 +1,6 @@
 package micropolisj.foundation.map;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.isRailLine;
 import static micropolisj.foundation.map.TileConstants.isRoad;
 
@@ -21,7 +21,7 @@ public final class TripTiles {
   private TripTiles() {}
 
   private static int[] kinds() {
-    int[] kinds = new int[LOMASK + 1];
+    int[] kinds = new int[Tiles.count()];
     for (int tile = 0; tile < kinds.length; tile++) {
       kinds[tile] = (isRoad(tile) ? ROAD : 0) | (isRailLine(tile) ? RAIL : 0);
       int bit = FIRST_DESTINATION;
@@ -35,7 +35,7 @@ public final class TripTiles {
 
   /** Whether the tile is a road or rail that a trip can take; the tile has no flag bits. */
   public static boolean isPassable(int tile) {
-    return (KINDS_BY_TILE[tile] & (ROAD | RAIL)) != 0;
+    return (kindsOf(tile) & (ROAD | RAIL)) != 0;
   }
 
   /**
@@ -44,6 +44,10 @@ public final class TripTiles {
    * not. Flag bits are ignored.
    */
   public static boolean isGain(int oldTile, int newTile) {
-    return (KINDS_BY_TILE[newTile & LOMASK] & ~KINDS_BY_TILE[oldTile & LOMASK]) != 0;
+    return (kindsOf(newTile & NUMBER_MASK) & ~kindsOf(oldTile & NUMBER_MASK)) != 0;
+  }
+
+  private static int kindsOf(int tile) {
+    return tile < KINDS_BY_TILE.length ? KINDS_BY_TILE[tile] : 0;
   }
 }

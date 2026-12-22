@@ -17,7 +17,7 @@ import org.jetbrains.skia.ImageInfo
  * The number of the tile the map shows at each place, as a picture of one pixel per tile for the
  * tile shader: the low byte of the number in red, the high one in green, the kind of its surface
  * (`WaterShimmer`) in blue. A place with a loop holds the tile the city placed there and, above the
- * high bits in green, its phase plus one (`AnimatedTiles.phaseAt`): the shader finds the image
+ * kind of surface in blue, its phase plus one (`AnimatedTiles.phaseAt`): the shader finds the image
  * itself in the table of the loops (`MapScaling.kt`), so that the next image of the loops changes
  * no pixel.
  *
@@ -103,8 +103,8 @@ internal class TileNumbers(
     val number = frames.tileNumber(if (loops) tiles.getPlacedTile(x, y).code else cell)
     val phase = if (loops) tiles.phaseAt(x, y) + 1 else 0
     val at = place * BYTES_PER_PIXEL
-    write(at, surfaceOf(cell))
-    write(at + 1, number shr BYTE_BITS or phase * NUMBER_HIGH_VALUES)
+    write(at, surfaceOf(cell) + phase * PHASE_STEP)
+    write(at + 1, number shr BYTE_BITS)
     write(at + 2, number and BYTE_MASK)
     write(at + 3, BYTE_MASK)
   }

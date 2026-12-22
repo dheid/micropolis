@@ -10,7 +10,7 @@ package micropolisj.gameplay.generation;
 
 import static micropolisj.foundation.map.TileConstants.CHANNEL;
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.RIVER;
 
 import micropolisj.gameplay.CityMap;
@@ -68,7 +68,7 @@ final class RiverStamps {
 
     char tmp = map[y][x];
     if (tmp != DIRT) {
-      tmp &= LOMASK;
+      tmp &= NUMBER_MASK;
       if (tmp == RIVER && mapChar != CHANNEL) {
         return;
       }

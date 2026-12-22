@@ -27,7 +27,7 @@ public final class Surf {
    * water of the river and the land.
    */
   public static boolean isShore(int cell) {
-    return TileConstants.isRiverEdge(cell & TileConstants.LOMASK);
+    return TileConstants.isRiverEdge(cell & TileConstants.NUMBER_MASK);
   }
 
   /** The surface of the tile {@code cell}: {@link #SURFACE} for a shore tile, else none. */
