@@ -12,6 +12,7 @@ import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.compose.route.RoutePath
 
 /**
@@ -22,25 +23,25 @@ import micropolisj.presentation.compose.route.RoutePath
  * are drawn by one shader from their numbers and the atlas instead of from the chunks; the shake
  * keeps the chunks. With [waterShimmer] the shader lets open water glint, with [floodAnimation]
  * flood water churn, with [swayingTrees] woods sway. [glidePermille] is how far the sprites have
- * glided from their last position to the new one, 1000 where they stand at the new one. With
- * [spriteHeightScale] flying sprites look larger the higher they fly. With [fireLight] every fire
- * adds a warm glow, flickering as it does [fireMillis] milliseconds after the start. With [light]
- * the shader draws the tiles in the light of that moment of the day; the sprites follow it, or,
- * without it, the [tint] of the map. With [nightLights] the lamps and floodlights add their light,
- * [lightLevel] of it (0 to 1). With [surf] foam lies on the water of the shore tiles. The [bounces]
- * that run scale the tiles of their area once more over the map. With [buildingShadows] tall
- * buildings throw a shadow onto their neighbors, [shadowLevel] of its full strength (0 to 1). With
- * [radiation] radioactive tiles add a green glow that pulses as it does [radiationMillis]
- * milliseconds after the start. With [previewGlow] the cursor of a tool glows in an outline that
- * pulses as it does [previewMillis] milliseconds after the start, and a spot the tool cannot build
- * on is hatched. With [blendedAnimations] the loops that flow are drawn [blendShare] (0 to 1) of
- * the way to their next image. With [smoothPixelArt] tiles and sprites of 24 screen pixels and more
- * are redrawn with smooth edges by the xBR upscaler. With a [flow] picture dashes run along the
- * busy roads of the traffic map, [flowPhase] (0 to 1) of the way through their period. With a
- * [route] the map shows the trips of the queried zone as a line over everything but the chalk. The
- * road tiles of [reach], which a station tool in hand would protect, are marked with dots. Both
- * marks are drawn in [markColor]. Each zone of [roadlessZones] carries the sign of a missing road,
- * under these marks.
+ * glided from their last position to the new one, 1000 where they stand at the new one, and
+ * [spritePoses] where and how each is drawn then. With [spriteHeightScale] flying sprites look
+ * larger the higher they fly. With [fireLight] every fire adds a warm glow, flickering as it does
+ * [fireMillis] milliseconds after the start. With [light] the shader draws the tiles in the light
+ * of that moment of the day; the sprites follow it, or, without it, the [tint] of the map. With
+ * [nightLights] the lamps and floodlights add their light, [lightLevel] of it (0 to 1). With [surf]
+ * foam lies on the water of the shore tiles. The [bounces] that run scale the tiles of their area
+ * once more over the map. With [buildingShadows] tall buildings throw a shadow onto their
+ * neighbors, [shadowLevel] of its full strength (0 to 1). With [radiation] radioactive tiles add a
+ * green glow that pulses as it does [radiationMillis] milliseconds after the start. With
+ * [previewGlow] the cursor of a tool glows in an outline that pulses as it does [previewMillis]
+ * milliseconds after the start, and a spot the tool cannot build on is hatched. With
+ * [blendedAnimations] the loops that flow are drawn [blendShare] (0 to 1) of the way to their next
+ * image. With [smoothPixelArt] tiles and sprites of 24 screen pixels and more are redrawn with
+ * smooth edges by the xBR upscaler. With a [flow] picture dashes run along the busy roads of the
+ * traffic map, [flowPhase] (0 to 1) of the way through their period. With a [route] the map shows
+ * the trips of the queried zone as a line over everything but the chalk. The road tiles of [reach],
+ * which a station tool in hand would protect, are marked with dots. Both marks are drawn in
+ * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -62,6 +63,7 @@ internal class MapScene(
   val waterShimmer: Boolean = false,
   val floodAnimation: Boolean = false,
   val glidePermille: Int = 1000,
+  val spritePoses: SpritePoses = SpritePoses(SpritePoses::straight),
   val spriteHeightScale: Boolean = false,
   val groundVariation: Boolean = false,
   val softBorders: Boolean = false,

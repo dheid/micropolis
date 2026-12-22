@@ -41,6 +41,8 @@ import micropolisj.presentation.client.maplook.motion.SpriteTrails
 import micropolisj.presentation.client.maplook.motion.StadiumFlashes
 import micropolisj.presentation.client.maplook.motion.TornadoDebris
 import micropolisj.presentation.client.maplook.motion.Wildlife
+import micropolisj.presentation.client.maplook.motion.curve.SpriteMotion
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
@@ -268,6 +270,10 @@ constructor(
     layer?.drawAll()
   }
 
+  // outlives the layers, or the sprites would jump when the tint changes and the tiles are drawn
+  // anew
+  private val spriteMotion = SpriteMotion()
+
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
   internal fun layerOf(shown: MapSource, withoutCars: Boolean = false): MapLayer =
     MapLayer(
@@ -280,6 +286,7 @@ constructor(
         ::tileChanged,
         ::tilesReplaced,
         millis,
+        spriteMotion = spriteMotion,
       )
       .also { layer = it }
 
@@ -412,7 +419,28 @@ constructor(
   internal var glidePermille: () -> Int = { FULL_GLIDE }
 
   private val trails by lazy {
-    SpriteTrails({ this.city.sprites().get() }, { this.city.tiles() }, view) { glidePermille() }
+    SpriteTrails(
+      { this.city.sprites().get() },
+      { this.city.tiles() },
+      view,
+      drawnSprites,
+    ) {
+      glidePermille()
+    }
+  }
+
+  /**
+   * How the sprites of [shown] are drawn: on curves while they glide, else as the simulation placed
+   * them.
+   */
+  internal fun spritePosesOf(shown: MapLayer?): SpritePoses =
+    shown?.spriteMotion?.takeIf { smoothSprites && !isMotionReduced } ?: straightSprites
+
+  private val straightSprites = SpritePoses(SpritePoses::straight)
+
+  // as the layer shown now draws them, for the traces that follow the sprites
+  private val drawnSprites = SpritePoses { sprite, permille ->
+    spritePosesOf(layer).poseOf(sprite, permille)
   }
 
   /** Whether a sprite is shown that leaves traces, so that frames are needed to make them. */
@@ -709,7 +737,13 @@ constructor(
   public var disasterEffects: Boolean by mutableStateOf(false)
 
   private val debris by lazy {
-    TornadoDebris({ this.city.sprites().get() }, view) { glidePermille() }
+    TornadoDebris(
+      { this.city.sprites().get() },
+      view,
+      drawnSprites,
+    ) {
+      glidePermille()
+    }
   }
 
   private val steps by lazy {

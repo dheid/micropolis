@@ -9,6 +9,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.view.MapSource
+import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -26,7 +27,8 @@ private const val SIDE = 160
 @OptIn(ExperimentalTestApi::class)
 class SpriteGlideOnMapTest {
   private val events = RecordedEvents()
-  private val sprite = GlidingSprite(FROM, TO)
+  // the monster glides straight; the others turn onto curves (SpriteCurveOnMapTest)
+  private val sprite = GlidingSprite(FROM, TO, SpriteKind.GOD)
   private val state = CityMapState(flyingCity(), TILE, StoppedTimer)
 
   private fun flyingCity(): MapSource {

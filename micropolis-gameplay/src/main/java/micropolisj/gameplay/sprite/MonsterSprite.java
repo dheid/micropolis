@@ -15,22 +15,22 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
 /** Implements a monster (one of the Micropolis disasters). */
 public final class MonsterSprite extends Sprite implements Checkpointed {
   private final OverlayScans scans;
+  private final CitySettings settings;
+  private final MonsterTurns turns;
   // movement deltas
   private static final int[] G_X = {2, 2, -2, -2, 0};
   private static final int[] G_Y = {-2, 2, 2, -2, 0};
-  private static final int[] ND1 = {0, 1, 2, 3};
-  private static final int[] ND2 = {1, 2, 3, 0};
-  private static final int[] NN_1 = {2, 5, 8, 11};
-  private static final int[] NN_2 = {11, 2, 5, 8};
   // The original counts from the upper left corner of its picture, drawn 24 pixels further east;
   // this sprite counts from the middle of the picture. These offsets translate between the two.
   private static final int START_X = 96;
@@ -69,6 +69,8 @@ public final class MonsterSprite extends Sprite implements Checkpointed {
   public MonsterSprite(CityParts parts, int xpos, int ypos) {
     super(parts, SpriteKind.GOD);
     scans = parts.getScans();
+    settings = parts.getSettings();
+    turns = new MonsterTurns(parts.getRandom());
     setX(xpos * 16 + START_X);
     setY(ypos * 16 + START_Y);
     setWidth(48);
@@ -147,24 +149,44 @@ public final class MonsterSprite extends Sprite implements Checkpointed {
         // hide the sprite
         return HIDDEN_FRAME;
       }
-      // destination was the pollution center;
-      // now head for home
-      flag = true;
-      destX = origX;
-      destY = origY;
+      // destination was the pollution center
+      chooseNextDestination();
     }
 
-    int c = getDir(getX(), getY(), destX, destY);
-    c = (c - 1) / 2; // convert to one of four basic headings
-    assert c >= 0 && c < BASIC_HEADINGS;
+    int c = wantedHeading();
 
     if (c != d && getRandom().nextInt(11) == 0) {
-      // randomly determine direction to turn
-      z = getRandom().nextInt(2) == 0 ? ND1[d] : ND2[d];
+      z = turns.sideOf(d, c, isPurposeful());
       roar();
       return frameOf(TRANSITION_HEADING, z);
     }
     return frameOf(d, z);
+  }
+
+  /**
+   * Heads for home. A purposeful monster wanders less, so while its count runs it first tramples on
+   * to other places of the city; otherwise it would destroy only half as much as the original one.
+   */
+  private void chooseNextDestination() {
+    if (count > 0 && isPurposeful()) {
+      destX = getRandom().nextInt(getMap().getWidth()) * 16 + 8;
+      destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
+      return;
+    }
+    flag = true;
+    destX = origX;
+    destY = origY;
+  }
+
+  private boolean isPurposeful() {
+    return settings.has(CityRule.PURPOSEFUL_MONSTER);
+  }
+
+  /** The one of the four basic headings that leads to the destination. */
+  private int wantedHeading() {
+    int heading = (getDir(getX(), getY(), destX, destY) - 1) / 2;
+    assert heading >= 0 && heading < BASIC_HEADINGS;
+    return heading;
   }
 
   /** Swings the step index back and forth through the frames of a heading. */
@@ -190,11 +212,15 @@ public final class MonsterSprite extends Sprite implements Checkpointed {
   private int turn() {
     assert getFrame() >= 13 && getFrame() <= 16;
 
+    boolean purposeful = isPurposeful();
     if (getRandom().nextInt(4) == 0) {
-      int z2 = (getFrame() - 13) % 4;
-      return getRandom().nextInt(2) == 0 ? NN_1[z2] : NN_2[z2];
+      return turns.endOf((getFrame() - 13) % 4, wantedHeading(), purposeful);
     }
-    return frameOf(TRANSITION_HEADING, (getFrame() - 1) % STEPS_PER_HEADING);
+    // The original turns the last turning frame into the first one, so that a turn there rarely
+    // ends facing west; a purposeful monster keeps its turning frame.
+    return purposeful
+        ? getFrame()
+        : frameOf(TRANSITION_HEADING, (getFrame() - 1) % STEPS_PER_HEADING);
   }
 
   private static int frameOf(int heading, int stepIndex) {

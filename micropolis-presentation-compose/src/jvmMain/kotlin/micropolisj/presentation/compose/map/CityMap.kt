@@ -700,6 +700,7 @@ internal fun sceneOf(
     waterShimmer = state.waterShimmer,
     floodAnimation = state.floodAnimation,
     glidePermille = glidePermille,
+    spritePoses = state.spritePosesOf(layer),
     spriteHeightScale = state.spriteHeightScale && gpu,
     groundVariation = state.groundVariation && gpu,
     softBorders = state.softBorders && gpu,

@@ -7,6 +7,8 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.foundation.view.SpriteView;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePose;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses;
 import micropolisj.presentation.client.particle.ParticleSource;
 
 /** A view of 20 by 20 tiles over a map of dirt, with the tornado or the monster on it. */
@@ -18,9 +20,12 @@ final class DisasterWorld {
   private final MapView view = new MapView(2 * VIEW_TILES, VIEW_TILES, TILE_SIZE);
   private SpriteView[] sprites = new SpriteView[0];
 
+  private SpritePoses poses = SpritePoses::straight;
+
   /** The debris of the tornado. */
   @Getter(AccessLevel.PACKAGE)
-  private final TornadoDebris debris = new TornadoDebris(() -> sprites, view, () -> 1000);
+  private final TornadoDebris debris =
+      new TornadoDebris(() -> sprites, view, this::drawnPose, () -> 1000);
 
   /** The steps of the monster. */
   @Getter(AccessLevel.PACKAGE)
@@ -33,6 +38,12 @@ final class DisasterWorld {
   /** The sprites that the map shows from now on. */
   DisasterWorld with(SpriteView... shown) {
     sprites = shown.clone();
+    return this;
+  }
+
+  /** Where the sprites are drawn from now on. */
+  DisasterWorld drawnBy(SpritePoses drawn) {
+    poses = drawn;
     return this;
   }
 
@@ -69,5 +80,9 @@ final class DisasterWorld {
   /** The middle of a particle, in tiles from the top edge of the map. */
   float tileY(Puff puff) {
     return (puff.y() * view.getHeight() + puff.size() / 2) / TILE_SIZE;
+  }
+
+  private SpritePose drawnPose(SpriteView sprite, int glide) {
+    return poses.poseOf(sprite, glide);
   }
 }

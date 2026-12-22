@@ -7,7 +7,8 @@ import java.util.function.Supplier;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.foundation.view.SpriteView;
 import micropolisj.presentation.client.map.MapView;
-import micropolisj.presentation.client.maplook.SpriteGlide;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePose;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses;
 import micropolisj.presentation.client.particle.ParticleSink;
 import micropolisj.presentation.client.particle.ParticleSource;
 
@@ -15,11 +16,10 @@ import micropolisj.presentation.client.particle.ParticleSource;
  * The dust and debris that whirl around a tornado in the modern mode: while a tornado sprite is
  * shown, {@link #DEBRIS} dots circle its position on a flat ellipse of at most {@link
  * #RADIUS_TILES}, each at its own radius, speed and height, so that the cloud looks ragged. The
- * dots follow the sprite where the map draws it between its last and its new position (see {@link
- * SpriteGlide}) and are gone with it, because their places come from the sprite and the time alone.
- * They are particles of the map (in tiles). The source reads the sprites and never changes them, so
- * the simulation is the same with or without debris (AGENTS.md 6.1), and it allocates nothing after
- * its construction.
+ * dots follow the sprite where the map draws it (see {@link SpritePoses}) and are gone with it,
+ * because their places come from the sprite and the time alone. They are particles of the map (in
+ * tiles). The source reads the sprites and never changes them, so the simulation is the same with
+ * or without debris (AGENTS.md 6.1), and it allocates only the poses it asks for.
  */
 public final class TornadoDebris implements ParticleSource {
   /** The number of dots around a tornado. */
@@ -58,6 +58,7 @@ public final class TornadoDebris implements ParticleSource {
 
   private final Supplier<SpriteView[]> sprites;
   private final MapView view;
+  private final SpritePoses poses;
   private final IntSupplier glidePermille;
   private final float[] radii = new float[DEBRIS];
   private final float[] lifts = new float[DEBRIS];
@@ -65,9 +66,11 @@ public final class TornadoDebris implements ParticleSource {
   private final double[] phases = new double[DEBRIS];
   private long elapsed;
 
-  public TornadoDebris(Supplier<SpriteView[]> sprites, MapView view, IntSupplier glidePermille) {
+  public TornadoDebris(
+      Supplier<SpriteView[]> sprites, MapView view, SpritePoses poses, IntSupplier glidePermille) {
     this.sprites = sprites;
     this.view = view;
+    this.poses = poses;
     this.glidePermille = glidePermille;
     for (int i = 0; i < DEBRIS; i++) {
       radii[i] = RADIUS_TILES * (INNER_SHARE + (1 - INNER_SHARE) * fraction(i, 1));
@@ -113,9 +116,8 @@ public final class TornadoDebris implements ParticleSource {
     int permille = glidePermille.getAsInt();
     for (SpriteView sprite : sprites.get()) {
       if (isTornado(sprite)) {
-        float centerX = SpriteGlide.between(sprite.getLastX(), sprite.getX(), permille);
-        float centerY = SpriteGlide.between(sprite.getLastY(), sprite.getY(), permille);
-        circle(centerX / SIXTEENTHS, centerY / SIXTEENTHS, sink);
+        SpritePose drawn = poses.poseOf(sprite, permille);
+        circle(drawn.x() / SIXTEENTHS, drawn.y() / SIXTEENTHS, sink);
       }
     }
   }

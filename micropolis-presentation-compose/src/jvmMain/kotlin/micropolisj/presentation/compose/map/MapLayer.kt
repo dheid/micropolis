@@ -27,6 +27,7 @@ import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.WaterMirror
+import micropolisj.presentation.client.maplook.motion.curve.SpriteMotion
 import micropolisj.presentation.client.maplook.terrain.StepClock
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
 import micropolisj.presentation.compose.TileSheets
@@ -68,6 +69,11 @@ internal class MapLayer(
   private val onTileChanged: (Int, Int) -> Unit = { _, _ -> },
   private val onTilesReplaced: () -> Unit = {},
   private val nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
+  /**
+   * The recent course of each sprite, recorded with and without curves, so that they show at once
+   * when they are switched on. Moves are reported on the UI thread, which draws them too.
+   */
+  val spriteMotion: SpriteMotion = SpriteMotion(),
 ) : MapListener {
   /** Every tile of the game, which the map draws from and the tile shader reads. */
   val atlas = TileAtlas(frames, sheets, tint, withoutCars)
@@ -361,6 +367,7 @@ internal class MapLayer(
   }
 
   override fun spriteMoved(sprite: SpriteView) {
+    spriteMotion.moved(sprite)
     spritesVersion++
     explosions.moved(sprite)
   }

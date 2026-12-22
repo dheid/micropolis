@@ -40,6 +40,8 @@ class RuleGroupTest {
             CityRule.EARTHQUAKE_NOTICE,
             CityRule.DISASTER_RESPITE,
             CityRule.CAREFUL_PILOTS,
+            CityRule.PURPOSEFUL_MONSTER,
+            CityRule.TORNADO_TRACK,
             CityRule.GAUSSIAN_POLLUTION,
             CityRule.GREEN_FILTERS_POLLUTION,
             CityRule.FIRE_PREVENTION,
