@@ -149,7 +149,13 @@ public enum CityRule {
    * A residential or industrial zone with residents or work grows only while its trips can reach a
    * destination, also in a step without a trip; needs {@link #CHEAPEST_ROUTES} (#1372).
    */
-  REACHABLE_DESTINATIONS(31);
+  REACHABLE_DESTINATIONS(31),
+
+  /**
+   * A residential, commercial or industrial zone whose center is hit by fire, a flood, a monster or
+   * a tornado stays zoned: it is empty and grows again (#1411).
+   */
+  RUINED_ZONES_REGROW(39);
 
   @Getter private final int bit;
 }

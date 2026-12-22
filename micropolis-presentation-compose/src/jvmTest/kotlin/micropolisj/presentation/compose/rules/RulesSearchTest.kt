@@ -27,7 +27,7 @@ class RulesSearchTest {
 
     onNodeWithContentDescription("Search All Rules").performTextInput("fire")
 
-    onNodeWithText("5 Rules Found").assertExists()
+    onNodeWithText("6 Rules Found").assertExists()
   }
 
   @Test
@@ -73,7 +73,7 @@ class RulesSearchTest {
 
     onNode(hasText("Growth") and isSelectable()).performClick()
 
-    onNodeWithText("5 Rules Found").assertDoesNotExist()
+    onNodeWithText("6 Rules Found").assertDoesNotExist()
   }
 
   @Test
@@ -84,7 +84,7 @@ class RulesSearchTest {
 
     onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Escape) }
 
-    onNodeWithText("5 Rules Found").assertDoesNotExist()
+    onNodeWithText("6 Rules Found").assertDoesNotExist()
   }
 
   @Test

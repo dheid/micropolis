@@ -52,7 +52,7 @@ final class ResidentialZone extends GrowthZone {
 
   ResidentialZone(CityParts parts) {
     super(parts);
-    lots = new ResidentialLots(parts.getMap(), parts.getRandom());
+    lots = new ResidentialLots(parts.getMap(), parts.getRandom(), parts.getSettings());
   }
 
   @Override

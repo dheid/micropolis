@@ -191,6 +191,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     query tool searches. It does not shrink because of it, an empty zone still gets its first house or factory (or
     hospital or church), and a zone without a road is treated as before. A commercial zone never grew after a failed
     trip. The original grows homes and factories on a road that leads nowhere.
+  - Destroyed zones stay zoned (`CityRule.RUINED_ZONES_REGROW`,
+    [#1411](https://github.com/dheid/micropolis/issues/1411)): a residential, commercial or industrial zone whose center
+    is hit by fire, a flood, a monster or a tornado keeps an empty center instead, so the loss hurts but the player need
+    not clear and zone again. Lots of an empty residential zone with rubble, or with a leftover tile of a destroyed
+    large residential building, count as free and take houses. The center of an empty zone stays as it is. Rubble
+    conducts no power, so a zone surrounded by rubble needs a power line.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

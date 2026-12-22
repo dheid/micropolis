@@ -90,6 +90,6 @@ class RulesModelSearchTest {
   void countsTheHits() {
     model.setQuery(FIRE);
 
-    assertThat(model.view().shownCount()).isEqualTo(5);
+    assertThat(model.view().shownCount()).isEqualTo(6);
   }
 }

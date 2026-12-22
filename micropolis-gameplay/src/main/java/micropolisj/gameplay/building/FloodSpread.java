@@ -19,6 +19,7 @@ import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.Disasters;
 import micropolisj.gameplay.Zones;
+import micropolisj.gameplay.disaster.Ruins;
 
 /** A flooded tile spreads to its neighbors while the flood lasts and dries up afterwards. */
 final class FloodSpread {
@@ -29,12 +30,14 @@ final class FloodSpread {
   private final RandomGenerator random;
   private final Disasters disasters;
   private final Zones zones;
+  private final Ruins ruins;
 
   FloodSpread(CityParts parts) {
     map = parts.getMap();
     random = parts.getRandom();
     disasters = parts.getDisasters();
     zones = parts.getZones();
+    ruins = new Ruins(parts.getSettings());
   }
 
   void flow(int xpos, int ypos) {
@@ -60,9 +63,23 @@ final class FloodSpread {
     int t = map.getTile(x, y);
     if (isCombustible(t) || t == DIRT || (t >= WOODS5 && t < FLOOD)) {
       if (isZoneCenter(t)) {
-        zones.kill(x, y, t);
+        floodZone(x, y, t);
+      } else {
+        map.setTile(x, y, (char) water());
       }
-      map.setTile(x, y, (char) (FLOOD + random.nextInt(3)));
     }
+  }
+
+  /** Floods a zone center, unless it is that of an empty zone that is spared. */
+  private void floodZone(int x, int y, int center) {
+    if (ruins.isSpared(center)) {
+      return;
+    }
+    zones.kill(x, y, center);
+    map.setTile(x, y, (char) ruins.ruinOf(center).orElseGet(this::water));
+  }
+
+  private int water() {
+    return FLOOD + random.nextInt(3);
   }
 }
