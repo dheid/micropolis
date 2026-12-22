@@ -14,12 +14,15 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.notification.Excerpt
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTiles
 import micropolisj.presentation.compose.map.MapScaling
+import micropolisj.presentation.compose.map.NO_MOVING_SMOKE
 import micropolisj.presentation.compose.map.SpriteImages
 import micropolisj.presentation.compose.map.drawSprites
+import micropolisj.presentation.compose.map.drawStillPlumes
 
 /** The edge of a tile in the excerpt, as large as in the main map at 100 %. */
 private val TILE_EDGE = 16.dp
@@ -50,14 +53,13 @@ public fun MapExcerpt(city: MapSource, place: CityLocation, graphics: GraphicsSe
     // read here, so that a change draws the excerpt again without composing it again
     changes.count
     translate(-left.toFloat(), -top.toFloat()) {
-      drawTiles(
-        tiles,
-        frames,
-        sheets,
-        tileSize,
-        columns = left / tileSize..(left + width) / tileSize,
-        rows = top / tileSize..(top + height) / tileSize,
-      )
+      val columns = left / tileSize..(left + width) / tileSize
+      val rows = top / tileSize..(top + height) / tileSize
+      drawTiles(tiles, frames, sheets, tileSize, columns, rows)
+      // no smoke moves here
+      if (StillPlume.belongsTo(graphics)) {
+        drawStillPlumes(city.tiles(), tileSize, columns, rows, { 0 }, NO_MOVING_SMOKE)
+      }
       drawSprites(city.sprites().get(), sprites, tileSize, MapScaling.PIXELATED)
     }
   }

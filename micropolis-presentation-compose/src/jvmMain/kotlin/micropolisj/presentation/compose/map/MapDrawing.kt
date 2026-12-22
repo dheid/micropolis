@@ -130,6 +130,8 @@ internal fun DrawScope.drawGroup(
         drawFlowLines(scene, pictures)
         drawAddedLights(scene)
         drawBounces(scene)
+        // over the buildings and lamps, under the sprites
+        drawPlumes(scene, shownPart(scene, pixelScale, 1))
       }
       MapGroup.PLANNED -> drawPreview(scene, pictures)
       MapGroup.MOVERS -> drawMovers(scene, pictures, shownPart(scene, pixelScale, UNITS_PER_TILE))
@@ -191,6 +193,20 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures, shown: 
 private fun DrawScope.drawRoadSigns(scene: MapScene) {
   for (zone in scene.roadlessZones) {
     drawRoadSign(zone, scene.tileSize)
+  }
+}
+
+// the shown part is in tiles
+private fun DrawScope.drawPlumes(scene: MapScene, shown: IntRect) {
+  if (scene.stillPlumes) {
+    drawStillPlumes(
+      scene.layer.city.tiles(),
+      scene.tileSize,
+      shown.left until shown.right,
+      shown.top until shown.bottom,
+      scene.rowOffset,
+      scene.movingSmoke(),
+    )
   }
 }
 
