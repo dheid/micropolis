@@ -85,15 +85,15 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the power state           | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
-| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` port                                                                                                           | client, gameplay                      | Guava, Jackson, Commons Lang, picocli |
+| `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` and `FilmStudio` ports                                                                                         | client, gameplay                      | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
-| `micropolis-presentation-painter`  | draws the playtest pictures with the composables (class path, no `module-info.java`)                                                                                          | compose, client, playtest             | Guava                                 |
+| `micropolis-presentation-painter`  | draws the playtest pictures and films with the composables (class path, no `module-info.java`)                                                                                | compose, client, playtest             | Guava                                 |
 | `micropolis-presentation-compose`  | Kotlin and Compose Multiplatform front end: the composables, windows and dialogs of the application (`GameApplication`); inside the player JAR ([MIGRATION.md](MIGRATION.md)) | client, foundation                    | Compose                               |
 | `micropolis-distribution`          | above all layers: player JAR, coverage report of all modules, architecture tests of the whole game                                                                            | all modules above                     | –                                     |
 | `micropolis-testing`               | test tools: `ProductionClasses`, `GamePackages`, `ReleaseProbe`                                                                                                               | –                                     | ArchUnit (a test dependency)          |
 
 The two adapters do not know each other, so the front end and the playtest build in parallel.
-`micropolis-presentation-painter` joins them: it implements the `CityPainter` service of the playtest with the composables of
+`micropolis-presentation-painter` joins them: it implements the `CityPainter` and `FilmStudio` services of the playtest with the composables of
 `micropolis-presentation-compose` (`PlaytestPictures`, drawn with `ImageComposeScene`), so unlike the other JPMS modules it
 is on the class path, like the window module. The layer rule lets it use the compose layer (#841). `micropolis-distribution` is no layer and holds no code: as
 the only module that sees all others, it builds the player JAR and the coverage report of all modules (which counts only
@@ -237,7 +237,7 @@ micropolisj
     │   └── title         the title screen behind the welcome dialog: TitleCity (the sample city Berlin), TitleTour (the slow closed path of the view, `TILES_PER_SECOND` = 0.5), TitleDrift (when the view drifts: GPU, no reduced motion, no battery saving, watched)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
-    ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, graph, map, messages,
+    ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, film (MapFilm, the map drawn without a window on a time of its own), graph, map, messages,
     │                     minimap, newcity, notification, prompt, report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
@@ -257,9 +257,9 @@ micropolisj
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
-    │   ├── picture       what the painter is asked to draw (`CityPainter`), the only exported playtest package
+    │   ├── picture       what the painter is asked to draw (`CityPainter`, `FilmStudio`), the only exported playtest package
     │   └── protocol      the JSON mapper and `CommandException`
-    └── painter           micropolis-presentation-painter: draws the pictures of the playtest (`CityPainter` service)
+    └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)
 micropolis-foundation/src/main/resources
 ├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
 └── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends), and a folder per further graphics set (`GraphicsSet`) with the files it replaces; the directory name is no Java package, so that the module path does not hide it from other modules

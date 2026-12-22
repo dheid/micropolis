@@ -1,5 +1,7 @@
 package micropolisj.presentation.playtest;
 
+import java.util.List;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.Findings;
@@ -8,6 +10,7 @@ import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.command.Playing;
 import micropolisj.presentation.playtest.forecast.Outlook;
 import micropolisj.presentation.playtest.picture.CityPainter;
+import micropolisj.presentation.playtest.picture.FilmStudio;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.report.ReportFolder;
 import org.jspecify.annotations.Nullable;
@@ -41,17 +44,36 @@ final class PlaytestSession implements Game<StatusReport> {
     this(maxSteps, new Inspector(findings, nanos), painter, report, new RecordedCityFiles(report));
   }
 
+  /** A session that makes no films. */
   PlaytestSession(
       int maxSteps,
       Inspector inspector,
       @Nullable CityPainter painter,
       ReportFolder report,
       CityFiles files) {
+    this(maxSteps, inspector, painter, report, files, null, VideoEncoder::start);
+  }
+
+  PlaytestSession(
+      int maxSteps,
+      Inspector inspector,
+      @Nullable CityPainter painter,
+      ReportFolder report,
+      CityFiles files,
+      @Nullable FilmStudio studio,
+      Function<List<String>, Process> starter) {
     Findings findings = inspector.getFindings();
     this.collected = findings;
     this.inspector = inspector;
     session = new SessionCommands(played, maxSteps, inspector, files);
-    Pictures pictures = new Pictures(painter, report, played, findings);
+    PlayCommands play = new PlayCommands(played);
+    Pictures pictures =
+        new Pictures(
+            painter,
+            report,
+            played,
+            findings,
+            new Films(studio, starter, report, played, session, play));
     findings.setCamera(pictures::ofFinding);
     history = new CityHistory(files);
     before = new BeforeCity(report, played);
@@ -59,7 +81,7 @@ final class PlaytestSession implements Game<StatusReport> {
     playing =
         new CommandHandlers(
             session,
-            new PlayCommands(played),
+            play,
             new OptionCommands(played),
             new ViewCommands(played, new Forecasts(history)),
             pictures);

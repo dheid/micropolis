@@ -32,7 +32,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   `window.webp`: `scripts/generate-pictures.mjs` draws them on a copy (`window-annotated.png`, shared by all languages)
   from the positions in `src/lib/windowMarkers.mjs`, and the legend per language is `LEGENDS` in `src/lib/shots.mjs`
   (English where a language has none). After retaking `window.webp`, move the markers and run `npm run pictures --
-  --placeholders` to look at the result. Keep the screenshots lossless WebP, no other binary files.
+  --placeholders` to look at the result. Keep the screenshots lossless WebP; the only other binary files are the clips in `src/clips/` (see the *Modern mode* section of the start page).
 - **Manual**: a hub and six chapters under `/manual/` and, translated, under `/<language>/manual/` (`de`, `pt-br` …). The text of every page
   is the Astro file `src/manual/<language>/<chapter>.astro`; `src/pages/` only holds the routes, and `src/lib/manual.mjs` the chapter and
   language lists. English is the source and the fallback, and `npm test` fails when a language lacks a chapter or changes a heading,
@@ -115,7 +115,10 @@ list, and the cards have text labels.
    primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
 3. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
 4. **Modern mode**: a near-black band with four framed pictures of the map effects (`showcase-*.webp` and two of the
-   `effect-*.webp` of the manual, drawn off screen as described under *Screenshots*) and a button to the manual chapter.
+   `effect-*.webp` of the manual, drawn off screen as described under *Screenshots*), four videos of the effects and a
+   button to the manual chapter. The videos in `src/clips/` are written by `node scripts/generate-clips.mjs --publish`
+   (with a still picture each, and the animated WebP that the README shows); they load and play only when the visitor
+   starts them.
 5. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
 6. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.

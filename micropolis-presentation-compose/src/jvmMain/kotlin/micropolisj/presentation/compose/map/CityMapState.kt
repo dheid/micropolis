@@ -57,7 +57,8 @@ import micropolisj.presentation.compose.motion.HeatHazeEffect
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
  * on it ([motion]), the cursor and the preview of the tools ([tools]), how its pictures are scaled
- * and what the input is handed to. The front end reads and changes it on the UI thread only.
+ * and what the input is handed to. The front end reads and changes it on the UI thread only. What
+ * moves between two frames follows [millis], the time of the computer unless a film sets its own.
  */
 public class CityMapState
 @JvmOverloads
@@ -66,6 +67,7 @@ constructor(
   tileSize: Int,
   scheduler: Scheduler,
   clock: Clock = Clock.systemDefaultZone(),
+  internal val millis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
 ) : EffectScreen {
   private val frames = TileFrames.load()
   private var shownPictures: MapPictures by mutableStateOf(picturesOf(GraphicsSet.classic()))
@@ -261,7 +263,17 @@ constructor(
 
   /** The tiles of [shown], drawn once, which the map then keeps up to date. */
   internal fun layerOf(shown: MapSource, withoutCars: Boolean = false): MapLayer =
-    MapLayer(shown, motion, frames, sheets, tint, withoutCars, ::tileChanged, ::tilesReplaced)
+    MapLayer(
+        shown,
+        motion,
+        frames,
+        sheets,
+        tint,
+        withoutCars,
+        ::tileChanged,
+        ::tilesReplaced,
+        millis,
+      )
       .also { layer = it }
 
   /** The layer is not drawn any more. */
@@ -824,6 +836,7 @@ constructor(
   public var smoothPixelArt: Boolean by mutableStateOf(false)
 
   private companion object {
+    const val NANOS_PER_MILLI = 1_000_000L
     const val FULL_GLIDE = 1000
   }
 }

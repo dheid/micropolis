@@ -104,6 +104,12 @@ final class SessionCommands implements SessionControl {
 
   @Override
   public StepOutcome step(int wanted, @Nullable Set<StopReason> stops) throws CommandException {
+    return step(wanted, stops, () -> {});
+  }
+
+  /** Like {@link #step(int, Set)}, and runs {@code animated} after every animation frame. */
+  StepOutcome step(int wanted, @Nullable Set<StopReason> stops, Runnable animated)
+      throws CommandException {
     PlayedParts running = played.current();
     Range.require(wanted, 1, Integer.MAX_VALUE);
     played.getEvents().drain();
@@ -115,7 +121,8 @@ final class SessionCommands implements SessionControl {
                 running.inspected(),
                 played.getEvents(),
                 inspector)
-            .advance(Math.min(wanted, remainingSteps), stops == null ? DEFAULT_STOPS : stops);
+            .advance(
+                Math.min(wanted, remainingSteps), stops == null ? DEFAULT_STOPS : stops, animated);
     remainingSteps -= advance.steps();
     inspector.inspectSaveAndLoad(running.inspected());
     String stop =

@@ -38,6 +38,14 @@ class MapEffectsQualityTest {
   }
 
   @Test
+  void keepsAnEffectWithALoopAfterTheSlowFramesOfAFilm() {
+    effects.setMeasuringFrames(false);
+    FrameRuns.sampleOf(effects, 30);
+
+    assertThat(screen.getShown()).containsEntry(MapEffect.WILDLIFE, true);
+  }
+
+  @Test
   void keepsAnEffectWithALoopAfterQuickFrames() {
     FrameRuns.sampleOf(effects, 10);
 

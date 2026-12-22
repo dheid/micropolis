@@ -460,6 +460,7 @@ npm ci
 npm run pictures        # draws src/generated/pictures and public/preview.png; with the JAR in build/libs/, or give a JAR as argument:
                         #   npm run pictures -- ../release/micropolis-<version>.jar
                         # or write grey placeholders without a game: npm run pictures -- --placeholders
+node scripts/generate-clips.mjs  # videos of the map effects into build/clips; --publish for the website and README (ffmpeg)
 npm run build           # writes dist/
                         # without network, with the made-up release of tests/fixtures/release.json:
                         #   MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build

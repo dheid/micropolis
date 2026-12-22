@@ -85,6 +85,12 @@ public final class ReportFolder {
     }
   }
 
+  /** Where a file of this name is kept, for another program to write it. */
+  public Path file(String name) {
+    checkState(folder != null, "no report folder");
+    return folder.resolve(name);
+  }
+
   /** Keeps a city or a picture and returns where. */
   public Path keep(String name, byte[] content) throws IOException {
     checkState(folder != null, "no report folder");

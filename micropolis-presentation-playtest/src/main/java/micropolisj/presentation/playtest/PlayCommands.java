@@ -1,6 +1,8 @@
 package micropolisj.presentation.playtest;
 
+import java.util.function.BiConsumer;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolResult;
@@ -18,6 +20,12 @@ final class PlayCommands implements PlayerActions {
 
   @Override
   public ActionOutcome tool(ToolCommand command) throws CommandException {
+    return tool(command, (used, area) -> {});
+  }
+
+  /** Like {@link #tool(ToolCommand)}, and tells {@code built} where the tool built something. */
+  ActionOutcome tool(ToolCommand command, BiConsumer<MicropolisTool, CityRect> built)
+      throws CommandException {
     MicropolisTool tool = command.tool();
     Integer toX = command.toX();
     Integer toY = command.toY();
@@ -35,6 +43,9 @@ final class PlayCommands implements PlayerActions {
     }
     played.getEvents().drain();
     ToolResult result = stroke.apply();
+    if (result == ToolResult.SUCCESS) {
+      built.accept(tool, stroke.getBounds());
+    }
     return played.outcome(result.name(), city);
   }
 
