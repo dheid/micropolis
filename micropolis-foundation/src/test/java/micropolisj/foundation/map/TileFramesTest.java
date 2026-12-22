@@ -42,7 +42,7 @@ class TileFramesTest {
 
   @Test
   void knowsEveryTileOfTheRecipe() {
-    assertThat(frames.getTileCount()).isEqualTo(TileConstants.TRAIN_STATION + 5);
+    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WIDE_ROAD + 1);
   }
 
   @Test

@@ -21,8 +21,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
     return new Help(
         Protocol.VERSION,
         List.of(
-            "One command object per line, or an array of them; the rest is skipped"
-                + " after an error.",
+            "One command object per line, or an array of them; an error skips the rest.",
             "Defaults may be omitted."),
         List.of(
             new HelpEntry(new NewCommand(42, Difficulty.EASY), "new city; EASY MEDIUM HARD"),
@@ -47,7 +46,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                     + "; toX toY drag"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "+ steps 1-10000: with and without"),
+                "+ steps 1-10000: with/without"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(

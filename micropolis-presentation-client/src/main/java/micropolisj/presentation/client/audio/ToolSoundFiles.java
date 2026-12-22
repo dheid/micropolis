@@ -28,6 +28,7 @@ final class ToolSoundFiles {
     NAMES.put(MicropolisTool.BULLDOZER, "bulldozer");
     NAMES.put(MicropolisTool.RAIL, "rail");
     NAMES.put(MicropolisTool.ROADS, "road");
+    NAMES.put(MicropolisTool.WIDE_ROADS, "road");
     NAMES.put(MicropolisTool.STADIUM, "stadium");
     NAMES.put(MicropolisTool.PARK, PARK_SOUND);
     NAMES.put(MicropolisTool.SEAPORT, "seaport");

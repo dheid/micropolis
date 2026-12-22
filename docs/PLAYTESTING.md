@@ -131,7 +131,7 @@ sample city or an older file, which stores none, plays modern with the classic r
 
 Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `RAIL`, `PARK`, `RESIDENTIAL`,
 `COMMERCIAL`, `INDUSTRIAL`, `FIRE`, `POLICE`, `STADIUM`, `SEAPORT`, `POWERPLANT`, `NUCLEAR` and `AIRPORT`; `QUERY`
-is the command `query` instead. `WIND` (wind power plant), `SOLAR` (solar power plant), `MUSEUM`, `STAGE` (open-air stage), `LARGE_PARK`, `TRAIN_STATION` and `CITY_HALL` work only with their rules in the modern mode. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
+is the command `query` instead. `WIND` (wind power plant), `SOLAR` (solar power plant), `MUSEUM`, `STAGE` (open-air stage), `LARGE_PARK`, `TRAIN_STATION`, `CITY_HALL` and `WIDE_ROADS` work only with their rules in the modern mode. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
 `load`, `save` and `terrain` resolve a relative `file` against the working directory. Save the cities of a manual session under

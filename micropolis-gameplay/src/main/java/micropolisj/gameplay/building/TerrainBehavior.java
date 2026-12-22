@@ -14,6 +14,7 @@ import static micropolisj.foundation.map.TileConstants.LTRFBASE;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.isCombustible;
+import static micropolisj.foundation.map.TileConstants.isWideRoad;
 
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
@@ -86,6 +87,17 @@ public class TerrainBehavior extends TileBehavior {
       }
     }
 
+    if (isWideRoad(getTile())) {
+      // a second road for the fund; its traffic is not drawn yet, so the tile stays
+      census.count(CensusCounter.ROAD);
+      return;
+    }
+
+    showTraffic();
+  }
+
+  /** Shows the traffic of a normal road on its tile. */
+  private void showTraffic() {
     int tden;
     if (getTile() < LTRFBASE) {
       tden = 0;

@@ -35,3 +35,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | icons/iccityhall.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 | icons/iccityhallhi.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 | icons/iccityhallflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| tiles/wide_roads.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, placeholder until #234 |
+| icons/icwideroad.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, placeholder until #234 |
+| icons/icwideroadhi.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, placeholder until #234 |
+| icons/icwideroadflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, placeholder until #234 |

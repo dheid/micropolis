@@ -13,6 +13,8 @@ a change is a changed line instead of a repainted file, and all buildings share 
 - [`tools/pixel_art.py`](../tools/pixel_art.py): palette, `Canvas` (ground, box, shadow, roof edge, tree, car, frame)
   and `tool_icons`
 - [`tools/draw_buildings.py`](../tools/draw_buildings.py): one function per building, `museum()` is a good model
+- [`tools/draw_wide_roads.py`](../tools/draw_wide_roads.py): the tiles and icons of the wide road, made from the ways
+  of each road shape
 
 ```bash
 python3 -m pip install -r tools/requirements.txt

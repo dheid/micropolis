@@ -74,7 +74,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     centers = populationScan.getCityCenters();
     traffic = new TrafficMap(width, height);
     landScan =
-        new PollutionLandValueScan(map, populationScan, traffic.getRails(), random, settings);
+        new PollutionLandValueScan(
+            map, populationScan, traffic.getRails(), traffic.getDensity(), random, settings);
     crimes = new CrimeScan(width, height, random);
     homePollution = new HomePollution(map, zones);
     visits = new VisitMap(width, height);
@@ -131,6 +132,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   /** The traffic density at a place, 0 beyond the map; on a road only that of its cars. */
   public int getTrafficDensity(int xpos, int ypos) {
     return map.testBounds(xpos, ypos) ? views.trafficDensity().valueAt(xpos, ypos) : 0;
+  }
+
+  /** The density of the cars, without the trains of a rail in the same cell. */
+  public OverlayView getCarDensity() {
+    return traffic.getDensity();
   }
 
   /** The density of the trains, without the cars of a road in the same cell. */

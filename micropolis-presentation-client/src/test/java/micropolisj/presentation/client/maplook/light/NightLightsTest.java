@@ -5,6 +5,7 @@ import static micropolisj.foundation.map.TileConstants.CZB;
 import static micropolisj.foundation.map.TileConstants.HOUSE;
 import static micropolisj.foundation.map.TileConstants.RIVER;
 import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static micropolisj.foundation.map.TileConstants.WOODS;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,6 +15,11 @@ class NightLightsTest {
   @Test
   void aRoadGivesALampLight() {
     assertThat(NightLights.kindOf(ROADS, /* powered= */ false)).isEqualTo(LightKind.LAMP);
+  }
+
+  @Test
+  void aWideRoadGivesALampLight() {
+    assertThat(NightLights.kindOf(WIDE_ROADS, /* powered= */ false)).isEqualTo(LightKind.LAMP);
   }
 
   @Test

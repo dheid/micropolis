@@ -20,7 +20,7 @@ final class MapView {
   /** Tiles of one character of the overview, in both directions. */
   private static final int BLOCK = 4;
 
-  private static final String BUILT = "*!f=-+RCIBr";
+  private static final String BUILT = "*!f=#-+RCIBr";
   private static final String TERRAIN = ".~t";
   private static final Map<String, String> SYMBOL_NAMES = legend();
 
@@ -61,6 +61,7 @@ final class MapView {
     legend.put("!", "radiation");
     legend.put("*", "fire");
     legend.put("=", "road");
+    legend.put("#", "wide road");
     legend.put("-", "power line");
     legend.put("+", "rail");
     legend.put("R", "residential zone");
@@ -129,6 +130,9 @@ final class MapView {
   }
 
   private static char builtSymbol(int tile) {
+    if (TileConstants.isWideRoad(tile)) {
+      return '#';
+    }
     if (tile < TileConstants.POWERBASE) {
       return '=';
     }

@@ -31,4 +31,9 @@ class WordsModernBuildingTest {
   void namesTheTrainStation() {
     assertThat(Words.building(38)).isEqualTo("TRAIN_STATION");
   }
+
+  @Test
+  void namesTheWideRoad() {
+    assertThat(Words.building(39)).isEqualTo("WIDE_ROAD");
+  }
 }

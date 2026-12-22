@@ -155,6 +155,10 @@ public final class TileConstants {
   public static final char LARGE_PARK = 1094; // the 3x3 tiles around it: 1090 to 1098
   public static final char CITY_HALL = 1104; // the 3x3 tiles around it: 1100 to 1108
   public static final char TRAIN_STATION = 1114; // the 3x3 tiles around it: 1110 to 1118
+  // the wide road: the shapes of the roads from ROADS to INTERSECTION in the same order; the
+  // numbers up to 1151 are free for its bridges and crossings
+  public static final char WIDE_ROADS = 1120;
+  public static final char LAST_WIDE_ROAD = 1130;
   private static final char FIRSTRIVEDGE = 5;
   private static final char LASTRIVEDGE = 20;
   private static final char LASTRUBBLE = 47;
@@ -419,6 +423,30 @@ public final class TileConstants {
     return tile == DIRT || (isDozeable(tile) && isCombustible(tile));
   }
 
+  /** Whether the tile is a wide road of the modern mode, of any shape. */
+  public static boolean isWideRoad(int tile) {
+    checkArgument((tile & NUMBER_MASK) == tile);
+
+    return tile >= WIDE_ROADS && tile <= LAST_WIDE_ROAD;
+  }
+
+  /**
+   * The normal road of the same shape as a wide road, any other tile as it is. For the checks of
+   * how roads join, which know the shapes of the normal ones only.
+   */
+  public static char normalRoadOf(int tile) {
+    checkArgument((tile & NUMBER_MASK) == tile);
+
+    return (char) (isWideRoad(tile) ? tile - WIDE_ROADS + ROADS : tile);
+  }
+
+  /** The wide road of the same shape as a normal road from {@link #ROADS} to the crossing. */
+  public static char wideRoadOf(int road) {
+    checkArgument(road >= ROADS && road <= INTERSECTION);
+
+    return (char) (road - ROADS + WIDE_ROADS);
+  }
+
   /**
    * Note: does not include rail/road tiles.
    *
@@ -427,13 +455,11 @@ public final class TileConstants {
   public static boolean isRoad(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return tile >= ROADBASE && tile < POWERBASE;
+    return (tile >= ROADBASE && tile < POWERBASE) || isWideRoad(tile);
   }
 
   public static boolean isRoadAny(int tile) {
-    checkArgument((tile & NUMBER_MASK) == tile);
-
-    return (tile >= ROADBASE && tile < POWERBASE) || tile == HRAILROAD || tile == VRAILROAD;
+    return isRoad(tile) || tile == HRAILROAD || tile == VRAILROAD;
   }
 
   /**
@@ -441,33 +467,33 @@ public final class TileConstants {
    * roads.
    */
   public static boolean isRoadDynamic(int tile) {
-    int tmp = neutralizeRoad(tile);
+    int tmp = normalRoadOf(neutralizeRoad(tile));
     return tmp >= ROADS && tmp <= INTERSECTION;
   }
 
   public static boolean roadConnectsEast(int tile) {
-    int road = neutralizeRoad(tile);
+    int road = normalRoadOf(neutralizeRoad(tile));
     return (road == VRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
         && road != VROADPOWER
         && road != VBRIDGE;
   }
 
   public static boolean roadConnectsNorth(int tile) {
-    int road = neutralizeRoad(tile);
+    int road = normalRoadOf(neutralizeRoad(tile));
     return (road == HRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
         && road != HROADPOWER
         && road != ROADBASE;
   }
 
   public static boolean roadConnectsSouth(int tile) {
-    int road = neutralizeRoad(tile);
+    int road = normalRoadOf(neutralizeRoad(tile));
     return (road == HRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
         && road != HROADPOWER
         && road != ROADBASE;
   }
 
   public static boolean roadConnectsWest(int tile) {
-    int road = neutralizeRoad(tile);
+    int road = normalRoadOf(neutralizeRoad(tile));
     return (road == VRAILROAD || (road >= ROADBASE && road <= VROADPOWER))
         && road != VROADPOWER
         && road != VBRIDGE;

@@ -46,7 +46,7 @@ Switch on the modern mode and the same city comes alive: night with street lamps
 the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
 [forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
-small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station and a city hall.
+small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall and wide roads.
 
 | ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane](website/src/screenshots/showcase-dusk.webp) |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------:|

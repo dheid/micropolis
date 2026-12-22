@@ -27,9 +27,11 @@ public final class PollutionSources {
   private static final int SEAPORT = 13;
   private static final int AIRPORT = 14;
   private static final int COAL_PLANT = 15;
+  private static final int WIDE_ROAD = 39;
 
   private final CityMap map;
   private final RailNoise railNoise;
+  private final WideRoadFumes wideRoadFumes;
 
   /** The kind of source that adds most pollution around {@code x}, {@code y}, if there is one. */
   public Optional<ZoneCause> mainSourceNear(int x, int y) {
@@ -45,7 +47,7 @@ public final class PollutionSources {
   }
 
   private void addEmission(Map<ZoneCause, Integer> emitted, int tile, int x, int y) {
-    int pollution = getPollutionValue(tile);
+    int pollution = getPollutionValue(tile) + wideRoadFumes.pollutionOf(tile, x, y);
     if (pollution > 0) {
       emitted.merge(sourceOf(tile), pollution, Integer::sum);
     }
@@ -61,7 +63,7 @@ public final class PollutionSources {
     }
     return switch (getDescriptionNumber(tile)) {
       case COAL_PLANT -> ZoneCause.COAL_PLANT_NEARBY;
-      case ROAD -> ZoneCause.BUSY_ROADS_NEARBY;
+      case ROAD, WIDE_ROAD -> ZoneCause.BUSY_ROADS_NEARBY;
       case RADIOACTIVE_WASTE, FIRE -> ZoneCause.WASTE_OR_FIRE_NEARBY;
       case SEAPORT, AIRPORT -> ZoneCause.INDUSTRY_NEARBY;
       default -> ZoneCause.POLLUTION_DRIFTS_IN;

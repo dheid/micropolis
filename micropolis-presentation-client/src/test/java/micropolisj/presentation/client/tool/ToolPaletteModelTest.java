@@ -73,6 +73,7 @@ class ToolPaletteModelTest {
             MicropolisTool.PARK,
             MicropolisTool.ROADS,
             MicropolisTool.RAIL,
+            MicropolisTool.WIDE_ROADS,
             MicropolisTool.CHALK,
             MicropolisTool.ERASER,
             MicropolisTool.RESIDENTIAL,

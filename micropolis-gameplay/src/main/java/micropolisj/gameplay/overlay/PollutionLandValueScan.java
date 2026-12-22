@@ -63,6 +63,7 @@ final class PollutionLandValueScan implements Checkpointed {
   private final CityMap map;
   private final PopulationDensityScan population;
   private final RailNoise railNoise;
+  private final WideRoadFumes wideRoadFumes;
   private final DistrictCenters districts;
   private final RandomGenerator random;
   private final CitySettings settings;
@@ -94,11 +95,13 @@ final class PollutionLandValueScan implements Checkpointed {
       CityMap map,
       PopulationDensityScan population,
       OverlayView trains,
+      OverlayView cars,
       RandomGenerator random,
       CitySettings settings) {
     this.map = map;
     this.population = population;
     railNoise = new RailNoise(trains, settings);
+    wideRoadFumes = new WideRoadFumes(cars);
     this.random = random;
     this.settings = settings;
     int width = map.getWidth();
@@ -190,7 +193,10 @@ final class PollutionLandValueScan implements Checkpointed {
           continue;
         }
         addValuedFeatures(tile, left, top, valuedBuildings, greenFountains);
-        level += getPollutionValue(tile) + railNoise.pollutionOf(tile, x, y);
+        level +=
+            getPollutionValue(tile)
+                + railNoise.pollutionOf(tile, x, y)
+                + wideRoadFumes.pollutionOf(tile, x, y);
         developed |= isConstructed(tile);
       }
     }

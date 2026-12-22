@@ -39,6 +39,12 @@ public enum MicropolisTool {
       return new RoadTool(target, this, xpos, ypos);
     }
   },
+  WIDE_ROADS(1, 30) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new WideRoadTool(target, this, xpos, ypos);
+    }
+  },
   RAIL(1, 20) { // cost=100 for underwater
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
@@ -205,6 +211,7 @@ public enum MicropolisTool {
       case MUSEUM, STAGE, LARGE_PARK -> Optional.of(CityRule.CULTURE);
       case TRAIN_STATION -> Optional.of(CityRule.TRAIN_STATIONS);
       case CITY_HALL -> Optional.of(CityRule.CITY_HALLS);
+      case WIDE_ROADS -> Optional.of(CityRule.WIDE_ROADS);
       default -> Optional.empty();
     };
   }
