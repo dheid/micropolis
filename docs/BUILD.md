@@ -88,12 +88,24 @@ why the tests run as they do.
 - A module whose tests share an expensive start runs them in one JVM (`maxParallelForks = 1` in its `build.gradle.kts`):
   the architecture tests of the distribution module read all classes of the game once per JVM (four times 7–11 s of class
   time on 2026-12-22, once 3 s afterwards), and the three painter classes each started Compose in a JVM of their own.
-- `-XX:TieredStopAtLevel=1` for the whole build made it slower (Error Prone, PMD and Spotless profit from C2) – keep the
-  default JIT for the daemon, the compilers and the analyses. The test JVMs run with it (`micropolis.test-tasks`),
-  because they end before C2 pays off: in a running build of 2026-12-22 the C2 threads of a client test JVM had used 5–6
-  of 8–9 s CPU time, its test thread 2 s. The tests of gameplay and playtest simulate years in hot loops and check
-  allocations that only C2 removes, so their `build.gradle.kts` turns C2 on again. Garbage collection took 2 %, so
-  another collector is not worth trying. Not measured on the reference machine yet.
+- C2 costs most of its CPU time in the short JVMs of a build, so `JvmArguments.kt` in `build-logic` sets the JIT per
+  kind of JVM. The numbers are CPU seconds on the development machine with other builds running (2026-12-22), not build
+  times of the reference machine:
+  - javac with Error Prone and SpotBugs run without C2 (`WITHOUT_C2`). Main and test code of gameplay took 102 s in cold
+    compilers and 53–64 s in warm ones, without C2 33 s and 20 s; SpotBugs took 51 s for gameplay, without C2 12 s. The
+    time on the clock of one task stayed about the same, because C2 works in threads of its own, but they take the
+    cores from the tasks and builds that run next to it.
+  - Most test JVMs run without C2 too. The tests of gameplay and playtest simulate years in hot loops and check
+    allocations that only C2 removes, so they keep it, but only for methods that run ten times as often as by default
+    (`C2_FOR_HOT_CODE`): the test JVMs of gameplay took 54 instead of 104 s, those of playtest 29 instead of 58 s.
+  - The Gradle daemon keeps the default, because Spotless and the configuration run in it again and again. Gradle has no
+    setting for the JVM arguments of PMD, which would take 8 instead of 21 s for the main code of gameplay. The Kotlin
+    daemon showed no difference.
+- JaCoCo's agent rewrites every class it is not told to leave out. Until 2026-12-22 that included Compose, Kotlin, Guava
+  and ArchUnit and took 45 % of the JFR samples of the foundation tests, 39 % in the painter, 24 % in the window and
+  15 % in the client and compose module; `includes` now names only the packages of the game (`micropolis.test-tasks`).
+- Garbage collection takes 2 % of the tests and less than 3 % of the compiler daemons, although Gradle gives those only
+  512 MB, so neither another collector nor a larger heap is worth trying.
 - Incremental builds pay off only locally: every CI job starts from a fresh checkout, and what takes time there (tests
   about 60 s, SpotBugs about 17 s) is not incremental.
 - PMD and SpotBugs run before the tests of their module, so a finding fails a build early: a deliberate PMD violation
@@ -277,8 +289,9 @@ Each is explained next to it in `build-logic`:
 - `executionData(...)` of the JaCoCo tasks in `micropolis.kotlin-coverage` gets the `.exec` file, not the task: a
   `JacocoReport` given the task `jvmTest` reads its test result directory and fails with "Unable to read execution
   data file".
-- `-Xshare:off` in the test JVM arguments (`micropolis.test-tasks`): Jazzer appends to the bootstrap class path, and with
-  class data sharing the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning that fails CI.
+- `-Xshare:off` (`WITHOUT_CLASS_DATA_SHARING`) for the tests of gameplay, client and playtest: Jazzer appends to the
+  bootstrap class path, and with class data sharing the JVMs of `LoadFuzzTest` and `ForgedReportTest` print a VM warning
+  that fails CI. A module that gets its first `FuzzTest` needs it too; the others start faster without it.
 - `jazzer.hooks` is `false` unless `JAZZER_FUZZ` is set, because Jazzer's hooks only help while fuzzing: replaying the
   seeds they made the fuzz tests about four times slower and logged hundreds of lines. The sanitizers therefore only
   check while fuzzing, and a fuzzing run is never up to date or cached.

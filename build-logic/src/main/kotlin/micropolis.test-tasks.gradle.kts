@@ -2,6 +2,7 @@
 // for every module with tests (#721, #770). It applies no plugin, because the Java modules get the
 // java plugin from micropolis.testing and the Kotlin Multiplatform module rejects it.
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 // JAZZER_FUZZ=1 fuzzes instead of replaying the seeds (AGENTS.md 5.4)
 val fuzzing = providers.environmentVariable("JAZZER_FUZZ").isPresent
@@ -42,13 +43,11 @@ tasks.withType<Test>().configureEach {
     exclude("**/ShadedJar*Test*")
   }
   // Most test JVMs end before code compiled by C2 pays off: in the client module C2 took more CPU
-  // time than the tests. The modules that simulate for years turn it on again (docs/BUILD.md).
-  jvmArgs("-XX:TieredStopAtLevel=1")
+  // time than the tests. The modules that simulate for years turn it on again.
+  jvmArgs(WITHOUT_C2)
   // Jazzer attaches an agent, loads a native library and uses Unsafe; allow this without warnings.
-  // -Xshare:off is not for speed: Jazzer appends to the bootstrap class path, which warns with
-  // class data sharing. A JVM that runs out of memory leaves a heap dump in the build directory.
+  // A JVM that runs out of memory leaves a heap dump in the build directory.
   jvmArgs(
-    "-Xshare:off",
     "-XX:+EnableDynamicAgentLoading",
     "--enable-native-access=ALL-UNNAMED",
     "--sun-misc-unsafe-memory-access=allow",
@@ -74,6 +73,14 @@ tasks.withType<Test>().configureEach {
   if (fuzzing) {
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
+  }
+}
+
+// Only the classes of the game count for the coverage; without this the agent also rewrites every
+// class of Compose, Kotlin, Guava and ArchUnit, in each test JVM anew (docs/BUILD.md).
+pluginManager.withPlugin("jacoco") {
+  tasks.withType<Test>().configureEach {
+    extensions.configure<JacocoTaskExtension> { includes = listOf("micropolisj.*") }
   }
 }
 
