@@ -81,7 +81,10 @@ Rules:
   painting): primitive arrays, no boxing, no streams/lambdas/iterators allocating per call, no
   string concatenation, no logging, no exceptions for control flow.
 - Prefer flat or row-major arrays and cache-friendly iteration order; avoid recomputation by
-  maintaining incremental state (dirty flags, counters) – but keep it testable.
+  maintaining incremental state (dirty flags, counters) – but keep it testable. `CityMap.animate` reads only the rows
+  that changed since the last frame: reading all of them took 48 % of the CPU time of the gameplay tests and 30 % of the
+  playtest ones (JFR, 2026-12-22). So code that writes `CityMap.getTiles()` directly must call
+  `MapEvents.wholeMapChanged()` afterwards.
 - Rendering: draw only what changed, cache tile images, never decode or scale images while drawing a frame and never
   allocate large objects per frame (pictures, arrays, lists), and nothing per tile. A few small short-lived objects per
   frame (the key of a lookup, a shader for a sprite) cost next to nothing on a desktop JVM, and Compose allocates more

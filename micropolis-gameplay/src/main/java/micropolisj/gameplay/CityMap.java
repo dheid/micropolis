@@ -13,6 +13,7 @@ import static micropolisj.foundation.map.TileConstants.ALLBITS;
 import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
+import java.util.Arrays;
 import lombok.Getter;
 import micropolisj.foundation.map.TileLoops;
 import micropolisj.foundation.map.TileView;
@@ -26,14 +27,32 @@ public final class CityMap implements TileView {
 
   public static final int DEFAULT_HEIGHT = 100;
 
-  /** The tiles row by row, each with its flags in the upper bits. */
+  /**
+   * The tiles row by row, each with its flags in the upper bits. Whoever writes to them directly
+   * calls {@link MapEvents#wholeMapChanged} afterwards.
+   */
   @Getter private final char[][] tiles;
 
   private final MapEvents events;
 
+  /**
+   * The rows that {@link #animate} need not read, because no tile of them changed since it last
+   * read them. Most rows stand still in most frames, and reading all of them took half the CPU time
+   * of a simulation at full speed.
+   */
+  private final boolean[] knownRows;
+
+  /** Whether each of the known rows holds a tile that loops. */
+  private final boolean[] loopingRows;
+
+  /** The changes of the whole map that the known rows include. */
+  private int knownMapChanges;
+
   CityMap(int width, int height, MapEvents events) {
     tiles = new char[height][width];
     this.events = events;
+    knownRows = new boolean[height];
+    loopingRows = new boolean[height];
   }
 
   @Override
@@ -81,27 +100,43 @@ public final class CityMap implements TileView {
    * they are, because their images are only shown: the listeners are told to show the next ones.
    */
   void animate() {
+    if (knownMapChanges != events.getWholeMapChanges()) {
+      knownMapChanges = events.getWholeMapChanges();
+      Arrays.fill(knownRows, false);
+    }
     boolean looping = false;
     for (int y = 0; y < tiles.length; y++) {
-      char[] row = tiles[y];
-      for (int x = 0; x < row.length; x++) {
-        int tile = row[x] & LOMASK;
-        int successor = TileLoops.successorOf(tile);
-        if (successor == tile) {
-          looping |= TileLoops.isLooping(tile);
-        } else {
-          replaceTileKeepingFlags(x, y, successor);
-        }
+      if (!knownRows[y]) {
+        animateRow(y);
       }
+      looping |= loopingRows[y];
     }
     if (looping) {
       events.report(MapListener::tilesAnimated);
     }
   }
 
+  private void animateRow(int ypos) {
+    // first, because a tile that is replaced below makes the row unknown again for the next frame
+    knownRows[ypos] = true;
+    boolean looping = false;
+    char[] row = tiles[ypos];
+    for (int x = 0; x < row.length; x++) {
+      int tile = row[x] & LOMASK;
+      int successor = TileLoops.successorOf(tile);
+      if (successor == tile) {
+        looping |= TileLoops.isLooping(tile);
+      } else {
+        replaceTileKeepingFlags(x, ypos, successor);
+      }
+    }
+    loopingRows[ypos] = looping;
+  }
+
   private void replaceTile(int xpos, int ypos, char newTile) {
     if (tiles[ypos][xpos] != newTile) {
       tiles[ypos][xpos] = newTile;
+      knownRows[ypos] = false;
       events.tileChanged(xpos, ypos);
     }
   }

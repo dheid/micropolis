@@ -3,6 +3,8 @@ package micropolisj.gameplay;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.function.Consumer;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.foundation.view.MapEventSource;
 import micropolisj.foundation.view.MapListener;
 
@@ -13,6 +15,10 @@ public final class MapEvents implements MapEventSource {
   private final Collection<EarthquakeListener> earthquakeListeners = new ArrayList<>();
 
   private boolean overlaysDirty;
+
+  /** How often the whole map changed, so that the map notices when others wrote its tiles. */
+  @Getter(AccessLevel.PACKAGE)
+  private int wholeMapChanges;
 
   @Override
   public void subscribe(MapListener listener) {
@@ -67,8 +73,12 @@ public final class MapEvents implements MapEventSource {
     }
   }
 
-  /** Tells the listeners that every tile of the map may have changed. */
+  /**
+   * Tells the map and the listeners that every tile may have changed. Whoever writes the tiles of
+   * the map directly must call this afterwards.
+   */
   public void wholeMapChanged() {
+    wholeMapChanges++;
     for (MapListener l : listeners) {
       l.wholeMapChanged();
     }
