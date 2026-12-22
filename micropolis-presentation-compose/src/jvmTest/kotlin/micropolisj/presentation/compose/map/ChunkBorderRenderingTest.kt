@@ -37,6 +37,7 @@ class ChunkBorderRenderingTest {
   // the whole picture of the map, drawn as the map drew it before it was split into chunks
   private fun asOnePicture(scaling: MapScaling): BufferedImage =
     picture(VIEW, VIEW) {
+      layer.drawEveryChunk()
       val image = layer.image
       scale(DISPLAY_SCALE, pivot = Offset.Zero) {
         translate(-ACROSS_A_BORDER.x.toFloat(), -ACROSS_A_BORDER.y.toFloat()) {

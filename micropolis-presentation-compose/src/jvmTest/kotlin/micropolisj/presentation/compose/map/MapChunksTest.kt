@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.ui.graphics.toPixelMap
 import java.awt.image.BufferedImage
 import java.util.Random
 import micropolisj.foundation.map.TileConstants.FOUNTAIN
@@ -46,6 +47,13 @@ class MapChunksTest {
     drawn(layer, CHUNK_TILES * TILE / 2, CHUNK_TILES * TILE / 2)
 
     assertThat(layer.chunks.count { it.hasPicture }).isEqualTo(1)
+  }
+
+  @Test
+  fun `tiles far from the view are not drawn into the picture`() {
+    drawn(layer, TILE, TILE)
+
+    assertThat(layer.image.toPixelMap(layer.image.width - 1, 0, 1, 1).buffer).containsOnly(0)
   }
 
   @Test

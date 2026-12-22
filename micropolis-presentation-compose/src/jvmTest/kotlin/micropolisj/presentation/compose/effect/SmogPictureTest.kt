@@ -1,16 +1,14 @@
 package micropolisj.presentation.compose.effect
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
 class SmogPictureTest {
-  companion object {
-    // Compose registers its graphics with the first scene; a picture made before fails
-    @BeforeAll @JvmStatic fun registerGraphics() = ImageComposeScene(1, 1) {}.close()
+  init {
+    registerGraphics()
   }
 
   private fun pictureOf(value: Int): ImageBitmap? =

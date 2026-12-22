@@ -1,8 +1,8 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import micropolisj.foundation.view.SpriteKind
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -10,7 +10,7 @@ private const val WIDTH = 48
 private const val LARGE_TILE = 64
 
 private fun drawn(tile: Int, smooth: Boolean): List<Int> {
-  ImageComposeScene(1, 1) {}.close()
+  registerGraphics()
   val size = 10 * tile
   val image: BufferedImage =
     picture(size, size) {

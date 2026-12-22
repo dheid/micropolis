@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * are on the class path: foundation, gameplay, subsystem and presentation, each named by its
  * package and its Gradle module. The layers inside the simulation are checked by {@code
  * micropolisj.gameplay.SimulationLayersArchitectureTest}, those inside the front end by {@code
- * micropolisj.presentation.window.FrontEndLayersArchitectureTest}.
+ * micropolisj.presentation.window.FrontEndArchitectureTest}.
  */
 class LayersArchitectureTest {
 

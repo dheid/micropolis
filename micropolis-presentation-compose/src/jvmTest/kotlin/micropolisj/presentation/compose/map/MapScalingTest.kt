@@ -1,9 +1,6 @@
 package micropolisj.presentation.compose.map
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -15,10 +12,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
-import javax.imageio.ImageIO
 import org.assertj.core.api.Assertions.assertThat
-import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
 
 private const val RED = 0xFFFF0000.toInt()
@@ -43,17 +37,8 @@ private fun redDot(): ImageBitmap {
   return image
 }
 
-private fun rendered(width: Int, draw: DrawScope.() -> Unit): BufferedImage {
-  val composed =
-    ImageComposeScene(width = width, height = 1) { Canvas(Modifier.fillMaxSize(), draw) }
-  val png =
-    try {
-      checkNotNull(composed.render().encodeToData(EncodedImageFormat.PNG)) { "Skia wrote no PNG" }
-    } finally {
-      composed.close()
-    }
-  return ImageIO.read(ByteArrayInputStream(png.bytes))
-}
+private fun rendered(width: Int, draw: DrawScope.() -> Unit): BufferedImage =
+  picture(width, height = 1, draw)
 
 // the picture, made inside the composition, drawn [width] pixels wide on a display that scales
 private fun scaled(

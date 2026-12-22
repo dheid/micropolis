@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import kotlin.math.ceil
@@ -11,7 +10,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.terrain.SoftBorders
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -29,7 +28,7 @@ class SoftBordersRenderingTest {
   private val city = builtCity()
 
   private fun shoreLayer(): MapLayer {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     for (y in 0 until ROWS) {
       for (x in 0 until COLUMNS) {
         city.cityMap.setTile(x, y, if (x < SHORE_COLUMN) DIRT else RIVER)
@@ -38,7 +37,7 @@ class SoftBordersRenderingTest {
     city.cityMap.setTile(ROAD_COLUMN, ROAD_ROW, ROADS)
     val motion = MapMotion(StoppedTimer) {}
     motion.setReducedMotion(true)
-    return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    return MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
   }
 
   private fun view(layer: MapLayer, bent: Boolean, origin: IntOffset = IntOffset.Zero) =

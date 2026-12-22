@@ -1,11 +1,11 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.util.Random
 import micropolisj.foundation.map.TileConstants
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.maplook.motion.GrowthSparkles
 import micropolisj.presentation.client.particle.ParticleSource
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,8 +16,7 @@ class CityMapGrowthSparklesTest {
   private val grown: Char = (TileConstants.RZB + ZONE_TILES)
 
   init {
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     city.cityMap.setTile(ZONE_X, ZONE_Y, TileConstants.RZB)
     state.view.resize(VIEW_PIXELS, VIEW_PIXELS)
     state.showMotion(true)

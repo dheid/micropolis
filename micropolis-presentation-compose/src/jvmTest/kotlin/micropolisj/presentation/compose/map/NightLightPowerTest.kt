@@ -1,6 +1,6 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -14,8 +14,7 @@ class NightLightPowerTest {
   /** The state with a layer that saw the zone without power. */
   private fun stateWithUnpoweredZone(): Pair<CityMapState, MapLayer> {
     city.cityMap.setTilePower(ZONE_X, ZONE_Y, false)
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     val state = CityMapState(city.mapSource, TILE, StoppedTimer)
     return state to state.layerOf(city.mapSource)
   }

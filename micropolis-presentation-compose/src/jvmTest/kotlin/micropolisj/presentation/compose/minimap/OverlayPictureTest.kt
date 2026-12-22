@@ -1,9 +1,9 @@
 package micropolisj.presentation.compose.minimap
 
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import micropolisj.presentation.client.minimap.MiniMapShade
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
@@ -15,7 +15,7 @@ class OverlayPictureTest {
 
   @BeforeEach
   fun openScene() {
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
   }
 
   @Test

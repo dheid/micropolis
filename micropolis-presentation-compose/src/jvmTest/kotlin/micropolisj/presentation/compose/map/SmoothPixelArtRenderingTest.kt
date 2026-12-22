@@ -1,10 +1,9 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import kotlin.math.abs
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 private const val WHITE = 0xffffffff.toInt()
@@ -32,10 +31,8 @@ private const val LINE_START = 2 * SCALE
  * are made by hand, so that the expectation is known exactly.
  */
 class SmoothPixelArtRenderingTest {
-  @BeforeEach
-  fun registerGraphics() {
-    // Compose registers its graphics with the first scene; a picture made before fails
-    ImageComposeScene(1, 1) {}.close()
+  init {
+    registerGraphics()
   }
 
   // cell 0: a black diagonal on white; cell 1: red, the neighbor of cell 0 in the atlas that the

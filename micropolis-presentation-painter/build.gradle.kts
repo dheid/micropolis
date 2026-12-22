@@ -28,5 +28,8 @@ dependencies {
   testImplementation(project(":micropolis-testing"))
 }
 
+// three test classes: starting Compose takes a JVM longer than their tests, so they share one
+tasks.named<Test>("test") { maxParallelForks = 1 }
+
 // the coverage the painter had inside the front end module (96.7 %, 2026-12-14); never lower
 coverageGate { minimumLineCoverage = "0.967".toBigDecimal() }

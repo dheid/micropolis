@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.ui.ImageComposeScene
 import java.awt.image.BufferedImage
 import java.util.Random
 import kotlin.math.abs
@@ -8,7 +7,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -32,10 +31,10 @@ class BlendedAnimationsRenderingTest {
         city.cityMap.setTile(x, y, tile.toChar())
       }
     }
-    ImageComposeScene(1, 1) {}.close()
+    registerGraphics()
     val motion = MapMotion(StoppedTimer) {}
     motion.setReducedMotion(reducedMotion)
-    return MapLayer(city.mapSource, motion, TileFrames.load(), TileSheets(), TileTints.none())
+    return MapLayer(city.mapSource, motion, TileFrames.load(), CLASSIC_SHEETS, TileTints.none())
   }
 
   private fun picture(

@@ -332,16 +332,17 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or subsystems; the city model in
   `economy`, `statistics`, `event`, `setting`, `scenario` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
-- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first)
-- `WindowModuleArchitectureTest` (window): every class of the window uses a platform API (AWT, sound, image I/O,
-  accessibility, `java.util.prefs`, Compose) directly or through another class of the module; toolkit-free logic belongs
-  in the client
-- `FrontEndLayersArchitectureTest` (window): the [inner layers of the presentation](#inner-layers-of-the-presentation) of the desktop front end
+- `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first);
+  every class of the window uses a platform API (AWT, sound, image I/O, accessibility, `java.util.prefs`, Compose) directly
+  or through another class of the module, because toolkit-free logic belongs in the client; the
+  [inner layers of the presentation](#inner-layers-of-the-presentation) of the desktop front end
 
 The parent packages `gameplay`, `presentation.window` and `presentation.playtest` are hubs and stay out of the cycle check. A layer test that requires
 every class to be in a layer (`ensureAllClassesAreContainedInArchitectureIgnoring`) sees the foundation on the class
 path of every module and ignores it (`GamePackages.FOUNDATION`), because `LayersArchitectureTest` places it. Package patterns live in
 `micropolisj.testing.GamePackages`. ArchUnit's `callMethod(Owner.class, name)` matches only calls whose target type is
 exactly `Owner` – use `callMethodWhere` with `isAssignableTo` for inherited methods, and check every new rule against a
-deliberate violation. Architecture tests in another package name package-private classes as strings
+deliberate violation. Every JVM that checks a rule first reads all classes of the game, several seconds of CPU time, so
+the tests of the distribution module share one JVM (`maxParallelForks = 1`); put a new rule there or into the
+architecture test its module already has. Architecture tests in another package name package-private classes as strings
 (`FrontEndArchitectureTest`) instead of widening them.
