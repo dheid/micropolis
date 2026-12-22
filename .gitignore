@@ -32,3 +32,6 @@ settings-gradle.lockfile
 /bin/
 /build-logic/bin/
 /micropolis-*/bin/
+
+# Previews that pxl lint and pxl serve write beside the art files
+/tools/art/out/
