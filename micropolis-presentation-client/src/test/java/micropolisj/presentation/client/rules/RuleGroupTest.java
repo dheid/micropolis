@@ -38,6 +38,7 @@ class RuleGroupTest {
     assertThat(RuleGroup.DISASTERS.getRules())
         .containsExactly(
             CityRule.EARTHQUAKE_NOTICE,
+            CityRule.CAREFUL_PILOTS,
             CityRule.GAUSSIAN_POLLUTION,
             CityRule.FIRE_CONTAINMENT,
             CityRule.RUINED_ZONES_REGROW,

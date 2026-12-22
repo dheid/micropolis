@@ -70,6 +70,7 @@ public enum RuleGroup {
       case DISASTERS ->
           ImmutableList.of(
               CityRule.EARTHQUAKE_NOTICE,
+              CityRule.CAREFUL_PILOTS,
               CityRule.GAUSSIAN_POLLUTION,
               CityRule.FIRE_CONTAINMENT,
               CityRule.RUINED_ZONES_REGROW,

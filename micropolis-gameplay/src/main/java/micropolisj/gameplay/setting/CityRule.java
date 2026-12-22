@@ -19,6 +19,12 @@ public enum CityRule {
   /** An earthquake opens a notice with its place, like the other disasters (#492). */
   EARTHQUAKE_NOTICE(2),
 
+  /**
+   * Ships turn back where they cannot go on and aircraft pass each other, so that a crash is only
+   * caused by a monster, a tornado or the Disasters menu (#1410).
+   */
+  CAREFUL_PILOTS(43),
+
   /** Pollution falls smoothly with the distance from its source (#403). */
   GAUSSIAN_POLLUTION(3),
 
