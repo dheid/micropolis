@@ -339,7 +339,7 @@ chosen size comes on top of the scaling of the screen.
 
 ## ♿ Accessibility
 
-Today you can pause or slow the game, pick one of three difficulty levels, switch off disasters, sound,
+Today you can pause or slow the game, pick one of three difficulty levels, switch disasters (off at first) and sound,
 shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. The game asks before it starts a
 disaster or bulldozes a large building. Not there yet: building with the
 keyboard alone, screen reader support, color-blind palettes, scaling the text alone and custom keys. Our targets are in the

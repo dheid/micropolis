@@ -21,6 +21,7 @@ class ProtectedReactorsTest {
 
   private static CityParts processedPlant(ScriptedDraws draws, int coverage, boolean rule) {
     CityParts parts = FlatParts.drawing(draws);
+    parts.getSettings().toggleDisasters();
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.PROTECTED_REACTORS, /* on= */ rule);
     parts.getSettings().switchRule(CityRule.ROAD_BOUND_COVERAGE, /* on= */ true);

@@ -43,6 +43,7 @@ class EngineGoldenMasterTest {
   @Test
   void disastersUnfoldUnchanged(@TempDir Path dir) throws IOException {
     City city = new City(new Random(5));
+    city.getSettings().toggleDisasters();
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(5);
     city.getBudget().setTotalFunds(1_000_000);
     city.getDisasters().fire();

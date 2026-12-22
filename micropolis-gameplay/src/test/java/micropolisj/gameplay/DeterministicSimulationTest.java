@@ -30,6 +30,7 @@ class DeterministicSimulationTest {
   /** A small town on flat ground: power plant, roads, wires and one zone of each type. */
   private static City buildTown(long seed) {
     City city = new City(new Random(seed));
+    city.getSettings().toggleDisasters();
     for (int y = 0; y < city.getCityMap().getHeight(); y++) {
       for (int x = 0; x < city.getCityMap().getWidth(); x++) {
         city.getCityMap().setTile(x, y, TileConstants.DIRT);

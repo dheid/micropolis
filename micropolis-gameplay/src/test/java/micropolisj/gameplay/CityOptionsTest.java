@@ -26,7 +26,7 @@ class CityOptionsTest {
                 /* autoBudget= */ false,
                 /* autoGo= */ false,
                 Speed.NORMAL,
-                /* noDisasters= */ false,
+                /* noDisasters= */ true,
                 0,
                 GameMode.CLASSIC,
                 Set.of()));

@@ -18,6 +18,7 @@ class CityCheckpointsTest {
   /** A generated map with water, on which ships sail, and a town founded where there is room. */
   private static City coastCity() {
     City city = new City(new Random(4));
+    city.getSettings().toggleDisasters();
     new MapGenerator(city.getCityMap(), city.getRandom(), city.getMapEvents()).generateNewCity(4);
     city.getBudget().setTotalFunds(1_000_000);
     return city;
@@ -32,6 +33,7 @@ class CityCheckpointsTest {
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);
     City restored = new City(new Random(99));
+    restored.getSettings().toggleDisasters();
 
     restored.getStorage().getCheckpoints().restore(checkpoint);
     TownFixture.tick(restored, after);
@@ -79,6 +81,7 @@ class CityCheckpointsTest {
     CityCheckpoint checkpoint = original.getStorage().getCheckpoints().capture();
     TownFixture.tick(original, after);
     City restored = new City(new Random(99));
+    restored.getSettings().toggleDisasters();
     TownFixture.tick(restored, 555);
 
     restored.getStorage().getCheckpoints().restore(checkpoint);
