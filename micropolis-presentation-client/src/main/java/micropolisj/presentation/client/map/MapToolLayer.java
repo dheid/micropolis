@@ -1,10 +1,12 @@
 package micropolisj.presentation.client.map;
 
+import com.google.common.collect.ImmutableSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.PlannedTilesView;
@@ -22,6 +24,9 @@ public final class MapToolLayer implements ToolMapView {
   private @Nullable ToolMark cursor;
   private @Nullable PlannedTilesView preview;
 
+  /** The roads that the station about to be built would reach, in the order of the search. */
+  @Getter private Set<CityLocation> reach = ImmutableSet.of();
+
   @Override
   public void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked) {
     replaceCursor(
@@ -32,7 +37,16 @@ public final class MapToolLayer implements ToolMapView {
   }
 
   @Override
+  public void showReach(Set<CityLocation> roads) {
+    if (!reach.equals(roads)) {
+      reach = ImmutableSet.copyOf(roads);
+      listeners.forEach(Runnable::run);
+    }
+  }
+
+  @Override
   public void hideCursor() {
+    showReach(Set.of());
     replaceCursor(null);
   }
 

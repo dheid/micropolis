@@ -22,6 +22,13 @@ public interface ToolMapView {
    */
   void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked);
 
+  /**
+   * Marks the roads that the station the player is about to build would reach.
+   *
+   * @param roads the reached road tiles, empty where no station is about to be built
+   */
+  void showReach(Set<CityLocation> roads);
+
   /** Removes the cursor. */
   void hideCursor();
 

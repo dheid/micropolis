@@ -27,6 +27,11 @@ class RecordingToolMapView implements ToolMapView {
   }
 
   @Override
+  public void showReach(Set<CityLocation> roads) {
+    // the reach is tested with the layer of the large map, which keeps it
+  }
+
+  @Override
   public void hideCursor() {
     events.add("cursor hidden");
   }
