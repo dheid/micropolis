@@ -28,7 +28,7 @@ final class CityClock {
   private final Inspector inspector;
 
   /** Takes up to the given number of simulation steps, fewer if a wanted event happens. */
-  Advance advance(int steps, Set<StopReason> stops) {
+  Advance advance(int steps, Set<StopReason> stops, Runnable animated) {
     int taken = 0;
     long duration = 0;
     inspector.startSteps(city);
@@ -37,6 +37,7 @@ final class CityClock {
       long start = inspector.nanoTime();
       simulation.step().animate();
       duration += inspector.nanoTime() - start;
+      animated.run();
       if (simulation.time().getAcycle() % FRAMES_PER_STEP == 0) {
         taken++;
         inspector.stepped(city, duration);

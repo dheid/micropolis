@@ -48,12 +48,16 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
           "micropolisj.presentation.painter.ComposeCityPainter",
+          "micropolisj.presentation.painter.ComposeFilm",
+          "micropolisj.presentation.painter.ComposeFilmStudio",
+          "micropolisj.presentation.playtest.Films",
           "micropolisj.presentation.playtest.Pictures",
           "micropolisj.presentation.playtest.CityFounding",
           "micropolisj.presentation.playtest.PlayedCity",
           "micropolisj.presentation.playtest.SessionCommands",
           "micropolisj.presentation.playtest.check.SaveLoadCheck",
-          "micropolisj.presentation.playtest.picture.CityPainter");
+          "micropolisj.presentation.playtest.picture.CityPainter",
+          "micropolisj.presentation.playtest.picture.FilmStudio");
 
   /** Everything else reads and changes a city through the parts it is given. */
   private static final ArchRule ONLY_THE_COMPOSITION_KNOWS_THE_CITY =

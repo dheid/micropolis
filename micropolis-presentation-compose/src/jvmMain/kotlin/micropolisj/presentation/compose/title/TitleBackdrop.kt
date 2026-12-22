@@ -17,9 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -34,7 +32,7 @@ import micropolisj.presentation.client.title.TitleTour
 import micropolisj.presentation.compose.map.CityMap
 import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.LocalGpuRendering
-import micropolisj.presentation.compose.map.SCROLLBAR_GUTTER
+import micropolisj.presentation.compose.map.withoutScrollBars
 
 /** The size of a tile on the title screen, in pixels of the map. */
 private const val TILE_SIZE = 16
@@ -92,19 +90,6 @@ private fun showOptions(state: CityMapState, setup: TitleSetup, watched: Boolean
   state.effects.showOptions(setup.effects, setup.reducedMotion, GameMode.MODERN)
   state.effects.showWatching(true, watched)
   state.effects.showBatterySaving(setup.batterySaving)
-}
-
-/**
- * The map is laid out larger than its box by the room of its scroll bars, which the box then clips,
- * so that the title screen shows tiles only.
- */
-private fun Modifier.withoutScrollBars(): Modifier = layout { measurable, constraints ->
-  val extra = SCROLLBAR_GUTTER.roundToPx()
-  val placeable =
-    measurable.measure(
-      Constraints.fixed(constraints.maxWidth + extra, constraints.maxHeight + extra)
-    )
-  layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
 }
 
 /**

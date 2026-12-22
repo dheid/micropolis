@@ -27,6 +27,7 @@ import micropolisj.presentation.playtest.protocol.CommandException;
   @JsonSubTypes.Type(value = QueryCommand.class, name = "query"),
   @JsonSubTypes.Type(value = MapCommand.class, name = "map"),
   @JsonSubTypes.Type(value = ScreenshotCommand.class, name = "screenshot"),
+  @JsonSubTypes.Type(value = FilmCommand.class, name = "film"),
   @JsonSubTypes.Type(value = HelpCommand.class, name = "help"),
   @JsonSubTypes.Type(value = QuitCommand.class, name = "quit")
 })

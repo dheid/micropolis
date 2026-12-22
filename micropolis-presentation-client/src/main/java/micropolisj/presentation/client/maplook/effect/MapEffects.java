@@ -30,6 +30,13 @@ public final class MapEffects {
   /** Hears the level the quality stepped down to, when that takes away an effect that is on. */
   @Setter private Consumer<EffectQuality> stepDownListener = quality -> {};
 
+  /**
+   * Whether the frames measure the speed of the computer. A film switches it off, because it draws
+   * each frame for as long as it takes and its frames are apart as the film says, not as the
+   * computer manages.
+   */
+  @Setter private boolean measuringFrames = true;
+
   private Set<MapEffect> switchedOn = EnumSet.noneOf(MapEffect.class);
   private boolean isOptionsShown;
   private EffectGate gate =
@@ -82,7 +89,7 @@ public final class MapEffects {
    * purpose.
    */
   public void showFrame(long nanos) {
-    if (gate.modern() && !gate.batterySaving()) {
+    if (measuringFrames && gate.modern() && !gate.batterySaving()) {
       frames.frameAt(nanos);
     }
   }

@@ -20,9 +20,9 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
     return new Help(
         Protocol.VERSION,
         List.of(
-            "One command object per line, or an array of them; the rest of an array is skipped"
-                + " after an error.",
-            "Members with a default may be left out."),
+            "One command object per line, or an array of them; an error skips the rest of"
+                + " an array.",
+            "Defaults may be omitted."),
         List.of(
             new HelpEntry(new NewCommand(42, Difficulty.EASY), "found a city; EASY MEDIUM HARD"),
             new HelpEntry(new LoadCommand(1, "my.cty"), "load a city"),
@@ -33,7 +33,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new SaveCommand("my.cty"), "save the city"),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
-                "768 steps are a year; stops "
+                "768 steps = 1 year; stops "
                     + names(StopReason.values())
                     + ", default all but"
                     + " MILESTONE"),
@@ -43,11 +43,10 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                         Arrays.stream(MicropolisTool.values())
                             .filter(MicropolisTool::changesCity)
                             .toArray(MicropolisTool[]::new))
-                    + "; toX toY drag a line or rectangle, default none"),
+                    + "; toX toY drag, default none"),
             new HelpEntry(
                 new ForecastCommand(MicropolisTool.ROADS, 1, 7, 14, 7, 100),
-                "like tool, plus steps 1-10000: compares with and without it; the city is"
-                    + " unchanged"),
+                "tool plus steps 1-10000, compared with and without; city unchanged"),
             new HelpEntry(new DisasterCommand(Disaster.FIRE), names(Disaster.values())),
             new HelpEntry(new TaxCommand(7), "0-20"),
             new HelpEntry(
@@ -60,14 +59,17 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new BudgetCommand(), "budget"),
             new HelpEntry(new EvalCommand(), "score and problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
-            new HelpEntry(
-                new MapCommand(0, 0, 40, 20), "1600 tiles at most; without members the whole map"),
+            new HelpEntry(new MapCommand(0, 0, 40, 20), "1600 tiles at most; default whole map"),
             new HelpEntry(
                 new ScreenshotCommand(
                     PictureView.MAP, null, null, null, null, null, null, null, null),
                 names(PictureView.values())
                     + "; needs --report; x y width height: MAP section, x y: ZONE, zoom 2-16,"
                     + " overlay: MINIMAP, finding F1, locale such as de"),
+            new HelpEntry(
+                new FilmCommand(
+                    240, null, null, null, null, null, null, null, null, null, null, null),
+                "film MP4, 4 = 1 s"),
             new HelpEntry(new QuitCommand(), "end the session")));
   }
 

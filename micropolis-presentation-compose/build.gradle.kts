@@ -20,6 +20,9 @@ kotlin {
         implementation(project(":micropolis-presentation-client"))
         // the themes and the interface colors the scheme is built from
         implementation(project(":micropolis-foundation"))
+        // the scheduler whose time a film sets itself, so that it does not depend on how long the
+        // computer draws a frame (MapFilm, docs/LIBRARIES.md)
+        implementation(libs.kotlinx.coroutines.test)
       }
     }
     jvmTest {
