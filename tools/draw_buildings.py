@@ -164,31 +164,37 @@ def large_park(ground=GRASS, specks=((FOREST, 40),)):
                  [(34, 38), (40, 28), (38, 15), (33, 7), (34, 0)]):
         c.draw.line(path, fill=EARTH, width=3)
     c.step()
-    # the lake with its shore, its shallow side and a few waves
-    c.draw.ellipse((7, 9, 33, 30), fill=FOREST)
-    c.draw.ellipse((7, 8, 32, 28), fill=TAN)
-    c.draw.ellipse((8, 9, 31, 27), fill=BLUE)
-    c.draw.ellipse((9, 10, 26, 20), fill=SKY)
-    c.draw.ellipse((12, 13, 28, 24), fill=BLUE)
-    for x, y in ((11, 22), (15, 24), (23, 23), (26, 16), (12, 17)):
-        c.rect(x, y, 3, 1, SKY)
+    # the fountain as in the classic park: a low basin, lit on the left and dark in front. The water has one tone with a
+    # few short waves, because a light side and a dark side make a ball of it
+    c.draw.ellipse((7, 13, 28, 31), fill=DARK)
+    c.draw.ellipse((6, 12, 27, 30), fill=GRAY)
+    c.draw.ellipse((7, 11, 29, 29), fill=LIGHT)
+    c.draw.ellipse((9, 13, 27, 27), fill=SKY)
+    for x, y, width in ((11, 17, 3), (13, 18, 2), (20, 25, 4), (18, 26, 2), (12, 23, 2), (24, 21, 2)):
+        c.rect(x, y, width, 1, BLUE)
     c.step()
-    c.draw.ellipse((17, 13, 23, 18), fill=GRASS)
-    c.tree(17, 10)
+    # six jets that rise from the middle, spread and fall back into the basin; height goes to the upper right
+    for degrees in range(15, 375, 60):
+        for part in range(1, 11):
+            height = 12 * 4 * part / 10 * (1 - part / 10)
+            x = 17 + 7 * part / 10 * math.cos(math.radians(degrees)) + height
+            y = 20 + 5 * part / 10 * math.sin(math.radians(degrees)) - height
+            if part % 3 or part == 9:
+                c.dot(round(x), round(y), WHITE)
+    c.rect(16, 20, 3, 2, WHITE)
+    c.rect(16, 22, 3, 1, DARK)
     for x, y in ((2, 2), (10, 1), (19, 1), (26, 2), (1, 12), (1, 22), (39, 3), (41, 12), (40, 22), (41, 40), (3, 39),
                  (11, 40), (30, 41)):
         c.tree(x, y)
         c.rect(x + 3, y + 6, 4, 1, FOREST)
     c.step()
-    for x, y, color in ((13, 31, RED), (16, 31, YELLOW), (19, 32, WHITE), (15, 33, ORANGE), (33, 33, RED),
+    for x, y, color in ((8, 31, RED), (11, 32, YELLOW), (24, 32, WHITE), (27, 30, ORANGE), (33, 33, RED),
                         (30, 34, YELLOW), (28, 32, WHITE), (36, 42, RED), (38, 44, YELLOW)):
         c.rect(x, y, 2, 1, color)
-    # benches and a rowing boat
+    # benches
     c.rect(35, 25, 3, 1, ORANGE)
     c.rect(35, 26, 3, 1, DARK)
     c.rect(27, 34, 3, 1, ORANGE)
-    c.rect(22, 27, 5, 2, ORANGE)
-    c.rect(22, 27, 5, 1, WHITE)
     return c
 
 

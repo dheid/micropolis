@@ -76,6 +76,8 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
   to the left of its roof as it is high, so check the lower left corner enlarged.
 - What stands upright on a roof leans too: the pole of a flag rises to the upper right at 45 degrees like the edges of the
   walls (maintainer, 2026-12-22).
+- Water has one tone (`SKY`) with a few short `BLUE` waves. A light and a dark side make a dome of a pond, and rings in it
+  a pan (maintainer, 2026-12-22: the first fountain of the large park).
 - Leave calm areas. A lot of 48 × 48 pixels bears one main building with one mark that tells what it is (dome, columns,
   clock, panels) and at most five kinds of details. The mark must be visible at half the size and in gray.
 - Zone centers carry the letter R, C or I as part of the roof.
