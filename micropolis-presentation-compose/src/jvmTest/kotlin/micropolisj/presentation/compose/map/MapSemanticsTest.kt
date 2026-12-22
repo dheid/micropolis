@@ -27,6 +27,7 @@ import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.setting.WheelMode
+import micropolisj.presentation.client.tool.ReachKind
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.junit.jupiter.api.Test
 
@@ -88,11 +89,26 @@ class MapSemanticsTest {
     show()
     onNodeWithTag("map").requestFocus()
     placeCursor(4, 3)
-    runOnIdle { state.tools.showReach(setOf(CityLocation(1, 2), CityLocation(2, 2))) }
+    runOnIdle {
+      state.tools.showReach(ReachKind.ROADS, setOf(CityLocation(1, 2), CityLocation(2, 2)))
+    }
 
     onNodeWithTag("map")
       .assertContentDescriptionEquals(
         "City Map. Cursor at column 4, row 3: Park. Crime: Safe, reaches 2 road tiles"
+      )
+  }
+
+  @Test
+  fun endsWithTheNumberOfZonesATrainStationWouldServe() = runComposeUiTest {
+    show()
+    onNodeWithTag("map").requestFocus()
+    placeCursor(4, 3)
+    runOnIdle { state.tools.showReach(ReachKind.ZONES, setOf(CityLocation(1, 2))) }
+
+    onNodeWithTag("map")
+      .assertContentDescriptionEquals(
+        "City Map. Cursor at column 4, row 3: Park. Crime: Safe, serves 1 zone"
       )
   }
 

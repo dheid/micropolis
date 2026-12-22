@@ -259,6 +259,12 @@ public enum CityRule {
    */
   TRAIN_STATIONS(57),
 
+  /**
+   * People walk to and from a train station with power up to 6 tiles away, so that it serves a
+   * district without a road; needs {@link #TRAIN_STATIONS} and {@link #CHEAPEST_ROUTES}.
+   */
+  WALK_TO_STATIONS(59),
+
   /** The city hall can be built; with power it counts as another city center (#397). */
   CITY_HALLS(56),
 

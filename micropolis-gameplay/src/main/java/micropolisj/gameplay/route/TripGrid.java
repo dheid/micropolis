@@ -17,7 +17,16 @@ final class TripGrid implements RouteGrid {
 
   @Override
   public boolean isGoal(int x, int y) {
-    return !roads.getNetworks().isRailOnly(x, y) && roads.isBesideDestination(source, x, y);
+    return !roads.getNetworks().isRailOnly(x, y)
+        && (roads.isBesideDestination(source, x, y)
+            || roads.getWalks().tilesToDestination(source, x, y) > 0);
+  }
+
+  @Override
+  public int goalWalkOf(int x, int y) {
+    return roads.isBesideDestination(source, x, y)
+        ? 0
+        : roads.getWalks().tilesToDestination(source, x, y);
   }
 
   @Override

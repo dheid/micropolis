@@ -9,9 +9,9 @@ import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.CitySettings;
 
 /**
- * The powered residential, commercial and industrial zones that no road or rail touches. A zone
- * without power is left out, because it already shows the sign for that. It only reads the map and
- * draws no random number.
+ * The powered residential, commercial and industrial zones that no road touches and no train
+ * station serves. A zone without power is left out, because it already shows the sign for that. It
+ * only reads the map and draws no random number.
  */
 public final class RoadlessZones {
 
@@ -45,6 +45,6 @@ public final class RoadlessZones {
     return isZoneCenter(tile)
         && TripSource.sourceOf(tile).isPresent()
         && map.isTilePowered(x, y)
-        && roads.startAround(x, y) < 0;
+        && !roads.isServed(x, y);
   }
 }

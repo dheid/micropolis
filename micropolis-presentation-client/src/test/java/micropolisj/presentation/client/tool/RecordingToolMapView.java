@@ -32,7 +32,7 @@ class RecordingToolMapView implements ToolMapView {
   }
 
   @Override
-  public void showReach(Set<CityLocation> roads) {
+  public void showReach(ReachKind kind, Set<CityLocation> places) {
     // the reach is tested with the layer of the large map, which keeps it
   }
 

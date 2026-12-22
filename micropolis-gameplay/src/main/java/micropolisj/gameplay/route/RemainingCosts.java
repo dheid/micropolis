@@ -3,7 +3,7 @@ package micropolisj.gameplay.route;
 /**
  * A lower bound of the cost still ahead of each cell of a {@link RouteSearch}, not counting the
  * cell itself. It has to be consistent: at most the cost of entering a neighbor plus the bound of
- * that neighbor, and 0 at a goal.
+ * that neighbor, and at a goal at most the cost of the walk from it.
  */
 @FunctionalInterface
 interface RemainingCosts {

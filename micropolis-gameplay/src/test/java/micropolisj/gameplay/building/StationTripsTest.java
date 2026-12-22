@@ -25,6 +25,8 @@ class StationTripsTest {
 
   StationTripsTest() {
     parts.getSettings().setMode(GameMode.MODERN);
+    // the networks alone; StationWalkTripsTest covers the walks
+    parts.getSettings().switchRule(CityRule.WALK_TO_STATIONS, /* on= */ false);
     town.build();
   }
 

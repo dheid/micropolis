@@ -72,9 +72,9 @@ final class TrafficGen {
     searches = TripSearches.guided(roads, map, parts.getScans(), settings);
   }
 
-  /** Whether a road or rail touches the zone, so that a trip has a place to start. */
-  boolean isBesideRoad(int x, int y) {
-    return roads.startAround(x, y) >= 0;
+  /** Whether a road touches the zone or a station serves it, so that a trip can start. */
+  boolean isServed(int x, int y) {
+    return roads.isServed(x, y);
   }
 
   int makeTraffic(ZoneType sourceZone, int xpos, int ypos) {

@@ -67,7 +67,7 @@ public final class ToolController implements PointerTools {
     if (chosen != tool) {
       outcome.playerActed();
       // the reach of the old tool would stay until the pointer moves again
-      map.showReach(Set.of());
+      map.hideReach();
       map.hideNeeds();
     }
     tool = chosen;

@@ -46,11 +46,17 @@ public interface ToolMapView {
   }
 
   /**
-   * Marks the roads that the station the player is about to build would reach.
+   * Marks what the station the player is about to build would reach.
    *
-   * @param roads the reached road tiles, empty where no station is about to be built
+   * @param kind what the places are
+   * @param places the reached places, empty where no station is about to be built
    */
-  void showReach(Set<CityLocation> roads);
+  void showReach(ReachKind kind, Set<CityLocation> places);
+
+  /** Removes the marks of {@link #showReach}. */
+  default void hideReach() {
+    showReach(ReachKind.ROADS, ImmutableSet.of());
+  }
 
   /** Removes the cursor. */
   void hideCursor();

@@ -7,6 +7,11 @@ package micropolisj.gameplay.view;
 public enum ZoneCause {
   /** No road or rail touches the zone, so its trips cannot start. */
   NO_ROAD,
+  /**
+   * No road touches the zone and no train station with power is in reach, so its trips cannot
+   * start; instead of {@link #NO_ROAD} where people walk to stations.
+   */
+  NO_ROAD_OR_STATION,
   /** A road touches the zone, but its trips find no destination within reach. */
   NO_DESTINATION_IN_REACH,
   /** The zone gets no power. */
