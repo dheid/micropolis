@@ -474,7 +474,8 @@ large empty area beside them.
 **Image wells.** A preview (map, graph, picture) sits in a calm frame: a 1 px hairline border in a neutral color,
 rounded corners (about 8 px) and at most a faint shadow (`MapFrame` in `compose.choice` for maps). No lowered
 bevel or other double, hard-edged 3D frames. The frame belongs to the interface around the map; the pixel art
-inside keeps its classic look and is never smoothed.
+inside keeps its classic look and is never blurred. A map scaled down below its pixel size takes the mean color of the
+area each pixel covers (`PixelGrid`), because sampling single pixels turns woods, roofs and roads into noise.
 
 **Worked example: the start dialog.** The welcome dialog is a list to choose from on the left and what is chosen on
 the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry; *Continue

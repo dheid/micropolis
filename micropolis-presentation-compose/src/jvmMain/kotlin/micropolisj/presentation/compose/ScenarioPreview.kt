@@ -7,48 +7,43 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.platform.LocalDensity
-import micropolisj.foundation.map.TileFrames
+import kotlin.math.roundToInt
 import micropolisj.foundation.map.TileView
 
-/** The edge of a tile in the map preview, in pixels, as in the small map of the main window. */
-private const val PREVIEW_TILE = 3
-
 /**
- * The map [tiles] as the small map shows a city: every tile [PREVIEW_TILE] pixels wide, without
+ * The map [tiles] in the size of the small map, every tile [OVERVIEW_TILE] pixels wide, without
  * animation or sprites.
  */
 @Composable
 public fun MapPreview(tiles: TileView) {
-  val frames = remember { TileFrames.load() }
-  val sheets = remember { TileSheets() }
-  val width = with(LocalDensity.current) { (tiles.width * PREVIEW_TILE).toDp() }
-  val height = with(LocalDensity.current) { (tiles.height * PREVIEW_TILE).toDp() }
-  Canvas(Modifier.size(width, height)) {
-    drawTiles(tiles, frames, sheets, PREVIEW_TILE, 0 until tiles.width, 0 until tiles.height)
-  }
+  val picture = remember(tiles) { mapOverview(tiles).toImageBitmap() }
+  Canvas(previewSize(tiles)) { drawImage(picture) }
 }
 
 /** The room [MapPreview] takes for [tiles], empty, for a map that is still being read. */
 @Composable
 public fun MapPreviewRoom(tiles: TileView) {
-  val width = with(LocalDensity.current) { (tiles.width * PREVIEW_TILE).toDp() }
-  val height = with(LocalDensity.current) { (tiles.height * PREVIEW_TILE).toDp() }
-  Spacer(Modifier.size(width, height))
+  Spacer(previewSize(tiles))
 }
 
 /** The map [tiles] scaled down to the room it is given, for a thumbnail. */
 @Composable
 public fun MapThumbnail(tiles: TileView) {
-  val frames = remember { TileFrames.load() }
-  val sheets = remember { TileSheets() }
-  Canvas(Modifier.fillMaxSize()) {
-    val scaleX = size.width / (tiles.width * PREVIEW_TILE)
-    val scaleY = size.height / (tiles.height * PREVIEW_TILE)
-    scale(scaleX, scaleY, pivot = Offset.Zero) {
-      drawTiles(tiles, frames, sheets, PREVIEW_TILE, 0 until tiles.width, 0 until tiles.height)
+  val overview = remember(tiles) { mapOverview(tiles) }
+  Spacer(
+    Modifier.fillMaxSize().drawWithCache {
+      val width = size.width.roundToInt().coerceAtLeast(1)
+      val height = size.height.roundToInt().coerceAtLeast(1)
+      val picture = overview.scaledTo(width, height).toImageBitmap()
+      onDrawBehind { drawImage(picture) }
     }
-  }
+  )
 }
+
+@Composable
+private fun previewSize(tiles: TileView): Modifier =
+  with(LocalDensity.current) {
+    Modifier.size((tiles.width * OVERVIEW_TILE).toDp(), (tiles.height * OVERVIEW_TILE).toDp())
+  }
