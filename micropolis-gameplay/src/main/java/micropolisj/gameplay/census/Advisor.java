@@ -9,6 +9,7 @@
 package micropolisj.gameplay.census;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusCounter;
@@ -18,8 +19,10 @@ import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.view.PowerSupply;
 import org.jspecify.annotations.Nullable;
 
 /** Tells the player about growth milestones and the problems of the city. */
@@ -30,6 +33,8 @@ public final class Advisor implements Checkpointed {
   private final CityBudget budget;
   private final CityEvents events;
   private final Predicate<CityRule> rules;
+  private final PowerSupply power;
+  private final Supplier<GameMode> mode;
 
   /** The population as of the last check for a milestone. */
   @Getter private int cityPopulation;
@@ -44,7 +49,14 @@ public final class Advisor implements Checkpointed {
 
   public void advise(CityCondition city) {
     Situation situation =
-        new Situation(census, budget, demand, city, rules.test(CityRule.RAILS_COUNT_AS_ROADS));
+        new Situation(
+            census,
+            budget,
+            demand,
+            city,
+            rules.test(CityRule.RAILS_COUNT_AS_ROADS),
+            power,
+            mode.get() == GameMode.MODERN);
     if (city.cityTime() % 4 == 0) {
       checkGrowth(situation);
     }

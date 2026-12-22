@@ -105,6 +105,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     when at least three zones are cut off from the power, the notice "Power Outage" says so within two weeks and shows
     a dark zone in the middle of them, once for an outage and again when three more are dark. Zones built without
     power and bulldozed zones do not count. It switches off with the explanations of problems.
+  - A grid near its limit is announced (modern mode, an aid and no rule,
+    [#1287](https://github.com/dheid/micropolis/issues/1287)): when the plants of a grid supply at least 90 % of their
+    capacity, the advisor says so in week 33 of its cycle, so that the next blackout does not come without a warning.
+    With separate grids the fullest one counts (`PowerSupply.getPowerUsePercent`). A full grid is left to the brownout
+    report, also while another one is nearly full, and a blackout to its advice.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

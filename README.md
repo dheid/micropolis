@@ -322,6 +322,9 @@ few jobs, pollution, crime, traffic or taxes) and what to do about it.
 In the modern mode the game also says at once when three or more zones lose their power, with a button that shows them
 on the map and the power grid. **Explain Problems** in the settings switches this off too.
 
+In the modern mode the advisor also warns when a power grid uses at least 90 % of what its plants can supply, so that
+you can connect another one before zones go dark.
+
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
 to do about each. In the modern mode it also says what is good about a place for a home or shop (close to the center, water, trees or parks nearby). The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.

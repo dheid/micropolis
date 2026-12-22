@@ -6,7 +6,9 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class WorkingLandmarksDemandTest {
@@ -24,7 +26,9 @@ class WorkingLandmarksDemandTest {
         demand,
         new CityBudget(),
         new CityEvents(),
-        rule -> ruleOn && rule == CityRule.WORKING_LANDMARKS);
+        rule -> ruleOn && rule == CityRule.WORKING_LANDMARKS,
+        new PowerTally(),
+        () -> GameMode.MODERN);
   }
 
   private static void advise(Advisor advisor, int cityTime) {

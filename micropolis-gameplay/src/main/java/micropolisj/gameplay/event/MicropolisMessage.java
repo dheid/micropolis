@@ -118,7 +118,10 @@ public enum MicropolisMessage {
       /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
 
   // zones were cut off from the power, which the modern mode says at once and shows
-  ZONES_LOST_POWER(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true);
+  ZONES_LOST_POWER(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+
+  // the plants are nearly at their limit, which the modern mode says before zones go dark
+  POWER_RESERVE_LOW(/* useNotificationPane= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

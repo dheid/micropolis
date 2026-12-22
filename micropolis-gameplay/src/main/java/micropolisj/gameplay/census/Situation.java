@@ -12,6 +12,7 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.view.PowerSupply;
 
 /** Everything an {@link Advice} is judged by. */
 record Situation(
@@ -19,7 +20,9 @@ record Situation(
     CityBudget budget,
     Demand demand,
     CityCondition city,
-    boolean railsCountAsRoads) {
+    boolean railsCountAsRoads,
+    PowerSupply power,
+    boolean isModern) {
 
   /** What the original counts as the jobs of one unit of commercial or industrial population. */
   private static final int JOBS_PER_POPULATION_UNIT = 8;
@@ -28,6 +31,8 @@ record Situation(
   private static final int CRIME_LIMIT = 100;
   private static final int TRAFFIC_LIMIT = 60;
   private static final int TAX_LIMIT = 12;
+  private static final int POWER_WARNING_PERCENT = 90;
+  private static final int FULL_PERCENT = 100;
 
   int zoneCount() {
     return census.get(CensusCounter.RESIDENTIAL_ZONE)
@@ -72,6 +77,16 @@ record Situation(
 
   boolean isOvertaxed() {
     return budget.getCityTax() > TAX_LIMIT;
+  }
+
+  /**
+   * A grid uses at least 90 % of the capacity of its plants, but not all of it yet, which the
+   * brownout report tells. A blackout is left to the advice about it. With separate grids the
+   * fullest one counts, so a full grid also silences the warning about another nearly full one.
+   */
+  boolean isPowerReserveLow() {
+    int percent = power.getPowerUsePercent();
+    return percent >= POWER_WARNING_PERCENT && percent < FULL_PERCENT && !isBlackout();
   }
 
   /** Less than 70 % of the zones have power. */

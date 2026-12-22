@@ -9,6 +9,8 @@ import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.MessageRecorder;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PowerTally;
+import micropolisj.gameplay.setting.GameMode;
 
 /** A city whose population the advisor counts week after week, for tests of what it says. */
 final class ShrinkingCity {
@@ -25,7 +27,15 @@ final class ShrinkingCity {
   ShrinkingCity() {
     CityEvents events = new CityEvents();
     events.subscribe(recorder);
-    advisor = new Advisor(census, new Demand(), budget, events, rule -> false);
+    advisor =
+        new Advisor(
+            census,
+            new Demand(),
+            budget,
+            events,
+            rule -> false,
+            new PowerTally(),
+            () -> GameMode.MODERN);
   }
 
   List<MicropolisMessage> getMessages() {

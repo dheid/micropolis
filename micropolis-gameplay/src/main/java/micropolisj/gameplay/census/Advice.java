@@ -51,6 +51,7 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(28, MicropolisMessage.NEED_SEAPORT, s -> s.demand().isIndCap()),
           new Advice(30, MicropolisMessage.NEED_AIRPORT, s -> s.demand().isComCap()),
           new Advice(32, MicropolisMessage.BLACKOUTS, Situation::isBlackout),
+          modern(33, MicropolisMessage.POWER_RESERVE_LOW, Situation::isPowerReserveLow),
           new Advice(35, MicropolisMessage.HIGH_POLLUTION, Situation::isPolluted),
           new Advice(42, MicropolisMessage.HIGH_CRIME, Situation::isCrimeRidden),
           new Advice(
@@ -75,6 +76,13 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
               MicropolisMessage.POLICE_NEED_FUNDING,
               s -> s.budget().getPoliceEffect() < 700 && s.city().totalPop() > 20),
           new Advice(63, MicropolisMessage.HIGH_TRAFFIC, Situation::isCongested));
+
+  /** Advice the original does not give, so only the modern mode gets it. */
+  private static Advice modern(
+      int week, MicropolisMessage message, Predicate<Situation> condition) {
+    return new Advice(
+        week, message, situation -> situation.isModern() && condition.test(situation));
+  }
 
   static @Nullable Advice ofCityTime(int cityTime) {
     for (Advice advice : ALL) {

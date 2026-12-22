@@ -7,6 +7,8 @@ import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PowerTally;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class AdvisorGrowthTest {
@@ -15,7 +17,14 @@ class AdvisorGrowthTest {
   private final Census census = new Census();
   private final CityEvents events = new CityEvents();
   private final Advisor advisor =
-      new Advisor(census, new Demand(), new CityBudget(), events, rule -> false);
+      new Advisor(
+          census,
+          new Demand(),
+          new CityBudget(),
+          events,
+          rule -> false,
+          new PowerTally(),
+          () -> GameMode.MODERN);
 
   private void advise(int cityTime) {
     advisor.advise(new CityCondition(cityTime, 0, 0, 0, 0));
