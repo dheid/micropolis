@@ -71,6 +71,8 @@ public final class CityReport {
         city.evaluation().getCityScore(),
         problems(city),
         city.census().get(CensusCounter.UNPOWERED_ZONE),
+        city.power().getPowerUse(),
+        city.power().getPowerCapacity(),
         city.options().get().autoBudget(),
         city.options().get().autoBulldoze(),
         !city.options().get().noDisasters(),

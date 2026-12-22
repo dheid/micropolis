@@ -12,6 +12,7 @@ import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.gameplay.view.PowerSupply;
 import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
 
 /** What the answers tell about a city. */
@@ -23,6 +24,7 @@ public record ReportedCity(
     Supplier<LoanView> loan,
     IntSupplier population,
     DemandView demand,
+    PowerSupply power,
     EvaluationView evaluation,
     CensusView census,
     TileView map,

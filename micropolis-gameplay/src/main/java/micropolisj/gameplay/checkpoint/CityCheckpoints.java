@@ -66,7 +66,8 @@ public final class CityCheckpoints {
             state -> {
               CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
-            });
+            },
+            state -> parts.getPowerGrid().syncSupply(state));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

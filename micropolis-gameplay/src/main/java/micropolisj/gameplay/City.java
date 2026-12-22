@@ -23,6 +23,7 @@ import micropolisj.gameplay.simulation.Simulation;
 import micropolisj.gameplay.statistics.History;
 import micropolisj.gameplay.tool.CityToolTarget;
 import micropolisj.gameplay.tool.ToolTarget;
+import micropolisj.gameplay.view.ScanNumbers;
 import micropolisj.gameplay.view.ZoneQuery;
 
 /**
@@ -47,7 +48,7 @@ public final class City {
   private final CityEval evaluation;
 
   /** The numbers of the last map scan. */
-  private final CensusView census;
+  private final ScanNumbers census;
 
   /** What the map views show and listen to. */
   private final MapSource mapSource;
@@ -102,7 +103,7 @@ public final class City {
     budget = parts.getFinances().getBudget();
     budgetNumbers = parts.getFinances()::generateBudget;
     population = parts.getAdvisor()::getCityPopulation;
-    census = new ReadOnlyCensus(parts.getCensus());
+    census = new ReadOnlyCensus(parts.getCensus(), parts.getPowerGrid());
     demand = parts.getDemand();
     history = parts.getHistory();
     settings = parts.getSettings();

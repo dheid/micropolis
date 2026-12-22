@@ -58,6 +58,7 @@ class CityReportTest {
         city.getBudget()::getLoan,
         city.getPopulation(),
         city.getDemand(),
+        city.getCensus().getPowerSupply(),
         city.getEvaluation(),
         census,
         city.getCityMap(),

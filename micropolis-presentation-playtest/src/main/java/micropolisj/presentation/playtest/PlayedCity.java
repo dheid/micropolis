@@ -120,6 +120,7 @@ final class PlayedCity {
             city.getBudget()::getLoan,
             city.getPopulation(),
             city.getDemand(),
+            city.getCensus().getPowerSupply(),
             city.getEvaluation(),
             city.getCensus(),
             city.getCityMap(),

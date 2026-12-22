@@ -46,10 +46,13 @@ public enum StateLayout {
   CITY_CENTER(10),
 
   /** Adds the count of the seaports that touch water (#1399). */
-  COASTAL_SEAPORTS(11);
+  COASTAL_SEAPORTS(11),
+
+  /** Adds the capacity and the use of the power plants (#1286). */
+  POWER_SUPPLY(12);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = COASTAL_SEAPORTS;
+  public static final StateLayout CURRENT = POWER_SUPPLY;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

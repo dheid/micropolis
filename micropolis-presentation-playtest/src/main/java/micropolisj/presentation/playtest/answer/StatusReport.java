@@ -17,6 +17,8 @@ public record StatusReport(
     int score,
     List<String> problems,
     int unpowered,
+    int powerUse,
+    int powerCapacity,
     boolean autoBudget,
     boolean autoBulldoze,
     boolean disasters,
