@@ -12,6 +12,7 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.getPollutionValue;
 import static micropolisj.foundation.map.TileConstants.isConstructed;
+import static micropolisj.foundation.map.TileConstants.isFountain;
 import static micropolisj.foundation.map.TileConstants.isPublicBuilding;
 
 import java.util.random.RandomGenerator;
@@ -152,6 +153,7 @@ final class PollutionLandValueScan implements Checkpointed {
     int level = 0;
     boolean developed = false;
     boolean valuedBuildings = settings.has(CityRule.VALUED_PUBLIC_BUILDINGS);
+    boolean greenFountains = settings.has(CityRule.FOUNTAINS_ARE_GREEN);
 
     for (int x = left; x < left + size; x++) {
       for (int y = top; y < top + size; y++) {
@@ -163,9 +165,7 @@ final class PollutionLandValueScan implements Checkpointed {
           features.add(left, top, TERRAIN_VALUE);
           continue;
         }
-        if (valuedBuildings && isPublicBuilding(tile)) {
-          features.add(left, top, PUBLIC_BUILDING_VALUE);
-        }
+        addValuedFeatures(tile, left, top, valuedBuildings, greenFountains);
         level += getPollutionValue(tile) + railNoise.pollutionOf(tile, x, y);
         developed |= isConstructed(tile);
       }
@@ -176,6 +176,19 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     emitted.setCell(column, row, Math.min(level, MAX_POLLUTION));
     return developed;
+  }
+
+  /**
+   * The public buildings and, with their rule, the fountains of a block add land value like woods.
+   */
+  private void addValuedFeatures(
+      int tile, int left, int top, boolean valuedBuildings, boolean greenFountains) {
+    if (valuedBuildings && isPublicBuilding(tile)) {
+      features.add(left, top, PUBLIC_BUILDING_VALUE);
+    }
+    if (greenFountains && isFountain(tile)) {
+      features.add(left, top, TERRAIN_VALUE);
+    }
   }
 
   private int rate(int column, int row, int crime) {

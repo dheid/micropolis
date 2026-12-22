@@ -170,6 +170,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
     to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule
     they count only as developed land with their pollution.
+  - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
+    [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
+    natural features of its block, as a lawn does, so the land value around it rises like around a park. The tool still
+    picks a fountain one time in five, so the player gets no bonus on top. Without the rule, a fountain values like bare
+    land, as in the original.
   - The city center moves slowly (`CityRule.SLOW_CITY_CENTER`,
     [#1312](https://github.com/dheid/micropolis/issues/1312)): the center from which land value and the attraction of
     shops are measured moves at most one tile per scan towards the center of mass of the zones, instead of jumping

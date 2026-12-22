@@ -118,6 +118,9 @@ public enum CityRule {
   /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
   VALUED_PUBLIC_BUILDINGS(23),
 
+  /** A fountain raises the land value around it like a lawn of the park tool (#1397). */
+  FOUNTAINS_ARE_GREEN(44),
+
   /**
    * The center of the city, from which land value and the attraction of shops are measured, moves
    * at most one tile per scan towards the center of mass of the zones (#1312).

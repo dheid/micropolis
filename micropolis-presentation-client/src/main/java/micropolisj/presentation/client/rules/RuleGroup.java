@@ -34,6 +34,7 @@ public enum RuleGroup {
               CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
               CityRule.VALUED_PUBLIC_BUILDINGS,
+              CityRule.FOUNTAINS_ARE_GREEN,
               CityRule.STEADY_ZONES,
               CityRule.HOUSES_GROW_INTO_BLOCKS,
               CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD,
