@@ -174,8 +174,8 @@ More, found while working, are in [LEARNINGS.md](LEARNINGS.md#compose-and-its-te
   `micropolis.test-tasks` and its coverage with `micropolis.kotlin-coverage`, which reads the task `jvmTest` and uses
   the same `coverageGate`.
 - **Android target without SDK**: Android's multiplatform plugin needs an SDK, so the compose module gets its Android
-  target only when one is present; `settings.gradle.kts` detects the SDK once (extra property `androidSdkPresent`, also
-  used for `micropolis-android-check`) and the convention plugin `micropolis.kotlin-compose` applies the plugins
+  target only when one is present and a task with `android` or `lint` in its name is asked for (or an IDE imports the
+  project); `settings.gradle.kts` decides that once (extra property `androidRequested`) and the convention plugin `micropolis.kotlin-compose` applies the plugins
   `com.android.kotlin.multiplatform.library` and, because that one has no lint, `com.android.lint`. The Compose
   libraries need `compileSdk` 37.1 (a minor version of 37), so the CI job installs that platform as well.
 - **CodeQL and Kotlin**: CodeQL's Kotlin extractor supports Kotlin only below 2.4.30 (CodeQL 2.27.7 on the runner),

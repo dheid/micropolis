@@ -497,7 +497,7 @@ jobs:
         # - assembleRelease runs D8 over foundation, gameplay and client, and lintRelease fails on an API that
         #   Android lacks at minSdk.
         # - compileAndroidMain builds the Android target of micropolis-presentation-compose (#771); it is applied
-        #   because the SDK is present. lintAndroidMain is Android lint with the Compose checks of the AndroidX
+        #   because the SDK is present and the tasks name it. lintAndroidMain is Android lint with the Compose checks of the AndroidX
         #   libraries, and lint the one of the JVM code, both with warnings as errors. The builds leave lint to
         #   this job, because it reads the code the same way on every system.
         if: steps.scope.outputs.code == 'true'

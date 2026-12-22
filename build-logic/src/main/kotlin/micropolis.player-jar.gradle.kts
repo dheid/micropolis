@@ -73,11 +73,14 @@ val playerJar =
         "Build-Jdk-Spec" to release,
       )
     }
-    // only known in a checkout or if given
-    val built = commit.orNull
-    inputs.property("commit", built?.let { "${it.revision} ${it.time}" } ?: "")
-    if (built != null) {
-      manifest.attributes("SCM-Revision" to built.revision, "Build-Time" to built.time)
+    // only known in a checkout or if given; read while the task runs, because a value read here
+    // would make the configuration cache useless after every commit
+    val built = commit
+    inputs.property("commit", built.map { "${it.revision} ${it.time}" }.orElse(""))
+    doFirst {
+      built.orNull?.let {
+        manifest.attributes("SCM-Revision" to it.revision, "Build-Time" to it.time)
+      }
     }
   }
 

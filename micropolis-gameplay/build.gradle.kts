@@ -32,3 +32,8 @@ tasks.processResources {
 
 // the simulation keeps a higher bar than the front end: all its packages together
 coverageGate { minimumLineCoverage = "0.975".toBigDecimal() }
+
+// simulating cities for years is hot code, which C2 pays off for; the last flag wins over the one
+// of
+// micropolis.test-tasks
+tasks.test { jvmArgs("-XX:TieredStopAtLevel=4") }
