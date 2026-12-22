@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.skiaCanvas
@@ -25,13 +26,14 @@ import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.SpriteAltitude
-import micropolisj.presentation.client.maplook.SpriteGlide
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.light.Altitude
 import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.motion.curve.SpritePose
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
@@ -155,6 +157,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.scaling,
     scene.spriteShadows,
     scene.glidePermille,
+    scene.spritePoses,
   )
   drawSprites(
     scene.sprites,
@@ -167,6 +170,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
     scene.light,
     scene.tint,
     scene.smoothPixelArt,
+    scene.spritePoses,
   )
 }
 
@@ -457,25 +461,39 @@ private fun DrawScope.drawOpenSides(
 }
 
 /**
- * Where the picture [image] of [sprite] lies on a map of tiles [tile] pixels large, the sprite
- * [glidePermille] thousandths of the way from its last position to the new one.
+ * Where the picture [image] of [sprite], drawn as [pose] says, lies on a map of tiles [tile] pixels
+ * large.
  */
 internal fun spriteArea(
   sprite: SpriteView,
+  pose: SpritePose,
   image: ImageBitmap,
   tile: Int,
-  glidePermille: Int = 1000,
-): IntRect {
-  val x = SpriteGlide.between(sprite.lastX, sprite.x, glidePermille) + sprite.offx
-  val y = SpriteGlide.between(sprite.lastY, sprite.y, glidePermille) + sprite.offy
-  return IntRect(
-    IntOffset(mapPixels(x, tile), mapPixels(y, tile)),
+): IntRect =
+  IntRect(
+    IntOffset(
+      mapPixels(pose.x() + sprite.offx, tile),
+      mapPixels(pose.y() + sprite.offy, tile),
+    ),
     IntSize(mapPixels(image.width, tile), mapPixels(image.height, tile)),
   )
-}
 
 /** [units] of a sprite in pixels of a map of tiles [tile] pixels large. */
 internal fun mapPixels(units: Int, tile: Int): Int = units * tile / SPRITE_UNITS_PER_TILE
+
+// a place between two units is kept until it is a pixel, so that zoomed in it moves finely
+internal fun mapPixels(units: Float, tile: Int): Int =
+  (units * tile / SPRITE_UNITS_PER_TILE).toInt()
+
+/** Draws with [degrees] of turn clockwise around the middle of [area]. */
+internal fun DrawScope.turned(degrees: Float, area: IntRect, draw: DrawScope.() -> Unit) {
+  if (degrees == 0f) {
+    draw()
+    return
+  }
+  val middle = Offset(area.left + area.width / 2f, area.top + area.height / 2f)
+  rotate(degrees, middle, draw)
+}
 
 /** Draws the visible [sprites] on a map of tiles [tile] pixels large. */
 internal fun DrawScope.drawSprites(
@@ -489,21 +507,24 @@ internal fun DrawScope.drawSprites(
   light: LightMix? = null,
   tint: TileTint = TileTints.none(),
   smoothPixelArt: Boolean = false,
+  poses: SpritePoses = SpritePoses(SpritePoses::straight),
 ) {
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
-    val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
-    val area = spriteArea(sprite, image, tile, glidePermille)
-    val scale = if (heightScale) SpriteAltitude.scaleOf(altitudeOf(sprite).toFloat()) else 1f
+    val pose = poses.poseOf(sprite, glidePermille)
+    val frame = pose.frame() - 1
+    val image = images.frame(sprite.kind, frame) ?: continue
+    val area = spriteArea(sprite, pose, image, tile)
+    val scale = if (heightScale) SpriteAltitude.scaleOf(pose.altitude()) else 1f
+    val turn = pose.turnDegrees()
     // a picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader does
     val averaged = calmZoomOut && isZoomedOut(tile)
-    val frame = sprite.frame - 1
     val grown = grownAround(area, scale)
     // the GPU scales a picture that is not drawn plain by linear filtering; no scaled copy is made
     val quality =
       when {
         averaged -> FilterQuality.Medium
-        scale != 1f -> FilterQuality.Low
+        scale != 1f || turn != 0f -> FilterQuality.Low
         else -> null
       }
     // zoomed in, a shader of its own upscales the picture, as the tile shader does the tiles
@@ -515,11 +536,13 @@ internal fun DrawScope.drawSprites(
       }
     // the tints of the tile atlas: those of the phases of the day light, else the one of the map
     val from = if (light == null) tint else DayLight.tintOf(light.from())
-    draw(images.frame(sprite.kind, frame, from) ?: image, 1f)
-    if (light != null && light.toPermille() > 0) {
-      // the light of the next phase over that of the last, as the shader mixes the two atlases
-      val to = images.frame(sprite.kind, frame, DayLight.tintOf(light.to())) ?: image
-      draw(to, light.toPermille() / PERMILLE)
+    turned(turn, grown) {
+      draw(images.frame(sprite.kind, frame, from) ?: image, 1f)
+      if (light != null && light.toPermille() > 0) {
+        // the light of the next phase over that of the last, as the shader mixes the two atlases
+        val to = images.frame(sprite.kind, frame, DayLight.tintOf(light.to())) ?: image
+        draw(to, light.toPermille() / PERMILLE)
+      }
     }
   }
 }
@@ -559,9 +582,6 @@ private fun DrawScope.isZoomedIn(tile: Int): Boolean {
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   return UpscaleChoice.isUpscaledAt(tile * hypot(device[0], device[3]).toDouble())
 }
-
-private fun altitudeOf(sprite: SpriteView): Int =
-  SpriteAltitude.altitudeOf(sprite.kind, sprite.frame)
 
 /** [area] scaled by [scale] around its middle. */
 internal fun grownAround(area: IntRect, scale: Float): IntRect {

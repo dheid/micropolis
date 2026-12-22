@@ -47,6 +47,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.update;
   exports micropolisj.presentation.client.maplook.terrain;
   exports micropolisj.presentation.client.maplook.motion;
+  exports micropolisj.presentation.client.maplook.motion.curve;
   exports micropolisj.presentation.client.maplook.effect;
   exports micropolisj.presentation.client.photo;
   exports micropolisj.presentation.client.title;

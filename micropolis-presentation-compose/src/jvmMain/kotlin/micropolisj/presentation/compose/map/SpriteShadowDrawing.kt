@@ -5,15 +5,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import micropolisj.foundation.view.SpriteView
-import micropolisj.presentation.client.maplook.SpriteAltitude
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -49,31 +52,57 @@ internal fun DrawScope.drawSpriteShadows(
   scaling: MapScaling,
   shadow: SpriteShadow,
   glidePermille: Int = 1000,
+  poses: SpritePoses = SpritePoses(SpritePoses::straight),
 ) {
   if (shadow == SpriteShadow.NONE) return
   for (sprite in sprites) {
     if (!sprite.isVisible) continue
-    val altitude = SpriteAltitude.altitudeOf(sprite.kind, sprite.frame)
-    if (altitude == 0) continue
-    val image = images.frame(sprite.kind, sprite.frame - 1) ?: continue
+    val pose = poses.poseOf(sprite, glidePermille)
+    val altitude = pose.altitude()
+    if (altitude == 0f) continue
+    val image = images.frame(sprite.kind, pose.frame() - 1) ?: continue
     val shift = mapPixels(altitude, tile)
-    val area = spriteArea(sprite, image, tile, glidePermille).translate(shift, shift)
-    if (shadow == SpriteShadow.HARD) {
-      drawPixels(
-        image,
-        scaling,
-        dstOffset = area.topLeft,
-        dstSize = area.size,
-        colorFilter = HARD_SHADOW,
-      )
-    } else {
-      drawSoftShadow(image, area, altitude)
+    val area = spriteArea(sprite, pose, image, tile).translate(shift, shift)
+    turned(pose.turnDegrees(), area) {
+      if (shadow == SpriteShadow.SOFT) {
+        drawSoftShadow(image, area, altitude)
+      } else {
+        drawHardShadow(image, area, scaling, isTurned = pose.turnDegrees() != 0f)
+      }
     }
   }
 }
 
+// a turned picture is mixed from its pixels, so that its outline does not break into steps
+private fun DrawScope.drawHardShadow(
+  image: ImageBitmap,
+  area: IntRect,
+  scaling: MapScaling,
+  isTurned: Boolean,
+) {
+  if (isTurned) {
+    drawImage(
+      image,
+      IntOffset.Zero,
+      IntSize(image.width, image.height),
+      area.topLeft,
+      area.size,
+      colorFilter = HARD_SHADOW,
+      filterQuality = FilterQuality.Low,
+    )
+  } else {
+    drawPixels(
+      image,
+      scaling,
+      dstOffset = area.topLeft,
+      dstSize = area.size,
+      colorFilter = HARD_SHADOW,
+    )
+  }
+}
+
 // the picture of the sprite, blurred into [area] and beyond it by the radius of the blur
-private fun DrawScope.drawSoftShadow(image: ImageBitmap, area: IntRect, altitude: Int) {
+private fun DrawScope.drawSoftShadow(image: ImageBitmap, area: IntRect, altitude: Float) {
   val radius = altitude / UNITS_PER_BLURRED_PIXEL
   val scale = area.width.toFloat() / image.width
   val alpha = SHADOW_COLOR.alpha * (1 - altitude / VANISHING_ALTITUDE)

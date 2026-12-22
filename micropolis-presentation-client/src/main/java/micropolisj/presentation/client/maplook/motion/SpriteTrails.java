@@ -9,7 +9,8 @@ import micropolisj.foundation.view.SpriteKind;
 import micropolisj.foundation.view.SpriteView;
 import micropolisj.presentation.client.map.MapView;
 import micropolisj.presentation.client.maplook.SpriteAltitude;
-import micropolisj.presentation.client.maplook.SpriteGlide;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePose;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses;
 import micropolisj.presentation.client.particle.ParticleSink;
 import micropolisj.presentation.client.particle.ParticleSource;
 
@@ -20,11 +21,10 @@ import micropolisj.presentation.client.particle.ParticleSource;
  * and a ring of dust on the ground under a helicopter every {@link #WASH_MILLIS}, over land only.
  * Other sprites leave nothing, and a sprite that stands still leaves nothing but the helicopter.
  *
- * <p>The traces follow the sprite where the map draws it, between its last and its new position
- * (see {@link SpriteGlide}), so that they do not jump. They are particles of the map (in tiles),
- * which stay where they were left when the view scrolls. The source reads the sprites and the city
- * and never changes them, so the simulation is the same with or without traces (AGENTS.md 6.1), and
- * it allocates nothing after its construction.
+ * <p>The traces follow the sprite where the map draws it (see {@link SpritePoses}), so that they do
+ * not jump. They are particles of the map (in tiles), which stay where they were left when the view
+ * scrolls. The source reads the sprites and the city and never changes them, so the simulation is
+ * the same with or without traces (AGENTS.md 6.1), and it allocates only the poses it asks for.
  */
 public final class SpriteTrails implements ParticleSource {
   /** How long the foam behind a ship lasts. */
@@ -61,6 +61,7 @@ public final class SpriteTrails implements ParticleSource {
 
   private final Supplier<SpriteView[]> sprites;
   private final MapView view;
+  private final SpritePoses poses;
   private final IntSupplier glidePermille;
   private final TrailDots dots = new TrailDots(CAPACITY);
   private final RotorWash wash;
@@ -73,9 +74,11 @@ public final class SpriteTrails implements ParticleSource {
       Supplier<SpriteView[]> sprites,
       Supplier<? extends TileView> tiles,
       MapView view,
+      SpritePoses poses,
       IntSupplier glidePermille) {
     this.sprites = sprites;
     this.view = view;
+    this.poses = poses;
     this.glidePermille = glidePermille;
     wash = new RotorWash(dots, tiles);
   }
@@ -92,7 +95,8 @@ public final class SpriteTrails implements ParticleSource {
       }
       if (sprite.getKind() == SpriteKind.COP) {
         isHelicopterShown = true;
-        wash.stir(glidedX(sprite, permille), glidedY(sprite, permille), millis);
+        SpritePose drawn = poses.poseOf(sprite, permille);
+        wash.stir(drawn.x(), drawn.y(), millis);
       } else {
         leaveTraceOf(sprite, permille);
       }
@@ -152,25 +156,23 @@ public final class SpriteTrails implements ParticleSource {
   }
 
   private void leaveTraceOf(SpriteView sprite, int permille) {
-    float x = glidedX(sprite, permille);
-    float y = glidedY(sprite, permille);
     SpriteKind kind = sprite.getKind();
     if (kind == SpriteKind.SHI) {
-      shipRoute.follow(sprite.getLastX(), sprite.getLastY(), x, y, WAKE_STEP, foam);
+      follow(shipRoute, sprite, permille, WAKE_STEP, foam);
     } else if (kind == SpriteKind.AIR && SpriteAltitude.altitudeOf(kind, sprite.getFrame()) > 0) {
-      airplaneRoute.follow(sprite.getLastX(), sprite.getLastY(), x, y, TRAIL_STEP, whiteDot);
+      follow(airplaneRoute, sprite, permille, TRAIL_STEP, whiteDot);
     }
   }
 
+  /** Along the way the sprite is drawn, from where it was drawn at the start of its step. */
+  private void follow(
+      TrailRoute route, SpriteView sprite, int permille, float step, TrailStep sink) {
+    SpritePose from = poses.poseOf(sprite, 0);
+    SpritePose drawn = poses.poseOf(sprite, permille);
+    route.follow(from.x(), from.y(), drawn.x(), drawn.y(), step, sink);
+  }
+
   /** Two dots behind the stern, which drift to either side. */
-  private static float glidedX(SpriteView sprite, int permille) {
-    return SpriteGlide.between(sprite.getLastX(), sprite.getX(), permille);
-  }
-
-  private static float glidedY(SpriteView sprite, int permille) {
-    return SpriteGlide.between(sprite.getLastY(), sprite.getY(), permille);
-  }
-
   private void leaveFoam(float x, float y) {
     float headingX = shipRoute.getHeadingX();
     float headingY = shipRoute.getHeadingY();

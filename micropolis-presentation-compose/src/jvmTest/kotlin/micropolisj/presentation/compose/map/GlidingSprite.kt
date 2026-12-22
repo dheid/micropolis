@@ -4,14 +4,18 @@ import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
 
 /**
- * An airplane that moves from [from] to [to] sprite units along a row, counting how often it is
- * drawn.
+ * An airplane, or a sprite of another [kind], that moves from [from] to [to] sprite units along a
+ * row, counting how often it is drawn.
  */
-internal class GlidingSprite(var from: Int, var to: Int) : SpriteView {
+internal class GlidingSprite(
+  var from: Int,
+  var to: Int,
+  private val kind: SpriteKind = SpriteKind.AIR,
+) : SpriteView {
   var timesDrawn = 0
     private set
 
-  override fun getKind(): SpriteKind = SpriteKind.AIR
+  override fun getKind(): SpriteKind = kind
 
   override fun getX(): Int = to
 

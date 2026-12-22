@@ -6,6 +6,8 @@ import lombok.Getter;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.view.SpriteView;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePose;
+import micropolisj.presentation.client.maplook.motion.curve.SpritePoses;
 
 /** A view of 20 by 20 tiles over a map of dirt, with the sprites that stand on it. */
 final class TrailWorld {
@@ -16,11 +18,12 @@ final class TrailWorld {
   private final MapView view = new MapView(2 * VIEW_TILES, VIEW_TILES, TILE_SIZE);
   private SpriteView[] sprites = new SpriteView[0];
   private int permille = 1000;
+  private SpritePoses poses = SpritePoses::straight;
 
   /** The source of the traces. */
   @Getter(AccessLevel.PACKAGE)
   private final SpriteTrails trails =
-      new SpriteTrails(() -> sprites, () -> map, view, () -> permille);
+      new SpriteTrails(() -> sprites, () -> map, view, this::drawnPose, () -> permille);
 
   TrailWorld() {
     view.resize(VIEW_TILES * TILE_SIZE, VIEW_TILES * TILE_SIZE);
@@ -35,6 +38,12 @@ final class TrailWorld {
   /** How far the sprites have glided, in thousandths. */
   TrailWorld glidedTo(int thousandths) {
     permille = thousandths;
+    return this;
+  }
+
+  /** Where the sprites are drawn from now on. */
+  TrailWorld drawnBy(SpritePoses drawn) {
+    poses = drawn;
     return this;
   }
 
@@ -56,5 +65,9 @@ final class TrailWorld {
   /** The horizontal pixel of a particle. */
   float pixelX(Puff puff) {
     return puff.x() * view.getWidth();
+  }
+
+  private SpritePose drawnPose(SpriteView sprite, int glide) {
+    return poses.poseOf(sprite, glide);
   }
 }

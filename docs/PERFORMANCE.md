@@ -117,7 +117,8 @@ Rules:
     burst is a shader on the square around it, added with `BlendMode.Plus`, and frames are asked for only while the
     show runs.
   - Gliding sprites of the modern mode (`SpriteGlideLoop.kt`, timed by `GlideClock`) ask for frames only while a
-    sprite is on its way.
+    sprite is on its way. Their curves (`SpriteMotion`) are the mean of the last steps, so they need no frames of
+    their own and the picture follows a few steps behind the simulation.
   - The smog on the large map (`SmogPicture.kt`, `SmogDrawing.kt`) is one picture with a pixel per pollution cell, made
     when the overlays change and not animated; with a GPU a shader thins it into clouds, otherwise it is stretched over
     the map.
