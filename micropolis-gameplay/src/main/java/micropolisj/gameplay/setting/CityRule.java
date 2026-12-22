@@ -77,6 +77,9 @@ public enum CityRule {
   /** A hospital and a church needed together take separate plots; the church waits (#1310). */
   SEPARATE_SERVICE_PLOTS(17),
 
+  /** A hospital or church disappears only when the city has two too many of it (#1413). */
+  STEADY_SERVICES(41),
+
   /** The problem "housing" follows the demand for homes, not the land value (#1316). */
   HOUSING_FROM_DEMAND(18),
 

@@ -131,6 +131,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1310](https://github.com/dheid/micropolis/issues/1310)): when a city needs both, an empty residential zone
     becomes the hospital and the church waits for the next empty zone, instead of replacing the hospital in the same
     step, which the original does. The random draws stay the same.
+  - Hospitals and churches stay (`CityRule.STEADY_SERVICES`, [#1413](https://github.com/dheid/micropolis/issues/1413)):
+    a hospital or a church is removed only when the city has two too many of it, so one spare building stays. The
+    original removes one that is one too many, within weeks, and builds another elsewhere when the residents come back,
+    which makes the land value around it go up and down. Two too many are still removed at the same odds, and a single
+    surplus draws no random number.
   - A well covered fire spreads half as often (`CityRule.FIRE_CONTAINMENT`,
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station

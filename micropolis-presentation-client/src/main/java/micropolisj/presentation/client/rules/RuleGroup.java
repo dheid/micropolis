@@ -57,6 +57,7 @@ public enum RuleGroup {
       case CITY_SERVICES ->
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,
+              CityRule.STEADY_SERVICES,
               CityRule.MUNICIPAL_LOAN,
               CityRule.SHARED_SHORTAGE,
               CityRule.UNEMPLOYMENT_CRIME,
