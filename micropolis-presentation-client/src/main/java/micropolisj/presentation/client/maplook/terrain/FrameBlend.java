@@ -10,7 +10,7 @@ import micropolisj.foundation.map.TileLoops;
  * steps of the loops the tile shader shows the image of the tile mixed with the next image of its
  * loop, {@link #share} of it, so that smoke and fire flow instead of flipping. It is only a look:
  * the map keeps the tile that the simulation placed (AGENTS.md 6.1), and the next image is read
- * from {@link TileLoops}.
+ * from the table of the loops, which the shader reads.
  *
  * <p>Only the loops listed in {@link #BLENDING_LOOPS} blend. The pictures of the others show
  * something that moves across the tile, such as cars, the radar of the airport or the players of
@@ -63,14 +63,5 @@ public final class FrameBlend {
   /** Whether the tile {@code cell} (flags are ignored) is an image of a loop that blends. */
   public static boolean blends(int cell) {
     return BLENDING[cell & LOMASK];
-  }
-
-  /**
-   * The image that follows the tile {@code cell} (flags are ignored) in its loop, the first one
-   * after the last one; the tile itself if it is in no loop that blends.
-   */
-  public static int follower(int cell) {
-    int tile = cell & LOMASK;
-    return BLENDING[tile] ? TileLoops.imageAfter(tile, 1) : tile;
   }
 }

@@ -73,4 +73,14 @@ class TileNumbersTest {
 
     assertThat(layer.numbers().getColor(5, 5)).isEqualTo(before)
   }
+
+  @Test
+  fun `the next image of a loop makes no other picture`() {
+    city.cityMap.setTile(5, 5, FOUNTAIN)
+    val before = layer.numbers()
+
+    layer.tilesAnimated()
+
+    assertThat(layer.numbers()).isSameAs(before)
+  }
 }

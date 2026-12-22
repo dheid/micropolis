@@ -11,9 +11,9 @@ import micropolisj.presentation.compose.map.MapLayer
 import micropolisj.presentation.compose.map.SHEET_TILE
 import micropolisj.presentation.compose.map.TileAtlas
 import micropolisj.presentation.compose.map.atlasShader
+import micropolisj.presentation.compose.map.bindNumbers
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
-import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.RuntimeEffect
@@ -45,9 +45,7 @@ internal fun DrawScope.drawContactShadows(
   val heights = layer.heights
   val builder = RuntimeShaderBuilder(contactShadeEffect)
   builder.child("ground", heights.steppedShader())
-  val numbers =
-    layer.numbers().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, nearest, null)
-  builder.child("numbers", numbers)
+  val numbers = bindNumbers(builder, layer)
   builder.child("atlas", atlasShader(layer.atlas))
   builder.uniform("mapSize", layer.image.width.toFloat(), layer.image.height.toFloat())
   builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())

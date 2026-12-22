@@ -40,6 +40,20 @@ public final class AnimatedTiles implements TileView {
     }
   }
 
+  /** The frames that passed, counted within the {@link TileLoops#period} of all loops. */
+  public int frameInPeriod() {
+    return Math.floorMod(frame, TileLoops.period());
+  }
+
+  /**
+   * How many images the loop at that place is ahead of {@link #frameInPeriod}: the image there is
+   * {@link TileLoops#imageAfter} the tile of the city and their sum. 0 for a still tile.
+   */
+  public int phaseAt(int xpos, int ypos) {
+    int length = TileLoops.lengthOf(city.getTile(xpos, ypos));
+    return length == 0 ? 0 : Math.floorMod(-starts[ypos][xpos], length);
+  }
+
   /** Checks whether the image at that place changes with the frames. */
   public boolean isLooping(int xpos, int ypos) {
     return TileLoops.isLooping(city.getTile(xpos, ypos));
@@ -53,6 +67,11 @@ public final class AnimatedTiles implements TileView {
   @Override
   public int getHeight() {
     return city.getHeight();
+  }
+
+  /** The tile the city placed there, whose loop the place shows. */
+  public char getPlacedTile(int xpos, int ypos) {
+    return city.getTile(xpos, ypos);
   }
 
   /** The image shown at that place, which of a loop is another one than the tile of the city. */

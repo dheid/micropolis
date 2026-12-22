@@ -4,8 +4,8 @@ import micropolisj.foundation.map.TileConstants.isZoneCenter
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.map.PlaceSet
 import micropolisj.presentation.client.maplook.WaterShimmer
-import micropolisj.presentation.client.maplook.terrain.FrameBlend
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
 import org.jetbrains.skia.Bitmap
@@ -15,26 +15,27 @@ import org.jetbrains.skia.ImageInfo
 
 /**
  * The number of the tile the map shows at each place, as a picture of one pixel per tile for the
- * tile shader: the low byte of the number in red, the high byte in green, the kind of its surface
- * (`WaterShimmer`) in blue. With [followers] the picture holds, instead of the tile, the image that
- * follows it in its loop if it blends (`FrameBlend`), else the tile itself, and no surface.
+ * tile shader: the low byte of the number in red, the high one in green, the kind of its surface
+ * (`WaterShimmer`) in blue. A place with a loop holds the tile the city placed there and, above the
+ * high bits in green, its phase plus one (`AnimatedTiles.phaseAt`): the shader finds the image
+ * itself in the table of the loops (`MapScaling.kt`), so that the next image of the loops changes
+ * no pixel.
  *
  * A changed tile writes its own pixel only ([mark]). Without a mark a place can change only if it
- * holds a loop, which shows its next image, or the center of a zone, which shows the bolt while it
- * has no power: the next picture reads those places again. The picture is made anew when the shader
- * next asks for it and a pixel differs, and not before.
+ * holds the center of a zone, which shows the bolt while it has no power: the next picture reads
+ * those places again. The picture is made anew when the shader next asks for it and a pixel
+ * differs, and not before.
  */
 internal class TileNumbers(
   private val tiles: AnimatedTiles,
   private val motion: MapMotion,
   private val frames: TileFrames,
-  private val followers: Boolean = false,
 ) {
   private val width = tiles.width
   private val height = tiles.height
   private val bytes = ByteArray(width * height * BYTES_PER_PIXEL)
 
-  /** The places that may change without a mark. */
+  /** The places that may change without a mark: the centers of the zones. */
   private val changing = PlaceSet(width * height)
   private var picture: Bitmap? = null
   private var pictureVersion = 0
@@ -80,8 +81,7 @@ internal class TileNumbers(
       return
     }
     val place = y * width + x
-    val cell = tiles.getTile(x, y).code
-    changing.set(place, tiles.isLooping(x, y) || isZoneCenter(cell))
+    changing.set(place, isZoneCenter(tiles.getPlacedTile(x, y).code))
     read(place)
   }
 
@@ -95,11 +95,16 @@ internal class TileNumbers(
   }
 
   private fun read(place: Int) {
-    val cell = motion.shownTile(tiles, place % width, place / width)
-    val number = frames.tileNumber(if (followers) FrameBlend.follower(cell) else cell)
+    val x = place % width
+    val y = place / width
+    val cell = motion.shownTile(tiles, x, y)
+    // the bolt of a zone without power takes the place of a loop
+    val loops = tiles.isLooping(x, y) && cell == tiles.getTile(x, y).code
+    val number = frames.tileNumber(if (loops) tiles.getPlacedTile(x, y).code else cell)
+    val phase = if (loops) tiles.phaseAt(x, y) + 1 else 0
     val at = place * BYTES_PER_PIXEL
-    write(at, if (followers) WaterShimmer.NONE else surfaceOf(cell))
-    write(at + 1, number shr BYTE_BITS)
+    write(at, surfaceOf(cell))
+    write(at + 1, number shr BYTE_BITS or phase * NUMBER_HIGH_VALUES)
     write(at + 2, number and BYTE_MASK)
     write(at + 3, BYTE_MASK)
   }
