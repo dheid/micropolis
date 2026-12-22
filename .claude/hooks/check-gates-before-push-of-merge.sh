@@ -18,6 +18,9 @@ directory=$(jq -r '.cwd // empty' <<<"$input")
 git rev-parse --verify --quiet 'HEAD^2' >/dev/null || exit 0
 # a merge that changes only files the build does not read needs no check (AGENTS.md, section 10, step 7)
 git diff --name-only 'HEAD^1' HEAD | grep -qvE '(\.md$|^docs/|^\.github/)' || exit 0
+# hooks do not get the environment of the Bash commands, so they would start another daemon
+# shellcheck source=/dev/null
+[[ ! -r .claude/scripts/own-gradle-daemon.sh ]] || . .claude/scripts/own-gradle-daemon.sh
 
 if output=$(./gradlew -q --warning-mode=fail :micropolis-distribution:test --tests PackageStructureTest \
   :micropolis-presentation-window:jacocoTestCoverageVerification 2>&1); then
