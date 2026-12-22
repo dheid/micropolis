@@ -361,7 +361,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
   mode may differ in palette, resolution, sound quality and style and may use what the original could not (lighting,
   shadows, particles, weather, smooth motion, higher resolution; milestone
-  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one art direction of its own,
+  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one art direction of its own
+  ([ART_DIRECTION.md](ART_DIRECTION.md): perspective, 32-pixel tiles, palette, light, level of detail, animation),
   keeps the map readable and respects the reduced motion setting. The user interface around the map
   (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
   two conflict.
@@ -396,7 +397,8 @@ New assets of the classic mode are checked against the existing ones (the measur
 | Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
 
 The graphics and sounds of the modern mode are not bound to the palette, resolution, sound quality and style above.
-They follow one art direction of their own, so that they look and sound like one game, and keep the map readable.
+The graphics follow [ART_DIRECTION.md](ART_DIRECTION.md), so that they look like one game and keep the map readable; a
+direction for the sounds is still to be defined ([#1260](https://github.com/dheid/micropolis/issues/1260)).
 
 The user interface around the map (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
 spacing, colors and frames, as long as they do not compete with the map. How dialogs are laid out is described in

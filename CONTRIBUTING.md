@@ -434,7 +434,8 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
-- Drawing tiles, buildings and icons in the style of the game: [docs/DRAWING.md](docs/DRAWING.md).
+- Drawing tiles, buildings and icons in the style of the game: [docs/DRAWING.md](docs/DRAWING.md); the look of the modern
+  mode: [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md).
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - Pitfalls of the code, the build and the tools, by topic: [docs/LEARNINGS.md](docs/LEARNINGS.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
