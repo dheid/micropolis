@@ -360,6 +360,12 @@ constructor(
    * draws no frame of its own and stands still with reduced motion.
    */
   public var swayingTrees: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the blades of the powered wind power plants turn; it needs a GPU, draws its frames only
+   * while such a plant is in view, and the plant shows its painted picture with reduced motion.
+   */
+  public var turningRotors: Boolean by mutableStateOf(false)
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
 
@@ -595,6 +601,7 @@ constructor(
       MapEffect.SPRITE_HEIGHT_SCALE -> spriteHeightScale = shown
       MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
       MapEffect.SWAYING_TREES -> swayingTrees = shown
+      MapEffect.TURNING_ROTORS -> turningRotors = shown
       MapEffect.FIRE_LIGHT -> fireLight = shown
       MapEffect.DAY_LIGHT -> dayLight = shown
       MapEffect.SPRITE_TRAILS -> spriteTrails = shown

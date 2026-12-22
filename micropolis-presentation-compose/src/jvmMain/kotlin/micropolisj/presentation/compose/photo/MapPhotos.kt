@@ -57,6 +57,7 @@ internal class MapPhotos(
     // its own layer: the one of the window follows the city and must stay as it is
     val layer = MapLayer(city, state.motion, TileFrames.load(), TileSheets(), state.tint)
     try {
+      layer.showTowers(state.turningRotors && !state.isMotionReduced)
       val tiles = city.tiles()
       val view =
         mutableStateOf(
@@ -91,6 +92,7 @@ internal class MapPhotos(
           previewMillis = { millis },
           glitterMillis = { millis },
           cloudMillis = { millis },
+          rotorMillis = { millis },
         )
       return renderPng(frame.pixelWidth(), frame.pixelHeight()) {
         CompositionLocalProvider(LocalGpuRendering provides true) {

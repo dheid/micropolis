@@ -48,7 +48,9 @@ import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
 import micropolisj.presentation.compose.map.layers.MapGroup
+import micropolisj.presentation.compose.motion.RotorImages
 import micropolisj.presentation.compose.motion.drawPreviewGlow
+import micropolisj.presentation.compose.motion.drawRotors
 import micropolisj.presentation.compose.roadsign.drawRoadSign
 import micropolisj.presentation.compose.roadsign.drawSiteSigns
 import micropolisj.presentation.compose.route.drawReach
@@ -69,6 +71,7 @@ internal class MapPictures(
   val sprites: SpriteImages,
   val ghosts: GhostTiles,
   val flowLines: FlowShading = FlowShading(),
+  val rotors: RotorImages = RotorImages(),
 )
 
 /**
@@ -127,7 +130,7 @@ internal fun DrawScope.drawGroup(
         drawBounces(scene)
       }
       MapGroup.PLANNED -> drawPreview(scene, pictures)
-      MapGroup.MOVERS -> drawMovers(scene, pictures)
+      MapGroup.MOVERS -> drawMovers(scene, pictures, shownPart(scene, pixelScale))
       MapGroup.SKY -> drawHighClouds(scene)
       MapGroup.MARKS -> {
         drawRoadSigns(scene)
@@ -150,8 +153,11 @@ private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
   scene.preview?.let { drawPlanned(it, scene, pictures) }
 }
 
-private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
+private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures, shown: IntRect) {
   scene.cars?.let { drawCars(it, scene.tileSize, scene.night, scene.rowOffset) }
+  if (scene.layer.showsTowers) {
+    drawRotors(scene, pictures.rotors, pictures.sprites, shown)
+  }
   // every shadow lies under every sprite
   drawSpriteShadows(
     scene.sprites,

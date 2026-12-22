@@ -104,7 +104,8 @@ public final class StoredOptions {
 
   private static Set<MapEffect> readEffectSwitches(PreferenceStore preferences) {
     return Arrays.stream(MapEffect.values())
-        .filter(effect -> preferences.getBoolean(effectKey(effect), effect.isOnByDefault()))
+        .filter(effect ->
+            preferences.getBoolean(effectKey(effect), EffectPresets.isOnByDefault(effect)))
         .collect(Collectors.toSet());
   }
 

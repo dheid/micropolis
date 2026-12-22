@@ -60,6 +60,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.RouteLine
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
@@ -103,6 +104,7 @@ import micropolisj.presentation.compose.motion.ViewGlideLoop
 import micropolisj.presentation.compose.motion.rememberFireClock
 import micropolisj.presentation.compose.motion.rememberPreviewClock
 import micropolisj.presentation.compose.motion.rememberRadiationClock
+import micropolisj.presentation.compose.motion.rememberRotorClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
@@ -177,6 +179,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val carsShown =
     state.drivingCars && state.particlesRunning && !state.isMotionReduced && gpu && zoomedForCars
   val layer = rememberLayer(state, city, carsShown)
+  val rotorsShown = state.turningRotors && !state.isMotionReduced && gpu
+  SideEffect { layer.showTowers(rotorsShown) }
   PrepareLightAtlases(layer.lightAtlases) { if (gpu) state.dayLightMix else null }
   val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
@@ -263,6 +267,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
     state.colorGrade,
     isGradual = state.moodColors && gpu && state.particlesRunning && !state.isMotionReduced,
   )
+  val rotorMillis = rememberRotors(state, layer, view, rotorsShown)
   val fireMillis = rememberFireLight(state, layer, view, gpu)
   val mirrorMillis = rememberWaterMirror(state, layer, view, gpu)
   val radiationMillis = rememberRadiation(state, layer, view, gpu)
@@ -341,6 +346,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
               MapGroup.MOVERS -> {
                 layer.spritesVersion
                 traffic?.moves?.intValue
+                // a plant that is built or gets power shows its rotor
+                if (layer.showsTowers) layer.tilesVersion
               }
               MapGroup.SHADE,
               MapGroup.PLANNED,
@@ -370,9 +377,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             flowMillis::value,
             route,
             markColor,
-          ) {
-            roadless.of(state.roadlessZones)
-          }
+            { roadless.of(state.roadlessZones) },
+            rotorMillis::value,
+          )
         }
         MapParticles(
           state,
@@ -643,6 +650,29 @@ private fun pieViewOf(menu: PieMenu): PieView? {
 }
 
 /**
+ * The time of the turning rotors: it runs while a powered wind power plant is in view, the rotors
+ * are shown and the game runs, and asks for no frame otherwise.
+ */
+@Composable
+private fun rememberRotors(
+  state: CityMapState,
+  layer: MapLayer,
+  view: State<ViewSnapshot>,
+  shown: Boolean,
+): State<Int> {
+  return rememberRotorClock(
+    turning = {
+      // a scroll or a change of the tiles asks again
+      view.value
+      layer.tilesVersion
+      RotorSpin.isTurningInView(layer.city.tiles(), state.view)
+    },
+    isOn = shown && state.particlesRunning,
+    isReduced = state.isMotionReduced,
+  )
+}
+
+/**
  * The time of the flicker of the glow of fires: it runs while a fire lights the view, the glow is
  * on and the game runs, and asks for no frame otherwise.
  */
@@ -762,6 +792,7 @@ internal fun sceneOf(
   route: RoutePath? = null,
   markColor: Color = Color.Unspecified,
   roadlessZones: () -> List<CityLocation> = { emptyList() },
+  rotorMillis: () -> Int = { 0 },
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -827,6 +858,7 @@ internal fun sceneOf(
     markColor = markColor,
     reachOf = { if (state.framing) emptySet() else tools.value.reach },
     roadlessZonesOf = { if (state.framing) emptyList() else roadlessZones() },
+    rotorClock = rotorMillis,
   )
 }
 

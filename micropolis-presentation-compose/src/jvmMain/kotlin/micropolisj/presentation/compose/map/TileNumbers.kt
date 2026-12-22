@@ -5,6 +5,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.PlaceSet
+import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.WaterShimmer
 import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
@@ -41,6 +42,9 @@ internal class TileNumbers(
   private var pictureVersion = 0
   private var isFilled = false
   private var isStale = true
+
+  /** Whether powered wind power plants show their tower; [markAll] after a change. */
+  var showsTowers = false
 
   /**
    * The picture of the tiles as they are at [version]; the same object as long as no number
@@ -100,7 +104,13 @@ internal class TileNumbers(
     val cell = motion.shownTile(tiles, x, y)
     // the bolt of a zone without power takes the place of a loop
     val loops = tiles.isLooping(x, y) && cell == tiles.getTile(x, y).code
-    val number = frames.tileNumber(if (loops) tiles.getPlacedTile(x, y).code else cell)
+    val shown =
+      when {
+        loops -> tiles.getPlacedTile(x, y).code
+        showsTowers -> RotorSpin.shownTile(cell, tiles.isTilePowered(x, y))
+        else -> cell
+      }
+    val number = frames.tileNumber(shown)
     val phase = if (loops) tiles.phaseAt(x, y) + 1 else 0
     val at = place * BYTES_PER_PIXEL
     write(at, surfaceOf(cell) + phase * PHASE_STEP)

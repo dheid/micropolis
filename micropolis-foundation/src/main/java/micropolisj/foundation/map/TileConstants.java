@@ -146,6 +146,8 @@ public final class TileConstants {
 
   // the buildings of the modern mode, from 1024 up (docs/SAVE_FORMAT.md, "Tile numbers")
   public static final char WIND_PLANT = 1024;
+  // the tile of the plant while its rotor is drawn turning (maplook.RotorSpin); no city holds it
+  public static final char WIND_TOWER = 1025;
   private static final char FIRSTRIVEDGE = 5;
   private static final char LASTRIVEDGE = 20;
   private static final char LASTRUBBLE = 47;

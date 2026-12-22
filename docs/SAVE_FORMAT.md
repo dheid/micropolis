@@ -35,11 +35,11 @@ hold the flags of the classic game. For a cell with a higher number the classic 
 power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds the number. The stand-in is the
 attribute `standin` of the tile in `tiles.rc`, and dirt without it.
 
-The numbers of the modern mode start at 1024; 960 to 1023 stay free. Reserved, so that parallel work does not collide:
+The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. Reserved, so that parallel work does not collide:
 
 |       Numbers        |            For             |                          Issue                           |
 |----------------------|----------------------------|----------------------------------------------------------|
-| 1024–1027            | wind power plant           | [#398](https://github.com/dheid/micropolis/issues/398)   |
+| 1024–1027            | wind power plant (#1231)   | [#398](https://github.com/dheid/micropolis/issues/398)   |
 | 1028–1036            | solar power plant          | [#1143](https://github.com/dheid/micropolis/issues/1143) |
 | 1040–1048            | school                     | [#1136](https://github.com/dheid/micropolis/issues/1136) |
 | 1050–1058, 1060–1068 | the two universities       | [#1138](https://github.com/dheid/micropolis/issues/1138) |

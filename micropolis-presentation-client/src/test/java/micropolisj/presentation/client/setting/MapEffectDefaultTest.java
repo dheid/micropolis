@@ -14,7 +14,10 @@ class MapEffectDefaultTest {
 
   @Test
   void keepsOnlyTheNightLookOffByDefault() {
-    assertThat(Arrays.stream(MapEffect.values()).filter(effect -> !effect.isOnByDefault()).toList())
+    assertThat(
+            Arrays.stream(MapEffect.values())
+                .filter(effect -> !EffectPresets.isOnByDefault(effect))
+                .toList())
         .containsExactlyInAnyOrderElementsOf(OFF_BY_DEFAULT);
   }
 

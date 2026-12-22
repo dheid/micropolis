@@ -42,7 +42,7 @@ class TileFramesTest {
 
   @Test
   void knowsEveryTileOfTheRecipe() {
-    assertThat(frames.getTileCount()).isEqualTo(TileConstants.WIND_PLANT + 1);
+    assertThat(frames.getTileCount()).isEqualTo(TileConstants.WIND_TOWER + 1);
   }
 
   @Test

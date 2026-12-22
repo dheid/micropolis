@@ -36,11 +36,22 @@ public final class EffectPresets {
   private static final Set<MapEffect> NO_PRESET =
       EnumSet.of(MapEffect.NIGHT_LOOK, MapEffect.DAY_LIGHT);
 
+  /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
+  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(MapEffect.NIGHT_LOOK);
+
   private EffectPresets() {}
+
+  /**
+   * Whether the effect is on until the player switches it off: every effect in the modern mode,
+   * except the night look. A new constant is on without further code.
+   */
+  public static boolean isOnByDefault(MapEffect effect) {
+    return !OFF_BY_DEFAULT.contains(effect);
+  }
 
   /** The effects that are on until the player switches them off. */
   public static Set<MapEffect> onByDefault() {
-    return effectsWhere(MapEffect::isOnByDefault);
+    return effectsWhere(EffectPresets::isOnByDefault);
   }
 
   /** The effects the preset switches on, without the ones that no preset decides on. */
@@ -89,7 +100,7 @@ public final class EffectPresets {
   // whether a quality preset decides on the effect: every effect that is on by default, but the
   // ones that change the look of the whole city, which stay as the player set them
   private static boolean isPreset(MapEffect effect) {
-    return effect.isOnByDefault() && !NO_PRESET.contains(effect);
+    return isOnByDefault(effect) && !NO_PRESET.contains(effect);
   }
 
   private static boolean isInLowQuality(MapEffect effect) {

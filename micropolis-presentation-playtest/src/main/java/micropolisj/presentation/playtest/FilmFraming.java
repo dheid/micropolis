@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.presentation.client.setting.EffectPresets;
 import micropolisj.presentation.client.setting.MapEffect;
 import micropolisj.presentation.playtest.command.FilmCommand;
 import micropolisj.presentation.playtest.picture.FilmRequest;
@@ -69,7 +70,7 @@ final class FilmFraming {
 
   private static Set<MapEffect> onByDefault() {
     return Arrays.stream(MapEffect.values())
-        .filter(MapEffect::isOnByDefault)
+        .filter(EffectPresets::isOnByDefault)
         .collect(Collectors.toUnmodifiableSet());
   }
 

@@ -5,6 +5,8 @@ New pictures of the game and where they come from. Add a row for every picture t
 |         path         |         author          | license |                     origin                     |
 |----------------------|-------------------------|---------|------------------------------------------------|
 | tiles/wind.png       | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+| tiles/wind_tower.png | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+| sprites/rotor.png    | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
 | icons/icwind.png     | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
 | icons/icwindhi.png   | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
 | icons/icwindflat.png | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |

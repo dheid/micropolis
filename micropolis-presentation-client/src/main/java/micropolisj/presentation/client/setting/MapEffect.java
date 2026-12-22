@@ -1,7 +1,5 @@
 package micropolisj.presentation.client.setting;
 
-import java.util.EnumSet;
-import java.util.Set;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -48,6 +46,8 @@ public enum MapEffect {
   CHIMNEY_SMOKE("chimney_smoke", GpuUse.REQUIRED, /* animates= */ true),
   /** Trees sway in the wind (#1212). */
   SWAYING_TREES("swaying_trees", GpuUse.REQUIRED, /* animates= */ true),
+  /** The blades of the wind power plants turn (#1231). */
+  TURNING_ROTORS("turning_rotors", GpuUse.REQUIRED, /* animates= */ true),
   /** Fires glow and throw sparks (#1220). */
   FIRE_LIGHT("fire_light", GpuUse.REQUIRED, /* animates= */ true),
   /** The light follows the city time (#1204). */
@@ -130,20 +130,9 @@ public enum MapEffect {
    */
   FLOW_LINES("flow_lines", GpuUse.REQUIRED, /* animates= */ false);
 
-  /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
-  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK);
-
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
-
-  /**
-   * Whether the effect is on until the player switches it off: every effect in the modern mode,
-   * except the ones named in {@link #OFF_BY_DEFAULT}. A new constant is on without further code.
-   */
-  public boolean isOnByDefault() {
-    return !OFF_BY_DEFAULT.contains(this);
-  }
 
   /** The key of the text that names the switch of the effect. */
   public String textKey() {

@@ -1010,5 +1010,7 @@
 958   misc_animation@0,2096
 959   misc_animation@0,2112
 # BEGIN WIND POWER #
-#   a building of the modern mode (#398); 1025 to 1027 are reserved for the animation of the rotor
+#   a building of the modern mode (#398); 1026 and 1027 are reserved for the rotor
 1024  wind@0,0         (zone)(conducts)(building=1x1)(behavior=WIND)(description=#32)
+# the tower alone, shown in place of 1024 while the modern mode turns its blades
+1025  wind_tower@0,0

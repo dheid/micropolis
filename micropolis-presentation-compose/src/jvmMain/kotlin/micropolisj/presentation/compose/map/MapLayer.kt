@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.map
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -20,6 +21,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.UpscaleChoice
 import micropolisj.presentation.client.maplook.WaterShimmer
@@ -84,6 +86,11 @@ internal class MapLayer(
   fun lightAtlas(phase: DayPhase): TileAtlas = lightAtlases.of(phase)
 
   private val tiles = AnimatedTiles(city.tiles())
+
+  /** Whether the powered wind power plants show their tower alone, for the turning rotors. */
+  var showsTowers: Boolean by mutableStateOf(false)
+    private set
+
   private val columns = tiles.width
   private val rows = tiles.height
   private val scope = CanvasDrawScope()
@@ -176,14 +183,24 @@ internal class MapLayer(
   }
 
   private fun DrawScope.drawFromAtlas(cell: Int, x: Int, y: Int) {
+    val shown = if (showsTowers) RotorSpin.shownTile(cell, tiles.isTilePowered(x, y)) else cell
     drawImage(
       atlas.image,
-      srcOffset = atlas.origin(frames.tileNumber(cell)),
+      srcOffset = atlas.origin(frames.tileNumber(shown)),
       srcSize = IntSize(SHEET_TILE, SHEET_TILE),
       dstOffset = IntOffset(x * SHEET_TILE, y * SHEET_TILE),
       dstSize = IntSize(SHEET_TILE, SHEET_TILE),
       filterQuality = FilterQuality.None,
     )
+  }
+
+  /** Shows the towers in place of the painted wind power plants, or the plants again. */
+  fun showTowers(shows: Boolean) {
+    if (shows != showsTowers) {
+      showsTowers = shows
+      tileNumbers.showsTowers = shows
+      drawAll()
+    }
   }
 
   /** Draws every tile anew, each when the map next draws its chunk. */
