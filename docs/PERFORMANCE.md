@@ -97,7 +97,9 @@ Rules:
     tiles that loop are drawn once a frame; scrolling and zooming only place the pictures elsewhere.
   - With a GPU the map draws its tiles with one shader from the tile numbers and the atlas (`TileNumbers`,
     `drawTilesByShader` in `MapScaling.kt`), which `LocalGpuRendering` switches on. With a software renderer, during
-    a shake and in the playtest pictures it draws the chunks.
+    a shake and in the playtest pictures it draws the chunks. A changed tile writes only its own pixel of the numbers,
+    the next picture reads only the places that hold a loop or a zone center again, and it is uploaded only when a
+    pixel differs.
   - The calm zoom-out averages the pixels of the tile pictures under one screen pixel (`ZoomOutSampling`), so the tile
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and

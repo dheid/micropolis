@@ -124,7 +124,7 @@ internal class MapLayer(
     private set
 
   private val tileNumbers = TileNumbers(tiles, motion, frames)
-  private val followerNumbers by lazy { TileNumbers(tiles, motion, frames, followers = true) }
+  private val followerNumbers = TileNumbers(tiles, motion, frames, followers = true)
   private val steps = StepClock()
   private val groundMask = GroundMask(tiles, motion)
   private val waterMask = GroundMask(tiles, motion, WaterMirror::maskOf)
@@ -198,6 +198,8 @@ internal class MapLayer(
     drawnChunks.fill(false)
     tilesVersion++
     chunks.forEach(MapChunk::changed)
+    tileNumbers.markAll()
+    followerNumbers.markAll()
     groundMask.markAll()
     waterMask.markAll()
     depthMask.markAll()
@@ -217,6 +219,8 @@ internal class MapLayer(
   fun redraw(x: Int, y: Int) {
     if (x in 0 until columns && y in 0 until rows) {
       stale[y * columns + x] = true
+      tileNumbers.mark(x, y)
+      followerNumbers.mark(x, y)
       groundMask.mark(x, y)
       waterMask.mark(x, y)
       depthMask.mark(x, y)
