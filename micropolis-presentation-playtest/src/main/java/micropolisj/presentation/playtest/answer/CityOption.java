@@ -5,5 +5,6 @@ public enum CityOption {
   AUTOBUDGET,
   AUTOBULLDOZE,
   DISASTERS,
-  MODERN_MODE
+  MODERN_MODE,
+  MODERN_RULES
 }

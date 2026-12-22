@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Set;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.CityOptions;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,6 +42,20 @@ class BerlinShippedCitiesTest {
   @Test
   void theSampleMapIsTheOneTheScriptsBuild() {
     assertThat(BerlinCityFiles.tiles(shippedSample)).isEqualTo(BerlinCityFiles.tiles(builtSample));
+  }
+
+  @Test
+  void theScenarioPlaysModernWithEveryRuleOff() {
+    assertThat(shippedScenario.getSettings().getOptions())
+        .extracting(CityOptions::mode, CityOptions::rules)
+        .containsExactly(GameMode.MODERN, Set.of());
+  }
+
+  @Test
+  void theSampleCityPlaysModernWithEveryRuleOff() {
+    assertThat(shippedSample.getSettings().getOptions())
+        .extracting(CityOptions::mode, CityOptions::rules)
+        .containsExactly(GameMode.MODERN, Set.of());
   }
 
   @Test

@@ -168,6 +168,9 @@ cat src/test/resources/berlin/1990-{network,west,east,grow}.jsonl \
 cp build/berlin.cty ../micropolis-presentation-client/src/main/resources/scenarios/berlin.cty
 ```
 
+`1990-grow.jsonl` sets the modern mode with every rule off before it saves, because a city that the script founds is
+classic and would open in the classic look.
+
 To rebuild `cities/berlin.cty`, add the fifth script (`2000-reunified.jsonl` saves as `build/berlin-2000.cty`):
 
 ```bash

@@ -82,10 +82,11 @@ final class OptionCommands implements CityDecisions {
       case AUTOBULLDOZE -> options.autoBulldoze();
       case DISASTERS -> !options.noDisasters();
       case MODERN_MODE -> options.mode() == GameMode.MODERN;
+      case MODERN_RULES -> options.mode() == GameMode.MODERN && !options.rules().isEmpty();
     };
   }
 
-  private static void flip(CitySettings settings, CityOption option) {
+  private static void flip(CitySettings settings, CityOption option) throws CommandException {
     switch (option) {
       case AUTOBUDGET -> settings.toggleAutoBudget();
       case AUTOBULLDOZE -> settings.toggleAutoBulldoze();
@@ -93,6 +94,19 @@ final class OptionCommands implements CityDecisions {
       case MODERN_MODE ->
           settings.setMode(
               settings.getOptions().mode() == GameMode.MODERN ? GameMode.CLASSIC : GameMode.MODERN);
+      case MODERN_RULES -> flipRules(settings);
+    }
+  }
+
+  /** Switches all rules of the modern mode off if any is on, otherwise all on. */
+  private static void flipRules(CitySettings settings) throws CommandException {
+    CityOptions options = settings.getOptions();
+    if (options.mode() != GameMode.MODERN) {
+      throw new CommandException("rules need the modern mode: set MODERN_MODE first");
+    }
+    boolean on = options.rules().isEmpty();
+    for (CityRule rule : CityRule.values()) {
+      settings.switchRule(rule, on);
     }
   }
 
