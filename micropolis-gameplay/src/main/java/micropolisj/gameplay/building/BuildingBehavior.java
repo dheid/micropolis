@@ -17,7 +17,7 @@ import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.census.Census;
 
 /** Base of the behaviors of buildings, which are zones of several tiles around a center. */
-abstract class BuildingBehavior extends TileBehavior {
+public abstract class BuildingBehavior extends TileBehavior {
 
   @Getter(AccessLevel.PACKAGE)
   private final Zones zones;
@@ -27,7 +27,7 @@ abstract class BuildingBehavior extends TileBehavior {
 
   private final SimulationClock clock;
 
-  BuildingBehavior(CityParts parts) {
+  protected BuildingBehavior(CityParts parts) {
     super(parts);
     zones = parts.getZones();
     census = parts.getCensus();
@@ -38,7 +38,7 @@ abstract class BuildingBehavior extends TileBehavior {
     return clock.getCityTime();
   }
 
-  final void count(CensusCounter counter) {
+  protected final void count(CensusCounter counter) {
     count(counter, 1);
   }
 
@@ -47,7 +47,7 @@ abstract class BuildingBehavior extends TileBehavior {
   }
 
   /** Switches the zone on or off as the power grid says and counts it accordingly. */
-  final boolean checkZonePower() {
+  protected final boolean checkZonePower() {
     boolean powered = zones.updatePower(getXpos(), getYpos(), getTile());
     count(powered ? CensusCounter.POWERED_ZONE : CensusCounter.UNPOWERED_ZONE);
     return powered;

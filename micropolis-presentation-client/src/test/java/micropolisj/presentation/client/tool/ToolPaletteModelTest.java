@@ -83,6 +83,7 @@ class ToolPaletteModelTest {
             MicropolisTool.POLICE,
             MicropolisTool.POWERPLANT,
             MicropolisTool.NUCLEAR,
+            MicropolisTool.WIND,
             MicropolisTool.STADIUM,
             MicropolisTool.SEAPORT,
             MicropolisTool.AIRPORT);

@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.pie;
 
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 
 /** The pie menu by keyboard: posted in the middle of the map, then walked and chosen by keys. */
@@ -22,12 +21,11 @@ public final class PieKeys {
   public void turn(int step) {
     menu.view()
         .ifPresent(open -> {
-          List<PieSlot> slots = open.kind().slots();
           int next = open.active();
           if (next < 0) {
-            next = PieLayout.slotAt(open.kind(), 0, UP);
+            next = PieLayout.slotAt(open.kind(), open.slots(), 0, UP);
           } else {
-            next = Math.floorMod(next + step, slots.size());
+            next = Math.floorMod(next + step, open.slots().size());
           }
           menu.highlight(next);
         });

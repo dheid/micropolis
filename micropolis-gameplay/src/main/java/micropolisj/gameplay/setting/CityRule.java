@@ -239,7 +239,10 @@ public enum CityRule {
   INDUSTRIAL_CLUSTERS(37),
 
   /** The citizens complain about the pollution where they live, not on empty land (#1386). */
-  POLLUTION_AT_HOMES(42);
+  POLLUTION_AT_HOMES(42),
+
+  /** The wind power plant can be built: clean, but it supplies little power (#398). */
+  WIND_POWER(53);
 
   @Getter private final int bit;
 }

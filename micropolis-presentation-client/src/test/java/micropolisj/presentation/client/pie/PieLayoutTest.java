@@ -19,17 +19,17 @@ class PieLayoutTest {
 
   @Test
   void findsTheSlotTheStrokePointsAt() {
-    assertThat(PieLayout.slotAt(PieKind.TOOL, -40, 1)).isEqualTo(4);
+    assertThat(PieLayout.slotAt(PieKind.TOOL, PieKind.TOOL.slots(), -40, 1)).isEqualTo(4);
   }
 
   @Test
   void pointsAtTheChalkWhereTheOriginalHasIt() {
-    assertThat(PieLayout.slotAt(PieKind.TOOL, -30, 30)).isEqualTo(5);
+    assertThat(PieLayout.slotAt(PieKind.TOOL, PieKind.TOOL.slots(), -30, 30)).isEqualTo(5);
   }
 
   @Test
   void drawsABoxForEveryTool() {
-    assertThat(PieLayout.boxes(PieKind.TOOL))
+    assertThat(PieLayout.boxes(PieKind.TOOL, PieKind.TOOL.slots()))
         .extracting(PieBox::index)
         .containsExactly(0, 1, 2, 3, 4, 5, 6, 7);
   }
@@ -39,9 +39,9 @@ class PieLayoutTest {
     assertThat(
             Arrays.stream(PieKind.values())
                 .flatMap(kind ->
-                    PieLayout.boxes(kind).stream()
+                    PieLayout.boxes(kind, kind.slots()).stream()
                         .flatMap(a ->
-                            PieLayout.boxes(kind).stream()
+                            PieLayout.boxes(kind, kind.slots()).stream()
                                 .filter(b -> a.index() < b.index() && overlap(a, b))
                                 .map(b -> kind + " " + a.index() + "/" + b.index()))))
         .isEmpty();

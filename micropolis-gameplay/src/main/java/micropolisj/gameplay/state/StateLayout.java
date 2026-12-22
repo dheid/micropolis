@@ -76,10 +76,13 @@ public enum StateLayout {
   DISASTER_RESPITE(20),
 
   /** Adds the counts of the zones with and without power, which tell an outage (#1400). */
-  ZONE_POWER_COUNTS(21);
+  ZONE_POWER_COUNTS(21),
+
+  /** Adds the count of the wind power plants (#398). */
+  WIND_PLANTS(22);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = ZONE_POWER_COUNTS;
+  public static final StateLayout CURRENT = WIND_PLANTS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

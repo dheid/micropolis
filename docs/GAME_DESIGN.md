@@ -320,6 +320,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1386](https://github.com/dheid/micropolis/issues/1386)): the citizens complain about the pollution at the
     residential zone centers, weighted by their residents, instead of the average over every polluted place. Only the
     complaint and, through it, the score change.
+  - Wind power (`CityRule.WIND_POWER`, [#398](https://github.com/dheid/micropolis/issues/398)): a wind power plant
+    of one tile costs 500, supplies 30 tiles and pollutes nothing, the first building that the original does not have.
+    It gives a small or clean town a cheap start and is too weak to replace the large plants.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

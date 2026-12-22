@@ -29,6 +29,23 @@ class PieKeysTest {
   }
 
   @Test
+  void reachesTheWindPlantOfTheBuildMenu() {
+    keys.open(400, 300);
+    // from the upper entry counterclockwise to the way into the build menu
+    for (int i = 0; i < 5; i++) {
+      keys.turn(1);
+    }
+    keys.take();
+    // the upper entry, then two further to the seventh one
+    keys.turn(1);
+    keys.turn(1);
+    keys.turn(1);
+    keys.take();
+
+    assertThat(fixture.chosen()).containsExactly(MicropolisTool.WIND);
+  }
+
+  @Test
   void takesNothingWithoutAHighlight() {
     keys.open(400, 300);
     keys.take();

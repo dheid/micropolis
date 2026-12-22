@@ -2,6 +2,7 @@ package micropolisj.presentation.window;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
@@ -44,13 +45,14 @@ final class MapControls {
       UserSettings settings,
       BooleanSupplier autoGo,
       Scheduler timers,
+      Predicate<MicropolisTool> offers,
       Consumer<MicropolisTool> choose) {
     this.map = map;
     this.tools = tools;
     this.settings = settings;
     zoom = new MapZoom(map.getView(), settings, map.getGlide());
     cursor = new MapCursor(map.getView(), tools);
-    pie = new PieMenu(map.getView(), timers, () -> settings.getOptions().pieMenu(), choose);
+    pie = new PieMenu(map.getView(), timers, () -> settings.getOptions().pieMenu(), offers, choose);
     autoFollow = new AutoFollow(autoGo, tools::isDrawing, map.getView());
   }
 

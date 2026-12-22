@@ -58,7 +58,7 @@ class ShockWaveOnMapTest {
   private fun allowInput() {
     val view = state.view
     val cursor = MapCursor(view, RecordingTools())
-    val pie = PieMenu(view, StoppedTimer, { false }, {})
+    val pie = PieMenu(view, StoppedTimer, { false }, { true }, {})
     val pointer = MapPointer(view, RecordingTools(), cursor, DragPan(view) { false }, {}, pie)
     val wheel = MapWheel({ WheelMode.ZOOM }, { _, _, _ -> }, view)
     state.input = MapInput(pointer, wheel, cursor, pie, cursor::show, Consumer { it.run() })

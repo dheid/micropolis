@@ -20,7 +20,7 @@ class MapPointerBesideTest {
           new MapCursor(view, tools),
           new DragPan(view, () -> false),
           () -> cursorHidden = true,
-          new PieMenu(view, new FakeScheduler(), () -> false, tool -> {}));
+          new PieMenu(view, new FakeScheduler(), () -> false, tool -> true, tool -> {}));
 
   @Test
   void usesNoToolBesideTheMap() {

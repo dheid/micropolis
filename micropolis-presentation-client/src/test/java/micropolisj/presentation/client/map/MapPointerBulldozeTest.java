@@ -13,7 +13,8 @@ class MapPointerBulldozeTest {
 
   private final MapView view = MapViews.sized(120, 100, 16, 200, 200);
   private final RecordingCursorTools tools = new RecordingCursorTools();
-  private final PieMenu pie = new PieMenu(view, new FakeScheduler(), () -> false, tool -> {});
+  private final PieMenu pie =
+      new PieMenu(view, new FakeScheduler(), () -> false, tool -> true, tool -> {});
   private final MapPointer pointer =
       new MapPointer(
           view, tools, new MapCursor(view, tools), new DragPan(view, () -> false), () -> {}, pie);

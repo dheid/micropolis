@@ -127,6 +127,7 @@ public final class ToolOutcome {
       case OBSTACLE -> MicropolisMessage.BULLDOZE_FIRST;
       case RUBBLE -> MicropolisMessage.RUBBLE_IN_THE_WAY;
       case TREES -> MicropolisMessage.TREES_IN_THE_WAY;
+      case RULE_OFF -> MicropolisMessage.TOOL_NOT_OFFERED;
     };
   }
 }

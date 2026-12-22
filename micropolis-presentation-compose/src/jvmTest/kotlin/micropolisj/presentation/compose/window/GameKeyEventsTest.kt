@@ -31,6 +31,8 @@ class GameKeyEventsTest {
       override fun select(tool: MicropolisTool?) {
         this.tool = tool
       }
+
+      override fun offers(tool: MicropolisTool): Boolean = true
     }
   private val keys =
     GameKeys(

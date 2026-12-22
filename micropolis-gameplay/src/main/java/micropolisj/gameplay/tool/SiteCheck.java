@@ -2,6 +2,7 @@ package micropolisj.gameplay.tool;
 
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import com.google.common.collect.ImmutableSet;
@@ -77,7 +78,7 @@ public final class SiteCheck {
       int x = queue[head] % tiles.getWidth();
       int y = queue[head] / tiles.getWidth();
       char tile = tiles.getTile(x, y);
-      if (tile == POWERPLANT || tile == NUCLEAR) {
+      if (tile == POWERPLANT || tile == NUCLEAR || tile == WIND_PLANT) {
         return true;
       }
       for (int direction = 0; direction < DX.length; direction++) {

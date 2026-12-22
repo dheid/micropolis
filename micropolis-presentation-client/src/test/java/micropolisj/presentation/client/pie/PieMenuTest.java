@@ -68,6 +68,7 @@ class PieMenuTest {
         .get()
         .extracting(PieView::x, PieView::y)
         .containsExactly(
-            PieLayout.extent(PieKind.TOOL).left(), PieLayout.extent(PieKind.TOOL).top());
+            PieLayout.extent(PieKind.TOOL, PieKind.TOOL.slots()).left(),
+            PieLayout.extent(PieKind.TOOL, PieKind.TOOL.slots()).top());
   }
 }

@@ -8,7 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import java.text.MessageFormat
 import java.util.function.Consumer
+import java.util.function.Predicate
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.gameplay.setting.CityRule
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.keys.ToolKeys
@@ -57,6 +59,11 @@ private constructor(
     }
   }
 
+  /** Takes the rules of the modern mode that are on; see [ToolPaletteModel.offer]. */
+  public fun offer(hasRule: Predicate<CityRule>) {
+    model.offer(hasRule)
+  }
+
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
     currentTheme = theme
     currentZoom = zoom
@@ -68,16 +75,16 @@ internal fun ToolPaletteScreen(
   model: ToolPaletteModel,
   graphics: GraphicsSet = GraphicsSet.classic(),
 ) {
-  val chosen by
+  val shown by
     rememberModelState(
       model,
-      { it.selected() },
+      { it.selected() to it.offeredRows() },
       { source, changed ->
         val end = source.subscribe(changed)
         end::run
       },
     )
-  val rows = ToolPaletteModel.rows()
+  val (chosen, rows) = shown
   val choices = rows.map { row ->
     row.map { tool ->
       val key = "tool.${tool.name}"

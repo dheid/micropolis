@@ -39,7 +39,7 @@ class ModernTileFileTest {
 
   @Test
   void replacesANumberWithoutATileByDirt() {
-    char[][] map = {{1024}};
+    char[][] map = {{32_000}};
 
     MapSanitizer.sanitize(map);
 

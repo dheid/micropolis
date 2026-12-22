@@ -10,4 +10,7 @@ public interface ToolSelection {
 
   /** Takes up {@code tool}, or puts the tool down. */
   void select(@Nullable MicropolisTool tool);
+
+  /** Whether the tool can be chosen: a tool of the modern mode needs its rule. */
+  boolean offers(MicropolisTool tool);
 }

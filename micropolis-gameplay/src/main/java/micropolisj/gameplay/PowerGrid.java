@@ -95,7 +95,9 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
   void scan() {
     PlantCount counted =
         new PlantCount(
-            census.get(CensusCounter.COAL_PLANT), census.get(CensusCounter.NUCLEAR_PLANT));
+            census.get(CensusCounter.COAL_PLANT),
+            census.get(CensusCounter.NUCLEAR_PLANT),
+            census.get(CensusCounter.WIND_PLANT));
     if (!distribute(counted.capacity())) {
       events.cityMessage(MicropolisMessage.BROWNOUTS_REPORT, null);
     }
@@ -124,11 +126,13 @@ public final class PowerGrid implements Checkpointed, PowerSupply {
   void restore() {
     census.clear(CensusCounter.COAL_PLANT);
     census.clear(CensusCounter.NUCLEAR_PLANT);
+    census.clear(CensusCounter.WIND_PLANT);
     forgetPlants();
     List<CityLocation> found = new ArrayList<>();
     PlantCount counted = PlantFinder.find(map, found);
     census.add(CensusCounter.COAL_PLANT, counted.coal());
     census.add(CensusCounter.NUCLEAR_PLANT, counted.nuclear());
+    census.add(CensusCounter.WIND_PLANT, counted.wind());
     for (CityLocation plant : found) {
       addPlant(plant.getX(), plant.getY());
     }

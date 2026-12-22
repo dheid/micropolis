@@ -329,6 +329,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             settings,
             () -> getPlayed().getSettings().getOptions().autoGo(),
             timers,
+            tool -> tool.getRule().map(getPlayed().getSettings().getOptions()::has).orElse(true),
             this::choosePieTool);
     controls.showOptions();
     cursor = controls.getCursor();
@@ -623,6 +624,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
+    palette.offer(getPlayed().getSettings().getOptions()::has);
     notificationBoard.modeChanged();
     messages.textsChanged();
     map.getState()

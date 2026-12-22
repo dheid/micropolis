@@ -13,6 +13,7 @@ import static micropolisj.foundation.map.TileConstants.POLICESTATION;
 import static micropolisj.foundation.map.TileConstants.PORT;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.WOODS5;
 import static micropolisj.foundation.map.TileConstants.WOODS_LOW;
 
@@ -49,6 +50,8 @@ public final class TileHeights {
   private static final int COAL_POWER_PLANT_HEIGHT = 150;
   private static final int STADIUM_HEIGHT = 128;
   private static final int NUCLEAR_POWER_PLANT_HEIGHT = 180;
+
+  private static final int WIND_PLANT_HEIGHT = 110;
 
   // the tower is the tile right of the center of the airport and one row up
   private static final int AIRPORT_TOWER_OFFSET_X = 1;
@@ -141,6 +144,7 @@ public final class TileHeights {
       case POWERPLANT -> COAL_POWER_PLANT_HEIGHT;
       case STADIUM, FULLSTADIUM -> STADIUM_HEIGHT;
       case NUCLEAR -> NUCLEAR_POWER_PLANT_HEIGHT;
+      case WIND_PLANT -> WIND_PLANT_HEIGHT;
       default -> 0;
     };
   }

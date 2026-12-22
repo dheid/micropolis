@@ -12,7 +12,8 @@ class MapPointerPieTest {
 
   private final MapView view = MapViews.sized(120, 100, 16, 200, 200);
   private final RecordingCursorTools tools = new RecordingCursorTools();
-  private final PieMenu pie = new PieMenu(view, new FakeScheduler(), () -> true, tool -> {});
+  private final PieMenu pie =
+      new PieMenu(view, new FakeScheduler(), () -> true, tool -> true, tool -> {});
   private final MapPointer pointer =
       new MapPointer(
           view, tools, new MapCursor(view, tools), new DragPan(view, () -> false), () -> {}, pie);

@@ -108,6 +108,7 @@ public enum MicropolisMessage {
   RUBBLE_IN_THE_WAY(/* useNotificationPane= */ false),
   TREES_IN_THE_WAY(/* useNotificationPane= */ false),
   BEYOND_CITY_EDGE(/* useNotificationPane= */ false),
+  TOOL_NOT_OFFERED(/* useNotificationPane= */ false),
 
   // more praise for solved problems, at the end because checkpoints keep the place of a message
   TAXES_SOLVED_BY_TAX_CUT(

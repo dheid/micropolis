@@ -25,6 +25,16 @@ class ToolStepKeysTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"NUCLEAR, X, AIRPORT", "AIRPORT, Z, NUCLEAR"})
+  void skipsAToolThatIsNotOffered(MicropolisTool from, String key, MicropolisTool to) {
+    palette.remove(MicropolisTool.WIND);
+    palette.select(from);
+    keys.pressed(Shortcut.withoutModifiers(key));
+
+    assertThat(palette.selected()).isEqualTo(to);
+  }
+
+  @ParameterizedTest
   @CsvSource({"X, RESIDENTIAL", "Z, AIRPORT"})
   void startsAtAnEndWithoutATool(String key, MicropolisTool to) {
     keys.pressed(Shortcut.withoutModifiers(key));

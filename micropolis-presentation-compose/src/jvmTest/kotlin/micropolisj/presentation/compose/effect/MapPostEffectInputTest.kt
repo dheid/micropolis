@@ -33,7 +33,7 @@ class MapPostEffectInputTest {
   init {
     val view = state.view
     val cursor = MapCursor(view, tools)
-    val pie = PieMenu(view, StoppedTimer, { false }, {})
+    val pie = PieMenu(view, StoppedTimer, { false }, { true }, {})
     val pointer =
       MapPointer(view, tools, cursor, DragPan(view) { false }, state.tools::hideCursor, pie)
     val wheel = MapWheel({ WheelMode.ZOOM }, { _, _, _ -> }, view)

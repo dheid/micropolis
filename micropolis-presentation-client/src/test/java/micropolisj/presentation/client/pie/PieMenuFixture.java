@@ -19,7 +19,7 @@ final class PieMenuFixture {
   PieMenuFixture() {
     MapView map = new MapView(120, 100, 16);
     map.resize(800, 600);
-    menu = new PieMenu(map, scheduler, () -> true, chosen::add);
+    menu = new PieMenu(map, scheduler, () -> true, tool -> true, chosen::add);
   }
 
   /** Presses and releases at one spot, then clicks towards ({@code dx}, {@code dy}). */

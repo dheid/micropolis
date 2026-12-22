@@ -47,7 +47,7 @@ class ToolFixture {
           new MapCursor(view, tools),
           new DragPan(view, () -> false),
           layer::hideCursor,
-          new PieMenu(view, new FakeScheduler(), () -> false, tool -> {}));
+          new PieMenu(view, new FakeScheduler(), () -> false, tool -> true, tool -> {}));
 
   /** The pointer over the middle of the tile in column and row {@code x}. */
   static PointerAt pointerAt(int x, boolean control) {

@@ -43,11 +43,11 @@ class MapChecksTest {
 
   @Test
   void doesNotTakeAModernNumberWithoutTileForTheOneInItsLowBits() {
-    city.getCityMap().setTile(3, 4, (char) 1024);
+    city.getCityMap().setTile(3, 4, (char) 32_000);
 
     assertThat(MapChecks.inspect(city.getCityMap()))
         .extracting(Observation::detail)
-        .containsExactly("tile 1024");
+        .containsExactly("tile 32000");
   }
 
   @Test

@@ -14,6 +14,8 @@ import micropolisj.foundation.map.Tiles;
  * hear of it: what the bulldozer cannot help with comes first.
  */
 public enum PlacementProblem {
+  /** The rule of the modern mode that offers the tool is off; nothing else matters then. */
+  RULE_OFF,
   WATER,
   BUILDING,
   /** Something else the bulldozer clears, such as a road or a power line. */

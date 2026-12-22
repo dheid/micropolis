@@ -8,10 +8,12 @@
 
 package micropolisj.gameplay.tool;
 
+import java.util.Optional;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.setting.CityRule;
 
 /**
  * Enumerates the various tools that can be applied to the map by the user. Call the tool's apply()
@@ -103,6 +105,12 @@ public enum MicropolisTool {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.NUCLEAR);
     }
   },
+  WIND(1, 500) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.WIND_PLANT);
+    }
+  },
   AIRPORT(6, 10_000) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
@@ -151,6 +159,11 @@ public enum MicropolisTool {
   public CityRect areaAt(int x, int y) {
     int offset = size >= CENTERED_TOOL_SIZE ? 1 : 0;
     return new CityRect(x - offset, y - offset, size, size);
+  }
+
+  /** The rule of the modern mode that offers this tool, empty for a tool of the original. */
+  public Optional<CityRule> getRule() {
+    return this == WIND ? Optional.of(CityRule.WIND_POWER) : Optional.empty();
   }
 
   /** Starts using this tool at the given place; drag and apply the returned stroke. */

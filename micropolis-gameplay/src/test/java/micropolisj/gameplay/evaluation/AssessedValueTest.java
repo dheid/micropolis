@@ -1,0 +1,18 @@
+package micropolisj.gameplay.evaluation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import micropolisj.gameplay.CensusCounter;
+import micropolisj.gameplay.census.Census;
+import org.junit.jupiter.api.Test;
+
+class AssessedValueTest {
+
+  @Test
+  void valuesAWindPlantAtItsPrice() {
+    Census census = new Census();
+    census.add(CensusCounter.WIND_PLANT, 2);
+
+    assertThat(AssessedValue.assess(census)).isEqualTo(1_000_000);
+  }
+}

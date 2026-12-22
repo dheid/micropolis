@@ -35,7 +35,7 @@ private const val MAP = "City Map"
 class PieMenuGraphicsSetTest {
   private val state = CityMapState(City(Random(1)).mapSource, TILE, StoppedTimer)
   private val chosen = mutableListOf<MicropolisTool>()
-  private val pie = PieMenu(state.view, StoppedTimer, { true }, { chosen.add(it) })
+  private val pie = PieMenu(state.view, StoppedTimer, { true }, { true }, { chosen.add(it) })
 
   init {
     val view = state.view

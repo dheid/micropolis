@@ -11,6 +11,7 @@ package micropolisj.gameplay.building;
 import static java.util.Map.entry;
 import static micropolisj.foundation.map.TileConstants.getTileBehavior;
 
+import java.util.HashMap;
 import java.util.Map;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.CityMap;
@@ -29,10 +30,15 @@ public final class MapScan {
    */
   private final @Nullable TileBehavior[] behaviors = new TileBehavior[Tiles.count()];
 
-  public MapScan(CityParts parts) {
+  /**
+   * @param modern the behaviors of the buildings of the modern mode, by their names; they are
+   *     handed in, because their package builds on this one
+   */
+  public MapScan(CityParts parts, Map<String, TileBehavior> modern) {
     map = parts.getMap();
     // by the names that the tile definitions use; only looked up, never iterated
-    Map<String, TileBehavior> named =
+    Map<String, TileBehavior> named = new HashMap<>(modern);
+    named.putAll(
         Map.ofEntries(
             entry("FIRE", new TerrainBehavior(parts, TerrainKind.FIRE)),
             entry("FLOOD", new TerrainBehavior(parts, TerrainKind.FLOOD)),
@@ -51,7 +57,7 @@ public final class MapScan {
             entry("STADIUM_EMPTY", new EmptyStadium(parts)),
             entry("STADIUM_FULL", new FullStadium(parts)),
             entry("AIRPORT", new Airport(parts)),
-            entry("SEAPORT", new Seaport(parts)));
+            entry("SEAPORT", new Seaport(parts))));
     for (int tile = 0; tile < behaviors.length; tile++) {
       behaviors[tile] = behaviorOf(tile, named);
     }

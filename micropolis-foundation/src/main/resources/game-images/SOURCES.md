@@ -1,0 +1,11 @@
+# Sources of the pictures
+
+New pictures of the game and where they come from. Add a row for every picture that is not from the original.
+
+|         path         |         author          | license |                     origin                     |
+|----------------------|-------------------------|---------|------------------------------------------------|
+| tiles/wind.png       | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+| icons/icwind.png     | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+| icons/icwindhi.png   | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+| icons/icwindflat.png | Micropolis contributors | GPL-3.0 | drawn for this project, placeholder until #234 |
+

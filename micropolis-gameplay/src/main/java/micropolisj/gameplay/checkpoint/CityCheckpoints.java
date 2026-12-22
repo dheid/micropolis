@@ -84,7 +84,11 @@ public final class CityCheckpoints {
                 state.since(
                     StateLayout.ZONE_POWER_COUNTS,
                     parts.getPowerGrid().getLossNotice(),
-                    parts.getPowerGrid().getLossNotice()::forget));
+                    parts.getPowerGrid().getLossNotice()::forget),
+            state -> {
+              WindPlantState wind = new WindPlantState(parts.getCensus());
+              state.since(StateLayout.WIND_PLANTS, wind, wind::forget);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

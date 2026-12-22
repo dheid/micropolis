@@ -43,6 +43,6 @@ final class PieStroke {
     if (Math.hypot(dx, dy) < DEAD_RADIUS * popup.getScale()) {
       return -1;
     }
-    return PieLayout.slotAt(open.get().kind(), dx, dy);
+    return PieLayout.slotAt(open.get().kind(), open.get().slots(), dx, dy);
   }
 }

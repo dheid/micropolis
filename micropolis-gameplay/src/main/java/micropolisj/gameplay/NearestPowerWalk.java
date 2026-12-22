@@ -2,6 +2,7 @@ package micropolisj.gameplay;
 
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import java.util.List;
@@ -86,6 +87,10 @@ final class NearestPowerWalk {
       return false;
     }
     char tile = map.getTile(x, y);
-    return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
+    return isConductive(tile)
+        && tile != NUCLEAR
+        && tile != POWERPLANT
+        && tile != WIND_PLANT
+        && !powered[y][x];
   }
 }

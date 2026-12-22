@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.getZoneSizeFor;
 import static micropolisj.foundation.map.TileConstants.isAnimated;
 import static micropolisj.foundation.map.TileConstants.isIndestructible;
@@ -77,13 +78,13 @@ public final class Zones {
 
   private void replaceImages(
       int xpos, int ypos, CityDimension zoneSize, Function<TileSpec, @Nullable TileSpec> image) {
-    assert zoneSize.width() >= MIN_SIZE;
-    assert zoneSize.height() >= MIN_SIZE;
-
+    // the center of a building of one tile is that tile, a larger one has it one tile inside
+    int left = zoneSize.width() < MIN_SIZE ? xpos : xpos - 1;
+    int top = zoneSize.height() < MIN_SIZE ? ypos : ypos - 1;
     for (int dx = 0; dx < zoneSize.width(); dx++) {
       for (int dy = 0; dy < zoneSize.height(); dy++) {
-        int x = xpos - 1 + dx;
-        int y = ypos - 1 + dy;
+        int x = left + dx;
+        int y = top + dy;
         if (!map.testBounds(x, y)) {
           continue;
         }
@@ -103,8 +104,7 @@ public final class Zones {
    */
   public boolean updatePower(int xpos, int ypos, int zoneTile) {
     boolean wasPowered = map.isTilePowered(xpos, ypos);
-    boolean powered =
-        zoneTile == NUCLEAR || zoneTile == POWERPLANT || powerGrid.isPowered(xpos, ypos);
+    boolean powered = isPowerPlant(zoneTile) || powerGrid.isPowered(xpos, ypos);
 
     if (powered && !wasPowered) {
       map.setTilePower(xpos, ypos, /* power= */ true);
@@ -115,6 +115,10 @@ public final class Zones {
     }
 
     return powered;
+  }
+
+  private static boolean isPowerPlant(int zoneTile) {
+    return zoneTile == NUCLEAR || zoneTile == POWERPLANT || zoneTile == WIND_PLANT;
   }
 
   /**

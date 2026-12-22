@@ -21,6 +21,7 @@ public final class TileFrames {
   private static final TileFrames ALL = readAll();
 
   private final List<List<TileFrame>> layersByTile;
+  private final int classicTiles;
 
   /**
    * The layers of all tiles from the recipe ({@link TileRecipe}), which is read only once, because
@@ -41,7 +42,16 @@ public final class TileFrames {
       // some tiles are defined without an image; the simulation can still create them
       layersByTile.add(layers.isEmpty() ? dirt : layers);
     }
-    return new TileFrames(List.copyOf(layersByTile));
+    return new TileFrames(List.copyOf(layersByTile), countClassicTiles(tileNames));
+  }
+
+  /** One past the highest tile that the classic layout can hold. */
+  private static int countClassicTiles(@Nullable String... tileNames) {
+    int number = Math.min(tileNames.length, LOMASK + 1);
+    while (tileNames[number - 1] == null) {
+      number--;
+    }
+    return number;
   }
 
   private static List<TileFrame> readLayers(int tileNumber, String tileName, Properties recipe) {
@@ -60,11 +70,11 @@ public final class TileFrames {
 
   /**
    * The number of the tile a map cell shows, without the flags. A number that the classic layout
-   * can hold wraps around the known tiles; one above it need not have a tile.
+   * can hold wraps around the classic tiles; one above it need not have a tile.
    */
   public int tileNumber(int cell) {
     int number = cell & NUMBER_MASK;
-    return number <= LOMASK ? number % layersByTile.size() : number;
+    return number <= LOMASK ? number % classicTiles : number;
   }
 
   /**

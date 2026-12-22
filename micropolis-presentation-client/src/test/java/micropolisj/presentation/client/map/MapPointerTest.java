@@ -20,7 +20,8 @@ class MapPointerTest {
   private final MapCursor cursor = new MapCursor(view, tools);
   private boolean spaceHeld;
   private boolean cursorHidden;
-  private final PieMenu pie = new PieMenu(view, new FakeScheduler(), () -> false, tool -> {});
+  private final PieMenu pie =
+      new PieMenu(view, new FakeScheduler(), () -> false, tool -> true, tool -> {});
   private final MapPointer pointer =
       new MapPointer(
           view, tools, cursor, new DragPan(view, () -> spaceHeld), () -> cursorHidden = true, pie);
