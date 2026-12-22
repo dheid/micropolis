@@ -24,9 +24,9 @@ from pixel_art import (BLACK, BLUE, DARK, EARTH, FOREST, GAME_IMAGES, GRASS, GRA
                        TAN, TILE, WHITE, YELLOW, Canvas)
 
 
-def solar(ground=EARTH, specks=((TAN, 14), (FOREST, 8), (GRASS, 6))):
+def solar(ground=EARTH, specks=((TAN, 14), (FOREST, 8), (GRASS, 6)), drive=False):
     c = Canvas(ground, TAN, YELLOW, 3, specks)
-    c.rect(35, 30, 12, 4, GRAY)
+    c.rect(35, 30, 12 if drive else 9, 4, GRAY)
     c.step()
     for row in range(4):
         for column in range(3):
@@ -60,11 +60,14 @@ def solar_panel(c, x, y):
     c.dots(((x + 7, y + 1), (x + 6, y + 2)), WHITE)
 
 
-def museum(ground=GRASS, specks=((FOREST, 26),)):
+def museum(ground=GRASS, specks=((FOREST, 26),), drive=False):
     c = Canvas(ground, FOREST, FOREST, 5, specks)
-    c.rect(14, 40, 18, 8, GRAY)
-    c.rect(1, 41, 46, 4, GRAY)
-    c.dots([(x, 43) for x in range(3, 46, 4)], WHITE)
+    if drive:
+        c.rect(14, 40, 18, 8, GRAY)
+        c.rect(1, 41, 46, 4, GRAY)
+        c.dots([(x, 43) for x in range(3, 46, 4)], WHITE)
+    else:
+        c.square(5, 38, 19, 7)
     c.step()
     x, y, width, depth, height = 15, 4, 28, 20, 11
     c.box(x, y, width, depth, height, LIGHT, WHITE, LIGHT)
@@ -96,14 +99,20 @@ def museum(ground=GRASS, specks=((FOREST, 26),)):
     c.rect(38, 36, 3, 1, DARK)
     c.tree(2, 3)
     c.tree(1, 12)
-    c.dot(3, 45, FOREST)
+    if drive:
+        c.dot(3, 45, FOREST)
+    else:
+        c.tree(29, 40)
+        c.tree(39, 40)
+        c.flowers(((8, 40), (13, 40), (18, 40)))
     return c
 
 
-def stage(ground=GRASS, specks=((FOREST, 24),)):
+def stage(ground=GRASS, specks=((FOREST, 24),), drive=False):
     c = Canvas(ground, FOREST, FOREST, 6, specks)
-    c.rect(21, 24, 5, 24, GRAY)
-    c.rect(1, 43, 46, 3, GRAY)
+    c.rect(21, 24, 5, 24 if drive else 17, GRAY)
+    if drive:
+        c.rect(1, 43, 46, 3, GRAY)
     c.step()
     for radius, color in ((13, RED), (16, LIGHT), (19, RED), (22, LIGHT)):
         for degrees in range(20, 161):
@@ -141,8 +150,11 @@ def stage(ground=GRASS, specks=((FOREST, 24),)):
         c.box(x, 17, 3, 5, 3, DARK, GRAY, BLACK, reach=1)
     for x, y in ((1, 2), (40, 2), (1, 35), (40, 36)):
         c.tree(x, y)
-    c.rect(4, 44, 2, 1, YELLOW)
-    c.rect(40, 44, 2, 1, YELLOW)
+    if drive:
+        c.rect(4, 44, 2, 1, YELLOW)
+        c.rect(40, 44, 2, 1, YELLOW)
+    else:
+        c.flowers(((11, 43), (16, 44), (21, 43), (26, 43), (31, 44), (35, 43)))
     return c
 
 
@@ -180,12 +192,16 @@ def large_park(ground=GRASS, specks=((FOREST, 40),)):
     return c
 
 
-def cityhall(ground=GRASS, specks=((FOREST, 26),)):
+def cityhall(ground=GRASS, specks=((FOREST, 26),), drive=False):
     c = Canvas(ground, FOREST, SKY, 8, specks)
-    c.rect(16, 40, 13, 8, GRAY)
-    c.rect(4, 42, 38, 3, GRAY)
-    for x, color in ((7, RED), (12, BLUE), (34, YELLOW), (38, WHITE)):
-        c.car(x, 42, color)
+    if drive:
+        c.rect(16, 40, 13, 8, GRAY)
+        c.rect(4, 42, 38, 3, GRAY)
+        for x, color in ((7, RED), (12, BLUE), (34, YELLOW), (38, WHITE)):
+            c.car(x, 42, color)
+    else:
+        c.square(9, 39, 25, 7)
+        c.flowers(((12, 43), (17, 43), (23, 43), (28, 43)))
     c.step()
     c.box(12, 10, 33, 16, 9, GRAY, LIGHT, DARK, WHITE, left_windows=(BLUE, 2, 2), front_windows=(YELLOW, 2, 3))
     c.step()
@@ -216,7 +232,50 @@ def cityhall(ground=GRASS, specks=((FOREST, 26),)):
 
 
 def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
+    """The hall without rails, because the player lays real ones beside it; only the icon shows some."""
     c = Canvas(ground, TAN, TAN, 4, specks)
+    c.square(4, 34, 40, 11)
+    c.step()
+    station_hall(c, top=5, depth=16)
+    # benches, travelers and trees on the square
+    for x in (17, 24, 31):
+        c.rect(x, 41, 3, 1, ORANGE)
+        c.rect(x, 42, 3, 1, DARK)
+    c.dots(((9, 37), (13, 39), (21, 37), (28, 38), (15, 42), (35, 36)), BLUE)
+    c.dots(((10, 41), (18, 38), (25, 36), (32, 39)), RED)
+    c.tree(1, 1)
+    c.tree(5, 38)
+    c.tree(37, 37)
+    return c
+
+
+def station_hall(c, top, depth):
+    """The hall with its glass roof and the tower with clock and gate; its roof begins at top and is depth deep."""
+    c.box(9, top, 36, depth, 8, DARK, RED, RED, RED, left_windows=(TAN, 2, 2))
+    wall = top + depth
+    for down in range(2, 8, 2):
+        for along in range(1, 35, 3):
+            c.dot(9 - down + along, wall - 1 + down, YELLOW)
+            c.dot(10 - down + along, wall - 1 + down, BLACK)
+    for along in range(12, 34, 3):
+        c.rect(9 + along, top + 3, 2, depth - 6, SKY)
+        c.rect(9 + along, top + 3, 2, 1, WHITE)
+        c.rect(9 + along, wall - 4, 2, 1, BLUE)
+    c.step()
+    tower = wall - 15
+    c.box(14, tower, 11, 10, 12, LIGHT, ORANGE, RED, WHITE, shadow=False)
+    c.draw.ellipse((15, tower + 1, 23, tower + 8), fill=WHITE, outline=BLACK)
+    c.rect(19, tower + 2, 1, 3, BLACK)
+    c.rect(19, tower + 4, 3, 1, BLACK)
+    for down in range(5, 13):
+        for along in range(3, 8):
+            c.dot(14 - down + along, tower + 9 + down, BLACK if along in (3, 7) else DARK)
+    c.step()
+
+
+def station_symbol():
+    """The station of the icon stands at rails with a train, so that it is told apart from other halls."""
+    c = Canvas(NOTHING, TAN, TAN, 4)
     for y in (33, 41):
         c.rect(0, y, 48, 5, TAN)
         for x in range(1, 48, 3):
@@ -225,27 +284,7 @@ def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
         c.rect(0, y + 3, 48, 1, LIGHT)
     c.rect(1, 38, 46, 3, GRAY)
     c.rect(1, 38, 46, 1, YELLOW)
-    c.step()
-    c.box(9, 4, 36, 13, 8, DARK, RED, RED, RED, left_windows=(TAN, 2, 2))
-    for down in range(2, 8, 2):
-        for along in range(1, 35, 3):
-            c.dot(9 - down + along, 16 + down, YELLOW)
-            c.dot(10 - down + along, 16 + down, BLACK)
-    # the glass roof of the hall
-    for along in range(12, 34, 3):
-        c.rect(9 + along, 7, 2, 7, SKY)
-        c.rect(9 + along, 7, 2, 1, WHITE)
-        c.rect(9 + along, 13, 2, 1, BLUE)
-    c.step()
-    # the tower with its clock and its gate
-    c.box(14, 2, 11, 10, 12, LIGHT, ORANGE, RED, WHITE, shadow=False)
-    c.draw.ellipse((15, 3, 23, 10), fill=WHITE, outline=BLACK)
-    c.rect(19, 4, 1, 3, BLACK)
-    c.rect(19, 6, 3, 1, BLACK)
-    for down in range(5, 13):
-        for along in range(3, 8):
-            c.dot(14 - down + along, 11 + down, BLACK if along in (3, 7) else DARK)
-    c.step()
+    station_hall(c, top=4, depth=13)
     # the roof of the platform and a train seen from above
     c.rect(1, 26, 46, 1, TAN)
     c.rect(1, 27, 46, 5, LIGHT)
@@ -260,7 +299,7 @@ def station(ground=EARTH, specks=((TAN, 16), (FOREST, 10), (GRASS, 8))):
         c.rect(x, 37, 13, 1, BLACK)
         c.dots(((x + 4, 34), (x + 8, 34)), DARK)
     c.rect(2, 34, 1, 3, YELLOW)
-    return c
+    return pixel_art.half(c.image)
 
 
 WIND_TOWER = (
@@ -349,6 +388,10 @@ BUILDINGS = {
     "cityhall": (cityhall, (SKY, WHITE), GRASS),
     "station": (station, (TAN, WHITE), EARTH),
 }
+# icons that show something else than their building
+SYMBOLS = {"station": station_symbol}
+# buildings with a drive in their icon only; on the map it would look like a second road beside the real one
+DRIVES = ("solar", "museum", "stage", "cityhall")
 WIND = "wind"
 # a layer that the map draws by itself lies beside the sprites, not in a sheet of tiles
 PLACES = {"wind_blades": "sprites/rotor.png"}
@@ -362,7 +405,9 @@ def pictures(name):
     else:
         building, border, ground = BUILDINGS[name]
         tiles = {name: building().framed()}
-        symbol = pixel_art.half(building(ground=NOTHING, specks=()).image)
+        drive = {"drive": True} if name in DRIVES else {}
+        symbol = SYMBOLS[name]() if name in SYMBOLS else \
+            pixel_art.half(building(ground=NOTHING, specks=(), **drive).image)
     icons = pixel_art.tool_icons(symbol, border, ground)
     result = {PLACES.get(tile, f"tiles/{tile}.png"): image for tile, image in tiles.items()}
     result |= {f"icons/ic{name.replace('_', '')}{suffix}.png": image for suffix, image in icons.items()}

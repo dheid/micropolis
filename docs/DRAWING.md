@@ -67,8 +67,11 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
   (about 25 on 48 × 48). Poor zones and industry stand on earth, rich zones and public buildings on grass.
 - A border of one pixel in the color of the kind (see the palette) closes the lot. In the classic zones a roof may cut
   through it, and hospital and church have a black one.
-- Every lot has a gray path, drive or parking lot that reaches the border, and a few living details: two to four trees at
-  the corners, cars of 2 × 3 pixels in different colors, a flag, a bolt.
+- A lot of the original has a gray path, drive or parking lot that reaches the border, and a few living details: two to
+  four trees at the corners, cars of 2 × 3 pixels in different colors, a flag, a bolt.
+- A new building shows **no roads, rails or cars** on its lot, because the player lays real ones beside it and the picture
+  then looks doubled (maintainer decision of 2026-12-22). A paved `square` with trees, benches and flowers takes their
+  place and ends before the border. Footpaths in a park may reach the border. The icons keep their drive (`DRIVES`).
 - Leave calm areas. A lot of 48 × 48 pixels bears one main building with one mark that tells what it is (dome, columns,
   clock, panels) and at most five kinds of details. The mark must be visible at half the size and in gray.
 - Zone centers carry the letter R, C or I as part of the roof.
@@ -107,7 +110,8 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
 **Icons.** `tool_icons` makes all three from one picture of 24 × 24 pixels: the unselected one on a checkerboard, the
 selected one on its ground and the flat one. Icons of three-tile buildings take every second pixel of the building
 (`half`), which keeps hard edges and the palette; averaging blurs them. If that is unclear, draw the symbol anew, as
-`wind_symbol` does: large shapes with a black outline of one pixel. `FlatToolIconsTest` fails if two by two pixels of a
+`wind_symbol` does: large shapes with a black outline of one pixel. `SYMBOLS` names the icons that show
+something else than their building, as the rails of the station. `FlatToolIconsTest` fails if two by two pixels of a
 symbol happen to alternate between black and white; change one of them.
 
 **Animation.** A frame changes few pixels and keeps the rest identical. Draw what moves as its own transparent layer

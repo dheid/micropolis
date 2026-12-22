@@ -125,6 +125,21 @@ class Canvas:
                 if sign in colors:
                     self.dot(x + along, y + down, colors[sign])
 
+    def square(self, x, y, width, height):
+        """A paved square inside the lot. It ends before the border, so that nobody takes it for a road."""
+        self.rect(x, y, width, height, LIGHT)
+        for along in range(x + 5, x + width - 1, 6):
+            self.rect(along, y, 1, height, GRAY)
+        for down in range(y + 3, y + height - 1, 4):
+            self.rect(x, down, width, 1, GRAY)
+
+    def flowers(self, places):
+        """Small round beds with a red and a yellow blossom."""
+        for x, y in places:
+            self.rect(x, y, 3, 2, FOREST)
+            self.dot(x, y, RED)
+            self.dot(x + 2, y + 1, YELLOW)
+
     def car(self, x, y, color):
         self.rect(x, y, 2, 3, color)
         self.dot(x, y + 1, WHITE)
