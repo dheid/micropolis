@@ -22,6 +22,22 @@ class GoldenImageTest {
   }
 
   @Test
+  void acceptsTheRoundingOfABlendedPicture() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xfffe0000);
+
+    assertThat(GoldenImage.blended(SELF_TEST).mismatch(image)).isEmpty();
+  }
+
+  @Test
+  void reportsMoreThanRoundingInABlendedPicture() {
+    BufferedImage image = blackSquare(2);
+    image.setRGB(0, 0, 0xfffd0000);
+
+    assertThat(GoldenImage.blended(SELF_TEST).mismatch(image)).isPresent();
+  }
+
+  @Test
   void reportsChangedPixels() {
     BufferedImage image = blackSquare(2);
     image.setRGB(1, 0, 0xffff0000);

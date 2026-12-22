@@ -36,11 +36,11 @@ class MiniMapPictureRenderingTest {
 
   @Test fun drawsLandValue() = check("landvalue_overlay", MapState.LANDVALUE_OVERLAY)
 
-  @Test fun drawsCrime() = check("crime_overlay", MapState.CRIME_OVERLAY)
+  @Test fun drawsCrime() = checkBlended("crime_overlay", MapState.CRIME_OVERLAY)
 
-  @Test fun drawsPollution() = check("pollute_overlay", MapState.POLLUTE_OVERLAY)
+  @Test fun drawsPollution() = checkBlended("pollute_overlay", MapState.POLLUTE_OVERLAY)
 
-  @Test fun drawsGrowth() = check("growthrate_overlay", MapState.GROWTHRATE_OVERLAY)
+  @Test fun drawsGrowth() = checkBlended("growthrate_overlay", MapState.GROWTHRATE_OVERLAY)
 
   @Test
   fun drawsTheSameOnAnotherThread() {
@@ -53,10 +53,13 @@ class MiniMapPictureRenderingTest {
   private fun pixels(image: BufferedImage): IntArray =
     image.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH)
 
-  private fun check(name: String, state: MapState) {
-    val drawn = render(goldenMap(), state)
+  private fun check(name: String, state: MapState) = check(GoldenImage("minimap-$name"), state)
 
-    assertThat(GoldenImage("minimap-$name").mismatch(drawn)).isEmpty()
+  private fun checkBlended(name: String, state: MapState) =
+    check(GoldenImage.blended("minimap-$name"), state)
+
+  private fun check(golden: GoldenImage, state: MapState) {
+    assertThat(golden.mismatch(render(goldenMap(), state))).isEmpty()
   }
 
   private fun render(city: MapSource, state: MapState): BufferedImage {
