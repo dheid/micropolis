@@ -335,7 +335,7 @@ current user.
   links from the snap; afterwards it keeps what the page says, so change these there too, or push them from the `.snap`
   file of a release with `snapcraft upload-metadata <file.snap> --force`, which overwrites the edits of the page.
   **Screenshots are the exception**: `upload-metadata` pushes only summary, description and icon, and the store never
-  reads the AppStream screenshots, so after retaking `packaging/screenshots/` replace the three pictures by hand on the
+  reads the AppStream screenshots, so after retaking `packaging/screenshots/` replace the five pictures by hand on the
   *Media* tab of the listing page (the App Center showed the pictures of the Swing front end for weeks).
 
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
