@@ -120,6 +120,6 @@ class TornadoTrackTest {
         .getCheckpoints()
         .restore(new City(parts).getStorage().getCheckpoints().capture());
 
-    assertThat(headingIn(restored)).isEqualTo(tornado.getDir());
+    assertThat(headingIn(restored)).isNotZero().isEqualTo(tornado.getDir());
   }
 }

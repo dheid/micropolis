@@ -195,6 +195,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     wrecked (without a way back either, it leaves the map), and airplanes and helicopters pass each other, instead of
     starting fires the player can only prevent by switching all disasters off. Monsters, tornadoes and the disaster menu
     still destroy them.
+  - A monster heads for its target (`CityRule.PURPOSEFUL_MONSTER`): it turns the shorter way towards the worst pollution
+    and later towards home, instead of to a random side. It wanders less, so on a map of woods it was gone after 697
+    instead of 1631 steps on average and trampled 138 instead of 269 tiles (1000 seeds, no fire spreading).
+  - A tornado follows a track (`CityRule.TORNADO_TRACK`): it takes a random heading and turns now and then by one eighth,
+    instead of creeping south-east as the uneven steps of the original make it. It is tuned to destroy about as much: 65
+    instead of 55 tiles on average (same measurement).
   - The bulldozer clears radioactive land (`CityRule.RADIATION_CLEANUP`,
     [#1319](https://github.com/dheid/micropolis/issues/1319)): it turns a radioactive tile into dirt for 100 per tile,
     shown in the preview of the stroke like every other cost, instead of refusing it as the original does. Without the

@@ -31,7 +31,7 @@ public enum CityRule {
   /** A monster turns towards its target, not to a random side. */
   PURPOSEFUL_MONSTER(50),
 
-  /** A tornado follows a winding track over the map instead of shaking on the spot. */
+  /** A tornado follows a winding track in any direction instead of creeping south-east. */
   TORNADO_TRACK(51),
 
   /** Pollution falls smoothly with the distance from its source (#403). */
