@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import micropolisj.foundation.map.TileFrames
+import micropolisj.presentation.compose.GamePicture
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTile
 
@@ -55,20 +56,21 @@ internal val GHOST: ColorFilter =
  * grayed as a whole and not layer by layer. Each is made once, when it is first planned.
  */
 internal class GhostTiles(private val frames: TileFrames, val sheets: TileSheets) {
-  private val tiles = mutableMapOf<Int, ImageBitmap>()
+  private val tiles = mutableMapOf<Int, GamePicture>()
 
-  /** The picture of the tile [cell], [SHEET_TILE] pixels large. */
-  fun of(cell: Int): ImageBitmap =
+  /** The picture of the tile [cell]. */
+  fun of(cell: Int): GamePicture =
     tiles.getOrPut(frames.tileNumber(cell)) {
-      val image = ImageBitmap(SHEET_TILE, SHEET_TILE)
+      val edge = sheets.tileSize
+      val image = ImageBitmap(edge, edge)
       CanvasDrawScope().draw(
         Density(1f),
         LayoutDirection.Ltr,
         Canvas(image),
-        Size(SHEET_TILE.toFloat(), SHEET_TILE.toFloat()),
+        Size(edge.toFloat(), edge.toFloat()),
       ) {
-        drawTile(cell, frames, sheets, SHEET_TILE, 0, 0)
+        drawTile(cell, frames, sheets, edge, 0, 0)
       }
-      image
+      GamePicture(image, edge, sheets.set.isAveraged)
     }
 }

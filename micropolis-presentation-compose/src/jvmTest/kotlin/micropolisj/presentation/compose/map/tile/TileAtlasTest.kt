@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.map.tile
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -18,6 +18,8 @@ import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTile
 import micropolisj.presentation.compose.drawTiles
+import micropolisj.presentation.compose.map.drawEveryChunk
+import micropolisj.presentation.compose.map.layerOf
 import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

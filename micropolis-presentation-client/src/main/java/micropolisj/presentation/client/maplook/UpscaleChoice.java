@@ -36,4 +36,12 @@ public final class UpscaleChoice {
     checkArgument(tileSizeOnScreen > 0, "The tile size must be positive: %s", tileSizeOnScreen);
     return tileSizeOnScreen >= MIN_TILE_SIZE;
   }
+
+  /**
+   * Whether tiles {@code tileSizeOnScreen} screen pixels wide are upscaled from a picture with
+   * {@code pictureTile} pixels for a tile: only where the screen shows more pixels than it has.
+   */
+  public static boolean isUpscaledAt(double tileSizeOnScreen, int pictureTile) {
+    return isUpscaledAt(tileSizeOnScreen) && tileSizeOnScreen > pictureTile;
+  }
 }

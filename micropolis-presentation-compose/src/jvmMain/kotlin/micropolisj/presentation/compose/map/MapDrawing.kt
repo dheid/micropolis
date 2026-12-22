@@ -13,13 +13,11 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.hypot
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
@@ -35,6 +33,7 @@ import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.curve.SpritePose
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
+import micropolisj.presentation.compose.GamePicture
 import micropolisj.presentation.compose.effect.drawCars
 import micropolisj.presentation.compose.effect.drawGroundVariation
 import micropolisj.presentation.compose.effect.drawSmogByShader
@@ -48,6 +47,7 @@ import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
 import micropolisj.presentation.compose.map.layers.MapGroup
+import micropolisj.presentation.compose.motion.PlantPicture
 import micropolisj.presentation.compose.motion.RotorImages
 import micropolisj.presentation.compose.motion.drawPanelGlints
 import micropolisj.presentation.compose.motion.drawPreviewGlow
@@ -63,8 +63,6 @@ private val CLEAR = TileConstants.CLEAR.toInt()
 
 private const val PERMILLE = 1000f
 
-/** A sprite moves in sixteenths of a tile. */
-private const val SPRITE_UNITS_PER_TILE = 16
 private const val OUTER_LINE = 4f
 private const val INNER_LINE = 2f
 
@@ -74,6 +72,7 @@ internal class MapPictures(
   val ghosts: GhostTiles,
   val flowLines: FlowShading = FlowShading(),
   val rotors: RotorImages = RotorImages(),
+  val plant: PlantPicture = PlantPicture(),
 )
 
 /**
@@ -114,7 +113,8 @@ internal fun DrawScope.drawGroup(
   inMapPixels(scene, pixelScale) {
     when (group) {
       MapGroup.TILES -> {
-        drawTiles(scene, shownPart(scene, pixelScale))
+        fitPicture(scene)
+        drawTiles(scene, shownPart(scene, pixelScale, scene.layer.pictureTile))
         // blends with the tiles, so it is drawn with them: a group kept apart has none below
         drawGround(scene)
       }
@@ -132,11 +132,11 @@ internal fun DrawScope.drawGroup(
         drawBounces(scene)
       }
       MapGroup.PLANNED -> drawPreview(scene, pictures)
-      MapGroup.MOVERS -> drawMovers(scene, pictures, shownPart(scene, pixelScale))
+      MapGroup.MOVERS -> drawMovers(scene, pictures, shownPart(scene, pixelScale, UNITS_PER_TILE))
       MapGroup.SKY -> drawHighClouds(scene)
       MapGroup.MARKS -> {
         drawRoadSigns(scene)
-        drawReach(scene, shownPart(scene, pixelScale))
+        drawReach(scene, shownPart(scene, pixelScale, UNITS_PER_TILE))
         drawRoute(scene)
         drawNotes(scene, pictures)
       }
@@ -160,7 +160,7 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures, shown: 
   if (scene.layer.showsTowers) {
     drawRotors(scene, pictures.rotors, pictures.sprites, shown)
   }
-  drawPanelGlints(scene)
+  drawPanelGlints(scene, pictures.plant)
   drawStageLights(scene)
   // every shadow lies under every sprite
   drawSpriteShadows(
@@ -194,16 +194,16 @@ private fun DrawScope.drawRoadSigns(scene: MapScene) {
   }
 }
 
-// under the route; the shown part is in pixels of the sheets
+// under the route; the shown part is in units of the map
 private fun DrawScope.drawReach(scene: MapScene, shown: IntRect) {
   val reach = scene.reach
   if (reach.isEmpty()) return
   val tiles =
     IntRect(
-      shown.left / SHEET_TILE,
-      shown.top / SHEET_TILE,
-      shown.right / SHEET_TILE + 1,
-      shown.bottom / SHEET_TILE + 1,
+      shown.left / UNITS_PER_TILE,
+      shown.top / UNITS_PER_TILE,
+      shown.right / UNITS_PER_TILE + 1,
+      shown.bottom / UNITS_PER_TILE + 1,
     )
   drawReach(reach, scene.tileSize, scene.markColor, tiles)
 }
@@ -228,7 +228,7 @@ private fun DrawScope.drawNeeds(cursor: ToolMark, scene: MapScene, pictures: Map
   val tile = scene.tileSize
   drawSiteSigns(cursor, tile) { at ->
     drawPixels(
-      pictures.ghosts.of(TileConstants.LIGHTNINGBOLT.code),
+      pictures.ghosts.of(TileConstants.LIGHTNINGBOLT.code).shownAt(onScreen(tile)).image,
       scene.scaling,
       dstOffset = IntOffset(at.x * tile, at.y * tile),
       dstSize = IntSize(tile, tile),
@@ -236,16 +236,16 @@ private fun DrawScope.drawNeeds(cursor: ToolMark, scene: MapScene, pictures: Map
   }
 }
 
-// the part of the map picture that the view shows
-private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float): IntRect {
+// the part of the map that the view shows, a tile [perTile] large
+private fun DrawScope.shownPart(scene: MapScene, pixelScale: Float, perTile: Int): IntRect {
   val width = size.width / pixelScale
   val height = size.height / pixelScale
-  val toPicture = SHEET_TILE.toFloat() / scene.tileSize
+  val toPart = perTile.toFloat() / scene.tileSize
   return IntRect(
-    floor(scene.originX * toPicture).toInt(),
-    floor(scene.originY * toPicture).toInt(),
-    ceil((scene.originX + width) * toPicture).toInt(),
-    ceil((scene.originY + height) * toPicture).toInt(),
+    floor(scene.originX * toPart).toInt(),
+    floor(scene.originY * toPart).toInt(),
+    ceil((scene.originX + width) * toPart).toInt(),
+    ceil((scene.originY + height) * toPart).toInt(),
   )
 }
 
@@ -259,12 +259,10 @@ private fun DrawScope.drawGround(scene: MapScene) {
 // over the ground, under the shadows
 private fun DrawScope.drawWaterDepth(scene: MapScene) {
   if (scene.waterDepth) {
-    val columns = scene.layer.image.width / SHEET_TILE
-    val rows = scene.layer.image.height / SHEET_TILE
     drawWaterDepth(
       scene.layer.depthMask(),
-      columns,
-      rows,
+      scene.layer.columns,
+      scene.layer.rows,
       scene.tileSize,
       scene.glitterLevel,
       scene.glitterMillis,
@@ -292,8 +290,8 @@ private fun DrawScope.drawBuildingShadows(scene: MapScene) {
 private fun DrawScope.drawCloudShadows(scene: MapScene) {
   if (scene.cloudShadows && scene.shadowLevel > 0f) {
     drawCloudShadows(
-      scene.layer.image.width / SHEET_TILE,
-      scene.layer.image.height / SHEET_TILE,
+      scene.layer.columns,
+      scene.layer.rows,
       scene.tileSize,
       scene.cloudMillis,
       scene.shadowLevel,
@@ -307,14 +305,13 @@ private fun DrawScope.drawHighClouds(scene: MapScene) {
   if (!scene.highClouds) {
     return
   }
-  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
-  val strength = Altitude.strengthOf(scene.tileSize * hypot(device[0], device[3]))
+  val strength = Altitude.strengthOf(onScreen(scene.tileSize).toFloat())
   if (strength > 0f) {
     val tile = scene.tileSize.toFloat()
     drawHighClouds(
       CloudSky(
-        scene.layer.image.width / SHEET_TILE,
-        scene.layer.image.height / SHEET_TILE,
+        scene.layer.columns,
+        scene.layer.rows,
         scene.tileSize,
         scene.cloudMillis,
         scene.shadowLevel,
@@ -330,8 +327,8 @@ private fun DrawScope.drawHighClouds(scene: MapScene) {
 // over the tiles, under the sprites
 private fun DrawScope.drawSmog(scene: MapScene) {
   val smog = scene.smog ?: return
-  val columns = scene.layer.image.width / SHEET_TILE
-  val rows = scene.layer.image.height / SHEET_TILE
+  val columns = scene.layer.columns
+  val rows = scene.layer.rows
   if (scene.smogByShader) {
     drawSmogByShader(smog, columns, rows, scene.tileSize)
   } else {
@@ -345,14 +342,29 @@ private fun DrawScope.drawFlowLines(scene: MapScene, pictures: MapPictures) {
   pictures.flowLines.draw(this, flow, scene.tileSize.toFloat(), scene.flowPhase)
 }
 
+// an earthquake moves each row on its own, which the tile shader cannot
+private val MapScene.isShaken: Boolean
+  get() = rowOffset(0) != 0 || rowOffset(1) != 0
+
+private val MapScene.isDrawnByShader: Boolean
+  get() = tilesByShader && !isShaken
+
+// the shader reads the full atlas at every zoom, so only the chunks need a picture of the size
+private fun DrawScope.fitPicture(scene: MapScene) {
+  if (!scene.isDrawnByShader) {
+    scene.layer.fitTo(onScreen(scene.tileSize))
+  }
+}
+
 // only the chunks in view, so that no other chunk is copied or reaches the GPU
 private fun DrawScope.drawTiles(scene: MapScene, shown: IntRect) {
   val tile = scene.tileSize
-  if (scene.rowOffset(0) == 0 && scene.rowOffset(1) == 0) {
-    if (scene.tilesByShader) {
-      drawTilesByShader(scene)
-      return
-    }
+  val pictured = scene.layer.pictureTile
+  if (scene.isDrawnByShader) {
+    drawTilesByShader(scene)
+    return
+  }
+  if (!scene.isShaken) {
     scene.layer.forEachChunkIn(shown) { chunk, picture ->
       val area = chunk.area
       drawSeamless(
@@ -361,25 +373,25 @@ private fun DrawScope.drawTiles(scene: MapScene, shown: IntRect) {
         scene.scaling,
         srcOffset = IntOffset(area.left, area.top),
         srcSize = IntSize(area.width, area.height),
-        dstOffset = IntOffset(area.left / SHEET_TILE * tile, area.top / SHEET_TILE * tile),
-        dstSize = IntSize(area.width / SHEET_TILE * tile, area.height / SHEET_TILE * tile),
+        dstOffset = IntOffset(area.left / pictured * tile, area.top / pictured * tile),
+        dstSize = IntSize(area.width / pictured * tile, area.height / pictured * tile),
       )
     }
     return
   }
   // the shake moves a row by less than a tile, so a chunk beside the view may come into it
-  val widened = IntRect(shown.left - SHEET_TILE, shown.top, shown.right + SHEET_TILE, shown.bottom)
+  val widened = IntRect(shown.left - pictured, shown.top, shown.right + pictured, shown.bottom)
   scene.layer.forEachChunkIn(widened) { chunk, picture ->
     val area = chunk.area
-    for (row in area.top / SHEET_TILE until area.bottom / SHEET_TILE) {
+    for (row in area.top / pictured until area.bottom / pictured) {
       drawSeamless(
         picture,
         chunk.pictureOrigin,
         scene.scaling,
-        srcOffset = IntOffset(area.left, row * SHEET_TILE),
-        srcSize = IntSize(area.width, SHEET_TILE),
-        dstOffset = IntOffset(area.left / SHEET_TILE * tile + scene.rowOffset(row), row * tile),
-        dstSize = IntSize(area.width / SHEET_TILE * tile, tile),
+        srcOffset = IntOffset(area.left, row * pictured),
+        srcSize = IntSize(area.width, pictured),
+        dstOffset = IntOffset(area.left / pictured * tile + scene.rowOffset(row), row * tile),
+        dstSize = IntSize(area.width / pictured * tile, tile),
       )
     }
   }
@@ -398,7 +410,7 @@ private fun DrawScope.drawPlanned(
       if (planned != CLEAR) {
         val left = x * tile + scene.rowOffset(y)
         val top = y * tile
-        drawGhost(pictures.ghosts.of(planned), left, top, tile, scene)
+        drawGhost(pictures.ghosts.of(planned).shownAt(onScreen(tile)).image, left, top, tile, scene)
         drawOpenSides(preview, x, y, left, top, tile, Color.Black)
         drawOpenSides(preview, x, y, left + 1, top + 1, tile - 2, Color.White)
       }
@@ -439,13 +451,13 @@ private fun DrawScope.drawOpenSides(
 }
 
 /**
- * Where the picture [image] of [sprite], drawn as [pose] says, lies on a map of tiles [tile] pixels
- * large.
+ * Where the [picture] of [sprite], drawn as [pose] says, lies on a map of tiles [tile] pixels
+ * large: it covers as many tiles as it has pixels for, whatever its resolution.
  */
 internal fun spriteArea(
   sprite: SpriteView,
   pose: SpritePose,
-  image: ImageBitmap,
+  picture: GamePicture,
   tile: Int,
 ): IntRect =
   IntRect(
@@ -453,15 +465,17 @@ internal fun spriteArea(
       mapPixels(pose.x() + sprite.offx, tile),
       mapPixels(pose.y() + sprite.offy, tile),
     ),
-    IntSize(mapPixels(image.width, tile), mapPixels(image.height, tile)),
+    IntSize(
+      picture.image.width * tile / picture.tileSize,
+      picture.image.height * tile / picture.tileSize,
+    ),
   )
 
 /** [units] of a sprite in pixels of a map of tiles [tile] pixels large. */
-internal fun mapPixels(units: Int, tile: Int): Int = units * tile / SPRITE_UNITS_PER_TILE
+internal fun mapPixels(units: Int, tile: Int): Int = units * tile / UNITS_PER_TILE
 
 // a place between two units is kept until it is a pixel, so that zoomed in it moves finely
-internal fun mapPixels(units: Float, tile: Int): Int =
-  (units * tile / SPRITE_UNITS_PER_TILE).toInt()
+internal fun mapPixels(units: Float, tile: Int): Int = (units * tile / UNITS_PER_TILE).toInt()
 
 /** Draws with [degrees] of turn clockwise around the middle of [area]. */
 internal fun DrawScope.turned(degrees: Float, area: IntRect, draw: DrawScope.() -> Unit) {
@@ -495,8 +509,10 @@ internal fun DrawScope.drawSprites(
     val area = spriteArea(sprite, pose, image, tile)
     val scale = if (heightScale) SpriteAltitude.scaleOf(pose.altitude()) else 1f
     val turn = pose.turnDegrees()
-    // a picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader does
-    val averaged = calmZoomOut && isZoomedOut(tile)
+    val onScreen = onScreen(tile)
+    // a classic picture that shrinks is averaged by the mipmaps of the GPU, as the tile shader
+    // does; a finer one has an averaged copy of the size on the screen
+    val averaged = calmZoomOut && !image.isAveraged && ZoomOutSampling.samplesPerAxis(onScreen) > 1
     val grown = grownAround(area, scale)
     // the GPU scales a picture that is not drawn plain by linear filtering; no scaled copy is made
     val quality =
@@ -506,11 +522,13 @@ internal fun DrawScope.drawSprites(
         else -> null
       }
     // zoomed in, a shader of its own upscales the picture, as the tile shader does the tiles
-    val draw: DrawScope.(ImageBitmap, Float) -> Unit =
-      if (smoothPixelArt && isZoomedIn(tile)) {
-        { picture, alpha -> drawUpscaled(picture, grown.topLeft, grown.size, alpha) }
+    val draw: DrawScope.(GamePicture, Float) -> Unit =
+      if (smoothPixelArt && UpscaleChoice.isUpscaledAt(onScreen, image.tileSize)) {
+        { picture, alpha -> drawUpscaled(picture.image, grown.topLeft, grown.size, alpha) }
       } else {
-        { picture, alpha -> drawSpriteImage(picture, grown, scaling, quality, alpha) }
+        { picture, alpha ->
+          drawSpriteImage(picture.shownAt(onScreen).image, grown, scaling, quality, alpha)
+        }
       }
     // the tints of the tile atlas: those of the phases of the day light, else the one of the map
     val from = if (light == null) tint else DayLight.tintOf(light.from())
@@ -546,19 +564,6 @@ private fun DrawScope.drawSpriteImage(
     alpha = alpha,
     filterQuality = quality,
   )
-}
-
-// whether tiles of [tile] pixels of the map are smaller than 16 pixels of the screen, which the
-// display and the zoom of the map scale the canvas to
-private fun DrawScope.isZoomedOut(tile: Int): Boolean {
-  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
-  return ZoomOutSampling.samplesPerAxis(tile * hypot(device[0], device[3]).toDouble()) > 1
-}
-
-// whether tiles of [tile] pixels of the map are large enough on the screen for the upscaler
-private fun DrawScope.isZoomedIn(tile: Int): Boolean {
-  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
-  return UpscaleChoice.isUpscaledAt(tile * hypot(device[0], device[3]).toDouble())
 }
 
 /** [area] scaled by [scale] around its middle. */
@@ -630,7 +635,10 @@ private fun DrawScope.fill(color: Color, left: Int, top: Int, width: Int, height
 
 // over the night lights and the mirror, under the sprites; a map without a bounce costs nothing
 private fun DrawScope.drawBounces(scene: MapScene) {
-  scene.bounces?.forEachBounce { x, y, width, height, scale ->
+  val bounces = scene.bounces ?: return
+  // before a bounce scales the tiles, or the picture would change its size back and forth
+  fitPicture(scene)
+  bounces.forEachBounce { x, y, width, height, scale ->
     drawBounce(scene, IntRect(x, y, x + width, y + height), scale)
   }
 }
@@ -642,15 +650,16 @@ private fun DrawScope.drawBounce(scene: MapScene, area: IntRect, scale: Float) {
   val pivot = Offset((area.left + area.right) * tile / 2f, (area.top + area.bottom) * tile / 2f)
   val halfWidth = area.width * tile * scale / 2
   val halfHeight = area.height * tile * scale / 2
+  val pictured = scene.layer.pictureTile
   clipRect(pivot.x - halfWidth, pivot.y - halfHeight, pivot.x + halfWidth, pivot.y + halfHeight) {
     scale(scale, pivot) {
       drawTiles(
         scene,
         IntRect(
-          area.left * SHEET_TILE,
-          area.top * SHEET_TILE,
-          area.right * SHEET_TILE,
-          area.bottom * SHEET_TILE,
+          area.left * pictured,
+          area.top * pictured,
+          area.right * pictured,
+          area.bottom * pictured,
         ),
       )
     }

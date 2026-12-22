@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import micropolisj.presentation.client.maplook.light.Altitude
 import micropolisj.presentation.client.maplook.light.CloudDrift
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
@@ -40,7 +40,7 @@ internal class CloudSky(
  * to its box.
  */
 internal fun DrawScope.drawHighClouds(sky: CloudSky) {
-  val s = sky.tileSize / SHEET_TILE.toFloat()
+  val s = sky.tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(highCloudEffect)
   builder.uniform(
     "offset",

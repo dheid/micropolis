@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.IntOffset
 import java.util.Random
 import micropolisj.foundation.map.TileConstants.FOUNTAIN
 import micropolisj.gameplay.City
+import micropolisj.presentation.compose.map.tile.CHUNK_TILES
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

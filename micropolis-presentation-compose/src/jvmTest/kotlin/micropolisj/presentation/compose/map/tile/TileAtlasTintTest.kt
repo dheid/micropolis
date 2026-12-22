@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.map.tile
 
 import androidx.compose.ui.graphics.toPixelMap
 import java.util.Random
@@ -9,6 +9,10 @@ import micropolisj.gameplay.City
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.map.TILE
+import micropolisj.presentation.compose.map.TINT_GREEN
+import micropolisj.presentation.compose.map.layerOf
+import micropolisj.presentation.compose.map.riverTint
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -19,7 +23,7 @@ class TileAtlasTintTest {
     layerOf(City(Random(7)))
     val atlas = TileAtlas(frames, TileSheets(), tint)
     val origin = atlas.origin(frames.tileNumber(cell.code))
-    return atlas.image.toPixelMap(origin.x, origin.y, SHEET_TILE, SHEET_TILE).buffer
+    return atlas.image.toPixelMap(origin.x, origin.y, TILE, TILE).buffer
   }
 
   @Test

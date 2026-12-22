@@ -104,6 +104,7 @@ internal fun shadedMap(
   builder.child("atlasTo", atlasShader)
   builder.child("soft", numbersShader)
   builder.uniform("scale", scale, scale)
+  builder.uniform("tileSize", CELL.toFloat())
   builder.uniform("mapSize", (mapColumns * CELL).toFloat(), (rows * CELL).toFloat())
   builder.uniform("atlasColumns", atlasColumns.toFloat())
   builder.uniform("sharp", sharp)

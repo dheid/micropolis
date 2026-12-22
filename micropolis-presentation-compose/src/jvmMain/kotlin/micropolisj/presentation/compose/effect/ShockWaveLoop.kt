@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.ShockWave
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 
 private const val WAVE_MILLIS = 600
 
@@ -67,8 +67,8 @@ private suspend fun runWave(
     val tile = view.tileSize * pixelScale
     val center =
       Offset(
-        (place.x * view.tileSize / SHEET_TILE - view.originX) * pixelScale,
-        (place.y * view.tileSize / SHEET_TILE - view.originY) * pixelScale,
+        (place.x * view.tileSize / UNITS_PER_TILE - view.originX) * pixelScale,
+        (place.y * view.tileSize / UNITS_PER_TILE - view.originY) * pixelScale,
       )
     draw(
       WaveShape(

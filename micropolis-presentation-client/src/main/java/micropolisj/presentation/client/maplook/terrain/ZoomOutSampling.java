@@ -22,6 +22,9 @@ public final class ZoomOutSampling {
 
   private static final int PAIR = 2;
 
+  // a display scale such as 1.1 leaves a whole size a little below itself
+  private static final double ROUNDING = 0.001;
+
   private ZoomOutSampling() {}
 
   /**
@@ -34,6 +37,24 @@ public final class ZoomOutSampling {
       return 1;
     }
     return tileSizeOnScreen >= HALF_DETAIL_TILE ? PAIR : MAX_SAMPLES;
+  }
+
+  /**
+   * The number of samples per axis for a picture with {@code pictureTile} pixels for a tile: the
+   * same for the same number of its pixels under a pixel of the screen.
+   */
+  public static int samplesPerAxis(double tileSizeOnScreen, int pictureTile) {
+    return samplesPerAxis(tileSizeOnScreen * FULL_DETAIL_TILE / pictureTile);
+  }
+
+  /**
+   * The edge of a tile in the copy of a picture with {@code pictureTile} pixels for a tile that is
+   * drawn for tiles {@code tileSizeOnScreen} screen pixels wide without the shader: never more than
+   * the screen shows, so that drawing it leaves no pixel out.
+   */
+  public static int copyTile(double tileSizeOnScreen, int pictureTile) {
+    checkArgument(tileSizeOnScreen > 0, "The tile size must be positive: %s", tileSizeOnScreen);
+    return Math.clamp((long) Math.floor(tileSizeOnScreen + ROUNDING), 1, pictureTile);
   }
 
   /** How many points the shader reads for one screen pixel: the square of the samples per axis. */

@@ -1,10 +1,11 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.map.tile
 
 import androidx.compose.ui.graphics.toPixelMap
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -15,7 +16,7 @@ class CarlessAtlasTest {
 
   private fun pictureOf(atlas: TileAtlas, cell: Int): List<Int> {
     val origin = atlas.origin(frames.tileNumber(cell))
-    val pixels = atlas.image.toPixelMap(origin.x, origin.y, SHEET_TILE, SHEET_TILE)
+    val pixels = atlas.image.toPixelMap(origin.x, origin.y, TILE, TILE)
     return pixels.buffer.toList()
   }
 

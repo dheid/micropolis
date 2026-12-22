@@ -1,8 +1,8 @@
 package micropolisj.presentation.compose.effect
 
 /**
- * Lets the brightness and the hue of natural ground drift over patches `patch` sheet pixels wide:
- * two octaves of value noise over the position on the map, never over the time or the scroll
+ * Lets the brightness and the hue of natural ground drift over patches `patch` sixteenths of a tile
+ * wide: two octaves of value noise over the position on the map, never over the time or the scroll
  * offset, so the patches stay where they are. `mask` has one pixel per tile, its alpha 1 on mask
  * ground, and the GPU's linear filtering fades the effect out toward roads and buildings. The
  * result is a gray of 0.5 that moves by at most `light` in brightness and `hue` toward yellow or

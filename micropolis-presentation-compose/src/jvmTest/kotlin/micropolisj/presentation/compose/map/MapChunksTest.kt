@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage
 import java.util.Random
 import micropolisj.foundation.map.TileConstants.FOUNTAIN
 import micropolisj.gameplay.City
+import micropolisj.presentation.compose.map.tile.CHUNK_TILES
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -39,7 +40,7 @@ class MapChunksTest {
   @Test
   fun `the chunks cover the whole map once`() {
     assertThat(layer.chunks.sumOf { it.area.width * it.area.height })
-      .isEqualTo(layer.city.tiles().width * layer.city.tiles().height * SHEET_TILE * SHEET_TILE)
+      .isEqualTo(layer.city.tiles().width * layer.city.tiles().height * TILE * TILE)
   }
 
   @Test

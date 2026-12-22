@@ -58,6 +58,8 @@ import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
 import micropolisj.presentation.compose.motion.FrameCountingSource
 import micropolisj.presentation.compose.motion.HeatHazeEffect
+import micropolisj.presentation.compose.motion.PlantPicture
+import micropolisj.presentation.compose.motion.RotorImages
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -227,7 +229,12 @@ constructor(
     get() = shownPictures
 
   private fun picturesOf(set: GraphicsSet): MapPictures =
-    MapPictures(SpriteImages(set), GhostTiles(frames, TileSheets(set)))
+    MapPictures(
+      SpriteImages(set),
+      GhostTiles(frames, TileSheets(set)),
+      rotors = RotorImages(set),
+      plant = PlantPicture(set),
+    )
 
   /** The particles that lie over the map; none are drawn without one. */
   public var particles: ParticleSource? by mutableStateOf(null)

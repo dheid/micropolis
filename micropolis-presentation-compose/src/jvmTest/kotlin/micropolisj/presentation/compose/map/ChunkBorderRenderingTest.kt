@@ -46,8 +46,8 @@ class ChunkBorderRenderingTest {
             scaling,
             dstSize =
               IntSize(
-                image.width / SHEET_TILE * ZOOMED_TILE,
-                image.height / SHEET_TILE * ZOOMED_TILE,
+                image.width / TILE * ZOOMED_TILE,
+                image.height / TILE * ZOOMED_TILE,
               ),
           )
         }

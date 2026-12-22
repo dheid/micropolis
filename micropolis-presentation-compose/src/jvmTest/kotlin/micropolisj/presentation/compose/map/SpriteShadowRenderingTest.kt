@@ -39,7 +39,7 @@ private fun brightness(image: BufferedImage, at: Point): Int {
  */
 private fun underTheShadowEdge(): Point {
   registerGraphics()
-  val picture: ImageBitmap = checkNotNull(SpriteImages().frame(SpriteKind.COP, 0))
+  val picture: ImageBitmap = checkNotNull(SpriteImages().frame(SpriteKind.COP, 0)).image
   val pixels = picture.toPixelMap()
   val lowest =
     (picture.height - 1 downTo 0)

@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -40,7 +40,7 @@ internal fun DrawScope.drawWaterDepth(
   glitterLevel: Float,
   millis: Int,
 ) {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(depthEffect)
   builder.child(
     "water",

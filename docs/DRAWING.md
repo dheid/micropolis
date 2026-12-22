@@ -143,6 +143,12 @@ are drawn with pxl in [`tools/art/`](../tools/art/); perspective, colors and too
 missing, so the set can be delivered file by file. A file keeps the name and the layout of its classic file, because
 `graphics/tiles.rc` addresses the cells by position.
 
+A set says in `GraphicsSet.tileSize` how many pixels its pictures have for a tile, 16 or 32; at 32 every tile sheet and
+every sprite (the blades of `rotor.png` too) is exactly twice as wide and high as the classic one. A sprite covers the
+same part of the map in both. A classic picture that stands in is enlarged without smoothing. The map averages a set of
+32 pixels where the screen shows fewer, so a line of one pixel gets paler when the player zooms out but does not break.
+The sizes below are those of the classic files.
+
 |                                                 Group                                                  |                                                                        Content                                                                        |
 |--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `terrain.png`, 16 × 1024                                                                               | earth, 3 kinds of water, 16 shores, 17 forest and forest edges, 4 woods, 4 rubble, 4 flood, 4 radiation, 8 frames of fire                             |

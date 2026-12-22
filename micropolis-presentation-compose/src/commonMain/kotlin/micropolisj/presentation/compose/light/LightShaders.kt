@@ -124,7 +124,7 @@ internal const val BUILDING_SHADOW_SHADER =
 
 /**
  * The contact shadows: a narrow soft shade at the foot of everything that stands up and along the
- * water's edge, for a pixel of the map (16 to a tile). The foot of a building is square, so it is
+ * water's edge, for a pixel of the tile pictures. The foot of a building is square, so it is
  * decided by tiles: it compares the tile of the pixel with the eight around it, by the heights of
  * the child `ground` (one pixel per tile, the height as alpha), and shades the pixel by how much
  * higher a neighbor is, `fullAt` of the height giving the full `maxShade`, and by how close the
@@ -177,7 +177,7 @@ internal const val CONTACT_SHADE_SHADER =
 
   // whether water or a shore is within a tile of the pixel, so that every other pixel need not look
   bool nearWater(float2 pixel) {
-    float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0);
+    float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / tileSize);
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
         float surface = mod(
@@ -196,7 +196,7 @@ internal const val CONTACT_SHADE_SHADER =
     if (!nearWater(pixel) || drawnWet(pixel)) {
       return 0.0;
     }
-    float far = reach * 16.0;
+    float far = reach * tileSize;
     for (int ring = 1; ring <= 4; ring++) {
       float radius = far * float(ring) / 5.0;
       for (int point = 0; point < 8; point++) {
@@ -211,7 +211,7 @@ internal const val CONTACT_SHADE_SHADER =
   }
 
   half4 main(float2 position) {
-    float2 here = position / 16.0;
+    float2 here = position / tileSize;
     float2 cell = floor(here);
     float darkest = max(footShade(cell, here - cell), edgeShade(floor(position)));
     return half4(0.0, 0.0, 0.0, half(max(darkest, shadow.eval(position).a * shadowOn)));

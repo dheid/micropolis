@@ -1,6 +1,5 @@
 package micropolisj.presentation.compose
 
-import androidx.compose.ui.graphics.ImageBitmap
 import java.util.concurrent.ConcurrentHashMap
 import micropolisj.presentation.client.maplook.GraphicsSet
 
@@ -9,9 +8,16 @@ import micropolisj.presentation.client.maplook.GraphicsSet
  * Any thread may ask, because the atlases of the light of the day are built in the background.
  */
 public class TileSheets(internal val set: GraphicsSet = GraphicsSet.classic()) {
-  private val sheets = ConcurrentHashMap<String, ImageBitmap>()
+  private val sheets = ConcurrentHashMap<String, GamePicture>()
 
-  /** The sheet [name], for example `roads`. */
-  public fun sheet(name: String): ImageBitmap =
-    sheets.computeIfAbsent(name) { loadGameImage(set, "tiles", "$name.png") }
+  /** The edge of a tile that is drawn from these sheets with all their pixels. */
+  internal val tileSize: Int
+    get() = set.tileSize
+
+  /**
+   * The sheet [name], for example `roads`; a classic one that stands in has fewer pixels for a tile
+   * than the [set].
+   */
+  internal fun sheet(name: String): GamePicture =
+    sheets.computeIfAbsent(name) { loadGamePicture(set, "tiles", "$name.png") }
 }

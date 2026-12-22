@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import micropolisj.presentation.client.maplook.light.BuildingShadow
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
@@ -38,7 +38,7 @@ internal fun buildingShadowShader(heights: HeightPicture, level: Float, matrix: 
  * map must clip to its box.
  */
 internal fun DrawScope.drawBuildingShadows(heights: HeightPicture, tileSize: Int, level: Float) {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val paint =
     Paint().apply {
       isAntiAlias = false

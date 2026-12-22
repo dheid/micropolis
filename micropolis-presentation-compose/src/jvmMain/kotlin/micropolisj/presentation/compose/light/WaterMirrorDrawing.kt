@@ -2,7 +2,7 @@ package micropolisj.presentation.compose.light
 
 import micropolisj.presentation.client.maplook.light.NightLights
 import micropolisj.presentation.client.maplook.light.WaterMirror
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -34,7 +34,7 @@ internal fun waterMirrorShader(
   level: Float,
   millis: Int,
 ): Shader {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(waterMirrorEffect)
   builder.child("lights", lights.shader())
   builder.child(

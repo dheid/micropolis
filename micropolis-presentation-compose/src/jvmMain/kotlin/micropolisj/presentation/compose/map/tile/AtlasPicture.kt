@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.map.tile
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -11,31 +11,28 @@ import androidx.compose.ui.unit.LayoutDirection
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.IntBuffer
-import micropolisj.foundation.map.TileConstants.DIRT
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.RoadLanes
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTile
+import micropolisj.presentation.compose.map.tile.TileAtlas.Companion.COLUMNS
 
-/**
- * All tiles of the game in one unchangeable picture: the tile with the number n at column n % 32
- * and row n / 32, [SHEET_TILE] pixels each, recolored by the tint.
- */
-internal class TileAtlas(
-  frames: TileFrames,
-  sheets: TileSheets,
-  tint: TileTint,
-  withoutCars: Boolean = false,
+private const val COLOR_MASK = 0x00FFFFFF
+
+/** Draws the picture of a [TileAtlas] from the [sheets], with or without the cars on the roads. */
+internal class AtlasPicture(
+  private val frames: TileFrames,
+  private val sheets: TileSheets,
+  private val withoutCars: Boolean,
 ) {
-  val image: ImageBitmap
-  private val tileCount = frames.tileCount
+  private val edge = sheets.tileSize
 
-  init {
+  /** The unchangeable picture of every tile in its cell, recolored by [tint]. */
+  fun drawn(tint: TileTint): ImageBitmap {
     val rows = (frames.tileCount + COLUMNS - 1) / COLUMNS
-    val bitmap = ImageBitmap(COLUMNS * SHEET_TILE, rows * SHEET_TILE)
-    val pictures = picturesByNumber(frames, withoutCars)
+    val bitmap = ImageBitmap(COLUMNS * edge, rows * edge)
     CanvasDrawScope().draw(
       Density(1f),
       LayoutDirection.Ltr,
@@ -44,24 +41,25 @@ internal class TileAtlas(
     ) {
       for (number in 0 until frames.tileCount) {
         val column = number % COLUMNS
-        drawTile(pictures[number], frames, sheets, SHEET_TILE, column, number / COLUMNS)
+        drawTile(pictureOf(number), frames, sheets, edge, column, number / COLUMNS)
       }
     }
     if (tint !== TileTints.none()) {
-      recolor(bitmap, frames, tint)
+      recolor(bitmap, tint)
     }
     // an unchangeable picture keeps its texture on the GPU instead of being uploaded every frame
     bitmap.asSkiaBitmap().setImmutable()
-    image = bitmap
+    return bitmap
   }
 
-  private fun recolor(bitmap: ImageBitmap, frames: TileFrames, tint: TileTint) {
+  private fun recolor(bitmap: ImageBitmap, tint: TileTint) {
     val skia = bitmap.asSkiaBitmap()
     val bytes = checkNotNull(skia.readPixels()) { "The atlas has no pixels" }
     // a pixel is four bytes in the order BGRA, so a little-endian int is its ARGB value
     val pixels = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
     for (number in 0 until frames.tileCount) {
-      recolorTile(pixels, bitmap.width, origin(number), number, tint)
+      val origin = IntOffset(number % COLUMNS * edge, number / COLUMNS * edge)
+      recolorTile(pixels, bitmap.width, origin, number, tint)
     }
     check(skia.installPixels(bytes)) { "The atlas takes no pixels" }
   }
@@ -74,8 +72,8 @@ internal class TileAtlas(
     cell: Int,
     tint: TileTint,
   ) {
-    for (y in origin.y until origin.y + SHEET_TILE) {
-      for (x in origin.x until origin.x + SHEET_TILE) {
+    for (y in origin.y until origin.y + edge) {
+      for (x in origin.x until origin.x + edge) {
         val argb = pixels[y * width + x]
         val color = tint.colorOf(cell, argb) and COLOR_MASK
         pixels.put(y * width + x, argb and COLOR_MASK.inv() or color)
@@ -83,30 +81,7 @@ internal class TileAtlas(
     }
   }
 
-  // the tile whose picture each slot shows: a road with traffic shows its plain road without cars
-  private fun picturesByNumber(frames: TileFrames, withoutCars: Boolean): IntArray {
-    val pictures = IntArray(frames.tileCount) { it }
-    if (withoutCars) {
-      for (number in pictures.indices) {
-        pictures[number] = RoadLanes.withoutCars(number)
-      }
-    }
-    return pictures
-  }
-
-  /**
-   * The top left pixel of the tile with [number] in [image]; that of dirt for a number above all
-   * tiles.
-   */
-  fun origin(number: Int): IntOffset {
-    val shown = if (number < tileCount) number else DIRT.code
-    return IntOffset(shown % COLUMNS * SHEET_TILE, shown / COLUMNS * SHEET_TILE)
-  }
-
-  companion object {
-    /** The number of tiles in a row of the picture. */
-    const val COLUMNS = 32
-
-    private const val COLOR_MASK = 0x00FFFFFF
-  }
+  // the tile whose picture a cell shows: a road with traffic shows its plain road without cars
+  private fun pictureOf(number: Int): Int =
+    if (withoutCars) RoadLanes.withoutCars(number) else number
 }

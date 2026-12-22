@@ -235,7 +235,7 @@ micropolisj
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
-    │   ├── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it), ZoomOutSampling (how many points per axis the tile shader averages for tiles smaller than 16 screen pixels), FrameBlend and StepClock (which loops blend into their next image, and how far a map is into the step it is in) (sub-package of maplook, which is full)
+    │   ├── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it), ZoomOutSampling (how many points per axis the tile shader averages for tiles smaller on the screen than in their picture, and how large an averaged copy is), PixelAverage (makes a picture smaller by the mean of its light), FrameBlend and StepClock (which loops blend into their next image, and how far a map is into the step it is in) (sub-package of maplook, which is full)
     │   └── title         the title screen behind the welcome dialog: TitleCity (the sample city Berlin), TitleTour (the slow closed path of the view, `TILES_PER_SECOND` = 0.5), TitleDrift (when the view drifts: GPU, no reduced motion, no battery saving, watched)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into a `GameWindow`, on screen the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
@@ -246,7 +246,8 @@ micropolisj
     │                     light (LightAtlases: the tiles in the light of each phase of the day; MapLights: all added lights in one pass; the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),
     │                     flow (the flow lines along busy roads of the traffic map: FlowPicture, FlowShading and TrafficMapWatch, which tells the large
     │                     map whether the small map shows the traffic map),
-    │                     route (the route of the trips of the queried zone over the map: RoutePath, built when the answer changes, and drawRoute, #1279)
+    │                     route (the route of the trips of the queried zone over the map: RoutePath, built when the answer changes, and drawRoute, #1279),
+    │                     map.tile (the pictures of the tiles in the resolution of the graphics set: TileAtlas, all tiles in one picture, and MapPicture with its MapChunks, the map drawn from it without the tile shader)
     ├── playtest          micropolis-presentation-playtest: headless session driven by JSON commands, with checks that
     │   │                 report findings and replays their report folders (docs/PLAYTESTING.md); the parent holds the
     │   │                 session, its city and the classes that carry out the commands
@@ -264,7 +265,7 @@ micropolisj
     └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)
 micropolis-foundation/src/main/resources
 ├── graphics/tiles.rc     tile definitions, read through `TileRecipe`
-└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends), and a folder per further graphics set (`GraphicsSet`) with the files it replaces; the directory name is no Java package, so that the module path does not hide it from other modules
+└── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends), and a folder per further graphics set (`GraphicsSet`, whose tiles have 16 or 32 pixels) with the files it replaces; the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/scenario/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-presentation-client/src/main/resources
