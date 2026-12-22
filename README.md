@@ -324,7 +324,7 @@ on the map and the power grid. **Explain Problems** in the settings switches thi
 
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
-to do about each. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.
+to do about each. In the modern mode it also says what is good about a place for a home or shop (close to the center, water, trees or parks nearby). The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city

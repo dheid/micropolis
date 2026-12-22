@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 /** The card of a query closes with the next action of the player, not with looking around. */
 class ZoneQueryBoardClosingTest {
   private final ZoneQueryBoard board = new ZoneQueryBoard();
-  private final ZoneAnswer answer = new ZoneAnswer(1, 2, "Park", List.of(), List.of(), List.of());
+  private final ZoneAnswer answer =
+      new ZoneAnswer(1, 2, "Park", List.of(), List.of(), List.of(), List.of());
 
   @Test
   void anActionOfThePlayerClosesTheCard() {
@@ -41,7 +42,7 @@ class ZoneQueryBoardClosingTest {
   @Test
   void aNewQueryReplacesTheCard() {
     board.show(answer);
-    ZoneAnswer next = new ZoneAnswer(3, 4, "Road", List.of(), List.of(), List.of());
+    ZoneAnswer next = new ZoneAnswer(3, 4, "Road", List.of(), List.of(), List.of(), List.of());
     board.show(next);
 
     assertThat(board.answer()).contains(next);

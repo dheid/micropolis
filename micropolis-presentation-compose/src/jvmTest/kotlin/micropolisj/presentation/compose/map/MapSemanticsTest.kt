@@ -52,6 +52,7 @@ class MapSemanticsTest {
         java.util.List.of(ZoneLevel("Crime", "Safe", 1, true)),
         java.util.List.of(),
         java.util.List.of(),
+        java.util.List.of(),
       )
     }
   }

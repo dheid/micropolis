@@ -14,6 +14,7 @@ import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.overlay.PlaceStrengths;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
 import micropolisj.gameplay.route.RoadlessZones;
@@ -23,6 +24,7 @@ import micropolisj.gameplay.route.TripSource;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
+import micropolisj.gameplay.view.ZoneStrength;
 
 /** Answers the query tool: what stands on a tile, how its surroundings rate and why. */
 final class ZoneStatusQuery implements ZoneQuery {
@@ -71,6 +73,7 @@ final class ZoneStatusQuery implements ZoneQuery {
   private final ZoneCauses causes;
   private final CitySettings settings;
   private final TripRoute tripRoute;
+  private final PlaceStrengths strengths;
 
   ZoneStatusQuery(CityMap map, OverlayScans scans, DemandView demand, CitySettings settings) {
     this.map = map;
@@ -85,6 +88,8 @@ final class ZoneStatusQuery implements ZoneQuery {
             settings,
             new TripCheck(map, settings));
     tripRoute = new TripRoute(map, scans, settings);
+    strengths =
+        new PlaceStrengths(map, scans.getViews().center(), scans.getCenterTrust(), settings);
   }
 
   @Override
@@ -118,6 +123,7 @@ final class ZoneStatusQuery implements ZoneQuery {
     }
     zs.setRoute(routeAt(xpos, ypos));
     zs.setCauses(causes.causesAt(xpos, ypos));
+    zs.setStrengths(strengthsAt(xpos, ypos));
     return zs;
   }
 
@@ -140,6 +146,22 @@ final class ZoneStatusQuery implements ZoneQuery {
     TileSpec spec = Tiles.require(tile);
     return tripRoute.from(
         source.get(), xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
+  }
+
+  /**
+   * What is good about the place of a home or shop, which grow by the land value; empty for any
+   * other tile and in the classic mode.
+   */
+  private List<ZoneStrength> strengthsAt(int xpos, int ypos) {
+    int tile = map.getTile(xpos, ypos);
+    Optional<ZoneType> source = TripSource.sourceOf(tile);
+    if (settings.getOptions().mode() != GameMode.MODERN
+        || source.isEmpty()
+        || source.get() == ZoneType.INDUSTRIAL) {
+      return List.of();
+    }
+    TileSpec spec = Tiles.require(tile);
+    return strengths.strengthsAt(xpos - spec.getOwnerOffsetX(), ypos - spec.getOwnerOffsetY());
   }
 
   /** The visits level of the zone of the tile, from the visits that drive its growth. */

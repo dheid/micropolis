@@ -95,7 +95,7 @@ internal fun QueryOverlay(board: ZoneQueryBoard, view: ViewSnapshot, pixelScale:
 
 /**
  * The card of [answer]: the building as its title, then its levels, each with a meter, and below
- * them the causes of what is wrong with what to do about them.
+ * them the causes of what is wrong with what to do about them and what is good about the place.
  */
 @Composable
 internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -127,6 +127,9 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
       if (answer.explanations().isNotEmpty()) {
         Explanations(answer.explanations())
       }
+      if (answer.strengths().isNotEmpty()) {
+        Strengths(answer.strengths())
+      }
     }
   }
 }
@@ -152,6 +155,23 @@ private fun Explanations(explanations: List<ZoneExplanation>) {
         style = MicropolisTheme.type.caption,
       )
     }
+  }
+}
+
+/** What is good about the place, so that the player knows what to look for elsewhere. */
+@Composable
+private fun Strengths(strengths: List<String>) {
+  val spacing = MicropolisTheme.spacing
+  Column(
+    Modifier.padding(end = spacing.s, top = spacing.xs).testTag("query.strengths"),
+    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+  ) {
+    Text(
+      guiText("query.strengths"),
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      style = MicropolisTheme.type.caption,
+    )
+    strengths.forEach { Text(it, style = MicropolisTheme.type.body) }
   }
 }
 

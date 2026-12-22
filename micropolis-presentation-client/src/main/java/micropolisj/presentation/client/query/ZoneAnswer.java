@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.gameplay.view.TrafficCourse;
@@ -14,7 +15,7 @@ import micropolisj.presentation.client.text.LocalizedBundle;
 
 /**
  * What the query tool found at a place: the building as the title, its levels and, where something
- * is wrong, the causes with what to do about them.
+ * is wrong, the causes with what to do about them, and what is good about it.
  *
  * @param x the column of the place that was queried
  * @param y its row
@@ -23,6 +24,8 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  *     and the traffic where the modern mode rates them
  * @param explanations the causes of what is wrong at the place, the most important first; empty
  *     where nothing is wrong or the player switched the explanations off
+ * @param strengths what is good about the place for its zone; empty where nothing is or the player
+ *     switched the explanations off
  * @param route the tiles the trips of a zone drive now, from the road beside the zone to the one
  *     beside the destination; empty where the zone has none
  */
@@ -32,6 +35,7 @@ public record ZoneAnswer(
     String title,
     List<ZoneLevel> levels,
     List<ZoneExplanation> explanations,
+    List<String> strengths,
     List<CityLocation> route) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
@@ -42,6 +46,7 @@ public record ZoneAnswer(
   public ZoneAnswer {
     levels = List.copyOf(levels);
     explanations = List.copyOf(explanations);
+    strengths = List.copyOf(strengths);
     route = List.copyOf(route);
   }
 
@@ -57,6 +62,7 @@ public record ZoneAnswer(
         title,
         levelsOf(zone),
         options.explanations() ? explanationsOf(zone) : List.of(),
+        options.explanations() ? strengthsOf(zone) : List.of(),
         zone.getRoute());
   }
 
@@ -80,7 +86,7 @@ public record ZoneAnswer(
 
   /**
    * The answer as one text for a screen reader, which cannot see the card: the building, each level
-   * and the causes with what to do about them.
+   * the causes with what to do about them and what is good about the place.
    */
   public String spoken() {
     String spokenLevels =
@@ -92,7 +98,11 @@ public record ZoneAnswer(
             .map(explanation -> explanation.cause() + " " + explanation.action())
             .collect(Collectors.joining(" "));
     String withLevels = title + ". " + spokenLevels + spokenRoute();
-    return spokenCauses.isEmpty() ? withLevels : withLevels + ". " + spokenCauses;
+    String remarks =
+        Stream.concat(Stream.of(spokenCauses), strengths.stream())
+            .filter(remark -> !remark.isEmpty())
+            .collect(Collectors.joining(" "));
+    return remarks.isEmpty() ? withLevels : withLevels + ". " + remarks;
   }
 
   private String spokenRoute() {
@@ -109,6 +119,12 @@ public record ZoneAnswer(
         .map(cause ->
             new ZoneExplanation(
                 label("query.cause." + cause.name()), label("query.action." + cause.name())))
+        .toList();
+  }
+
+  private static List<String> strengthsOf(ZoneStatus zone) {
+    return zone.getStrengths().stream()
+        .map(strength -> label("query.strength." + strength.name()))
         .toList();
   }
 
