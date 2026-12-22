@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
  * at most 64 rules fit.
  */
 @RequiredArgsConstructor
+// One constant per rule, and a new rule always adds one: the rules are one closed set, stored as
+// the bits of one number and listed by values(), so splitting the enum would only split that set.
+@SuppressWarnings("PMD.ExcessivePublicCount")
 public enum CityRule {
   /** Roads and rails that a power line crosses decay like the others and leave the line (#438). */
   DECAYING_POWER_CROSSINGS(0),
@@ -18,6 +21,12 @@ public enum CityRule {
 
   /** An earthquake opens a notice with its place, like the other disasters (#492). */
   EARTHQUAKE_NOTICE(2),
+
+  /**
+   * Ships turn back where they cannot go on and aircraft pass each other, so that a crash is only
+   * caused by a monster, a tornado or the Disasters menu (#1410).
+   */
+  CAREFUL_PILOTS(43),
 
   /** Pollution falls smoothly with the distance from its source (#403). */
   GAUSSIAN_POLLUTION(3),
@@ -74,8 +83,17 @@ public enum CityRule {
   /** Every seaport lifts the demand for industry and every airport that for commerce (#1322). */
   PORT_TRADE(15),
 
+  /**
+   * Only a seaport that touches water brings trade; needs {@link #PORT_TRADE}. An inland seaport
+   * still lifts the cap of industry (#1399).
+   */
+  SEA_TRADE_NEEDS_WATER(36),
+
   /** A hospital and a church needed together take separate plots; the church waits (#1310). */
   SEPARATE_SERVICE_PLOTS(17),
+
+  /** A hospital or church disappears only when the city has two too many of it (#1413). */
+  STEADY_SERVICES(41),
 
   /** The problem "housing" follows the demand for homes, not the land value (#1316). */
   HOUSING_FROM_DEMAND(18),
@@ -84,6 +102,9 @@ public enum CityRule {
    * Approval and problem votes follow the score and the severities instead of being rolled (#1321).
    */
   EXACT_SURVEYS(19),
+
+  /** Residents who leave cost the score only the share that left (#1388). */
+  LOSSES_COUNT_BY_SHARE(40),
 
   /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
   FIRE_CONTAINMENT(20),
@@ -103,14 +124,30 @@ public enum CityRule {
    */
   NEAREST_POWER_FIRST(25),
 
+  /**
+   * Every power grid lives on the plants that are connected to it, instead of all grids sharing the
+   * capacity of all plants of the city (#1409). It has an effect only together with {@link
+   * #NEAREST_POWER_FIRST}, because only that walk treats all plants of a grid alike.
+   */
+  SEPARATE_POWER_GRIDS(45),
+
   /** A hospital, a church and a stadium raise the land value around them like woods (#1311). */
   VALUED_PUBLIC_BUILDINGS(23),
+
+  /** A fountain raises the land value around it like a lawn of the park tool (#1397). */
+  FOUNTAINS_ARE_GREEN(44),
 
   /**
    * The center of the city, from which land value and the attraction of shops are measured, moves
    * at most one tile per scan towards the center of mass of the zones (#1312).
    */
   SLOW_CITY_CENTER(26),
+
+  /**
+   * A built-up district is a small center of its own: its land is valued from the zones around it,
+   * also far from the center of the city (#1398).
+   */
+  DISTRICT_CENTERS(46),
 
   /**
    * The unemployment of the city raises the crime of every place by up to 31, so that work for the
@@ -167,7 +204,18 @@ public enum CityRule {
    * A powered full-size home or shop takes, over time, the look that fits its clean land value;
    * only its picture changes (#1380).
    */
-  BUILDINGS_FOLLOW_NEIGHBORHOOD(35);
+  BUILDINGS_FOLLOW_NEIGHBORHOOD(35),
+
+  /**
+   * The citizens complain about taxes only as far as the rate slows the growth of the city (#1387).
+   */
+  FAIR_TAXES_ACCEPTED(38),
+
+  /** An industrial zone grows more readily beside other industrial zones (#1373). */
+  INDUSTRIAL_CLUSTERS(37),
+
+  /** The citizens complain about the pollution where they live, not on empty land (#1386). */
+  POLLUTION_AT_HOMES(42);
 
   @Getter private final int bit;
 }

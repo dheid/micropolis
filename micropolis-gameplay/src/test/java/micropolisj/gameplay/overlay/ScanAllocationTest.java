@@ -56,7 +56,7 @@ class ScanAllocationTest {
   }
 
   @Test
-  void scanningPollutionWithTheGaussianRuleAllocatesNothing() {
+  void scanningPollutionAndLandValueOfAModernCityAllocatesNothing() {
     city.getSettings().setMode(GameMode.MODERN);
     PollutionLandValueScan scan =
         new PollutionLandValueScan(

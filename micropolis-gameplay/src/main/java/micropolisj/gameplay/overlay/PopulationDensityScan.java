@@ -11,11 +11,9 @@ package micropolisj.gameplay.overlay;
 import static micropolisj.foundation.map.TileConstants.COMBASE;
 import static micropolisj.foundation.map.TileConstants.INDBASE;
 import static micropolisj.foundation.map.TileConstants.PORTBASE;
-import static micropolisj.foundation.map.TileConstants.RESCLR;
 import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import static micropolisj.foundation.map.TileConstants.industrialZonePop;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
-import static micropolisj.foundation.map.TileConstants.residentialZonePop;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -154,11 +152,8 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
   }
 
   private int population(int x, int y, char tile) {
-    if (tile == RESCLR) {
-      return cityZones.countHouses(x, y);
-    }
     if (tile < COMBASE) {
-      return residentialZonePop(tile);
+      return HomePollution.residents(cityZones, x, y, tile);
     }
     if (tile < INDBASE) {
       return commercialZonePop(tile) * 8;

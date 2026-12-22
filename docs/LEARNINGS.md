@@ -61,7 +61,14 @@ a general rule, and delete it once it is fixed or no longer true.
   new rule that changes growth or draws can break it – switch that rule off there with a comment (STEADY_ZONES,
   HOUSES_GROW_INTO_BLOCKS, EXACT_SURVEYS are).
 - 2026-12-21 – `set MODERN_MODE` in a playtest turns every rule on, so a playtest cannot measure one rule alone –
-  compare one rule with a headless test that switches only it.
+  compare one rule with a headless test that switches only it, or compare the player JARs of the commits before and
+  after it with the same commands: `load` a sample city, `set MODERN_MODE` off and on, 20 years, several seeds. A run
+  takes 5 seconds. Rules add up: the ten of the third round of milestone 37 raised the population of the 20 inhabited
+  sample cities by 17 % (`DISTRICT_CENTERS` alone by 12 %) and the score from 422 to 535.
+- 2026-12-22 – `switchRule` has no effect in a test city before `setMode(GameMode.MODERN)`, because the classic mode has
+  every rule off – set the mode first.
+- 2026-12-22 – `Sprite.move()` can make a ship that exploded visible again, so a test that moves a sprite many times
+  stops as soon as `isVisible()` is false (`CarefulShipTest`).
 - 2026-12-21 – `CityBudget` starts with a city tax of 7, which the survey counts as a problem – survey tests set
   `setCityTax(0)` first. The population density is always even, so a threshold test uses even values (64 and 66).
 - 2026-12-21 – `PowerGrid.distribute` takes the plants out of the list it is given, and the weekly `PowerGrid.scan`
@@ -399,6 +406,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – PMD `ExcessiveImports` counts static imports too – refer to many enum constants as `CityRule.X`.
 - 2026-12-22 – PMD `TooManyMethods` leaves out `get`, `is`, `has` and `set` methods, but counts those named `can…` –
   name a predicate of a class at the limit `is…` (`GrowthZone` is at the limit).
+- 2026-12-22 – PMD `ExcessivePublicCount` counts the constants of an enum (limit 45), so `CityRule` carries the one
+  justified suppression – a new rule needs none. A public constructor that stores a `CityMap` gets SpotBugs
+  `EI_EXPOSE_REP2`; take the read-only `TileView` instead (`SeparateGrids`).
 - 2026-12-22 – A new rule changes the hit counts of `RulesModelSearchTest` and `RulesSearchTest` when its texts contain
   "fire", the word they search for – run both after adding a rule; `quick-check.sh` of the engine does not.
 

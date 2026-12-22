@@ -37,7 +37,7 @@ final class ScoreAssessment {
     z = penalize(z, demand.getComValve() < LOW_DEMAND);
     z = penalize(z, demand.getIndValve() < LOW_DEMAND);
 
-    z *= growthFactor(cityPop, deltaCityPop);
+    z *= PopulationFactor.factorOf(cityPop, deltaCityPop, city.rules());
     z -= ProblemSurvey.fireSeverity(city.census());
     z -= city.budget().getCityTax();
     z *= poweredShare(city.census());
@@ -65,18 +65,6 @@ final class ScoreAssessment {
       z *= 0.9 + budget.getFireEffect() / 10_000.1;
     }
     return z;
-  }
-
-  private static double growthFactor(int cityPop, int deltaCityPop) {
-    double factor = 1.0;
-    if (deltaCityPop != cityPop) {
-      if (deltaCityPop > 0) {
-        factor = (double) deltaCityPop / cityPop + 1.0;
-      } else if (deltaCityPop < 0) {
-        factor = 0.95 + (double) deltaCityPop / (cityPop - deltaCityPop);
-      }
-    }
-    return factor;
   }
 
   private static double poweredShare(CensusView census) {

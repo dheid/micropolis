@@ -20,6 +20,7 @@ import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.power.PlantCount;
 import micropolisj.gameplay.power.PlantFinder;
+import micropolisj.gameplay.power.SeparateGrids;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
@@ -60,6 +61,11 @@ public final class PowerGrid implements Checkpointed {
 
   private final NearestPowerWalk nearestWalk;
 
+  private final SeparateGrids separateGrids;
+
+  /** The plants of the grid being walked, taken from the listed ones. */
+  private final List<CityLocation> gridPlants = new ArrayList<>();
+
   private int branchCount;
 
   PowerGrid(CityMap map, Census census, CityEvents events, CitySettings settings) {
@@ -71,6 +77,7 @@ public final class PowerGrid implements Checkpointed {
     listed = new boolean[map.getHeight()][map.getWidth()];
     branches = new int[map.getHeight() * map.getWidth() + 1];
     nearestWalk = new NearestPowerWalk(map);
+    separateGrids = new SeparateGrids(map);
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
@@ -133,7 +140,8 @@ public final class PowerGrid implements Checkpointed {
   /**
    * Follows the lines from the given plants, which the walk takes out of the list and out of the
    * marks that list them, so that the scan after an action of the player has plants of its own and
-   * leaves those of the map scan alone.
+   * leaves those of the map scan alone. With {@code SEPARATE_POWER_GRIDS} every grid gets the
+   * capacity of its own plants, and {@code capacity} is not used.
    *
    * @return false if the capacity did not suffice
    */
@@ -142,13 +150,21 @@ public final class PowerGrid implements Checkpointed {
       Arrays.fill(row, false);
     }
 
-    // Note: brownouts are based on total number of power plants, not the number
-    // of powerplants connected to your map.
+    // Note: without SEPARATE_POWER_GRIDS, brownouts are based on total number of power plants,
+    // not the number of powerplants connected to your map.
     int left = capacity;
     branchCount = 0;
 
     if (settings.has(CityRule.NEAREST_POWER_FIRST)) {
-      return nearestWalk.walk(fromPlants, marks, powered, left) >= 0;
+      if (!settings.has(CityRule.SEPARATE_POWER_GRIDS)) {
+        return nearestWalk.walk(fromPlants, marks, powered, left) >= 0;
+      }
+      boolean enough = true;
+      while (!fromPlants.isEmpty()) {
+        int gridCapacity = separateGrids.takeFirstGrid(fromPlants, marks, gridPlants);
+        enough &= nearestWalk.walk(gridPlants, marks, powered, gridCapacity) >= 0;
+      }
+      return enough;
     }
 
     // This is kind of odd algorithm, but I haven't the heart to rewrite it at

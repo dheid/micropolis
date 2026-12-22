@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CensusCounter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CensusTest {
 
@@ -37,6 +39,37 @@ class CensusTest {
   @Test
   void aCityWithMorePeopleThanItsHospitalsServeNeedsOne() {
     census.add(CensusCounter.RESIDENTIAL_POPULATION, 256);
+
+    census.assessNeeds();
+
+    assertThat(census.getNeedHospital()).isEqualTo(1);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1, 0", "2, -1", "3, -2", "4, -2"})
+  void hospitalsAboveDemandAreOneOrTwoTooMany(int hospitals, int need) {
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 256);
+    census.add(CensusCounter.HOSPITAL, hospitals);
+
+    census.assessNeeds();
+
+    assertThat(census.getNeedHospital()).isEqualTo(need);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1, 0", "2, -1", "3, -2", "4, -2"})
+  void churchesAboveDemandAreOneOrTwoTooMany(int churches, int need) {
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 256);
+    census.add(CensusCounter.CHURCH, churches);
+
+    census.assessNeeds();
+
+    assertThat(census.getNeedChurch()).isEqualTo(need);
+  }
+
+  @Test
+  void aCityThatNeedsTwoHospitalsAndHasNoneStillNeedsOne() {
+    census.add(CensusCounter.RESIDENTIAL_POPULATION, 512);
 
     census.assessNeeds();
 

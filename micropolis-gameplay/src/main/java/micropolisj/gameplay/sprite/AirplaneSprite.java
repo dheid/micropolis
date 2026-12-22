@@ -12,6 +12,7 @@ import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -62,7 +63,7 @@ public final class AirplaneSprite extends Sprite implements Checkpointed {
       destY = getRandom().nextInt(getMap().getHeight()) * 16 + 8;
     }
 
-    if (!settings.getOptions().noDisasters()) {
+    if (!settings.getOptions().noDisasters() && !settings.has(CityRule.CAREFUL_PILOTS)) {
       crashIntoAircraft();
     }
 

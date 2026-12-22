@@ -127,6 +127,7 @@ public final class TileConstants {
   public static final char HBRDG2 = 830;
   public static final char HBRDG3 = 831;
   public static final char FOUNTAIN = 840;
+  public static final char LAST_FOUNTAIN_TILE = 843; // the fountain animation: 840 to 843
   public static final char TINYEXP = 860;
   public static final char FOOTBALLGAME1 = 932;
   public static final char FOOTBALLGAME2 = 940;
@@ -342,6 +343,20 @@ public final class TileConstants {
 
     return (tile >= FIRST_HOSPITAL_TILE && tile <= LAST_CHURCH_TILE)
         || (tile >= FIRST_STADIUM_TILE && tile <= LAST_FULL_STADIUM_TILE);
+  }
+
+  /** Tile is one of the four pictures of a fountain of the park tool. */
+  public static boolean isFountain(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return tile >= FOUNTAIN && tile <= LAST_FOUNTAIN_TILE;
+  }
+
+  /** Whether the tile is open water: river, channel or river edge. */
+  public static boolean isWater(int tile) {
+    checkArgument((tile & LOMASK) == tile);
+
+    return tile >= RIVER && tile <= LASTRIVEDGE;
   }
 
   public static boolean isRiverEdge(int tile) {

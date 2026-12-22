@@ -12,10 +12,11 @@ import micropolisj.gameplay.view.CityAverages;
  * The parts of a city the evaluation reads its numbers from.
  *
  * @param census the counts of the last map scan
- * @param averages crime, pollution, land value and traffic over the whole map
+ * @param averages crime, pollution, land value and traffic over the whole map and at the homes
  * @param demand the demand for zones and the population it was computed for
  * @param budget the taxes and how well the services are funded
  * @param cityPopulation the population the advisor counted last, as the player sees it
+ * @param gameLevel the difficulty of the game, from 0 (easy) on
  * @param rules whether a rule of the modern mode is on
  */
 public record CityReadings(
@@ -24,4 +25,5 @@ public record CityReadings(
     DemandView demand,
     BudgetView budget,
     IntSupplier cityPopulation,
+    IntSupplier gameLevel,
     Predicate<CityRule> rules) {}

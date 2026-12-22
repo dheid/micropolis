@@ -7,6 +7,9 @@ public interface CityAverages {
 
   int getPollutionAverage();
 
+  /** The pollution where the citizens live: each home weighs as much as it has residents. */
+  int getHomePollutionAverage();
+
   int getLandValueAverage();
 
   int getTrafficAverage();

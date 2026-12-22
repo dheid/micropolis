@@ -33,12 +33,16 @@ public enum RuleGroup {
               CityRule.WORKING_LANDMARKS,
               CityRule.LANDMARKS_LIFT_AT_ONCE,
               CityRule.PORT_TRADE,
+              CityRule.SEA_TRADE_NEEDS_WATER,
               CityRule.VALUED_PUBLIC_BUILDINGS,
+              CityRule.FOUNTAINS_ARE_GREEN,
               CityRule.STEADY_ZONES,
               CityRule.HOUSES_GROW_INTO_BLOCKS,
               CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD,
               CityRule.SEPARATE_SERVICE_PLOTS,
-              CityRule.SLOW_CITY_CENTER);
+              CityRule.SLOW_CITY_CENTER,
+              CityRule.DISTRICT_CENTERS,
+              CityRule.INDUSTRIAL_CLUSTERS);
       case TRAFFIC_AND_POWER ->
           ImmutableList.of(
               CityRule.CHEAPEST_ROUTES,
@@ -51,20 +55,26 @@ public enum RuleGroup {
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
               CityRule.NEAREST_POWER_FIRST,
+              CityRule.SEPARATE_POWER_GRIDS,
               CityRule.POWER_FLOWS_AT_ONCE,
               CityRule.ZONES_NEED_ROADS);
       case CITY_SERVICES ->
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,
+              CityRule.STEADY_SERVICES,
               CityRule.MUNICIPAL_LOAN,
               CityRule.SHARED_SHORTAGE,
               CityRule.UNEMPLOYMENT_CRIME,
               CityRule.EXACT_QUERY_NAMES,
               CityRule.HOUSING_FROM_DEMAND,
-              CityRule.EXACT_SURVEYS);
+              CityRule.POLLUTION_AT_HOMES,
+              CityRule.FAIR_TAXES_ACCEPTED,
+              CityRule.EXACT_SURVEYS,
+              CityRule.LOSSES_COUNT_BY_SHARE);
       case DISASTERS ->
           ImmutableList.of(
               CityRule.EARTHQUAKE_NOTICE,
+              CityRule.CAREFUL_PILOTS,
               CityRule.GAUSSIAN_POLLUTION,
               CityRule.FIRE_CONTAINMENT,
               CityRule.RUINED_ZONES_REGROW,

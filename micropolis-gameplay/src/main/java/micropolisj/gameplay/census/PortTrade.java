@@ -6,8 +6,9 @@ import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.setting.CityRule;
 
 /**
- * The ports that bring customers from outside the city: the seaports that count for industry and
- * the airports that count for commerce (rule {@link CityRule#PORT_TRADE}).
+ * The ports that bring customers from outside the city: the seaports that count for industry, with
+ * {@link CityRule#SEA_TRADE_NEEDS_WATER} only those at the water, and the airports that count for
+ * commerce (rule {@link CityRule#PORT_TRADE}).
  */
 public record PortTrade(int seaports, int airports) {
 
@@ -19,6 +20,10 @@ public record PortTrade(int seaports, int airports) {
     if (!rules.test(CityRule.PORT_TRADE)) {
       return NONE;
     }
-    return new PortTrade(census.get(CensusCounter.SEAPORT), census.get(CensusCounter.AIRPORT));
+    CensusCounter seaports =
+        rules.test(CityRule.SEA_TRADE_NEEDS_WATER)
+            ? CensusCounter.COASTAL_SEAPORT
+            : CensusCounter.SEAPORT;
+    return new PortTrade(census.get(seaports), census.get(CensusCounter.AIRPORT));
   }
 }

@@ -21,6 +21,7 @@ import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 
@@ -138,9 +139,25 @@ public final class ShipSprite extends Sprite implements Checkpointed {
       }
     }
 
+    if (settings.has(CityRule.CAREFUL_PILOTS)) {
+      turnBack();
+      return RIVER;
+    }
+
     setDir(NO_COURSE);
     newDir = getRandom().nextInt(HEADINGS) + 1;
     return t;
+  }
+
+  /** Heads back where the ship came from; a ship without that way either leaves the map. */
+  private void turnBack() {
+    if (getDir() == NO_COURSE) {
+      setFrame(0);
+      return;
+    }
+    newDir = getDir();
+    setFrame(turnTo(getFrame(), newDir));
+    setDir(opposite(newDir));
   }
 
   private static boolean isNavigable(int tile) {

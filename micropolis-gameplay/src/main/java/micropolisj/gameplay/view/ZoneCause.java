@@ -13,6 +13,8 @@ public enum ZoneCause {
   NO_POWER,
   /** The city does not ask for more zones of this kind. */
   NO_DEMAND,
+  /** The seaport touches no water, so no ship reaches it and it brings no trade. */
+  PORT_WITHOUT_WATER,
   /** The roads around the place are jammed. */
   HEAVY_TRAFFIC,
   /** Industrial zones pollute the place. */

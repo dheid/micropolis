@@ -7,10 +7,10 @@ public interface CensusView {
 
   int get(CensusCounter counter);
 
-  /** -1 too many already, 0 just right, 1 not enough. */
+  /** -2 two or more too many, -1 one too many, 0 just right, 1 one or more missing (#1413). */
   int getNeedHospital();
 
-  /** -1 too many already, 0 just right, 1 not enough. */
+  /** -2 two or more too many, -1 one too many, 0 just right, 1 one or more missing (#1413). */
   int getNeedChurch();
 
   /** How the trips of the last year ended. */

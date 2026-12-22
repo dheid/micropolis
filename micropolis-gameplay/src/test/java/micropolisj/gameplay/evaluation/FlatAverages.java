@@ -1,16 +1,19 @@
 package micropolisj.gameplay.evaluation;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import micropolisj.gameplay.view.CityAverages;
 
-/** Averages with a land value of 100 and nothing else. */
+/** Averages with a land value of 100 and, unless given, no pollution, crime or traffic. */
+@NoArgsConstructor
+@AllArgsConstructor
 final class FlatAverages implements CityAverages {
-  @Override
-  public int getCrimeAverage() {
-    return 0;
-  }
+  @Getter private int pollutionAverage;
+  @Getter private int homePollutionAverage;
 
   @Override
-  public int getPollutionAverage() {
+  public int getCrimeAverage() {
     return 0;
   }
 
