@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import micropolisj.foundation.map.TileConstants;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -28,10 +29,9 @@ class UpscaleChoiceTest {
     assertThat(UpscaleChoice.isUpscaled(tile)).isTrue();
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {TileConstants.PWRBIT, 1024, TileConstants.ALLBITS})
-  void ignoresTheFlagsOfATile(int flag) {
-    assertThat(UpscaleChoice.isUpscaled(TileConstants.WOODS_LOW | flag)).isFalse();
+  @Test
+  void ignoresThePowerFlagOfATile() {
+    assertThat(UpscaleChoice.isUpscaled(TileConstants.WOODS_LOW | TileConstants.PWRBIT)).isFalse();
   }
 
   @ParameterizedTest

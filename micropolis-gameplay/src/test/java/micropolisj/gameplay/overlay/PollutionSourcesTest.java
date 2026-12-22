@@ -19,7 +19,8 @@ class PollutionSourcesTest {
   private PollutionSources sources() {
     return new PollutionSources(
         city.getCityMap(),
-        new RailNoise(city.getMapSource().overlays().trafficDensity(), city.getSettings()));
+        new RailNoise(city.getMapSource().overlays().trafficDensity(), city.getSettings()),
+        new WideRoadFumes(city.getMapSource().overlays().trafficDensity()));
   }
 
   @Test

@@ -108,6 +108,7 @@ public enum MicropolisMessage {
   RUBBLE_IN_THE_WAY(/* useNotificationPane= */ false),
   TREES_IN_THE_WAY(/* useNotificationPane= */ false),
   BEYOND_CITY_EDGE(/* useNotificationPane= */ false),
+  TOOL_NOT_OFFERED(/* useNotificationPane= */ false),
 
   // more praise for solved problems, at the end because checkpoints keep the place of a message
   TAXES_SOLVED_BY_TAX_CUT(
@@ -129,7 +130,10 @@ public enum MicropolisMessage {
 
   // the loss of the last year is more than the funds, which the modern mode says while there is
   // time
-  FUNDS_RUNNING_LOW(/* useNotificationPane= */ true);
+  FUNDS_RUNNING_LOW(/* useNotificationPane= */ true),
+
+  // the rails of a modern city carry no trips without stations
+  NEED_STATIONS(/* useNotificationPane= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

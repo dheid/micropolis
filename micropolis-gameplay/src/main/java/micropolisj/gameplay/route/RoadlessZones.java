@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.CitySettings;
 
 /**
  * The powered residential, commercial and industrial zones that no road or rail touches. A zone
@@ -17,9 +18,9 @@ public final class RoadlessZones {
   private final TileView map;
   private final TripRoads roads;
 
-  public RoadlessZones(TileView map) {
+  public RoadlessZones(TileView map, CitySettings settings) {
     this.map = map;
-    roads = new TripRoads(map);
+    roads = TripRoads.forCity(map, settings);
   }
 
   /** The centers of the zones, row by row. */

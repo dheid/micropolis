@@ -1,7 +1,7 @@
 package micropolisj.presentation.client.minimap;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 import static micropolisj.foundation.map.TileConstants.isConstructed;
 import static micropolisj.foundation.map.TileConstants.isRailAny;
@@ -114,7 +114,7 @@ public final class MiniMapScene {
   // as in the original, each built tile is judged by the values at its own place
   private static MiniMapCell filteredCell(
       MapSource city, ZoneFilter filter, int x, int y, char tile) {
-    boolean built = (tile & LOMASK) > LAST_UNDEVELOPED_TILE;
+    boolean built = (tile & NUMBER_MASK) > LAST_UNDEVELOPED_TILE;
     return MiniMapCell.ofTile(built && !filter.accepts(city.overlays(), x, y) ? DIRT : tile);
   }
 
@@ -128,8 +128,8 @@ public final class MiniMapScene {
   }
 
   private static MiniMapCell powerCell(MapSource city, int x, int y, char tile) {
-    if ((tile & LOMASK) <= LAST_UNDEVELOPED_TILE) {
-      return MiniMapCell.ofTile(tile & LOMASK);
+    if ((tile & NUMBER_MASK) <= LAST_UNDEVELOPED_TILE) {
+      return MiniMapCell.ofTile(tile & NUMBER_MASK);
     }
     if (isZoneCenter(tile)) {
       return MiniMapCell.ofColor(city.tiles().isTilePowered(x, y) ? POWERED : UNPOWERED);

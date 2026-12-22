@@ -27,6 +27,30 @@ the original, so that the format stays as it is and notes never change a shared 
 | 0x0C30 | Map data, 120 × 100 tiles, stored by columns west → east |
 | 0x69F0 | Sections (format version 1 and later)                    |
 
+### Tile numbers
+
+In memory a map cell is 16 bits: the tile number in bits 0 to 14 (`TileConstants.NUMBER_MASK`) and the power flag in bit
+15 (`PWRBIT`). In the file the classic layout has room for the numbers up to 1023 (`LOMASK`) only, because bits 10 to 14
+hold the flags of the classic game. For a cell with a higher number the classic layout holds a classic stand-in with the
+power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds the number. The stand-in is the
+attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road (1120 to 1130) stands for the normal
+road of the same shape (66 to 76), so that a classic reader sees a road.
+
+The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. Reserved, so that parallel work does not collide:
+
+|       Numbers        |            For             |                          Issue                           |
+|----------------------|----------------------------|----------------------------------------------------------|
+| 1024–1027            | wind power plant (#1231)   | [#398](https://github.com/dheid/micropolis/issues/398)   |
+| 1028–1036            | solar power plant          | [#1143](https://github.com/dheid/micropolis/issues/1143) |
+| 1040–1048            | school                     | [#1136](https://github.com/dheid/micropolis/issues/1136) |
+| 1050–1058, 1060–1068 | the two universities       | [#1138](https://github.com/dheid/micropolis/issues/1138) |
+| 1070–1078            | museum                     | [#396](https://github.com/dheid/micropolis/issues/396)   |
+| 1080–1088, 1090–1098 | open-air stage, large park | [#1141](https://github.com/dheid/micropolis/issues/1141) |
+| 1100–1108            | city hall                  | [#397](https://github.com/dheid/micropolis/issues/397)   |
+| 1110–1118            | train station              | [#1145](https://github.com/dheid/micropolis/issues/1145) |
+| 1120–1151            | wide road                  | [#1144](https://github.com/dheid/micropolis/issues/1144) |
+| 1152–1156            | landmarks                  | [#265](https://github.com/dheid/micropolis/issues/265)   |
+
 ### Animated tiles
 
 A tile that repeats its images without an end (fire, cars, smoke, radar, fountain, football game, nuclear plant) is
@@ -112,6 +136,20 @@ A file without the section starts with nothing booked, full effects and the tax 
 classic game loads a city. The numbers the budget expects for the running year (population, road and rail tiles,
 stations) are never stored: the loader counts them from the map and the history. The loader clamps values out of range and ignores values that a newer game appends to the
 section.
+
+### `XTIL`: tile numbers above 1023
+
+Releases without this section skip it and load the stand-ins.
+
+|     Size     |                            Content                             |
+|--------------|----------------------------------------------------------------|
+| 4 bytes      | Number of entries, at most 12,000                              |
+| 4 bytes each | Entry: index of the cell (`x * 100 + y`), then its tile number |
+
+The entries are sorted by index; a city without such cells has no section, and it comes before the chronicle. The loader
+takes an entry only if its index lies on the map and its number is above 1023 and of a tile the game knows; otherwise the
+cell keeps its stand-in. A section whose length does not fit its count is damaged. A city that is saved with the 128-byte
+header of a classic edition has no sections and therefore keeps only the stand-ins.
 
 ### `CHRN`: the chronicle
 
@@ -254,6 +292,12 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 50: `PURPOSEFUL_MONSTER`
 - 51: `TORNADO_TRACK`
 - 52: `STEADY_COURSES`
+- 53: `WIND_POWER`
+- 54: `SOLAR_POWER`
+- 55: `CULTURE`
+- 56: `CITY_HALLS`
+- 57: `TRAIN_STATIONS`
+- 58: `WIDE_ROADS`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
@@ -311,6 +355,12 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 19     | `TAX_RATE`          | The tax rate of the year before, for the chronicle (#1296)                |
 | 20     | `DISASTER_RESPITE`  | When the last disaster struck by chance (#1300)                           |
 | 21     | `ZONE_POWER_COUNTS` | The counts of the zones with and without power of the last weeks (#1400)  |
+| 22     | `WIND_PLANTS`       | The count of the wind power plants (#398)                                 |
+| 23     | `SOLAR_PLANTS`      | The count of the solar power plants (#1143)                               |
+| 24     | `MUSEUMS`           | The count of the museums and the culture coverage (#396)                  |
+| 25     | `TRAIN_STATIONS`    | The count of the train stations (#1145)                                   |
+| 26     | `CULTURE_BUILDINGS` | The counts of the open-air stages and large parks (#1141)                 |
+| 27     | `CITY_HALLS`        | The count of the city halls and the halls that are centers (#397)         |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

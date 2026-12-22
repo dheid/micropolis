@@ -1,5 +1,6 @@
 .idea
 target/
+__pycache__/
 *.iml
 .cifuzz-corpus/
 crash-*

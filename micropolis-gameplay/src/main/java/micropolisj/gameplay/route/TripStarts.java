@@ -24,7 +24,7 @@ final class TripStarts {
     for (int place = 0; place < ZonePerimeter.SIZE; place++) {
       int x = centerX + ZonePerimeter.columnOffset(place);
       int y = centerY + ZonePerimeter.rowOffset(place);
-      if (roads.isPassable(x, y) && (everyRoad || starts.isEmpty())) {
+      if (roads.isStart(x, y) && (everyRoad || starts.isEmpty())) {
         starts.add(x, y);
       }
     }

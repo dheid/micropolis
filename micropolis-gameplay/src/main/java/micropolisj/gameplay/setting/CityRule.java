@@ -239,7 +239,34 @@ public enum CityRule {
   INDUSTRIAL_CLUSTERS(37),
 
   /** The citizens complain about the pollution where they live, not on empty land (#1386). */
-  POLLUTION_AT_HOMES(42);
+  POLLUTION_AT_HOMES(42),
+
+  /** The wind power plant can be built: clean, but it supplies little power (#398). */
+  WIND_POWER(53),
+
+  /** The solar power plant can be built: clean and without upkeep, but dear and large (#1143). */
+  SOLAR_POWER(54),
+
+  /**
+   * The museum, the open-air stage and the large park can be built, and culture raises the land
+   * value around them (#396, #1141).
+   */
+  CULTURE(55),
+
+  /**
+   * The train station can be built (#1145). With {@link #CHEAPEST_ROUTES}, trips use rails only
+   * between stations with power, and a step on a rail costs half a step of road (#400).
+   */
+  TRAIN_STATIONS(57),
+
+  /** The city hall can be built; with power it counts as another city center (#397). */
+  CITY_HALLS(56),
+
+  /**
+   * The wide road can be built (#1144). With cheapest routes and congestion costs, trips prefer it
+   * and fill it half as much as a road (#399).
+   */
+  WIDE_ROADS(58);
 
   @Getter private final int bit;
 }

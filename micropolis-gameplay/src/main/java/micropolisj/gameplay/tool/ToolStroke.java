@@ -40,7 +40,7 @@ public class ToolStroke {
     ToolEffect eff = new ToolEffect(target);
     inPreview = true;
     try {
-      applyArea(eff);
+      use(eff);
     } finally {
       inPreview = false;
     }
@@ -55,8 +55,21 @@ public class ToolStroke {
 
   public ToolResult apply() {
     ToolEffect eff = new ToolEffect(target);
-    applyArea(eff);
+    use(eff);
     return eff.apply();
+  }
+
+  /**
+   * Applies the stroke, unless the rule that offers its tool is off. Every way to use a tool ends
+   * here, so this is the one place that keeps a tool of the modern mode from building without it.
+   */
+  private void use(ToolContext eff) {
+    if (tool.getRule().filter(rule -> !target.hasRule(rule)).isPresent()) {
+      eff.block(xpos, ypos, PlacementProblem.RULE_OFF);
+      eff.setToolResult(ToolResult.UH_OH);
+    } else {
+      applyArea(eff);
+    }
   }
 
   void applyArea(ToolContext eff) {

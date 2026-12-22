@@ -76,10 +76,28 @@ public enum StateLayout {
   DISASTER_RESPITE(20),
 
   /** Adds the counts of the zones with and without power, which tell an outage (#1400). */
-  ZONE_POWER_COUNTS(21);
+  ZONE_POWER_COUNTS(21),
+
+  /** Adds the count of the wind power plants (#398). */
+  WIND_PLANTS(22),
+
+  /** Adds the count of the solar power plants (#1143). */
+  SOLAR_PLANTS(23),
+
+  /** Adds the count of the museums and the culture coverage (#396). */
+  MUSEUMS(24),
+
+  /** Adds the count of the train stations (#1145). */
+  TRAIN_STATIONS(25),
+
+  /** Adds the counts of the open-air stages and large parks (#1141). */
+  CULTURE_BUILDINGS(26),
+
+  /** Adds the count of the city halls and the halls that are centers of the city (#397). */
+  CITY_HALLS(27);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = ZONE_POWER_COUNTS;
+  public static final StateLayout CURRENT = CITY_HALLS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

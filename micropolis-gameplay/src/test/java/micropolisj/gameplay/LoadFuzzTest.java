@@ -50,6 +50,10 @@ class LoadFuzzTest {
     byte[] truncatedLoan = withSection(city, 4, 1);
     byte[] negativeLoan = withSection(city, 8, -5, -7);
     byte[] truncatedTraffic = withSection(city, 100, "TRAF", 1, 2, 3);
+    // one entry for the first cell and the number 1024, and a section that claims more than it
+    // holds
+    byte[] withExtendedTiles = withSection(city, 8, "XTIL", 1, 1024);
+    byte[] truncatedExtendedTiles = withSection(city, 8, "XTIL", 2, 1024);
     byte[] withHeader = new byte[CLASSIC_HEADER_LENGTH + city.length];
     System.arraycopy(city, 0, withHeader, CLASSIC_HEADER_LENGTH, city.length);
     byte[] withOverlay = Arrays.copyOf(city, OVERLAY_FILE_LENGTH);
@@ -67,6 +71,8 @@ class LoadFuzzTest {
             truncatedLoan,
             negativeLoan,
             truncatedTraffic,
+            withExtendedTiles,
+            truncatedExtendedTiles,
             city,
             withHeader,
             withOverlay,

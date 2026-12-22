@@ -6,7 +6,7 @@ import java.util.Set;
 import micropolisj.presentation.client.settingspanel.SettingsModel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class MapEffectSettingTest {
   private final FakePreferenceStore store = new FakePreferenceStore();
@@ -18,8 +18,8 @@ class MapEffectSettingTest {
   }
 
   @ParameterizedTest
-  @EnumSource(MapEffect.class)
-  void keepsASwitchedOnEffectAfterARestart(MapEffect effect) {
+  @MethodSource("micropolisj.presentation.client.setting.EffectSwitch#all")
+  void keepsASwitchedOnEffectAfterARestart(EffectSwitch effect) {
     settings.setOptions(GameOptions.defaults().withEffects(Set.of(effect)));
     settings.store();
 

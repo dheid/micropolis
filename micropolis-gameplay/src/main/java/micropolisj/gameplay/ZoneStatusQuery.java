@@ -17,6 +17,7 @@ import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.PlaceStrengths;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.overlay.WideRoadFumes;
 import micropolisj.gameplay.route.RoadlessZones;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.route.TripRoute;
@@ -84,12 +85,15 @@ final class ZoneStatusQuery implements ZoneQuery {
             map,
             scans.getViews(),
             demand,
-            new PollutionSources(map, new RailNoise(scans.getRailDensity(), settings)),
+            new PollutionSources(
+                map,
+                new RailNoise(scans.getRailDensity(), settings),
+                new WideRoadFumes(scans.getCarDensity())),
             settings,
             new TripCheck(map, settings));
     tripRoute = new TripRoute(map, scans, settings);
     strengths =
-        new PlaceStrengths(map, scans.getViews().center(), scans.getCenterTrust(), settings);
+        new PlaceStrengths(map, scans.getViews().center(), scans.getCenters().getTrust(), settings);
   }
 
   @Override
@@ -129,7 +133,9 @@ final class ZoneStatusQuery implements ZoneQuery {
 
   @Override
   public List<CityLocation> zonesWithoutRoad() {
-    return settings.has(CityRule.ZONES_NEED_ROADS) ? new RoadlessZones(map).find() : List.of();
+    return settings.has(CityRule.ZONES_NEED_ROADS)
+        ? new RoadlessZones(map, settings).find()
+        : List.of();
   }
 
   /**

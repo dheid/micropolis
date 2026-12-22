@@ -21,7 +21,7 @@ public final class ZoneLevels {
    * one; {@link #NO_LEVEL} for every other tile.
    */
   public static int levelOf(int tile) {
-    int number = tile & TileConstants.LOMASK;
+    int number = tile & TileConstants.NUMBER_MASK;
     if (!TileConstants.isZoneCenter(number) || kindOf(number) == null) {
       return NO_LEVEL;
     }
@@ -33,8 +33,8 @@ public final class ZoneLevels {
    * the kind of the zone, to rubble or to anything but a zone is {@link ZoneChange#SAME}.
    */
   public static ZoneChange changeBetween(int oldTile, int newTile) {
-    int before = oldTile & TileConstants.LOMASK;
-    int after = newTile & TileConstants.LOMASK;
+    int before = oldTile & TileConstants.NUMBER_MASK;
+    int after = newTile & TileConstants.NUMBER_MASK;
     int oldLevel = levelOf(before);
     int newLevel = levelOf(after);
     if (oldLevel == NO_LEVEL || newLevel == NO_LEVEL || kindOf(before) != kindOf(after)) {

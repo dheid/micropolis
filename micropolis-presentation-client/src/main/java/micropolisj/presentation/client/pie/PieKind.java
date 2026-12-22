@@ -20,10 +20,13 @@ import static micropolisj.gameplay.tool.MicropolisTool.STADIUM;
 import static micropolisj.gameplay.tool.MicropolisTool.WIRE;
 
 import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
  * The three pie menus of the original, their slots counterclockwise from the angle of the first one
@@ -42,6 +45,16 @@ public enum PieKind {
 
   private final int startAngle;
   private final int radius;
+
+  /** The entries of the menu with the modern tools that {@code offers} lets through. */
+  public List<PieSlot> slots(Predicate<MicropolisTool> offers) {
+    List<PieSlot> slots = new ArrayList<>(slots());
+    if (this == BUILD) {
+      // beside the power plants; the menu of the original stays as it is without the rules
+      ModernSlots.BUILDINGS.stream().filter(slot -> offers.test(slot.tool())).forEach(slots::add);
+    }
+    return ImmutableList.copyOf(slots);
+  }
 
   /** The entries of the menu, counterclockwise. */
   public List<PieSlot> slots() {

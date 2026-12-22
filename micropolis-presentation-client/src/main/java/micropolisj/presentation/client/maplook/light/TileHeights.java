@@ -2,18 +2,24 @@ package micropolisj.presentation.client.maplook.light;
 
 import static micropolisj.foundation.map.TileConstants.AIRPORT;
 import static micropolisj.foundation.map.TileConstants.CHURCH;
+import static micropolisj.foundation.map.TileConstants.CITY_HALL;
 import static micropolisj.foundation.map.TileConstants.FIRESTATION;
 import static micropolisj.foundation.map.TileConstants.FOOTBALLGAME1;
 import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
 import static micropolisj.foundation.map.TileConstants.HHTHR;
 import static micropolisj.foundation.map.TileConstants.HOSPITAL;
+import static micropolisj.foundation.map.TileConstants.LARGE_PARK;
 import static micropolisj.foundation.map.TileConstants.LHTHR;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.MUSEUM;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.OPEN_AIR_STAGE;
 import static micropolisj.foundation.map.TileConstants.POLICESTATION;
 import static micropolisj.foundation.map.TileConstants.PORT;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
+import static micropolisj.foundation.map.TileConstants.SOLAR_PLANT;
 import static micropolisj.foundation.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.TRAIN_STATION;
+import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.WOODS5;
 import static micropolisj.foundation.map.TileConstants.WOODS_LOW;
 
@@ -51,6 +57,10 @@ public final class TileHeights {
   private static final int STADIUM_HEIGHT = 128;
   private static final int NUCLEAR_POWER_PLANT_HEIGHT = 180;
 
+  private static final int WIND_PLANT_HEIGHT = 110;
+
+  private static final int SOLAR_PLANT_HEIGHT = 40;
+
   // the tower is the tile right of the center of the airport and one row up
   private static final int AIRPORT_TOWER_OFFSET_X = 1;
   private static final int AIRPORT_TOWER_OFFSET_Y = -1;
@@ -72,7 +82,7 @@ public final class TileHeights {
   }
 
   private static byte[] buildTable() {
-    byte[] table = new byte[LOMASK + 1];
+    byte[] table = new byte[Tiles.count()];
     for (int tile = 0; tile < table.length; tile++) {
       table[tile] = (byte) computeHeight(tile);
     }
@@ -142,6 +152,16 @@ public final class TileHeights {
       case POWERPLANT -> COAL_POWER_PLANT_HEIGHT;
       case STADIUM, FULLSTADIUM -> STADIUM_HEIGHT;
       case NUCLEAR -> NUCLEAR_POWER_PLANT_HEIGHT;
+      default -> modernBuildingHeight(center);
+    };
+  }
+
+  private static int modernBuildingHeight(int center) {
+    return switch (center) {
+      case WIND_PLANT -> WIND_PLANT_HEIGHT;
+      case SOLAR_PLANT -> SOLAR_PLANT_HEIGHT;
+      case MUSEUM, TRAIN_STATION, OPEN_AIR_STAGE, CITY_HALL -> PUBLIC_BUILDING_HEIGHT;
+      case LARGE_PARK -> TREE_HEIGHT;
       default -> 0;
     };
   }

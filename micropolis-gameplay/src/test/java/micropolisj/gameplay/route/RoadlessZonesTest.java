@@ -21,7 +21,7 @@ class RoadlessZonesTest {
   private final CityParts parts = TownFixture.flatParts(1);
   private final CityMap map = parts.getMap();
   private final City city = new City(parts);
-  private final RoadlessZones zones = new RoadlessZones(map);
+  private final RoadlessZones zones = new RoadlessZones(map, parts.getSettings());
 
   private void build(MicropolisTool tool, int x, int y) {
     TownFixture.buildOk(city, tool, x, y);

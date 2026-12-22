@@ -14,6 +14,7 @@ import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.evaluation.CityEval;
+import micropolisj.gameplay.modernbuilding.ModernBuildings;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.simulation.SimulationStep;
 import micropolisj.gameplay.statistics.History;
@@ -45,7 +46,7 @@ final class SimulationSchedule implements SimulationStep {
     this.parts = parts;
     this.evaluation = evaluation;
     randomDisasters = new RandomDisasters(parts);
-    MapScan mapScan = new MapScan(parts);
+    MapScan mapScan = new MapScan(parts, ModernBuildings.behaviors(parts));
     OverlayScans scans = parts.getScans();
     int width = parts.getMap().getWidth();
     int band = width / BANDS;

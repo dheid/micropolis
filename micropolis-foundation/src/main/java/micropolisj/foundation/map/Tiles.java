@@ -17,42 +17,49 @@ import org.jspecify.annotations.Nullable;
 
 /** Provides global methods for loading tile specifications. */
 public final class Tiles {
-  private static final TileSpec[] SPECS = loadTiles();
+  private static final @Nullable TileSpec[] SPECS = loadTiles();
 
   private Tiles() {}
 
-  private static TileSpec[] loadTiles() {
+  private static @Nullable TileSpec[] loadTiles() {
     Properties tilesRc = TileRecipe.load();
 
-    String[] tileNames = TileSpec.generateTileNames(tilesRc);
-    TileSpec[] specs = new TileSpec[tileNames.length];
+    @Nullable String[] tileNames = TileSpec.generateTileNames(tilesRc);
+    @Nullable TileSpec[] specs = new TileSpec[tileNames.length];
     Map<String, TileSpec> tilesByName = new HashMap<>();
 
     for (int i = 0; i < tileNames.length; i++) {
       String tileName = tileNames[i];
-      String rawSpec = checkNotNull(tilesRc.getProperty(tileName), "No tile: %s", tileName);
-
-      TileSpec ts = TileSpec.parse(i, tileName, rawSpec, tilesRc);
-      tilesByName.put(tileName, ts);
-      specs[i] = ts;
+      // a number without a tile stays empty
+      specs[i] = tileName == null ? null : read(i, tileName, tilesRc);
+      if (tileName != null) {
+        tilesByName.put(tileName, specs[i]);
+      }
     }
 
     TileReferences references = new TileReferences(tilesByName);
     for (TileSpec tile : specs) {
-      references.resolve(tile);
-      claimMembers(tile, specs);
+      if (tile != null) {
+        references.resolve(tile);
+        claimMembers(tile, specs);
+      }
     }
     return specs;
   }
 
+  private static TileSpec read(int number, String name, Properties tilesRc) {
+    String rawSpec = checkNotNull(tilesRc.getProperty(name), "No tile: %s", name);
+    return TileSpec.parse(number, name, rawSpec, tilesRc);
+  }
+
   /** Makes the tile the owner of the other tiles of its building. */
-  private static void claimMembers(TileSpec tile, TileSpec... specs) {
+  private static void claimMembers(TileSpec tile, @Nullable TileSpec... specs) {
     BuildingInfo bi = tile.getBuildingInfo();
     if (bi == null) {
       return;
     }
     for (int j = 0; j < bi.memberCount(); j++) {
-      TileSpec member = specs[bi.member(j)];
+      TileSpec member = checkNotNull(specs[bi.member(j)], "No tile: %s", (int) bi.member(j));
       int offx = bi.offsetX(j);
       int offy = bi.offsetY(j);
 
@@ -62,6 +69,11 @@ public final class Tiles {
         member.setOwnerOffsetY(offy);
       }
     }
+  }
+
+  /** The highest tile number plus one; numbers below it may have no tile. */
+  public static int count() {
+    return SPECS.length;
   }
 
   /**

@@ -50,7 +50,8 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 1. **Tiles**: the sprite rows and the center tile in `tiles.rc`, the center tagged
    `(zone)(building=4x4)(behavior=SEAPORT)(description=#13)`; the center constant in `TileConstants`; the name of the
    `description` number as `zone.<n>` in `StatusMessages*.properties` (all locales). Do not renumber tiles, because
-   saves store them ([SAVE_FORMAT.md](SAVE_FORMAT.md)).
+   saves store them ([SAVE_FORMAT.md](SAVE_FORMAT.md)). A building of the modern mode takes its numbers from the
+   [table of reserved numbers](SAVE_FORMAT.md#tile-numbers), from 1024 up.
 2. **Behavior**: a class `Seaport extends BuildingBehavior` in `micropolisj.gameplay.building` with `apply()`
    (power check, census count, repairs, sprites) and its entry in the table of `MapScan`, keyed by the `behavior=` name
    of `tiles.rc`. A building without behavior (a plain tile) needs no class.
@@ -59,6 +60,72 @@ Example: the seaport (`PORT`), the simplest zone with a behavior of its own.
 5. **Tests**: the behavior in `micropolis-gameplay/src/test/java/micropolisj/gameplay/building/`;
    `EngineGoldenMasterTest` and `DeterministicSimulationTest` pin the simulation, so a deliberate change updates them.
    New tiles also change the rendering pictures of `micropolis-presentation-compose` (`src/jvmTest/resources/rendering/`).
+
+## Add a building of the modern mode
+
+A building that the original does not have, offered only while its rule is on. Models: the wind power plant
+([#398](https://github.com/dheid/micropolis/issues/398)), one tile with behavior `WIND`, and the solar power plant
+([#1143](https://github.com/dheid/micropolis/issues/1143)), 3 by 3 tiles with behavior `SOLAR`; search for
+`SOLAR_PLANT`, `SOLAR_POWER` and `MicropolisTool.SOLAR` to see every place. The museum
+([#396](https://github.com/dheid/micropolis/issues/396), behavior `MUSEUM`) is the model of a building that is no power plant
+and acts on its surroundings. With the rule off the tool is not offered and refuses, a
+building that already stands keeps working.
+
+Tiles and pictures:
+
+1. `graphics/tiles.rc` (`micropolis-foundation`): numbers from the [table of reserved numbers](SAVE_FORMAT.md#tile-numbers),
+   from 1024 up, at the end of the file. The center tile carries `(zone)(building=...)(behavior=...)`, `(conducts)` if
+   power passes, `(description=#<n>)` with a free number, and `(standin=...)` if a classic file shall not show dirt.
+2. `TileConstants`: the center constant. A building larger than one tile takes the numbers around the center row by
+   row (center at `first + width + 1`), and its other tiles carry `(conducts)` if power passes. Nothing else is needed
+   for them: `isModernBuildingPart` lets them burn and shake down like those of classic buildings, and the bulldozer
+   finds the center through their owner.
+3. Pictures, drawn as [DRAWING.md](DRAWING.md) describes, in `game-images/tiles/` (16 px per tile) and `game-images/icons/` (`ic<name>.png`, `ic<name>hi.png`,
+   `ic<name>flat.png`), each with a row in [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md).
+   The unselected icon has the checkerboard of the originals, and `tools/flatten_tool_icons.py` writes the flat one from it
+   (`FlatToolIconsTest` checks the pair).
+
+Simulation (`micropolis-gameplay`):
+
+4. `CityRule`: a new bit ([rules](#add-a-rule-of-the-modern-mode)), its line in the bit list of
+   [SAVE_FORMAT.md](SAVE_FORMAT.md), `RuleGroup`, `rule.<NAME>` and `.hint` in all locales, and a bullet in
+   [GAME_DESIGN.md](GAME_DESIGN.md#rules).
+5. `MicropolisTool`: a constant with a `BuildingTool`, and its rule in `getRule()`. `ToolStroke` refuses a tool whose
+   rule is off (`PlacementProblem.RULE_OFF`), for preview and apply.
+6. A behavior in the package `micropolisj.gameplay.modernbuilding` (extends `BuildingBehavior`) and its entry in
+   `ModernBuildings.behaviors`, keyed by the `behavior=` name. A building of 3 tiles or more calls `repairZoneEvery`,
+   as the classic buildings do.
+   A building that needs no power (the large park) is named in `Zones.updatePower`, so that it never shows as unpowered, and
+   calls `Zones.updatePower` instead of `checkZonePower`, which would count it.
+7. A count is a new constant at the **end** of `CensusCounter`, synced by a new class in `checkpoint` (added to the
+   list in `CityCheckpoints`) under a new `StateLayout` (row in the layout table of SAVE_FORMAT.md, fixture `layout-<n>.checkpoint.gz` as
+   `EarlierLayoutsTest` describes, unknown number in `CheckpointCodecTest`).
+8. An effect on the surroundings is a `StationCoverage` that the scan reading it owns, as the culture coverage of
+   `PollutionLandValueScan`: the behavior calls `parts.getScans().getCultureCoverage().addStation(x, y, strength)`, the
+   rule gates the spreading and the reading, and the grid goes into the checkpoint.
+9. `AssessedValue` (the value in the city), and `Advice` if it covers a need.
+10. Only a power plant: `PlantCount` (capacity; `isPlant` follows from it), `PlantFinder`, `PowerGrid.scan` and
+    `restore`.
+11. Buildings smaller than three tiles stand on their center: `Zones.replaceImages` and `Bulldozer` handle it.
+    `Zones.plop` and `repair` (growth and repair) assume three or more.
+
+Front end (`micropolis-presentation-client` unless named):
+
+12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `ModernSlots.BUILDINGS` (the classic menu
+    stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
+    pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
+13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
+    `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
+    locales.
+14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze` and the night lights (which skip numbers above
+    `LASTZONE`).
+15. Playtest: the name of the description in `Words.BUILDINGS` (its index is the number, so fill the numbers in between with `UNKNOWN`), the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
+    every tool, so shorten a text of `Help` for the new name.
+
+Tests: behavior, rule off in both modes, fire and flood, bulldozer, city file, checkpoint and timeline file.
+`ToolGoldenMasterTest` changes with the new tool; `EngineGoldenMasterTest` and `DeterministicSimulationTest` must not.
+Tests that count tiles or list tools change too: `ModernTileNumberTest`, `TileFramesTest`, `ToolPaletteModelTest`,
+`ToolStepKeysTest` and, because every entry moves the others, `PieKeysTest` and `PieOfferTest`.
 
 ## Add a disaster
 
@@ -120,14 +187,14 @@ per place and the settings, the stored preferences and the gate need no further 
 
 1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
    does nothing in the classic mode.
-2. **The constant** in `MapEffect` (`micropolis-presentation-client`, `setting`): `MapEffect(key, GpuUse,
-   animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
+2. **The constant** in `MapEffect` or, for what a building does, in `BuildingEffect` (both `EffectSwitch`,
+   `micropolis-presentation-client`, `setting`): `(key, GpuUse, animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
    and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
    that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
-   the stored preference `effect_<key>` and the text. A new effect is on by default (`MapEffect.isOnByDefault`, which
+   the stored preference `effect_<key>` and the text. A new effect is on by default (`EffectPresets.isOnByDefault`, which
    lists the one exception, the night look, in one place); an effect that changes how the whole city
    looks needs a reason to be added there.
-3. **The branch** in `CityMapState.show` (a `when` over `MapEffect`, which the compiler demands) that sets the property.
+3. **The branch** in `CityMapState.show` (a `when` over `EffectSwitch`, which the compiler demands) that sets the property.
    The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
 4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant
    (`EffectRows`) and states the GPU note from `GpuUse`, so it needs no change.
@@ -140,9 +207,10 @@ per place and the settings, the stored preferences and the gate need no further 
    an action of the player, as the dust of building). So `animates` is also the way to say that an effect keeps a
    frame loop of its own, which **Low** leaves out and which the game drops first when the frames are slow. Add the
    constant to the lists of `EffectPresetsTest` (the pinned members of **Low**), and only an effect that must
-   stay out of the presets (it changes how the whole city looks) joins `NO_PRESET`, and `OFF_BY_DEFAULT` of `MapEffect` if it is also off at first.
-   `MapEffect` is an enum whose every constant counts for PMD `ExcessivePublicCount` (limit 45), so keep its own public
-   methods few: logic about the effects belongs in `EffectPresets` or another class of `setting`.
+   stay out of the presets (it changes how the whole city looks) joins `NO_PRESET`, and `OFF_BY_DEFAULT` of `EffectPresets` if it is also off at first.
+   Every constant of an enum counts for PMD `ExcessivePublicCount` (limit 45), so a full enum gets a sibling of its own
+   topic that implements `EffectSwitch`, and logic about the effects belongs in `EffectPresets` or another class of
+   `setting`.
 
 A pass that draws on the map joins exactly one group of `drawGroup` (`MapDrawing.kt`), which every picture of the map
 draws from. What it reads besides the scene (a version of the layer, a counter) is read for its group in the `observe`

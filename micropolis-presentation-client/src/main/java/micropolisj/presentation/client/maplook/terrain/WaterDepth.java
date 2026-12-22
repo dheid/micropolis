@@ -64,7 +64,7 @@ public final class WaterDepth {
 
   /** The value of the water mask at the tile {@code cell}; flags are ignored. */
   public static int maskOf(int cell) {
-    int tile = cell & TileConstants.LOMASK;
+    int tile = cell & TileConstants.NUMBER_MASK;
     if (tile >= TileConstants.RIVER && tile <= TileConstants.CHANNEL) {
       return OPEN_WATER_MASK;
     }

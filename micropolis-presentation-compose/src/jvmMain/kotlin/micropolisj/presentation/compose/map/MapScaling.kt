@@ -236,11 +236,16 @@ internal fun DrawScope.drawSeamless(
   }
 }
 
-/** The bits of the green byte of a pixel of the numbers that hold the high bits of a number. */
-internal const val NUMBER_HIGH_VALUES: Int = 4
+/**
+ * The blue byte of a pixel of the numbers holds the kind of surface below this value and the phase
+ * of the loop in steps of it; `TileShader` reads both with it.
+ */
+internal const val PHASE_STEP: Int = 8
 
-/** The largest phase plus one that the green byte of a pixel of the numbers can hold. */
-private const val MOST_PHASES = 63
+private const val BYTE_VALUES = 256
+
+/** The largest phase plus one that the blue byte of a pixel of the numbers can hold. */
+private const val MOST_PHASES = BYTE_VALUES / PHASE_STEP - 1
 private const val BYTE_MASK = 0xff
 private const val BYTE_BITS = 8
 private const val BYTES_PER_PIXEL = 4
@@ -248,10 +253,9 @@ private const val BYTES_PER_PIXEL = 4
 /**
  * The images of the loops as a picture for the tile shader: the row of a tile holds in its column
  * `k` the tile it shows `k` frames later (`TileLoops`), the low byte of the number in red, the high
- * one in green, and in green [NUMBER_HIGH_VALUES] more if that image blends into the next one
- * (`FrameBlend`). The shader reads the columns up to the frame of the period, plus the phase of a
- * place, plus one for the next image, so two periods are enough. Made once, because the loops never
- * change.
+ * one in green, and in blue 1 if that image blends into the next one (`FrameBlend`). The shader
+ * reads the columns up to the frame of the period, plus the phase of a place, plus one for the next
+ * image, so two periods are enough. Made once, because the loops never change.
  */
 private val LOOP_TABLE: Bitmap by lazy { loopTable(TileFrames.load()) }
 
@@ -265,9 +269,9 @@ private fun loopTable(frames: TileFrames): Bitmap {
     for (column in 0 until width) {
       val image = TileLoops.imageAfter(tile, column)
       val number = frames.tileNumber(image)
-      val blends = if (FrameBlend.blends(image)) NUMBER_HIGH_VALUES else 0
-      // BGRA, so green is the second byte and red the third
-      bytes[at + 1] = (number shr BYTE_BITS or blends).toByte()
+      // BGRA, so blue is the first byte, green the second and red the third
+      bytes[at] = if (FrameBlend.blends(image)) 1 else 0
+      bytes[at + 1] = (number shr BYTE_BITS).toByte()
       bytes[at + 2] = (number and BYTE_MASK).toByte()
       bytes[at + 3] = BYTE_MASK.toByte()
       at += BYTES_PER_PIXEL

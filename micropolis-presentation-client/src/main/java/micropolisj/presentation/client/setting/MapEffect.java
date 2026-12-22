@@ -1,19 +1,12 @@
 package micropolisj.presentation.client.setting;
 
-import java.util.EnumSet;
-import java.util.Set;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-/**
- * The optional effects of the large and the small map in the modern mode, each with a switch of its
- * own in the settings. The key names the stored preference and the texts of the switch ({@code
- * settings.effect.<key>}). A new effect appends one constant here, one branch in {@code
- * CityMapState.show} and its texts (docs/EXTENDING.md).
- */
+/** The effects of the map that belong to no building. */
 @Getter
 @RequiredArgsConstructor
-public enum MapEffect {
+public enum MapEffect implements EffectSwitch {
   /** The night look (#1096). */
   NIGHT_LOOK("night_look", GpuUse.IMPROVES, /* animates= */ false),
   /** Shadows under ships, planes and helicopters (#1097); a GPU blurs them. */
@@ -130,23 +123,7 @@ public enum MapEffect {
    */
   FLOW_LINES("flow_lines", GpuUse.REQUIRED, /* animates= */ false);
 
-  /** The night look is a fixed tint of the whole city, so it is off until the player wants it. */
-  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(NIGHT_LOOK);
-
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
-
-  /**
-   * Whether the effect is on until the player switches it off: every effect in the modern mode,
-   * except the ones named in {@link #OFF_BY_DEFAULT}. A new constant is on without further code.
-   */
-  public boolean isOnByDefault() {
-    return !OFF_BY_DEFAULT.contains(this);
-  }
-
-  /** The key of the text that names the switch of the effect. */
-  public String textKey() {
-    return "settings.effect." + key;
-  }
 }

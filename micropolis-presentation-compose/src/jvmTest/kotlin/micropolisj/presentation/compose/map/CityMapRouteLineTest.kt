@@ -28,7 +28,7 @@ private const val ROUTE_LAST = 24
 @OptIn(ExperimentalTestApi::class)
 class CityMapRouteLineTest {
   private fun answerWith(route: List<CityLocation>) =
-    ZoneAnswer(1, 1, "Residential", listOf(), listOf(), listOf(), route)
+    ZoneAnswer(1, 1, "Residential", listOf(), listOf(), listOf(), route, "")
 
   private fun row(): List<CityLocation> =
     (ROUTE_FIRST..ROUTE_LAST).map { CityLocation(it, ROUTE_ROW) }

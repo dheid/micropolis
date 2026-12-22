@@ -9,6 +9,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.statistics.History;
 
 /**
@@ -45,7 +46,8 @@ public final class CityFile {
       CityFileCodec.readHistory(history, in);
       CityRecord city = CityFileCodec.readRecord(in);
       CityFileCodec.readMap(map, in);
-      CityRecord withSections = CityFileSections.read(in, city, history);
+      CityRecord withSections =
+          CityFileSections.read(in, city, history, map, number -> Tiles.get(number) != null);
       MapSanitizer.sanitize(map);
       return RecordSanitizer.sanitize(withSections).withFileHeader(content.header());
     }
@@ -81,7 +83,7 @@ public final class CityFile {
     CityFileCodec.writeRecord(city, out);
     CityFileCodec.writeMap(map, dozeable, out);
     if (!city.fileHeader().isPresent()) {
-      CityFileSections.write(out, city, history);
+      CityFileSections.write(out, city, history, map);
     }
     out.flush();
   }

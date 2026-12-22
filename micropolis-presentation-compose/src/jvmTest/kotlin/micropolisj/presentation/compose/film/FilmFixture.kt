@@ -3,7 +3,7 @@ package micropolisj.presentation.compose.film
 import java.time.LocalTime
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.setting.GameMode
-import micropolisj.presentation.client.setting.MapEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.picture.MapSection
 
@@ -24,7 +24,7 @@ internal const val PLANT_ROW: Int = 23
 
 /** A shot of the power plant at noon, with [effects] in a city of [mode]. */
 internal fun shotOf(
-  effects: Set<MapEffect> = emptySet(),
+  effects: Set<EffectSwitch> = emptySet(),
   mode: GameMode = GameMode.MODERN,
   column: Int = PLANT_COLUMN,
   framesPerSecond: Int = FRAMES_PER_SECOND,

@@ -17,6 +17,7 @@ import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.route.TripRoads;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.Checkpointed;
@@ -52,7 +53,8 @@ public final class Advisor implements Checkpointed {
             demand,
             city,
             rules.test(CityRule.RAILS_COUNT_AS_ROADS),
-            mode.get() == GameMode.MODERN);
+            mode.get() == GameMode.MODERN,
+            TripRoads.usesStations(rules));
     if (city.cityTime() % 4 == 0) {
       checkGrowth(situation);
     }

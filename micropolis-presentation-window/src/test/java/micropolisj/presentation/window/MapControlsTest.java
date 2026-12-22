@@ -26,6 +26,7 @@ class MapControlsTest {
           settings,
           () -> autoGo,
           new FakeScheduler(),
+          tool -> true,
           tool -> {});
 
   private void showTenTiles() {

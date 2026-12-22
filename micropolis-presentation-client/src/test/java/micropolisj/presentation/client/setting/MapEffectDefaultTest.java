@@ -2,25 +2,28 @@ package micropolisj.presentation.client.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Arrays;
-import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class MapEffectDefaultTest {
-  private static final Set<MapEffect> OFF_BY_DEFAULT = EnumSet.of(MapEffect.NIGHT_LOOK);
+  private static final Set<EffectSwitch> OFF_BY_DEFAULT = Set.of(MapEffect.NIGHT_LOOK);
 
   @Test
   void keepsOnlyTheNightLookOffByDefault() {
-    assertThat(Arrays.stream(MapEffect.values()).filter(effect -> !effect.isOnByDefault()).toList())
+    assertThat(
+            EffectSwitch.all().stream()
+                .filter(effect -> !EffectPresets.isOnByDefault(effect))
+                .toList())
         .containsExactlyInAnyOrderElementsOf(OFF_BY_DEFAULT);
   }
 
   @Test
   void switchesEveryOtherEffectOnInTheDefaultOptions() {
-    Set<MapEffect> expected = EnumSet.complementOf(EnumSet.copyOf(OFF_BY_DEFAULT));
+    Set<EffectSwitch> expected = new HashSet<>(EffectSwitch.all());
+    expected.removeAll(OFF_BY_DEFAULT);
 
     assertThat(GameOptions.defaults().effectsOn()).containsExactlyInAnyOrderElementsOf(expected);
   }
@@ -47,7 +50,7 @@ class MapEffectDefaultTest {
   @EnumSource(
       value = MapEffect.class,
       names = {"SMOG", "GLOW"})
-  void keepsAnEffectStoredAsOffAfterARestart(MapEffect effect) {
+  void keepsAnEffectStoredAsOffAfterARestart(EffectSwitch effect) {
     FakePreferenceStore store = new FakePreferenceStore();
     store.storeBoolean("effect_" + effect.getKey(), false);
 

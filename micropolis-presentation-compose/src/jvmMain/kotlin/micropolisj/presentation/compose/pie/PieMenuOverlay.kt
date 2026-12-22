@@ -61,7 +61,7 @@ internal fun PieMenuOverlay(
     return
   }
   val middle = IntOffset((open.x() * pixelScale).roundToInt(), (open.y() * pixelScale).roundToInt())
-  val boxes = remember(open.kind()) { PieLayout.boxes(open.kind()) }
+  val boxes = remember(open.kind(), open.slots()) { PieLayout.boxes(open.kind(), open.slots()) }
   val density = LocalDensity.current
   val top = with(density) { (boxes.minOf { it.y() } - PieLayout.PLATE_ROOM).dp.roundToPx() }
   Box {
@@ -90,9 +90,9 @@ private fun PieEntry(
   graphics: GraphicsSet,
   modifier: Modifier,
 ) {
-  val slot = open.kind().slots()[box.index()]
+  val slot = open.slots()[box.index()]
   val active = open.active() == box.index()
-  val name = entryName(open.kind(), box.index())
+  val name = entryName(open, box.index())
   val scheme = MaterialTheme.colorScheme
   val fill = if (active) scheme.primary.copy(alpha = HIGHLIGHT) else scheme.surfaceContainerLowest
   Box(
@@ -132,8 +132,8 @@ private fun entryIcon(graphics: GraphicsSet, resource: String): ImageBitmap =
   remember(graphics, resource) { loadIcon(graphics, resource) }
 
 @Composable
-private fun entryName(kind: PieKind, index: Int): String {
-  val slot = kind.slots()[index]
+private fun entryName(open: PieView, index: Int): String {
+  val slot = open.slots()[index]
   val tool = slot.tool()
   return when {
     tool != null -> guiText("tool.${tool.name}.name")
@@ -144,10 +144,10 @@ private fun entryName(kind: PieKind, index: Int): String {
 
 @Composable
 private fun PiePlate(open: PieView, modifier: Modifier) {
-  val tool = open.kind().slots().getOrNull(open.active())?.tool()
+  val tool = open.slots().getOrNull(open.active())?.tool()
   val name =
     when {
-      open.active() >= 0 -> entryName(open.kind(), open.active())
+      open.active() >= 0 -> entryName(open, open.active())
       open.kind() == PieKind.ZONE -> guiText("pie.zone")
       open.kind() == PieKind.BUILD -> guiText("pie.build")
       else -> guiText("pie.title")

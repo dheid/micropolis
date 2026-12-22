@@ -45,12 +45,12 @@ internal const val DRAWN_GROUND =
 
   // the number of the tile in a pixel of numbers or loops
   float numberOf(half4 entry) {
-    return floor(entry.r * 255.0 + 0.5) + mod(floor(entry.g * 255.0 + 0.5), 4.0) * 256.0;
+    return floor(entry.r * 255.0 + 0.5) + floor(entry.g * 255.0 + 0.5) * 256.0;
   }
 
   // the phase plus one of the loop at a place, from its pixel of numbers; 0 without a loop
   float phaseOf(half4 code) {
-    return floor(floor(code.g * 255.0 + 0.5) / 4.0);
+    return floor(floor(code.b * 255.0 + 0.5) / 8.0);
   }
 
   // the pixel that holds the number of the image a place shows, from its pixel of numbers: that
@@ -407,11 +407,11 @@ internal const val TILE_MAP_SHADER =
   }
 
   // the color of a pixel of a tile that loops, mixed with the same pixel of the image that follows
-  // it in its loop, blend of it; only the images of the loops that flow blend (green of their entry
-  // from 4 on), so that every other place reads the atlas once
+  // it in its loop, blend of it; only the images of the loops that flow blend (blue of their entry
+  // is 1), so that every other place reads the atlas once
   half4 blended(half4 color, half4 code, half4 image, float2 local) {
     float phase = phaseOf(code);
-    if (blend <= 0.0 || phase < 0.5 || floor(image.g * 255.0 + 0.5) < 4.0) {
+    if (blend <= 0.0 || phase < 0.5 || floor(image.b * 255.0 + 0.5) < 1.0) {
       return color;
     }
     float number = numberOf(loops.eval(float2(loopFrame + phase, numberOf(code)) + 0.5));
@@ -441,7 +441,7 @@ internal const val TILE_MAP_SHADER =
     float number = numberOf(image);
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * 16.0;
-    float surface = floor(code.b * 255.0 + 0.5);
+    float surface = mod(floor(code.b * 255.0 + 0.5), 8.0);
     if (sway > 0.5 && surface == 3.0) {
       return swayed(inAtlas, p - tile * 16.0, tile);
     }
@@ -863,6 +863,64 @@ internal const val FLOW_LINE_SHADER =
   }
   """
 
+/**
+ * A glint of the sun on the panels of a solar power plant, added to the map: a diagonal band whose
+ * middle lies where the column and the row of a pixel of the `picture` of the plant add up to
+ * `center`, fading out over `band` pixels to each side and `strength` bright. Only the pixels that
+ * are much bluer than red are lit, which are the panels.
+ */
+internal const val PANEL_GLINT_SHADER =
+  """
+  uniform shader picture;
+  uniform float center;
+  uniform float band;
+  uniform float strength;
+
+  half4 main(float2 position) {
+    half4 color = picture.eval(position);
+    float panel = step(0.35, color.b - color.r);
+    float distance = abs(floor(position.x) + floor(position.y) + 1.0 - center);
+    half light = half(strength * panel * (1.0 - smoothstep(0.0, band, distance)));
+    return half4(light);
+  }
+  """
+
+/**
+ * The beams of the stage lights, added to the map: three soft cones that start at `origin`, lean
+ * `angle0` to `angle2` radians from straight up, reach `reach` pixels and widen on the way. Each
+ * adds its color, all together at most `strength` of each channel, so they never darken.
+ */
+internal const val STAGE_LIGHT_SHADER =
+  """
+  uniform float2 origin;
+  uniform float reach;
+  uniform float angle0;
+  uniform float angle1;
+  uniform float angle2;
+  uniform float3 color0;
+  uniform float3 color1;
+  uniform float3 color2;
+  uniform float strength;
+
+  float cone(float2 point, float angle) {
+    float2 axis = float2(sin(angle), -cos(angle));
+    float along = dot(point, axis);
+    float across = abs(point.x * axis.y - point.y * axis.x);
+    float width = 0.04 * reach + 0.18 * max(along, 0.0);
+    float side = 1.0 - smoothstep(0.0, width, across);
+    float ends = smoothstep(0.0, 0.15 * reach, along) * (1.0 - smoothstep(0.55 * reach, reach, along));
+    return side * ends;
+  }
+
+  half4 main(float2 position) {
+    float2 point = position - origin;
+    float3 sum = color0 * cone(point, angle0) + color1 * cone(point, angle1)
+        + color2 * cone(point, angle2);
+    float3 light = min(sum * 1.6, float3(1.0)) * strength;
+    return half4(half3(light), half(max(light.r, max(light.g, light.b))));
+  }
+  """
+
 /** Every shader text of the map by name, so that a test compiles each of them. */
 internal val MAP_SHADERS: Map<String, String> =
   mapOf(
@@ -872,6 +930,8 @@ internal val MAP_SHADERS: Map<String, String> =
     "identity" to IDENTITY_EFFECT,
     "spriteShadow" to SPRITE_SHADOW,
     "smog" to SMOG_SHADER,
+    "panelGlint" to PANEL_GLINT_SHADER,
+    "stageLight" to STAGE_LIGHT_SHADER,
     "tiltShift" to TILT_SHIFT_EFFECT,
     "shockWave" to SHOCK_WAVE_EFFECT,
     "fireworkBurst" to FIREWORK_BURST,

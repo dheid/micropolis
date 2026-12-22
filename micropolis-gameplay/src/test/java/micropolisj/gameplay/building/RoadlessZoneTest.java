@@ -83,8 +83,16 @@ class RoadlessZoneTest {
   }
 
   @Test
-  void aRailCountsAsARoad() {
+  void aRailIsNoRoadWithTheStationRule() {
     CityParts parts = RoadlessTown.with(RESCLR, HRAIL);
+
+    assertThat(getsBuiltOn(parts, new ResidentialZone(parts))).isFalse();
+  }
+
+  @Test
+  void aRailCountsAsARoadWithoutTheStationRule() {
+    CityParts parts = RoadlessTown.with(RESCLR, HRAIL);
+    parts.getSettings().switchRule(CityRule.TRAIN_STATIONS, /* on= */ false);
 
     assertThat(getsBuiltOn(parts, new ResidentialZone(parts))).isTrue();
   }

@@ -9,7 +9,8 @@ import java.util.stream.Stream;
 import micropolisj.foundation.setting.ZoomLevels;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectPresets;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.playtest.command.FilmCommand;
 import micropolisj.presentation.playtest.picture.FilmRequest;
 import micropolisj.presentation.playtest.picture.TileArea;
@@ -55,7 +56,7 @@ final class FilmFraming {
     return zoom;
   }
 
-  private static Set<MapEffect> effects(GameMode mode, @Nullable Set<MapEffect> wanted)
+  private static Set<EffectSwitch> effects(GameMode mode, @Nullable Set<EffectSwitch> wanted)
       throws CommandException {
     boolean modern = mode == GameMode.MODERN;
     if (wanted == null) {
@@ -67,9 +68,9 @@ final class FilmFraming {
     return wanted;
   }
 
-  private static Set<MapEffect> onByDefault() {
-    return Arrays.stream(MapEffect.values())
-        .filter(MapEffect::isOnByDefault)
+  private static Set<EffectSwitch> onByDefault() {
+    return EffectSwitch.all().stream()
+        .filter(EffectPresets::isOnByDefault)
         .collect(Collectors.toUnmodifiableSet());
   }
 

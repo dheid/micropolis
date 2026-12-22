@@ -19,7 +19,7 @@ public final class CityRecordBytes {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     DataOutputStream out = new DataOutputStream(bytes);
     CityFileCodec.writeRecord(city, out);
-    CityFileSections.write(out, city, new History());
+    CityFileSections.write(out, city, new History(), new char[0][0]);
     out.flush();
     return bytes.toByteArray();
   }
@@ -34,7 +34,9 @@ public final class CityRecordBytes {
       throw new CityFileFormatException("The values of a city have no sections");
     }
     try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(content))) {
-      CityRecord city = CityFileSections.read(in, CityFileCodec.readRecord(in), new History());
+      CityRecord city =
+          CityFileSections.read(
+              in, CityFileCodec.readRecord(in), new History(), new char[0][0], number -> false);
       return RecordSanitizer.sanitize(city);
     }
   }

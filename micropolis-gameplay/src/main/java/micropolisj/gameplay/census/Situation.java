@@ -20,7 +20,8 @@ record Situation(
     Demand demand,
     CityCondition city,
     boolean railsCountAsRoads,
-    boolean isModern) {
+    boolean isModern,
+    boolean stationsRequired) {
 
   /** What the original counts as the jobs of one unit of commercial or industrial population. */
   private static final int JOBS_PER_POPULATION_UNIT = 8;
@@ -46,6 +47,13 @@ record Situation(
   int connectionCount() {
     int roads = census().get(CensusCounter.ROAD);
     return railsCountAsRoads ? roads + census().get(CensusCounter.RAIL) : roads;
+  }
+
+  /** Rails that carry no trips, because no station lets one get on. */
+  boolean lacksStations() {
+    return stationsRequired
+        && census().get(CensusCounter.RAIL) > 0
+        && hasNo(CensusCounter.TRAIN_STATION);
   }
 
   boolean hasNo(CensusCounter first, CensusCounter... others) {

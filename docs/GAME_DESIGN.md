@@ -13,7 +13,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   more exciting or more beautiful?* "Other games do it this way" alone is not a reason. Features the maintainer has
   decided on (recorded as issues), bug fixes, accessibility and changes that make the game faster or more efficient
   need no such answer.
-- **Effects are switches**: every optional effect of the map is a constant of `MapEffect` with a switch of its own in
+- **Effects are switches**: every optional effect of the map is a constant of an `EffectSwitch` enum with a switch of its own in
   the settings (on at first except the night look; the day light is on at first and the two exclude each other (`GameOptions.withEffect`); stored as a setting of the player and not in the city file), and `EffectGate` shows it
   only in the modern mode, with a GPU where it needs one, and, where it moves, with no reduced motion, a running game,
   a visible window and no battery saving ([EXTENDING.md](EXTENDING.md#add-an-effect-of-the-map)).
@@ -48,7 +48,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#394](https://github.com/dheid/micropolis/issues/394)): where a station stands is a planning decision. The original
     protects a fixed circle.
     While a police or fire station tool is in hand, the map marks the road tiles the new station would reach.
-  - A trip takes the cheapest route over roads and rails, at most 60 tiles long (`CityRule.CHEAPEST_ROUTES`,
+  - A trip takes the cheapest route over roads and rails (between stations only, see the train station below), at most
+    60 tiles long (`CityRule.CHEAPEST_ROUTES`,
     [#391](https://github.com/dheid/micropolis/issues/391)): jams appear where the network has a bottleneck, and a bypass
     visibly helps. The original walks at random for at most 30 tiles.
   - A busy road costs a trip more, a jammed one four times an empty one (`CityRule.CONGESTION_COSTS`, only with
@@ -229,7 +230,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     they count only as developed land with their pollution.
   - Woods and parks filter pollution (`CityRule.GREEN_FILTERS_POLLUTION`,
     [#1302](https://github.com/dheid/micropolis/issues/1302)): in the pollution of its block, a tile of woods counts
-    −4 and a tile of a park (a lawn or a fountain of the park tool) −8; a place never falls below 0. A belt of trees
+    −4 and a tile of a park (a lawn or a fountain of the park tool, or any tile of a large park) −8; a place never falls below 0. A belt of trees
     between industry and housing then helps, as players expect. The average pollution counts every place that would be
     polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
     value.
@@ -320,6 +321,41 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1386](https://github.com/dheid/micropolis/issues/1386)): the citizens complain about the pollution at the
     residential zone centers, weighted by their residents, instead of the average over every polluted place. Only the
     complaint and, through it, the score change.
+  - Wind power (`CityRule.WIND_POWER`, [#398](https://github.com/dheid/micropolis/issues/398)): a wind power plant
+    of one tile costs 500, supplies 30 tiles and pollutes nothing, the first building that the original does not have.
+    It gives a small or clean town a cheap start and is too weak to replace the large plants.
+  - Solar power (`CityRule.SOLAR_POWER`, [#1143](https://github.com/dheid/micropolis/issues/1143)): a solar power plant
+    of 3 by 3 tiles costs 4000, supplies 325 tiles, pollutes nothing and needs no upkeep. It is a clean alternative to
+    coal that costs more for less power.
+  - Culture (`CityRule.CULTURE`, [#396](https://github.com/dheid/micropolis/issues/396)): a museum of 3 by 3 tiles costs
+    2000. While it has power, it raises the land value around it, in a circle like the coverage of a station, so that
+    residents have a reason to build more than services. An open-air stage (1500, needs power) and a large park (800,
+    needs no power, placed and bulldozed as one) of 3 by 3 tiles do the same with less strength ([#1141](https://github.com/dheid/micropolis/issues/1141)):
+    beside them the land gains about 27 (museum), 19 (stage) and 13 (large park) points.
+  - Train station (`CityRule.TRAIN_STATIONS`, [#1145](https://github.com/dheid/micropolis/issues/1145)): a station of 3 by
+    3 tiles costs 1500 and needs power. With cheapest routes, trips use rails only between stations
+    ([#400](https://github.com/dheid/micropolis/issues/400)): they change between road and rail only at a station with
+    power, enter and leave it on any side and pay a normal step of 10 for each of its tiles; without power its tiles are
+    no way. A step on a rail costs 5 (`TripRoads.RAIL_STEP_COST`), so a line pays off from a few tiles on. A level
+    crossing is a road for cars and a rail for trains, so no trip changes there. Trips neither start nor end on a rail:
+    a zone beside rails only has no road, and a destination counts beside a road or a station. As with the wide road,
+    the cheaper step only counts in the first search; the last resort costs every tile the same, so that a cheaper
+    but longer line never puts a destination out of reach. A station tile takes no density and makes no noise. While a
+    city has rails and no station, the advisor asks for stations instead of more rails (`NEED_STATIONS`, in week 19 of
+    its cycle of 64 weeks). The random walk of the original steps between road and rail anywhere.
+  - City hall (`CityRule.CITY_HALLS`, [#397](https://github.com/dheid/micropolis/issues/397)): a city hall of 3 by 3
+    tiles costs 5000 and needs power; a city may have any number. While it has power it is another center of the city:
+    land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a
+    second district, for example across a river, can be worth as much as the old center. A query on a city hall also
+    opens the city evaluation ([#1142](https://github.com/dheid/micropolis/issues/1142)), powered or not.
+  - Wide road (`CityRule.WIDE_ROADS`, [#1144](https://github.com/dheid/micropolis/issues/1144)): costs 30 a tile and
+    twice the upkeep of a road, joins normal roads and crosses neither water, rails nor power lines. With cheapest routes
+    and congestion costs it is the main road ([#399](https://github.com/dheid/micropolis/issues/399)): a step onto it
+    costs a trip 7 instead of 10, and a trip adds half the density to it, so it jams at twice the traffic; without those
+    rules it only looks different. The width never changes which destinations a trip can reach. A busy wide road
+    pollutes like a busy road, although no traffic is drawn on it yet; as it takes half the density, the same trips
+    pollute less, and because the decay of the traffic is that of a normal road, a wide road with few trips empties
+    almost completely.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
@@ -349,7 +385,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
 
 ## Checking classic assets
 
-New assets of the classic mode are checked against the existing ones:
+New assets of the classic mode are checked against the existing ones (the measured style and how to draw in it:
+[DRAWING.md](DRAWING.md)):
 
 |    Aspect     |                                Check against the existing assets                                 |
 |---------------|--------------------------------------------------------------------------------------------------|

@@ -29,6 +29,7 @@ public final class ToolKeys {
           MicropolisTool.BULLDOZER,
           MicropolisTool.RAIL,
           MicropolisTool.ROADS,
+          MicropolisTool.WIDE_ROADS,
           MicropolisTool.CHALK,
           MicropolisTool.ERASER,
           MicropolisTool.STADIUM,
@@ -36,6 +37,13 @@ public final class ToolKeys {
           MicropolisTool.SEAPORT,
           MicropolisTool.POWERPLANT,
           MicropolisTool.NUCLEAR,
+          MicropolisTool.WIND,
+          MicropolisTool.SOLAR,
+          MicropolisTool.MUSEUM,
+          MicropolisTool.TRAIN_STATION,
+          MicropolisTool.STAGE,
+          MicropolisTool.LARGE_PARK,
+          MicropolisTool.CITY_HALL,
           MicropolisTool.AIRPORT);
 
   private final ToolSelection tools;
@@ -116,7 +124,8 @@ public final class ToolKeys {
   private void step(int by) {
     MicropolisTool current = tools.selected();
     // with no tool in use, start at the end that the step comes from
-    int from = current == null ? (by > 0 ? -1 : 0) : ORDER.indexOf(current);
-    tools.select(ORDER.get(Math.floorMod(from + by, ORDER.size())));
+    List<MicropolisTool> offered = ORDER.stream().filter(tools::offers).toList();
+    int from = current == null ? (by > 0 ? -1 : 0) : offered.indexOf(current);
+    tools.select(offered.get(Math.floorMod(from + by, offered.size())));
   }
 }

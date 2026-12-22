@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 class TileFramesTest {
   private static final int SMOKING_CHIMNEY = 916;
   private static final int TILE_WITHOUT_IMAGE = 111;
+  private static final int CLASSIC_TILES = 960;
 
   private final TileFrames frames = TileFrames.load();
 
@@ -35,13 +36,13 @@ class TileFramesTest {
   }
 
   @Test
-  void wrapsATileNumberBeyondTheKnownTiles() {
-    assertThat(frames.tileNumber(frames.getTileCount() + 5)).isEqualTo(5);
+  void wrapsAClassicNumberBeyondTheClassicTiles() {
+    assertThat(frames.tileNumber(CLASSIC_TILES + 5)).isEqualTo(5);
   }
 
   @Test
   void knowsEveryTileOfTheRecipe() {
-    assertThat(frames.getTileCount()).isEqualTo(TileRecipe.load().size());
+    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WIDE_ROAD + 1);
   }
 
   @Test

@@ -44,8 +44,9 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 
 Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
 the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
-[forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
-mode and its look stay as they were.
+[more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
+mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
+small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
 
 | ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane](website/src/screenshots/showcase-dusk.webp) |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------:|
@@ -281,7 +282,7 @@ Each optional look of the modern mode has a switch of its own in **Settings → 
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
-terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, light and sparks of fires, shimmering hot air above fires and power plants, the light
+terrain borders, aircraft that grow with their height, chimney smoke, swaying trees, turning blades of wind power plants, glints of the sun on the panels of solar power plants, stage lights over the open-air stage at night, light and sparks of fires, shimmering hot air above fires and power plants, the light
 of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
 the stadium, surf on the shores, shadows of tall buildings, shadows of clouds that drift over the map by day, a soft contact shade at their foot and along the shores, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), a thin haze with a few clouds drifting past when you zoom far out, and smooth edges when you zoom in, where diagonals of roofs, roads and shores become lines instead of stairs. Most need a graphics card; the settings say which are drawn more simply or not at all without one. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
@@ -299,6 +300,7 @@ than one at a dead end, a river without a bridge stops it, and a station without
 Trips take the cheapest route over roads and rails to their destination instead of driving about at random, so traffic
 jams show the bottlenecks of your network and a shorter way relieves them. A busy road costs a trip up to four times as
 much as an empty one, so trips spread over parallel roads and a second road brings relief.
+Rails are a transit line: trips get on and off only at a train station with power, and a ride costs them half of the way by road (the rule "The City Can Build Train Stations").
 Shops and industry that trips actually reach grow more readily, so a good road connection is worth it; the query card of a shop or a factory says how many visits it has.
 The city can borrow up to $10,000 and pays 10 % interest a year on the debt, which falls due with the yearly settlement of the taxes (the rule "Loans with interest"). You borrow and repay in the budget window, in steps of $1,000; its loan section shows the debt, the credit left and the interest of the running year, and stays while a debt is left even with the rule switched off.
 In the modern mode the budget window also says in words how the chosen tax rate moves the growth of the city, from drawing newcomers strongly to holding it back strongly, and the line follows the slider.

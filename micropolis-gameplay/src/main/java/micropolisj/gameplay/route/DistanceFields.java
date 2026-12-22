@@ -61,7 +61,7 @@ final class DistanceFields {
       // only the traffic of a damaged file makes a cell dearer than the ring holds; a lower cost
       // is still a consistent lower bound of the grid as read, so the guided search stays exact on
       // it
-      int cost = Math.min(grid.costOf(cell % width, cell / width), BUCKETS - 1);
+      int cost = Math.min(grid.leastCostOf(cell % width, cell / width), BUCKETS - 1);
       costs[cell] = cost;
       field[cell] = RemainingCosts.UNREACHABLE;
       if (cost > 0 && grid.isGoal(cell % width, cell / width)) {

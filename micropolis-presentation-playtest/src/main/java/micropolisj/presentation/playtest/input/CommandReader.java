@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.playtest.command.Command;
 import micropolisj.presentation.playtest.protocol.CommandException;
 import micropolisj.presentation.playtest.protocol.Protocol;
@@ -72,11 +74,16 @@ public final class CommandReader {
       return "a JSON object";
     }
     if (type.isEnum()) {
-      return "one of "
-          + Arrays.stream(type.getEnumConstants())
-              .map(String::valueOf)
-              .collect(Collectors.joining(", "));
+      return oneOf(Arrays.stream(type.getEnumConstants()));
     }
+    // the effects are the constants of two enums
+    if (type == EffectSwitch.class) {
+      return oneOf(EffectSwitch.all().stream());
+    }
+    return expectedValue(type);
+  }
+
+  private static String expectedValue(Class<?> type) {
     if (type == int.class || type == Integer.class || type == long.class) {
       return "a whole number";
     }
@@ -84,5 +91,9 @@ public final class CommandReader {
       return "true or false";
     }
     return type == String.class ? "a string" : "a JSON object";
+  }
+
+  private static String oneOf(Stream<?> values) {
+    return "one of " + values.map(String::valueOf).collect(Collectors.joining(", "));
   }
 }

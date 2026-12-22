@@ -4,6 +4,7 @@ import java.util.List;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.overlay.WideRoadFumes;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.view.ZoneCause;
 
@@ -29,7 +30,10 @@ final class ZoneCausesFixture {
             city.getCityMap(),
             overlays,
             demand,
-            new PollutionSources(city.getCityMap(), new RailNoise(none, city.getSettings())),
+            new PollutionSources(
+                city.getCityMap(),
+                new RailNoise(none, city.getSettings()),
+                new WideRoadFumes(none)),
             city.getSettings(),
             new TripCheck(city.getCityMap(), city.getSettings()))
         .causesAt(x, y);

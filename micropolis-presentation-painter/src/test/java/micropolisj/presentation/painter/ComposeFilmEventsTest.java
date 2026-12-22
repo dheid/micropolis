@@ -16,6 +16,7 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.client.setting.MapEffect;
 import micropolisj.presentation.playtest.picture.Film;
 import micropolisj.presentation.playtest.picture.FilmRequest;
@@ -29,7 +30,7 @@ class ComposeFilmEventsTest {
 
   private final ComposeFilmStudio studio = new ComposeFilmStudio();
 
-  private List<byte[]> framesOf(MapEffect effect, BiConsumer<City, Film> happening) {
+  private List<byte[]> framesOf(EffectSwitch effect, BiConsumer<City, Film> happening) {
     City city = new City(new Random(1));
     city.getSettings().setMode(GameMode.MODERN);
     FilmRequest request =

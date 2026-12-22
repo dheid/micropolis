@@ -131,7 +131,7 @@ sample city or an older file, which stores none, plays modern with the classic r
 
 Members with `?` may be left out. The tools are `BULLDOZER`, `WIRE`, `ROADS`, `RAIL`, `PARK`, `RESIDENTIAL`,
 `COMMERCIAL`, `INDUSTRIAL`, `FIRE`, `POLICE`, `STADIUM`, `SEAPORT`, `POWERPLANT`, `NUCLEAR` and `AIRPORT`; `QUERY`
-is the command `query` instead. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
+is the command `query` instead. `WIND` (wind power plant), `SOLAR` (solar power plant), `MUSEUM`, `STAGE` (open-air stage), `LARGE_PARK`, `TRAIN_STATION`, `CITY_HALL` and `WIDE_ROADS` work only with their rules in the modern mode. Whole structures are built by dragging: `WIRE`, `ROADS` and `RAIL` draw a straight
 line, `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `PARK` and `BULLDOZER` fill a rectangle.
 
 `load`, `save` and `terrain` resolve a relative `file` against the working directory. Save the cities of a manual session under
@@ -205,7 +205,7 @@ answers with the path, the number of frames, the length in seconds and the steps
 | `name`                      | seed, week and number  | Letters, digits, `-` and `_`                                                |
 | `x`, `y`, `width`, `height` | the whole map          | The tiles to show; all four together                                        |
 | `zoom`                      | 16                     | Pixels per tile: 8, 12, 16, 24 or 32                                        |
-| `effects`                   | those on in a new game | Names of `MapEffect`; they need the modern mode                             |
+| `effects`                   | those on in a new game | Names of the effects; they need the modern mode                             |
 | `fps`                       | 30                     | 1 to 60 frames a second                                                     |
 | `speed`                     | `NORMAL`               | Speed of the game; at `NORMAL` four steps are one second                    |
 | `time`                      | `12:00`                | Time of day, which `DAY_LIGHT` follows                                      |

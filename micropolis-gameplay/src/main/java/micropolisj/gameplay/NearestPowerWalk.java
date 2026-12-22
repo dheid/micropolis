@@ -1,11 +1,10 @@
 package micropolisj.gameplay;
 
-import static micropolisj.foundation.map.TileConstants.NUCLEAR;
-import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import java.util.List;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.power.PlantCount;
 
 /**
  * Walks the grid breadth-first from all plants at once, so that a shortage of power darkens the
@@ -86,6 +85,6 @@ final class NearestPowerWalk {
       return false;
     }
     char tile = map.getTile(x, y);
-    return isConductive(tile) && tile != NUCLEAR && tile != POWERPLANT && !powered[y][x];
+    return isConductive(tile) && !PlantCount.isPlant(tile) && !powered[y][x];
   }
 }

@@ -33,8 +33,8 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   private final CrimeScan crimes;
   private final HomePollution homePollution;
 
-  /** Whether the center of the city can be trusted as a starting point. */
-  @Getter private final CityCenterTrust centerTrust;
+  /** The trust in the center of mass and the city halls beside it. */
+  @Getter private final CityCenters centers;
 
   @Getter private final TrafficMap traffic;
 
@@ -71,10 +71,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     int width = map.getWidth();
     int height = map.getHeight();
     populationScan = new PopulationDensityScan(map, zones, settings);
-    centerTrust = populationScan.getTrust();
+    centers = populationScan.getCityCenters();
     traffic = new TrafficMap(width, height);
     landScan =
-        new PollutionLandValueScan(map, populationScan, traffic.getRails(), random, settings);
+        new PollutionLandValueScan(
+            map, populationScan, traffic.getRails(), traffic.getDensity(), random, settings);
     crimes = new CrimeScan(width, height, random);
     homePollution = new HomePollution(map, zones);
     visits = new VisitMap(width, height);
@@ -92,6 +93,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
             landScan.getLandValue(),
             new TrafficView(map, traffic.getDensity(), traffic.getRails()),
             populationScan);
+  }
+
+  /** What the museums add to the land value, not shown as an overlay. */
+  public StationCoverage getCultureCoverage() {
+    return landScan.getCulture();
   }
 
   /** The center of mass of the city as of the last population scan, in tiles. */
@@ -126,6 +132,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   /** The traffic density at a place, 0 beyond the map; on a road only that of its cars. */
   public int getTrafficDensity(int xpos, int ypos) {
     return map.testBounds(xpos, ypos) ? views.trafficDensity().valueAt(xpos, ypos) : 0;
+  }
+
+  /** The density of the cars, without the trains of a rail in the same cell. */
+  public OverlayView getCarDensity() {
+    return traffic.getDensity();
   }
 
   /** The density of the trains, without the cars of a road in the same cell. */
@@ -191,10 +202,12 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  /** Forgets the stations of the last map scan, which finds them again. */
+  /** Forgets the stations, museums and city halls of the last map scan, which finds them again. */
   public void clearStations() {
     fireCoverage.clearStations();
     policeCoverage.clearStations();
+    landScan.getCulture().clearStations();
+    centers.clearHalls();
   }
 
   /** Stores the traffic average, which the evaluation and the advisor read. */
@@ -225,6 +238,9 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     growthRate.sync(state);
     fireCoverage.sync(state);
     policeCoverage.sync(state);
+    StationCoverage culture = landScan.getCulture();
+    state.since(StateLayout.MUSEUMS, culture, culture::clear);
+    state.since(StateLayout.CITY_HALLS, centers, centers::clearHalls);
     crimeAverage = state.sync(crimeAverage);
     trafficAverage = state.sync(trafficAverage);
     if (state.isReading()) {

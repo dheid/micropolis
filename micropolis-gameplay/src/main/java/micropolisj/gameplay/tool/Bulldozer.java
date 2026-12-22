@@ -134,9 +134,6 @@ class Bulldozer extends ToolStroke {
     assert isZoneCenter(currTile);
 
     CityDimension dim = getZoneSizeFor(currTile);
-    assert dim.width() >= 3;
-    assert dim.height() >= 3;
-
     eff.spend(1);
 
     // make explosion sound;
@@ -150,7 +147,9 @@ class Bulldozer extends ToolStroke {
       eff.makeSound(0, 0, Sound.EXPLOSION_BOTH);
     }
 
-    putRubble(new TranslatedToolEffect(eff, -1, -1), dim.width(), dim.height());
+    // the center of a building of one tile is that tile, a larger one has it one tile inside
+    int inside = dim.width() < MicropolisTool.CENTERED_TOOL_SIZE ? 0 : -1;
+    putRubble(new TranslatedToolEffect(eff, inside, inside), dim.width(), dim.height());
   }
 
   private static void dozeField(ToolContext eff) {

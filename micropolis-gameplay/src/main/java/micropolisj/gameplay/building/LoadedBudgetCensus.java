@@ -52,7 +52,10 @@ public final class LoadedBudgetCensus {
     }
   }
 
-  /** A bridge and a road with heavy traffic count more, as in {@link TerrainBehavior}. */
+  /**
+   * A bridge, a road with heavy traffic and a wide road, whose numbers lie above all roads, count
+   * more, as in {@link TerrainBehavior}.
+   */
   static int roadUnits(int tile) {
     int units = 1;
     if (!isCombustible(tile)) {

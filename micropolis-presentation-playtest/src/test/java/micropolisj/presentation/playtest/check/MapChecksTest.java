@@ -42,6 +42,15 @@ class MapChecksTest {
   }
 
   @Test
+  void doesNotTakeAModernNumberWithoutTileForTheOneInItsLowBits() {
+    city.getCityMap().setTile(3, 4, (char) 32_000);
+
+    assertThat(MapChecks.inspect(city.getCityMap()))
+        .extracting(Observation::detail)
+        .containsExactly("tile 32000");
+  }
+
+  @Test
   void findsABuildingThatSticksOutOfTheMap() {
     city.getCityMap().setTile(0, 5, (char) 244);
 

@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.minimap
 
 import androidx.compose.ui.graphics.asSkiaBitmap
+import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapScene
@@ -39,6 +40,9 @@ internal class MiniMapTileImages(
   /** The pixels of the tile with the number [tile], row by row, as ARGB. */
   fun of(tile: Int): IntArray {
     val number = frames.tileNumber(tile)
+    if (number >= images.size) {
+      return of(TileConstants.DIRT.code)
+    }
     return images[number] ?: make(tile).also { images[number] = it }
   }
 

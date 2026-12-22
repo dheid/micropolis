@@ -10,7 +10,7 @@ package micropolisj.gameplay.tool;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.FOUNTAIN;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.WOODS2;
 import static micropolisj.foundation.map.TileConstants.isRubble;
 
@@ -35,7 +35,7 @@ class ParkTool extends ToolStroke {
       // some sort of bulldozing is necessary
       // FIXME- use a canAutoBulldoze-style function here
       if (!getTarget().isAutoBulldoze() || !isRubble(eff.getTile(0, 0))) {
-        eff.block(0, 0, PlacementProblem.onTile(eff.getTile(0, 0) & LOMASK));
+        eff.block(0, 0, PlacementProblem.onTile(eff.getTile(0, 0) & NUMBER_MASK));
         eff.setToolResult(ToolResult.UH_OH);
         return;
       }

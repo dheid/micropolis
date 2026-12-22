@@ -22,7 +22,7 @@ public final class UpscaleChoice {
 
   /** Whether the tile {@code cell} (flags are ignored) is upscaled: all but the woods. */
   public static boolean isUpscaled(int cell) {
-    int tile = cell & TileConstants.LOMASK;
+    int tile = cell & TileConstants.NUMBER_MASK;
     return tile < TileConstants.WOODS_LOW || tile > TileConstants.WOODS5;
   }
 

@@ -49,9 +49,14 @@ public final class WindowViews {
     if (shown().evaluation()) {
       sidePanel.toggleEvaluation();
     } else {
-      unfoldSide();
-      sidePanel.showEvaluation();
+      showEvaluation();
     }
+  }
+
+  /** Shows the evaluation, unfolding what hides it; a shown one stays. */
+  public void showEvaluation() {
+    unfoldSide();
+    sidePanel.showEvaluation();
   }
 
   public ShownViews shown() {

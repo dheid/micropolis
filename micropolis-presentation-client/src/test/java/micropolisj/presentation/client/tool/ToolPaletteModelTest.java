@@ -73,6 +73,7 @@ class ToolPaletteModelTest {
             MicropolisTool.PARK,
             MicropolisTool.ROADS,
             MicropolisTool.RAIL,
+            MicropolisTool.WIDE_ROADS,
             MicropolisTool.CHALK,
             MicropolisTool.ERASER,
             MicropolisTool.RESIDENTIAL,
@@ -83,8 +84,15 @@ class ToolPaletteModelTest {
             MicropolisTool.POLICE,
             MicropolisTool.POWERPLANT,
             MicropolisTool.NUCLEAR,
+            MicropolisTool.WIND,
+            MicropolisTool.SOLAR,
             MicropolisTool.STADIUM,
             MicropolisTool.SEAPORT,
-            MicropolisTool.AIRPORT);
+            MicropolisTool.AIRPORT,
+            MicropolisTool.MUSEUM,
+            MicropolisTool.TRAIN_STATION,
+            MicropolisTool.STAGE,
+            MicropolisTool.LARGE_PARK,
+            MicropolisTool.CITY_HALL);
   }
 }

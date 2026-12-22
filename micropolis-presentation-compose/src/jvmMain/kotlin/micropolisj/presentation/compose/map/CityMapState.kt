@@ -47,6 +47,8 @@ import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneQueryBoard
+import micropolisj.presentation.client.setting.BuildingEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.ColorGradeEffect
@@ -360,6 +362,26 @@ constructor(
    * draws no frame of its own and stands still with reduced motion.
    */
   public var swayingTrees: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether the blades of the powered wind power plants turn; it needs a GPU, draws its frames only
+   * while such a plant is in view, and the plant shows its painted picture with reduced motion.
+   */
+  public var turningRotors: Boolean by mutableStateOf(false)
+  /**
+   * Whether now and then a glint of the sun runs over the panels of the powered solar power plants;
+   * it needs a GPU, draws its frames only while a glint crosses a plant in view and the game runs,
+   * and shows none at night or with reduced motion.
+   */
+  public var panelGlints: Boolean by mutableStateOf(false)
+
+  /**
+   * Whether colored beams sweep over the powered open-air stage at night; it needs a GPU, draws its
+   * frames only while such a stage is in view and the game runs, and the beams stand still with
+   * reduced motion.
+   */
+  public var stageLights: Boolean by mutableStateOf(false)
+
   /** Whether every fire lights its surroundings with a flickering glow and throws sparks; GPU. */
   public var fireLight: Boolean by mutableStateOf(false)
 
@@ -576,7 +598,7 @@ constructor(
    * Switches one effect of [MapEffect]; a new constant needs its branch here, which the compiler
    * demands.
    */
-  override fun show(effect: MapEffect, shown: Boolean) {
+  override fun show(effect: EffectSwitch, shown: Boolean) {
     when (effect) {
       MapEffect.NIGHT_LOOK -> tint = if (shown) NightTint.night() else TileTints.none()
       MapEffect.SPRITE_SHADOWS -> spriteShadows = shown
@@ -595,6 +617,9 @@ constructor(
       MapEffect.SPRITE_HEIGHT_SCALE -> spriteHeightScale = shown
       MapEffect.CHIMNEY_SMOKE -> chimneySmoke = shown
       MapEffect.SWAYING_TREES -> swayingTrees = shown
+      BuildingEffect.TURNING_ROTORS -> turningRotors = shown
+      BuildingEffect.PANEL_GLINTS -> panelGlints = shown
+      BuildingEffect.STAGE_LIGHTS -> stageLights = shown
       MapEffect.FIRE_LIGHT -> fireLight = shown
       MapEffect.DAY_LIGHT -> dayLight = shown
       MapEffect.SPRITE_TRAILS -> spriteTrails = shown

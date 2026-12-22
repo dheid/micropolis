@@ -1,7 +1,5 @@
 package micropolisj.presentation.client.maplook.motion;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
-
 import micropolisj.foundation.map.TileLoops;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
@@ -34,7 +32,7 @@ public final class ChimneyTiles {
   }
 
   private static boolean[] smokingTiles() {
-    boolean[] table = new boolean[LOMASK + 1];
+    boolean[] table = new boolean[Tiles.count()];
     for (int tile = 0; tile < table.length; tile++) {
       table[tile] = hasChimney(tile);
     }

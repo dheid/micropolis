@@ -87,9 +87,9 @@ public final class StoredOptions {
 
   // the stored switches, or what the stored quality makes of them: a preset wins over the switches,
   // so that an effect added later joins the preset of a player who chose it
-  private static Set<MapEffect> readEffectsOn(PreferenceStore preferences) {
+  private static Set<EffectSwitch> readEffectsOn(PreferenceStore preferences) {
     EffectQuality quality = readEffectQuality(preferences);
-    Set<MapEffect> switches = readEffectSwitches(preferences);
+    Set<EffectSwitch> switches = readEffectSwitches(preferences);
     return quality == EffectQuality.CUSTOM ? switches : EffectPresets.applying(quality, switches);
   }
 
@@ -102,13 +102,14 @@ public final class StoredOptions {
         EffectPresets.qualityOf(readEffectSwitches(preferences)));
   }
 
-  private static Set<MapEffect> readEffectSwitches(PreferenceStore preferences) {
-    return Arrays.stream(MapEffect.values())
-        .filter(effect -> preferences.getBoolean(effectKey(effect), effect.isOnByDefault()))
+  private static Set<EffectSwitch> readEffectSwitches(PreferenceStore preferences) {
+    return EffectSwitch.all().stream()
+        .filter(effect ->
+            preferences.getBoolean(effectKey(effect), EffectPresets.isOnByDefault(effect)))
         .collect(Collectors.toSet());
   }
 
-  private static String effectKey(MapEffect effect) {
+  private static String effectKey(EffectSwitch effect) {
     return EFFECT_KEY_PREFIX + effect.getKey();
   }
 
@@ -149,7 +150,7 @@ public final class StoredOptions {
       preferences.storeBoolean(part.getKey(), options.isOn(part));
     }
     preferences.store(EFFECT_QUALITY_KEY, options.effectQuality().name());
-    for (MapEffect effect : MapEffect.values()) {
+    for (EffectSwitch effect : EffectSwitch.all()) {
       preferences.storeBoolean(effectKey(effect), options.effectsOn().contains(effect));
     }
     if (options.language().isEmpty()) {

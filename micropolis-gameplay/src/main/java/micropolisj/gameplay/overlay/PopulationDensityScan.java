@@ -61,7 +61,7 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
   @Getter private int centerY;
 
   @Getter(AccessLevel.PACKAGE)
-  private final CityCenterTrust trust = new CityCenterTrust();
+  private final CityCenters cityCenters = new CityCenters();
 
   PopulationDensityScan(CityMap map, Zones cityZones, CitySettings settings) {
     this.settings = settings;
@@ -78,13 +78,17 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
     centerY = (height + 1) / 2;
   }
 
-  /** Manhattan distance from the center, both in units of two tiles, capped at 32. */
+  /**
+   * Manhattan distance from the center, both in units of two tiles, capped at 32. With the rule
+   * CITY_HALLS a city hall that is closer counts instead.
+   */
   int distanceFromCenter(int x, int y) {
     assert x >= 0 && x <= map.getWidth() / 2;
     assert y >= 0 && y <= map.getHeight() / 2;
 
     int distance = Math.abs(x - centerX / 2) + Math.abs(y - centerY / 2);
-    return Math.min(distance, MAX_DISTANCE);
+    distance = Math.min(distance, MAX_DISTANCE);
+    return settings.has(CityRule.CITY_HALLS) ? cityCenters.distance(x, y, distance) : distance;
   }
 
   void scan() {
@@ -126,19 +130,19 @@ final class PopulationDensityScan implements CityCenter, Checkpointed {
     if (zoneCount == 0) {
       centerX = (map.getWidth() + 1) / 2;
       centerY = (map.getHeight() + 1) / 2;
-      trust.forget();
+      cityCenters.getTrust().forget();
       return;
     }
     int meanX = xtot / zoneCount;
     int meanY = ytot / zoneCount;
-    if (trust.isKnown() && settings.has(CityRule.SLOW_CITY_CENTER)) {
+    if (cityCenters.getTrust().isKnown() && settings.has(CityRule.SLOW_CITY_CENTER)) {
       centerX += Math.clamp(meanX - centerX, -MAX_CENTER_STEP, MAX_CENTER_STEP);
       centerY += Math.clamp(meanY - centerY, -MAX_CENTER_STEP, MAX_CENTER_STEP);
     } else {
       centerX = meanX;
       centerY = meanY;
     }
-    trust.setKnown(true);
+    cityCenters.getTrust().setKnown(true);
   }
 
   private void rateCommerce() {

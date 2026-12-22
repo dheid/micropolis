@@ -35,19 +35,22 @@ internal class SpriteImages(private val set: GraphicsSet = GraphicsSet.classic()
     }
   }
 
-  // a sprite has no tile; the cell 0 is none of the cells a tint treats specially
-  private fun recolored(image: ImageBitmap, tint: TileTint): ImageBitmap {
+  /**
+   * A copy of [image] in the light of [tint], for a picture that is no tile: the cell 0 is none of
+   * the cells a tint treats specially.
+   */
+  fun recolored(image: ImageBitmap, tint: TileTint): ImageBitmap {
     val copy = ImageBitmap(image.width, image.height)
     Canvas(copy).drawImage(image, Offset.Zero, Paint())
     val skia = copy.asSkiaBitmap()
-    val bytes = checkNotNull(skia.readPixels()) { "The sprite has no pixels" }
+    val bytes = checkNotNull(skia.readPixels()) { "The picture has no pixels" }
     // a pixel is four bytes in the order BGRA, so a little-endian int is its ARGB value
     val pixels = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
     for (index in 0 until pixels.limit()) {
       val argb = pixels[index]
       pixels.put(index, argb and COLOR_MASK.inv() or (tint.colorOf(0, argb) and COLOR_MASK))
     }
-    check(skia.installPixels(bytes)) { "The sprite takes no pixels" }
+    check(skia.installPixels(bytes)) { "The picture takes no pixels" }
     skia.setImmutable()
     return copy
   }

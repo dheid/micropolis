@@ -40,13 +40,22 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
           new Advice(
               18,
               MicropolisMessage.NEED_RAILS,
-              s -> s.zoneCount() > 50 && s.zoneCount() > s.census().get(CensusCounter.RAIL)),
+              s ->
+                  !s.lacksStations()
+                      && s.zoneCount() > 50
+                      && s.zoneCount() > s.census().get(CensusCounter.RAIL)),
+          // once in the cycle of 64 weeks, so at most once a year
+          new Advice(19, MicropolisMessage.NEED_STATIONS, Situation::lacksStations),
           new Advice(
               22,
               MicropolisMessage.NEED_POWER,
               s ->
                   s.zoneCount() > 10
-                      && s.hasNo(CensusCounter.NUCLEAR_PLANT, CensusCounter.COAL_PLANT)),
+                      && s.hasNo(
+                          CensusCounter.NUCLEAR_PLANT,
+                          CensusCounter.COAL_PLANT,
+                          CensusCounter.WIND_PLANT,
+                          CensusCounter.SOLAR_PLANT)),
           new Advice(26, MicropolisMessage.NEED_STADIUM, s -> s.demand().isResCap()),
           new Advice(28, MicropolisMessage.NEED_SEAPORT, s -> s.demand().isIndCap()),
           new Advice(30, MicropolisMessage.NEED_AIRPORT, s -> s.demand().isComCap()),

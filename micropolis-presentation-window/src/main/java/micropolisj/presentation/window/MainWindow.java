@@ -42,6 +42,7 @@ import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.EarthquakeListener;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
@@ -95,6 +96,7 @@ import micropolisj.presentation.client.power.PolledPowerSource;
 import micropolisj.presentation.client.prompt.DialogDestructionPrompts;
 import micropolisj.presentation.client.prompt.DialogReleasePrompts;
 import micropolisj.presentation.client.prompt.ErrorReporter;
+import micropolisj.presentation.client.query.QueryTarget;
 import micropolisj.presentation.client.query.ZoneAnswer;
 import micropolisj.presentation.client.report.GameState;
 import micropolisj.presentation.client.report.ProblemReport;
@@ -329,6 +331,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             settings,
             () -> getPlayed().getSettings().getOptions().autoGo(),
             timers,
+            tool -> tool.getRule().map(getPlayed().getSettings().getOptions()::has).orElse(true),
             this::choosePieTool);
     controls.showOptions();
     cursor = controls.getCursor();
@@ -623,6 +626,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
+    palette.offer(getPlayed().getSettings().getOptions()::has);
     notificationBoard.modeChanged();
     messages.textsChanged();
     map.getState()
@@ -729,10 +733,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     // the map tells a screen reader what a query would find under the keyboard cursor
     map.getState().setZoneAnswers(this::zoneAnswerAt);
     map.getState().setRoadlessZones(() -> getPlayed().getZoneQuery().zonesWithoutRoad());
+    QueryTarget queries =
+        new QueryTarget(
+            () -> getPlayed().getCityMap(),
+            () -> getPlayed().getSettings().has(CityRule.CITY_HALLS),
+            this::zoneAnswerAt,
+            map.getState().getQuery(),
+            sidePanel.getViews()::showEvaluation);
     return new ToolReactions(
         warning -> simulation.pausedUntil(() -> destructionPrompts.confirmDemolition(warning)),
         (x, y) -> {
-          map.getState().getQuery().show(zoneAnswerAt(x, y));
+          queries.queried(x, y);
           secretFinder.queried(x, y);
         },
         () -> {

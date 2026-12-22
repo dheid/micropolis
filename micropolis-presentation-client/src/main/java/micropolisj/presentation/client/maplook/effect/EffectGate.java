@@ -1,8 +1,8 @@
 package micropolisj.presentation.client.maplook.effect;
 
 import lombok.With;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.client.setting.GpuUse;
-import micropolisj.presentation.client.setting.MapEffect;
 
 /** The facts that decide whether the effects of the map are shown. */
 public record EffectGate(
@@ -19,7 +19,7 @@ public record EffectGate(
   }
 
   /** Whether the effect is shown, given whether the player switched it on. */
-  public boolean shows(MapEffect effect, boolean switchedOn) {
+  public boolean shows(EffectSwitch effect, boolean switchedOn) {
     if (!modern || !switchedOn) {
       return false;
     }

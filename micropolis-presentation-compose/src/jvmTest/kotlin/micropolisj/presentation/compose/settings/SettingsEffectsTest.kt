@@ -13,6 +13,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.setting.EffectSwitch
+import micropolisj.presentation.client.setting.EffectTexts
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.map.LocalGpuRendering
@@ -69,7 +71,7 @@ class SettingsEffectsTest {
   fun showsASwitchForEveryEffect() = runComposeUiTest {
     show()
 
-    assertThat(MapEffect.entries.filter { textCount(effectName(it)) == 0 }).isEmpty()
+    assertThat(EffectSwitch.all().filter { textCount(effectName(it)) == 0 }).isEmpty()
   }
 
   @Test
@@ -147,10 +149,10 @@ class SettingsEffectsTest {
   @Test
   fun letsTheLastSwitchBeScrolledToAndSwitchedOn() = runComposeUiTest {
     show(cityMode = GameMode.MODERN)
-    onNodeWithText(effectName(MapEffect.entries.last())).performScrollTo().performClick()
+    onNodeWithText(effectName(EffectSwitch.all().last())).performScrollTo().performClick()
     onNodeWithText("Save").performClick()
 
-    assertThat(saved?.effectsOn()).containsExactly(MapEffect.entries.last())
+    assertThat(saved?.effectsOn()).containsExactly(EffectSwitch.all().last())
   }
 
   @Test
@@ -160,7 +162,7 @@ class SettingsEffectsTest {
     onNodeWithTag("effects-scrollbar").assertExists()
   }
 
-  private fun effectName(effect: MapEffect): String =
+  private fun effectName(effect: EffectSwitch): String =
     java.util.ResourceBundle.getBundle("strings.GuiStrings", Locale.ENGLISH)
-      .getString(effect.textKey())
+      .getString(EffectTexts.textKeyOf(effect))
 }

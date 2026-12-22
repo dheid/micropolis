@@ -26,6 +26,8 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  *     where nothing is wrong or the player switched the explanations off
  * @param strengths what is good about the place for its zone; empty where nothing is or the player
  *     switched the explanations off
+ * @param note what the query did besides showing the card, such as opening the evaluation; empty
+ *     where it did nothing else
  * @param route the tiles the trips of a zone drive now, from the road beside the zone to the one
  *     beside the destination; empty where the zone has none
  */
@@ -36,7 +38,8 @@ public record ZoneAnswer(
     List<ZoneLevel> levels,
     List<ZoneExplanation> explanations,
     List<String> strengths,
-    List<CityLocation> route) {
+    List<CityLocation> route,
+    String note) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
 
@@ -63,7 +66,8 @@ public record ZoneAnswer(
         levelsOf(zone),
         options.explanations() ? explanationsOf(zone) : List.of(),
         options.explanations() ? strengthsOf(zone) : List.of(),
-        zone.getRoute());
+        zone.getRoute(),
+        "");
   }
 
   private static List<ZoneLevel> levelsOf(ZoneStatus zone) {
@@ -84,6 +88,12 @@ public record ZoneAnswer(
     return levels;
   }
 
+  /** This answer with the note that the query opened the evaluation. */
+  public ZoneAnswer withEvaluationOpened() {
+    return new ZoneAnswer(
+        x, y, title, levels, explanations, strengths, route, label("query.evaluation_opened"));
+  }
+
   /**
    * The answer as one text for a screen reader, which cannot see the card: the building, each level
    * the causes with what to do about them and what is good about the place.
@@ -102,7 +112,8 @@ public record ZoneAnswer(
         Stream.concat(Stream.of(spokenCauses), strengths.stream())
             .filter(remark -> !remark.isEmpty())
             .collect(Collectors.joining(" "));
-    return remarks.isEmpty() ? withLevels : withLevels + ". " + remarks;
+    String spoken = remarks.isEmpty() ? withLevels : withLevels + ". " + remarks;
+    return note.isEmpty() ? spoken : spoken + " " + note;
   }
 
   private String spokenRoute() {

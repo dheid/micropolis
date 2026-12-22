@@ -3,9 +3,8 @@ package micropolisj.presentation.client.maplook.light;
 import static micropolisj.foundation.map.TileConstants.AIRPORT;
 import static micropolisj.foundation.map.TileConstants.FULLSTADIUM;
 import static micropolisj.foundation.map.TileConstants.PORT;
-import static micropolisj.foundation.map.TileConstants.POWERBASE;
-import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.isRoad;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import lombok.AccessLevel;
@@ -38,7 +37,7 @@ public final class NightLights {
     if (isFloodlit(tile)) {
       return LightKind.FLOODLIGHT;
     }
-    if (tile >= ROADBASE && tile < POWERBASE) {
+    if (isRoad(tile)) {
       return LightKind.LAMP;
     }
     if (powered && isZoneCenter(tile)) {

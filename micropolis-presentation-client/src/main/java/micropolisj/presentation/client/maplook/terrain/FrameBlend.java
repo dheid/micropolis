@@ -1,9 +1,10 @@
 package micropolisj.presentation.client.maplook.terrain;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 
 import java.util.stream.IntStream;
 import micropolisj.foundation.map.TileLoops;
+import micropolisj.foundation.map.Tiles;
 
 /**
  * How the map of the modern mode blends the images of a looping tile into each other: between two
@@ -38,7 +39,7 @@ public final class FrameBlend {
   private FrameBlend() {}
 
   private static boolean[] blendingTable() {
-    boolean[] table = new boolean[LOMASK + 1];
+    boolean[] table = new boolean[Tiles.count()];
     for (int[] loop : BLENDING_LOOPS) {
       IntStream.rangeClosed(loop[0], loop[1])
           .filter(TileLoops::isLooping)
@@ -62,6 +63,7 @@ public final class FrameBlend {
 
   /** Whether the tile {@code cell} (flags are ignored) is an image of a loop that blends. */
   public static boolean blends(int cell) {
-    return BLENDING[cell & LOMASK];
+    int number = cell & NUMBER_MASK;
+    return number < BLENDING.length && BLENDING[number];
   }
 }

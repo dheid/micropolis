@@ -13,7 +13,7 @@ public final class MiniMapWater {
   public static boolean isIn(TileView tiles) {
     for (int y = 0; y < tiles.getHeight(); y++) {
       for (int x = 0; x < tiles.getWidth(); x++) {
-        if (WaterShimmer.surfaceOf(tiles.getTile(x, y) & TileConstants.LOMASK)
+        if (WaterShimmer.surfaceOf(tiles.getTile(x, y) & TileConstants.NUMBER_MASK)
             == WaterShimmer.OPEN_WATER) {
           return true;
         }

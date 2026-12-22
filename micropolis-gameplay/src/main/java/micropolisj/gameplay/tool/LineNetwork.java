@@ -29,7 +29,7 @@ enum LineNetwork {
   void noteGaps(ToolContext eff, CityRect line) {
     for (int y = line.getY(); y < line.getY() + line.getHeight(); y++) {
       for (int x = line.getX(); x < line.getX() + line.getWidth(); x++) {
-        int tile = eff.getTile(x, y) & TileConstants.LOMASK;
+        int tile = eff.getTile(x, y) & TileConstants.NUMBER_MASK;
         if (!runsOver(TileConstants.neutralizeRoad(tile))) {
           eff.block(x, y, PlacementProblem.onTile(tile));
         }
@@ -42,6 +42,7 @@ enum LineNetwork {
     return switch (this) {
       case ROAD ->
           (tile >= TileConstants.ROADBASE && tile <= TileConstants.VROADPOWER)
+              || TileConstants.isWideRoad(tile)
               || tile == TileConstants.HRAILROAD
               || tile == TileConstants.VRAILROAD;
       case RAIL ->
@@ -70,7 +71,9 @@ enum LineNetwork {
     if (joinsEastward(eff.getTile(-1, 0))) {
       neighbors |= 8;
     }
-    return shape(neighbors);
+    int shaped = shape(neighbors);
+    // a wide road keeps its width while it changes its shape
+    return TileConstants.isWideRoad(eff.getTile(0, 0)) ? TileConstants.wideRoadOf(shaped) : shaped;
   }
 
   private boolean joinsSouthward(int tile) {

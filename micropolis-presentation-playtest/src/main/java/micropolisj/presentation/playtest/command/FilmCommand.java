@@ -4,14 +4,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import micropolisj.gameplay.setting.Speed;
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.playtest.answer.FilmOutcome;
 import micropolisj.presentation.playtest.protocol.CommandException;
+import micropolisj.presentation.playtest.protocol.EffectNameDeserializer;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Advances the city like {@link StepCommand} and films the map meanwhile. Every member but the
@@ -25,7 +28,8 @@ public record FilmCommand(
     @Nullable Integer width,
     @Nullable Integer height,
     @Nullable Integer zoom,
-    @Nullable Set<MapEffect> effects,
+    @JsonDeserialize(contentUsing = EffectNameDeserializer.class)
+        @Nullable Set<EffectSwitch> effects,
     @Nullable Integer fps,
     @Nullable Speed speed,
     @Nullable LocalTime time,
@@ -37,10 +41,10 @@ public record FilmCommand(
     effects = effects == null ? null : Collections.unmodifiableSet(inOrder(effects));
   }
 
-  private static Set<MapEffect> inOrder(Set<MapEffect> effects) {
-    Set<MapEffect> ordered = EnumSet.noneOf(MapEffect.class);
-    ordered.addAll(effects);
-    return ordered;
+  private static Set<EffectSwitch> inOrder(Set<EffectSwitch> effects) {
+    return EffectSwitch.all().stream()
+        .filter(effects::contains)
+        .collect(Collectors.toCollection(LinkedHashSet::new));
   }
 
   /**

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.overlay.RailNoise;
+import micropolisj.gameplay.overlay.WideRoadFumes;
 import micropolisj.gameplay.route.TripCheck;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.view.ZoneCause;
@@ -38,7 +39,9 @@ class ZoneCausesReadingsTest {
         overlays,
         new FixedDemand(500, 500, 500),
         new PollutionSources(
-            city.getCityMap(), new RailNoise(new FixedOverlay(traffic), city.getSettings())),
+            city.getCityMap(),
+            new RailNoise(new FixedOverlay(traffic), city.getSettings()),
+            new WideRoadFumes(new FixedOverlay(traffic))),
         city.getSettings(),
         new TripCheck(city.getCityMap(), city.getSettings()));
   }

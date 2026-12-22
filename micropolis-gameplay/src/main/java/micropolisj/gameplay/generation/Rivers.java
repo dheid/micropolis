@@ -9,7 +9,7 @@
 package micropolisj.gameplay.generation;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.REDGE;
 import static micropolisj.foundation.map.TileConstants.RIVEDGE;
 import static micropolisj.foundation.map.TileConstants.RIVER;
@@ -149,7 +149,7 @@ final class Rivers {
   }
 
   private boolean isWater(int x, int y) {
-    int tile = map[y][x] & LOMASK;
+    int tile = map[y][x] & NUMBER_MASK;
     return tile != DIRT && (tile < WOODS_LOW || tile > WOODS_HIGH);
   }
 }

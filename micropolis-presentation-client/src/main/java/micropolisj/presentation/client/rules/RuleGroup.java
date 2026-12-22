@@ -42,6 +42,7 @@ public enum RuleGroup {
               CityRule.SEPARATE_SERVICE_PLOTS,
               CityRule.SLOW_CITY_CENTER,
               CityRule.DISTRICT_CENTERS,
+              CityRule.CITY_HALLS,
               CityRule.INDUSTRIAL_CLUSTERS);
       case TRAFFIC_AND_POWER ->
           ImmutableList.of(
@@ -51,9 +52,13 @@ public enum RuleGroup {
               CityRule.CONGESTION_COSTS,
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,
+              CityRule.TRAIN_STATIONS,
+              CityRule.WIDE_ROADS,
               CityRule.FULL_DESTINATIONS,
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
+              CityRule.WIND_POWER,
+              CityRule.SOLAR_POWER,
               CityRule.NEAREST_POWER_FIRST,
               CityRule.SEPARATE_POWER_GRIDS,
               CityRule.POWER_FLOWS_AT_ONCE,
@@ -61,6 +66,7 @@ public enum RuleGroup {
       case CITY_SERVICES ->
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,
+              CityRule.CULTURE,
               CityRule.STEADY_SERVICES,
               CityRule.MUNICIPAL_LOAN,
               CityRule.SHARED_SHORTAGE,

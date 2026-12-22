@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.compose.PixelImage
+import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
@@ -61,7 +62,7 @@ public class ToolChoice(
  * The tool palette, in the middle of its column: the [rows] of buttons of the classic palette as a
  * group of radio buttons, a little apart and the chosen one ringed in the accent, then a card with
  * the name of the chosen tool ([chosenName]) and its price ([cost]), which shows only while a tool
- * is chosen.
+ * is chosen. In a low window or at a large interface size it scrolls.
  */
 @Composable
 public fun ToolPaletteContent(
@@ -70,24 +71,26 @@ public fun ToolPaletteContent(
   cost: String,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier.fillMaxWidth().padding(vertical = MicropolisTheme.spacing.m),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
-  ) {
+  ScrollingForm {
     Column(
-      Modifier.selectableGroup(),
+      modifier.fillMaxWidth().padding(vertical = MicropolisTheme.spacing.m),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+      verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
     ) {
-      rows.forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
-          row.forEach { ToolButton(it) }
+      Column(
+        Modifier.selectableGroup(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+      ) {
+        rows.forEach { row ->
+          Row(horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP)) {
+            row.forEach { ToolButton(it) }
+          }
         }
       }
-    }
-    if (chosenName.isNotEmpty()) {
-      ChosenTool(chosenName, cost)
+      if (chosenName.isNotEmpty()) {
+        ChosenTool(chosenName, cost)
+      }
     }
   }
 }

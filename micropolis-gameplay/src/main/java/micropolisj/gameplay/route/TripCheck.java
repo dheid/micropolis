@@ -15,7 +15,7 @@ public final class TripCheck {
   private final RouteSearch routes;
 
   public TripCheck(TileView map, CitySettings settings) {
-    roads = new TripRoads(map);
+    roads = TripRoads.forCity(map, settings);
     starts = new TripStarts(roads, settings);
     routes = new RouteSearch(map.getWidth(), map.getHeight());
   }

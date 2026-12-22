@@ -14,6 +14,8 @@ import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.compose.map.layers.MapGroup
+import micropolisj.presentation.compose.motion.PanelGlints
+import micropolisj.presentation.compose.motion.StageLightSweep
 import micropolisj.presentation.compose.route.RoutePath
 
 /**
@@ -43,6 +45,7 @@ import micropolisj.presentation.compose.route.RoutePath
  * the trips of the queried zone as a line over everything but the chalk. The road tiles of [reach],
  * which a station tool in hand would protect, are marked with dots. Both marks are drawn in
  * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
+ * A [layer] that shows towers gets their rotors, turned as far as [rotorMillis] after the start.
  *
  * What the clocks, the tool and the chalk change is asked for when a pass uses it, so that a map
  * drawn in groups redraws a group only for what it shows (see [MapGroup]).
@@ -106,6 +109,9 @@ internal class MapScene(
   val markColor: Color = Color.Unspecified,
   private val reachOf: () -> Set<CityLocation> = { emptySet() },
   private val roadlessZonesOf: () -> List<CityLocation> = { emptyList() },
+  private val rotorClock: () -> Int = { 0 },
+  val panelGlints: PanelGlints? = null,
+  val stageLights: StageLightSweep? = null,
 ) {
   val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)
 
@@ -117,6 +123,9 @@ internal class MapScene(
 
   val chalk: List<ChalkLine>
     get() = chalkOf()
+
+  val rotorMillis: Int
+    get() = rotorClock()
 
   val glidePermille: Int
     get() = glideClock()

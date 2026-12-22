@@ -1,11 +1,11 @@
 package micropolisj.presentation.client.maplook.effect;
 
-import micropolisj.presentation.client.setting.MapEffect;
+import micropolisj.presentation.client.setting.EffectSwitch;
 
 /** What shows the effects of the map; the large map is one. */
 public interface EffectScreen {
   /** Shows the effect, or stops showing it. */
-  void show(MapEffect effect, boolean shown);
+  void show(EffectSwitch effect, boolean shown);
 
   /** Lets what moves over the map move, or stops it. */
   void showMotion(boolean moving);

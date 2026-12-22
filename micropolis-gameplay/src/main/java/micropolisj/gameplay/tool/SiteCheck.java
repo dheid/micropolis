@@ -1,7 +1,5 @@
 package micropolisj.gameplay.tool;
 
-import static micropolisj.foundation.map.TileConstants.NUCLEAR;
-import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 
 import com.google.common.collect.ImmutableSet;
@@ -9,6 +7,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import micropolisj.foundation.map.TileView;
+import micropolisj.gameplay.power.PlantCount;
 import micropolisj.gameplay.route.TripRoads;
 import micropolisj.gameplay.setting.CityRule;
 
@@ -40,7 +39,7 @@ public final class SiteCheck {
   public SiteCheck(ToolTarget target) {
     tiles = target;
     zonesNeedRoads = () -> target.hasRule(CityRule.ZONES_NEED_ROADS);
-    roads = new TripRoads(target);
+    roads = new TripRoads(target, () -> TripRoads.usesStations(target::hasRule));
     queue = new int[target.getWidth() * target.getHeight()];
     seen = new boolean[queue.length];
   }
@@ -77,7 +76,7 @@ public final class SiteCheck {
       int x = queue[head] % tiles.getWidth();
       int y = queue[head] / tiles.getWidth();
       char tile = tiles.getTile(x, y);
-      if (tile == POWERPLANT || tile == NUCLEAR) {
+      if (PlantCount.isPlant(tile)) {
         return true;
       }
       for (int direction = 0; direction < DX.length; direction++) {

@@ -8,17 +8,18 @@
 
 package micropolisj.gameplay.persistence;
 
+import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.LOMASK;
-import static micropolisj.foundation.map.TileConstants.isAnimated;
-import static micropolisj.foundation.map.TileConstants.isCombustible;
-import static micropolisj.foundation.map.TileConstants.isConductive;
-import static micropolisj.foundation.map.TileConstants.isZoneCenter;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
+import static micropolisj.foundation.map.TileConstants.PWRBIT;
 
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
+import micropolisj.foundation.map.TileConstants;
 import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.setting.GameMode;
@@ -35,13 +36,6 @@ public final class CityFileCodec {
 
   private static final int HISTORY_LENGTH = 240;
   private static final double PERCENT_SCALE = 65_536.0;
-  private static final int ZONE_BIT = 1024;
-  private static final int ANIMATION_BIT = 2048;
-  private static final int BULLDOZABLE_BIT = 4096;
-  private static final int BURNABLE_BIT = 8192;
-  private static final int CONDUCTIVE_BIT = 16_384;
-  private static final int SYNTHESIZED_BITS =
-      ZONE_BIT | ANIMATION_BIT | BULLDOZABLE_BIT | BURNABLE_BIT | CONDUCTIVE_BIT;
 
   private CityFileCodec() {}
 
@@ -170,28 +164,33 @@ public final class CityFileCodec {
   public static void readMap(char[][] map, DataInput in) throws IOException {
     for (int x = 0; x < map[0].length; x++) {
       for (char[] row : map) {
-        row[x] = (char) (in.readShort() & ~SYNTHESIZED_BITS);
+        row[x] = (char) (in.readShort() & ~ClassicBits.ALL);
       }
     }
   }
 
-  /** Writes the tiles with the bits that the classic game expects. */
+  /**
+   * Writes the tiles with the bits that the classic game expects, and a classic stand-in for each
+   * number that the layout cannot hold, because it would leak into the flag bits.
+   */
   public static void writeMap(char[][] map, Dozeable dozeable, DataOutput out) throws IOException {
+    writeMap(map, dozeable, out, TileConstants::standInOf);
+  }
+
+  static void writeMap(char[][] map, Dozeable dozeable, DataOutput out, IntUnaryOperator standIn)
+      throws IOException {
     for (int x = 0; x < map[0].length; x++) {
       for (int y = 0; y < map.length; y++) {
-        out.writeShort(withClassicBits(map[y][x], dozeable.test(x, y)));
+        int tile = map[y][x];
+        int number = tile & NUMBER_MASK;
+        if (number > LOMASK) {
+          tile = standIn.applyAsInt(number) | (tile & PWRBIT);
+        }
+        // dirt that stands in for a building is not to be bulldozed
+        boolean clearable = (tile & NUMBER_MASK) != DIRT || number == DIRT;
+        out.writeShort(ClassicBits.add(tile, clearable && dozeable.test(x, y)));
       }
     }
-  }
-
-  private static int withClassicBits(int tile, boolean dozeable) {
-    int number = tile & LOMASK;
-    return tile
-        | (isConductive(number) ? CONDUCTIVE_BIT : 0)
-        | (isCombustible(number) ? BURNABLE_BIT : 0)
-        | (dozeable ? BULLDOZABLE_BIT : 0)
-        | (isAnimated(number) ? ANIMATION_BIT : 0)
-        | (isZoneCenter(number) ? ZONE_BIT : 0);
   }
 
   private static void skip(DataInput in, int shorts) throws IOException {

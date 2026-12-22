@@ -6,7 +6,7 @@ import java.util.function.Supplier
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import micropolisj.foundation.view.MapSource
-import micropolisj.presentation.client.setting.MapEffect
+import micropolisj.presentation.client.setting.EffectSwitch
 import micropolisj.presentation.client.title.TitleCity
 import micropolisj.presentation.compose.map.CityMapState
 
@@ -15,7 +15,7 @@ import micropolisj.presentation.compose.map.CityMapState
  * whether the game saves battery.
  */
 internal class TitleSetup(
-  val effects: Set<MapEffect>,
+  val effects: Set<EffectSwitch>,
   val reducedMotion: Boolean,
   val batterySaving: Boolean,
 )
@@ -51,7 +51,7 @@ constructor(
    * Shows the title city behind the dialog with the [effects] the player switched on; with
    * [reducedMotion] or [batterySaving] it is a still picture.
    */
-  public fun show(effects: Set<MapEffect>, reducedMotion: Boolean, batterySaving: Boolean) {
+  public fun show(effects: Set<EffectSwitch>, reducedMotion: Boolean, batterySaving: Boolean) {
     setup.value = TitleSetup(effects, reducedMotion, batterySaving)
   }
 

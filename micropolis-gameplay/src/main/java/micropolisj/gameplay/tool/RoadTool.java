@@ -24,6 +24,7 @@ import static micropolisj.foundation.map.TileConstants.VBRIDGE;
 import static micropolisj.foundation.map.TileConstants.VRAILROAD;
 import static micropolisj.foundation.map.TileConstants.VROADPOWER;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
+import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
 /** Stroke of the road tool. */
 class RoadTool extends RoadLikeTool {
@@ -49,15 +50,15 @@ class RoadTool extends RoadLikeTool {
 
   /** Builds a bridge if there is a road next to the water for it to continue. */
   private static boolean layBridge(ToolContext eff) {
-    char east = neutralizeRoad(eff.getTile(1, 0));
-    char west = neutralizeRoad(eff.getTile(-1, 0));
+    char east = normalRoadOf(neutralizeRoad(eff.getTile(1, 0)));
+    char west = normalRoadOf(neutralizeRoad(eff.getTile(-1, 0)));
     if (continuesFromEast(east) || continuesFromWest(west)) {
       eff.setTile(0, 0, HBRIDGE);
       return true;
     }
 
-    char south = neutralizeRoad(eff.getTile(0, 1));
-    char north = neutralizeRoad(eff.getTile(0, -1));
+    char south = normalRoadOf(neutralizeRoad(eff.getTile(0, 1)));
+    char north = normalRoadOf(neutralizeRoad(eff.getTile(0, -1)));
     if (continuesVertically(south) || continuesVertically(north)) {
       eff.setTile(0, 0, VBRIDGE);
       return true;

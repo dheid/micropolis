@@ -1,7 +1,7 @@
 package micropolisj.presentation.client.maplook.effect;
 
-import static micropolisj.foundation.map.TileConstants.LOMASK;
 import static micropolisj.foundation.map.TileConstants.NUCLEAR;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 
 import lombok.AccessLevel;
@@ -54,12 +54,15 @@ public final class HeatHaze {
     if (tile < 0) {
       return 0;
     }
-    int number = tile & LOMASK;
-    return FireLight.isFire(number) ? MAX_HEAT : HEAT[number] & 0xff;
+    int number = tile & NUMBER_MASK;
+    if (FireLight.isFire(number)) {
+      return MAX_HEAT;
+    }
+    return number < HEAT.length ? HEAT[number] & 0xff : 0;
   }
 
   private static byte[] buildTable() {
-    byte[] table = new byte[LOMASK + 1];
+    byte[] table = new byte[Tiles.count()];
     for (int tile = 0; tile < table.length; tile++) {
       table[tile] = (byte) (isPartOfPowerPlant(tile) ? PLANT_HEAT : 0);
     }

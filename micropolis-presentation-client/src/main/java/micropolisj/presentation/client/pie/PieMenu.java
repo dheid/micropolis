@@ -3,6 +3,7 @@ package micropolisj.presentation.client.pie;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import micropolisj.foundation.timing.Scheduler;
 import micropolisj.gameplay.tool.MicropolisTool;
 
@@ -22,8 +23,9 @@ public final class PieMenu {
       PieArea map,
       Scheduler scheduler,
       BooleanSupplier enabled,
+      Predicate<MicropolisTool> offers,
       Consumer<MicropolisTool> onChoose) {
-    this.popup = new PiePopup(map, scheduler);
+    this.popup = new PiePopup(map, scheduler, offers);
     this.stroke = new PieStroke(popup);
     this.enabled = enabled;
     this.onChoose = onChoose;
@@ -91,7 +93,7 @@ public final class PieMenu {
   public void choose(int slot, int x, int y) {
     view()
         .ifPresent(open -> {
-          PieSlot chosen = open.kind().slots().get(slot);
+          PieSlot chosen = open.slots().get(slot);
           PieKind submenu = chosen.submenu();
           MicropolisTool tool = chosen.tool();
           if (submenu != null) {

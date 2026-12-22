@@ -9,6 +9,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.building.MapScan;
+import micropolisj.gameplay.modernbuilding.ModernBuildings;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +49,7 @@ class ScanAllocationTest {
             parts.getMap(),
             new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
             new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
@@ -58,10 +60,14 @@ class ScanAllocationTest {
   @Test
   void scanningPollutionAndLandValueOfAModernCityAllocatesNothing() {
     city.getSettings().setMode(GameMode.MODERN);
+    PopulationDensityScan population =
+        new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings());
+    population.getCityCenters().addHall(30, 30);
     PollutionLandValueScan scan =
         new PollutionLandValueScan(
             parts.getMap(),
-            new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
+            population,
+            new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());
@@ -126,7 +132,7 @@ class ScanAllocationTest {
   void scanningTheMapOfAModernCityAllocatesNothing() {
     city.getSettings().setMode(GameMode.MODERN);
     TownFixture.tick(city, 5000);
-    MapScan scan = new MapScan(parts);
+    MapScan scan = new MapScan(parts, ModernBuildings.behaviors(parts));
 
     assertThat(allocatedPerRun(() -> scan.scan(0, parts.getMap().getWidth()))).isLessThan(100);
   }

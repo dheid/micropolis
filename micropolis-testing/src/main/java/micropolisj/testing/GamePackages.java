@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 @SuppressWarnings("PMD.DataClass") // constants shared by the architecture tests
 public final class GamePackages {
 
+  private static final String MODERN_BUILDINGS = "micropolisj.gameplay.modernbuilding..";
+
   /** Everything of the game; parent of all other packages. */
   public static final String GAME = "micropolisj";
 
@@ -116,7 +118,8 @@ public final class GamePackages {
           "micropolisj.gameplay.disaster..",
           "micropolisj.gameplay.tool..",
           "micropolisj.gameplay.evaluation..",
-          "micropolisj.gameplay.generation..");
+          "micropolisj.gameplay.generation..",
+          MODERN_BUILDINGS);
 
   /**
    * The parts of the simulation that only the simulation itself uses: tile behaviors, overlays,
@@ -128,6 +131,7 @@ public final class GamePackages {
           "micropolisj.gameplay.building..",
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.disaster..",
+          MODERN_BUILDINGS,
           "micropolisj.gameplay.overlay..",
           "micropolisj.gameplay.power..",
           "micropolisj.gameplay.route..",
@@ -143,12 +147,14 @@ public final class GamePackages {
           "micropolisj.gameplay.building..",
           "micropolisj.gameplay.census..",
           "micropolisj.gameplay.disaster..",
+          MODERN_BUILDINGS,
           "micropolisj.gameplay.overlay..",
           "micropolisj.gameplay.route..",
           "micropolisj.gameplay.sprite..",
           "micropolisj.gameplay.tool..",
           "micropolisj.gameplay.evaluation..",
-          "micropolisj.gameplay.generation..");
+          "micropolisj.gameplay.generation..",
+          MODERN_BUILDINGS);
 
   /**
    * Toolkits for windows, graphics, input and sound, the ones in use and the common ones for Java

@@ -29,5 +29,16 @@ public enum CensusCounter {
   WORKING_AIRPORT,
 
   /** A seaport that touches water, with or without power (#1399). */
-  COASTAL_SEAPORT
+  COASTAL_SEAPORT,
+
+  /** A wind power plant (#398). */
+  WIND_PLANT,
+
+  /** A solar power plant (#1143). */
+  SOLAR_PLANT,
+  MUSEUM,
+  TRAIN_STATION,
+  OPEN_AIR_STAGE,
+  LARGE_PARK,
+  CITY_HALL
 }

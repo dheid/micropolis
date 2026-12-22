@@ -63,8 +63,8 @@ public final class CityCheckpoints {
             state ->
                 state.since(
                     StateLayout.CITY_CENTER,
-                    parts.getScans().getCenterTrust(),
-                    parts.getScans().getCenterTrust()::forget),
+                    parts.getScans().getCenters().getTrust(),
+                    parts.getScans().getCenters().getTrust()::forget),
             state -> {
               CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
@@ -84,7 +84,31 @@ public final class CityCheckpoints {
                 state.since(
                     StateLayout.ZONE_POWER_COUNTS,
                     parts.getPowerGrid().getLossNotice(),
-                    parts.getPowerGrid().getLossNotice()::forget));
+                    parts.getPowerGrid().getLossNotice()::forget),
+            state -> {
+              WindPlantState wind = new WindPlantState(parts.getCensus());
+              state.since(StateLayout.WIND_PLANTS, wind, wind::forget);
+            },
+            state -> {
+              SolarPlantState solar = new SolarPlantState(parts.getCensus());
+              state.since(StateLayout.SOLAR_PLANTS, solar, solar::forget);
+            },
+            state -> {
+              MuseumState museums = new MuseumState(parts.getCensus());
+              state.since(StateLayout.MUSEUMS, museums, museums::forget);
+            },
+            state -> {
+              TrainStationState stations = new TrainStationState(parts.getCensus());
+              state.since(StateLayout.TRAIN_STATIONS, stations, stations::forget);
+            },
+            state -> {
+              CultureBuildingState culture = new CultureBuildingState(parts.getCensus());
+              state.since(StateLayout.CULTURE_BUILDINGS, culture, culture::forget);
+            },
+            state -> {
+              CityHallState halls = new CityHallState(parts.getCensus());
+              state.since(StateLayout.CITY_HALLS, halls, halls::forget);
+            });
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

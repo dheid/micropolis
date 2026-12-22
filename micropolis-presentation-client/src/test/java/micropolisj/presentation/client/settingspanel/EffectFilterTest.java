@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Locale;
+import micropolisj.presentation.client.setting.EffectTexts;
 import micropolisj.presentation.client.setting.MapEffect;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,7 +69,8 @@ class EffectFilterTest {
             filterFor("shadow")
                 .apply(
                     List.of(MapEffect.NIGHT_LOOK, MapEffect.SPRITE_SHADOWS, MapEffect.SMOG),
-                    effect -> List.of(effect.textKey().replace("settings.effect.", ""))))
+                    effect ->
+                        List.of(EffectTexts.textKeyOf(effect).replace("settings.effect.", ""))))
         .containsExactly(MapEffect.SPRITE_SHADOWS);
   }
 }

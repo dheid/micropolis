@@ -108,6 +108,19 @@ a general rule, and delete it once it is fixed or no longer true.
   loop that waits for a year never ends. Give such a loop a deadline.
 - 2026-12-22 – A house tile has no offset to its zone, its center is the neighboring `RESCLR` – do not look for it with
   the offsets of the other zones.
+- 2026-12-22 – A spread `StationCoverage` leaves only about a fifth of the added strength at the building itself, so an
+  estimate of a new building from its strength is far too high (#396: 25 points expected, 5 measured) – measure the
+  effect beside the building in a test and set the divisor by that.
+- 2026-12-22 – Code of zones assumed buildings of 3 by 3 or more; the wind power plant has a single tile – check the
+  offsets around the center (`repairZone`, destruction, bulldozer) when a building has another size.
+- 2026-12-22 – `CityRule` has the bits 59 to 63 left – the city file needs a second word before the sixth new rule.
+- 2026-12-22 – What makes a trip cheaper or opens a way must count as a gain in `TripTiles` or `TripReliefs` (a wide
+  road, a station with power, a switched rule), or the cached distance field is no lower bound and routes turn out wrong.
+- 2026-12-22 – `ToolGoldenMasterTest` goes only to the first gap of the tile numbers, so it does not check the tools on
+  the modern tiles above 1023 – test those directly. A `lay` that always returns true makes `RoadLikeTool.applyArea` run
+  forever.
+- 2026-12-22 – An abandoned city keeps clean and so dear land (a rail-only city without stations: population 0, land
+  value 101 against 63 of the road city, #1305) – never judge a city by the land value alone.
 
 ## Compose and its tests
 
@@ -362,6 +375,15 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – `performScrollTo` never returned for a row inside a sideways and a downward scroll with DejaVu, and no
   timeout of the test ends that loop – bring the row into view with `requestFocus()`, as the keyboard does
   (`GraphNarrowPaneTest`).
+- 2026-12-22 – `SeededTiles` of the rendering tests uses numbers up to 1023 although only 960 classic tiles exist, so
+  new tiles start at 1024. The picture of the tile numbers holds the phase of a loop in its blue byte (`PHASE_STEP` in
+  `MapScaling.kt`), which allows loops of at most 31 pictures.
+- 2026-12-22 – `setReducedMotion` of the city map also stops `particlesRunning` – a test that needs reduced motion in a
+  running game sets the latter afterwards.
+- 2026-12-22 – An effect that stands still with reduced motion says `animates = false`, which also puts it into the
+  quality "Low" – add it to `STANDING_LOOPS` of `EffectPresets` when it has a frame loop of its own (#1233).
+- 2026-12-22 – Every row of the palette makes it higher, and no test looks at a low window – think of the smallest window
+  when a part grows (`ToolPaletteScrollTest`).
 
 ## Coverage gates
 
@@ -465,6 +487,10 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – PMD `UnitTestContainsTooManyAsserts` counts every call of a method named `check…` or `assert…`, own
   helpers included – name a helper of a test after what it does.
 - 2026-12-22 – `gameplay.overlay` must not use `gameplay.route` (package cycle) – pass in what it needs from there.
+- 2026-12-22 – `micropolisj.presentation.client.maplook.motion` holds 30 classes too, and a Kotlin file with only a
+  top-level function counts as a class – put the clock of a new effect into `compose.motion`.
+- 2026-12-22 – `OverlayScans` is at the PMD limits of coupling and methods – new state of the scans goes into a class it
+  hands out (`CityCenters`), not into a method of its own.
 
 ## Performance
 
@@ -503,6 +529,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – `Canvas.drawVertices` has no anti-aliasing and draws its arrays whole: good for many particles in one call
   (`RectBatch`, the unused rest holds triangles without an area), but cars at fractional places changed their shape at
   most zooms, so they stay single rectangles.
+- 2026-12-22 – `settings::has` as an argument allocates a lambda at each call and breaks `ScanAllocationTest` – pass the
+  settings in a hot path (`TripRoads.usesStations`).
 
 ## Build, CI and packaging
 
@@ -549,6 +577,9 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Tools for agents
 
+- 2026-12-22 – Stable Diffusion XL, with and without a pixel-art LoRA and with an own sketch as input, produced no usable
+  building: wrong angle, far too much detail for 48 × 48 pixels, no common style – draw pictures with a program instead
+  ([DRAWING.md](DRAWING.md#what-did-not-work-image-models) has the settings and the reasons).
 - 2026-12-22 – `.claude/scripts/gradle.sh <arguments>` runs Gradle and prints only findings, failed tests with their
   reason, the number of tests and the result; the log is in `build/agent-logs/` – use it for every Gradle call of an agent.
   `NO TEST MATCHED --tests` means a green build that checked nothing.
@@ -638,3 +669,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – Issues that touch the same view merge without a conflict and then fail to compile (a new popup used the
   old signature) – build after every rebase, a clean merge is no proof.
 - 2026-12-22 – `sd` interprets `\u…` in the replacement – double the backslash for the escaped ResourceBundles.
+- 2026-12-22 – The `help` of the playtest is at its limit of 2500 characters – shorten a text there when a tool or
+  command is added.
+- 2026-12-22 – Never switch the branch of the main checkout during a milestone run: a build that ran at that moment tested
+  `main` and looked green – compare the number of tests with the run before.

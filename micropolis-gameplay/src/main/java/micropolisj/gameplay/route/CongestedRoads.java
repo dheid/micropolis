@@ -2,6 +2,8 @@ package micropolisj.gameplay.route;
 
 import static micropolisj.foundation.map.TileConstants.isRailLine;
 import static micropolisj.foundation.map.TileConstants.isRoad;
+import static micropolisj.foundation.map.TileConstants.isWideRoad;
+import static micropolisj.foundation.map.TripTiles.isLevelCrossing;
 
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CityMap;
@@ -13,7 +15,10 @@ import micropolisj.gameplay.setting.CityRule;
  * The roads and rails of a trip with {@link
  * micropolisj.gameplay.setting.CityRule#CONGESTION_COSTS}: a road costs more the busier it is. A
  * rail does so only with {@link CityRule#RAIL_CAPACITY}; otherwise it carries no trips. A road and
- * a rail side by side do not fill each other.
+ * a rail side by side do not fill each other. A wide road is cheaper with {@link
+ * CityRule#WIDE_ROADS}, a rail with {@link CityRule#TRAIN_STATIONS}. Only this grid knows that: the
+ * plain one, which searches where this one finds nothing, costs every tile the same, so neither
+ * ever puts a destination out of reach.
  */
 @RequiredArgsConstructor
 public final class CongestedRoads implements RouteGrid {
@@ -42,13 +47,47 @@ public final class CongestedRoads implements RouteGrid {
     return isRailLine(tile);
   }
 
+  /**
+   * Whether trips treat the tile as a wide road: they prefer it and fill it half as much. That
+   * takes cheapest routes and congestion costs, without which a wide road only looks different.
+   */
+  public static boolean isWideForTrips(int tile, CitySettings settings) {
+    return isWideRoad(tile)
+        && settings.has(CityRule.WIDE_ROADS)
+        && settings.has(CityRule.CHEAPEST_ROUTES)
+        && settings.has(CityRule.CONGESTION_COSTS);
+  }
+
   @Override
   public int costOf(int x, int y) {
     int cost = roads.costOf(x, y);
-    return cost == 0 ? 0 : cost + densityAt(x, y) / DENSITY_PER_COST;
+    return cost == 0 ? 0 : stepCost(x, y, cost) + densityAt(x, y) / DENSITY_PER_COST;
   }
 
+  private int stepCost(int x, int y, int plain) {
+    int tile = map.getTile(x, y);
+    if (isWideForTrips(tile, settings)) {
+      return TripRoads.WIDE_STEP_COST;
+    }
+    boolean fast = isRail(tile) && !isLevelCrossing(tile) && usesStations();
+    return fast ? TripRoads.RAIL_STEP_COST : plain;
+  }
+
+  /** A train passes a crossing for the cost of a rail, not of the road it crosses. */
+  @Override
+  public int secondCostOf(int x, int y) {
+    return TripRoads.RAIL_STEP_COST + densityAt(x, y) / DENSITY_PER_COST;
+  }
+
+  private boolean usesStations() {
+    return TripRoads.usesStations(settings);
+  }
+
+  /** With stations this grid searches without congestion costs too, then for the cheaper rails. */
   private int densityAt(int x, int y) {
+    if (usesStations() && !settings.has(CityRule.CONGESTION_COSTS)) {
+      return 0;
+    }
     int tile = map.getTile(x, y);
     if (carriesTraffic(tile)) {
       return scans.getTrafficDensity(x, y);
@@ -60,5 +99,15 @@ public final class CongestedRoads implements RouteGrid {
   @Override
   public boolean isGoal(int x, int y) {
     return roads.isGoal(x, y);
+  }
+
+  @Override
+  public boolean canStep(int from, int to) {
+    return roads.canStep(from, to);
+  }
+
+  @Override
+  public boolean isCrossing(int x, int y) {
+    return roads.isCrossing(x, y);
   }
 }

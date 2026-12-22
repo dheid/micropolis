@@ -41,7 +41,15 @@ public final class Words {
           "HOSPITAL",
           "CHURCH",
           "PARK",
-          "COAL_SMOKE");
+          "COAL_SMOKE",
+          "WIND_POWER_PLANT",
+          "SOLAR_POWER_PLANT",
+          "MUSEUM",
+          "OPEN_AIR_STAGE",
+          "LARGE_PARK",
+          "CITY_HALL",
+          "TRAIN_STATION",
+          "WIDE_ROAD");
 
   private static final List<String> POPULATION_DENSITIES =
       List.of("LOW", "MEDIUM", "HIGH", "VERY_HIGH");

@@ -9,7 +9,7 @@
 package micropolisj.gameplay.generation;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
-import static micropolisj.foundation.map.TileConstants.LOMASK;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.WOODS;
 import static micropolisj.foundation.map.TileConstants.isTree;
 
@@ -61,7 +61,7 @@ final class Woods {
         return;
       }
 
-      if ((map[y][x] & LOMASK) == DIRT) {
+      if ((map[y][x] & NUMBER_MASK) == DIRT) {
         map[y][x] = WOODS;
       }
     }

@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import micropolisj.presentation.client.setting.EffectSwitch
+import micropolisj.presentation.client.setting.EffectTexts
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.GpuUse
 import micropolisj.presentation.client.setting.MapEffect
@@ -48,7 +50,7 @@ internal fun EffectRows(
     if (dialogHeight.isSpecified) EffectListHeight.forAvailableHeight(dialogHeight.value.toInt())
     else EffectListHeight.MINIMUM
   val filter = EffectFilter(query.text, LocalGuiLocale.current)
-  val shown = filter.apply(MapEffect.entries, effectTexts(gpu))
+  val shown = filter.apply(EffectSwitch.all(), effectTexts(gpu))
   if (!effectsOn) {
     Text(
       guiText("settings.effects.classic_hint"),
@@ -71,10 +73,13 @@ internal fun EffectRows(
 
 /** The texts a filter looks in for every effect: its name and the note below it, if any. */
 @Composable
-private fun effectTexts(gpu: Boolean): (MapEffect) -> List<String> {
+private fun effectTexts(gpu: Boolean): (EffectSwitch) -> List<String> {
   val texts =
-    MapEffect.entries.associateWith { effect ->
-      listOfNotNull(guiText(effect.textKey()), gpuHintKey(effect, gpu)?.let { guiText(it) })
+    EffectSwitch.all().associateWith { effect ->
+      listOfNotNull(
+        guiText(EffectTexts.textKeyOf(effect)),
+        gpuHintKey(effect, gpu)?.let { guiText(it) },
+      )
     }
   return { effect -> texts.getValue(effect) }
 }
@@ -86,7 +91,7 @@ private fun effectTexts(gpu: Boolean): (MapEffect) -> List<String> {
  */
 @Composable
 private fun EffectList(
-  effects: List<MapEffect>,
+  effects: List<EffectSwitch>,
   options: GameOptions,
   effectsOn: Boolean,
   gpu: Boolean,
@@ -104,7 +109,7 @@ private fun EffectList(
     }
     effects.forEach { effect ->
       SwitchRow(
-        effect.textKey(),
+        EffectTexts.textKeyOf(effect),
         options.effectsOn().contains(effect),
         gpuHintKey(effect, gpu),
         effectsOn,
@@ -130,7 +135,7 @@ private fun EffectQualityRow(options: GameOptions, change: (SettingsModel.() -> 
 }
 
 /** The key of the note that says what happens without a GPU, if the game draws without one. */
-private fun gpuHintKey(effect: MapEffect, gpu: Boolean): String? =
+private fun gpuHintKey(effect: EffectSwitch, gpu: Boolean): String? =
   when {
     gpu -> null
     effect.gpuUse == GpuUse.REQUIRED -> "settings.effects.needs_gpu_hint"

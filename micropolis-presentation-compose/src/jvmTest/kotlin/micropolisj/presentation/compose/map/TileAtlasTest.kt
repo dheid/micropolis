@@ -70,6 +70,11 @@ class TileAtlasTest {
   }
 
   @Test
+  fun placesANumberWithoutATileAtDirt() {
+    assertThat(atlas().origin(4000)).isEqualTo(IntOffset(0, 0))
+  }
+
+  @Test
   fun isThirtyTwoTilesWide() {
     assertThat(atlas().image.width).isEqualTo(512)
   }

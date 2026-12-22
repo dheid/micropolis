@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +32,14 @@ class CongestedRoadsTest {
 
   private final CongestedRoads congested =
       new CongestedRoads(roads, parts.getMap(), parts.getScans(), parts.getSettings());
+
+  /**
+   * The modern mode of this test without the cheaper rails, see {@link RailStepCostTest} for them.
+   */
+  private void modernWithoutStations() {
+    parts.getSettings().setMode(GameMode.MODERN);
+    parts.getSettings().switchRule(CityRule.TRAIN_STATIONS, /* on= */ false);
+  }
 
   private int costOfJammedTile(char tile, int x) {
     parts.getMap().setTile(x, 2, tile);
@@ -59,14 +68,14 @@ class CongestedRoadsTest {
 
   @Test
   void aRailWithACapacityBesideAJamCostsTheBaseCost() {
-    parts.getSettings().setMode(GameMode.MODERN);
+    modernWithoutStations();
 
     assertThat(costOfJammedTile(LHRAIL, 2)).isEqualTo(BASE_COST);
   }
 
   @Test
   void aJammedRailCostsFourTimesAnEmptyOneWithRailCapacity() {
-    parts.getSettings().setMode(GameMode.MODERN);
+    modernWithoutStations();
     parts.getMap().setTile(2, 2, LHRAIL);
     for (int train = 0; train < 20; train++) {
       parts.getScans().getTraffic().addRailTrip(2, 2);
