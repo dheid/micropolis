@@ -221,7 +221,8 @@ As in the original, holding a letter takes up a tool until you let go: B bulldoz
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with
 any tool; the selected tool stays selected. The bulldozer clears a whole zone or building from any of its tiles, not only from
-its center.
+its center. Before it bulldozes a large building the game asks; in the modern mode the question names how many zones
+would lose their power.
 
 With the chalk you write notes and plans over the map, as in the original, and the eraser takes away each line it
 touches. Both are free, change nothing in the city and are chosen in the palette or the pie menu; on the keyboard,

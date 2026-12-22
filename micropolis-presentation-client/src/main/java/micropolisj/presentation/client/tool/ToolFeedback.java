@@ -6,6 +6,7 @@ import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /**
  * What using a tool causes outside of the map: the sounds, messages and questions of the player.
@@ -14,7 +15,7 @@ public interface ToolFeedback {
   void queried(int x, int y);
 
   /** Whether the player wants to bulldoze a large building, once they have answered. */
-  CompletionStage<Boolean> confirmDemolition();
+  CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning);
 
   void built();
 

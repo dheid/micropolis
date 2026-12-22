@@ -20,8 +20,8 @@ public final class DialogDestructionPrompts implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
-    return confirm(SPECS.demolition());
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
+    return confirm(SPECS.demolition(warning));
   }
 
   @Override

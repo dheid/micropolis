@@ -10,6 +10,7 @@ import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import org.junit.jupiter.api.Test;
 
 /** Each effect of a tool reaches the part of the front end that reacts to it. */
@@ -19,7 +20,7 @@ class ToolReactionsTest {
   private final List<String> log = new ArrayList<>();
   private final ToolReactions reactions =
       new ToolReactions(
-          () -> completedStage(true),
+          warning -> completedStage(true),
           (x, y) -> log.add("queried " + x + "," + y),
           () -> log.add("built"),
           message -> log.add("message " + message.name()),
@@ -29,7 +30,8 @@ class ToolReactionsTest {
 
   @Test
   void demolitionIsConfirmedByTheWindow() {
-    assertThat(reactions.confirmDemolition()).isCompletedWithValue(true);
+    assertThat(reactions.confirmDemolition(new DemolitionWarning(0, /* undoable= */ false)))
+        .isCompletedWithValue(true);
   }
 
   @Test

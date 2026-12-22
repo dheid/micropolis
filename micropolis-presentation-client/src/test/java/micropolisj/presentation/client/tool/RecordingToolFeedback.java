@@ -11,6 +11,7 @@ import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /** Records what the tools report, so that tests can check it. */
 class RecordingToolFeedback implements ToolFeedback {
@@ -25,12 +26,16 @@ class RecordingToolFeedback implements ToolFeedback {
   /** The tools that were reported as used, each with its area, apart from the other events. */
   @Getter private final List<String> applications = new ArrayList<>();
 
+  /** What the player was told before the last demolition question. */
+  @Getter private DemolitionWarning warning = new DemolitionWarning(0, /* undoable= */ false);
+
   /** The answer to the demolition question; refused unless a test sets another. */
   @Setter
   private CompletionStage<Boolean> demolitionAnswer = CompletableFuture.completedStage(false);
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning asked) {
+    warning = asked;
     return demolitionAnswer;
   }
 

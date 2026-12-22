@@ -110,6 +110,7 @@ import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowPlacement;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.ShownLanguage;
+import micropolisj.presentation.client.tool.DemolitionCheck;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -303,7 +304,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
             toolFeedback(changes),
-            session.getActions()::note);
+            session.getActions()::note,
+            stroke ->
+                new DemolitionCheck(this::getPlayed)
+                    .warningFor(stroke, settings.getOptions().undo()));
     tools =
         new ToolController(
             map.getState().getTools(),
@@ -712,7 +716,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().setZoneAnswers(this::zoneAnswerAt);
     map.getState().setRoadlessZones(() -> getPlayed().getZoneQuery().zonesWithoutRoad());
     return new ToolReactions(
-        () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
+        warning -> simulation.pausedUntil(() -> destructionPrompts.confirmDemolition(warning)),
         (x, y) -> {
           map.getState().getQuery().show(zoneAnswerAt(x, y));
           secretFinder.queried(x, y);

@@ -31,6 +31,9 @@ class TextStyleTest {
   private static final Set<String> FRAGMENTS =
       Set.of(
           "about.unknown",
+          // a sentence with plural forms that ends inside its choice, part of the demolition
+          // question
+          "demolish.power",
           "messages.repeated",
           "map.cursor",
           "map.reach",

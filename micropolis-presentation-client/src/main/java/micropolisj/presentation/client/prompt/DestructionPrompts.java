@@ -7,7 +7,7 @@ import micropolisj.gameplay.Disaster;
 public interface DestructionPrompts {
   CompletionStage<Boolean> confirmDisaster(Disaster disaster);
 
-  CompletionStage<Boolean> confirmDemolition();
+  CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning);
 
   /** Going back in time changes the whole city; the branch left stays in the timeline. */
   CompletionStage<Boolean> confirmTimeTravel();

@@ -8,6 +8,7 @@ import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /** Answers the questions before destroying something the way a test tells it to. */
@@ -25,7 +26,7 @@ public class FakeDestructionPrompts implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     shown.add("demolish?");
     return completedStage(demolitionConfirmed);
   }

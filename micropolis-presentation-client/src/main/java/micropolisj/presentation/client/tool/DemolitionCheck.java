@@ -17,6 +17,7 @@ import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.tool.ToolStroke;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /**
  * Tells how many zones would lose their power with a stroke, by applying it to a copy of the played
@@ -29,6 +30,12 @@ import micropolisj.gameplay.tool.ToolStroke;
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class DemolitionCheck {
   private final Supplier<City> played;
+
+  /** What to tell the player before the stroke, if the player may take strokes back or not. */
+  public DemolitionWarning warningFor(ToolStroke stroke, boolean undoAllowed) {
+    boolean modern = played.get().getSettings().getOptions().mode() != GameMode.CLASSIC;
+    return new DemolitionWarning(zonesLosingPower(stroke), undoAllowed && modern);
+  }
 
   /** The zones that have power now and are still there, but without power, after the stroke. */
   public int zonesLosingPower(ToolStroke stroke) {

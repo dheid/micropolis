@@ -3,13 +3,14 @@ package micropolisj.presentation.client.tool;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /**
  * Passes what a tool causes on to the parts of the front end that react to it: the demolition
@@ -17,7 +18,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
  */
 @RequiredArgsConstructor
 public final class ToolReactions implements ToolFeedback {
-  private final Supplier<CompletionStage<Boolean>> demolitionAnswer;
+  private final Function<DemolitionWarning, CompletionStage<Boolean>> demolitionAnswer;
   private final BiConsumer<Integer, Integer> zoneShown;
   private final Runnable cityChangeMarker;
   private final Consumer<MicropolisMessage> messageShown;
@@ -26,8 +27,8 @@ public final class ToolReactions implements ToolFeedback {
   private final Runnable actionNoted;
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
-    return demolitionAnswer.get();
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
+    return demolitionAnswer.apply(warning);
   }
 
   @Override

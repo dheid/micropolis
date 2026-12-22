@@ -7,6 +7,7 @@ import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /** What the player of a test answers. */
@@ -21,7 +22,7 @@ final class Answers implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     return completedStage(confirmed);
   }
 

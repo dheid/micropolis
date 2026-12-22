@@ -2,6 +2,7 @@ package micropolisj.presentation.client.tool;
 
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import micropolisj.gameplay.tool.ToolPreview;
 import micropolisj.gameplay.tool.ToolResult;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.gameplay.tool.ToolTarget;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /**
  * Uses a tool on the city and tells the player what came of it; remembers the strokes, so that the
@@ -32,6 +34,9 @@ public final class ToolOutcome {
 
   /** Gets a line for each stroke, for the report of a problem. */
   private final Consumer<String> journal;
+
+  /** What the player is told before a large building is bulldozed. */
+  private final Function<ToolStroke, DemolitionWarning> warnings;
 
   private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
 
@@ -53,7 +58,7 @@ public final class ToolOutcome {
       return;
     }
     effects
-        .confirmDemolition()
+        .confirmDemolition(warnings.apply(stroke))
         .thenAccept(confirmed -> {
           if (confirmed) {
             applyNow(stroke);

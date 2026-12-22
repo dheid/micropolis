@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.prompt;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import lombok.RequiredArgsConstructor;
@@ -88,11 +89,27 @@ public final class PromptSpecs {
         strings.getString("disaster." + disaster.name() + ".start"));
   }
 
-  public PromptSpec demolition() {
+  public PromptSpec demolition(DemolitionWarning warning) {
     return confirmation(
         strings.getString("demolish.title"),
-        strings.getString("demolish.query"),
+        demolitionQuestion(warning),
         strings.getString("demolish.confirm"));
+  }
+
+  /** The sentences that apply, joined as the language joins sentences. */
+  private String demolitionQuestion(DemolitionWarning warning) {
+    List<String> sentences = new ArrayList<>(List.of(strings.getString("demolish.question")));
+    if (warning.zonesLosingPower() > 0) {
+      sentences.add(
+          MessageFormat.format(strings.getString("demolish.power"), warning.zonesLosingPower()));
+    }
+    if (!warning.undoable()) {
+      sentences.add(strings.getString("demolish.final"));
+    }
+    String join = strings.getString("demolish.sentences");
+    return sentences.stream()
+        .reduce((first, second) -> MessageFormat.format(join, first, second))
+        .orElseThrow();
   }
 
   public PromptSpec shutdown() {
