@@ -25,11 +25,17 @@ final class FakeEvaluation implements EvaluationView {
   private ScoreLoss greatestLoss = ScoreLoss.NONE;
   private final List<CityProblem> order = new ArrayList<>();
   private final Map<CityProblem, Integer> votes = new EnumMap<>(CityProblem.class);
+  private final Map<CityProblem, Integer> voteChanges = new EnumMap<>(CityProblem.class);
 
   /** Adds a problem behind the ones named before, as the citizens rank them. */
   void rank(CityProblem problem, int share) {
     order.add(problem);
     votes.put(problem, share);
+  }
+
+  /** Lets the votes for a problem have changed since last year. */
+  void changeBy(CityProblem problem, int points) {
+    voteChanges.put(problem, points);
   }
 
   @Override
@@ -44,6 +50,6 @@ final class FakeEvaluation implements EvaluationView {
 
   @Override
   public Map<CityProblem, Integer> getProblemVoteChanges() {
-    return Map.of();
+    return Map.copyOf(voteChanges);
   }
 }

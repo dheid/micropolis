@@ -25,7 +25,7 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Build the city:** zone residential, commercial and industrial land, then lay roads, rails, power lines and
   parks, with the original tools and their costs.
 - **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
-  complain about.
+  complain about and, in the modern mode, how each problem changed since last year.
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.

@@ -9,7 +9,7 @@
 package micropolisj.presentation.client.evaluation;
 
 /**
- * One problem the citizens voted for: its name, the share of the votes as text and the share in
- * percent as {@code votes}.
+ * One problem the citizens voted for: its name, the share of the votes as text, the share in
+ * percent as {@code votes} and its change since last year.
  */
-public record ProblemRow(String name, String votesText, int votes) {}
+public record ProblemRow(String name, String votesText, int votes, ProblemChange change) {}

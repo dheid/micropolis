@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,17 @@ public final class EvaluationModel {
   /** The words for the housing problem, which the other views of the city share. */
   @Getter private final HousingWording housingWording;
 
+  private final ProblemChanges changes;
+
+  /** An evaluation without the changes of its problems, as the classic mode shows it. */
+  public EvaluationModel(
+      EvaluationView evaluation,
+      IntSupplier gameLevel,
+      TripShare trips,
+      HousingWording housingWording) {
+    this(evaluation, gameLevel, trips, housingWording, ProblemChanges.hidden());
+  }
+
   /** An evaluation that calls the housing problem a matter of costs. */
   public EvaluationModel(EvaluationView evaluation, IntSupplier gameLevel, TripShare trips) {
     this(evaluation, gameLevel, trips, HousingWording.costs());
@@ -57,13 +69,14 @@ public final class EvaluationModel {
    */
   public static EvaluationModel create(
       EvaluationView evaluation, CitySettings settings, CensusView census) {
-    TripShare trips =
-        new TripShare(census.getTrips(), () -> settings.getOptions().mode() == GameMode.MODERN);
+    BooleanSupplier modern = () -> settings.getOptions().mode() == GameMode.MODERN;
+    TripShare trips = new TripShare(census.getTrips(), modern);
     return new EvaluationModel(
         evaluation,
         () -> settings.getOptions().gameLevel(),
         trips,
-        HousingWording.forCity(() -> settings));
+        HousingWording.forCity(() -> settings),
+        new ProblemChanges(modern));
   }
 
   /** Whether any citizen voted on the mayor yet; a new city has no opinion. */
@@ -94,7 +107,8 @@ public final class EvaluationModel {
             new ProblemRow(
                 CITY_STRINGS.getString(housingWording.keyFor("problem." + problem.name())),
                 percent(votes),
-                votes));
+                votes,
+                changes.forProblem(evaluation.getProblemVoteChanges(), problem)));
       }
     }
     return rows;
