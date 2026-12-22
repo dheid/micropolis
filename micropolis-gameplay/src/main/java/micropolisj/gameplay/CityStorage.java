@@ -110,6 +110,8 @@ public final class CityStorage {
   }
 
   private CityRecord read(InputStream source) throws IOException {
+    // a file that breaks off leaves tiles behind, and no one says that the map changed
+    parts.getPowerGrid().getWalkMemory().forget();
     return CityFile.read(source, parts.getMap().getTiles(), parts.getHistory());
   }
 
