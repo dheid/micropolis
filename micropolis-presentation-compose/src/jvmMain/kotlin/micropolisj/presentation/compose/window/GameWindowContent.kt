@@ -56,48 +56,50 @@ internal fun GameWindowContent(
   title: TitleScreen? = null,
 ) {
   MicropolisTheme(theme) {
-    PhotoSwitch(
-      parts.photo,
-      PhotoSlots(
-        map = { parts.map.Content() },
-        bar = { InterfaceScale(zoom) { PhotoBar(parts.photo, parts.photo::save) } },
-      ),
-      onShown = {
-        parts.map.state.framing = it
-        // the keys of the framed map and its arrow keys act at once
-        if (it) parts.map.state.takeFocus()
-      },
-    ) {
-      TrafficMapWatch(parts.side.views.miniMap, parts.map.state)
-      GameWindowLayout(
-        WindowSlots(
-          menuBar = { InterfaceScale(zoom) { menuBar() } },
-          status = { parts.status.Content { parts.demand.Content() } },
-          tools = { parts.tools.Content(parts.map.state.graphics) },
-          map = {
-            Box(propagateMinConstraints = true) {
-              MapWithNotice(
-                { parts.map.Content() },
-                { parts.side.Notice(parts.map.state::takeFocus) },
-              )
-              // the living city behind the welcome dialog, over the still empty map
-              title?.Content()
-            }
-          },
-          graphs = { parts.graphs.Content() },
-          side = {
-            parts.side.Content(
-              parts.map.state.graphics,
-              parts.map.state.smoothOverlay,
-              parts.map.state.miniMapLook(),
-            )
-          },
+    picture.PlainWhileTaken {
+      PhotoSwitch(
+        parts.photo,
+        PhotoSlots(
+          map = { parts.map.Content() },
+          bar = { InterfaceScale(zoom) { PhotoBar(parts.photo, parts.photo::save) } },
         ),
-        WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
-        layout,
-        zoom,
-        Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
-      )
+        onShown = {
+          parts.map.state.framing = it
+          // the keys of the framed map and its arrow keys act at once
+          if (it) parts.map.state.takeFocus()
+        },
+      ) {
+        TrafficMapWatch(parts.side.views.miniMap, parts.map.state)
+        GameWindowLayout(
+          WindowSlots(
+            menuBar = { InterfaceScale(zoom) { menuBar() } },
+            status = { parts.status.Content { parts.demand.Content() } },
+            tools = { parts.tools.Content(parts.map.state.graphics) },
+            map = {
+              Box(propagateMinConstraints = true) {
+                MapWithNotice(
+                  { parts.map.Content() },
+                  { parts.side.Notice(parts.map.state::takeFocus) },
+                )
+                // the living city behind the welcome dialog, over the still empty map
+                title?.Content()
+              }
+            },
+            graphs = { parts.graphs.Content() },
+            side = {
+              parts.side.Content(
+                parts.map.state.graphics,
+                parts.map.state.smoothOverlay,
+                parts.map.state.miniMapLook(),
+              )
+            },
+          ),
+          WindowFolds(parts.toolsFold, parts.graphsFold, parts.sideFold),
+          layout,
+          zoom,
+          Modifier.pictured(picture, MaterialTheme.colorScheme.surface),
+        )
+      }
     }
   }
 }
