@@ -31,6 +31,9 @@ final class ZoneEvaluation {
   private static final int UPPER_MIDDLE_CLASS_VALUE = 80;
   private static final int UPPER_CLASS_VALUE = 150;
 
+  /** How far past a limit the clean land value must be before a building is renovated. */
+  private static final int RENOVATION_MARGIN = 10;
+
   private ZoneEvaluation() {}
 
   /**
@@ -72,5 +75,20 @@ final class ZoneEvaluation {
       return 2;
     }
     return 3;
+  }
+
+  /**
+   * The value class that a standing building of the given class is renovated to: one step towards
+   * the class of its place, and only when the clean land value is past a limit by a margin, so that
+   * a building at a limit does not flip back and forth.
+   */
+  static int renovatedClass(int current, int landValue, int pollution) {
+    if (landValueClass(landValue - RENOVATION_MARGIN, pollution) > current) {
+      return current + 1;
+    }
+    if (landValueClass(landValue + RENOVATION_MARGIN, pollution) < current) {
+      return current - 1;
+    }
+    return current;
   }
 }

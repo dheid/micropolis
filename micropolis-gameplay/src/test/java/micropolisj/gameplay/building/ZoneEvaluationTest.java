@@ -48,6 +48,21 @@ class ZoneEvaluationTest {
     assertThat(ZoneEvaluation.landValueClass(landValue, pollution)).isEqualTo(valueClass);
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "1, 90, 0, 2",
+    "1, 89, 0, 1",
+    "2, 69, 0, 1",
+    "2, 70, 0, 2",
+    "0, 200, 0, 1",
+    "3, 0, 0, 2",
+    "1, 100, 11, 1"
+  })
+  void movesTheClassByOneStepOnlyPastALimit(
+      int current, int landValue, int pollution, int renovated) {
+    assertThat(ZoneEvaluation.renovatedClass(current, landValue, pollution)).isEqualTo(renovated);
+  }
+
   @Test
   void addsFourPointsPerVisit() {
     assertThat(ZoneEvaluation.visited(-20, 48)).isEqualTo(172);

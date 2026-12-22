@@ -18,6 +18,7 @@ import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.census.Census;
+import micropolisj.gameplay.setting.CityRule;
 
 /**
  * A residential zone: up to eight single houses, or one full-size building. New hospitals and
@@ -67,18 +68,19 @@ final class ResidentialZone extends GrowthZone {
     count(CensusCounter.RESIDENTIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.RESIDENTIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, landValueClass());
     } else if (getTile() == RESCLR || isEvaluationDue()) {
       int location = ZoneEvaluation.residential(drive, landValue(), pollution());
-      switch (decide(getDemand().getResValve(), location, powered, isGrowthAllowedAfter(drive))) {
+      switch (decide(
+          getDemand().getResValve(), location, isSupplied(powered), isGrowthAllowedAfter(drive))) {
         case GROW -> {
           if (isDestinationInReach(population, ZoneType.RESIDENTIAL)) {
             growOrBuildService(population);
           }
         }
         case SHRINK -> shrink(population, landValueClass());
-        case STAY -> {}
+        case STAY -> renovate(powered);
       }
     }
   }
@@ -107,7 +109,7 @@ final class ResidentialZone extends GrowthZone {
     }
 
     // Deliberately no "else if": the original game has this quirk.
-    if (census.getNeedChurch() > 0 && !(hospitalBuilt && separateServicePlots())) {
+    if (census.getNeedChurch() > 0 && !(hospitalBuilt && has(CityRule.SEPARATE_SERVICE_PLOTS))) {
       zonePlop(CHURCH);
       census.setNeedChurch(0);
     }
@@ -122,7 +124,7 @@ final class ResidentialZone extends GrowthZone {
       if (population < MAX_HOUSES) {
         lots.buildHouse(getXpos(), getYpos(), value);
         recordGrowth(ONE_HOUSE);
-      } else if (housesGrowIntoBlocks() || isDenseNeighborhood()) {
+      } else if (has(CityRule.HOUSES_GROW_INTO_BLOCKS) || isDenseNeighborhood()) {
         plop(0, value);
         recordGrowth(FULL_ZONE);
       }
@@ -150,6 +152,18 @@ final class ResidentialZone extends GrowthZone {
     } else {
       recordGrowth(-ONE_HOUSE);
       lots.removeHouse(getXpos(), getYpos());
+    }
+  }
+
+  /** Gives a powered full-size building the picture of another value class, if it is due. */
+  private void renovate(boolean powered) {
+    if (powered && getTile() != RESCLR) {
+      int picture = (getTile() - RZB) / TILES_PER_ZONE;
+      int value = picture / DENSITIES_PER_VALUE_CLASS;
+      int renovated = renovatedClass(value);
+      if (renovated != value) {
+        plop(picture % DENSITIES_PER_VALUE_CLASS, renovated);
+      }
     }
   }
 

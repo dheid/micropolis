@@ -36,6 +36,7 @@ public enum RuleGroup {
               CityRule.VALUED_PUBLIC_BUILDINGS,
               CityRule.STEADY_ZONES,
               CityRule.HOUSES_GROW_INTO_BLOCKS,
+              CityRule.BUILDINGS_FOLLOW_NEIGHBORHOOD,
               CityRule.SEPARATE_SERVICE_PLOTS,
               CityRule.SLOW_CITY_CENTER);
       case TRAFFIC_AND_POWER ->
@@ -50,7 +51,8 @@ public enum RuleGroup {
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,
               CityRule.NEAREST_POWER_FIRST,
-              CityRule.POWER_FLOWS_AT_ONCE);
+              CityRule.POWER_FLOWS_AT_ONCE,
+              CityRule.ZONES_NEED_ROADS);
       case CITY_SERVICES ->
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,

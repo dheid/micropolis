@@ -63,10 +63,14 @@ final class ZoneCauses {
     return causes;
   }
 
-  /** Adds why the trips of a zone fail; only cheapest routes have an answer to give. */
+  /**
+   * Adds why the trips of a zone fail. A missing road is named with cheapest routes or with zones
+   * that need roads; only cheapest routes can tell a missing destination.
+   */
   private void addTripProblem(List<ZoneCause> causes, int x, int y, int tile) {
     Optional<ZoneType> source = TripSource.sourceOf(tile);
-    if (source.isEmpty() || !settings.has(CityRule.CHEAPEST_ROUTES)) {
+    boolean routed = settings.has(CityRule.CHEAPEST_ROUTES);
+    if (source.isEmpty() || !(routed || settings.has(CityRule.ZONES_NEED_ROADS))) {
       return;
     }
     // trips start at the center of the zone, whichever of its tiles was asked
@@ -75,7 +79,11 @@ final class ZoneCauses {
         trips.outcomeFor(source.get(), x - spec.getOwnerOffsetX(), y - spec.getOwnerOffsetY());
     switch (outcome) {
       case NO_ROAD -> causes.add(ZoneCause.NO_ROAD);
-      case NO_DESTINATION -> causes.add(ZoneCause.NO_DESTINATION_IN_REACH);
+      case NO_DESTINATION -> {
+        if (routed) {
+          causes.add(ZoneCause.NO_DESTINATION_IN_REACH);
+        }
+      }
       case ARRIVED -> {
         // nothing to explain
       }

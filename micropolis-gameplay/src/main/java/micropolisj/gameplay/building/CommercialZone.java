@@ -40,15 +40,15 @@ final class CommercialZone extends GrowthZone {
     count(CensusCounter.COMMERCIAL_POPULATION, population);
 
     int drive = driveResult(population, TRAFFIC_ODDS, ZoneType.COMMERCIAL);
-    if (drive == -1) {
+    if (isAbandoned(drive)) {
       shrink(population, landValueClass());
     } else if (isEvaluationDue()) {
       int rate = getScans().getCommercialRate(getXpos(), getYpos());
       int location = withVisits(ZoneEvaluation.commercial(drive, rate));
-      switch (decide(getDemand().getComValve(), location, powered, drive != 0)) {
+      switch (decide(getDemand().getComValve(), location, isSupplied(powered), drive != 0)) {
         case GROW -> grow(population, landValueClass());
         case SHRINK -> shrink(population, landValueClass());
-        case STAY -> {}
+        case STAY -> renovate(powered);
       }
     }
   }
@@ -67,6 +67,18 @@ final class CommercialZone extends GrowthZone {
     } else if (population == SMALLEST_POPULATION) {
       zonePlop(COMCLR);
       recordGrowth(-FULL_ZONE);
+    }
+  }
+
+  /** Gives a powered full-size building the picture of another value class, if it is due. */
+  private void renovate(boolean powered) {
+    if (powered && getTile() != COMCLR) {
+      int picture = (getTile() - CZB) / TILES_PER_ZONE;
+      int value = picture / DENSITIES_PER_VALUE_CLASS;
+      int renovated = renovatedClass(value);
+      if (renovated != value) {
+        plop(picture % DENSITIES_PER_VALUE_CLASS, renovated);
+      }
     }
   }
 

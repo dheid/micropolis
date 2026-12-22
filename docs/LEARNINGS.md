@@ -82,6 +82,8 @@ a general rule, and delete it once it is fixed or no longer true.
   departments are funded fully – a measurement of traffic or growth calls `CityBudget.fundRoads(1)`,
   `fundPoliceStations(1)` and `fundFireStations(1)` first, or it measures the decay (homes and factories without a
   destination after ten years: about 600 instead of 80).
+- 2026-12-22 – `ZoneCause.NO_ROAD` has two rules behind it, `CHEAPEST_ROUTES` and `ZONES_NEED_ROADS` – a test that expects
+  no `NO_ROAD` in the modern mode switches both off (`ZoneCausesTripsTest`).
 
 ## Compose and its tests
 
