@@ -51,6 +51,7 @@ public enum RuleGroup {
               CityRule.CONGESTION_COSTS,
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,
+              CityRule.TRAIN_STATIONS,
               CityRule.FULL_DESTINATIONS,
               CityRule.RAIL_NOISE,
               CityRule.DECAYING_POWER_CROSSINGS,

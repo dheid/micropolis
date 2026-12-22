@@ -19,3 +19,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | icons/icmuseumhi.png   | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 | icons/icmuseumflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
 
+| tiles/station.png      | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstation.png    | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstationhi.png  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |
+| icons/icstationflat.png | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, placeholder until #234 |

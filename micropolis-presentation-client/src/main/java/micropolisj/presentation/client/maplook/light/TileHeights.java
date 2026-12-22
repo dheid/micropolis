@@ -15,6 +15,7 @@ import static micropolisj.foundation.map.TileConstants.PORT;
 import static micropolisj.foundation.map.TileConstants.POWERPLANT;
 import static micropolisj.foundation.map.TileConstants.SOLAR_PLANT;
 import static micropolisj.foundation.map.TileConstants.STADIUM;
+import static micropolisj.foundation.map.TileConstants.TRAIN_STATION;
 import static micropolisj.foundation.map.TileConstants.WIND_PLANT;
 import static micropolisj.foundation.map.TileConstants.WOODS5;
 import static micropolisj.foundation.map.TileConstants.WOODS_LOW;
@@ -150,7 +151,7 @@ public final class TileHeights {
       case NUCLEAR -> NUCLEAR_POWER_PLANT_HEIGHT;
       case WIND_PLANT -> WIND_PLANT_HEIGHT;
       case SOLAR_PLANT -> SOLAR_PLANT_HEIGHT;
-      case MUSEUM -> PUBLIC_BUILDING_HEIGHT;
+      case MUSEUM, TRAIN_STATION -> PUBLIC_BUILDING_HEIGHT;
       default -> 0;
     };
   }

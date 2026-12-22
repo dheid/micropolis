@@ -1,0 +1,22 @@
+package micropolisj.presentation.client.pie;
+
+import static micropolisj.gameplay.tool.MicropolisTool.MUSEUM;
+import static micropolisj.gameplay.tool.MicropolisTool.SOLAR;
+import static micropolisj.gameplay.tool.MicropolisTool.TRAIN_STATION;
+import static micropolisj.gameplay.tool.MicropolisTool.WIND;
+
+import com.google.common.collect.ImmutableList;
+import java.util.List;
+
+/** The entries that the buildings of the modern mode add to the build menu. */
+final class ModernSlots {
+
+  static final List<PieSlot> BUILDINGS =
+      ImmutableList.of(
+          PieSlot.tool(WIND, 34, 34, 0, 0),
+          PieSlot.tool(SOLAR, 34, 34, 0, 0),
+          PieSlot.tool(MUSEUM, 34, 34, 0, 0),
+          PieSlot.tool(TRAIN_STATION, 34, 34, 0, 0));
+
+  private ModernSlots() {}
+}

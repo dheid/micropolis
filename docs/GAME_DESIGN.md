@@ -329,6 +329,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Culture (`CityRule.CULTURE`, [#396](https://github.com/dheid/micropolis/issues/396)): a museum of 3 by 3 tiles costs
     2000. While it has power, it raises the land value around it, in a circle like the coverage of a station, so that
     residents have a reason to build more than services.
+  - Train station (`CityRule.TRAIN_STATIONS`, [#1145](https://github.com/dheid/micropolis/issues/1145)): a station of 3 by
+    3 tiles costs 1500 and needs power. It has no effect yet; [#400](https://github.com/dheid/micropolis/issues/400) makes
+    trips use rails only between stations.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

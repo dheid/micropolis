@@ -7,7 +7,6 @@ import static micropolisj.gameplay.tool.MicropolisTool.COMMERCIAL;
 import static micropolisj.gameplay.tool.MicropolisTool.ERASER;
 import static micropolisj.gameplay.tool.MicropolisTool.FIRE;
 import static micropolisj.gameplay.tool.MicropolisTool.INDUSTRIAL;
-import static micropolisj.gameplay.tool.MicropolisTool.MUSEUM;
 import static micropolisj.gameplay.tool.MicropolisTool.NUCLEAR;
 import static micropolisj.gameplay.tool.MicropolisTool.PARK;
 import static micropolisj.gameplay.tool.MicropolisTool.POLICE;
@@ -17,9 +16,7 @@ import static micropolisj.gameplay.tool.MicropolisTool.RAIL;
 import static micropolisj.gameplay.tool.MicropolisTool.RESIDENTIAL;
 import static micropolisj.gameplay.tool.MicropolisTool.ROADS;
 import static micropolisj.gameplay.tool.MicropolisTool.SEAPORT;
-import static micropolisj.gameplay.tool.MicropolisTool.SOLAR;
 import static micropolisj.gameplay.tool.MicropolisTool.STADIUM;
-import static micropolisj.gameplay.tool.MicropolisTool.WIND;
 import static micropolisj.gameplay.tool.MicropolisTool.WIRE;
 
 import com.google.common.collect.ImmutableList;
@@ -46,12 +43,6 @@ public enum PieKind {
   /** The first menu, with the lines and the bulldozer and the way to the two others. */
   TOOL(0, 64);
 
-  private static final List<PieSlot> MODERN_BUILDINGS =
-      ImmutableList.of(
-          PieSlot.tool(WIND, 34, 34, 0, 0),
-          PieSlot.tool(SOLAR, 34, 34, 0, 0),
-          PieSlot.tool(MUSEUM, 34, 34, 0, 0));
-
   private final int startAngle;
   private final int radius;
 
@@ -60,7 +51,7 @@ public enum PieKind {
     List<PieSlot> slots = new ArrayList<>(slots());
     if (this == BUILD) {
       // beside the power plants; the menu of the original stays as it is without the rules
-      MODERN_BUILDINGS.stream().filter(slot -> offers.test(slot.tool())).forEach(slots::add);
+      ModernSlots.BUILDINGS.stream().filter(slot -> offers.test(slot.tool())).forEach(slots::add);
     }
     return ImmutableList.copyOf(slots);
   }

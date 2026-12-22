@@ -96,6 +96,10 @@ public final class CityCheckpoints {
             state -> {
               MuseumState museums = new MuseumState(parts.getCensus());
               state.since(StateLayout.MUSEUMS, museums, museums::forget);
+            },
+            state -> {
+              TrainStationState stations = new TrainStationState(parts.getCensus());
+              state.since(StateLayout.TRAIN_STATIONS, stations, stations::forget);
             });
   }
 

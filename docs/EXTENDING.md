@@ -109,7 +109,7 @@ Simulation (`micropolis-gameplay`):
 
 Front end (`micropolis-presentation-client` unless named):
 
-12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `PieKind.MODERN_BUILDINGS` (the classic menu
+12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `ModernSlots.BUILDINGS` (the classic menu
     stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
     pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
 13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
@@ -117,7 +117,7 @@ Front end (`micropolis-presentation-client` unless named):
     locales.
 14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze` and the night lights (which skip numbers above
     `LASTZONE`).
-15. Playtest: the name of the description in `Words.BUILDINGS`, the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
+15. Playtest: the name of the description in `Words.BUILDINGS` (its index is the number, so fill the numbers in between with `UNKNOWN`), the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
     every tool, so shorten a text of `Help` for the new name.
 
 Tests: behavior, rule off in both modes, fire and flood, bulldozer, city file, checkpoint and timeline file.

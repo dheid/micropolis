@@ -251,7 +251,10 @@ public enum CityRule {
    * The museum can be built, and culture raises the land value around it (#396, shared with the
    * buildings of #1141).
    */
-  CULTURE(55);
+  CULTURE(55),
+
+  /** The train station can be built (#1145); #400 makes trips use it. */
+  TRAIN_STATIONS(57);
 
   @Getter private final int bit;
 }

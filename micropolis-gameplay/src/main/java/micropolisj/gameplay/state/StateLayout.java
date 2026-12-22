@@ -85,10 +85,13 @@ public enum StateLayout {
   SOLAR_PLANTS(23),
 
   /** Adds the count of the museums and the culture coverage (#396). */
-  MUSEUMS(24);
+  MUSEUMS(24),
+
+  /** Adds the count of the train stations (#1145). */
+  TRAIN_STATIONS(25);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = MUSEUMS;
+  public static final StateLayout CURRENT = TRAIN_STATIONS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

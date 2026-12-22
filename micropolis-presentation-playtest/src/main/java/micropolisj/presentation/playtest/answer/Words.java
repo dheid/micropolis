@@ -44,7 +44,11 @@ public final class Words {
           "COAL_SMOKE",
           "WIND_POWER_PLANT",
           "SOLAR_POWER_PLANT",
-          "MUSEUM");
+          "MUSEUM",
+          UNKNOWN,
+          UNKNOWN,
+          UNKNOWN,
+          "TRAIN_STATION");
 
   private static final List<String> POPULATION_DENSITIES =
       List.of("LOW", "MEDIUM", "HIGH", "VERY_HIGH");
