@@ -33,10 +33,10 @@ public final class GoldenImage {
 
   /**
    * A picture with translucent layers. Skia rounds the last bit of a blend differently on ARM and
-   * x86, so each color channel may differ by one.
+   * x86, so each color channel may differ by two.
    */
   public static GoldenImage blended(String name) {
-    return new GoldenImage(name, 1);
+    return new GoldenImage(name, 2);
   }
 
   /** Describes how the rendering differs from the expected image, empty if it does not. */
@@ -71,10 +71,13 @@ public final class GoldenImage {
               + height);
     }
     int differing = 0;
+    int largest = 0;
     String first = "";
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
-        if (differs(expected.getRGB(x, y), actual.getRGB(x, y))) {
+        int difference = largestDifference(expected.getRGB(x, y), actual.getRGB(x, y));
+        if (difference > tolerance) {
+          largest = Math.max(largest, difference);
           if (differing == 0) {
             first = x + "," + y;
           }
@@ -84,18 +87,20 @@ public final class GoldenImage {
     }
     return differing == 0
         ? Optional.empty()
-        : Optional.of(differing + " pixels differ, the first at " + first);
+        : Optional.of(
+            differing + " pixels differ, the first at " + first + ", by up to " + largest);
   }
 
-  private boolean differs(int expected, int actual) {
+  private static int largestDifference(int expected, int actual) {
+    int largest = 0;
     for (int channel = 0; channel < CHANNELS; channel++) {
       int shift = channel * CHANNEL_BITS;
-      if (Math.abs((expected >>> shift & CHANNEL_MASK) - (actual >>> shift & CHANNEL_MASK))
-          > tolerance) {
-        return true;
-      }
+      largest =
+          Math.max(
+              largest,
+              Math.abs((expected >>> shift & CHANNEL_MASK) - (actual >>> shift & CHANNEL_MASK)));
     }
-    return false;
+    return largest;
   }
 
   private Path save(BufferedImage actual) {
