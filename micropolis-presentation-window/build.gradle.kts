@@ -43,7 +43,8 @@ tasks.test {
 }
 
 // the window and the adapters around it, which only wire (AGENTS.md 5.4a), and the subsystems
-// below it: 31.8 % after the subsystems joined the module (#842); 17.7 % after the menus and
+// below it: 62.2 % since MainWindowTest builds the window with a fake GameWindow; before that, 31.8
+// % after the subsystems joined the module (#842); 17.7 % after the menus and
 // the keys moved to the client with their Compose port (#839); 37.3 % after the
 // controllers of the large map moved to the client with its Compose port (#833, maintainer
 // decision); 47.3 % after the game,
@@ -52,4 +53,7 @@ tasks.test {
 // the client (#597); 56.8 % after ToolController moved to the client (#598); 59.79 % after
 // CityFiles and AutosaveRestore moved (#592), whose dialogs need a display; 62.63 % before; the
 // subsystems have their own, higher gate
-coverageGate { minimumLineCoverage = "0.318".toBigDecimal() }
+coverageGate { minimumLineCoverage = "0.62".toBigDecimal() }
+
+// the game reads and writes the folder of the player, which no test may touch
+tasks.test { systemProperty("micropolis.home", "build/test-home") }

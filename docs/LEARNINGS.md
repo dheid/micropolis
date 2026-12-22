@@ -371,13 +371,15 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-17 – The compose module's coverage gate counts every line, and a default lambda of `compositionLocalOf` counts as an
   uncovered line unless a test composes without a provider – test that default (`GuiTextCompositionTest`) rather than
   lowering the gate.
+- 2026-12-22 – `micropolisj.presentation.compose.window` is at the 30 classes of `PackageStructureTest`, which only a full build or
+  the distribution module shows – put a new class into a package of its own topic (as `compose.timing`).
 - 2026-12-17 – Before touching `MainWindow`, compute the headroom of the window gate from
   `micropolis-presentation-window/build/reports/jacoco/test/jacocoTestReport.xml` (last `LINE` counter) – a new dialog
   class there failed it three times (#817); build dialogs in the compose module and keep one call in `MainWindow`.
 - 2026-12-17 – A new untested adapter (a window or dialog host) lowers the coverage of `micropolis-presentation-window` below
   its gate, and `MainWindow` sits at PMD `GodClass` – put the dialog logic into `micropolis-presentation-compose`
-  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`) and test the
-  callers with a fake; `FrontEndArchitectureTest` moves any class without a platform API to the client.
+  (`jvmMain`, 80 % against a 50 % gate), keep a thin Java host behind a small interface (`PromptDialog`, `GameWindow`) and
+  test the callers with a fake (`MainWindowTest`); `FrontEndArchitectureTest` moves any class without a platform API to the client.
 
 ## PMD, SpotBugs and architecture tests
 

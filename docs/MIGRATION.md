@@ -99,7 +99,8 @@ For every new or changed composable:
 - **Tests**: a Compose UI test (`runComposeUiTest`, semantics) per behavior, a golden image (without text, because
   Skia draws fonts differently on each system) for what the composable draws itself, a `ReleaseProbe` test for
   everything that listens to a Java model, and the coverage gate of the compose module. The window and application
-  classes are untested adapters like `MainWindow`.
+  classes are untested adapters; `MainWindow` only knows the `GameWindow` interface, so `MainWindowTest` builds it with a
+  fake window.
 - **Accessibility**: every control has a name for screen readers (`contentDescription` or text semantics), is reachable
   and usable by keyboard in a sensible focus order, and nothing is told by color alone (AGENTS.md 6.4).
 - **Show it**: the pull request shows a screenshot before and after (`/play-check`; Skiko needs

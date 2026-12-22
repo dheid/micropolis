@@ -55,7 +55,7 @@ private val LOG: System.Logger =
  * [GameKeys][micropolisj.presentation.client.keys.GameKeys] of the parts, then to the menu bar.
  * Java cannot build composables, so this class hosts them.
  */
-public class GameApplication private constructor(theme: InterfaceTheme, zoom: Float) {
+public class GameApplication private constructor(theme: InterfaceTheme, zoom: Float) : GameWindow {
   // state without accessors, which SpotBugs would take for setters of a mutable class
   private val currentTheme = mutableStateOf(theme)
   private val currentZoom = mutableStateOf(zoom)
@@ -71,21 +71,17 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
   private var drawn: java.awt.Container? = null
   private val gpuDraws = mutableStateOf(false)
 
-  /** The dialogs on top of the window. */
-  public val dialogs: DialogHost = DialogHost()
+  override val dialogs: DialogHost = DialogHost()
 
-  /** The living city behind the welcome dialog of the first start. */
-  public val titleScreen: TitleScreen = TitleScreen()
+  override val titleScreen: TitleScreen = TitleScreen()
 
   private val windowPicture = WindowPicture()
 
-  /** A picture of the content of the window, null while the window draws none. */
-  public fun picture(): CompletionStage<ImageBitmap?> =
+  override fun picture(): CompletionStage<ImageBitmap?> =
     if (shownParts.value == null || state.isMinimized) CompletableFuture.completedStage(null)
     else windowPicture.take()
 
-  /** The colors and the interface size of the window. */
-  public val appearance: Appearance =
+  override val appearance: Appearance =
     object : Appearance {
       override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
         currentTheme.value = theme
@@ -93,61 +89,54 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
       }
     }
 
-  /** Lays out the [parts] and tells [events] what happens to the window, which then shows. */
-  public fun layOut(parts: GameWindowParts, events: WindowEvents) {
+  override fun layOut(parts: GameWindowParts, events: WindowEvents) {
     this.events = events
     shownParts.value = parts
   }
 
-  /** Shows the texts of the window and its dialogs in the language of [locale]. */
-  public fun showLanguage(locale: Locale) {
+  override fun showLanguage(locale: Locale) {
     language.value = locale
   }
 
-  /** Shows [title] in the title bar of the window. */
-  public fun showTitle(title: String) {
+  override fun showTitle(title: String) {
     this.title.value = title
   }
 
-  /** Places the window at [area] on the screen, in dp. */
-  public fun placeAt(area: ScreenArea) {
-    state.position = WindowPosition(area.x().dp, area.y().dp)
-    state.size = DpSize(area.width().dp, area.height().dp)
-  }
+  override val area: WindowArea =
+    object : WindowArea {
+      override fun placeAt(area: ScreenArea) {
+        state.position = WindowPosition(area.x().dp, area.y().dp)
+        state.size = DpSize(area.width().dp, area.height().dp)
+      }
 
-  /** Makes the window fill the screen, as its maximize button does. */
-  public fun maximize() {
-    state.placement = WindowPlacement.Maximized
-  }
+      override fun maximize() {
+        state.placement = WindowPlacement.Maximized
+      }
 
-  /** Where the window is on the screen and how large it is, in dp. */
-  public fun bounds(): ScreenArea {
-    val position = state.position
-    val x = if (position.isSpecified) position.x.value.toInt() else 0
-    val y = if (position.isSpecified) position.y.value.toInt() else 0
-    return ScreenArea(x, y, state.size.width.value.toInt(), state.size.height.value.toInt())
-  }
+      override fun bounds(): ScreenArea {
+        val position = state.position
+        val x = if (position.isSpecified) position.x.value.toInt() else 0
+        val y = if (position.isSpecified) position.y.value.toInt() else 0
+        return ScreenArea(x, y, state.size.width.value.toInt(), state.size.height.value.toInt())
+      }
 
-  /** The window, its interface size and the screens in words, for a problem report. */
-  public fun describeDisplay(): String {
-    val area = bounds()
-    val size = "${area.width()} x ${area.height()}"
+      override fun isMaximized(): Boolean = state.placement == WindowPlacement.Maximized
+    }
+
+  override fun describeDisplay(): String {
+    val bounds = area.bounds()
+    val size = "${bounds.width()} x ${bounds.height()}"
     return "${state.placement} window $size, interface size ${currentZoom.value}, screens " +
       describeScreens() +
       ", renderer " +
       (drawn?.let(::renderApiOf) ?: "UNKNOWN")
   }
 
-  /** Whether the window fills the screen. */
-  public fun isMaximized(): Boolean = state.placement == WindowPlacement.Maximized
-
-  /** Asks the game to close the window, as its close button does. */
-  public fun requestClose() {
+  override fun requestClose() {
     events?.closeRequested()
   }
 
-  /** Closes the window and the dialogs, which ends the application. */
-  public fun close() {
+  override fun close() {
     scope?.exitApplication()
   }
 
