@@ -3,15 +3,13 @@ package micropolisj.presentation.compose.light
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import java.util.Locale
 import java.util.Random
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import micropolisj.gameplay.City
-import micropolisj.presentation.compose.LocalGuiLocale
-import micropolisj.presentation.compose.map.CityMap
 import micropolisj.presentation.compose.map.CityMapState
-import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.map.Curtain
+import micropolisj.presentation.compose.map.SmallMap
 import micropolisj.presentation.compose.map.StoppedTimer
 import micropolisj.presentation.compose.map.TILE
 import micropolisj.presentation.compose.map.clockAt
@@ -30,12 +28,8 @@ class LightAtlasPreparationTest {
     state.dayLight = dayLight
     runComposeUiTest {
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-          LocalLightAtlasDispatcher provides background,
-        ) {
-          CityMap(state)
+        CompositionLocalProvider(LocalLightAtlasDispatcher provides background) {
+          SmallMap(state, gpu, curtain = Curtain())
         }
       }
       waitForIdle()

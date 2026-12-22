@@ -226,6 +226,11 @@ a general rule, and delete it once it is fixed or no longer true.
   `by lazy` in the class shares nothing) – let effects run faster with the `speed` of `SmallMap` (`LocalEffectSpeed`)
   instead of advancing seconds, keep pictures that several tests compare with in the `companion object`, and check that
   a test that expects a standing picture fails when `CityMap` ignores the pause.
+- 2026-12-22 – More than half of the drawing of the compose tests was frames no test looked at, and the size of the map
+  hardly lowers the fixed cost of the map shader (about 3 ms per frame) – let time pass with `Curtain.pass`, which
+  draws only the last frame, and leave the curtain closed where a test looks at no pixel. Tests that count what is drawn
+  (`CityMapRedrawTest`, `KeptLayersTest`) need every frame. Before shortening a test compare its captured pictures with
+  the ones before, and check with a deliberate defect that it still fails.
 - 2026-12-22 – Every `ImageComposeScene` and `runComposeUiTest` makes a font manager that loads all fonts of the system
   again (about 20 ms of CPU time with 2,000 fonts), so scenes opened only to register the graphics of Compose or to draw on a
   plain canvas took most of the time of the small rendering tests – call `registerGraphics()`, draw with `picture` or

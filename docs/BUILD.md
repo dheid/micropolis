@@ -193,13 +193,16 @@ why the tests run as they do.
   (`micropolis.test-tasks`), without which the tests of gameplay and of all modules above it never came from the cache
   (2026-12-20). Part 1 of the Linux build of a pull request and the Linux build of `main` run their build a second time
   as another commit and fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit.
-  Part 2 leaves its modules to `main`, because it usually ends last and the second build took it 16–18 s (four runs,
-  2026-12-20). macOS uses the cache too (maintainer decision 2026-12-22): the MacBook keeps the build cache in its Gradle
+  Part 2 leaves its modules to `main`, because the second build took it 16–18 s (four runs, 2026-12-20). macOS uses the cache too (maintainer decision 2026-12-22): the MacBook keeps the build cache in its Gradle
   home between the jobs, which pull requests from forks never reach, and Gradle deletes entries unused for 7 days. On
   GitHub's macOS runner every task runs, because `main` does not build on macOS and so saves no entry; `cache-warm.yml`
   runs every task on macOS twice a week. The Linux
-  build of a pull request also runs in two parts at the same time, cut like the Windows build (job `linux-part`,
-  collected by `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts.
+  build of a pull request also runs in two parts at the same time (job `linux-part`, collected by
+  `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts. Part 2 builds and
+  tests compose, painter and window, part 1 builds everything and tests the rest, so a new module lands in part 1. Until
+  2026-12-22 it was cut like the Windows build, and part 2, which compiled every module, took 232–290 s and part 1
+  118–144 s (four runs that took little from the cache). Now part 1 takes 188–225 s and part 2 168–180 s; with only
+  compose in part 2 they took 178–256 s and 151–181 s (three runs each, without the game cache).
   The job `Quick check` of a pull request restores the entry of `Static analysis` and only checks the formatting and
   compiles (Error Prone, NullAway), so a mistake there fails within about a minute instead of after the tests; it is
   no required check, because `Static analysis` runs the same tasks again.
@@ -247,6 +250,11 @@ run, because only `main` saves the Gradle home.
   and part 2 235 s for Gradle. The job `Build (windows-latest)` only collects both results, so the required check
   keeps its name; it costs one more Windows runner per pull request. The job took 295–496 s before the split, 231–371 s
   on the first split and 206–317 s with the playtest in part 1 (three runs each).
+- Rejected: only compose in part 2 and all other tests in part 1. Part 2 then took 237–277 s instead of 254–302 s, within
+  the spread of the runners, and part 1 184–260 s instead of 135–160 s (four runs each, 2026-12-22), so a pull request
+  waits about as long. Part 2 is bound by the compose module itself: about 110 s until its tests are compiled, one step
+  after the other, then 90–110 s for `jvmTest`; the other modules mostly use cores that are idle meanwhile. Only
+  splitting or speeding up `jvmTest` shortens it.
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
   already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 

@@ -22,6 +22,7 @@ private const val SIDE = 80
 /** The large map lays haze and clouds over the city when zoomed far out, with a GPU, when on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapHighCloudsTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map with these settings, after [millis] milliseconds. */
@@ -55,11 +56,11 @@ class CityMapHighCloudsTest {
       state.particlesRunning = running
       setContent {
         CompositionLocalProvider(LocalDensity provides Density(density)) {
-          SmallMap(state, gpu, (SIDE / density).toInt(), speed = SPEED)
+          SmallMap(state, gpu, (SIDE / density).toInt(), speed = SPEED, curtain = curtain)
         }
       }
-      mainClock.advanceTimeBy(100)
-      mainClock.advanceTimeBy(millis)
+      curtain.pass(mainClock, 100)
+      curtain.pass(mainClock, millis)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

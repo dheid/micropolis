@@ -178,10 +178,6 @@ internal class MapLayer(
   /** Whether the picture holds the tiles of each chunk, row by row; the shader needs none. */
   private val drawnChunks = BooleanArray(chunks.size)
 
-  init {
-    drawAll()
-  }
-
   private fun DrawScope.drawFromAtlas(cell: Int, x: Int, y: Int) {
     val shown = if (showsTowers) RotorSpin.shownTile(cell, tiles.isTilePowered(x, y)) else cell
     drawImage(

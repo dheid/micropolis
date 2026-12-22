@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test
 /** The large map lets the air above fires and power plants shimmer, when it is switched on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapHeatHazeTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** What the map shows after [later] milliseconds with these settings, and its effects then. */
@@ -39,13 +40,13 @@ class CityMapHeatHazeTest {
       state.setReducedMotion(reduced)
       city.cityMap.setTile(3, 3, if (fire) FIRE else RUBBLE)
       setContent {
-        SmallMap(state, gpu)
+        SmallMap(state, gpu, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       if (putOut) {
         city.cityMap.setTile(3, 3, RUBBLE)
       }
-      mainClock.advanceTimeBy(later)
+      curtain.pass(mainClock, later)
       pixels = onNodeWithTag("map").captureToImage().toPixelMap().buffer
       effects = state.postEffects.size
     }

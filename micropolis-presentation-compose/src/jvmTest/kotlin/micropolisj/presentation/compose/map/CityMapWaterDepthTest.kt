@@ -1,25 +1,22 @@
 package micropolisj.presentation.compose.map
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import java.util.Locale
 import micropolisj.foundation.map.TileConstants.RIVER
 import micropolisj.presentation.client.maplook.NightTint
-import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+
+/** Large enough for the lake. */
+private const val SIDE = 160
 
 /** The large map shades the depth of the water in the modern mode, with a GPU and a switch. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapWaterDepthTest {
+  private val curtain = Curtain()
   private val city = builtCity()
   private val state = CityMapState(city.mapSource, TILE, StoppedTimer)
 
@@ -32,14 +29,9 @@ class CityMapWaterDepthTest {
       val shown = CityMapState(city.mapSource, TILE, StoppedTimer)
       shown.waterDepth = depth
       setContent {
-        CompositionLocalProvider(
-          LocalGuiLocale provides Locale.ENGLISH,
-          LocalGpuRendering provides gpu,
-        ) {
-          Box(Modifier.size(160.dp, 160.dp)) { CityMap(shown) }
-        }
+        SmallMap(shown, gpu, SIDE, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

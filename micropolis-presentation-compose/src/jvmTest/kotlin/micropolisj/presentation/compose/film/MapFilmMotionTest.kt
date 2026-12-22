@@ -6,11 +6,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val SECOND = 1000
+private const val LAST_FRAMES = 10
 
 /** What moves in a film follows the time of the film, however long the computer draws a frame. */
 class MapFilmMotionTest {
   private val city = builtCity().mapSource
-  private val haze = shotOf(setOf(MapEffect.HEAT_HAZE))
+  private val haze = shotOf(setOf(MapEffect.HEAT_HAZE), framesPerSecond = FEW_FRAMES_PER_SECOND)
 
   @Test
   fun `shows the night look of a modern city`() {
@@ -32,10 +33,11 @@ class MapFilmMotionTest {
 
   @Test
   fun `keeps the smoke of the chimneys however far apart its frames are`() {
-    val slowSample = 6 * SECOND
+    val pastSlowSample = 5 * SECOND
     val smoke = shotOf(setOf(MapEffect.CHIMNEY_SMOKE))
 
-    assertThat(framesOf(city, smoke, slowSample).takeLast(FRAMES_PER_SECOND))
-      .isNotEqualTo(framesOf(city, shotOf(), slowSample).takeLast(FRAMES_PER_SECOND))
+    // nothing but the smoke moves over a city that is not advanced
+    assertThat(framesOf(city, smoke, pastSlowSample).takeLast(LAST_FRAMES).distinct())
+      .hasSizeGreaterThan(1)
   }
 }

@@ -16,6 +16,7 @@ private const val SPEED = 8
 /** The large map lets smoke rise from the chimneys of a working coal power plant. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapSmokeTest {
+  private val curtain = Curtain()
   /** The first column and row of the part of the map that shows the coal power plant. */
   private val plantColumn = 16
   private val plantRow = 20
@@ -41,11 +42,11 @@ class CityMapSmokeTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        SmallMap(state, gpu, PLANT_PIXELS, speed = SPEED)
+        SmallMap(state, gpu, PLANT_PIXELS, speed = SPEED, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       state.view.scrollTo(plantColumn * TILE, plantRow * TILE)
-      mainClock.advanceTimeBy(200)
+      curtain.pass(mainClock, 200)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

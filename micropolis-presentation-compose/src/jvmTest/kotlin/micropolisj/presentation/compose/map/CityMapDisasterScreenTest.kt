@@ -19,6 +19,7 @@ private const val SPEED = 5
 /** The large map draws the debris of a tornado and the glow of radioactive tiles. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapDisasterScreenTest {
+  private val curtain = Curtain()
 
   private fun cityWith(waste: Boolean, shown: Array<SpriteView>): MapSource {
     val built = builtCity()
@@ -60,9 +61,9 @@ class CityMapDisasterScreenTest {
       state.particlesRunning = running
       state.setReducedMotion(reduced)
       setContent {
-        SmallMap(state, gpu, speed = SPEED)
+        SmallMap(state, gpu, speed = SPEED, curtain = curtain)
       }
-      mainClock.advanceTimeBy(millis)
+      curtain.pass(mainClock, millis)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

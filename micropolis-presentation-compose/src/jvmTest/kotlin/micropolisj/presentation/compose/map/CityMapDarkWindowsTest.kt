@@ -16,6 +16,7 @@ private const val ZONE_TILES = 3
 /** The large map darkens the windows of a zone without power at night, with a GPU and when on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapDarkWindowsTest {
+  private val curtain = Curtain()
   private val city = builtCity()
 
   /** The pixels of the map with these settings. */
@@ -45,9 +46,9 @@ class CityMapDarkWindowsTest {
         }
       }
       setContent {
-        SmallMap(state, gpu)
+        SmallMap(state, gpu, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       result = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return result

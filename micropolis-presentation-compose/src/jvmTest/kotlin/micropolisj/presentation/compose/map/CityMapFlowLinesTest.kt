@@ -24,6 +24,8 @@ private const val GROUND_PIXEL_ROW = 4 * 16 + 8
  */
 @OptIn(ExperimentalTestApi::class)
 class CityMapFlowLinesTest {
+  private val curtain = Curtain()
+
   /** The pixels of the map with these settings, at first and after [RUN_MILLIS]. */
   private fun twice(
     source: MapSource = busy,
@@ -55,11 +57,11 @@ class CityMapFlowLinesTest {
       state.setReducedMotion(reduced)
       state.particlesRunning = running
       setContent {
-        SmallMap(state, gpu, FIRST_ROW_PIXELS, FLOW_HEIGHT, SPEED)
+        SmallMap(state, gpu, FIRST_ROW_PIXELS, FLOW_HEIGHT, SPEED, curtain = curtain)
       }
-      mainClock.advanceTimeBy(100)
+      curtain.pass(mainClock, 100)
       early = onNodeWithTag("map").captureToImage().toPixelMap().buffer
-      mainClock.advanceTimeBy(RUN_MILLIS)
+      curtain.pass(mainClock, RUN_MILLIS)
       late = onNodeWithTag("map").captureToImage().toPixelMap().buffer
     }
     return early to late
