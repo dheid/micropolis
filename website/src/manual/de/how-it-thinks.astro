@@ -1,0 +1,206 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Eine Stadtsimulation ist die Karikatur einer Stadt: Sie behält ein paar Ursachen, zeichnet sie überlebensgroß und lässt den Rest weg.
+    Dieses Kapitel sagt, was das Spiel annimmt, woran du es erkennst, wo es absichtlich übertreibt und welcher Schalter das ändert. Wenn
+    du die Annahmen kennst, kannst du sie nutzen – und mit ihnen streiten.
+  </p>
+
+  <p>
+    Die Schalter sind die Regeln des <a href={manual('/modern-mode/')}>modernen Modus</a>: <em>Optionen → Spielmodus → Regeln…</em>.
+    Wo hier eine Regel genannt wird, verhält sich eine klassische Stadt oder eine Stadt mit ausgeschalteter Regel wie das Originalspiel. Die
+    Nachfrageanzeige sagt, was eine Nachfrage bremst, Meldungen nennen die Ursache einer Katastrophe, und im modernen Modus warnt dich das Spiel, bevor
+    Strom, Geld, Kriminalität oder Verschmutzung zum Problem werden. So kannst du vieles aus diesem Kapitel beim Spielen nachprüfen.
+  </p>
+
+  <nav class="contents" aria-label="In diesem Kapitel">
+    <h2>In diesem Kapitel</h2>
+    <ul>
+      <li><a href="#people">Warum Menschen zuziehen oder wegziehen</a></li>
+      <li><a href="#outside">Die Welt draußen</a></li>
+      <li><a href="#taxes">Steuern</a></li>
+      <li><a href="#boom-and-slump">Aufschwung und Flaute</a></li>
+      <li><a href="#housing">Wohnungsnot ist eine gute Nachricht</a></li>
+      <li><a href="#trips">Fahrten, Straßen und Schienen</a></li>
+      <li><a href="#land-value">Was Land wertvoll macht</a></li>
+      <li><a href="#pollution">Verschmutzung</a></li>
+      <li><a href="#services">Polizei- und Feuerwachen</a></li>
+      <li><a href="#nuclear">Kernenergie</a></li>
+      <li><a href="#seaport">Der Seehafen</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Warum Menschen zuziehen oder wegziehen</h2>
+  <p>
+    <strong>Annahme:</strong> Menschen kommen wegen der Arbeit. Die Nachfrage nach Wohnraum vergleicht die Arbeitsplätze in deinen Läden und Fabriken mit den
+    Menschen, die in der Stadt leben, zählt ein paar Geburten dazu und berücksichtigt den Steuersatz. Die Arbeitsplätze wiederum hängen an den Menschen:
+    Fabriken brauchen Arbeiter und Läden brauchen Kunden.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Baust du nur Wohnungen, sinkt die Nachfrage danach; mit Fabriken und Läden steigt sie. Ein einziges fehlendes
+    Ding bremst alles andere. Ein Gebiet ohne Strom oder eines, dessen Fahrten nirgendwohin führen, wächst nicht, wie hoch die Nachfrage auch ist,
+    und ohne Stadion, Flughafen oder Seehafen hört eine genügend große Stadt bei der jeweiligen Gebietsart auf zu wachsen.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Arbeit zieht Menschen tatsächlich in Städte, aber echte Menschen ziehen auch wegen Schulen, Familie und hundert anderer
+    Gründe um. <strong>Schalter:</strong> <em>Gute Dienste lindern Steuern</em> lässt eine Stadt mit Polizeiwache, Feuerwache und beiden
+    voll finanzierten Diensten ihren Steuersatz um ein Prozent niedriger zählen. <em>Zonen brauchen eine Straße</em> und <em>Fahrten brauchen ein
+    Ziel</em> lassen die fehlende Verbindung strenger zählen.
+  </p>
+  <p>
+    Diese Ideen und die zu Steuern und Wohnen weiter unten folgen Jay W. Forresters <em>Urban Dynamics</em> (1969), einem Computermodell
+    einer Stadt, aus dem frühe Stadtsimulationen hervorgegangen sind.
+  </p>
+
+  <h2 id="outside">Die Welt draußen</h2>
+  <p>
+    <strong>Annahme:</strong> Jenseits der Karte gibt es endlos viele Zuzügler und Käufer für die Waren deiner Fabriken.
+    Es gibt keine Vororte und keine Nachbarstädte, und niemand pendelt: Nur Arbeitsplätze innerhalb der Stadt zählen.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Schaffe Arbeitsplätze, und die Menschen kommen, wie groß die Stadt auch schon ist. Den Fabriken gehen nie die
+    Käufer aus, nur die Arbeiter. Läden leben vor allem von den Menschen deiner eigenen Stadt.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Nein, das ist eine starke Vereinfachung: Eine echte Stadt konkurriert mit den Orten um sie herum.
+    <strong>Schalter:</strong> <em>Seehäfen fördern die Industrie, Flughäfen das Gewerbe</em> lässt etwas Handel von außen herein.
+  </p>
+
+  <h2 id="taxes">Steuern</h2>
+  <p>
+    <strong>Annahme:</strong> Ein hoher Steuersatz hält Menschen und Firmen fern, ein niedriger zieht sie an, und derselbe Satz drückt jede
+    Gebietsart gleich.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Erhöhst du den Satz, nimmst du beim nächsten Haushalt mehr ein, aber die Nachfrage beginnt sofort zu sinken, also
+    kommen weniger Zuzügler, und spätere Haushalte haben weniger Menschen zu besteuern. Die <a href={manual('/mechanics/#taxes')}>Steuertabelle</a>
+    zeigt, wie stark der Druck bei jedem Satz und Schwierigkeitsgrad ist. Die Einwohner beklagen sich auch in der Bewertung über Steuern.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Die Richtung ist plausibel, Tempo und Stärke sind übertrieben, damit du sie spürst.
+    <strong>Schalter:</strong> Mit <em>Bürger akzeptieren faire Steuern</em> beklagen sie sich nur, soweit der Satz die Stadt wirklich
+    bremst, nicht einfach über jedes Prozent. <em>Gute Dienste lindern Steuern</em> mildert den Druck, wie oben.
+  </p>
+
+  <h2 id="boom-and-slump">Aufschwung und Flaute</h2>
+  <p>
+    <strong>Annahme:</strong> Die Nachfrage hat eine obere und eine untere Grenze, derselbe Schritt wirkt also nicht immer gleich.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Steht der Balken für Wohnraum schon ganz oben, fügt eine Steuersenkung nichts hinzu und kostet dich nur
+    Geld. Ist der Balken niedrig, kann dieselbe Senkung die Wende bringen. Sieh auf die Nachfrageanzeige, bevor du handelst.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Der richtige Zeitpunkt zählt auch in echten Städten, aber hier sind die Grenzen harte Wände.
+    <strong>Schalter:</strong> <em>Nachfrage dreht schnell</em> lässt eine Nachfrage auf dem Weg zurück zu null dreimal so schnell wandern.
+  </p>
+
+  <h2 id="housing">Wohnungsnot ist eine gute Nachricht</h2>
+  <p>
+    <strong>Annahme:</strong> Menschen, die in deiner Stadt wohnen wollen und keine Wohnung finden, sind ein Problem und zugleich ein Zeichen,
+    dass die Stadt attraktiv ist.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Die Bewertung nennt <em>Wohnungsnot</em> unter den Problemen, wenn die Nachfrage nach Wohnraum hoch ist.
+    Eine belebte, erfolgreiche Stadt kann sie zeigen, in einer Flaute nicht. Weise mehr Wohngebiete aus, und die Klage verstummt.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Weitgehend, auch wenn eine echte Knappheit zudem die Mieten treibt, die es im Spiel nicht gibt.
+    <strong>Schalter:</strong> Das ist die Regel <em>Wohnungsnot folgt der Nachfrage nach Wohnraum</em>. Ohne sie geht die Klage um
+    Mietkosten und folgt dem Grundstückswert.
+  </p>
+
+  <h2 id="trips">Fahrten, Straßen und Schienen</h2>
+  <p>
+    <strong>Annahme:</strong> Ein Gebiet braucht einen Weg zu einem Ort, zu dem man fahren kann. Fahrten hinterlassen Verkehr auf Straßen, und Schienen
+    tragen dieselben Fahrten ohne Stau.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> In den Originalregeln wählt eine Fahrt ihren Weg weitgehend zufällig, so dass mehr Nebenstraßen sie sogar in die Irre
+    führen können. Eine Schiene kostet im Bau und Unterhalt doppelt so viel wie eine Straße, zeigt aber nie einen Stau.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Kein Fahrer irrt zufällig umher, und echte Züge werden voll. <strong>Schalter:</strong> <em>Fahrten nehmen den
+    günstigsten Weg</em> lässt Fahrten direkt zum Ziel fahren. <em>Fahrten meiden volle Straßen</em> verteuert eine belebte Straße,
+    so dass eine zweite Straße nun einen Teil des Verkehrs abzieht. <em>Fahrten nutzen jede Straße am Gebiet</em> lässt eine neue Straße
+    Fahrten von einer verstopften übernehmen. <em>Schienen haben eine Kapazität</em> lässt Schienen voll werden, und <em>Stark befahrene
+    Bahnstrecken verschmutzen die Luft</em> macht sie zu unangenehmen Nachbarn.
+  </p>
+
+  <h2 id="land-value">Was Land wertvoll macht</h2>
+  <p>
+    <strong>Annahme:</strong> Land ist in der Mitte der Stadt am meisten wert, mehr in der Nähe von Wasser, Bäumen und Parks, und weniger, wo
+    Verschmutzung oder viel Kriminalität herrschen. Wohnungen wachsen am besten, wo der Wert hoch und die Luft sauber ist, und Läden mögen die Mitte.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Die Einblendung <em>Grundstückswert</em> leuchtet um die Mitte deiner Gebiete am hellsten und verblasst nach außen. Ein Park
+    oder ein Fluss hebt den Wert ringsum. Ein weit entfernter zweiter Stadtteil bleibt in den Originalregeln billig, so belebt er auch ist.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Eine einzige Mitte ist ein altes Bild der Stadt; viele haben mehrere. <strong>Schalter:</strong>
+    <em>Bebaute Stadtteile sind eigene kleine Zentren</em> lässt einen großen zweiten Stadtteil wertvoll werden, wenn auch weniger als die
+    eigentliche Mitte. <em>Das Stadtzentrum wandert langsam, wenn ein neuer Stadtteil entsteht</em> verhindert, dass die Mitte springt.
+    <em>Springbrunnen erhöhen den Bodenwert wie andere Parks</em> und <em>Krankenhäuser, Kirchen und Stadien erhöhen den Bodenwert in ihrer
+    Umgebung</em> erweitern, was zählt. <em>Häuser und Läden passen sich dem Viertel an</em> ändert nur die Bilder der Gebäude.
+  </p>
+
+  <h2 id="pollution">Verschmutzung</h2>
+  <p>
+    <strong>Annahme:</strong> Schmutz kommt aus Fabriken, Kohlekraftwerken, vollen Straßen, Bränden und verstrahltem Boden, breitet sich in die
+    Umgebung aus und verblasst mit der Entfernung. Es gibt keinen Wind und keinen Fluss, der ihn fortträgt.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Die Einblendung <em>Luftverschmutzung</em> zeigt eine Wolke um jede Quelle. Eine sehr verschmutzte Stadt lockt ein Monster an,
+    das ist reiner Spaß und keine Wissenschaft.
+  </p>
+  <p>
+    <strong>Schalter:</strong> <em>Verschmutzung nimmt mit der Entfernung sanft ab</em> ergibt runde, weiche Wolken. <em>Wälder und Parks filtern
+    die Verschmutzung</em> lässt Wälder Schmutz aus der Luft holen, Parks doppelt so viel. <em>Verschmutzung zählt, wo Menschen wohnen</em>
+    lässt die Einwohner über die Luft bei ihren Wohnungen klagen, nicht über leeres Land.
+  </p>
+
+  <h2 id="services">Polizei- und Feuerwachen</h2>
+  <p>
+    <strong>Annahme:</strong> Kriminalität wächst, wo Land billig und dicht bewohnt ist, und eine Polizeiwache senkt sie schon durch ihre Anwesenheit. Eine
+    Feuerwache schützt ihre Umgebung auf dieselbe Weise.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Die Einblendungen <em>Polizeipräsenz</em> und <em>Feuerwehrabdeckung</em> zeigen runde Bereiche. Eine Wache ohne Strom oder
+    Straße oder mit weniger Geld, als sie verlangt, schützt weniger.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Nein, Kriminalität hat viel mehr Ursachen. <strong>Schalter:</strong> <em>Wachen schützen entlang von
+    Straßen</em> lässt den Schutz entlang deiner Straßen wandern, und die Karte markiert die Straßen, die eine neue Wache erreichen würde.
+    <em>Arbeitslosigkeit erhöht die Kriminalität</em> fügt eine weitere Ursache hinzu.
+  </p>
+
+  <h2 id="nuclear">Kernenergie</h2>
+  <p>
+    <strong>Annahme:</strong> Ein Kernkraftwerk liefert viel sauberen Strom und kann, sehr selten, schmelzen und verstrahlten Boden hinterlassen.
+    Je höher der Schwierigkeitsgrad, desto wahrscheinlicher.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Bei eingeschalteten Katastrophen kann jedes Kernkraftwerk eines Tages explodieren.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Stark übertrieben, der Dramatik wegen. <strong>Schalter:</strong> <em>Ein gut abgedecktes Kernkraftwerk
+    schmilzt nicht zufällig</em> belohnt eine Feuerwache in der Nähe, und <em>Der Bulldozer räumt verstrahltes Land gegen hohe Kosten</em> lässt
+    dich den Schaden beheben.
+  </p>
+
+  <h2 id="seaport">Der Seehafen</h2>
+  <p>
+    <strong>Annahme:</strong> Eine große Industrie braucht einen Hafen, um weiter zu wachsen.
+  </p>
+  <p>
+    <strong>Im Spiel:</strong> Ohne Seehafen steigt die Industrienachfrage in einer größeren Stadt nicht mehr. In den Originalregeln
+    funktioniert der Hafen überall, auch weit vom Wasser.
+  </p>
+  <p>
+    <strong>Realistisch?</strong> Ein Seehafen ohne See ist es nicht. <strong>Schalter:</strong> Mit <em>Nur Seehäfen am Wasser bringen
+    Handel</em> lässt ein Hafen im Landesinneren die Industrie zwar wachsen, bringt aber keinen zusätzlichen Handel; ein Hafen am Wasser schon.
+  </p>

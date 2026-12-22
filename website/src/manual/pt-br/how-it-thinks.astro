@@ -1,0 +1,206 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Uma simulação de cidade é uma caricatura de cidade: ela fica com poucas causas, desenha-as maiores que na vida real e deixa o resto de fora.
+    Este capítulo diz o que o jogo supõe, como você pode ver isso, onde ele exagera de propósito e qual chave muda isso. Depois de conhecer as
+    suposições, você pode usá-las, e discutir com elas.
+  </p>
+
+  <p>
+    As chaves são as regras do <a href={manual('/modern-mode/')}>modo moderno</a>: <em>Opções → Modo de jogo → Regras…</em>.
+    Onde uma regra é citada aqui, uma cidade clássica ou uma cidade com a regra desligada se comporta como o jogo original. O indicador de demanda
+    diz o que segura uma demanda, os avisos nomeiam a causa de um desastre e, no modo moderno, o jogo avisa antes que energia, dinheiro,
+    criminalidade ou poluição virem um problema, então você pode conferir boa parte deste capítulo enquanto joga.
+  </p>
+
+  <nav class="contents" aria-label="Neste capítulo">
+    <h2>Neste capítulo</h2>
+    <ul>
+      <li><a href="#people">Por que as pessoas chegam ou vão embora</a></li>
+      <li><a href="#outside">O mundo lá fora</a></li>
+      <li><a href="#taxes">Impostos</a></li>
+      <li><a href="#boom-and-slump">Alta e baixa</a></li>
+      <li><a href="#housing">Falta de moradia é uma boa notícia</a></li>
+      <li><a href="#trips">Viagens, ruas e trilhos</a></li>
+      <li><a href="#land-value">O que valoriza o terreno</a></li>
+      <li><a href="#pollution">Poluição</a></li>
+      <li><a href="#services">Delegacias e quartéis de bombeiros</a></li>
+      <li><a href="#nuclear">Energia nuclear</a></li>
+      <li><a href="#seaport">O porto</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Por que as pessoas chegam ou vão embora</h2>
+  <p>
+    <strong>Suposição:</strong> as pessoas vêm por trabalho. A demanda por moradias compara os empregos nas suas lojas e fábricas com as pessoas
+    que moram na cidade, soma alguns nascimentos e leva em conta a taxa de impostos. Os empregos, por sua vez, dependem das pessoas:
+    fábricas precisam de trabalhadores e lojas precisam de clientes.
+  </p>
+  <p>
+    <strong>No jogo:</strong> construa só moradias e a demanda por elas cai; acrescente fábricas e lojas e ela sobe. Uma única coisa em falta segura
+    todo o resto. Uma zona sem energia, ou cujas viagens não levam a lugar nenhum, não cresce por maior que seja a demanda, e sem estádio,
+    aeroporto ou porto uma cidade suficientemente grande para de crescer naquele tipo de zona.
+  </p>
+  <p>
+    <strong>É realista?</strong> O trabalho atrai, sim, gente para as cidades, mas pessoas reais também se mudam por causa de escolas, família e cem
+    outros motivos. <strong>Chaves:</strong> <em>Bons serviços aliviam os impostos</em> permite que uma cidade com delegacia, quartel de bombeiros e
+    os dois serviços totalmente financiados conte sua taxa de impostos um ponto percentual a menos. <em>Zonas precisam de uma rua</em> e
+    <em>Viagens precisam de um destino</em> fazem a ligação que falta pesar mais.
+  </p>
+  <p>
+    Essas ideias, e as sobre impostos e moradia abaixo, seguem <em>Urban Dynamics</em> (1969), de Jay W. Forrester, um modelo de computador
+    de uma cidade do qual nasceram as primeiras simulações de cidade.
+  </p>
+
+  <h2 id="outside">O mundo lá fora</h2>
+  <p>
+    <strong>Suposição:</strong> além do mapa há um estoque sem fim de recém-chegados e de compradores para os produtos das suas fábricas.
+    Não há subúrbios nem cidades vizinhas, e ninguém se desloca de fora: só os empregos dentro da cidade contam.
+  </p>
+  <p>
+    <strong>No jogo:</strong> crie empregos e as pessoas virão, por maior que a cidade já seja. Às fábricas nunca faltam compradores, só
+    trabalhadores. As lojas vivem principalmente das pessoas da sua própria cidade.
+  </p>
+  <p>
+    <strong>É realista?</strong> Não, é uma grande simplificação: uma cidade real compete com os lugares ao redor.
+    <strong>Chave:</strong> <em>Portos Impulsionam a Indústria, Aeroportos o Comércio</em> deixa entrar um pouco de comércio de fora.
+  </p>
+
+  <h2 id="taxes">Impostos</h2>
+  <p>
+    <strong>Suposição:</strong> uma taxa de impostos alta afasta pessoas e empresas, uma baixa as atrai, e a mesma taxa pressiona todos os tipos
+    de zona por igual.
+  </p>
+  <p>
+    <strong>No jogo:</strong> aumente a taxa e você arrecada mais no próximo orçamento, mas a demanda começa a cair na hora, então chegam menos
+    pessoas e os orçamentos seguintes têm menos gente para tributar. A <a href={manual('/mechanics/#taxes')}>tabela de impostos</a>
+    mostra a força dessa pressão em cada taxa e dificuldade. Os cidadãos também reclamam dos impostos na avaliação.
+  </p>
+  <p>
+    <strong>É realista?</strong> A direção é plausível; a velocidade e a força são exageradas para que você as sinta.
+    <strong>Chaves:</strong> com <em>Cidadãos aceitam impostos justos</em>, eles só reclamam na medida em que a taxa realmente freia a cidade, não
+    simplesmente a cada ponto. <em>Bons serviços aliviam os impostos</em> suaviza a pressão, como acima.
+  </p>
+
+  <h2 id="boom-and-slump">Alta e baixa</h2>
+  <p>
+    <strong>Suposição:</strong> a demanda tem um limite superior e um inferior, então o mesmo passo nem sempre tem o mesmo efeito.
+  </p>
+  <p>
+    <strong>No jogo:</strong> enquanto a barra de moradias já está no topo, um corte de impostos não acrescenta nada e só custa dinheiro. Quando a
+    barra está baixa, o mesmo corte pode virar o jogo. Observe o indicador de demanda antes de agir.
+  </p>
+  <p>
+    <strong>É realista?</strong> O momento certo também importa em cidades reais, mas aqui os limites são paredes.
+    <strong>Chave:</strong> <em>A demanda vira rápido</em> faz uma demanda se mover três vezes mais rápido enquanto volta para zero.
+  </p>
+
+  <h2 id="housing">Falta de moradia é uma boa notícia</h2>
+  <p>
+    <strong>Suposição:</strong> pessoas que querem morar na sua cidade e não encontram casa são um problema, e também um sinal de que a cidade é
+    atraente.
+  </p>
+  <p>
+    <strong>No jogo:</strong> a avaliação cita <em>Falta de moradia</em> entre os problemas quando a demanda por moradias é alta. Uma cidade
+    movimentada e bem-sucedida pode mostrar isso; uma em baixa, não. Crie mais zonas residenciais e a queixa some.
+  </p>
+  <p>
+    <strong>É realista?</strong> Em linhas gerais, embora uma falta real também encareça os aluguéis, que o jogo não tem.
+    <strong>Chave:</strong> esta é a regra <em>Reclamações de moradia seguem a demanda por moradias</em>. Sem ela, a queixa é sobre o custo da
+    moradia e segue o valor do terreno.
+  </p>
+
+  <h2 id="trips">Viagens, ruas e trilhos</h2>
+  <p>
+    <strong>Suposição:</strong> o que uma zona precisa é de um caminho até um lugar para onde possa viajar. As viagens deixam trânsito nas ruas, e os
+    trilhos levam as mesmas viagens sem congestionar.
+  </p>
+  <p>
+    <strong>No jogo:</strong> nas regras originais, uma viagem escolhe o caminho em grande parte ao acaso, então mais ruas laterais podem até
+    desviá-la. Um trilho custa o dobro de uma rua para construir e manter, mas nunca mostra um congestionamento.
+  </p>
+  <p>
+    <strong>É realista?</strong> Nenhum motorista anda ao acaso, e trens reais lotam. <strong>Chaves:</strong> <em>As viagens seguem a rota mais
+    econômica</em> faz as viagens irem direto ao destino. <em>As viagens evitam ruas congestionadas</em> torna uma rua movimentada mais cara, então
+    uma segunda rua passa a puxar parte do trânsito. <em>As viagens usam todas as ruas da zona</em> permite que uma rua nova tire viagens de uma
+    congestionada. <em>As linhas de trem têm capacidade</em> deixa os trilhos lotarem, e <em>Linhas de trem movimentadas poluem</em> os torna
+    vizinhos desagradáveis.
+  </p>
+
+  <h2 id="land-value">O que valoriza o terreno</h2>
+  <p>
+    <strong>Suposição:</strong> o terreno vale mais no meio da cidade, mais perto de água, árvores e parques, e menos onde há poluição ou muita
+    criminalidade. As moradias crescem melhor onde o valor é alto e o ar é limpo, e as lojas gostam do centro.
+  </p>
+  <p>
+    <strong>No jogo:</strong> a camada <em>Valor do terreno</em> é mais clara em torno do centro das suas zonas e esmaece para fora. Um parque ou um
+    rio aumenta o valor ao redor. Um segundo bairro distante continua barato nas regras originais, por mais movimentado que seja.
+  </p>
+  <p>
+    <strong>É realista?</strong> Um único centro é uma imagem antiga de cidade; muitas têm vários. <strong>Chaves:</strong>
+    <em>Bairros construídos são pequenos centros próprios</em> permite que um segundo bairro grande se valorize, embora menos que o centro de
+    verdade. <em>O centro da cidade se move devagar quando um novo bairro surge</em> impede o centro de saltar.
+    <em>Chafarizes aumentam o valor do terreno como os outros parques</em> e <em>Hospitais, igrejas e estádios aumentam o valor do terreno ao
+    redor</em> ampliam o que conta. <em>Casas e lojas refletem o bairro</em> muda só as imagens dos prédios.
+  </p>
+
+  <h2 id="pollution">Poluição</h2>
+  <p>
+    <strong>Suposição:</strong> a sujeira vem de fábricas, usinas a carvão, ruas movimentadas, incêndios e solo radioativo, espalha-se pelos
+    arredores e enfraquece com a distância. Não há vento nem rio que a leve embora.
+  </p>
+  <p>
+    <strong>No jogo:</strong> a camada <em>Poluição</em> mostra uma nuvem em torno de cada fonte. Uma cidade muito poluída atrai um monstro, o que é
+    pura diversão e não ciência.
+  </p>
+  <p>
+    <strong>Chaves:</strong> <em>A poluição diminui suavemente com a distância</em> dá nuvens redondas e suaves. <em>Bosques e parques filtram a
+    poluição</em> permite que bosques tirem sujeira do ar, e parques o dobro. <em>A poluição conta onde as pessoas moram</em> faz os cidadãos
+    reclamarem do ar em suas casas, não em terrenos vazios.
+  </p>
+
+  <h2 id="services">Delegacias e quartéis de bombeiros</h2>
+  <p>
+    <strong>Suposição:</strong> a criminalidade cresce onde o terreno é barato e lotado, e uma delegacia a reduz só por estar ali. Um quartel de
+    bombeiros protege os arredores do mesmo jeito.
+  </p>
+  <p>
+    <strong>No jogo:</strong> as camadas <em>Cobertura policial</em> e <em>Cobertura dos bombeiros</em> mostram áreas redondas. Uma estação sem energia
+    ou rua, ou com menos dinheiro do que pede, protege menos.
+  </p>
+  <p>
+    <strong>É realista?</strong> Não, o crime tem muitas outras causas. <strong>Chaves:</strong> <em>Delegacias e bombeiros protegem ao longo das
+    ruas</em> faz a proteção viajar pelas suas ruas, e o mapa marca as ruas que uma estação nova alcançaria.
+    <em>O desemprego aumenta a criminalidade</em> acrescenta mais uma causa.
+  </p>
+
+  <h2 id="nuclear">Energia nuclear</h2>
+  <p>
+    <strong>Suposição:</strong> uma usina nuclear dá muita energia limpa e pode, muito raramente, derreter e deixar solo radioativo.
+    Quanto maior a dificuldade, mais provável.
+  </p>
+  <p>
+    <strong>No jogo:</strong> com os desastres ligados, qualquer usina nuclear pode um dia explodir.
+  </p>
+  <p>
+    <strong>É realista?</strong> Muito exagerado para dar drama. <strong>Chaves:</strong> <em>Uma usina nuclear bem coberta não sofre fusão por
+    acaso</em> recompensa um quartel de bombeiros por perto, e <em>A escavadeira limpa terreno radioativo por um preço alto</em> permite que você
+    repare o estrago.
+  </p>
+
+  <h2 id="seaport">O porto</h2>
+  <p>
+    <strong>Suposição:</strong> uma grande indústria precisa de um porto para continuar crescendo.
+  </p>
+  <p>
+    <strong>No jogo:</strong> sem porto, a demanda por indústria para de subir numa cidade maior. Nas regras originais o porto funciona em qualquer
+    lugar, mesmo longe da água.
+  </p>
+  <p>
+    <strong>É realista?</strong> Um porto sem mar não é. <strong>Chave:</strong> com <em>Só Portos à Beira d’Água Trazem Comércio</em>, um porto no
+    interior ainda deixa a indústria crescer, mas não traz comércio extra; um porto na água traz.
+  </p>

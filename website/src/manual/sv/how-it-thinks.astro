@@ -1,0 +1,205 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    En stadssimulering är en karikatyr av en stad: den behåller några få orsaker, ritar dem större än i verkligheten och utelämnar resten.
+    Det här kapitlet säger vad spelet antar, hur du kan se det, var det överdriver med flit och vilken omkopplare som ändrar det. När du
+    väl känner antagandena kan du använda dem, och säga emot dem.
+  </p>
+
+  <p>
+    Omkopplarna är reglerna i <a href={manual('/modern-mode/')}>det moderna läget</a>: <em>Alternativ → Spelläge → Regler…</em>.
+    Där en regel nämns här beter sig en klassisk stad, eller en stad med regeln avstängd, som originalspelet. Efterfrågemätaren säger vad
+    som håller tillbaka en efterfrågan, notiser namnger orsaken till en katastrof, och i det moderna läget varnar spelet dig innan ström,
+    pengar, brottslighet eller föroreningar blir ett problem, så du kan kontrollera mycket av det här kapitlet medan du spelar.
+  </p>
+
+  <nav class="contents" aria-label="I det här kapitlet">
+    <h2>I det här kapitlet</h2>
+    <ul>
+      <li><a href="#people">Varför folk flyttar in eller ut</a></li>
+      <li><a href="#outside">Världen utanför</a></li>
+      <li><a href="#taxes">Skatter</a></li>
+      <li><a href="#boom-and-slump">Högkonjunktur och svacka</a></li>
+      <li><a href="#housing">Bostadsbrist är goda nyheter</a></li>
+      <li><a href="#trips">Resor, vägar och järnvägar</a></li>
+      <li><a href="#land-value">Vad som gör marken värdefull</a></li>
+      <li><a href="#pollution">Föroreningar</a></li>
+      <li><a href="#services">Polis- och brandstationer</a></li>
+      <li><a href="#nuclear">Kärnkraft</a></li>
+      <li><a href="#seaport">Hamnen</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Varför folk flyttar in eller ut</h2>
+  <p>
+    <strong>Antagande:</strong> folk kommer för arbetets skull. Efterfrågan på bostäder jämför jobben i dina butiker och fabriker med dem som
+    bor i staden, lägger till några födslar och tar hänsyn till skattesatsen. Jobben beror i sin tur på människorna:
+    fabriker behöver arbetare och butiker behöver kunder.
+  </p>
+  <p>
+    <strong>I spelet:</strong> bygg bara bostäder så sjunker efterfrågan på dem; lägg till fabriker och butiker så stiger den. En enda sak som
+    saknas håller tillbaka allt annat. En zon utan ström, eller vars resor inte leder någonstans, växer inte hur hög efterfrågan än är, och utan
+    arena, flygplats eller hamn slutar en tillräckligt stor stad att växa i den sortens zon.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Arbete drar verkligen folk till städer, men verkliga människor flyttar också för skolor, familj och hundra andra
+    skäl. <strong>Omkopplare:</strong> <em>Bra service lindrar skatten</em> låter en stad med polisstation, brandstation och båda tjänsterna fullt
+    finansierade räkna sin skattesats en procent lägre. <em>Zoner behöver en väg</em> och <em>Resor behöver ett mål</em> gör att den saknade
+    förbindelsen räknas strängare.
+  </p>
+  <p>
+    De här idéerna, och de om skatter och bostäder nedan, följer Jay W. Forresters <em>Urban Dynamics</em> (1969), en datormodell av en
+    stad som tidiga stadssimuleringar växte fram ur.
+  </p>
+
+  <h2 id="outside">Världen utanför</h2>
+  <p>
+    <strong>Antagande:</strong> bortom kartan finns en oändlig tillgång på nyinflyttade och på köpare av dina fabrikers varor.
+    Det finns inga förorter och inga grannstäder, och ingen pendlar: bara jobb inne i staden räknas.
+  </p>
+  <p>
+    <strong>I spelet:</strong> skapa jobb så kommer folk, hur stor staden än redan är. Fabrikerna får aldrig slut på köpare, bara på
+    arbetare. Butikerna lever mest på folket i din egen stad.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Nej, det är en stark förenkling: en verklig stad konkurrerar med platserna runt omkring.
+    <strong>Omkopplare:</strong> <em>Hamnar Lyfter Industrin, Flygplatser Handeln</em> släpper in lite handel utifrån.
+  </p>
+
+  <h2 id="taxes">Skatter</h2>
+  <p>
+    <strong>Antagande:</strong> en hög skattesats håller folk och företag borta, en låg lockar dem, och samma sats trycker på alla zontyper
+    lika mycket.
+  </p>
+  <p>
+    <strong>I spelet:</strong> höj satsen så tar du in mer vid nästa budget, men efterfrågan börjar genast sjunka, så färre flyttar in och
+    senare budgetar har färre att beskatta. <a href={manual('/mechanics/#taxes')}>Skattetabellen</a> visar hur stark knuffen är vid varje sats
+    och svårighetsgrad. Invånarna klagar också på skatten i utvärderingen.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Riktningen är rimlig, takten och styrkan är överdrivna så att du märker dem.
+    <strong>Omkopplare:</strong> med <em>Invånarna godtar rimliga skatter</em> klagar de bara i den mån satsen verkligen bromsar staden, inte
+    bara över varje procent. <em>Bra service lindrar skatten</em> mildrar knuffen, som ovan.
+  </p>
+
+  <h2 id="boom-and-slump">Högkonjunktur och svacka</h2>
+  <p>
+    <strong>Antagande:</strong> efterfrågan har en övre och en nedre gräns, så samma steg har inte alltid samma verkan.
+  </p>
+  <p>
+    <strong>I spelet:</strong> så länge stapeln för bostäder redan står i topp ger en skattesänkning inget mer och kostar dig bara pengar.
+    När stapeln är låg kan samma sänkning vända utvecklingen. Titta på efterfrågemätaren innan du agerar.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Tajming spelar roll även i verkliga städer, men här är gränserna hårda väggar.
+    <strong>Omkopplare:</strong> <em>Efterfrågan vänder snabbt</em> låter en efterfrågan röra sig tre gånger så fort på väg tillbaka mot noll.
+  </p>
+
+  <h2 id="housing">Bostadsbrist är goda nyheter</h2>
+  <p>
+    <strong>Antagande:</strong> människor som vill bo i din stad och inte hittar någon bostad är ett problem, och också ett tecken på att staden
+    är attraktiv.
+  </p>
+  <p>
+    <strong>I spelet:</strong> utvärderingen nämner <em>Bostadsbrist</em> bland problemen när efterfrågan på bostäder är hög. En livlig,
+    framgångsrik stad kan visa det; en stad i svacka gör det inte. Planera fler bostadszoner så tystnar klagomålet.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> I stort sett, även om en verklig brist också höjer hyrorna, som spelet inte har.
+    <strong>Omkopplare:</strong> det är regeln <em>Bostadsproblemet följer efterfrågan på bostäder</em>. Utan den gäller klagomålet
+    hyreskostnader och följer markvärdet.
+  </p>
+
+  <h2 id="trips">Resor, vägar och järnvägar</h2>
+  <p>
+    <strong>Antagande:</strong> det en zon behöver är en väg till en plats den kan resa till. Resor lämnar trafik på vägarna, och järnvägar bär
+    samma resor utan att korka igen.
+  </p>
+  <p>
+    <strong>I spelet:</strong> med originalreglerna väljer en resa sin väg till stor del på måfå, så fler sidogator kan till och med leda den
+    vilse. En järnväg kostar dubbelt så mycket som en väg att bygga och underhålla, men visar aldrig någon trafikstockning.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Ingen förare irrar omkring på måfå, och riktiga tåg blir fulla. <strong>Omkopplare:</strong> <em>Resor tar den
+    billigaste vägen</em> får resorna att köra raka vägen till målet. <em>Resor undviker trånga vägar</em> gör en livlig väg dyrare, så att en
+    andra väg nu drar åt sig en del av trafiken. <em>Resor använder alla vägar intill zonen</em> låter en ny gata ta resor från en igenkorkad.
+    <em>Järnvägar har en kapacitet</em> låter järnvägen bli full, och <em>Trafikerade järnvägar förorenar</em> gör dem till otrevliga grannar.
+  </p>
+
+  <h2 id="land-value">Vad som gör marken värdefull</h2>
+  <p>
+    <strong>Antagande:</strong> marken är värd mest mitt i staden, mer nära vatten, träd och parker, och mindre där det finns föroreningar eller
+    mycket brottslighet. Bostäder växer bäst där värdet är högt och luften ren, och butiker trivs i mitten.
+  </p>
+  <p>
+    <strong>I spelet:</strong> datakartan <em>Markvärde</em> är ljusast runt mitten av dina zoner och tonar av utåt. En park eller en flod lyfter
+    värdet runt omkring. En avlägsen andra stadsdel förblir billig med originalreglerna, hur livlig den än är.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> En enda mitt är en gammal bild av staden; många har flera. <strong>Omkopplare:</strong>
+    <em>Bebyggda stadsdelar är egna små centrum</em> låter en stor andra stadsdel bli värdefull, om än mindre än den riktiga mitten.
+    <em>Stadens centrum flyttas långsamt när en ny stadsdel byggs</em> hindrar mitten från att hoppa. <em>Fontäner höjer markvärdet som andra
+    parker</em> och <em>Sjukhus, kyrkor och arenor höjer markvärdet runt sig</em> utökar vad som räknas. <em>Hus och butiker får kvarterets
+    utseende</em> ändrar bara bilderna på byggnaderna.
+  </p>
+
+  <h2 id="pollution">Föroreningar</h2>
+  <p>
+    <strong>Antagande:</strong> smutsen kommer från fabriker, kolkraftverk, livliga vägar, bränder och radioaktiv mark, sprider sig till omgivningen
+    och avtar med avståndet. Ingen vind och ingen flod för bort den.
+  </p>
+  <p>
+    <strong>I spelet:</strong> datakartan <em>Förorening</em> visar ett moln runt varje källa. En mycket förorenad stad lockar till sig ett monster,
+    vilket är ren underhållning och ingen vetenskap.
+  </p>
+  <p>
+    <strong>Omkopplare:</strong> <em>Föroreningar avtar jämnt med avståndet</em> ger runda, mjuka moln. <em>Skogar och parker filtrerar
+    föroreningar</em> låter skogar ta smuts ur luften, och parker dubbelt så mycket. <em>Föroreningar räknas där folk bor</em> får invånarna att
+    klaga på luften vid sina hem, inte på tom mark.
+  </p>
+
+  <h2 id="services">Polis- och brandstationer</h2>
+  <p>
+    <strong>Antagande:</strong> brottsligheten växer där marken är billig och trångbodd, och en polisstation sänker den bara genom att finnas
+    där. En brandstation skyddar sin omgivning på samma sätt.
+  </p>
+  <p>
+    <strong>I spelet:</strong> datakartorna <em>Polistäckning</em> och <em>Brandtäckning</em> visar runda områden. En station utan ström eller väg,
+    eller med mindre pengar än den begär, skyddar sämre.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Nej, brott har många fler orsaker. <strong>Omkopplare:</strong> <em>Stationer skyddar längs vägarna</em> får
+    skyddet att färdas längs dina vägar, och kartan markerar vägarna en ny station skulle nå. <em>Arbetslöshet ökar brottsligheten</em> lägger
+    till en orsak till.
+  </p>
+
+  <h2 id="nuclear">Kärnkraft</h2>
+  <p>
+    <strong>Antagande:</strong> ett kärnkraftverk ger mycket ren ström och kan, mycket sällan, drabbas av en härdsmälta och lämna radioaktiv mark.
+    Ju högre svårighetsgrad, desto troligare är det.
+  </p>
+  <p>
+    <strong>I spelet:</strong> med katastrofer påslagna kan vilket kärnkraftverk som helst en dag explodera.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> Kraftigt överdrivet för dramatikens skull. <strong>Omkopplare:</strong> <em>Ett väl bevakat kärnkraftverk smälter
+    inte ner av en slump</em> belönar en brandstation i närheten, och <em>Bulldozern röjer radioaktiv mark mot ett högt pris</em> låter dig
+    reparera skadan.
+  </p>
+
+  <h2 id="seaport">Hamnen</h2>
+  <p>
+    <strong>Antagande:</strong> en stor industri behöver en hamn för att fortsätta växa.
+  </p>
+  <p>
+    <strong>I spelet:</strong> utan hamn slutar efterfrågan på industri att stiga i en större stad. Med originalreglerna fungerar hamnen var som
+    helst, även långt från vatten.
+  </p>
+  <p>
+    <strong>Realistiskt?</strong> En sjöhamn utan sjö är det inte. <strong>Omkopplare:</strong> med <em>Bara Hamnar vid Vattnet Ger Handel</em>
+    låter en hamn inåt landet industrin växa, men ger ingen extra handel; en hamn vid vattnet gör det.
+  </p>
