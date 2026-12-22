@@ -177,4 +177,5 @@ Rules:
   playback.
 - Big-O matters: no O(n²) scans over the whole map inside per-tile processing.
 - Do not trade readability for micro-optimizations that were not measured to matter.
+- Whole copies of a city may run in parallel (`ToolForecast`), one city never does, because of determinism (AGENTS.md 6.1).
 

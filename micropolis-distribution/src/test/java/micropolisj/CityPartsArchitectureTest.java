@@ -34,6 +34,8 @@ class CityPartsArchitectureTest {
           // bulldozes in a copy of the played city to count the zones that lose their power
           "micropolisj.presentation.client.tool.DemolitionCheck",
           "micropolisj.presentation.client.history.TimeTravelRestore",
+          // founds copies of the played city for a forecast
+          "micropolisj.presentation.client.forecast.CityCopy",
           "micropolisj.presentation.window.CityViews",
           "micropolisj.presentation.window.MainWindow",
           "micropolisj.presentation.client.game.NewCityChoice",
