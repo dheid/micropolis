@@ -9,6 +9,7 @@ import micropolisj.foundation.view.SpriteView;
 @Getter(AccessLevel.PACKAGE)
 final class CountingMapListener implements MapListener {
   private final AtomicInteger tileChanges = new AtomicInteger();
+  private final AtomicInteger wholeMapChanges = new AtomicInteger();
 
   @Override
   public void mapOverlayDataChanged() {
@@ -32,6 +33,6 @@ final class CountingMapListener implements MapListener {
 
   @Override
   public void wholeMapChanged() {
-    // nothing to do
+    wholeMapChanges.incrementAndGet();
   }
 }

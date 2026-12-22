@@ -36,7 +36,7 @@ class PowerRefreshAllocationTest {
 
   private static void refresh(CityParts parts, PowerRefresh refresh, boolean walkAnew) {
     if (walkAnew) {
-      parts.getPowerGrid().getWalkMemory().forget();
+      parts.getMapEvents().wholeMapChanged();
     }
     refresh.refresh();
   }
