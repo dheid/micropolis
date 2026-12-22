@@ -17,7 +17,7 @@ directory=$(jq -r '.cwd // empty' <<<"$input")
 # a merge commit has a second parent
 git rev-parse --verify --quiet 'HEAD^2' >/dev/null || exit 0
 # a merge that changes only files the build does not read needs no check (AGENTS.md, section 10, step 7)
-git diff --name-only 'HEAD^1' HEAD | grep -qvE '(\.md$|^docs/|^\.github/)' || exit 0
+git diff --name-only 'HEAD^1' HEAD | grep -qvE '(\.md$|^docs/|^\.claude/|^\.github/)' || exit 0
 # hooks do not get the environment of the Bash commands, so they would start another daemon
 # shellcheck source=/dev/null
 [[ ! -r .claude/scripts/own-gradle-daemon.sh ]] || . .claude/scripts/own-gradle-daemon.sh

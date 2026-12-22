@@ -79,7 +79,7 @@ Workflow hygiene:
   already passed in the PR.
 - Never put `paths`/`paths-ignore` or a job-level `if` on a **required** check – a skipped matrix job reports an
   unexpanded name and blocks merging forever, and a skipped job counts as passed. Skip work with step conditions instead
-  (as `build.yml` does for documentation-only pull requests). The one exception is a required job that only collects
+  (as `build.yml` does for changes without code, `detect-code-change`). The one exception is a required job that only collects
   the results of the jobs it `needs`, such as `Build (windows-latest)`: without `always()` it would be skipped, and
   so pass, when one of them fails or the run is cancelled, so its `if` may hold `always()` and the event it runs for, and
   it fails unless all of them succeeded (maintainer decision, 2026-12-17).

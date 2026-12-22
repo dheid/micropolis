@@ -157,7 +157,7 @@ the `jacocoTestReport.csv` of each module as artifact `module-coverage` (30 days
 
 ```bash
 gh run download -R dheid/micropolis -n module-coverage -D build/main-coverage \
-  "$(gh run list -R dheid/micropolis -w build.yml -b main -e push -s success -L 1 --json databaseId -q '.[0].databaseId')"
+  "$(gh api 'repos/dheid/micropolis/actions/artifacts?name=module-coverage&per_page=1' --jq '.artifacts[0].workflow_run.id')"
 awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' build/main-coverage/micropolis-gameplay/build/reports/jacoco/test/jacocoTestReport.csv
 ```
 
@@ -757,10 +757,10 @@ milestones.
    funds, empty city, max population), thread-safety, determinism, save compatibility,
    localization, performance, Clean Code (5.6).
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
-   and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) needs only `./gradlew spotlessApply`
-   (maintainer decision), because no other check reads them; CI skips the build for such pull requests too. A merge
+   and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
+   (maintainer decision), because no other check reads them; CI skips the build for such changes too. A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
-   read (Markdown, `docs/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
+   read (Markdown, `docs/`, `.claude/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
