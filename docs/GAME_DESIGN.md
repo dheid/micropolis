@@ -47,6 +47,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Police and fire stations protect what they reach along roads (`CityRule.ROAD_BOUND_COVERAGE`,
     [#394](https://github.com/dheid/micropolis/issues/394)): where a station stands is a planning decision. The original
     protects a fixed circle.
+    While a police or fire station tool is in hand, the map marks the road tiles the new station would reach.
   - A trip takes the cheapest route over roads and rails, at most 60 tiles long (`CityRule.CHEAPEST_ROUTES`,
     [#391](https://github.com/dheid/micropolis/issues/391)): jams appear where the network has a bottleneck, and a bypass
     visibly helps. The original walks at random for at most 30 tiles.

@@ -64,6 +64,8 @@ public final class ToolController implements PointerTools {
   public void setTool(@Nullable MicropolisTool chosen) {
     if (chosen != tool) {
       outcome.playerActed();
+      // the reach of the old tool would stay until the pointer moves again
+      map.showReach(Set.of());
     }
     tool = chosen;
     pen.take(chosen);

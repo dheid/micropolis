@@ -18,7 +18,7 @@ private const val ARROW_LENGTH = 12f
 private const val HALF_TURN = 180f
 
 // dark, so that the line reads on water, grass and the pale roads alike, and in grayscale
-private val OUTLINE_COLOR = Color(0xE6101418)
+internal val OUTLINE_COLOR = Color(0xE6101418)
 
 /**
  * Draws the route [path] over a map of tiles [tile] pixels large, from the origin of the scope: a

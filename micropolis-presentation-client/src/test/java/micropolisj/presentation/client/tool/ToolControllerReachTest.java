@@ -88,6 +88,15 @@ class ToolControllerReachTest {
   }
 
   @Test
+  void forgetsTheRoadsWhenAnotherToolIsTakenUp() {
+    pointAt(MicropolisTool.POLICE, Y);
+
+    tools.setTool(MicropolisTool.RESIDENTIAL);
+
+    assertThat(view.getReach()).isEmpty();
+  }
+
+  @Test
   void letsGoOfAReplacedCity() {
     pointAt(MicropolisTool.POLICE, Y);
     ReleaseProbe probe = new ReleaseProbe(target.get());

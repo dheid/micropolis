@@ -49,6 +49,7 @@ import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
+import micropolisj.presentation.compose.route.drawReach
 import micropolisj.presentation.compose.route.drawRoute
 
 /** The planned tile where nothing is planned. */
@@ -89,6 +90,7 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawHighClouds(scene)
+    drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
     drawNotes(scene)
   }
@@ -122,6 +124,7 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
 internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawPreview(scene, pictures)
+    drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
     drawNotes(scene)
   }
@@ -163,10 +166,23 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
   )
 }
 
+// under the route; the shown part is in pixels of the sheets
+private fun DrawScope.drawReach(scene: MapScene, shown: IntRect) {
+  if (scene.reach.isEmpty()) return
+  val tiles =
+    IntRect(
+      shown.left / SHEET_TILE,
+      shown.top / SHEET_TILE,
+      shown.right / SHEET_TILE + 1,
+      shown.bottom / SHEET_TILE + 1,
+    )
+  drawReach(scene.reach, scene.tileSize, scene.markColor, tiles)
+}
+
 // over the sprites and the clouds, under the chalk; without an open query card it costs nothing
 private fun DrawScope.drawRoute(scene: MapScene) {
   val route = scene.route ?: return
-  drawRoute(route, scene.tileSize, scene.routeColor)
+  drawRoute(route, scene.tileSize, scene.markColor)
 }
 
 private fun DrawScope.drawNotes(scene: MapScene) {

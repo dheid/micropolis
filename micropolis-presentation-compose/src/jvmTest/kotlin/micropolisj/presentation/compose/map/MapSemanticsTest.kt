@@ -14,6 +14,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
 import java.util.function.Consumer
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.CityRect
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.map.DragPan
@@ -78,6 +79,19 @@ class MapSemanticsTest {
 
     onNodeWithTag("map")
       .assertContentDescriptionEquals("City Map. Cursor at column 4, row 3: Park. Crime: Safe")
+  }
+
+  @Test
+  fun endsWithTheNumberOfRoadTilesAStationWouldReach() = runComposeUiTest {
+    show()
+    onNodeWithTag("map").requestFocus()
+    placeCursor(4, 3)
+    runOnIdle { state.tools.showReach(setOf(CityLocation(1, 2), CityLocation(2, 2))) }
+
+    onNodeWithTag("map")
+      .assertContentDescriptionEquals(
+        "City Map. Cursor at column 4, row 3: Park. Crime: Safe, reaches 2 road tiles"
+      )
   }
 
   @Test
