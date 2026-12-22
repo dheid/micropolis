@@ -95,6 +95,19 @@ a general rule, and delete it once it is fixed or no longer true.
   destination after ten years: about 600 instead of 80).
 - 2026-12-22 – `ZoneCause.NO_ROAD` has two rules behind it, `CHEAPEST_ROUTES` and `ZONES_NEED_ROADS` – a test that expects
   no `NO_ROAD` in the modern mode switches both off (`ZoneCausesTripsTest`).
+- 2026-12-22 – `MicropolisMessage` is stored by its ordinal in checkpoints (`Advisor`, `PopulationDrop`) – append a new
+  message at the end of the enum, even if its topic is further up.
+- 2026-12-22 – When a checkpoint is restored, `Chronicle.restore` runs after the state sync – what a loaded city must
+  forget belongs into `CityStorage.restore`.
+- 2026-12-22 – `FlatParts`, the cities of `TownFixture` and the playtest `new` start in the classic mode – a test of a
+  rule calls `setMode(GameMode.MODERN)` first. A loop that strikes until something burns never ends while
+  `DISASTER_RESPITE` is on.
+- 2026-12-22 – `getPollutionAverage()` divides by the polluted blocks only, so cleaning lightly polluted blocks raises
+  it (#1302) – a rule that lowers pollution has to say over which blocks the average goes (`UnfilteredPollution`).
+- 2026-12-22 – A measuring loop calls `getSimulation().step().animate()`; `step()` alone never advances the time, and a
+  loop that waits for a year never ends. Give such a loop a deadline.
+- 2026-12-22 – A house tile has no offset to its zone, its center is the neighboring `RESCLR` – do not look for it with
+  the offsets of the other zones.
 
 ## Compose and its tests
 
@@ -319,6 +332,14 @@ a general rule, and delete it once it is fixed or no longer true.
   record (`RulesView`) after each change, not the mutable model.
 - 2026-12-21 – New events of `RecordingToolFeedback` need a counter of their own, not the `events` list, which
   `ToolControllerTest` and `ToolControllerChalkTest` expect to stay empty.
+- 2026-12-22 – `builtCity { … }` sets the money only after its block – change the funds with `.also { … }` behind it.
+- 2026-12-22 – A `Popup` inside a layout of its own needs a `Box` as anchor; clicks of `runComposeUiTest` do not close a
+  popup, `ImageComposeScene.sendPointerEvent` does (`MomentPopupPointerTest`).
+- 2026-12-22 – A scroll bar has no intrinsic height (`IntrinsicSize` fails with "out of range") – let the list decide
+  the height and lay the bar over it with `propagateMinConstraints` and `matchParentSize` (`MomentList`).
+- 2026-12-22 – A leak test must not use the city that a field of the test holds itself, or it can never be released.
+- 2026-12-22 – `assertDoesNotExist` on a tag that no composable ever gives is always green – show such a test red once
+  with a discarded change.
 
 ## Coverage gates
 
@@ -415,6 +436,9 @@ a general rule, and delete it once it is fixed or no longer true.
   `EI_EXPOSE_REP2`; take the read-only `TileView` instead (`SeparateGrids`).
 - 2026-12-22 – A new rule changes the hit counts of `RulesModelSearchTest` and `RulesSearchTest` when its texts contain
   "fire", the word they search for – run both after adding a rule; `quick-check.sh` of the engine does not.
+- 2026-12-22 – PMD `UnitTestContainsTooManyAsserts` counts every call of a method named `check…` or `assert…`, own
+  helpers included – name a helper of a test after what it does.
+- 2026-12-22 – `gameplay.overlay` must not use `gameplay.route` (package cycle) – pass in what it needs from there.
 
 ## Performance
 
@@ -573,3 +597,12 @@ a general rule, and delete it once it is fixed or no longer true.
   new client class shows only in its own module run – run `quick-check.sh` for every module the change touches.
 - 2026-12-22 – `git reset --soft <milestone branch>` to squash commits takes back what the branch gained since the start
   of the work, without a message – rebase first, then squash, and read `git diff --stat <milestone branch>`.
+- 2026-12-22 – Subagents of one session share its scratchpad and overwrote each other's files – give each issue a
+  subfolder.
+- 2026-12-22 – In Xvfb without a window manager the main window gets no keys after the start dialog, and
+  `xdotool windowfocus` does not help either – click into the window first, and prove
+  keyboard paths with Compose tests. `pref-shot.sh` needs `pause_in_background=false`, or the game stays paused after a
+  dialog.
+- 2026-12-22 – Issues that touch the same view merge without a conflict and then fail to compile (a new popup used the
+  old signature) – build after every rebase, a clean merge is no proof.
+- 2026-12-22 – `sd` interprets `\u…` in the replacement – double the backslash for the escaped ResourceBundles.
