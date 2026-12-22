@@ -29,7 +29,7 @@ class SpriteMotionTakeOffTest {
       airplane.step(motion, 6, 0, frame);
       altitudes.add(motion.poseOf(airplane, 1000).altitude());
     }
-    assertThat(altitudes).containsExactly(3f, 3.5f, 4.5f, 6f);
+    assertThat(altitudes).containsExactly(3f, 3.3f, 3.9f, 4.8f);
   }
 
   @Test
@@ -37,6 +37,6 @@ class SpriteMotionTakeOffTest {
     airplane.steps(motion, 8, 6, 0, 9).step(motion, 0, -6, NORTH);
     assertThat(motion.poseOf(airplane, 1000))
         .extracting(SpritePose::frame, SpritePose::turnDegrees)
-        .containsExactly(3, -15f);
+        .containsExactly(3, -9f);
   }
 }

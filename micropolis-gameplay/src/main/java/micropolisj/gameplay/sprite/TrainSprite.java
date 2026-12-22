@@ -13,9 +13,12 @@ import static micropolisj.foundation.map.TileConstants.RAILBASE;
 import static micropolisj.foundation.map.TileConstants.RAILHPOWERV;
 import static micropolisj.foundation.map.TileConstants.RAILVPOWERH;
 
+import java.util.stream.IntStream;
 import micropolisj.foundation.view.SpriteKind;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Sprite;
+import micropolisj.gameplay.setting.CityRule;
 
 /**
  * Implements the commuter train. The commuter train appears if the city has a certain amount of
@@ -36,8 +39,11 @@ public final class TrainSprite extends Sprite {
 
   private static final int DIR_NONE = 4; // not moving
 
+  private final CitySettings settings;
+
   public TrainSprite(CityParts parts, int xpos, int ypos) {
     super(parts, SpriteKind.TRA);
+    settings = parts.getSettings();
     setX(xpos * 16 + TRA_GROOVE_X);
     setY(ypos * 16 + TRA_GROOVE_Y);
     setOffx(-16);
@@ -62,9 +68,7 @@ public final class TrainSprite extends Sprite {
 
   /** Turns onto a neighboring track, stops at a dead end, or retires if it stood still already. */
   private void followTrack() {
-    int d1 = getRandom().nextInt(4);
-    for (int z = d1; z < d1 + 4; z++) {
-      int d2 = z % 4;
+    for (int d2 : directionsToTry()) {
       if (getDir() != DIR_NONE && d2 == (getDir() + 2) % 4) {
         continue;
       }
@@ -81,6 +85,14 @@ public final class TrainSprite extends Sprite {
       return;
     }
     setDir(DIR_NONE);
+  }
+
+  private int[] directionsToTry() {
+    if (getDir() != DIR_NONE && settings.has(CityRule.STEADY_COURSES)) {
+      return Courses.ofTrain(getDir(), getRandom());
+    }
+    int first = getRandom().nextInt(4);
+    return IntStream.range(first, first + 4).map(i -> i % 4).toArray();
   }
 
   private static boolean isTrack(int tile) {
