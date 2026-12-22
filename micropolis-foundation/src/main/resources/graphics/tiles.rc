@@ -1058,6 +1058,17 @@
 1096  large_park@0,32         (conducts)
 1097  large_park@16,32         (conducts)
 1098  large_park@32,32         (conducts)
+# BEGIN CITY HALL #
+#   a building of the modern mode (#397)
+1100  cityhall@0,0        (conducts)
+1101  cityhall@16,0       (conducts)
+1102  cityhall@32,0       (conducts)
+1103  cityhall@0,16       (conducts)
+1104  cityhall@16,16      (zone)(conducts)(building=3x3)(behavior=CITY_HALL)(description=#37)
+1105  cityhall@32,16      (conducts)
+1106  cityhall@0,32       (conducts)
+1107  cityhall@16,32      (conducts)
+1108  cityhall@32,32      (conducts)
 # BEGIN TRAIN STATION #
 #   a building of the modern mode (#1145)
 1110  station@0,0         (conducts)

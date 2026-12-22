@@ -42,6 +42,7 @@ public enum RuleGroup {
               CityRule.SEPARATE_SERVICE_PLOTS,
               CityRule.SLOW_CITY_CENTER,
               CityRule.DISTRICT_CENTERS,
+              CityRule.CITY_HALLS,
               CityRule.INDUSTRIAL_CLUSTERS);
       case TRAFFIC_AND_POWER ->
           ImmutableList.of(

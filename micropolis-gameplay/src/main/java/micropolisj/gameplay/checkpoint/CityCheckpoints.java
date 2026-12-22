@@ -63,8 +63,8 @@ public final class CityCheckpoints {
             state ->
                 state.since(
                     StateLayout.CITY_CENTER,
-                    parts.getScans().getCenterTrust(),
-                    parts.getScans().getCenterTrust()::forget),
+                    parts.getScans().getCenters().getTrust(),
+                    parts.getScans().getCenters().getTrust()::forget),
             state -> {
               CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
@@ -104,6 +104,10 @@ public final class CityCheckpoints {
             state -> {
               CultureBuildingState culture = new CultureBuildingState(parts.getCensus());
               state.since(StateLayout.CULTURE_BUILDINGS, culture, culture::forget);
+            },
+            state -> {
+              CityHallState halls = new CityHallState(parts.getCensus());
+              state.since(StateLayout.CITY_HALLS, halls, halls::forget);
             });
   }
 

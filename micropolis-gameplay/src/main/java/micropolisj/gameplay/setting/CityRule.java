@@ -254,7 +254,10 @@ public enum CityRule {
   CULTURE(55),
 
   /** The train station can be built (#1145); #400 makes trips use it. */
-  TRAIN_STATIONS(57);
+  TRAIN_STATIONS(57),
+
+  /** The city hall can be built; with power it counts as another city center (#397). */
+  CITY_HALLS(56);
 
   @Getter private final int bit;
 }

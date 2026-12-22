@@ -25,6 +25,14 @@ class AssessedValueTest {
   }
 
   @Test
+  void valuesACityHallAtItsPrice() {
+    Census census = new Census();
+    census.add(CensusCounter.CITY_HALL, 2);
+
+    assertThat(AssessedValue.assess(census)).isEqualTo(10_000_000);
+  }
+
+  @Test
   void valuesATrainStationAtItsPrice() {
     Census census = new Census();
     census.add(CensusCounter.TRAIN_STATION, 2);

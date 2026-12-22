@@ -47,7 +47,7 @@ public final class Words {
           "MUSEUM",
           "OPEN_AIR_STAGE",
           "LARGE_PARK",
-          UNKNOWN,
+          "CITY_HALL",
           "TRAIN_STATION");
 
   private static final List<String> POPULATION_DENSITIES =

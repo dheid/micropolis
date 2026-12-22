@@ -23,6 +23,11 @@ class WordsModernBuildingTest {
   }
 
   @Test
+  void namesTheCityHall() {
+    assertThat(Words.building(37)).isEqualTo("CITY_HALL");
+  }
+
+  @Test
   void namesTheTrainStation() {
     assertThat(Words.building(38)).isEqualTo("TRAIN_STATION");
   }

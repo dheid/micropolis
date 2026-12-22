@@ -91,10 +91,13 @@ public enum StateLayout {
   TRAIN_STATIONS(25),
 
   /** Adds the counts of the open-air stages and large parks (#1141). */
-  CULTURE_BUILDINGS(26);
+  CULTURE_BUILDINGS(26),
+
+  /** Adds the count of the city halls and the halls that are centers of the city (#397). */
+  CITY_HALLS(27);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = CULTURE_BUILDINGS;
+  public static final StateLayout CURRENT = CITY_HALLS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

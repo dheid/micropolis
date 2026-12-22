@@ -334,6 +334,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Train station (`CityRule.TRAIN_STATIONS`, [#1145](https://github.com/dheid/micropolis/issues/1145)): a station of 3 by
     3 tiles costs 1500 and needs power. It has no effect yet; [#400](https://github.com/dheid/micropolis/issues/400) makes
     trips use rails only between stations.
+  - City hall (`CityRule.CITY_HALLS`, [#397](https://github.com/dheid/micropolis/issues/397)): a city hall of 3 by 3
+    tiles costs 5000 and needs power; a city may have any number. While it has power it is another center of the city:
+    land value and shops take the distance to the nearest hall where that is shorter than to the center of mass. So a
+    second district, for example across a river, can be worth as much as the old center.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

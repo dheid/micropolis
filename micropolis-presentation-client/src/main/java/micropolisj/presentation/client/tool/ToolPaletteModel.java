@@ -20,7 +20,7 @@ public final class ToolPaletteModel implements ToolSelection {
       List.of(
           List.of(MicropolisTool.BULLDOZER, MicropolisTool.WIRE, MicropolisTool.PARK),
           List.of(MicropolisTool.ROADS, MicropolisTool.RAIL),
-          List.of(MicropolisTool.TRAIN_STATION),
+          List.of(MicropolisTool.TRAIN_STATION, MicropolisTool.CITY_HALL),
           List.of(MicropolisTool.CHALK, MicropolisTool.ERASER),
           List.of(MicropolisTool.RESIDENTIAL, MicropolisTool.COMMERCIAL, MicropolisTool.INDUSTRIAL),
           List.of(MicropolisTool.FIRE, MicropolisTool.QUERY, MicropolisTool.POLICE),

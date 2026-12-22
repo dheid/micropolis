@@ -141,6 +141,12 @@ public enum MicropolisTool {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.TRAIN_STATION);
     }
   },
+  CITY_HALL(3, 5000) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new BuildingTool(target, this, xpos, ypos, TileConstants.CITY_HALL);
+    }
+  },
   AIRPORT(6, 10_000) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
@@ -198,6 +204,7 @@ public enum MicropolisTool {
       case SOLAR -> Optional.of(CityRule.SOLAR_POWER);
       case MUSEUM, STAGE, LARGE_PARK -> Optional.of(CityRule.CULTURE);
       case TRAIN_STATION -> Optional.of(CityRule.TRAIN_STATIONS);
+      case CITY_HALL -> Optional.of(CityRule.CITY_HALLS);
       default -> Optional.empty();
     };
   }

@@ -30,6 +30,7 @@ class ToolStepKeysTest {
     palette.remove(MicropolisTool.WIND);
     palette.remove(MicropolisTool.SOLAR);
     palette.remove(MicropolisTool.MUSEUM);
+    palette.remove(MicropolisTool.CITY_HALL);
     palette.remove(MicropolisTool.TRAIN_STATION);
     palette.remove(MicropolisTool.STAGE);
     palette.remove(MicropolisTool.LARGE_PARK);

@@ -39,5 +39,6 @@ public enum CensusCounter {
   MUSEUM,
   TRAIN_STATION,
   OPEN_AIR_STAGE,
-  LARGE_PARK
+  LARGE_PARK,
+  CITY_HALL
 }

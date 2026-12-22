@@ -59,10 +59,13 @@ class ScanAllocationTest {
   @Test
   void scanningPollutionAndLandValueOfAModernCityAllocatesNothing() {
     city.getSettings().setMode(GameMode.MODERN);
+    PopulationDensityScan population =
+        new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings());
+    population.getCityCenters().addHall(30, 30);
     PollutionLandValueScan scan =
         new PollutionLandValueScan(
             parts.getMap(),
-            new PopulationDensityScan(parts.getMap(), parts.getZones(), parts.getSettings()),
+            population,
             new TrafficMap(parts.getMap().getWidth(), parts.getMap().getHeight()).getDensity(),
             city.getRandom(),
             city.getSettings());

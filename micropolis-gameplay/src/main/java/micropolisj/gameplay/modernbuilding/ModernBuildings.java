@@ -24,6 +24,8 @@ public final class ModernBuildings {
         "STAGE",
         new OpenAirStage(parts),
         "LARGE_PARK",
-        new LargePark(parts));
+        new LargePark(parts),
+        "CITY_HALL",
+        new CityHall(parts));
   }
 }

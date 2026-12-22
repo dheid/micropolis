@@ -89,7 +89,7 @@ final class ZoneStatusQuery implements ZoneQuery {
             new TripCheck(map, settings));
     tripRoute = new TripRoute(map, scans, settings);
     strengths =
-        new PlaceStrengths(map, scans.getViews().center(), scans.getCenterTrust(), settings);
+        new PlaceStrengths(map, scans.getViews().center(), scans.getCenters().getTrust(), settings);
   }
 
   @Override

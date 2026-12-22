@@ -294,6 +294,7 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 53: `WIND_POWER`
 - 54: `SOLAR_POWER`
 - 55: `CULTURE`
+- 56: `CITY_HALLS`
 - 57: `TRAIN_STATIONS`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
@@ -357,6 +358,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 24     | `MUSEUMS`           | The count of the museums and the culture coverage (#396)                  |
 | 25     | `TRAIN_STATIONS`    | The count of the train stations (#1145)                                   |
 | 26     | `CULTURE_BUILDINGS` | The counts of the open-air stages and large parks (#1141)                 |
+| 27     | `CITY_HALLS`        | The count of the city halls and the halls that are centers (#397)         |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

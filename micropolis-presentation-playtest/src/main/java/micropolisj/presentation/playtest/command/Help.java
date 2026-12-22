@@ -34,7 +34,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new SaveCommand("my.cty"), "save city"),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
-                "768 steps = 1 year; stops "
+                "768 = 1 year; stops "
                     + names(StopReason.values())
                     + ", default all but"
                     + " MILESTONE"),

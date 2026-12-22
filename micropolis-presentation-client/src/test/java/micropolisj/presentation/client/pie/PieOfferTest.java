@@ -45,6 +45,15 @@ class PieOfferTest {
     assertThat(fixture.chosen()).containsExactly(MicropolisTool.TRAIN_STATION);
   }
 
+  @Test
+  void choosesTheCityHallFromTheBuildMenu() {
+    PieMenuFixture fixture = new PieMenuFixture();
+    fixture.clickTwice(0, 60);
+    fixture.menu().choose(12, 400, 360);
+
+    assertThat(fixture.chosen()).containsExactly(MicropolisTool.CITY_HALL);
+  }
+
   private static List<MicropolisTool> tools(List<PieSlot> slots) {
     return slots.stream().map(PieSlot::tool).toList();
   }
