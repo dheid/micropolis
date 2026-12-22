@@ -52,10 +52,13 @@ public enum ChronicleEvent {
           Map.entry(MicropolisMessage.CRIME_SOLVED_BY_POLICE, CRIME_SOLVED),
           Map.entry(MicropolisMessage.POLLUTION_SOLVED, POLLUTION_SOLVED),
           Map.entry(MicropolisMessage.HOUSING_SOLVED, HOUSING_SOLVED),
+          Map.entry(MicropolisMessage.HOUSING_SOLVED_BY_HOMES, HOUSING_SOLVED),
           Map.entry(MicropolisMessage.TAXES_SOLVED, TAXES_SOLVED),
+          Map.entry(MicropolisMessage.TAXES_SOLVED_BY_TAX_CUT, TAXES_SOLVED),
           Map.entry(MicropolisMessage.TRAFFIC_SOLVED, TRAFFIC_SOLVED),
           Map.entry(MicropolisMessage.TRAFFIC_SOLVED_BY_RAIL, TRAFFIC_SOLVED),
           Map.entry(MicropolisMessage.UNEMPLOYMENT_SOLVED, UNEMPLOYMENT_SOLVED),
+          Map.entry(MicropolisMessage.UNEMPLOYMENT_SOLVED_BY_JOBS, UNEMPLOYMENT_SOLVED),
           Map.entry(MicropolisMessage.FIRE_SOLVED, FIRE_SOLVED),
           Map.entry(MicropolisMessage.FIRE_SOLVED_BY_FIRE_DEPARTMENT, FIRE_SOLVED));
 

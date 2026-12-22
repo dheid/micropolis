@@ -107,7 +107,15 @@ public enum MicropolisMessage {
   BUILDING_IN_THE_WAY(/* useNotificationPane= */ false),
   RUBBLE_IN_THE_WAY(/* useNotificationPane= */ false),
   TREES_IN_THE_WAY(/* useNotificationPane= */ false),
-  BEYOND_CITY_EDGE(/* useNotificationPane= */ false);
+  BEYOND_CITY_EDGE(/* useNotificationPane= */ false),
+
+  // more praise for solved problems, at the end because checkpoints keep the place of a message
+  TAXES_SOLVED_BY_TAX_CUT(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  UNEMPLOYMENT_SOLVED_BY_JOBS(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  HOUSING_SOLVED_BY_HOMES(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

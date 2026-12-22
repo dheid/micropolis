@@ -61,10 +61,13 @@ public enum StateLayout {
   EARLIER_VOTES(15),
 
   /** Adds what besides the problems cost the score the most points (#1381). */
-  GREATEST_LOSS(16);
+  GREATEST_LOSS(16),
+
+  /** Adds the tax rate, workplaces and homes of the year a problem of the city appeared (#1317). */
+  PROBLEM_GROWTH(17);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = GREATEST_LOSS;
+  public static final StateLayout CURRENT = PROBLEM_GROWTH;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

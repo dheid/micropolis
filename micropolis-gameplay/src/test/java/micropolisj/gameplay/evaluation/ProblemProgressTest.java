@@ -9,8 +9,8 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import org.junit.jupiter.api.Test;
 
 class ProblemProgressTest {
-  private static final CityServices NONE = new CityServices(0, 0, 0, 0, 0);
-  private static final CityServices POLICE = new CityServices(1, 1000, 0, 0, 0);
+  private static final CityServices NONE = new CityServices(0, 0, 0, 0, 0, 0, 0, 0);
+  private static final CityServices POLICE = new CityServices(1, 1000, 0, 0, 0, 0, 0, 0);
 
   private final ProblemProgress progress = new ProblemProgress();
   private final List<MicropolisMessage> praise = new ArrayList<>();
