@@ -33,7 +33,10 @@ private class HalvesOverlay(private val left: Int, private val right: Int) : Ove
   override fun valueAt(xpos: Int, ypos: Int): Int = cellAt(xpos / SECTION, ypos / SECTION)
 }
 
-/** The modern mode blends the sections of an overlay; the classic mode keeps the squares. */
+/**
+ * The modern mode blends the sections of an overlay; the classic mode keeps the squares; both let
+ * the map show through.
+ */
 class SmoothOverlayRenderingTest {
   @Test
   fun blendsTheColorsBetweenTwoSections() {
@@ -53,6 +56,14 @@ class SmoothOverlayRenderingTest {
     val smooth = channels(render(overlay, smooth = true).getRGB(x, y))
 
     assertThat(sharp.zip(smooth) { a, b -> abs(a - b) }).allMatch { it <= 1 }
+  }
+
+  @Test
+  fun letsTheMapShowThroughTheSections() {
+    val image = render(HalvesOverlay(HIGH_POLLUTION, HIGH_POLLUTION), smooth = false)
+    val pixels = image.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH)
+
+    assertThat(pixels.distinct()).hasSizeGreaterThan(1)
   }
 
   private fun channels(argb: Int): List<Int> = List(4) { argb ushr (it * 8) and 0xff }
