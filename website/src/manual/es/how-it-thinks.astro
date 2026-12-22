@@ -1,0 +1,206 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Una simulación de ciudad es una caricatura de una ciudad: se queda con unas pocas causas, las dibuja más grandes que la realidad y deja fuera el resto.
+    Este capítulo explica qué supone el juego, cómo puedes verlo, dónde exagera a propósito y qué interruptor lo cambia. Una vez que
+    conozcas las suposiciones, podrás usarlas y discutirlas.
+  </p>
+
+  <p>
+    Los interruptores son las reglas del <a href={manual('/modern-mode/')}>modo moderno</a>: <em>Opciones → Modo de juego → Reglas…</em>.
+    Cuando aquí se nombra una regla, una ciudad clásica o una ciudad con la regla desactivada se comporta como el juego original. El indicador de
+    demanda dice qué frena una demanda, los avisos nombran la causa de un desastre y, en el modo moderno, el juego te advierte antes de que
+    la electricidad, el dinero, la delincuencia o la contaminación se conviertan en un problema, así que puedes comprobar gran parte de este capítulo mientras juegas.
+  </p>
+
+  <nav class="contents" aria-label="En este capítulo">
+    <h2>En este capítulo</h2>
+    <ul>
+      <li><a href="#people">Por qué la gente llega o se va</a></li>
+      <li><a href="#outside">El mundo exterior</a></li>
+      <li><a href="#taxes">Impuestos</a></li>
+      <li><a href="#boom-and-slump">Auge y caída</a></li>
+      <li><a href="#housing">La escasez de vivienda es una buena noticia</a></li>
+      <li><a href="#trips">Viajes, carreteras y vías</a></li>
+      <li><a href="#land-value">Qué hace valioso el suelo</a></li>
+      <li><a href="#pollution">Contaminación</a></li>
+      <li><a href="#services">Comisarías y parques de bomberos</a></li>
+      <li><a href="#nuclear">Energía nuclear</a></li>
+      <li><a href="#seaport">El puerto marítimo</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Por qué la gente llega o se va</h2>
+  <p>
+    <strong>Suposición:</strong> la gente viene a trabajar. La demanda de viviendas compara los empleos de tus tiendas y fábricas con las
+    personas que viven en la ciudad, añade unos cuantos nacimientos y tiene en cuenta la tasa de impuestos. Los empleos, a su vez, dependen de la gente:
+    las fábricas necesitan trabajadores y las tiendas necesitan clientes.
+  </p>
+  <p>
+    <strong>En el juego:</strong> construye solo viviendas y su demanda cae; añade fábricas y tiendas y sube. Una sola
+    cosa que falte frena todo lo demás. Una zona sin electricidad, o cuyos viajes no llevan a ninguna parte, no crece por alta que sea la
+    demanda, y sin estadio, aeropuerto o puerto marítimo una ciudad suficientemente grande deja de crecer en ese tipo de zona.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> El trabajo sí atrae a la gente a las ciudades, pero las personas reales también se mudan por los estudios, la familia y
+    cien motivos más. <strong>Interruptores:</strong> <em>Buenos servicios alivian impuestos</em> permite que una ciudad con comisaría, parque de
+    bomberos y ambos servicios totalmente financiados cuente su tasa de impuestos un punto por ciento más baja. <em>Las zonas necesitan una calle</em>
+    y <em>Los viajes necesitan un destino</em> hacen que la conexión que falta cuente con más rigor.
+  </p>
+  <p>
+    Estas ideas, y las de impuestos y vivienda más abajo, siguen <em>Urban Dynamics</em> (1969) de Jay W. Forrester, un modelo informático
+    de una ciudad del que surgieron las primeras simulaciones de ciudades.
+  </p>
+
+  <h2 id="outside">El mundo exterior</h2>
+  <p>
+    <strong>Suposición:</strong> más allá del mapa hay un suministro interminable de recién llegados y de compradores para los productos de tus fábricas.
+    No hay suburbios ni ciudades vecinas, y nadie va y viene a diario: solo cuentan los empleos dentro de la ciudad.
+  </p>
+  <p>
+    <strong>En el juego:</strong> añade empleos y la gente vendrá, por grande que sea ya la ciudad. A las fábricas nunca les faltan
+    compradores, solo trabajadores. Las tiendas viven sobre todo de la gente de tu propia ciudad.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> No, es una simplificación enorme: una ciudad real compite con los lugares que la rodean.
+    <strong>Interruptor:</strong> <em>Los puertos impulsan la industria, los aeropuertos el comercio</em> deja entrar un poco de comercio de fuera.
+  </p>
+
+  <h2 id="taxes">Impuestos</h2>
+  <p>
+    <strong>Suposición:</strong> una tasa de impuestos alta aleja a la gente y a las empresas, una baja las atrae, y la misma tasa empuja por igual
+    a todos los tipos de zona.
+  </p>
+  <p>
+    <strong>En el juego:</strong> sube la tasa y recaudarás más en el próximo presupuesto, pero la demanda empieza a bajar enseguida, así que
+    llegan menos recién llegados y los presupuestos siguientes tienen menos gente a la que cobrar. La <a href={manual('/mechanics/#taxes')}>tabla de impuestos</a>
+    muestra lo fuerte que es el empuje en cada tasa y dificultad. Los ciudadanos también se quejan de los impuestos en la evaluación.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> La dirección es plausible; la rapidez y la fuerza están exageradas para que las notes.
+    <strong>Interruptores:</strong> con <em>Los vecinos aceptan impuestos justos</em> solo se quejan en la medida en que la tasa frena de verdad la
+    ciudad, no simplemente por cada punto. <em>Buenos servicios alivian impuestos</em> suaviza el empuje, como arriba.
+  </p>
+
+  <h2 id="boom-and-slump">Auge y caída</h2>
+  <p>
+    <strong>Suposición:</strong> la demanda tiene un límite superior y otro inferior, así que el mismo paso no siempre tiene el mismo efecto.
+  </p>
+  <p>
+    <strong>En el juego:</strong> mientras la barra de viviendas ya está en lo más alto, una bajada de impuestos no le añade nada y solo te cuesta
+    dinero. Cuando la barra está baja, la misma bajada puede darle la vuelta. Mira el indicador de demanda antes de actuar.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> El momento también importa en las ciudades reales, pero aquí los límites son muros.
+    <strong>Interruptor:</strong> <em>La demanda cambia rápido</em> permite que una demanda se mueva tres veces más rápido mientras vuelve a cero.
+  </p>
+
+  <h2 id="housing">La escasez de vivienda es una buena noticia</h2>
+  <p>
+    <strong>Suposición:</strong> las personas que quieren vivir en tu ciudad y no encuentran casa son un problema, y también una señal de que la ciudad
+    es atractiva.
+  </p>
+  <p>
+    <strong>En el juego:</strong> la evaluación nombra <em>Escasez de vivienda</em> entre los problemas cuando la demanda de viviendas es
+    alta. Una ciudad animada y próspera puede mostrarlo; una en caída, no. Zonifica más viviendas y la queja desaparece.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> A grandes rasgos, aunque una escasez real también encarece los alquileres, que el juego no tiene.
+    <strong>Interruptor:</strong> es la regla <em>Las quejas por vivienda siguen la demanda de viviendas</em>. Sin ella, la queja trata del
+    costo de vivienda y sigue el valor del suelo.
+  </p>
+
+  <h2 id="trips">Viajes, carreteras y vías</h2>
+  <p>
+    <strong>Suposición:</strong> lo que una zona necesita es un camino a un lugar al que pueda viajar. Los viajes dejan tráfico en las carreteras, y las vías
+    llevan los mismos viajes sin atascos.
+  </p>
+  <p>
+    <strong>En el juego:</strong> con las reglas originales un viaje elige su camino en gran parte al azar, así que más calles laterales pueden incluso
+    desviarlo. Una vía cuesta el doble que una carretera al construirla y mantenerla, pero nunca muestra un atasco.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> Ningún conductor vaga al azar, y los trenes reales se llenan. <strong>Interruptores:</strong> <em>Los viajes toman
+    la ruta más económica</em> hace que los viajes vayan directos a su destino. <em>Los viajes evitan las calles congestionadas</em> encarece una calle
+    concurrida, así que una segunda calle ya absorbe parte del tráfico. <em>Los viajes usan cada calle junto a la zona</em> permite que una calle
+    nueva quite viajes a una atascada. <em>Las líneas de tren tienen capacidad</em> deja que las vías se llenen, y <em>Las vías de tren muy
+    transitadas contaminan</em> las convierte en vecinas desagradables.
+  </p>
+
+  <h2 id="land-value">Qué hace valioso el suelo</h2>
+  <p>
+    <strong>Suposición:</strong> el suelo vale más en el centro de la ciudad, más cerca del agua, los árboles y los parques, y menos donde hay
+    contaminación o mucha delincuencia. Las viviendas crecen mejor donde el valor es alto y el aire limpio, y a las tiendas les gusta el centro.
+  </p>
+  <p>
+    <strong>En el juego:</strong> la capa <em>Valor del suelo</em> brilla más alrededor del centro de tus zonas y se atenúa hacia fuera. Un parque o un
+    río sube el valor a su alrededor. Un segundo barrio lejano sigue siendo barato con las reglas originales, por animado que esté.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> Un único centro es una imagen antigua de la ciudad; muchas tienen varios. <strong>Interruptores:</strong>
+    <em>Los barrios construidos son pequeños centros propios</em> permite que un segundo barrio grande se vuelva valioso, aunque menos que el
+    centro de verdad. <em>El centro de la ciudad se desplaza despacio cuando surge un nuevo barrio</em> evita que el centro salte.
+    <em>Las fuentes aumentan el valor del suelo como otros parques</em> y <em>Hospitales, iglesias y estadios aumentan el valor del suelo a su
+    alrededor</em> amplían lo que cuenta. <em>Casas y tiendas reflejan su barrio</em> solo cambia las imágenes de los edificios.
+  </p>
+
+  <h2 id="pollution">Contaminación</h2>
+  <p>
+    <strong>Suposición:</strong> la suciedad viene de las fábricas, las centrales de carbón, las calles concurridas, los incendios y el suelo radiactivo, se
+    extiende a los alrededores y se atenúa con la distancia. No hay viento ni río que se la lleve.
+  </p>
+  <p>
+    <strong>En el juego:</strong> la capa <em>Contaminación</em> muestra una nube alrededor de cada fuente. Una ciudad muy contaminada atrae a un monstruo,
+    lo cual es pura diversión y no ciencia.
+  </p>
+  <p>
+    <strong>Interruptores:</strong> <em>La contaminación disminuye suavemente con la distancia</em> da nubes redondas y suaves. <em>Los bosques y
+    parques filtran la contaminación</em> permite que los bosques saquen suciedad del aire, y los parques el doble. <em>La contaminación cuenta
+    donde vive la gente</em> hace que los ciudadanos se quejen del aire en sus casas, no en terrenos vacíos.
+  </p>
+
+  <h2 id="services">Comisarías y parques de bomberos</h2>
+  <p>
+    <strong>Suposición:</strong> la delincuencia crece donde el suelo es barato y está abarrotado, y una comisaría la reduce con solo estar allí. Un
+    parque de bomberos protege sus alrededores del mismo modo.
+  </p>
+  <p>
+    <strong>En el juego:</strong> las capas <em>Cobertura policial</em> y <em>Cobertura de bomberos</em> muestran áreas redondas. Una estación sin
+    electricidad o carretera, o con menos dinero del que pide, protege menos.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> No, la delincuencia tiene muchas más causas. <strong>Interruptores:</strong> <em>Las comisarías y parques de
+    bomberos protegen a lo largo de las calles</em> hace que la protección viaje por tus calles, y el mapa marca las calles que alcanzaría una
+    estación nueva. <em>El desempleo aumenta la criminalidad</em> añade una causa más.
+  </p>
+
+  <h2 id="nuclear">Energía nuclear</h2>
+  <p>
+    <strong>Suposición:</strong> una central nuclear da mucha energía limpia y puede, muy rara vez, fundirse y dejar suelo radiactivo.
+    Cuanto mayor es la dificultad, más probable es.
+  </p>
+  <p>
+    <strong>En el juego:</strong> con los desastres activados, cualquier central nuclear puede explotar algún día.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> Muy exagerado para crear drama. <strong>Interruptores:</strong> <em>Una central nuclear bien cubierta no sufre
+    fusión por azar</em> premia tener un parque de bomberos cerca, y <em>La excavadora limpia el terreno radiactivo a un precio alto</em> te permite
+    reparar el daño.
+  </p>
+
+  <h2 id="seaport">El puerto marítimo</h2>
+  <p>
+    <strong>Suposición:</strong> una gran industria necesita un puerto para seguir creciendo.
+  </p>
+  <p>
+    <strong>En el juego:</strong> sin puerto marítimo la demanda de industria deja de subir en una ciudad grande. Con las reglas originales el
+    puerto funciona en cualquier sitio, incluso lejos del agua.
+  </p>
+  <p>
+    <strong>¿Es realista?</strong> Un puerto marítimo sin mar no lo es. <strong>Interruptor:</strong> con <em>Solo los puertos junto al agua
+    traen comercio</em>, un puerto de interior sigue dejando crecer la industria, pero no trae comercio adicional; un puerto junto al agua sí.
+  </p>

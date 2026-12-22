@@ -1,5 +1,19 @@
 package micropolisj.presentation.client.notification;
 
+import static java.util.Map.entry;
+import static micropolisj.gameplay.event.MicropolisMessage.CRIME_RISING;
+import static micropolisj.gameplay.event.MicropolisMessage.FIRE_REPORT;
+import static micropolisj.gameplay.event.MicropolisMessage.HEAVY_TRAFFIC_REPORT;
+import static micropolisj.gameplay.event.MicropolisMessage.HIGH_CRIME;
+import static micropolisj.gameplay.event.MicropolisMessage.HIGH_POLLUTION;
+import static micropolisj.gameplay.event.MicropolisMessage.HIGH_TRAFFIC;
+import static micropolisj.gameplay.event.MicropolisMessage.POLLUTION_RISING;
+import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_CRIME;
+import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_POLLUTION;
+import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_TRAFFIC;
+import static micropolisj.gameplay.event.MicropolisMessage.ZONES_LOST_POWER;
+
+import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
@@ -11,6 +25,20 @@ import org.jspecify.annotations.Nullable;
 /** Takes the player to what a message is about: its place, and the overlay that explains it. */
 @RequiredArgsConstructor
 public final class PlaceShower {
+  private static final Map<MicropolisMessage, MapState> OVERLAYS =
+      Map.ofEntries(
+          entry(HIGH_POLLUTION, MapState.POLLUTE_OVERLAY),
+          entry(POLLUTION_RISING, MapState.POLLUTE_OVERLAY),
+          entry(POPULATION_DROP_POLLUTION, MapState.POLLUTE_OVERLAY),
+          entry(HIGH_CRIME, MapState.CRIME_OVERLAY),
+          entry(CRIME_RISING, MapState.CRIME_OVERLAY),
+          entry(POPULATION_DROP_CRIME, MapState.CRIME_OVERLAY),
+          entry(HIGH_TRAFFIC, MapState.TRAFFIC_OVERLAY),
+          entry(HEAVY_TRAFFIC_REPORT, MapState.TRAFFIC_OVERLAY),
+          entry(POPULATION_DROP_TRAFFIC, MapState.TRAFFIC_OVERLAY),
+          entry(FIRE_REPORT, MapState.FIRE_OVERLAY),
+          entry(ZONES_LOST_POWER, MapState.POWER_OVERLAY));
+
   private final MiniMapModel miniMap;
 
   /** Whether there is anything to show for a message that happened at {@code place}, if any. */
@@ -20,14 +48,7 @@ public final class PlaceShower {
 
   /** The small map that explains a message, for the messages that have one. */
   static Optional<MapState> overlayOf(MicropolisMessage message) {
-    return switch (message) {
-      case HIGH_POLLUTION, POPULATION_DROP_POLLUTION -> Optional.of(MapState.POLLUTE_OVERLAY);
-      case HIGH_CRIME, POPULATION_DROP_CRIME -> Optional.of(MapState.CRIME_OVERLAY);
-      case HIGH_TRAFFIC, HEAVY_TRAFFIC_REPORT, POPULATION_DROP_TRAFFIC ->
-          Optional.of(MapState.TRAFFIC_OVERLAY);
-      case FIRE_REPORT -> Optional.of(MapState.FIRE_OVERLAY);
-      default -> Optional.empty();
-    };
+    return Optional.ofNullable(OVERLAYS.get(message));
   }
 
   /** Centers the map on {@code place} and switches the small map to what explains the message. */

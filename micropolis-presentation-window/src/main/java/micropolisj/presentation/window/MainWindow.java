@@ -109,7 +109,9 @@ import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.setting.WindowPlacement;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.text.ShownLanguage;
+import micropolisj.presentation.client.tool.DemolitionCheck;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
@@ -148,7 +150,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final GameApplication application;
   private final CityMapPanel map;
   private final DemandGaugePanel demandGauge;
-  private final MessageLog messages = new MessageLog();
+  private final MessageLog messages =
+      new MessageLog(HousingWording.forCity(() -> getPlayed().getSettings()));
   private final StatusBarModel status = new StatusBarModel();
   private final NotificationBoard notificationBoard;
   private final GraphPanel graphs;
@@ -221,7 +224,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             interfaceZoom);
     graphs = CityViews.graphs(first, settings.getOptions().theme(), interfaceZoom);
     demandGauge = new DemandGaugePanel(settings.getOptions().theme(), interfaceZoom);
-    notificationBoard = new NotificationBoard(shown, rule -> getPlayed().getSettings().has(rule));
+    notificationBoard =
+        new NotificationBoard(
+            shown,
+            rule -> getPlayed().getSettings().has(rule),
+            () -> getPlayed().getSettings().getOptions().mode());
     WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
     switches =
         new ShownSwitches(tileAnimation, messages, notificationBoard, windowViews.getMiniMap());
@@ -237,7 +244,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             map.getState(),
             windowViews.getMiniMap(),
             sidePanel,
-            demandGauge::setCity,
+            demandGauge,
             graphs.getBoard(),
             notificationBoard,
             messages,
@@ -246,7 +253,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     language =
         new ShownLanguage(
             application::showLanguage,
-            List.of(messages::languageChanged, notificationBoard::languageChanged, this::retext));
+            List.of(messages::textsChanged, notificationBoard::languageChanged, this::retext));
 
     UnsavedChanges changes = new UnsavedChanges();
     history = new PlayedHistory(this::getPlayed, () -> settings.getOptions().checkpoint());
@@ -303,7 +310,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
             toolFeedback(changes),
-            session.getActions()::note);
+            session.getActions()::note,
+            stroke ->
+                new DemolitionCheck(this::getPlayed)
+                    .warningFor(stroke, settings.getOptions().undo()));
     tools =
         new ToolController(
             map.getState().getTools(),
@@ -610,6 +620,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
+    notificationBoard.modeChanged();
+    messages.textsChanged();
     map.getState()
         .getEffects()
         .showOptions(
@@ -710,8 +722,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private ToolFeedback toolFeedback(UnsavedChanges changes) {
     // the map tells a screen reader what a query would find under the keyboard cursor
     map.getState().setZoneAnswers(this::zoneAnswerAt);
+    map.getState().setRoadlessZones(() -> getPlayed().getZoneQuery().zonesWithoutRoad());
     return new ToolReactions(
-        () -> simulation.pausedUntil(destructionPrompts::confirmDemolition),
+        warning -> simulation.pausedUntil(() -> destructionPrompts.confirmDemolition(warning)),
         (x, y) -> {
           map.getState().getQuery().show(zoneAnswerAt(x, y));
           secretFinder.queried(x, y);

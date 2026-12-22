@@ -17,6 +17,7 @@ import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.economy.TaxAppeal;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.statistics.History;
+import micropolisj.gameplay.view.DemandBrake;
 
 /**
  * How much the city wants more residential, commercial and industrial zones ("valves"), and whether
@@ -35,6 +36,9 @@ public final class Demand implements DemandView {
   @Getter @Setter private boolean resCap;
   @Getter @Setter private boolean comCap;
   @Getter @Setter private boolean indCap;
+  @Getter @Setter private DemandBrake resBrake = DemandBrake.NONE;
+  @Getter @Setter private DemandBrake comBrake = DemandBrake.NONE;
+  @Getter @Setter private DemandBrake indBrake = DemandBrake.NONE;
 
   static int countPopulation(CensusView census) {
     return countPopulation(
@@ -64,6 +68,16 @@ public final class Demand implements DemandView {
 
     clampValves();
     applyCaps();
+
+    resBrake =
+        ZoneDemand.RESIDENTIAL.brake(
+            resValve, resCap, new ValvePush(forecast.residential(), taxBonus));
+    comBrake =
+        ZoneDemand.COMMERCIAL.brake(
+            comValve, comCap, new ValvePush(forecast.commercial(), taxBonus));
+    indBrake =
+        ZoneDemand.INDUSTRIAL.brake(
+            indValve, indCap, new ValvePush(forecast.industrial(), taxBonus));
   }
 
   private void clampValves() {
@@ -105,5 +119,8 @@ public final class Demand implements DemandView {
     resCap = false;
     comCap = false;
     indCap = false;
+    resBrake = DemandBrake.NONE;
+    comBrake = DemandBrake.NONE;
+    indBrake = DemandBrake.NONE;
   }
 }

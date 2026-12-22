@@ -38,6 +38,7 @@ class PreviewGlowRenderingTest {
       CursorArea(AREA_X, AREA_Y, AREA_SIZE, AREA_SIZE),
       ToolCursorColors(CLASSIC_CURSOR_BORDER, CLASSIC_CURSOR_FILL),
       blocked,
+      emptySet(),
     )
 
   private fun allBlocked(): Set<CityLocation> =

@@ -6,12 +6,14 @@ import java.util.Random;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 class SwitchedOffNewsTest {
   private final MessageLog log = new MessageLog();
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
+      new NotificationBoard(
+          new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
 
   @Test
   void writesNoMessageWhileMessagesAreOff() {

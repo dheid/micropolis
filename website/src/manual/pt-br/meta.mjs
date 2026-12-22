@@ -39,6 +39,11 @@ export default {
       description:
         'Os efeitos do mapa do modo moderno do Micropolis: luz que segue o relógio, sombras, água, efeitos de fogo e de desastres, a qualidade dos efeitos, o que exige placa de vídeo, o modo foto e a tela de título viva.',
     },
+    'how-it-thinks': {
+      title: 'Como o modelo pensa',
+      summary: 'O que a simulação supõe, onde ela exagera e qual opção muda isso.',
+      description: 'As suposições da simulação urbana Micropolis: empregos, impostos, trânsito, valor do terreno, poluição e mais, o que é exagerado e qual regra muda isso.',
+    },
     tips: {
       title: 'Dicas, perguntas frequentes e créditos',
       summary: 'Dicas para iniciantes, solução de problemas, respostas, suporte e os créditos.',

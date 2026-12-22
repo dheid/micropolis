@@ -2,6 +2,7 @@ package micropolisj.presentation.client.map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class MapToolLayerTest {
   private static final CityRect AREA = new CityRect(5, 10, 3, 3);
+
+  private static final Set<CityLocation> ROADS = Set.of(new CityLocation(4, 9));
 
   private final MapToolLayer layer = new MapToolLayer();
 
@@ -24,7 +27,8 @@ class MapToolLayerTest {
             new ToolMark(
                 CursorArea.covering(AREA),
                 ToolCursorPalette.forTool(MicropolisTool.RESIDENTIAL),
-                Set.of(new CityLocation(6, 11))));
+                Set.of(new CityLocation(6, 11)),
+                Set.of()));
   }
 
   @Test
@@ -52,6 +56,33 @@ class MapToolLayerTest {
     layer.showCursor(AREA, null, Set.of());
 
     assertThat(calls).hasValue(0);
+  }
+
+  @Test
+  void keepsTheReachedRoads() {
+    layer.showReach(ROADS);
+
+    assertThat(layer.getReach()).isEqualTo(ROADS);
+  }
+
+  @Test
+  void tellsOnceOfNewReachedRoadsAndNotOfEqualOnes() {
+    AtomicInteger calls = new AtomicInteger();
+    layer.subscribe(calls::incrementAndGet);
+
+    layer.showReach(ROADS);
+    layer.showReach(new HashSet<>(ROADS));
+
+    assertThat(calls).hasValue(1);
+  }
+
+  @Test
+  void forgetsTheReachedRoadsWithTheCursor() {
+    layer.showReach(ROADS);
+
+    layer.hideCursor();
+
+    assertThat(layer.getReach()).isEmpty();
   }
 
   @Test

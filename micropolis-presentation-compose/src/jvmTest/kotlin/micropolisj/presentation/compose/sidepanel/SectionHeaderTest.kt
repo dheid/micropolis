@@ -18,6 +18,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
 import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
@@ -36,7 +37,7 @@ class SectionHeaderTest {
   private val city = City(Random(1))
   private val state = SidePanelState()
   private val messages = MessageLog().apply { append(MESSAGE) }
-  private val board = NotificationBoard(city.mapSource) { false }
+  private val board = NotificationBoard(city.mapSource, { false }) { GameMode.CLASSIC }
 
   private fun ComposeUiTest.show() = setContentInSidePanelSize {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {

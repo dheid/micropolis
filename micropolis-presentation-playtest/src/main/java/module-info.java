@@ -25,6 +25,8 @@ module micropolis.presentation.playtest {
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.answer to
       tools.jackson.databind;
+  opens micropolisj.presentation.playtest.answer.budget to
+      tools.jackson.databind;
   opens micropolisj.presentation.playtest.answer.loan to
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.check to

@@ -19,7 +19,8 @@ class ConfirmationSpecsTest {
 
   @Test
   void confirmationEscapeCancels() {
-    assertThat(specs.demolition().cancelButton()).isEqualTo(1);
+    assertThat(specs.demolition(new DemolitionWarning(0, /* undoable= */ false)).cancelButton())
+        .isEqualTo(1);
   }
 
   @Test

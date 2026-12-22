@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.map
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.chalk.ChalkLine
@@ -36,8 +37,10 @@ import micropolisj.presentation.compose.route.RoutePath
  * the way to their next image. With [smoothPixelArt] tiles and sprites of 24 screen pixels and more
  * are redrawn with smooth edges by the xBR upscaler. With a [flow] picture dashes run along the
  * busy roads of the traffic map, [flowPhase] (0 to 1) of the way through their period. With a
- * [route] the map shows the trips of the queried zone as a line of [routeColor] over everything but
- * the chalk.
+ * [route] the map shows the trips of the queried zone as a line over everything but the chalk. The
+ * road tiles of [reach], which a station tool in hand would protect, are marked with dots. Both
+ * marks are drawn in [markColor]. Each zone of [roadlessZones] carries the sign of a missing road,
+ * under these marks.
  */
 internal class MapScene(
   val layer: MapLayer,
@@ -94,5 +97,7 @@ internal class MapScene(
   val flow: ImageBitmap? = null,
   val flowPhase: Float = 0f,
   val route: RoutePath? = null,
-  val routeColor: Color = Color.Unspecified,
+  val markColor: Color = Color.Unspecified,
+  val reach: Set<CityLocation> = emptySet(),
+  val roadlessZones: List<CityLocation> = emptyList(),
 )

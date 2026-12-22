@@ -116,7 +116,7 @@ section.
 ### `CHRN`: the chronicle
 
 The important moments of the city, which the side panel lists (town, city and the like, first
-buildings, disasters, solved problems, a budget back in surplus):
+buildings, disasters, solved problems, a budget back in surplus, raised and lowered taxes):
 
 |        Value        |                                            Content                                             |
 |---------------------|------------------------------------------------------------------------------------------------|
@@ -126,7 +126,7 @@ buildings, disasters, solved problems, a budget back in surplus):
 
 The codes are those of `ChronicleEvent`: 1 founding, 2 to 6 town to megalopolis, 7 to 9 first seaport, airport and
 stadium, 16 to 21 tornado, earthquake, flood, monster, meltdown and fire, 24 budget surplus, 32 to 38 solved crime,
-pollution, housing, taxes, traffic, unemployment and fires. A code is never used again for another kind.
+pollution, housing, taxes, traffic, unemployment and fires, 40 and 41 taxes raised and lowered (modern mode). A code is never used again for another kind.
 
 A file without the section loads with an empty chronicle, and what the city has already (its size and its first
 buildings) counts as past. The loader rejects a section that is too short or claims more than 200 entries, leaves out
@@ -135,13 +135,23 @@ last and appends zero bytes where the file would otherwise be 27,248 to 27,264 b
 
 ### `TRAF`: the traffic history
 
-The series of the traffic graph has 240 values, the oldest first, as the other series of the history. The classic
+The series of the traffic graph has 240 values, the newest first, as the other series of the history. The classic
 layout has no room for it, so the section holds 240 unsigned bytes, 0 to 255 each.
 
 The writer writes the section only when one value is not 0, so that a classic city and a new city keep the bytes they
 always had. It comes before the chronicle, which stays last. A file without the section loads with an empty series.
 The loader rejects a section shorter than 240 bytes as damaged and ignores what follows the 240 values. Releases before
 the section skip it (a new section keeps the format version), so they load the city without its curve.
+
+### `POWR`: the power history of the modern mode
+
+The history keeps the share of the power capacity in use at every census, 240 percentages with the newest first, as the
+other series. The section holds 240 unsigned bytes, 0 to 100 each.
+
+The writer writes the section only for a city of the modern mode and only when one value is not 0, so that a classic
+city keeps the bytes it always had. It comes before the chronicle. A file without the section loads with an empty series.
+The loader rejects a section shorter than 240 bytes as damaged, reads values above 100 as 100 and ignores what follows
+the 240 values. Releases before the section skip it.
 
 ### `LOAN`: the loan of the modern mode
 
@@ -238,6 +248,9 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 44: `FOUNTAINS_ARE_GREEN`
 - 45: `SEPARATE_POWER_GRIDS`
 - 46: `DISTRICT_CENTERS`
+- 47: `DISASTER_RESPITE`
+- 48: `FIRE_PREVENTION`
+- 49: `GREEN_FILTERS_POLLUTION`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
@@ -272,20 +285,29 @@ time, the population and the checkpoint (`CheckpointCodec`): the number of the l
 and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
 the layout. A moment keeps the layout it was taken in, so a file may hold several.
 
-| Layout |   `StateLayout`    |                                 Adds                                 |
-|--------|--------------------|----------------------------------------------------------------------|
-| 1      | `TIMELINES`        | The state of the first timeline files (#1151)                        |
-| 2      | `STATION_LISTS`    | The stations each fire and police coverage spreads (#1185)           |
-| 3      | `VISITS`           | The visits of the trips (#1242)                                      |
-| 4      | `LOAN`             | The debt and the accrued interest of the loan (#1186)                |
-| 5      | `TRAFFIC_TREND`    | The averages that tell whether the traffic rises (#1273)             |
-| 6      | `TRIP_CENSUS`      | The counts of how the trips of the zones ended (#1274)               |
-| 7      | `TRAFFIC_HISTORY`  | The series of the traffic average in the history (#1280)             |
-| 8      | `TRIP_HISTORY`     | The share of the trips that arrived the year before (#1275)          |
-| 9      | `WORKING_COUNTERS` | The counts of the stadiums, seaports and airports with power (#1306) |
-| 10     | `CITY_CENTER`      | Whether the center of the city was computed from zones (#1312)       |
-| 11     | `COASTAL_SEAPORTS` | The count of the seaports that touch water (#1399)                   |
-| 12     | `RAIL_TRAFFIC`     | The traffic of the rails, which shared the cells of the roads before |
+| Layout |    `StateLayout`    |                                   Adds                                    |
+|--------|---------------------|---------------------------------------------------------------------------|
+| 1      | `TIMELINES`         | The state of the first timeline files (#1151)                             |
+| 2      | `STATION_LISTS`     | The stations each fire and police coverage spreads (#1185)                |
+| 3      | `VISITS`            | The visits of the trips (#1242)                                           |
+| 4      | `LOAN`              | The debt and the accrued interest of the loan (#1186)                     |
+| 5      | `TRAFFIC_TREND`     | The averages that tell whether the traffic rises (#1273)                  |
+| 6      | `TRIP_CENSUS`       | The counts of how the trips of the zones ended (#1274)                    |
+| 7      | `TRAFFIC_HISTORY`   | The series of the traffic average in the history (#1280)                  |
+| 8      | `TRIP_HISTORY`      | The share of the trips that arrived the year before (#1275)               |
+| 9      | `WORKING_COUNTERS`  | The counts of the stadiums, seaports and airports with power (#1306)      |
+| 10     | `CITY_CENTER`       | Whether the center of the city was computed from zones (#1312)            |
+| 11     | `COASTAL_SEAPORTS`  | The count of the seaports that touch water (#1399)                        |
+| 12     | `RAIL_TRAFFIC`      | The traffic of the rails, which shared the cells of the roads before      |
+| 13     | `POWER_SUPPLY`      | The capacity of the power plants and its use (#1286)                      |
+| 14     | `DEMAND_BRAKES`     | What holds the demand of each zone kind back (#1292)                      |
+| 15     | `POWER_HISTORY`     | The series of the power use in the history (#1288)                        |
+| 16     | `EARLIER_VOTES`     | The votes on the problems of the evaluation before (#1294)                |
+| 17     | `GREATEST_LOSS`     | What cost the score the most points besides the problems (#1381)          |
+| 18     | `PROBLEM_GROWTH`    | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
+| 19     | `TAX_RATE`          | The tax rate of the year before, for the chronicle (#1296)                |
+| 20     | `DISASTER_RESPITE`  | When the last disaster struck by chance (#1300)                           |
+| 21     | `ZONE_POWER_COUNTS` | The counts of the zones with and without power of the last weeks (#1400)  |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

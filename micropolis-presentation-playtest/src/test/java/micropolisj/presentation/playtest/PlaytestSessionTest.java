@@ -80,7 +80,12 @@ class PlaytestSessionTest {
                 new PlaytestSession(10),
                 Protocol.JSON.writeValueAsString(new LoadCommand(1, file.toString())),
                 FULL_STATUS))
-        .isEqualTo(saved);
+        // a city file does not keep what holds the demand back
+        .isEqualTo(
+            saved.replaceAll(
+                "\"demandBrakes\":\\{[^}]*}",
+                "\"demandBrakes\":"
+                    + "{\"residential\":\"NONE\",\"commercial\":\"NONE\",\"industrial\":\"NONE\"}"));
   }
 
   @Test

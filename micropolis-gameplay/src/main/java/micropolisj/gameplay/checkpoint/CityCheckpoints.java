@@ -14,6 +14,7 @@ import micropolisj.gameplay.sprite.SpriteStates;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
 import micropolisj.gameplay.state.StateLayout;
+import micropolisj.gameplay.statistics.Chronicle;
 import micropolisj.gameplay.statistics.ChronicleContent;
 
 /**
@@ -30,12 +31,13 @@ public final class CityCheckpoints {
   public CityCheckpoints(CityParts parts, CityEval evaluation, CityStorage storage) {
     this.parts = parts;
     this.storage = storage;
+    DemandState demand = new DemandState(parts.getDemand());
     states =
         List.of(
             parts.getClock(),
             new MapState(parts.getMap()),
             new CensusState(parts.getCensus()),
-            new DemandState(parts.getDemand()),
+            demand,
             parts.getAdvisor(),
             parts.getFinances().getBudget(),
             new HistoryState(parts.getHistory()),
@@ -66,7 +68,23 @@ public final class CityCheckpoints {
             state -> {
               CoastalSeaportState coastal = new CoastalSeaportState(parts.getCensus());
               state.since(StateLayout.COASTAL_SEAPORTS, coastal, coastal::assumeAllCoastal);
-            });
+            },
+            state -> parts.getPowerGrid().syncSupply(state),
+            demand::syncBrakes,
+            state -> {
+              Chronicle chronicle = parts.getHistory().getChronicle();
+              state.since(StateLayout.TAX_RATE, chronicle, chronicle::forgetTaxRate);
+            },
+            state ->
+                state.since(
+                    StateLayout.DISASTER_RESPITE,
+                    parts.getDisasters().getRespite(),
+                    parts.getDisasters().getRespite()::forget),
+            state ->
+                state.since(
+                    StateLayout.ZONE_POWER_COUNTS,
+                    parts.getPowerGrid().getLossNotice(),
+                    parts.getPowerGrid().getLossNotice()::forget));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

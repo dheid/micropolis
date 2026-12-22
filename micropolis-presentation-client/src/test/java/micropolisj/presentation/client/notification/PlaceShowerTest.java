@@ -41,6 +41,13 @@ class PlaceShowerTest {
   }
 
   @Test
+  void showsThePowerGridForZonesThatLostPower() {
+    shower.show(MicropolisMessage.ZONES_LOST_POWER, new CityLocation(30, 24));
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.POWER_OVERLAY);
+  }
+
+  @Test
   void hasSomethingToShowForAProblemWithoutAPlace() {
     assertThat(PlaceShower.canShow(MicropolisMessage.HIGH_POLLUTION, null)).isTrue();
   }
@@ -48,5 +55,19 @@ class PlaceShowerTest {
   @Test
   void hasNothingToShowForAdviceWithoutAPlace() {
     assertThat(PlaceShower.canShow(MicropolisMessage.NEED_RES, null)).isFalse();
+  }
+
+  @Test
+  void showsTheCrimeMapForRisingCrime() {
+    shower.show(MicropolisMessage.CRIME_RISING, null);
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.CRIME_OVERLAY);
+  }
+
+  @Test
+  void showsThePollutionMapForRisingPollution() {
+    shower.show(MicropolisMessage.POLLUTION_RISING, null);
+
+    assertThat(miniMap.getState()).isEqualTo(MapState.POLLUTE_OVERLAY);
   }
 }

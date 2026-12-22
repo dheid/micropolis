@@ -200,6 +200,8 @@ public final class CityStorage {
         .getHistory()
         .getChronicle()
         .restore(chronicle != null ? chronicle : ChronicleContent.EMPTY);
+    // no file keeps the rate of the year before; a checkpoint brings its own afterwards
+    parts.getHistory().getChronicle().forgetTaxRate();
 
     CityBudget budget = parts.getFinances().getBudget();
     budget.setTotalFunds(city.totalFunds());
@@ -210,6 +212,10 @@ public final class CityStorage {
     budget.restore(city.taxYear());
     budget.sanitizeLoaded();
     parts.getFinances().getLoan().restore(city.loan());
+    // no file keeps it; a checkpoint brings its own afterwards
+    parts.getDisasters().getRespite().forget();
+    // the counts of the city before would tell an outage that never happened
+    parts.getPowerGrid().getLossNotice().forget();
   }
 
   /**

@@ -39,6 +39,11 @@ export default {
       description:
         'Karteffekterna i Micropolis moderna läge: ljus som följer klockan, skuggor, vatten, eld- och katastrofeffekter, effektkvaliteten, vad som kräver grafikkort, fotoläget och den levande titelskärmen.',
     },
+    'how-it-thinks': {
+      title: 'Så tänker modellen',
+      summary: 'Vad simulationen antar, var den överdriver och vilken inställning som ändrar det.',
+      description: 'Antagandena bakom stadssimulationen Micropolis: jobb, skatter, trafik, markvärde, föroreningar med mera, vad som överdrivs och vilken regel som ändrar det.',
+    },
     tips: {
       title: 'Tips, vanliga frågor och medverkande',
       summary: 'Nybörjartips, felsökning, svar, support och de medverkande.',

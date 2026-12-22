@@ -30,4 +30,16 @@ public interface EvaluationView {
 
   /** The votes for each of these problems. */
   Map<CityProblem, Integer> getProblemVotes();
+
+  /**
+   * The votes of the latest evaluation less those of the one before, for every problem; empty while
+   * there was no earlier evaluation of this city.
+   */
+  Map<CityProblem, Integer> getProblemVoteChanges();
+
+  /**
+   * What besides the problems cost the score of the latest evaluation the most points; {@link
+   * ScoreLoss#NONE} before the first one.
+   */
+  ScoreLoss getGreatestLoss();
 }

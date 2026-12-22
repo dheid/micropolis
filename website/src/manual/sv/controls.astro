@@ -83,6 +83,7 @@ const manual = (path) => manualPath(lang, path);
     Den lilla mätaren i statusfältet visar tre staplar för efterfrågan på bostads-, affärs- och industrizoner. En stapel över
     mitten betyder att folk vill ha mer av den sorten, en stapel under betyder att det finns för mycket av den. Zoner växer där efterfrågan är
     hög, så den visar vad du bör zonindela härnäst; ett klick på den öppnar utvärderingen. Varför efterfrågan stiger eller sjunker förklaras i <a href={manual('/mechanics/#zones-and-demand')}>zoner och efterfrågan</a>.
+    I en modern stad säger mätaren också vad som håller tillbaka en låg efterfrågan och vad du kan göra, eller att den redan återhämtar sig: peka på den, flytta fokus dit eller klicka på den; Esc stänger förklaringen.
   </p>
 
   <h2 id="map-and-overlays">Kartan och datakartorna</h2>
@@ -142,6 +143,7 @@ const manual = (path) => manualPath(lang, path);
     Utvärderingen är invånarnas dom, uppdaterad en gång om året. <em>Folkets åsikter</em> visar hur många av dem som tycker att du
     gör ett bra jobb och vilka de värsta problemen är, <em>Statistik</em> visar befolkning, nettomigrering, uppskattat värde, stadens
     kategori och svårighetsgraden, och stadens poäng går från 0 till 1000. Hur den sätts samman finns i <a href={manual('/mechanics/#evaluation')}>utvärdering och stadsklasser</a>.
+    I det moderna läget visar ett tal med en pil bredvid varje problem hur många procentenheter dess andel har ändrats sedan förra året; en pil uppåt betyder fler röster, alltså att problemet växer.
   </p>
   <figure>
     <Picture
@@ -160,7 +162,10 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Graferna under kartan visar stadens historia. Sex knappar slår kurvor på och av: bostads-, affärs- och
     industribefolkning, pengaflöde, brott och förorening. Ytterligare två knappar väljer mellan de senaste 10 åren och de senaste
-    120 åren.
+    120 åren. I det moderna läget visar två knappar till trafiken och elanvändningen: hur stor del av det som dess kraftverk kan leverera ett elnät använder, med 100 % överst.
+  </p>
+  <p>
+    I det moderna läget markerar graferna också krönikans händelser: en tunn linje vid tidpunkten med en triangel för en katastrof, en kvadrat för ett beslut, till exempel en skatteändring, och en cirkel för en milstolpe eller ett löst problem. En lista nämner dem med datum, de nyaste först. Den står under grafen eller, där graferna är låga, öppnas med knappen ”Markerade händelser” och stängs med Esc eller ett klick utanför. Man når den med Tab och går igenom den med piltangenterna, Home och End.
   </p>
   <figure>
     <Picture

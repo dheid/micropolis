@@ -8,7 +8,10 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.statistics.History;
 import org.junit.jupiter.api.Test;
 
 class LandmarksLiftAtOnceTest {
@@ -22,7 +25,13 @@ class LandmarksLiftAtOnceTest {
   private void advise(CityRule... on) {
     Set<CityRule> rules = EnumSet.noneOf(CityRule.class);
     rules.addAll(Set.of(on));
-    new Advisor(census, demand, new CityBudget(), new CityEvents(), rules::contains)
+    new Advisor(
+            new CityReadings(census, new PowerTally(), new History()),
+            demand,
+            new CityBudget(),
+            new CityEvents(),
+            rules::contains,
+            () -> GameMode.MODERN)
         .advise(new CityCondition(OTHER_WEEK, 0, 0, 0, 0));
   }
 

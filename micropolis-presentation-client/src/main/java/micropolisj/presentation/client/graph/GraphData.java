@@ -10,7 +10,10 @@ package micropolisj.presentation.client.graph;
 
 import micropolisj.gameplay.statistics.HistoryView;
 
-/** What a curve of the graphs shows; {@link #TRAFFIC} only for a city in the modern mode. */
+/**
+ * What a curve of the graphs shows; {@link #TRAFFIC} and {@link #POWER} only for a city in the
+ * modern mode.
+ */
 public enum GraphData {
   RESPOP {
     @Override
@@ -53,12 +56,25 @@ public enum GraphData {
     public int[] series(HistoryView history) {
       return history.getTraffic();
     }
+  },
+  POWER {
+    @Override
+    public int[] series(HistoryView history) {
+      return history.getPower();
+    }
   };
+
+  private static final double PERCENT_HEIGHT = 100;
 
   public abstract int[] series(HistoryView history);
 
   /** Whether the curve exists only for a city in the modern mode. */
   public boolean isModernOnly() {
-    return this == TRAFFIC;
+    return this == TRAFFIC || this == POWER;
+  }
+
+  /** The value at the top of the plot: the {@code shared} scale, unless the series is a percent. */
+  double fullHeight(double shared) {
+    return this == POWER ? PERCENT_HEIGHT : shared;
   }
 }

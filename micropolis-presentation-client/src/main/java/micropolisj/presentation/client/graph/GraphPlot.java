@@ -31,7 +31,11 @@ final class GraphPlot {
   private GraphPlot() {}
 
   static GraphView plot(
-      HistoryView history, TimePeriod period, Set<GraphData> selected, List<GraphData> available) {
+      HistoryView history,
+      TimePeriod period,
+      Set<GraphData> selected,
+      List<GraphData> available,
+      boolean isModern) {
     boolean longRange = period == TimePeriod.ONETWENTY_YEARS;
     return new GraphView(
         period,
@@ -39,7 +43,16 @@ final class GraphPlot {
         available,
         years(history.getCityTime(), longRange),
         curves(history, selected, longRange),
-        history.getCityTime() < MINIMUM_ENTRIES * unit(longRange));
+        history.getCityTime() < MINIMUM_ENTRIES * unit(longRange),
+        isModern ? moments(history, longRange) : List.of(),
+        /* housingShortage= */ false);
+  }
+
+  private static List<GraphMoment> moments(HistoryView history, boolean longRange) {
+    int unit = unit(longRange);
+    // the newest entry of the range, as for the years
+    int end = history.getCityTime() / unit * unit;
+    return GraphMoments.place(history.getChronicleEntries(), end, POINTS * unit);
   }
 
   /** The weeks between two entries of the history of a range. */
@@ -75,7 +88,7 @@ final class GraphPlot {
     int[] series = data.series(history);
     List<Double> heights = new ArrayList<>(POINTS);
     for (int step = 0; step < POINTS; step++) {
-      heights.add(series[end - step] / scale);
+      heights.add(series[end - step] / data.fullHeight(scale));
     }
     int latest = series[end - (POINTS - 1)];
     return new GraphCurve(data, heights, latest, latest - series[end]);

@@ -10,7 +10,10 @@ import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.MessageRecorder;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.statistics.History;
 import org.junit.jupiter.api.Test;
 
 /** The advice "More roads required" in a city of zones that rails connect (#1257). */
@@ -26,7 +29,14 @@ class RailAdviceTest {
     CityEvents events = new CityEvents();
     events.subscribe(recorder);
     Predicate<CityRule> active = rules::contains;
-    Advisor advisor = new Advisor(census, new Demand(), new CityBudget(), events, active);
+    Advisor advisor =
+        new Advisor(
+            new CityReadings(census, new PowerTally(), new History()),
+            new Demand(),
+            new CityBudget(),
+            events,
+            active,
+            () -> GameMode.MODERN);
     advisor.advise(new CityCondition(NEED_ROADS_WEEK, 0, 0, 0, 0));
   }
 

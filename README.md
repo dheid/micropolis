@@ -25,12 +25,13 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Build the city:** zone residential, commercial and industrial land, then lay roads, rails, power lines and
   parks, with the original tools and their costs.
 - **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
-  complain about.
+  complain about and, in the modern mode, how each problem changed since last year and what else costs the
+  city score the most.
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.
 - **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
-  population milestones, disasters and solved problems.
+  population milestones, disasters, solved problems and, in the modern mode, changes of the tax rate.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
@@ -151,8 +152,11 @@ until it is closed; its **Show** button leads to the place or the overlay it is 
 folded below the map. The arrow on a divider folds the tools, the side panel or the
 graphs away and back, and dragging it resizes them, except the tools, which keep their width; F8 reaches the dividers
 with the keyboard. The window cannot be made smaller than these parts need; on a screen too small for them the side
-panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; a click on the funds opens the
-budget. Esc closes the notification.
+panel and the graphs fold away by themselves. The demand indicator unfolds the evaluation; in the modern mode it also
+tells for each kind of zone what holds its demand back and what to do, or that it is recovering, under the pointer, with
+the keyboard focus or after a click (Esc closes it). A click on the funds opens the budget. Esc closes the
+notification. In the modern mode, the notification of a fire, flood, tornado, earthquake, monster or meltdown also says
+why it happens and what you can do about it.
 
 **Heads-up for the first start:** the installers are not code-signed (yet). Windows SmartScreen
 ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app → "Open") will ask you once
@@ -229,7 +233,8 @@ As in the original, holding a letter takes up a tool until you let go: B bulldoz
 Q query. X and Z step to the next and previous tool, and Esc also silences all sounds. Hold Ctrl while dragging the park
 tool to plant a straight line. Hold Shift while clicking or dragging to bulldoze with
 any tool; the selected tool stays selected. The bulldozer clears a whole zone or building from any of its tiles, not only from
-its center.
+its center. Before it bulldozes a large building the game asks; in the modern mode the question names how many zones
+would lose their power.
 
 With the chalk you write notes and plans over the map, as in the original, and the eraser takes away each line it
 touches. Both are free, change nothing in the city and are chosen in the palette or the pie menu; on the keyboard,
@@ -326,9 +331,19 @@ helped. **Praise for Solved Problems** in the settings switches this off.
 When the population falls by a tenth or more within four weeks, the game names the most likely cause (no power, too
 few jobs, pollution, crime, traffic or taxes) and what to do about it.
 
+In the modern mode the game also says at once when three or more zones lose their power, with a button that shows them
+on the map and the power grid. The notice tells how many zones have no power when it opens. **Explain Problems** in the
+settings switches this off too.
+
+In the modern mode the advisor also warns when a power grid uses at least 90 % of what its plants can supply, so that
+you can connect another one before zones go dark.
+It warns as well when crime or pollution has grown by at least a quarter within a year and has reached half the level at
+which citizens leave, and says what to do, so that you have time to react.
+It also warns when your funds are smaller than the loss of last year, before the city goes broke.
+
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
-to do about each. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches both explanations off.
+to do about each. In the modern mode it also says what is good about a place for a home or shop (close to the center, water, trees or parks nearby). The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city

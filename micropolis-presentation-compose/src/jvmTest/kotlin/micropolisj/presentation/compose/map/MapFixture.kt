@@ -24,6 +24,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
 import java.util.Random
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
@@ -169,7 +170,9 @@ internal fun sceneOf(
   flow: ImageBitmap? = null,
   flowPhase: Float = 0f,
   route: RoutePath? = null,
-  routeColor: Color = Color.Unspecified,
+  markColor: Color = Color.Unspecified,
+  reach: Set<CityLocation> = emptySet(),
+  roadlessZones: List<CityLocation> = emptyList(),
 ): MapScene =
   MapScene(
     layer = layer,
@@ -221,7 +224,9 @@ internal fun sceneOf(
     flow = flow,
     flowPhase = flowPhase,
     route = route,
-    routeColor = routeColor,
+    markColor = markColor,
+    reach = reach,
+    roadlessZones = roadlessZones,
   )
 
 /**

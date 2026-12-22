@@ -36,6 +36,7 @@ class HighCloudRenderingTest {
       CursorArea(POINTER_COLUMN, POINTER_ROW, CURSOR_SIZE, CURSOR_SIZE),
       ToolCursorColors(0xFF00FF00.toInt(), OPAQUE_GREEN),
       emptySet(),
+      emptySet(),
     )
 
   private fun view(

@@ -1,9 +1,9 @@
 package micropolisj.presentation.playtest.command;
 
-import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.EvaluationReport;
 import micropolisj.presentation.playtest.answer.MapSection;
 import micropolisj.presentation.playtest.answer.TileReport;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
 import micropolisj.presentation.playtest.forecast.Forecast;
 import micropolisj.presentation.playtest.protocol.CommandException;
 

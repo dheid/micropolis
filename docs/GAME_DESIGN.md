@@ -47,6 +47,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - Police and fire stations protect what they reach along roads (`CityRule.ROAD_BOUND_COVERAGE`,
     [#394](https://github.com/dheid/micropolis/issues/394)): where a station stands is a planning decision. The original
     protects a fixed circle.
+    While a police or fire station tool is in hand, the map marks the road tiles the new station would reach.
   - A trip takes the cheapest route over roads and rails, at most 60 tiles long (`CityRule.CHEAPEST_ROUTES`,
     [#391](https://github.com/dheid/micropolis/issues/391)): jams appear where the network has a bottleneck, and a bypass
     visibly helps. The original walks at random for at most 30 tiles.
@@ -100,11 +101,33 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     if water is among the 20 tiles around it (`COASTAL_SEAPORT`), because no ship reaches a harbor in dry land, so its
     place becomes a decision. It still lifts the cap of industry, so that a map without water stays playable to the
     end, and the tool still builds it anywhere, as the original does; the query names `PORT_WITHOUT_WATER` instead.
+  - Lost power is said at once (modern mode, an aid and no rule, [#1400](https://github.com/dheid/micropolis/issues/1400)):
+    when at least three zones are cut off from the power, the notice "Power Outage" says so within two weeks and shows
+    a dark zone in the middle of them, once for an outage and again when three more are dark. Zones built without
+    power and bulldozed zones do not count. It switches off with the explanations of problems.
+  - A grid near its limit is announced (modern mode, an aid and no rule,
+    [#1287](https://github.com/dheid/micropolis/issues/1287)): when the plants of a grid supply at least 90 % of their
+    capacity, the advisor says so in week 33 of its cycle, so that the next blackout does not come without a warning.
+    With separate grids the fullest one counts (`PowerSupply.getPowerUsePercent`). A full grid is left to the brownout
+    report, also while another one is nearly full, and a blackout to its advice.
+  - Rising crime and pollution are announced (modern mode, an aid and no rule,
+    [#1290](https://github.com/dheid/micropolis/issues/1290)): when the value of the history is at least a quarter above
+    that of a year ago and at least half the limit of the hard warning (crime 50, pollution 30), the advisor says so in
+    week 43 (crime) or 36 (pollution) of its cycle, so that the collapse shows a course (`RisingTrend`). While the hard
+    warning applies, only that one is told. The notice opens when the warning first appears.
+  - Running out of money is announced (modern mode, an aid and no rule,
+    [#1291](https://github.com/dheid/micropolis/issues/1291)): when the funds are above 0 but below the loss of the last
+    tax year, the advisor says so in week 52 of its cycle and names taxes, department funding and roads and rails as
+    levers. The notice opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both
     first in the list. It searches the plain roads, so a jam never causes either; the random walk of the original has
     no fixed answer, so without the rule the query names neither.
+  - The query names two limits of growth ([#1308](https://github.com/dheid/micropolis/issues/1308), `GrowthLimits`, in
+    both modes and without changing the simulation): `LAND_VALUE_LIMITS_SIZE` for a commercial zone that is as large as
+    its land value allows and `SPARSE_NEIGHBORHOOD` for eight houses that wait for a denser neighborhood. Only a
+    powered zone with demand and without a failing trip gets them, because otherwise the remedy would not make it grow.
   - A zone grows or shrinks, never both (`CityRule.STEADY_ZONES`,
     [#1309](https://github.com/dheid/micropolis/issues/1309)): a zone whose score (demand plus place) is above 0
     never shrinks and one below 0 never grows; at exactly 0 it stays. The original lets both happen between −350 and
@@ -129,6 +152,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1316](https://github.com/dheid/micropolis/issues/1316)): citizens complain about housing in proportion to the
     residential demand, `max(0, valve) * 255 / 2000`, instead of the average land value times 0.7, which made a
     flourishing city complain more and which no decision of the player could remove. No random draw changes.
+    The texts then speak of a housing shortage instead of costs, and the evaluation says what helps while it is the
+    top problem ([#1376](https://github.com/dheid/micropolis/issues/1376), `HousingWording`).
   - Exact surveys (`CityRule.EXACT_SURVEYS`, [#1321](https://github.com/dheid/micropolis/issues/1321)): the approval of
     the mayor is the expected share of the score (`score * 100 / 1001`) and the votes on the problems are
     `severity * 100 / total` instead of being rolled, so an unchanged city shows the same numbers every year. The
@@ -146,6 +171,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     original removes one that is one too many, within weeks, and builds another elsewhere when the residents come back,
     which makes the land value around it go up and down. Two too many are still removed at the same odds, and a single
     surplus draws no random number.
+  - Good fire coverage prevents fires (`CityRule.FIRE_PREVENTION`,
+    [#1299](https://github.com/dheid/micropolis/issues/1299)): where the fire coverage of the tile picked for a random
+    fire is above 100, no fire breaks out, without a message and without a second draw in its place. Fires of crashes,
+    explosions, earthquakes, scenarios and the disaster menu break out as before.
   - A well covered fire spreads half as often (`CityRule.FIRE_CONTAINMENT`,
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
@@ -157,6 +186,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   - A well covered nuclear plant does not melt down by chance (`CityRule.PROTECTED_REACTORS`,
     [#1318](https://github.com/dheid/micropolis/issues/1318)): with a fire coverage above 100 at the center of the
     plant the random meltdown is ruled out and not drawn. Meltdowns of the disaster menu and of scenarios stay.
+  - Chance gives a respite (`CityRule.DISASTER_RESPITE`, [#1300](https://github.com/dheid/micropolis/issues/1300)): for
+    two years (96 weeks) after a random strike with an outcome other than "nothing", no further one is drawn, so
+    that the player can rebuild and prepare. Disasters from the menu, of scenarios and accidents neither wait nor start a
+    respite, and a loaded city starts without one.
   - Ships and aircraft do not crash by chance (`CityRule.CAREFUL_PILOTS`,
     [#1410](https://github.com/dheid/micropolis/issues/1410)): a ship without a way ahead turns back instead of being
     wrecked (without a way back either, it leaves the map), and airplanes and helicopters pass each other, instead of
@@ -181,6 +214,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1311](https://github.com/dheid/micropolis/issues/1311)): every tile of a hospital, a church and a stadium adds 15
     to the natural features of its block, as a block of woods does, so the land value around it rises. Without the rule
     they count only as developed land with their pollution.
+  - Woods and parks filter pollution (`CityRule.GREEN_FILTERS_POLLUTION`,
+    [#1302](https://github.com/dheid/micropolis/issues/1302)): in the pollution of its block, a tile of woods counts
+    −4 and a tile of a park (a lawn or a fountain of the park tool) −8; a place never falls below 0. A belt of trees
+    between industry and housing then helps, as players expect. The average pollution counts every place that would be
+    polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
+    value.
   - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
     [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
     natural features of its block, as a lawn does, so the land value around it rises like around a park. The tool still

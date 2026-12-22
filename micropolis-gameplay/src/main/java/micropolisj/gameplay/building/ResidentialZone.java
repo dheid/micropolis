@@ -18,6 +18,7 @@ import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.census.Census;
+import micropolisj.gameplay.overlay.GrowthLimits;
 import micropolisj.gameplay.setting.CityRule;
 
 /**
@@ -32,12 +33,6 @@ final class ResidentialZone extends GrowthZone {
 
   /** Pollution above which nobody moves in. */
   private static final int MAX_POLLUTION = 128;
-
-  /** Houses of a zone that is ready to become a full-size building. */
-  private static final int MAX_HOUSES = 8;
-
-  /** Population density that a full-size building needs. */
-  private static final int FULL_SIZE_DENSITY = 64;
 
   private static final int MAX_POPULATION = 40;
 
@@ -121,10 +116,11 @@ final class ResidentialZone extends GrowthZone {
     }
 
     if (getTile() == RESCLR) {
-      if (population < MAX_HOUSES) {
+      if (population < GrowthLimits.MAX_HOUSES) {
         lots.buildHouse(getXpos(), getYpos(), value);
         recordGrowth(ONE_HOUSE);
-      } else if (has(CityRule.HOUSES_GROW_INTO_BLOCKS) || isDenseNeighborhood()) {
+      } else if (!GrowthLimits.waitsForNeighbors(
+          has(CityRule.HOUSES_GROW_INTO_BLOCKS), populationDensity())) {
         plop(0, value);
         recordGrowth(FULL_ZONE);
       }
@@ -134,8 +130,8 @@ final class ResidentialZone extends GrowthZone {
     }
   }
 
-  private boolean isDenseNeighborhood() {
-    return getScans().getPopulationDensity(getXpos(), getYpos()) > FULL_SIZE_DENSITY;
+  private int populationDensity() {
+    return getScans().getPopulationDensity(getXpos(), getYpos());
   }
 
   private void shrink(int population, int value) {

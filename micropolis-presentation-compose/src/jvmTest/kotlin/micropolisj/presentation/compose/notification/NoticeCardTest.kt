@@ -30,6 +30,7 @@ import micropolisj.foundation.map.MapState
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -41,7 +42,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalTestApi::class)
 class NoticeCardTest {
   private val city = City(Random(1))
-  private val board = NotificationBoard(city.mapSource) { false }
+  private val board = NotificationBoard(city.mapSource, { false }) { GameMode.CLASSIC }
   private val miniMap = MiniMapModel(city.mapSource, FakeViewport())
   private var closed = 0
 

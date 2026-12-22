@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.Random
 import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
@@ -23,7 +24,7 @@ private val FOLDED_GAP = 32.dp
 @OptIn(ExperimentalTestApi::class)
 class SidePanelMessagesFoldTest {
   private val city = City(Random(1))
-  private val board = NotificationBoard(city.mapSource) { false }
+  private val board = NotificationBoard(city.mapSource, { false }) { GameMode.CLASSIC }
   private val messages = MessageLog().apply { append("Power lines are needed.") }
 
   private fun ComposeUiTest.show() = setContentInSidePanelSize {

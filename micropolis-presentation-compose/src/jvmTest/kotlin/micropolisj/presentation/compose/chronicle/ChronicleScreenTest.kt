@@ -17,6 +17,7 @@ import java.util.Random
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.statistics.ChronicleEvent
+import micropolisj.presentation.client.text.HousingWording
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
 import org.assertj.core.api.Assertions.assertThat
@@ -31,7 +32,7 @@ class ChronicleScreenTest {
   private fun ComposeUiTest.show() = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
       MicropolisTheme(InterfaceTheme.LIGHT) {
-        ChronicleScreen(chronicle, city.cityEvents) { copied.add(it) }
+        ChronicleScreen(chronicle, city.cityEvents, HousingWording.costs()) { copied.add(it) }
       }
     }
   }

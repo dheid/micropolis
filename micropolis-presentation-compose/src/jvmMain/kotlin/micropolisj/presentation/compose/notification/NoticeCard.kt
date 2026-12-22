@@ -26,7 +26,7 @@ import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.DEFAULT_SPACING
 
 private val CARD_WIDTH = 280.dp
-private val CARD_MAX_HEIGHT = 440.dp
+private val CARD_MAX_HEIGHT = 720.dp
 private val CARD_SHAPE = RoundedCornerShape(10.dp)
 private val CARD_ELEVATION = 6.dp
 

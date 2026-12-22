@@ -19,8 +19,11 @@ import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Disasters;
+import micropolisj.gameplay.SimulationClock;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.overlay.StationCoverage;
+import micropolisj.gameplay.setting.CityRule;
 
 /** Lets disasters strike by chance, more often at higher difficulty. */
 public final class RandomDisasters {
@@ -30,11 +33,16 @@ public final class RandomDisasters {
   /** Only a polluted city attracts the monster. */
   private static final int MONSTER_POLLUTION = 60;
 
+  /** The outcome of a strike that passes without a disaster. */
+  private static final int NO_DISASTER = 4;
+
   private final CityMap map;
   private final CitySettings settings;
   private final OverlayScans scans;
   private final CityEvents events;
   private final Disasters disasters;
+  private final SimulationClock clock;
+  private final DisasterRespite respite;
   private final RandomGenerator random;
 
   /** The equally likely outcomes of a strike; one of them passes without a disaster. */
@@ -46,6 +54,8 @@ public final class RandomDisasters {
     scans = parts.getScans();
     events = parts.getCityEvents();
     disasters = parts.getDisasters();
+    clock = parts.getClock();
+    respite = parts.getDisasters().getRespite();
     random = parts.getRandom();
     this.outcomes =
         List.of(
@@ -62,21 +72,32 @@ public final class RandomDisasters {
 
   public void strike() {
     if (settings.getOptions().noDisasters()
+        || (settings.has(CityRule.DISASTER_RESPITE) && respite.covers(clock.getCityTime()))
         || random.nextInt(CHANCE_BY_LEVEL[settings.getOptions().gameLevel()] + 1) != 0) {
       return;
     }
-    outcomes.get(random.nextInt(outcomes.size())).run();
+    int outcome = random.nextInt(outcomes.size());
+    if (outcome != NO_DISASTER) {
+      respite.setStruckAt(clock.getCityTime());
+    }
+    outcomes.get(outcome).run();
   }
 
   private void setFire() {
     int x = random.nextInt(map.getWidth());
     int y = random.nextInt(map.getHeight());
 
-    if (isArsonable(map.getTile(x, y))) {
+    if (isArsonable(map.getTile(x, y)) && !isFirePrevented(x, y)) {
       events.disasterStarting();
       map.setTile(x, y, (char) (FIRE + random.nextInt(8)));
       events.cityMessage(MicropolisMessage.FIRE_REPORT, new CityLocation(x, y));
     }
+  }
+
+  /** With the rule FIRE_PREVENTION, good fire coverage keeps a fire from breaking out. */
+  private boolean isFirePrevented(int x, int y) {
+    return settings.has(CityRule.FIRE_PREVENTION)
+        && scans.getFireCoverage().getCoverage().valueAt(x, y) > StationCoverage.GOOD_COVERAGE;
   }
 
   private void provokeMonster() {

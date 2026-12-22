@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.CitySettings;
@@ -20,6 +22,7 @@ import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.text.GameFormats;
+import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import micropolisj.presentation.client.text.LocalizedNumbers;
 
@@ -36,6 +39,32 @@ public final class EvaluationModel {
   private final IntSupplier gameLevel;
   private final TripShare trips;
 
+  /** The words for the housing problem, which the other views of the city share. */
+  @Getter private final HousingWording housingWording;
+
+  private final ProblemChanges changes;
+  private final ScoreLossLine scoreLoss;
+
+  /** An evaluation without the changes of its problems, as the classic mode shows it. */
+  public EvaluationModel(
+      EvaluationView evaluation,
+      IntSupplier gameLevel,
+      TripShare trips,
+      HousingWording housingWording) {
+    this(
+        evaluation,
+        gameLevel,
+        trips,
+        housingWording,
+        ProblemChanges.hidden(),
+        ScoreLossLine.hidden());
+  }
+
+  /** An evaluation that calls the housing problem a matter of costs. */
+  public EvaluationModel(EvaluationView evaluation, IntSupplier gameLevel, TripShare trips) {
+    this(evaluation, gameLevel, trips, HousingWording.costs());
+  }
+
   /** An evaluation without the share of the trips, as the classic mode shows it. */
   public EvaluationModel(EvaluationView evaluation, IntSupplier gameLevel) {
     this(evaluation, gameLevel, new TripShare(new NoTrips(), () -> false));
@@ -47,9 +76,15 @@ public final class EvaluationModel {
    */
   public static EvaluationModel create(
       EvaluationView evaluation, CitySettings settings, CensusView census) {
-    TripShare trips =
-        new TripShare(census.getTrips(), () -> settings.getOptions().mode() == GameMode.MODERN);
-    return new EvaluationModel(evaluation, () -> settings.getOptions().gameLevel(), trips);
+    BooleanSupplier modern = () -> settings.getOptions().mode() == GameMode.MODERN;
+    TripShare trips = new TripShare(census.getTrips(), modern);
+    return new EvaluationModel(
+        evaluation,
+        () -> settings.getOptions().gameLevel(),
+        trips,
+        HousingWording.forCity(() -> settings),
+        new ProblemChanges(modern),
+        new ScoreLossLine(modern));
   }
 
   /** Whether any citizen voted on the mayor yet; a new city has no opinion. */
@@ -78,10 +113,18 @@ public final class EvaluationModel {
       if (votes > 0) {
         rows.add(
             new ProblemRow(
-                CITY_STRINGS.getString("problem." + problem.name()), percent(votes), votes));
+                CITY_STRINGS.getString(housingWording.keyFor("problem." + problem.name())),
+                percent(votes),
+                votes,
+                changes.forProblem(evaluation.getProblemVoteChanges(), problem)));
       }
     }
     return rows;
+  }
+
+  /** What helps against the problem named most, if the evaluation has a hint for it. */
+  public Optional<String> getHint() {
+    return HousingHint.hintFor(evaluation, housingWording);
   }
 
   public String getPopulationText() {
@@ -127,6 +170,11 @@ public final class EvaluationModel {
   /** The change of that share against the evaluation before, in percentage points. */
   public Optional<String> getTripsChangeText() {
     return trips.getChangeText();
+  }
+
+  /** What else costs the most points; empty in the classic mode and without such a loss. */
+  public Optional<String> getScoreLossText() {
+    return scoreLoss.getText(evaluation.getGreatestLoss());
   }
 
   private static String percent(int whole) {

@@ -1,5 +1,7 @@
 package micropolisj.gameplay.statistics;
 
+import java.util.List;
+
 /** Read access to the statistics of the past of a city. */
 public interface HistoryView {
 
@@ -19,4 +21,10 @@ public interface HistoryView {
   int[] getPollution();
 
   int[] getTraffic();
+
+  /** The share of the power capacity in use in percent, 0 to 100. */
+  int[] getPower();
+
+  /** The moments of the chronicle, oldest first, in a list that cannot be changed. */
+  List<ChronicleEntry> getChronicleEntries();
 }

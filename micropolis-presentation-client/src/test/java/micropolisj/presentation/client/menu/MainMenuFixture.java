@@ -52,7 +52,11 @@ final class MainMenuFixture {
     IdleSimulation simulation = new IdleSimulation();
     strokes =
         new ToolOutcome(
-            city::getToolTarget, city::getCityMap, new SilentToolFeedback(), chosen::add);
+            city::getToolTarget,
+            city::getCityMap,
+            new SilentToolFeedback(),
+            chosen::add,
+            SilentToolFeedback::nothingToWarnOf);
     RecentCities recent =
         new RecentCities(settings, () -> state.showRecentCities(settings.getRecentCities()));
     Autosave autosave =

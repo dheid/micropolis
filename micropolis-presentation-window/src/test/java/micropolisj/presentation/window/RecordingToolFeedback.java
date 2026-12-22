@@ -9,6 +9,7 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolFeedback;
 
 /** Records what the tools report and answers the question about demolitions. */
@@ -20,7 +21,7 @@ class RecordingToolFeedback implements ToolFeedback {
   @Setter private boolean demolitionConfirmed;
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     events.add("demolish?");
     return CompletableFuture.completedStage(demolitionConfirmed);
   }

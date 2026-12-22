@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
@@ -98,10 +99,18 @@ import micropolisj.presentation.compose.motion.rememberRadiationClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.roadsign.RoadlessZones
 import micropolisj.presentation.compose.route.RoutePath
 
-/** The cursor and the preview of the tools at one moment; every change of them is a new one. */
-internal class ToolSnapshot(val cursor: ToolMark?, val preview: PlannedTilesView?)
+/**
+ * The cursor, the preview and the reach of the tools at one moment; every change of them is a new
+ * one.
+ */
+internal class ToolSnapshot(
+  val cursor: ToolMark?,
+  val preview: PlannedTilesView?,
+  val reach: Set<CityLocation> = emptySet(),
+)
 
 /**
  * The large map of [state]: the tiles of the city with the sprites and the cursor of the tool, with
@@ -148,7 +157,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       },
     )
   val route = rememberRoute(state.query)
-  val routeColor = MaterialTheme.colorScheme.primary
+  val markColor = MaterialTheme.colorScheme.primary
   val pixelScale = LocalDensity.current.density
   val gpu = LocalGpuRendering.current
   // before the first frame, so that a map without a GPU never shows what the budget leaves out
@@ -160,6 +169,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
       gpu &&
       view.value.tileSize >= TrafficFlow.MIN_TILE_SIZE
   val layer = rememberLayer(state, city, carsShown)
+  val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
     remember(
       state.particles,
@@ -325,7 +335,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             flow,
             flowMillis.value,
             route,
-            routeColor,
+            markColor,
+            roadless.of(state.roadlessZones),
           )
         }
         ParticleLayer(
@@ -479,23 +490,24 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     .semantics {
       // a picture is the nearest role of a map; the description carries what it shows
       role = Role.Image
-      contentDescription = describedMap(name, locale, state, tools.value.cursor, focused)
+      contentDescription = describedMap(name, locale, state, tools.value, focused)
     }
 }
 
 /**
- * The [name] of the map, and while the keyboard has it, what lies under the tool [cursor], since a
- * screen reader cannot see where it stands. The mouse moves the cursor too, so it speaks only while
- * the map has the [focused] keys, and asks [answers] only then.
+ * The [name] of the map, and while the keyboard has it, what lies under the cursor of the [tools]
+ * and how many road tiles they reach, since a screen reader cannot see either. The mouse moves the
+ * cursor too, so it speaks only while the map has the [focused] keys, and asks [answers] only then.
  */
 private fun describedMap(
   name: String,
   locale: Locale,
   state: CityMapState,
-  cursor: ToolMark?,
+  tools: ToolSnapshot,
   focused: Boolean,
 ): String {
   val answers = state.zoneAnswers
+  val cursor = tools.cursor
   if (!focused || answers == null || cursor == null) return name
   val area = cursor.area()
   // a wide tool is centered on its tile, so at an edge its corner lies beyond the map
@@ -505,7 +517,9 @@ private fun describedMap(
   if (x >= state.view.columns || y >= state.view.rows) return name
   val answer = answers.answerAt(x, y)
   val place = formatGuiText(locale, "map.cursor", arrayOf<Any>(x, y, answer.spoken()))
-  return "$name. $place"
+  if (tools.reach.isEmpty()) return "$name. $place"
+  val reach = formatGuiText(locale, "map.reach", arrayOf<Any>(tools.reach.size))
+  return "$name. $place, $reach"
 }
 
 /**
@@ -661,7 +675,8 @@ internal fun sceneOf(
   flow: ImageBitmap? = null,
   flowMillis: Int = 0,
   route: RoutePath? = null,
-  routeColor: Color = Color.Unspecified,
+  markColor: Color = Color.Unspecified,
+  roadlessZones: List<CityLocation> = emptyList(),
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -719,7 +734,9 @@ internal fun sceneOf(
     flow = flow,
     flowPhase = flowMillis / FLOW_PERIOD_MILLIS.toFloat(),
     route = route,
-    routeColor = routeColor,
+    markColor = markColor,
+    reach = if (state.framing) emptySet() else tools.value.reach,
+    roadlessZones = if (state.framing) emptyList() else roadlessZones,
   )
 }
 
@@ -778,7 +795,7 @@ private fun rememberClouds(
   )
 
 private fun snapshotOf(tools: MapToolLayer): ToolSnapshot =
-  ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null))
+  ToolSnapshot(tools.cursor.orElse(null), tools.preview.orElse(null), tools.reach)
 
 private fun attachTools(tools: MapToolLayer, changed: () -> Unit): () -> Unit {
   val stop = tools.subscribe(changed)

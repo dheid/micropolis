@@ -15,6 +15,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -32,7 +33,7 @@ private fun mapOf(seed: Long): MapSource = City(Random(seed)).mapSource
 private val shower = PlaceShower(MiniMapModel(City(Random(1)).mapSource, FakeViewport()))
 
 class NotificationScreenTest {
-  private val board = NotificationBoard(mapOf(1)) { false }
+  private val board = NotificationBoard(mapOf(1), { false }) { GameMode.CLASSIC }
 
   private fun androidx.compose.ui.test.ComposeUiTest.show() {
     setContent {

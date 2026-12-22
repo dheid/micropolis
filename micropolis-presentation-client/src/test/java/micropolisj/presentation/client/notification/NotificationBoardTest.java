@@ -12,6 +12,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,8 @@ class NotificationBoardTest {
   private static final String ADDRESS = "https://github.com/dheid/micropolis/releases/tag/v2.10.0";
 
   private final MapSource city = new City(new Random(1)).getMapSource();
-  private final NotificationBoard board = new NotificationBoard(city, rule -> false);
+  private final NotificationBoard board =
+      new NotificationBoard(city, rule -> false, () -> GameMode.CLASSIC);
 
   private NotificationView shown() {
     return checkNotNull(board.getView());

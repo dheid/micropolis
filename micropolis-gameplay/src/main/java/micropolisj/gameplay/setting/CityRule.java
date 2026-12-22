@@ -31,6 +31,9 @@ public enum CityRule {
   /** Pollution falls smoothly with the distance from its source (#403). */
   GAUSSIAN_POLLUTION(3),
 
+  /** Woods and parks take pollution out of the air around them (#1302). */
+  GREEN_FILTERS_POLLUTION(49),
+
   /** Police and fire stations protect what they reach along roads (#394). */
   ROAD_BOUND_COVERAGE(4),
 
@@ -114,6 +117,12 @@ public enum CityRule {
 
   /** A nuclear plant that the fire department covers well never melts down by chance (#1318). */
   PROTECTED_REACTORS(22),
+
+  /** No fire breaks out by chance where the fire department covers the place well (#1299). */
+  FIRE_PREVENTION(48),
+
+  /** No disaster strikes by chance for two years after one did (#1300). */
+  DISASTER_RESPITE(47),
 
   /** The bulldozer clears a radioactive tile for a high price (#1319). */
   RADIATION_CLEANUP(24),

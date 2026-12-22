@@ -15,6 +15,7 @@ import lombok.Getter;
 import micropolisj.gameplay.census.Advisor;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.census.ChronicleRecorder;
+import micropolisj.gameplay.census.CityReadings;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.overlay.GrowthRateMap;
 import micropolisj.gameplay.overlay.OverlayScans;
@@ -61,12 +62,20 @@ public final class CityParts {
     zones = new Zones(map, powerGrid, growthRate);
     scans = new OverlayScans(map, mapEvents, zones, growthRate, random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);
-    advisor = new Advisor(census, demand, finances.getBudget(), cityEvents, settings::has);
+    advisor =
+        new Advisor(
+            new CityReadings(census, powerGrid, history),
+            demand,
+            finances.getBudget(),
+            cityEvents,
+            settings::has,
+            () -> settings.getOptions().mode());
     recorder = new HistoryRecorder(this);
     spawner = new SpriteSpawner(this);
     disasters = new Disasters(this);
     zoneStatus = new ZoneStatusQuery(map, scans, demand, settings);
     cityEvents.subscribe(
-        new ChronicleRecorder(history.getChronicle(), census, clock, finances.getBudget()));
+        new ChronicleRecorder(
+            history.getChronicle(), census, clock, finances.getBudget(), settings));
   }
 }

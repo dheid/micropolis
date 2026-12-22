@@ -5,7 +5,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
@@ -21,7 +20,6 @@ import org.jspecify.annotations.Nullable;
  * Applies the selected tool to the tiles the player names, with the mouse or with the keyboard: a
  * stroke begins at one tile, is drawn on to others and is applied as a whole.
  */
-@RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class ToolController implements PointerTools {
 
   /** The cursor covers this one tile where no tool says how wide it is. */
@@ -30,6 +28,8 @@ public final class ToolController implements PointerTools {
   private final ToolMapView map;
   private final Supplier<ToolTarget> target;
   private final ToolOutcome outcome;
+  private final StationReachCursor reachCursor;
+  private final SiteNeedCursor needCursor;
 
   @Getter(onMethod_ = @Override)
   private final ChalkPen pen;
@@ -52,10 +52,23 @@ public final class ToolController implements PointerTools {
   // the tile asked about last, so that resting on it does not ask again
   private @Nullable CityLocation queried;
 
+  public ToolController(
+      ToolMapView map, Supplier<ToolTarget> target, ToolOutcome outcome, ChalkPen pen) {
+    this.map = map;
+    this.target = target;
+    this.outcome = outcome;
+    this.pen = pen;
+    reachCursor = new StationReachCursor(map, target);
+    needCursor = new SiteNeedCursor(target);
+  }
+
   /** Takes up the tool that the player chose, or none. */
   public void setTool(@Nullable MicropolisTool chosen) {
     if (chosen != tool) {
       outcome.playerActed();
+      // the reach of the old tool would stay until the pointer moves again
+      map.showReach(Set.of());
+      map.hideNeeds();
     }
     tool = chosen;
     pen.take(chosen);
@@ -109,14 +122,18 @@ public final class ToolController implements PointerTools {
     lastX = x;
     lastY = y;
     if (current == null) {
-      map.showCursor(new CityRect(x, y, SINGLE_TILE, SINGLE_TILE), null, Set.of());
+      CityRect single = new CityRect(x, y, SINGLE_TILE, SINGLE_TILE);
+      map.showCursor(single, null, Set.of(), needCursor.missing(null, single, Set.of()));
+      reachCursor.show(null, single, Set.of());
     } else {
       // the tiles that would keep the tool from building if it were used here
       Set<CityLocation> blocked =
           current.changesCity()
               ? current.beginStroke(target.get(), x, y).getPreview().getBlocked().keySet()
               : Set.of();
-      map.showCursor(current.areaAt(x, y), current, blocked);
+      CityRect area = current.areaAt(x, y);
+      map.showCursor(area, current, blocked, needCursor.missing(current, area, blocked));
+      reachCursor.show(current, area, blocked);
     }
   }
 
@@ -194,7 +211,10 @@ public final class ToolController implements PointerTools {
   // the stroke keeps its tool, even if a key selects another one in the meantime
   private void preview(ToolStroke drawn) {
     ToolPreview plan = drawn.getPreview();
-    map.showCursor(drawn.getBounds(), drawn.getTool(), plan.getBlocked().keySet());
+    CityRect bounds = drawn.getBounds();
+    Set<CityLocation> blocked = plan.getBlocked().keySet();
+    map.showCursor(bounds, drawn.getTool(), blocked);
     map.showPreview(plan);
+    reachCursor.show(drawn.getTool(), bounds, blocked);
   }
 }

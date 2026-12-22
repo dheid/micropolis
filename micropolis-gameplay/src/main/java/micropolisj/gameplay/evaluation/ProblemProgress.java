@@ -9,6 +9,7 @@ import java.util.Optional;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 
 /**
  * Notices when a top problem of the city is solved. A problem must be on the list for two years in
@@ -18,7 +19,7 @@ import micropolisj.gameplay.state.StateCursor;
 final class ProblemProgress implements Checkpointed {
   private static final int YEARS_TO_COUNT = 2;
   private static final ProblemEpisode NO_EPISODE =
-      new ProblemEpisode(0, 0, 0, new CityServices(0, 0, 0, 0, 0));
+      new ProblemEpisode(0, 0, 0, new CityServices(0, 0, 0, 0, 0, 0, 0, 0));
 
   /** The praise where it is not visible what helped. */
   private static final Map<CityProblem, MicropolisMessage> PLAIN =
@@ -36,6 +37,9 @@ final class ProblemProgress implements Checkpointed {
       Map.of(
           CityProblem.CRIME, MicropolisMessage.CRIME_SOLVED_BY_POLICE,
           CityProblem.TRAFFIC, MicropolisMessage.TRAFFIC_SOLVED_BY_RAIL,
+          CityProblem.TAXES, MicropolisMessage.TAXES_SOLVED_BY_TAX_CUT,
+          CityProblem.UNEMPLOYMENT, MicropolisMessage.UNEMPLOYMENT_SOLVED_BY_JOBS,
+          CityProblem.HOUSING, MicropolisMessage.HOUSING_SOLVED_BY_HOMES,
           CityProblem.FIRE, MicropolisMessage.FIRE_SOLVED_BY_FIRE_DEPARTMENT);
 
   private final Map<CityProblem, ProblemEpisode> episodes = new EnumMap<>(CityProblem.class);
@@ -103,16 +107,37 @@ final class ProblemProgress implements Checkpointed {
   }
 
   private static ProblemEpisode synced(ProblemEpisode episode, StateCursor state) {
+    int years = state.sync(episode.years());
+    int yearsGone = state.sync(episode.yearsGone());
+    int worst = state.sync(episode.worst());
     CityServices before = episode.before();
+    int policeStations = state.sync(before.policeStations());
+    int policeEffect = state.sync(before.policeEffect());
+    int fireStations = state.sync(before.fireStations());
+    int fireEffect = state.sync(before.fireEffect());
+    int rails = state.sync(before.rails());
+    int[] growth = {before.taxRate(), before.workplaces(), before.residentialZones()};
+    state.since(
+        StateLayout.PROBLEM_GROWTH,
+        cursor -> cursor.syncAll(growth),
+        () -> {
+          // nothing is known to have grown, so that no episode earns credit it cannot prove
+          growth[0] = 0;
+          growth[1] = Integer.MAX_VALUE;
+          growth[2] = Integer.MAX_VALUE;
+        });
     return new ProblemEpisode(
-        state.sync(episode.years()),
-        state.sync(episode.yearsGone()),
-        state.sync(episode.worst()),
+        years,
+        yearsGone,
+        worst,
         new CityServices(
-            state.sync(before.policeStations()),
-            state.sync(before.policeEffect()),
-            state.sync(before.fireStations()),
-            state.sync(before.fireEffect()),
-            state.sync(before.rails())));
+            policeStations,
+            policeEffect,
+            fireStations,
+            fireEffect,
+            rails,
+            growth[0],
+            growth[1],
+            growth[2]));
   }
 }

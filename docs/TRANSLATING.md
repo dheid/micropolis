@@ -46,7 +46,7 @@ button opens the one for the language of the game, and English where there is no
 `website/src/manual/<language>/` (`pt-br` and `zh-cn` in lower case, as in the address), next to English, the source:
 
 - `meta.mjs`: the name of the language, the titles and summaries of the chapters and the few words around them.
-- `index.astro` (the hub) and one file per chapter: `getting-started`, `controls`, `mechanics`, `world`, `modern-mode`, `tips`.
+- `index.astro` (the hub) and one file per chapter: `getting-started`, `controls`, `mechanics`, `world`, `modern-mode`, `how-it-thinks`, `tips`.
 
 To translate or improve a language, copy the English folder, translate the text and add the language to `src/lib/manual.mjs` and to
 `ManualAddress`:

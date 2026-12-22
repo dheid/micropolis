@@ -28,7 +28,8 @@ class PromptKindsTest {
 
   @Test
   void aConfirmationIsAWarning() {
-    assertThat(specs.demolition().kind()).isEqualTo(PromptKind.WARNING);
+    assertThat(specs.demolition(new DemolitionWarning(0, /* undoable= */ false)).kind())
+        .isEqualTo(PromptKind.WARNING);
   }
 
   @Test
@@ -38,7 +39,9 @@ class PromptKindsTest {
 
   @Test
   void theConfirmedActionDestroys() {
-    assertThat(specs.demolition().destructiveButton()).isZero();
+    assertThat(
+            specs.demolition(new DemolitionWarning(0, /* undoable= */ false)).destructiveButton())
+        .isZero();
   }
 
   @Test

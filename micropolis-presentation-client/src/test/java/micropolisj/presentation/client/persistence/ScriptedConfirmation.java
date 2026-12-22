@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /** Answers the questions as the test says, and counts how often it is asked. */
@@ -28,7 +29,7 @@ final class ScriptedConfirmation implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     return completedStage(false);
   }
 

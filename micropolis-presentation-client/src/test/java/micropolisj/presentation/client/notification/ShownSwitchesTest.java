@@ -6,6 +6,7 @@ import java.util.Random;
 import java.util.Set;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.setting.DisplaySwitch;
@@ -15,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class ShownSwitchesTest {
   private final MessageLog messages = new MessageLog();
   private final NotificationBoard notices =
-      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
+      new NotificationBoard(
+          new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
   private final MiniMapModel miniMap =
       new MiniMapModel(new City(new Random(1)).getMapSource(), new StillViewport());
   private final ShownSwitches switches =

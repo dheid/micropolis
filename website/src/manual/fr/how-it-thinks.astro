@@ -1,0 +1,207 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    Une simulation de ville est la caricature d'une ville : elle retient quelques causes, les dessine en plus grand que nature et laisse de côté le reste.
+    Ce chapitre dit ce que le jeu suppose, comment vous pouvez le voir, où il exagère exprès et quel interrupteur change cela. Une fois les
+    suppositions connues, vous pouvez vous en servir, et les discuter.
+  </p>
+
+  <p>
+    Les interrupteurs sont les règles du <a href={manual('/modern-mode/')}>mode moderne</a> : <em>Options → Mode de jeu → Règles…</em>.
+    Lorsqu'une règle est citée ici, une ville classique ou une ville dont la règle est désactivée se comporte comme le jeu d'origine. L'indicateur
+    de demande dit ce qui freine une demande, les messages nomment la cause d'une catastrophe et, en mode moderne, le jeu vous avertit avant que
+    l'électricité, l'argent, la criminalité ou la pollution ne deviennent un problème : vous pouvez donc vérifier une bonne partie de ce chapitre en jouant.
+  </p>
+
+  <nav class="contents" aria-label="Dans ce chapitre">
+    <h2>Dans ce chapitre</h2>
+    <ul>
+      <li><a href="#people">Pourquoi les gens arrivent ou partent</a></li>
+      <li><a href="#outside">Le monde extérieur</a></li>
+      <li><a href="#taxes">Impôts</a></li>
+      <li><a href="#boom-and-slump">Essor et repli</a></li>
+      <li><a href="#housing">Une pénurie de logements est une bonne nouvelle</a></li>
+      <li><a href="#trips">Trajets, routes et voies ferrées</a></li>
+      <li><a href="#land-value">Ce qui donne de la valeur au terrain</a></li>
+      <li><a href="#pollution">Pollution</a></li>
+      <li><a href="#services">Postes de police et casernes de pompiers</a></li>
+      <li><a href="#nuclear">Énergie nucléaire</a></li>
+      <li><a href="#seaport">Le port maritime</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Pourquoi les gens arrivent ou partent</h2>
+  <p>
+    <strong>Supposition :</strong> les gens viennent pour travailler. La demande de logements compare les emplois de vos commerces et usines avec les
+    habitants de la ville, ajoute quelques naissances et tient compte du taux d'imposition. Les emplois dépendent à leur tour des habitants :
+    les usines ont besoin d'ouvriers et les commerces de clients.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> ne construisez que des logements et leur demande baisse ; ajoutez des usines et des commerces et elle monte. Une seule
+    chose manquante freine tout le reste. Une zone sans courant, ou dont les trajets ne mènent nulle part, ne grandit pas, si forte que soit la
+    demande, et sans stade, aéroport ou port maritime une ville assez grande cesse de grandir dans ce type de zone.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Le travail attire bien les gens en ville, mais les vraies personnes déménagent aussi pour les écoles, la famille et cent
+    autres raisons. <strong>Interrupteurs :</strong> <em>De bons services allègent l’impôt</em> permet à une ville dotée d'un poste de police, d'une
+    caserne et des deux services entièrement financés de compter son taux d'imposition un point plus bas. <em>Les zones ont besoin d’une route</em>
+    et <em>Les trajets ont besoin d’un but</em> font compter plus strictement la liaison manquante.
+  </p>
+  <p>
+    Ces idées, comme celles sur les impôts et le logement plus bas, suivent <em>Urban Dynamics</em> (1969) de Jay W. Forrester, un modèle
+    informatique de ville dont sont issues les premières simulations de ville.
+  </p>
+
+  <h2 id="outside">Le monde extérieur</h2>
+  <p>
+    <strong>Supposition :</strong> au-delà de la carte, il y a une réserve sans fin de nouveaux arrivants et d'acheteurs pour les produits de vos usines.
+    Il n'y a ni banlieues ni villes voisines, et personne ne fait la navette : seuls comptent les emplois à l'intérieur de la ville.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> ajoutez des emplois et les gens viendront, quelle que soit déjà la taille de la ville. Les usines ne manquent
+    jamais d'acheteurs, seulement d'ouvriers. Les commerces vivent surtout des habitants de votre propre ville.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Non, c'est une forte simplification : une vraie ville est en concurrence avec les lieux qui l'entourent.
+    <strong>Interrupteur :</strong> <em>Les ports maritimes dopent l’industrie, les aéroports le commerce</em> laisse entrer un peu de commerce venu d'ailleurs.
+  </p>
+
+  <h2 id="taxes">Impôts</h2>
+  <p>
+    <strong>Supposition :</strong> un taux d'imposition élevé tient les gens et les entreprises à distance, un taux bas les attire, et le même taux
+    pèse de la même façon sur tous les types de zones.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> augmentez le taux et vous percevez davantage au prochain budget, mais la demande commence aussitôt à baisser : moins
+    de nouveaux arrivants, et les budgets suivants ont moins d'habitants à imposer. Le <a href={manual('/mechanics/#taxes')}>tableau des impôts</a>
+    montre la force de cette pression à chaque taux et difficulté. Les citoyens se plaignent aussi des impôts dans l'évaluation.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Le sens est plausible ; la rapidité et l'ampleur sont exagérées pour que vous les sentiez.
+    <strong>Interrupteurs :</strong> avec <em>Les habitants acceptent des impôts justes</em>, ils ne se plaignent que dans la mesure où le taux freine
+    réellement la ville, pas simplement pour chaque point. <em>De bons services allègent l’impôt</em> adoucit la pression, comme ci-dessus.
+  </p>
+
+  <h2 id="boom-and-slump">Essor et repli</h2>
+  <p>
+    <strong>Supposition :</strong> la demande a une limite haute et une limite basse, si bien que la même mesure n'a pas toujours le même effet.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> tant que la barre des logements est déjà au plus haut, une baisse d'impôts n'y ajoute rien et ne fait que vous
+    coûter de l'argent. Quand la barre est basse, la même baisse peut renverser la tendance. Regardez l'indicateur de demande avant d'agir.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Le moment compte aussi dans les vraies villes, mais ici les limites sont des murs.
+    <strong>Interrupteur :</strong> <em>La demande se retourne vite</em> fait évoluer une demande trois fois plus vite quand elle revient vers zéro.
+  </p>
+
+  <h2 id="housing">Une pénurie de logements est une bonne nouvelle</h2>
+  <p>
+    <strong>Supposition :</strong> des gens qui veulent vivre dans votre ville et ne trouvent pas de logement sont un problème, et aussi le signe que
+    la ville est attrayante.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> l'évaluation cite <em>Pénurie de logements</em> parmi les problèmes quand la demande de logements est forte.
+    Une ville animée et prospère peut l'afficher, pas une ville en repli. Créez plus de zones résidentielles et la plainte s'efface.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Dans l'ensemble, même si une vraie pénurie fait aussi monter les loyers, que le jeu n'a pas.
+    <strong>Interrupteur :</strong> c'est la règle <em>Les plaintes de logement suivent la demande de logements</em>. Sans elle, la plainte porte sur
+    le prix de l'immobilier et suit la valeur du terrain.
+  </p>
+
+  <h2 id="trips">Trajets, routes et voies ferrées</h2>
+  <p>
+    <strong>Supposition :</strong> une zone a besoin d'un chemin vers un lieu où elle peut se rendre. Les trajets laissent de la circulation sur les
+    routes, et les voies ferrées transportent les mêmes trajets sans embouteillage.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> avec les règles d'origine, un trajet choisit son chemin en grande partie au hasard : plus de rues latérales peuvent
+    même l'égarer. Une voie ferrée coûte deux fois plus qu'une route à la construction et à l'entretien, mais n'affiche jamais d'embouteillage.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Aucun conducteur n'erre au hasard, et les vrais trains se remplissent. <strong>Interrupteurs :</strong> <em>Les trajets
+    suivent l’itinéraire le moins coûteux</em> envoie les trajets droit à destination. <em>Les trajets évitent les routes encombrées</em> rend une
+    route fréquentée plus coûteuse, si bien qu'une seconde route capte alors une partie du trafic. <em>Les trajets partent de chaque route
+    voisine</em> permet à une nouvelle rue de soulager une rue embouteillée. <em>Les lignes ferrées ont une capacité</em> laisse les rails se
+    remplir, et <em>Les voies ferrées très fréquentées polluent</em> en fait des voisines désagréables.
+  </p>
+
+  <h2 id="land-value">Ce qui donne de la valeur au terrain</h2>
+  <p>
+    <strong>Supposition :</strong> le terrain vaut le plus au centre de la ville, davantage près de l'eau, des arbres et des parcs, et moins là où il y a
+    de la pollution ou beaucoup de criminalité. Les logements poussent le mieux où la valeur est haute et l'air propre, et les commerces aiment le centre.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> le calque <em>Valeur du terrain</em> est le plus clair autour du centre de vos zones et s'estompe vers l'extérieur. Un parc
+    ou une rivière augmente la valeur alentour. Un second quartier éloigné reste bon marché avec les règles d'origine, si animé soit-il.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Un centre unique est une vieille image de la ville ; beaucoup en ont plusieurs. <strong>Interrupteurs :</strong>
+    <em>Les quartiers bâtis forment leurs propres petits centres</em> permet à un grand second quartier de prendre de la valeur, moins toutefois que
+    le vrai centre. <em>Le centre-ville se déplace lentement quand un nouveau quartier apparaît</em> empêche le centre de sauter.
+    <em>Les fontaines augmentent la valeur du terrain comme les autres parcs</em> et <em>Les hôpitaux, églises et stades augmentent la valeur du
+    terrain autour d'eux</em> élargissent ce qui compte. <em>Maisons et commerces à l’image du quartier</em> ne change que les images des bâtiments.
+  </p>
+
+  <h2 id="pollution">Pollution</h2>
+  <p>
+    <strong>Supposition :</strong> la saleté vient des usines, des centrales à charbon, des routes fréquentées, des incendies et du sol radioactif, se
+    répand aux alentours et s'atténue avec la distance. Aucun vent ni aucune rivière ne l'emporte.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> le calque <em>Pollution</em> montre un nuage autour de chaque source. Une ville très polluée attire un monstre, ce qui
+    relève du pur amusement et non de la science.
+  </p>
+  <p>
+    <strong>Interrupteurs :</strong> <em>La pollution diminue progressivement avec la distance</em> donne des nuages ronds et doux. <em>Les bois et les
+    parcs filtrent la pollution</em> permet aux bois de retirer la saleté de l'air, et aux parcs deux fois plus. <em>La pollution compte là où l’on
+    habite</em> fait que les citoyens se plaignent de l'air chez eux, pas sur des terrains vides.
+  </p>
+
+  <h2 id="services">Postes de police et casernes de pompiers</h2>
+  <p>
+    <strong>Supposition :</strong> la criminalité grandit là où le terrain est bon marché et surpeuplé, et un poste de police la réduit par sa seule
+    présence. Une caserne protège ses alentours de la même façon.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> les calques <em>Couverture policière</em> et <em>Couverture incendie</em> montrent des zones rondes. Un poste sans courant
+    ou sans route, ou avec moins d'argent qu'il n'en demande, protège moins.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Non, la criminalité a bien d'autres causes. <strong>Interrupteurs :</strong> <em>Les postes protègent le long des
+    routes</em> fait voyager la protection le long de vos routes, et la carte marque les routes qu'un nouveau poste atteindrait.
+    <em>Le chômage augmente la criminalité</em> ajoute une cause.
+  </p>
+
+  <h2 id="nuclear">Énergie nucléaire</h2>
+  <p>
+    <strong>Supposition :</strong> une centrale nucléaire donne beaucoup de courant propre et peut, très rarement, fondre et laisser un sol radioactif.
+    Plus la difficulté est élevée, plus c'est probable.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> quand les catastrophes sont activées, toute centrale nucléaire peut un jour exploser.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Fortement exagéré pour le drame. <strong>Interrupteurs :</strong> <em>Une centrale nucléaire bien couverte ne fond pas
+    par hasard</em> récompense une caserne proche, et <em>Le bulldozer dépollue un terrain radioactif à prix élevé</em> vous permet de réparer les
+    dégâts.
+  </p>
+
+  <h2 id="seaport">Le port maritime</h2>
+  <p>
+    <strong>Supposition :</strong> une grande industrie a besoin d'un port pour continuer à grandir.
+  </p>
+  <p>
+    <strong>Dans le jeu :</strong> sans port maritime, la demande d'industrie cesse de monter dans une grande ville. Avec les règles d'origine, le port
+    fonctionne n'importe où, même loin de l'eau.
+  </p>
+  <p>
+    <strong>Réaliste ?</strong> Un port maritime sans mer ne l'est pas. <strong>Interrupteur :</strong> avec <em>Seuls les ports au bord de l’eau
+    apportent du commerce</em>, un port dans les terres laisse encore grandir l'industrie mais n'apporte aucun commerce en plus ; un port au bord de
+    l'eau, si.
+  </p>

@@ -15,6 +15,10 @@ public enum ZoneCause {
   NO_DEMAND,
   /** The seaport touches no water, so no ship reaches it and it brings no trade. */
   PORT_WITHOUT_WATER,
+  /** The commercial zone is as large as its land value allows. */
+  LAND_VALUE_LIMITS_SIZE,
+  /** The eight houses wait for a denser neighborhood before they become a block. */
+  SPARSE_NEIGHBORHOOD,
   /** The roads around the place are jammed. */
   HEAVY_TRAFFIC,
   /** Industrial zones pollute the place. */

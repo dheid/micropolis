@@ -83,6 +83,7 @@ const manual = (path) => manualPath(lang, path);
     El pequeño medidor de la barra de estado muestra tres barras con la demanda de zonas residenciales, comerciales e industriales. Una barra por encima de la
     mitad significa que la gente quiere más de ese tipo; una barra por debajo, que ya hay demasiado. Las zonas crecen donde la demanda es
     alta, así que te dice qué zonificar a continuación; al hacer clic se abre la evaluación. Por qué sube o baja la demanda se explica en <a href={manual('/mechanics/#zones-and-demand')}>zonas y demanda</a>.
+    En una ciudad moderna, el medidor dice además qué frena una demanda baja y qué hacer, o que ya se está recuperando: pasa el puntero por encima, llévale el foco o haz clic; Esc cierra la explicación.
   </p>
 
   <h2 id="map-and-overlays">El mapa y las capas</h2>
@@ -142,6 +143,7 @@ const manual = (path) => manualPath(lang, path);
     La evaluación es el veredicto de los ciudadanos y se actualiza una vez al año. <em>Opinión pública</em> muestra cuántos de ellos piensan que
     haces un buen trabajo y cuáles son los peores problemas, <em>Estadísticas</em> muestra la población, la migración neta, el valor estimado, la categoría
     de la ciudad y la dificultad, y la puntuación de la ciudad va de 0 a 1000. Cómo se compone está en <a href={manual('/mechanics/#evaluation')}>evaluación y categorías de ciudad</a>.
+    En el modo moderno, un número con una flecha junto a cada problema muestra cuántos puntos porcentuales ha cambiado su parte desde el año pasado; una flecha hacia arriba significa más votos, así que el problema crece.
   </p>
   <figure>
     <Picture
@@ -160,7 +162,10 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Los gráficos bajo el mapa muestran la historia de la ciudad. Seis botones activan y desactivan curvas: población residencial, comercial e
     industrial, flujo de caja, delincuencia y contaminación. Otros dos botones eligen entre los últimos 10 años y los últimos
-    120 años.
+    120 años. En el modo moderno, otros dos botones muestran el tráfico y el consumo eléctrico: qué parte de lo que pueden suministrar sus centrales consume una red, con el 100 % arriba del todo.
+  </p>
+  <p>
+    En el modo moderno, los gráficos marcan además los momentos de la crónica: una línea fina en su momento con un triángulo para una catástrofe, un cuadrado para una decisión, como un cambio de impuestos, y un círculo para un hito o un problema resuelto. Una lista los nombra con sus fechas, los más recientes primero. Está bajo el gráfico o, donde los gráficos son bajos, se abre con el botón «Momentos marcados» y se cierra con Esc o un clic fuera. Se llega a ella con Tab y se recorre con las flechas, Inicio y Fin.
   </p>
   <figure>
     <Picture

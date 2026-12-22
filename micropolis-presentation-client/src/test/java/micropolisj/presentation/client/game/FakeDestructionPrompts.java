@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import lombok.Setter;
 import micropolisj.gameplay.Disaster;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
 
 /**
@@ -20,7 +21,7 @@ final class FakeDestructionPrompts implements DestructionPrompts {
   }
 
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     return CompletableFuture.completedStage(true);
   }
 

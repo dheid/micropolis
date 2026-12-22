@@ -49,10 +49,37 @@ public enum StateLayout {
   COASTAL_SEAPORTS(11),
 
   /** Adds the traffic of the rails, which shared the cells of the roads before. */
-  RAIL_TRAFFIC(12);
+  RAIL_TRAFFIC(12),
+
+  /** Adds the capacity and the use of the power plants (#1286). */
+  POWER_SUPPLY(13),
+
+  /** Adds what holds the demand of each zone kind back (#1292). */
+  DEMAND_BRAKES(14),
+
+  /** Adds the series of the power use in the history of the city (#1288). */
+  POWER_HISTORY(15),
+
+  /** Adds the votes on the problems of the evaluation before the latest one (#1294). */
+  EARLIER_VOTES(16),
+
+  /** Adds what besides the problems cost the score the most points (#1381). */
+  GREATEST_LOSS(17),
+
+  /** Adds the tax rate, workplaces and homes of the year a problem of the city appeared (#1317). */
+  PROBLEM_GROWTH(18),
+
+  /** Adds the tax rate of the year before, which the chronicle compares with (#1296). */
+  TAX_RATE(19),
+
+  /** Adds when the last disaster struck by chance (#1300). */
+  DISASTER_RESPITE(20),
+
+  /** Adds the counts of the zones with and without power, which tell an outage (#1400). */
+  ZONE_POWER_COUNTS(21);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = RAIL_TRAFFIC;
+  public static final StateLayout CURRENT = ZONE_POWER_COUNTS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

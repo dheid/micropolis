@@ -11,7 +11,7 @@ import micropolisj.gameplay.statistics.History;
 
 /**
  * The section {@code TRAF}, which keeps the traffic history of a city: one unsigned byte for each
- * of the 240 values of the series, the oldest first. The classic layout has no room for it.
+ * of the 240 values of the series, the newest first. The classic layout has no room for it.
  */
 final class TrafficHistorySection {
 

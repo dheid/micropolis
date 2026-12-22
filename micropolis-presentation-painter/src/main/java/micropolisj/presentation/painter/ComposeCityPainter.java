@@ -12,6 +12,7 @@ import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.query.ZoneAnswer;
 import micropolisj.presentation.client.query.ZoneQueryBoard;
 import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.compose.picture.MapSection;
 import micropolisj.presentation.compose.picture.PlaytestPictures;
 import micropolisj.presentation.playtest.picture.CityPainter;
@@ -47,7 +48,7 @@ public final class ComposeCityPainter implements CityPainter {
       case EVALUATION -> evaluation(city, locale);
       case GRAPHS -> graphs(city, locale);
       case ZONE -> zone(city, request, locale);
-      case MESSAGES -> messages(request, locale);
+      case MESSAGES -> messages(city, request, locale);
     };
   }
 
@@ -76,6 +77,7 @@ public final class ComposeCityPainter implements CityPainter {
     GraphBoard board =
         new GraphBoard(
             city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
+    board.setHousingWording(HousingWording.forCity(city::getSettings));
     try {
       return PlaytestPictures.graphs(board, locale);
     } finally {
@@ -96,8 +98,8 @@ public final class ComposeCityPainter implements CityPainter {
         city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale);
   }
 
-  private static byte[] messages(PictureRequest request, Locale locale) {
-    MessageLog log = new MessageLog();
+  private static byte[] messages(City city, PictureRequest request, Locale locale) {
+    MessageLog log = new MessageLog(HousingWording.forCity(city::getSettings));
     request.messages().forEach(message -> log.appendCityMessage(message, null));
     return PlaytestPictures.messages(log, locale);
   }

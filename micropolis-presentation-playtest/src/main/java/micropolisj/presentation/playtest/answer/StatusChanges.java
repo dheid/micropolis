@@ -10,6 +10,7 @@ record StatusChanges(
     @Nullable Integer funds,
     @Nullable Integer population,
     @Nullable ByZone demand,
+    @Nullable BrakesByZone demandBrakes,
     @Nullable List<String> problems,
     @Nullable Integer unpowered,
     @Nullable ScenarioStatus scenario) {}

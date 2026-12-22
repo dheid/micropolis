@@ -1,9 +1,11 @@
 package micropolisj.presentation.client.tool;
 
+import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.gameplay.tool.SiteNeed;
 import micropolisj.gameplay.tool.ToolPreview;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +22,35 @@ public interface ToolMapView {
    * @param tool the tool that is used, or {@code null} where none is selected
    * @param blocked the tiles of the area that keep the tool from building
    */
-  void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked);
+  default void showCursor(CityRect area, @Nullable MicropolisTool tool, Set<CityLocation> blocked) {
+    showCursor(area, tool, blocked, ImmutableSet.of());
+  }
+
+  /**
+   * Marks the tiles the tool covers, like {@link #showCursor(CityRect, MicropolisTool, Set)}, and
+   * what a zone built there would lack.
+   *
+   * @param missing what the zone would lack, empty where no zone is about to be built
+   */
+  void showCursor(
+      CityRect area,
+      @Nullable MicropolisTool tool,
+      Set<CityLocation> blocked,
+      Set<SiteNeed> missing);
+
+  /**
+   * Removes what {@link #showCursor} told about the lacks of a zone, as another tool is taken up.
+   */
+  default void hideNeeds() {
+    // a view that keeps no cursor has nothing to remove
+  }
+
+  /**
+   * Marks the roads that the station the player is about to build would reach.
+   *
+   * @param roads the reached road tiles, empty where no station is about to be built
+   */
+  void showReach(Set<CityLocation> roads);
 
   /** Removes the cursor. */
   void hideCursor();

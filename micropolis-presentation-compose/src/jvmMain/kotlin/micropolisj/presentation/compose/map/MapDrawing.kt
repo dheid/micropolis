@@ -49,6 +49,9 @@ import micropolisj.presentation.compose.light.drawWaterMirror
 import micropolisj.presentation.compose.motion.drawFireGlow
 import micropolisj.presentation.compose.motion.drawPreviewGlow
 import micropolisj.presentation.compose.motion.drawRadiationGlow
+import micropolisj.presentation.compose.roadsign.drawRoadSign
+import micropolisj.presentation.compose.roadsign.drawSiteSigns
+import micropolisj.presentation.compose.route.drawReach
 import micropolisj.presentation.compose.route.drawRoute
 
 /** The planned tile where nothing is planned. */
@@ -89,8 +92,10 @@ internal fun DrawScope.drawMap(scene: MapScene, pictures: MapPictures, pixelScal
     drawPreview(scene, pictures)
     drawMovers(scene, pictures)
     drawHighClouds(scene)
+    drawRoadSigns(scene)
+    drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
-    drawNotes(scene)
+    drawNotes(scene, pictures)
   }
 }
 
@@ -122,8 +127,10 @@ internal fun DrawScope.drawMapGround(scene: MapScene, pictures: MapPictures, pix
 internal fun DrawScope.drawMapMarks(scene: MapScene, pictures: MapPictures, pixelScale: Float) {
   inMapPixels(scene, pixelScale) {
     drawPreview(scene, pictures)
+    drawRoadSigns(scene)
+    drawReach(scene, shownPart(scene, pixelScale))
     drawRoute(scene)
-    drawNotes(scene)
+    drawNotes(scene, pictures)
   }
 }
 
@@ -163,17 +170,51 @@ private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures) {
   )
 }
 
+// over the sprites and the clouds, under the reach and the route
+private fun DrawScope.drawRoadSigns(scene: MapScene) {
+  for (zone in scene.roadlessZones) {
+    drawRoadSign(zone, scene.tileSize)
+  }
+}
+
+// under the route; the shown part is in pixels of the sheets
+private fun DrawScope.drawReach(scene: MapScene, shown: IntRect) {
+  if (scene.reach.isEmpty()) return
+  val tiles =
+    IntRect(
+      shown.left / SHEET_TILE,
+      shown.top / SHEET_TILE,
+      shown.right / SHEET_TILE + 1,
+      shown.bottom / SHEET_TILE + 1,
+    )
+  drawReach(scene.reach, scene.tileSize, scene.markColor, tiles)
+}
+
 // over the sprites and the clouds, under the chalk; without an open query card it costs nothing
 private fun DrawScope.drawRoute(scene: MapScene) {
   val route = scene.route ?: return
-  drawRoute(route, scene.tileSize, scene.routeColor)
+  drawRoute(route, scene.tileSize, scene.markColor)
 }
 
-private fun DrawScope.drawNotes(scene: MapScene) {
+private fun DrawScope.drawNotes(scene: MapScene, pictures: MapPictures) {
   drawChalk(scene.chalk, scene.tileSize)
   scene.cursor?.let { drawCursor(it, scene.tileSize) }
   if (scene.previewGlow) {
     scene.cursor?.let { drawPreviewGlow(it, scene.tileSize, scene.previewMillis) }
+  }
+  scene.cursor?.let { drawNeeds(it, scene, pictures) }
+}
+
+// inside the frame of the cursor, over its fill and glow
+private fun DrawScope.drawNeeds(cursor: ToolMark, scene: MapScene, pictures: MapPictures) {
+  val tile = scene.tileSize
+  drawSiteSigns(cursor, tile) { at ->
+    drawPixels(
+      pictures.ghosts.of(TileConstants.LIGHTNINGBOLT.code),
+      scene.scaling,
+      dstOffset = IntOffset(at.x * tile, at.y * tile),
+      dstSize = IntSize(tile, tile),
+    )
   }
 }
 

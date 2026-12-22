@@ -8,11 +8,13 @@
 
 package micropolisj.presentation.client.notification;
 
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import java.util.function.Predicate;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.text.LocalizedBundle;
 import org.jspecify.annotations.Nullable;
 
@@ -22,6 +24,8 @@ public final class NotificationModel {
 
   /** The markup of the texts that starts a new line. */
   private static final String LINE_BREAK = "<br>";
+
+  private static final String PARAGRAPH = "\n\n";
 
   private NotificationModel() {}
 
@@ -34,9 +38,32 @@ public final class NotificationModel {
 
   /** The notice of a message, with the place it happened or null for a message without one. */
   public static Notice ofMessage(MicropolisMessage message, @Nullable CityLocation place) {
-    String detail = MESSAGE_STRINGS.getString(message.name() + ".detail").replace(LINE_BREAK, "\n");
+    return ofMessage(message, place, HousingWording.costs());
+  }
+
+  /** The notice of a message, in the words about the housing problem of {@code housing}. */
+  static Notice ofMessage(
+      MicropolisMessage message, @Nullable CityLocation place, HousingWording housing) {
+    String key = housing.keyFor(message.name());
+    String detail = MESSAGE_STRINGS.getString(key + ".detail").replace(LINE_BREAK, "\n");
     return new Notice(
-        MESSAGE_STRINGS.getString(message.name() + ".title"), detail, kindOf(message), place, "");
+        MESSAGE_STRINGS.getString(key + ".title"), detail, kindOf(message), place, "");
+  }
+
+  /** The notice of a power outage that left so many zones dark. */
+  static Notice ofPowerOutage(@Nullable CityLocation place, int darkZones) {
+    Notice notice = ofMessage(MicropolisMessage.ZONES_LOST_POWER, place);
+    if (darkZones == 0) {
+      return notice;
+    }
+    String count =
+        MessageFormat.format(MESSAGE_STRINGS.getString("ZONES_LOST_POWER.count"), darkZones);
+    return new Notice(
+        notice.title(),
+        count + PARAGRAPH + notice.detail(),
+        notice.kind(),
+        notice.location(),
+        notice.link());
   }
 
   static NoticeKind kindOf(MicropolisMessage message) {

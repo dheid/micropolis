@@ -20,13 +20,19 @@ import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.power.PlantCount;
 import micropolisj.gameplay.power.PlantFinder;
+import micropolisj.gameplay.power.PowerLossNotice;
+import micropolisj.gameplay.power.PowerTally;
 import micropolisj.gameplay.power.SeparateGrids;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
+import micropolisj.gameplay.view.PowerSupply;
 
 /** Distributes the power of the plants along the conducting tiles. */
-public final class PowerGrid implements Checkpointed {
+public final class PowerGrid implements Checkpointed, PowerSupply {
+  private final PowerTally tally = new PowerTally();
   private static final int NORTH = 0;
   private static final int STAY = 4;
 
@@ -45,6 +51,9 @@ public final class PowerGrid implements Checkpointed {
   private final boolean[][] powered;
 
   @Getter private final List<CityLocation> plants = new ArrayList<>();
+
+  /** Says when zones lose their power. */
+  @Getter private final PowerLossNotice lossNotice;
 
   /**
    * The places in {@link #plants} that {@link #addPlant} added, so that a repeated scan adds none.
@@ -78,6 +87,8 @@ public final class PowerGrid implements Checkpointed {
     branches = new int[map.getHeight() * map.getWidth() + 1];
     nearestWalk = new NearestPowerWalk(map);
     separateGrids = new SeparateGrids(map);
+    lossNotice =
+        new PowerLossNotice(map, events, () -> settings.getOptions().mode() == GameMode.MODERN);
   }
 
   /** Distributes the power of the counted plants and reports a brownout if it does not suffice. */
@@ -124,6 +135,21 @@ public final class PowerGrid implements Checkpointed {
     scan();
   }
 
+  @Override
+  public int getPowerCapacity() {
+    return tally.getPowerCapacity();
+  }
+
+  @Override
+  public int getPowerUse() {
+    return tally.getPowerUse();
+  }
+
+  @Override
+  public int getPowerUsePercent() {
+    return tally.getPowerUsePercent();
+  }
+
   boolean isPowered(int x, int y) {
     return powered[y][x];
   }
@@ -154,15 +180,20 @@ public final class PowerGrid implements Checkpointed {
     // not the number of powerplants connected to your map.
     int left = capacity;
     branchCount = 0;
+    tally.clear();
 
     if (settings.has(CityRule.NEAREST_POWER_FIRST)) {
       if (!settings.has(CityRule.SEPARATE_POWER_GRIDS)) {
-        return nearestWalk.walk(fromPlants, marks, powered, left) >= 0;
+        left = nearestWalk.walk(fromPlants, marks, powered, capacity);
+        tally.add(capacity, left);
+        return left >= 0;
       }
       boolean enough = true;
       while (!fromPlants.isEmpty()) {
         int gridCapacity = separateGrids.takeFirstGrid(fromPlants, marks, gridPlants);
-        enough &= nearestWalk.walk(gridPlants, marks, powered, gridCapacity) >= 0;
+        int gridLeft = nearestWalk.walk(gridPlants, marks, powered, gridCapacity);
+        tally.add(gridCapacity, gridLeft);
+        enough &= gridLeft >= 0;
       }
       return enough;
     }
@@ -172,6 +203,7 @@ public final class PowerGrid implements Checkpointed {
     while (left >= 0 && (branchCount > 0 || !fromPlants.isEmpty())) {
       left = followNext(left, marks, fromPlants);
     }
+    tally.add(capacity, left);
     return left >= 0;
   }
 
@@ -221,6 +253,11 @@ public final class PowerGrid implements Checkpointed {
       }
     } while (connections != 0);
     return left;
+  }
+
+  /** The capacity and the use, which checkpoints of earlier layouts do not hold. */
+  public void syncSupply(StateCursor state) {
+    state.since(StateLayout.POWER_SUPPLY, tally, tally::clear);
   }
 
   /** What the last scan powered and the plants the map scan has found since. */

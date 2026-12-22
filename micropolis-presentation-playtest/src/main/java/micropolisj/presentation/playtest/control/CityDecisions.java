@@ -1,11 +1,11 @@
 package micropolisj.presentation.playtest.control;
 
-import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityOption;
-import micropolisj.presentation.playtest.answer.Department;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.DifficultyChange;
 import micropolisj.presentation.playtest.answer.SettingChange;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
+import micropolisj.presentation.playtest.answer.budget.Department;
 import micropolisj.presentation.playtest.answer.loan.LoanOutcome;
 import micropolisj.presentation.playtest.protocol.CommandException;
 

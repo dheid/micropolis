@@ -83,6 +83,7 @@ const manual = (path) => manualPath(lang, path);
     Das kleine Messgerät in der Statusleiste zeigt drei Balken für die Nachfrage nach Wohn-, Büro- und Industriegebieten. Ein Balken über der
     Mitte heißt, dass die Menschen mehr von dieser Art wollen, ein Balken darunter heißt, dass es davon zu viel gibt. Gebiete wachsen dort, wo die Nachfrage
     hoch ist, sie sagt dir also, was du als Nächstes ausweisen solltest; ein Klick darauf öffnet die Bewertung. Warum die Nachfrage steigt oder fällt, steht unter <a href={manual('/mechanics/#zones-and-demand')}>Gebiete und Nachfrage</a>.
+    In einer modernen Stadt sagt die Anzeige auch, was eine niedrige Nachfrage bremst und was du tun kannst, oder dass sie sich schon erholt: Zeige darauf, setze den Fokus darauf oder klicke sie an; Esc schließt die Erklärung.
   </p>
 
   <h2 id="map-and-overlays">Die Karte und die Einblendungen</h2>
@@ -142,6 +143,7 @@ const manual = (path) => manualPath(lang, path);
     Die Bewertung ist das Urteil der Einwohner und wird einmal im Jahr aktualisiert. <em>Öffentliche Meinung</em> zeigt, wie viele von ihnen finden, dass du
     gute Arbeit leistest, und was die schlimmsten Probleme sind, <em>Statistik</em> zeigt Bevölkerung, Nettozuwanderung, Schätzwert, die Kategorie
     der Stadt und den Schwierigkeitsgrad, und die Stadtbewertung reicht von 0 bis 1000. Wie sie sich zusammensetzt, steht unter <a href={manual('/mechanics/#evaluation')}>Bewertung und Stadtklassen</a>.
+    Im modernen Modus zeigt eine Zahl mit Pfeil neben jedem Problem, um wie viele Prozentpunkte sich sein Anteil seit dem Vorjahr geändert hat; ein Pfeil nach oben heißt mehr Stimmen, das Problem wächst also.
   </p>
   <figure>
     <Picture
@@ -160,7 +162,10 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Die Diagramme unter der Karte zeigen die Geschichte der Stadt. Sechs Knöpfe schalten Kurven ein und aus: die Bevölkerung der Wohn-, Büro- und
     Industriegebiete, Geldfluss, Kriminalität und Luftverschmutzung. Zwei weitere Knöpfe wählen zwischen den letzten 10 Jahren und den letzten
-    120 Jahren.
+    120 Jahren. Im modernen Modus zeigen zwei weitere Knöpfe den Verkehr und den Stromverbrauch: welchen Teil dessen, was seine Kraftwerke liefern können, ein Netz verbraucht, mit 100 % ganz oben.
+  </p>
+  <p>
+    Im modernen Modus markieren die Diagramme außerdem die Ereignisse der Chronik: eine dünne Linie zum jeweiligen Zeitpunkt, darüber ein Dreieck für eine Katastrophe, ein Quadrat für eine Entscheidung wie eine Steueränderung und ein Kreis für einen Meilenstein oder ein gelöstes Problem. Eine Liste nennt sie mit ihrem Datum, das neueste zuerst. Sie steht unter dem Diagramm oder öffnet sich, wo die Diagramme niedrig sind, mit dem Knopf „Markierte Ereignisse“ und schließt sich mit Esc oder einem Klick daneben. Mit Tab erreicht man sie, und mit den Pfeiltasten, Pos1 und Ende geht man sie durch.
   </p>
   <figure>
     <Picture

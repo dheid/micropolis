@@ -22,7 +22,7 @@ class ScoreAssessmentTest {
             () -> 0,
             () -> 0,
             rules::contains);
-    return ScoreAssessment.assess(city, new ProblemSurvey(), 500, deltaCityPop);
+    return ScoreAssessment.assess(city, new ProblemSurvey(), 500, deltaCityPop).score();
   }
 
   @Test

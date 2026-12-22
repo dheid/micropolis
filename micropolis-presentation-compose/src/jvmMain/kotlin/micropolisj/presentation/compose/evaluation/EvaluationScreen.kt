@@ -63,6 +63,8 @@ internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
     for (problem in reading.problems.take(SHOWN_PROBLEMS)) {
       ProblemEntry(problem)
     }
+    reading.scoreLoss?.let { Text(it, style = MicropolisTheme.type.caption) }
+    reading.hint?.let { Text(it) }
     Heading(guiText("statistics-head"))
     Entry(guiText("stats-population"), reading.population)
     Entry(guiText("stats-net-migration"), reading.migration)
@@ -156,6 +158,8 @@ private data class EvaluationReading(
   val hasOpinion: Boolean,
   val no: String,
   val problems: List<ProblemRow>,
+  val scoreLoss: String?,
+  val hint: String?,
   val population: String,
   val migration: String,
   val assessedValue: String,
@@ -172,6 +176,8 @@ private data class EvaluationReading(
         hasOpinion = model.hasOpinion(),
         no = model.noText,
         problems = model.problems,
+        scoreLoss = model.scoreLossText.orElse(null),
+        hint = model.hint.orElse(null),
         population = model.populationText,
         migration = model.migrationText,
         assessedValue = model.assessedValueText,
@@ -197,5 +203,6 @@ private class RedrawOnEvaluation(private val changed: () -> Unit) : CityListener
 
   override fun fundsChanged() = Unit
 
-  override fun optionsChanged() = Unit
+  // the words about the housing problem follow a rule
+  override fun optionsChanged() = changed()
 }

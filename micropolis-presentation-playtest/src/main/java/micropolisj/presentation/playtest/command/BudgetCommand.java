@@ -1,6 +1,6 @@
 package micropolisj.presentation.playtest.command;
 
-import micropolisj.presentation.playtest.answer.BudgetReport;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** Asks for the budget. */

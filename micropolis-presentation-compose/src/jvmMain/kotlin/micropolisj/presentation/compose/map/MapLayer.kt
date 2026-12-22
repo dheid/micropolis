@@ -142,6 +142,10 @@ internal class MapLayer(
   /** How hot each place is, as the picture the heat haze reads (#1221). */
   val heat = HeatPicture(city.tiles())
 
+  /** Counts the changes after which a zone may have gained or lost a road. */
+  var zonesVersion: Int by mutableIntStateOf(0)
+    private set
+
   /** Counts the moves of the sprites, so that the map draws them again. */
   var spritesVersion: Int by mutableIntStateOf(0)
     private set
@@ -285,6 +289,7 @@ internal class MapLayer(
   }
 
   override fun tileChanged(xpos: Int, ypos: Int) {
+    zonesVersion++
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
     onTileChanged(xpos, ypos)
@@ -348,6 +353,7 @@ internal class MapLayer(
   }
 
   override fun wholeMapChanged() {
+    zonesVersion++
     tiles.restartAll()
     steps.reset()
     drawAll()
@@ -360,6 +366,7 @@ internal class MapLayer(
   }
 
   override fun mapOverlayDataChanged() {
+    zonesVersion++
     overlaysVersion++
   }
 

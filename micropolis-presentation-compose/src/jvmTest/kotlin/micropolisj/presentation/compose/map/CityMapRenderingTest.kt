@@ -34,7 +34,7 @@ class CityMapRenderingTest {
   }
 
   private fun mark(blocked: Set<CityLocation> = setOf()) =
-    ToolMark(CursorArea(5, 10, 3, 3), ToolCursorColors(GREEN, 0x6000FF00), blocked)
+    ToolMark(CursorArea(5, 10, 3, 3), ToolCursorColors(GREEN, 0x6000FF00), blocked, emptySet())
 
   @Test
   fun drawsTheTilesAndSpritesAsTheClassicMapDid() {

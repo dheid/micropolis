@@ -35,6 +35,8 @@ class PlaytestStatusTest {
         .isEqualTo(
             "{\"changes\":{\"date\":\"1900-01\",\"funds\":20000,\"population\":0,"
                 + "\"demand\":{\"residential\":0,\"commercial\":0,\"industrial\":0},"
+                + "\"demandBrakes\":"
+                + "{\"residential\":\"NONE\",\"commercial\":\"NONE\",\"industrial\":\"NONE\"},"
                 + "\"problems\":[],\"unpowered\":0}}");
   }
 

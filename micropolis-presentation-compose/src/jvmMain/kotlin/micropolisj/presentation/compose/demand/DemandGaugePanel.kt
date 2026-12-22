@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.function.BooleanSupplier
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.DemandView
 import micropolisj.gameplay.view.CityEventSource
@@ -32,8 +33,8 @@ public class DemandGaugePanel(theme: InterfaceTheme, zoom: Float) : Appearance {
   }
 
   /** Shows the demand of another city; the gauge stops listening to the previous one. */
-  public fun setCity(demand: DemandView, events: CityEventSource) {
-    shown = ShownDemand(demand, events)
+  public fun setCity(demand: DemandView, events: CityEventSource, isModern: BooleanSupplier) {
+    shown = ShownDemand(demand, events, isModern)
   }
 
   /** Runs [action] when the player clicks the gauge or presses Enter or Space on it. */

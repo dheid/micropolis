@@ -8,6 +8,8 @@
 
 package micropolisj.gameplay;
 
+import micropolisj.gameplay.view.DemandBrake;
+
 /** Read access to the demand for new zones. */
 public interface DemandView {
 
@@ -31,6 +33,15 @@ public interface DemandView {
 
   /** Industry demands a seaport, which caps the industrial valve at 0. */
   boolean isIndCap();
+
+  /** What holds the residential demand back, as of the last update of the valves. */
+  DemandBrake getResBrake();
+
+  /** What holds the commercial demand back, as of the last update of the valves. */
+  DemandBrake getComBrake();
+
+  /** What holds the industrial demand back, as of the last update of the valves. */
+  DemandBrake getIndBrake();
 
   /** The population as of the last update of the valves. */
   int getTotalPopulation();

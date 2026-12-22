@@ -15,6 +15,7 @@ import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
+import micropolisj.gameplay.overlay.GrowthLimits;
 
 /** A commercial zone. */
 final class CommercialZone extends GrowthZone {
@@ -24,8 +25,6 @@ final class CommercialZone extends GrowthZone {
 
   private static final int DENSITIES_PER_VALUE_CLASS = 5;
   private static final int TRAFFIC_ODDS = 6;
-  private static final int LAND_VALUE_PER_DENSITY = 32;
-  private static final int MAX_DENSITY = 5;
 
   CommercialZone(CityParts parts) {
     super(parts);
@@ -54,7 +53,8 @@ final class CommercialZone extends GrowthZone {
   }
 
   private void grow(int population, int value) {
-    if (population <= landValue() / LAND_VALUE_PER_DENSITY && population < MAX_DENSITY) {
+    if (GrowthLimits.hasRoomToGrow(population)
+        && !GrowthLimits.isHeldByLandValue(population, landValue())) {
       plop(population, value);
       recordGrowth(FULL_ZONE);
     }

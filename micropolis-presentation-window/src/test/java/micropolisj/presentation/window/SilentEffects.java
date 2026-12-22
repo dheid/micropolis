@@ -5,11 +5,12 @@ import java.util.concurrent.CompletionStage;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolFeedback;
 
 final class SilentEffects implements ToolFeedback {
   @Override
-  public CompletionStage<Boolean> confirmDemolition() {
+  public CompletionStage<Boolean> confirmDemolition(DemolitionWarning warning) {
     return CompletableFuture.completedStage(true);
   }
 

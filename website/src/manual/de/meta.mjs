@@ -39,6 +39,11 @@ export default {
       description:
         'Die Karteneffekte des modernen Modus von Micropolis: Licht nach der Uhr, Schatten, Wasser, Feuer- und Katastropheneffekte, die Effektqualität, was eine Grafikkarte braucht, der Fotomodus und der lebendige Titelbildschirm.',
     },
+    'how-it-thinks': {
+      title: 'So denkt das Modell',
+      summary: 'Was die Simulation annimmt, wo sie übertreibt und welcher Schalter das ändert.',
+      description: 'Die Annahmen hinter der Stadtsimulation Micropolis: Arbeit, Steuern, Verkehr, Bodenwert, Verschmutzung und mehr, was übertrieben ist und welche Regel es ändert.',
+    },
     tips: {
       title: 'Tipps, FAQ und Mitwirkende',
       summary: 'Tipps für Einsteiger, Fehlersuche, Antworten, Hilfe und die Mitwirkenden.',

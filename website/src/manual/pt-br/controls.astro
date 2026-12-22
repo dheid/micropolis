@@ -83,6 +83,7 @@ const manual = (path) => manualPath(lang, path);
     O pequeno medidor na barra de status mostra três barras para a demanda de zonas residenciais, comerciais e industriais. Uma barra acima do
     meio significa que as pessoas querem mais daquele tipo; uma barra abaixo significa que há demais. As zonas crescem onde a demanda é
     alta, então ele diz o que demarcar em seguida; clicar nele abre a avaliação. Por que a demanda sobe ou cai é explicado em <a href={manual('/mechanics/#zones-and-demand')}>zonas e demanda</a>.
+    Em uma cidade moderna, o medidor também diz o que segura uma demanda baixa e o que fazer, ou que ela já está se recuperando: aponte para ele, leve o foco até ele ou clique nele; Esc fecha a explicação.
   </p>
 
   <h2 id="map-and-overlays">O mapa e as camadas</h2>
@@ -142,6 +143,7 @@ const manual = (path) => manualPath(lang, path);
     A avaliação é o veredito dos cidadãos, atualizado uma vez por ano. <em>Opinião pública</em> mostra quantos deles acham que você está
     fazendo um bom trabalho e quais são os piores problemas, <em>Estatísticas</em> mostra população, saldo migratório, valor avaliado, a categoria
     da cidade e a dificuldade, e a nota da cidade vai de 0 a 1000. Como ela é composta está em <a href={manual('/mechanics/#evaluation')}>avaliação e categorias de cidade</a>.
+    No modo moderno, um número com uma seta ao lado de cada problema mostra quantos pontos percentuais a parte dele mudou desde o ano passado; uma seta para cima significa mais votos, ou seja, o problema está crescendo.
   </p>
   <figure>
     <Picture
@@ -160,7 +162,10 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Os gráficos abaixo do mapa mostram o histórico da cidade. Seis botões ligam e desligam curvas: população residencial, comercial e
     industrial, fluxo de caixa, crime e poluição. Mais dois botões escolhem entre os últimos 10 anos e os últimos
-    120 anos.
+    120 anos. No modo moderno, mais dois botões mostram o tráfego e o consumo de energia: quanto uma rede usa do que as usinas dela podem fornecer, com 100 % no topo.
+  </p>
+  <p>
+    No modo moderno, os gráficos também marcam os momentos da crônica: uma linha fina no momento de cada um, com um triângulo para um desastre, um quadrado para uma decisão, como uma mudança de impostos, e um círculo para um marco ou um problema resolvido. Uma lista os nomeia com as datas, os mais recentes primeiro. Ela fica abaixo do gráfico ou, onde os gráficos são baixos, abre com o botão “Momentos marcados” e fecha com Esc ou um clique fora. Chega-se a ela com Tab e percorre-se com as setas, Home e End.
   </p>
   <figure>
     <Picture

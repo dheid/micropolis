@@ -15,10 +15,12 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import lombok.Setter;
 import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.statistics.HistoryView;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.text.HousingWording;
 
 /**
  * The state of the graphs, whatever draws them: the range, the curves that are switched on and the
@@ -33,6 +35,9 @@ public final class GraphBoard {
   private CityEventSource events;
   private BooleanSupplier modern;
   private TimePeriod period = TimePeriod.TEN_YEARS;
+
+  /** The words of the moments about the housing problem of the city shown. */
+  @Setter private HousingWording housingWording = HousingWording.costs();
 
   /**
    * A board of a city whose mode {@code modern} tells each time, because the player can change it;
@@ -91,18 +96,19 @@ public final class GraphBoard {
 
   /** What the graphs show now. */
   public GraphView view() {
-    List<GraphData> offered = available();
+    boolean isModern = modern.getAsBoolean();
+    List<GraphData> offered = available(isModern);
     Set<GraphData> shown = EnumSet.noneOf(GraphData.class);
     for (GraphData data : selected) {
       if (offered.contains(data)) {
         shown.add(data);
       }
     }
-    return GraphPlot.plot(history, period, shown, offered);
+    return GraphPlot.plot(history, period, shown, offered, isModern)
+        .withHousingShortage(housingWording.isShortage());
   }
 
-  private List<GraphData> available() {
-    boolean isModern = modern.getAsBoolean();
+  private static List<GraphData> available(boolean isModern) {
     return Arrays.stream(GraphData.values())
         .filter(data -> isModern || !data.isModernOnly())
         .toList();

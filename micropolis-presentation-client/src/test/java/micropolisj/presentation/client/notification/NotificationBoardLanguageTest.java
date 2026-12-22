@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ class NotificationBoardLanguageTest {
 
   private final Locale before = Locale.getDefault();
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
+      new NotificationBoard(
+          new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
 
   private Notice notice() {
     return checkNotNull(board.getView()).notice();

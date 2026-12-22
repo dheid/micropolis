@@ -3,12 +3,12 @@ package micropolisj.presentation.playtest;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.ZoneStatus;
 import micropolisj.presentation.playtest.answer.ActionOutcome;
-import micropolisj.presentation.playtest.answer.BudgetReport;
 import micropolisj.presentation.playtest.answer.CityReport;
 import micropolisj.presentation.playtest.answer.EvaluationReport;
 import micropolisj.presentation.playtest.answer.MapSection;
 import micropolisj.presentation.playtest.answer.TileReport;
 import micropolisj.presentation.playtest.answer.Words;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
 import micropolisj.presentation.playtest.command.CityQuestions;
 import micropolisj.presentation.playtest.command.ForecastCommand;
 import micropolisj.presentation.playtest.command.MapCommand;
@@ -64,6 +64,7 @@ final class ViewCommands implements CityQuestions {
         Words.growth(zone.getGrowthRate()),
         city.map().isTilePowered(x, y),
         zone.getCauses(),
+        zone.getStrengths(),
         Words.traffic(zone.getTraffic()),
         zone.getTraffic() == 0 ? null : zone.getTrafficCourse(),
         zone.getRoute().isEmpty() ? null : zone.getRoute().size());

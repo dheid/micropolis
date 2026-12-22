@@ -8,6 +8,9 @@ import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.MessageRecorder;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.power.PowerTally;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.statistics.History;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +21,14 @@ class AdvisorTest {
   private final CityBudget budget = new CityBudget();
   private final Demand demand = new Demand();
   private final CityEvents events = new CityEvents();
-  private final Advisor advisor = new Advisor(census, demand, budget, events, rule -> false);
+  private final Advisor advisor =
+      new Advisor(
+          new CityReadings(census, new PowerTally(), new History()),
+          demand,
+          budget,
+          events,
+          rule -> false,
+          () -> GameMode.MODERN);
 
   @BeforeEach
   void listen() {

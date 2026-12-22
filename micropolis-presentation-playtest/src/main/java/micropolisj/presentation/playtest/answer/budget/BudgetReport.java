@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.answer;
+package micropolisj.presentation.playtest.answer.budget;
 
 import micropolisj.presentation.playtest.answer.loan.LoanReport;
 import org.jspecify.annotations.Nullable;

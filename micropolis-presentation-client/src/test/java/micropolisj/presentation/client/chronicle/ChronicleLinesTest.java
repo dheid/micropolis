@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import micropolisj.gameplay.statistics.ChronicleEntry;
 import micropolisj.gameplay.statistics.ChronicleEvent;
+import micropolisj.presentation.client.text.HousingWording;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,8 @@ class ChronicleLinesTest {
         ChronicleLines.newestFirst(
             List.of(
                 new ChronicleEntry(ChronicleEvent.FOUNDED, 0),
-                new ChronicleEntry(ChronicleEvent.TORNADO, 101)));
+                new ChronicleEntry(ChronicleEvent.TORNADO, 101)),
+            HousingWording.costs());
 
     assertThat(lines)
         .extracting(ChronicleLine::text)
@@ -33,7 +35,8 @@ class ChronicleLinesTest {
   @Test
   void datesAMomentByMonthAndYear() {
     List<ChronicleLine> lines =
-        ChronicleLines.newestFirst(List.of(new ChronicleEntry(ChronicleEvent.TORNADO, 101)));
+        ChronicleLines.newestFirst(
+            List.of(new ChronicleEntry(ChronicleEvent.TORNADO, 101)), HousingWording.costs());
 
     assertThat(lines).extracting(ChronicleLine::date).containsExactly("Feb 1902");
   }
@@ -41,7 +44,8 @@ class ChronicleLinesTest {
   @Test
   void tellsTheSizeThatAMilestoneTook() {
     List<ChronicleLine> lines =
-        ChronicleLines.newestFirst(List.of(new ChronicleEntry(ChronicleEvent.TOWN, 0)));
+        ChronicleLines.newestFirst(
+            List.of(new ChronicleEntry(ChronicleEvent.TOWN, 0)), HousingWording.costs());
 
     assertThat(lines).extracting(ChronicleLine::detail).containsExactly("2,000 citizens");
   }
@@ -51,7 +55,7 @@ class ChronicleLinesTest {
     List<ChronicleEntry> everyKind =
         Arrays.stream(ChronicleEvent.values()).map(event -> new ChronicleEntry(event, 0)).toList();
 
-    assertThat(ChronicleLines.newestFirst(everyKind))
+    assertThat(ChronicleLines.newestFirst(everyKind, HousingWording.costs()))
         .hasSize(ChronicleEvent.values().length)
         .noneMatch(line -> line.text().isBlank());
   }

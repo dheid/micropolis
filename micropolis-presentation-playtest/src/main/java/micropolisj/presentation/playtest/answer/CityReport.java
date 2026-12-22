@@ -11,6 +11,8 @@ import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
+import micropolisj.presentation.playtest.answer.budget.DepartmentBudget;
 import micropolisj.presentation.playtest.answer.loan.LoanReport;
 import org.jspecify.annotations.Nullable;
 
@@ -39,6 +41,11 @@ public final class CityReport {
         city.demand().getResValve(), city.demand().getComValve(), city.demand().getIndValve());
   }
 
+  static BrakesByZone demandBrakes(ReportedCity city) {
+    return new BrakesByZone(
+        city.demand().getResBrake(), city.demand().getComBrake(), city.demand().getIndBrake());
+  }
+
   static List<String> problems(ReportedCity city) {
     return Arrays.stream(city.evaluation().getProblemOrder()).map(CityProblem::name).toList();
   }
@@ -54,7 +61,9 @@ public final class CityReport {
         Arrays.stream(evaluation.getProblemOrder())
             .map(problem ->
                 new ProblemVotes(
-                    problem.name(), evaluation.getProblemVotes().getOrDefault(problem, 0)))
+                    problem.name(),
+                    evaluation.getProblemVotes().getOrDefault(problem, 0),
+                    evaluation.getProblemVoteChanges().get(problem)))
             .toList(),
         city.census().getTrips().getArrivedPercent().stream().boxed().findFirst().orElse(null));
   }
@@ -67,10 +76,13 @@ public final class CityReport {
         city.budget().getTotalFunds(),
         city.population().getAsInt(),
         demand(city),
+        demandBrakes(city),
         city.budget().getCityTax(),
         city.evaluation().getCityScore(),
         problems(city),
         city.census().get(CensusCounter.UNPOWERED_ZONE),
+        city.power().getPowerUse(),
+        city.power().getPowerCapacity(),
         city.options().get().autoBudget(),
         city.options().get().autoBulldoze(),
         !city.options().get().noDisasters(),

@@ -1,12 +1,9 @@
 package micropolisj.presentation.window;
 
-import java.util.function.BiConsumer;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.DemandView;
 import micropolisj.gameplay.simulation.SimulationTime;
-import micropolisj.gameplay.view.CityEventSource;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.map.TileAnimation;
@@ -14,6 +11,8 @@ import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.text.HousingWording;
+import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
@@ -23,7 +22,7 @@ record CityViews(
     CityMapState map,
     MiniMapModel miniMap,
     SidePanel sidePanel,
-    BiConsumer<DemandView, CityEventSource> demand,
+    DemandGaugePanel demand,
     GraphBoard graphs,
     NotificationBoard notification,
     MessageLog messages,
@@ -32,12 +31,15 @@ record CityViews(
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
-    return new GraphPanel(
-        city.getHistory(),
-        city.getCityEvents(),
-        GraphBoard.modeOf(city.getSettings()),
-        theme,
-        zoom);
+    GraphPanel panel =
+        new GraphPanel(
+            city.getHistory(),
+            city.getCityEvents(),
+            GraphBoard.modeOf(city.getSettings()),
+            theme,
+            zoom);
+    panel.getBoard().setHousingWording(HousingWording.forCity(city::getSettings));
+    return panel;
   }
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
@@ -49,7 +51,8 @@ record CityViews(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
         city.getHistory().getChronicle());
-    demand.accept(city.getDemand(), city.getCityEvents());
+    demand.setCity(city.getDemand(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
+    graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     notification.showCity(shown);
     SimulationTime time = city.getSimulation().time();

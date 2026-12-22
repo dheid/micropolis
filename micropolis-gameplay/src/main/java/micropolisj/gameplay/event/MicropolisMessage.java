@@ -107,7 +107,29 @@ public enum MicropolisMessage {
   BUILDING_IN_THE_WAY(/* useNotificationPane= */ false),
   RUBBLE_IN_THE_WAY(/* useNotificationPane= */ false),
   TREES_IN_THE_WAY(/* useNotificationPane= */ false),
-  BEYOND_CITY_EDGE(/* useNotificationPane= */ false);
+  BEYOND_CITY_EDGE(/* useNotificationPane= */ false),
+
+  // more praise for solved problems, at the end because checkpoints keep the place of a message
+  TAXES_SOLVED_BY_TAX_CUT(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  UNEMPLOYMENT_SOLVED_BY_JOBS(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+  HOUSING_SOLVED_BY_HOMES(
+      /* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+
+  // zones were cut off from the power, which the modern mode says at once and shows
+  ZONES_LOST_POWER(/* useNotificationPane= */ true, /* praise= */ false, /* explanation= */ true),
+
+  // the plants are nearly at their limit, which the modern mode says before zones go dark
+  POWER_RESERVE_LOW(/* useNotificationPane= */ false),
+
+  // crime or pollution rose clearly within a year, which the modern mode says before citizens leave
+  CRIME_RISING(/* useNotificationPane= */ true),
+  POLLUTION_RISING(/* useNotificationPane= */ true),
+
+  // the loss of the last year is more than the funds, which the modern mode says while there is
+  // time
+  FUNDS_RUNNING_LOW(/* useNotificationPane= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

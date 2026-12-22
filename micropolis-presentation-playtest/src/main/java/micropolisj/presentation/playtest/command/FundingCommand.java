@@ -1,8 +1,8 @@
 package micropolisj.presentation.playtest.command;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import micropolisj.presentation.playtest.answer.BudgetReport;
-import micropolisj.presentation.playtest.answer.Department;
+import micropolisj.presentation.playtest.answer.budget.BudgetReport;
+import micropolisj.presentation.playtest.answer.budget.Department;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
 /** Sets the funding of a department. */

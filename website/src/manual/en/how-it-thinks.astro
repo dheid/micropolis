@@ -1,0 +1,206 @@
+---
+import { manualPath } from '../../lib/manual.mjs';
+const { lang } = Astro.props;
+const manual = (path) => manualPath(lang, path);
+---
+
+  <p class="lead">
+    A city simulation is a caricature of a city: it keeps a few causes, draws them larger than life and leaves the rest out.
+    This chapter says what the game assumes, how you can see it, where it exaggerates on purpose and which switch changes it. Once
+    you know the assumptions, you can use them, and argue with them.
+  </p>
+
+  <p>
+    The switches are the rules of the <a href={manual('/modern-mode/')}>modern mode</a>: <em>Options → Game Mode → Rules…</em>.
+    Where a rule is named here, a classic city or a city with the rule switched off behaves as the original game does. The demand
+    gauge says what holds a demand back, notices name the cause of a disaster, and in the modern mode the game warns you before
+    power, money, crime or pollution become a problem, so you can check much of this chapter while you play.
+  </p>
+
+  <nav class="contents" aria-label="In this chapter">
+    <h2>In this chapter</h2>
+    <ul>
+      <li><a href="#people">Why people move in or leave</a></li>
+      <li><a href="#outside">The world outside</a></li>
+      <li><a href="#taxes">Taxes</a></li>
+      <li><a href="#boom-and-slump">Boom and slump</a></li>
+      <li><a href="#housing">A housing shortage is good news</a></li>
+      <li><a href="#trips">Trips, roads and rails</a></li>
+      <li><a href="#land-value">What makes land valuable</a></li>
+      <li><a href="#pollution">Pollution</a></li>
+      <li><a href="#services">Police and fire stations</a></li>
+      <li><a href="#nuclear">Nuclear power</a></li>
+      <li><a href="#seaport">The seaport</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="people">Why people move in or leave</h2>
+  <p>
+    <strong>Assumption:</strong> people come for work. The demand for homes compares the jobs in your shops and factories with the
+    people who live in the city, adds a few births, and takes the tax rate into account. The jobs in turn depend on the people:
+    factories need workers and shops need customers.
+  </p>
+  <p>
+    <strong>In the game:</strong> build only homes and the demand for them falls; add factories and shops and it rises. A single
+    missing thing holds everything else back. A zone without power, or one whose trips lead nowhere, does not grow however high the
+    demand is, and without a stadium, airport or seaport a large enough city stops growing in that kind of zone.
+  </p>
+  <p>
+    <strong>Realistic?</strong> Work does draw people to cities, but real people also move for schools, family and a hundred other
+    reasons. <strong>Switches:</strong> <em>Good Services Ease Taxes</em> lets a city with a police station, a fire station and both
+    departments fully funded count its tax rate as one percent lower. <em>Zones Need a Road</em> and <em>Trips Need a
+    Destination</em> make the missing connection count more strictly.
+  </p>
+  <p>
+    These ideas, and those on taxes and housing below, follow Jay W. Forrester's <em>Urban Dynamics</em> (1969), a computer model
+    of a city that early city simulations grew out of.
+  </p>
+
+  <h2 id="outside">The world outside</h2>
+  <p>
+    <strong>Assumption:</strong> beyond the map there is an endless supply of newcomers and of buyers for the goods of your factories.
+    There are no suburbs and no neighboring towns, and nobody commutes: only jobs inside the city count.
+  </p>
+  <p>
+    <strong>In the game:</strong> add jobs and people will come, however large the city already is. Factories never run out of
+    buyers, they only run out of workers. Shops live mostly on the people of your own city.
+  </p>
+  <p>
+    <strong>Realistic?</strong> No, this is a strong simplification: a real city competes with the places around it.
+    <strong>Switch:</strong> <em>Seaports Lift Industry, Airports Lift Commerce</em> lets a little trade come in from outside.
+  </p>
+
+  <h2 id="taxes">Taxes</h2>
+  <p>
+    <strong>Assumption:</strong> a high tax rate keeps people and firms away, a low one draws them, and the same rate pushes every
+    kind of zone alike.
+  </p>
+  <p>
+    <strong>In the game:</strong> raise the rate and you collect more at the next budget, but the demand starts to sink at once, so
+    fewer newcomers arrive and later budgets have fewer people to tax. The <a href={manual('/mechanics/#taxes')}>tax table</a>
+    shows how strong the push is at each rate and difficulty. Citizens also complain about taxes in the evaluation.
+  </p>
+  <p>
+    <strong>Realistic?</strong> The direction is plausible, the speed and strength are exaggerated so that you can feel them.
+    <strong>Switches:</strong> with <em>Citizens Accept Fair Taxes</em> they complain only as far as the rate really slows the city
+    down, not simply about every percent. <em>Good Services Ease Taxes</em> softens the push, as above.
+  </p>
+
+  <h2 id="boom-and-slump">Boom and slump</h2>
+  <p>
+    <strong>Assumption:</strong> demand has an upper and a lower limit, so the same step does not always have the same effect.
+  </p>
+  <p>
+    <strong>In the game:</strong> while the bar for homes is already at its top, a tax cut adds nothing to it and only costs you
+    money. When the bar is low, the same cut can turn it around. Watch the demand indicator before you act.
+  </p>
+  <p>
+    <strong>Realistic?</strong> Timing matters in real cities too, but here the limits are hard walls.
+    <strong>Switch:</strong> <em>Demand Turns Quickly</em> lets a demand move three times as fast while it is on its way back to zero.
+  </p>
+
+  <h2 id="housing">A housing shortage is good news</h2>
+  <p>
+    <strong>Assumption:</strong> people who want to live in your city and find no home are a problem, and also a sign that the city
+    is attractive.
+  </p>
+  <p>
+    <strong>In the game:</strong> the evaluation names <em>Housing Shortage</em> among the problems when the demand for homes is
+    high. A busy, successful city can show it; a slump does not. Zone more homes and the complaint fades.
+  </p>
+  <p>
+    <strong>Realistic?</strong> Broadly, though a real shortage also raises rents, which the game does not have.
+    <strong>Switch:</strong> this is the rule <em>Housing Complaints Follow the Demand for Homes</em>. Without it the complaint is
+    about housing costs and follows the land value.
+  </p>
+
+  <h2 id="trips">Trips, roads and rails</h2>
+  <p>
+    <strong>Assumption:</strong> what a zone needs is a way to a place it can travel to. Trips leave traffic on roads, and rails
+    carry the same trips without jamming.
+  </p>
+  <p>
+    <strong>In the game:</strong> in the original rules a trip picks its way largely at random, so more side streets can even lead it
+    astray. A rail costs twice as much as a road to build and to keep up, but never shows a traffic jam.
+  </p>
+  <p>
+    <strong>Realistic?</strong> No driver wanders at random, and real trains fill up. <strong>Switches:</strong> <em>Trips Take the
+    Cheapest Route</em> makes trips drive straight to their destination. <em>Trips Avoid Congested Roads</em> makes a busy road
+    cost more, so a second road now draws part of the traffic. <em>Trips Use Every Road Beside a Zone</em> lets a new street take
+    trips off a jammed one. <em>Rail Lines Have a Capacity</em> lets rails fill up, and <em>Busy Rail Lines Pollute</em> makes them
+    unpleasant neighbors.
+  </p>
+
+  <h2 id="land-value">What makes land valuable</h2>
+  <p>
+    <strong>Assumption:</strong> land is worth most in the middle of the city, more near water, trees and parks, and less where
+    pollution or heavy crime is. Homes grow best where the value is high and the air clean, and shops like the middle.
+  </p>
+  <p>
+    <strong>In the game:</strong> the land value overlay is brightest around the center of your zones and fades outwards. A park or a
+    river lifts the value around it. A far second district stays cheap in the original rules, however busy it is.
+  </p>
+  <p>
+    <strong>Realistic?</strong> One single middle is an old picture of a city; many have several. <strong>Switches:</strong>
+    <em>Built-Up Districts Are Small Centers of Their Own</em> lets a large second district become valuable, though less than the
+    real middle. <em>The City Center Moves Slowly When a New District Is Built</em> stops the middle from jumping.
+    <em>Fountains Raise the Land Value Like Other Parks</em> and <em>Hospitals, Churches and Stadiums Raise the Land Value Around
+    Them</em> add to what counts. <em>Homes and Shops Look Like Their District</em> changes only the pictures of the buildings.
+  </p>
+
+  <h2 id="pollution">Pollution</h2>
+  <p>
+    <strong>Assumption:</strong> dirt comes from factories, coal plants, busy roads, fires and radioactive ground, spreads to the
+    surroundings and fades with distance. There is no wind and no river that carries it away.
+  </p>
+  <p>
+    <strong>In the game:</strong> the pollution overlay shows a cloud around each source. A very polluted city attracts a monster,
+    which is pure fun and not science.
+  </p>
+  <p>
+    <strong>Switches:</strong> <em>Pollution Fades Smoothly With Distance</em> gives round, gentle clouds. <em>Trees and Parks Filter
+    Pollution</em> lets woods take dirt out of the air, and parks twice as much. <em>Pollution Counts Where People Live</em> makes
+    citizens complain about the air at their homes, not on empty land.
+  </p>
+
+  <h2 id="services">Police and fire stations</h2>
+  <p>
+    <strong>Assumption:</strong> crime grows where land is cheap and crowded, and a police station lowers it just by being there. A
+    fire station protects its surroundings in the same way.
+  </p>
+  <p>
+    <strong>In the game:</strong> the police and fire overlays show round areas. A station without power or road, or with less money
+    than it asks for, protects less.
+  </p>
+  <p>
+    <strong>Realistic?</strong> No, crime has many more causes. <strong>Switches:</strong> <em>Stations Protect Along Roads</em>
+    makes the protection travel along your roads, and the map marks the roads a new station would reach. <em>Unemployment Raises
+    Crime</em> adds one more cause.
+  </p>
+
+  <h2 id="nuclear">Nuclear power</h2>
+  <p>
+    <strong>Assumption:</strong> a nuclear plant gives much clean power and can, very rarely, melt down and leave radioactive ground.
+    The higher the difficulty, the more likely it is.
+  </p>
+  <p>
+    <strong>In the game:</strong> with disasters switched on, any nuclear plant may one day explode.
+  </p>
+  <p>
+    <strong>Realistic?</strong> Strongly exaggerated for drama. <strong>Switches:</strong> <em>A Well Covered Nuclear Plant Does Not
+    Melt Down by Chance</em> rewards a fire station nearby, and <em>The Bulldozer Clears Radioactive Land for a High Price</em> lets
+    you repair the damage.
+  </p>
+
+  <h2 id="seaport">The seaport</h2>
+  <p>
+    <strong>Assumption:</strong> a large industry needs a port to keep growing.
+  </p>
+  <p>
+    <strong>In the game:</strong> without a seaport the demand for industry stops rising in a larger city. In the original rules the
+    port works anywhere, even far from water.
+  </p>
+  <p>
+    <strong>Realistic?</strong> A seaport without a sea is not. <strong>Switch:</strong> with <em>Only Seaports at the Water Bring
+    Trade</em> an inland port still lets industry grow, but brings no extra trade; a port at the water does.
+  </p>

@@ -21,6 +21,7 @@ public final class ShortStatus {
             city.budget().getTotalFunds(),
             city.population().getAsInt(),
             CityReport.demand(city),
+            CityReport.demandBrakes(city),
             CityReport.problems(city),
             city.census().get(CensusCounter.UNPOWERED_ZONE),
             city.scenario().get().orElse(null));
@@ -33,6 +34,7 @@ public final class ShortStatus {
             changed(previous.funds(), current.funds()),
             changed(previous.population(), current.population()),
             changed(previous.demand(), current.demand()),
+            changed(previous.demandBrakes(), current.demandBrakes()),
             changed(previous.problems(), current.problems()),
             changed(previous.unpowered(), current.unpowered()),
             changed(previous.scenario(), current.scenario()));

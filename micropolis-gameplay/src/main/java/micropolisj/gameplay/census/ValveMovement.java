@@ -21,7 +21,7 @@ final class ValveMovement {
    * and ends at 0.
    */
   static int turned(int valve, double ratio, int taxBonus) {
-    double push = (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus;
+    double push = marketPush(ratio) + taxBonus;
     if (valve < 0 && push > 0) {
       return (int) Math.min(0, valve + TURN_SPEED * push);
     }
@@ -33,6 +33,11 @@ final class ValveMovement {
 
   /** The fraction is cut off from the new valve, not from its change, as in the original. */
   static int moved(int valve, double ratio, int taxBonus) {
-    return (int) (valve + (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED + taxBonus);
+    return (int) (valve + marketPush(ratio) + taxBonus);
+  }
+
+  /** How far the market alone moves a valve, negative where it pulls the demand down. */
+  static double marketPush(double ratio) {
+    return (Math.min(MAX_RATIO, ratio) - 1) * VALVE_SPEED;
   }
 }

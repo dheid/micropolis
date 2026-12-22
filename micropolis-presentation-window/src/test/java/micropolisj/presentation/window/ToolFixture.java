@@ -17,6 +17,7 @@ import micropolisj.presentation.client.map.PointerAt;
 import micropolisj.presentation.client.map.PointerButton;
 import micropolisj.presentation.client.map.ToolMark;
 import micropolisj.presentation.client.pie.PieMenu;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolOutcome;
 
@@ -31,7 +32,12 @@ class ToolFixture {
   private final MapToolLayer layer = new MapToolLayer();
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final ToolOutcome outcome =
-      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback, line -> {});
+      new ToolOutcome(
+          city::getToolTarget,
+          city::getCityMap,
+          feedback,
+          line -> {},
+          stroke -> new DemolitionWarning(0, /* undoable= */ false));
   private final ToolController tools =
       new ToolController(layer, city::getToolTarget, outcome, new ChalkPen(new ChalkBoard()));
   private final MapPointer strokes =

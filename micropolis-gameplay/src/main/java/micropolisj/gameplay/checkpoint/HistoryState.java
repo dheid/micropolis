@@ -26,5 +26,9 @@ final class HistoryState implements Checkpointed {
         StateLayout.TRAFFIC_HISTORY,
         traffic -> traffic.syncAll(history.getTraffic()),
         () -> Arrays.fill(history.getTraffic(), 0));
+    state.since(
+        StateLayout.POWER_HISTORY,
+        power -> power.syncAll(history.getPower()),
+        () -> Arrays.fill(history.getPower(), 0));
   }
 }

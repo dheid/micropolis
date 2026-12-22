@@ -1,15 +1,26 @@
 package micropolisj.presentation.compose.graph
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.HorizontalScrollbar
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -46,6 +57,11 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 private const val YEARS_GAP_DP = 4f
 // the least room between two written years
 private const val YEAR_GAP_DP = 8f
+private const val PERCENT = 100.0
+// what the plot keeps beside a legend that is wider than the pane
+private val PLOT_MINIMUM_WIDTH = 140.dp
+// what the legend keeps in the narrowest pane, for the range
+private val LEGEND_MINIMUM_WIDTH = 200.dp
 
 /**
  * The graphs of the city history: the range and the legend of the curves left of the plot. It
@@ -68,13 +84,55 @@ public fun GraphScreen(board: GraphBoard, theme: InterfaceTheme) {
     // compact controls: the pane is a strip below the map
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
       val colors = GraphColors.forTheme(theme)
-      Row(
+      BoxWithConstraints(
         Modifier.fillMaxSize()
-          .padding(horizontal = MicropolisTheme.spacing.m, vertical = MicropolisTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+          .padding(horizontal = MicropolisTheme.spacing.m, vertical = MicropolisTheme.spacing.s)
       ) {
-        GraphTools(board, view, colors)
-        GraphChart(view, colors, Modifier.weight(1f).fillMaxHeight())
+        val legendWidth =
+          (maxWidth - PLOT_MINIMUM_WIDTH - MicropolisTheme.spacing.m).coerceAtLeast(
+            LEGEND_MINIMUM_WIDTH
+          )
+        val offersMoments = !momentListFits(maxHeight)
+        Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
+          ScrollingLegend(
+            Modifier.widthIn(max = legendWidth),
+            header = { GraphRange(board, view, offersMoments) },
+          ) {
+            GraphTools(board, view, colors)
+          }
+          GraphChartWithMoments(view, colors, Modifier.weight(1f).fillMaxHeight())
+        }
+      }
+    }
+  }
+}
+
+/**
+ * The [header] above the [legend], which is scrolled sideways where it is wider than it may be, as
+ * with large text in a narrow window: the plot keeps its room, and the focus brings a curve into
+ * view.
+ */
+@Composable
+private fun ScrollingLegend(
+  modifier: Modifier,
+  header: @Composable () -> Unit,
+  legend: @Composable () -> Unit,
+) {
+  val scroll = rememberScrollState()
+  Column(
+    modifier.fillMaxHeight(),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+  ) {
+    header()
+    Box(Modifier.weight(1f)) {
+      // down too, where the button of the moments takes a line of its own
+      Box(Modifier.horizontalScroll(scroll).verticalScroll(rememberScrollState())) { legend() }
+      // unknown (the largest number) until the first layout
+      if (scroll.maxValue in 1 until Int.MAX_VALUE) {
+        HorizontalScrollbar(
+          rememberScrollbarAdapter(scroll),
+          Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom),
+        )
       }
     }
   }
@@ -101,10 +159,12 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
   ) {
     val style = labelStyle
     val yearHeight = measurer.measure("0", style).size.height
+    // the symbols of the moments stand above the plot
+    val band = if (view.moments().isEmpty()) 0f else MOMENT_BAND_DP * density
     val area =
       PlotArea(
         0.0,
-        0.0,
+        band.toDouble(),
         size.width.toDouble(),
         (size.height - yearHeight - YEARS_GAP_DP * density).toDouble(),
       )
@@ -119,8 +179,11 @@ internal fun GraphChart(view: GraphView, colors: GraphColors, modifier: Modifier
 /** The curve with its newest value and its course over the range, as a screen reader says it. */
 private fun describedCurve(curve: GraphCurve, name: String, locale: Locale): String {
   val value =
-    if (curve.data() == GraphData.MONEY) LocalizedNumbers.money(curve.latestValue(), locale)
-    else LocalizedNumbers.number(curve.latestValue().toLong(), locale)
+    when (curve.data()) {
+      GraphData.MONEY -> LocalizedNumbers.money(curve.latestValue(), locale)
+      GraphData.POWER -> LocalizedNumbers.percent(curve.latestValue() / PERCENT, locale)
+      else -> LocalizedNumbers.number(curve.latestValue().toLong(), locale)
+    }
   val course =
     when {
       curve.change() > 0 -> "legend.rising"

@@ -36,7 +36,8 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Micropolis has two modes. <strong>Classic</strong> is the original game, its graphics and its rules. <strong>Modern</strong> is the
     default for new cities: the same simulation with a few changed rules that you can switch off one by one (<em>Options → Game
-    Mode → Rules…</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them.
+    Mode → Rules…</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them. With the rule <em>Zones Need a Road</em>, the
+    map puts a round sign with a crossed out road on a powered zone that no road or rail touches: build one beside it. Before you build a zone, the frame of the zone tool already shows a bolt where power would not reach it and the road sign where no road or rail would touch it; you may build there all the same. What the rules assume about a city is explained in <a href={manual('/how-it-thinks/')}>how the model thinks</a>.
   </p>
   <p>
     A city you found starts in the mode that <em>Game → Settings…</em> names under <em>Mode of New Cities</em>, which is Modern until you

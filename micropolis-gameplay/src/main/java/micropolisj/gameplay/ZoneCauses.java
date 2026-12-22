@@ -1,5 +1,7 @@
 package micropolisj.gameplay;
 
+import static micropolisj.foundation.map.TileConstants.RESCLR;
+import static micropolisj.foundation.map.TileConstants.commercialZonePop;
 import static micropolisj.foundation.map.TileConstants.isCommercialZone;
 import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
 import static micropolisj.foundation.map.TileConstants.isResidentialZoneAny;
@@ -13,6 +15,7 @@ import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.gameplay.overlay.GrowthLimits;
 import micropolisj.gameplay.overlay.LandlockedSeaport;
 import micropolisj.gameplay.overlay.PollutionSources;
 import micropolisj.gameplay.route.TripCheck;
@@ -56,6 +59,10 @@ final class ZoneCauses {
       addTripProblem(causes, x, y, tile);
       addSupplyProblems(causes, x, y, tile);
     }
+    // a limit of growth is worth naming only where nothing else keeps the zone from growing
+    if (building && causes.isEmpty() && !isWithoutDemand(tile)) {
+      addGrowthLimit(causes, x, y, tile);
+    }
     if (LandlockedSeaport.isAt(map, settings::has, x, y)) {
       causes.add(ZoneCause.PORT_WITHOUT_WATER);
     }
@@ -90,6 +97,46 @@ final class ZoneCauses {
       }
       case ARRIVED -> {
         // nothing to explain
+      }
+    }
+  }
+
+  /** Adds the limit at which a zone with power and demand stops growing. */
+  private void addGrowthLimit(List<ZoneCause> causes, int x, int y, int tile) {
+    TileSpec spec = Tiles.require(tile);
+    int centerX = x - spec.getOwnerOffsetX();
+    int centerY = y - spec.getOwnerOffsetY();
+    if (isCommercialZone(tile)) {
+      addLandValueLimit(causes, centerX, centerY);
+    } else if (isResidentialZoneAny(tile)) {
+      addSparseNeighborhood(causes, centerX, centerY);
+    }
+  }
+
+  private void addLandValueLimit(List<ZoneCause> causes, int centerX, int centerY) {
+    int population = commercialZonePop(map.getTile(centerX, centerY));
+    if (GrowthLimits.hasRoomToGrow(population)
+        && GrowthLimits.isHeldByLandValue(
+            population, overlays.landValue().valueAt(centerX, centerY))) {
+      causes.add(ZoneCause.LAND_VALUE_LIMITS_SIZE);
+    }
+  }
+
+  /**
+   * A house has no center of its own, so the empty zone it stands in is the one whose center lies
+   * beside it: the center of any other zone is farther away.
+   */
+  private void addSparseNeighborhood(List<ZoneCause> causes, int x, int y) {
+    for (int column = x - 1; column <= x + 1; column++) {
+      for (int row = y - 1; row <= y + 1; row++) {
+        if (map.testBounds(column, row)
+            && map.getTile(column, row) == RESCLR
+            && GrowthLimits.countHouses(map, column, row) == GrowthLimits.MAX_HOUSES
+            && GrowthLimits.waitsForNeighbors(
+                settings.has(CityRule.HOUSES_GROW_INTO_BLOCKS),
+                overlays.populationDensity().valueAt(column, row))) {
+          causes.add(ZoneCause.SPARSE_NEIGHBORHOOD);
+        }
       }
     }
   }

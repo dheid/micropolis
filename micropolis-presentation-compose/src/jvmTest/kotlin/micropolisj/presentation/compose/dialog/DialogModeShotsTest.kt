@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import java.io.File
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.prompt.DemolitionWarning
 import micropolisj.presentation.client.prompt.PromptSpec
 import micropolisj.presentation.client.prompt.PromptSpecs
 import micropolisj.presentation.client.setting.GameOptions
@@ -130,7 +131,7 @@ class DialogModeShotsTest {
       mapOf(
         "save-changes" to specs.saveChanges(),
         "replace-city" to specs.replaceCity("Kobe.cty"),
-        "demolition" to specs.demolition(),
+        "demolition" to specs.demolition(DemolitionWarning(18, false)),
         "shutdown" to specs.shutdown(),
         "information" to specs.information("Scenario", "Reach a population of 50,000."),
         "plain-error" to specs.plainError("Cannot open the file."),

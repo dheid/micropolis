@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
 /** The notice of a lasting problem opens once, not with every repeat of the advice. */
 class NotificationBoardRecurringTest {
   private final NotificationBoard board =
-      new NotificationBoard(new City(new Random(1)).getMapSource(), rule -> false);
+      new NotificationBoard(
+          new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
 
   @Test
   void keepsAClosedAdviceClosedOnItsRepeat() {

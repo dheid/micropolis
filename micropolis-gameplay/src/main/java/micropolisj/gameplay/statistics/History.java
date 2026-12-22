@@ -1,5 +1,6 @@
 package micropolisj.gameplay.statistics;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -28,5 +29,13 @@ public class History implements HistoryView {
 
   @Getter private final int[] traffic = new int[240];
 
+  /** The share of the power capacity in use in percent, 0 to 100. */
+  @Getter private final int[] power = new int[240];
+
   @Getter @Setter private int cityTime;
+
+  @Override
+  public List<ChronicleEntry> getChronicleEntries() {
+    return chronicle.getEntries();
+  }
 }

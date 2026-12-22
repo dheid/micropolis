@@ -8,6 +8,7 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolStroke;
+import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /** A tool outcome on a flat city with enough funds to build roads. */
 @Getter
@@ -19,7 +20,12 @@ class ToolOutcomeFixture {
   private final RecordingToolFeedback feedback = new RecordingToolFeedback();
   private final List<String> journal = new ArrayList<>();
   private final ToolOutcome outcome =
-      new ToolOutcome(city::getToolTarget, city::getCityMap, feedback, journal::add);
+      new ToolOutcome(
+          city::getToolTarget,
+          city::getCityMap,
+          feedback,
+          journal::add,
+          stroke -> new DemolitionWarning(18, /* undoable= */ false));
 
   ToolOutcomeFixture() {
     for (int x = 0; x < city.getCityMap().getWidth(); x++) {

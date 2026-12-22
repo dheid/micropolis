@@ -17,7 +17,7 @@ class RouteDrawingTest {
   private val tiles = (3..12).map { CityLocation(it, 6) } + (7..10).map { CityLocation(12, it) }
 
   private fun drawn(route: RoutePath?) =
-    rendered(sceneOf(layer, route = route, routeColor = ROUTE_COLOR), VIEW, VIEW)
+    rendered(sceneOf(layer, route = route, markColor = ROUTE_COLOR), VIEW, VIEW)
 
   private val path = RoutePath(RouteLine.through(tiles))
 

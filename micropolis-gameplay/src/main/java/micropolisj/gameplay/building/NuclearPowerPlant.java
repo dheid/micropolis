@@ -13,6 +13,7 @@ import static micropolisj.foundation.map.TileConstants.NUCLEAR;
 import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.overlay.StationCoverage;
 import micropolisj.gameplay.setting.CityRule;
 
 /** A power plant that may melt down, unless disasters are switched off. */
@@ -41,6 +42,6 @@ final class NuclearPowerPlant extends PowerPlant {
   private boolean isProtected() {
     return settings.has(CityRule.PROTECTED_REACTORS)
         && parts.getScans().getFireCoverage().getCoverage().valueAt(getXpos(), getYpos())
-            > FireSpread.GOOD_COVERAGE;
+            > StationCoverage.GOOD_COVERAGE;
   }
 }

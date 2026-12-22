@@ -5,15 +5,16 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import com.google.common.base.Preconditions;
 import java.net.URI;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.text.HousingWording;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,17 +28,22 @@ public final class NotificationBoard {
   /** The open notification, or null while none is. */
   @Getter private @Nullable NotificationView view;
 
-  private final List<Runnable> listeners = new ArrayList<>();
+  private final Listeners listeners = new Listeners();
   private BooleanSupplier linkOpener = () -> false;
   private boolean opening = true;
   private final AdviceMemory advice = new AdviceMemory();
 
+  private final NoticeWording wording;
+
   /** The message of the open notice, or null for a notice that is no city message. */
   @Getter private @Nullable MicropolisMessage openMessage;
 
-  public NotificationBoard(MapSource city, Predicate<CityRule> rules) {
+  public NotificationBoard(MapSource city, Predicate<CityRule> rules, Supplier<GameMode> mode) {
     this.city = Preconditions.checkNotNull(city);
     this.rules = Preconditions.checkNotNull(rules);
+    this.wording =
+        new NoticeWording(
+            mode, HousingWording.shortageIf(() -> rules.test(CityRule.HOUSING_FROM_DEMAND)));
   }
 
   /** Whether a notification is open. */
@@ -58,7 +64,8 @@ public final class NotificationBoard {
     boolean news = advice.isNews(message, cityTime);
     if (news && opening && NotificationModel.opensNotice(message, rules)) {
       openMessage = message;
-      open(NotificationModel.ofMessage(message, place));
+      wording.opens(message, city.tiles());
+      open(wording.noticeOf(message, place));
     }
   }
 
@@ -88,9 +95,19 @@ public final class NotificationBoard {
   /** Words the open notice in the new language, and tells the views. */
   public void languageChanged() {
     if (openMessage != null && view != null) {
-      open(NotificationModel.ofMessage(openMessage, view.notice().location()));
+      open(wording.noticeOf(openMessage, view.notice().location()));
     } else {
-      notifyListeners();
+      listeners.run();
+    }
+  }
+
+  /** Words the open notice for the mode of the city, which the player may have changed. */
+  public void modeChanged() {
+    if (openMessage != null && view != null) {
+      Notice notice = wording.noticeOf(openMessage, view.notice().location());
+      if (!notice.equals(view.notice())) {
+        open(notice);
+      }
     }
   }
 
@@ -106,23 +123,16 @@ public final class NotificationBoard {
   public void dismiss() {
     view = null;
     openMessage = null;
-    notifyListeners();
+    listeners.run();
   }
 
   /** Has {@code listener} called whenever the notification opens or closes; returns the undo. */
   public Runnable subscribe(Runnable listener) {
-    listeners.add(listener);
-    return () -> listeners.remove(listener);
+    return listeners.add(listener);
   }
 
   private void open(Notice notice) {
     view = new NotificationView(notice, city);
-    notifyListeners();
-  }
-
-  private void notifyListeners() {
-    for (Runnable listener : List.copyOf(listeners)) {
-      listener.run();
-    }
+    listeners.run();
   }
 }

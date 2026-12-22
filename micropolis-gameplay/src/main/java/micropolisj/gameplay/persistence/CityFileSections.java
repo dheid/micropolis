@@ -58,6 +58,7 @@ final class CityFileSections {
     ModeSection.write(out, city);
     LoanSection.write(out, city);
     TrafficHistorySection.write(out, history);
+    PowerHistorySection.write(out, city.mode(), history);
     ChronicleContent chronicle = city.chronicle();
     if (chronicle != null) {
       ChronicleSection.write(out, chronicle);
@@ -83,6 +84,7 @@ final class CityFileSections {
    */
   static CityRecord read(DataInputStream in, CityRecord city, History history) throws IOException {
     TrafficHistorySection.clear(history);
+    PowerHistorySection.clear(history);
     if (in.available() == 0) {
       return city;
     }
@@ -122,6 +124,10 @@ final class CityFileSections {
     }
     if (TrafficHistorySection.hasTag(tag)) {
       TrafficHistorySection.read(in, length, history);
+      return city;
+    }
+    if (PowerHistorySection.hasTag(tag)) {
+      PowerHistorySection.read(in, length, history);
       return city;
     }
     if (ChronicleSection.hasTag(tag)) {
