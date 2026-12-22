@@ -49,7 +49,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-21 – The stored checkpoint of a new `StateLayout` is easiest made with a throwaway test that writes
   `CheckpointCodecTest.busyCheckpoint()` gzipped into the test resources.
 - 2026-12-21 – The route the query shows starts at the first road cell `TripRoads.startAround` finds around the zone,
-  not at the one nearest the destination.
+  not at the one nearest the destination; with `TRIPS_USE_ALL_ROADS` a trip that does not arrive from there starts at
+  the first further road of the perimeter that leads to one.
 - 2026-12-21 – `CensusState` syncs a fixed range of `CensusCounter`s by position, so a new counter stays out of that
   range and gets a state class and a `StateLayout` of its own (`WorkingCounterState`), or older checkpoints read shifted.
 - 2026-12-21 – The census is cleared at the start of each week and filled band by band by the map scan, so it is

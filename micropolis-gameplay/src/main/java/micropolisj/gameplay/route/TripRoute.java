@@ -14,15 +14,11 @@ import micropolisj.gameplay.overlay.OverlayScans;
  */
 public final class TripRoute {
 
-  private final TripRoads roads;
   private final TripSearches searches;
   private final RouteSearch routes;
-  private final int width;
 
   public TripRoute(CityMap map, OverlayScans scans, CitySettings settings) {
-    roads = new TripRoads(map);
-    searches = TripSearches.over(roads, map, scans, settings);
-    width = map.getWidth();
+    searches = TripSearches.over(new TripRoads(map), map, scans, settings);
     routes = new RouteSearch(map.getWidth(), map.getHeight());
   }
 
@@ -31,11 +27,7 @@ public final class TripRoute {
    * of the center of the zone; empty where no road touches the zone or no trip arrives.
    */
   public List<CityLocation> from(ZoneType source, int centerX, int centerY) {
-    int start = roads.startAround(centerX, centerY);
-    if (start < 0) {
-      return List.of();
-    }
-    int length = searches.search(routes, source, start % width, start / width);
+    int length = Math.max(0, searches.searchAround(routes, source, centerX, centerY));
     List<CityLocation> cells = new ArrayList<>(length);
     for (int step = 0; step < length; step++) {
       cells.add(new CityLocation(routes.routeX(step), routes.routeY(step)));

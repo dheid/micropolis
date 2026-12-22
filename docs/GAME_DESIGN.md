@@ -173,6 +173,13 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1379](https://github.com/dheid/micropolis/issues/1379)): every week, a stadium, seaport or airport that the
     census counts lifts the cap of its demand, with `WORKING_LANDMARKS` only a powered one. The original notices it
     only when the advisor looks for it, up to 64 weeks later. Caps are still set only in those weeks.
+  - A trip starts on every road beside a zone (`CityRule.TRIPS_USE_ALL_ROADS`, only with cheapest routes,
+    [#1412](https://github.com/dheid/micropolis/issues/1412)): the original, and the cheapest routes without the rule,
+    start every trip on the first road found clockwise around the zone, so a stub or dead end there fails all trips
+    although a street to the shops touches the other side. With the rule, only a trip that finds no destination from
+    that road is tried from the other roads around the zone, in the same order, until one arrives; roads the search
+    just before has reached are left out. A trip that arrives from the first road takes the same route as before, and
+    the query tool shows the same.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

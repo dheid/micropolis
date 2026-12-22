@@ -124,6 +124,12 @@ public enum CityRule {
    */
   POWER_FLOWS_AT_ONCE(28),
 
+  /**
+   * A trip that finds no destination from the first road around its zone is tried from the other
+   * roads around it; needs {@link #CHEAPEST_ROUTES} (#1412).
+   */
+  TRIPS_USE_ALL_ROADS(29),
+
   /** A demand moves three times as fast while it is on its way back to 0 (#1385). */
   DEMAND_TURNS_QUICKLY(30),
 

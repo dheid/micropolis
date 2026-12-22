@@ -40,6 +40,7 @@ public enum RuleGroup {
       case TRAFFIC_AND_POWER ->
           ImmutableList.of(
               CityRule.CHEAPEST_ROUTES,
+              CityRule.TRIPS_USE_ALL_ROADS,
               CityRule.CONGESTION_COSTS,
               CityRule.RAILS_COUNT_AS_ROADS,
               CityRule.RAIL_CAPACITY,

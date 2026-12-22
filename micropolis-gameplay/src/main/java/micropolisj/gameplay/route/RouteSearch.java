@@ -96,6 +96,12 @@ public final class RouteSearch {
     return 0;
   }
 
+  /** Whether the last search reached the cell. */
+  public boolean hasReached(int x, int y) {
+    // before the first search every stamp is 0, as is the number of the search
+    return stamp > 0 && stamps[y * width + x] == stamp;
+  }
+
   /** The column of a cell of the last route; step 0 is the start. */
   public int routeX(int step) {
     return route[checkElementIndex(step, length)] % width;
