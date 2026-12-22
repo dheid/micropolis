@@ -61,6 +61,11 @@ public final class TileSpec {
   @Getter private final boolean zone;
 
   /**
+   * The classic tile that the classic layout of a city file holds for a tile of the modern mode.
+   */
+  @Getter private final int standIn;
+
+  /**
    * Whether the tile has a pollution value of its own, read once because the land scan asks every
    * tile of the map for it.
    */
@@ -82,6 +87,8 @@ public final class TileSpec {
     canConduct = getBooleanAttribute("conducts");
     overWater = getBooleanAttribute("overwater");
     zone = getBooleanAttribute("zone");
+    String standInNumber = getAttribute("standin");
+    standIn = standInNumber == null ? TileConstants.DIRT : Integer.parseInt(standInNumber);
     String ownPollution = getAttribute("pollution");
     pollutionGiven = ownPollution != null;
     pollution = ownPollution == null ? 0 : Integer.parseInt(ownPollution);

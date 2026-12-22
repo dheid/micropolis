@@ -219,6 +219,14 @@ public final class TileConstants {
         || (tileValue >= TINYEXP && tileValue <= LASTTINYEXP);
   }
 
+  /** The classic tile that the classic layout of a city file holds for the tile. */
+  public static int standInOf(int tile) {
+    checkArgument((tile & NUMBER_MASK) == tile);
+
+    TileSpec spec = Tiles.get(tile);
+    return spec != null ? spec.getStandIn() : DIRT;
+  }
+
   // used by scanTile
   public static @Nullable String getTileBehavior(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);

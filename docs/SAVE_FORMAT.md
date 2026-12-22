@@ -31,8 +31,9 @@ the original, so that the format stays as it is and notes never change a shared 
 
 In memory a map cell is 16 bits: the tile number in bits 0 to 14 (`TileConstants.NUMBER_MASK`) and the power flag in bit
 15 (`PWRBIT`). In the file the classic layout has room for the numbers up to 1023 (`LOMASK`) only, because bits 10 to 14
-hold the flags of the classic game. A cell with a higher number is written as dirt, until the file gets a section for it
-([#1133](https://github.com/dheid/micropolis/issues/1133)).
+hold the flags of the classic game. For a cell with a higher number the classic layout holds a classic stand-in with the
+power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds the number. The stand-in is the
+attribute `standin` of the tile in `tiles.rc`, and dirt without it.
 
 The numbers of the modern mode start at 1024; 960 to 1023 stay free. Reserved, so that parallel work does not collide:
 
@@ -134,6 +135,20 @@ A file without the section starts with nothing booked, full effects and the tax 
 classic game loads a city. The numbers the budget expects for the running year (population, road and rail tiles,
 stations) are never stored: the loader counts them from the map and the history. The loader clamps values out of range and ignores values that a newer game appends to the
 section.
+
+### `XTIL`: tile numbers above 1023
+
+Releases without this section skip it and load the stand-ins.
+
+|     Size     |                            Content                             |
+|--------------|----------------------------------------------------------------|
+| 4 bytes      | Number of entries, at most 12,000                              |
+| 4 bytes each | Entry: index of the cell (`x * 100 + y`), then its tile number |
+
+The entries are sorted by index; a city without such cells has no section, and it comes before the chronicle. The loader
+takes an entry only if its index lies on the map and its number is above 1023 and of a tile the game knows; otherwise the
+cell keeps its stand-in. A section whose length does not fit its count is damaged. A city that is saved with the 128-byte
+header of a classic edition has no sections and therefore keeps only the stand-ins.
 
 ### `CHRN`: the chronicle
 

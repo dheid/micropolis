@@ -8,6 +8,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.function.IntPredicate;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import micropolisj.gameplay.statistics.ChronicleContent;
@@ -47,7 +48,8 @@ final class CityFileSections {
   }
 
   /** Writes the sections; the chronicle comes last because it pads the file. */
-  static void write(DataOutputStream out, CityRecord city, History history) throws IOException {
+  static void write(DataOutputStream out, CityRecord city, History history, char[]... map)
+      throws IOException {
     out.write(SIGNATURE);
     out.writeShort(FORMAT_VERSION);
     BudgetSection.write(out, city.taxYear());
@@ -59,6 +61,7 @@ final class CityFileSections {
     LoanSection.write(out, city);
     TrafficHistorySection.write(out, history);
     PowerHistorySection.write(out, city.mode(), history);
+    ExtendedTilesSection.write(out, map);
     ChronicleContent chronicle = city.chronicle();
     if (chronicle != null) {
       ChronicleSection.write(out, chronicle);
@@ -76,13 +79,15 @@ final class CityFileSections {
 
   /**
    * Reads the sections that follow the classic layout, if there are any, and returns the city with
-   * the values they keep. Sections this game does not know are skipped: a change that older games
-   * must not ignore raises the format version.
+   * the values they keep; tile numbers go into the map. Sections this game does not know are
+   * skipped: a change that older games must not ignore raises the format version.
    *
    * @throws NewerCityFileException if a newer game wrote the file
    * @throws CityFileFormatException if the sections are damaged
    */
-  static CityRecord read(DataInputStream in, CityRecord city, History history) throws IOException {
+  static CityRecord read(
+      DataInputStream in, CityRecord city, History history, char[][] map, IntPredicate knownTile)
+      throws IOException {
     TrafficHistorySection.clear(history);
     PowerHistorySection.clear(history);
     if (in.available() == 0) {
@@ -98,13 +103,14 @@ final class CityFileSections {
     }
     CityRecord read = city;
     while (in.available() > 0) {
-      read = readSection(in, read, history);
+      read = readSection(in, read, history, map, knownTile);
     }
     return read;
   }
 
   /** Reads the next section into the city, skipping it if this game does not know its tag. */
-  private static CityRecord readSection(DataInputStream in, CityRecord city, History history)
+  private static CityRecord readSection(
+      DataInputStream in, CityRecord city, History history, char[][] map, IntPredicate knownTile)
       throws IOException {
     require(in, TAG_LENGTH + Integer.BYTES);
     int tag = in.readInt();
@@ -128,6 +134,10 @@ final class CityFileSections {
     }
     if (PowerHistorySection.hasTag(tag)) {
       PowerHistorySection.read(in, length, history);
+      return city;
+    }
+    if (ExtendedTilesSection.hasTag(tag)) {
+      ExtendedTilesSection.apply(ExtendedTilesSection.read(in, length, knownTile), map);
       return city;
     }
     if (ChronicleSection.hasTag(tag)) {
