@@ -5,7 +5,7 @@ name: Java CI
 # each that saves its outputs, which the next push and the Linux and Windows jobs of pull requests restore, so that
 # they only run what a change affects; a nightly run builds everything anew (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
-# Documentation-only pull requests skip the expensive steps but still report the required checks.
+# A change of only documentation, the website or .claude skips the expensive steps but still reports the required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
 # foundation, gameplay and client with Android lint and D8, and
 # the compose module with Android lint.
@@ -37,11 +37,14 @@ jobs:
       RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   build:
     name: Build (${{ matrix.os }})
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
     needs: pick-runner
     # matrix.os stays in the name of the required checks, whichever runner the job gets.
     runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
     timeout-minutes: 20
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     strategy:
@@ -52,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -177,7 +180,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -285,6 +288,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     strategy:
@@ -295,7 +299,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -387,7 +391,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -409,13 +413,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -466,13 +471,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read # find the last green run on main (detect-code-change)
       contents: read
       pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Detect documentation-only change
+      - name: Detect a change without code
         id: scope
         uses: ./.github/actions/detect-code-change
       - name: Set up JDK 25 and caches
@@ -572,7 +578,7 @@ jobs:
     # Publishes the line coverage of main as a shields.io endpoint file on the `badges` branch
     # (no external service, no secret). Only runs after a merge; pull requests never write.
     name: Coverage badge
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.build.outputs.code == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
