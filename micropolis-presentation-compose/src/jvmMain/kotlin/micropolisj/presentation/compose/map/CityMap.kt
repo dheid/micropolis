@@ -174,6 +174,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
   val carsShown =
     state.drivingCars && state.particlesRunning && !state.isMotionReduced && gpu && zoomedForCars
   val layer = rememberLayer(state, city, carsShown)
+  PrepareLightAtlases(layer.lightAtlases) { if (gpu) state.dayLightMix else null }
   val roadless = remember(layer) { RoadlessZones(layer::zonesVersion) }
   val shownParticles =
     remember(
