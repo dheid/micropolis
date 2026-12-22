@@ -125,7 +125,11 @@ public enum MicropolisMessage {
 
   // crime or pollution rose clearly within a year, which the modern mode says before citizens leave
   CRIME_RISING(/* useNotificationPane= */ true),
-  POLLUTION_RISING(/* useNotificationPane= */ true);
+  POLLUTION_RISING(/* useNotificationPane= */ true),
+
+  // the loss of the last year is more than the funds, which the modern mode says while there is
+  // time
+  FUNDS_RUNNING_LOW(/* useNotificationPane= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

@@ -115,6 +115,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     that of a year ago and at least half the limit of the hard warning (crime 50, pollution 30), the advisor says so in
     week 43 (crime) or 36 (pollution) of its cycle, so that the collapse shows a course (`RisingTrend`). While the hard
     warning applies, only that one is told. The notice opens when the warning first appears.
+  - Running out of money is announced (modern mode, an aid and no rule,
+    [#1291](https://github.com/dheid/micropolis/issues/1291)): when the funds are above 0 but below the loss of the last
+    tax year, the advisor says so in week 52 of its cycle and names taxes, department funding and roads and rails as
+    levers. The notice opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it and
     `NO_DESTINATION_IN_REACH` when its trips find no destination within 60 steps (`TripRoads.MAX_ROUTE_STEPS`), both

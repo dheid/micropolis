@@ -93,6 +93,14 @@ record Situation(
   }
 
   /**
+   * The city still has money, but less than it lost last year. The loss is that of the last tax
+   * year, so a change of taxes or funding since then does not count yet.
+   */
+  boolean isFundsRunningLow() {
+    return budget.getTotalFunds() > 0 && budget.getTotalFunds() < -budget.getCashFlow();
+  }
+
+  /**
    * A grid uses at least 90 % of the capacity of its plants, but not all of it yet, which the
    * brownout report tells. A blackout is left to the advice about it. With separate grids the
    * fullest one counts, so a full grid also silences the warning about another nearly full one.

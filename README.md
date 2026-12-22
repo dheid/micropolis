@@ -326,6 +326,7 @@ In the modern mode the advisor also warns when a power grid uses at least 90 % o
 you can connect another one before zones go dark.
 It warns as well when crime or pollution has grown by at least a quarter within a year and has reached half the level at
 which citizens leave, and says what to do, so that you have time to react.
+It also warns when your funds are smaller than the loss of last year, before the city goes broke.
 
 The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what

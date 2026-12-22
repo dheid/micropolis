@@ -65,6 +65,7 @@ record Advice(int week, MicropolisMessage message, Predicate<Situation> conditio
               MicropolisMessage.NEED_POLICE,
               s -> s.city().totalPop() > 60 && s.hasNo(CensusCounter.POLICE_STATION)),
           new Advice(51, MicropolisMessage.HIGH_TAXES, Situation::isOvertaxed),
+          modern(52, MicropolisMessage.FUNDS_RUNNING_LOW, Situation::isFundsRunningLow),
           new Advice(
               54,
               MicropolisMessage.ROADS_NEED_FUNDING,
