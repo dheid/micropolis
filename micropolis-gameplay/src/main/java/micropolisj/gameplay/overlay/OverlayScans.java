@@ -30,6 +30,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   private final PopulationDensityScan populationScan;
   private final PollutionLandValueScan landScan;
   private final CrimeScan crimes;
+  private final HomePollution homePollution;
 
   /** Whether the center of the city can be trusted as a starting point. */
   @Getter private final CityCenterTrust centerTrust;
@@ -71,6 +72,7 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     landScan =
         new PollutionLandValueScan(map, populationScan, traffic.getDensity(), random, settings);
     crimes = new CrimeScan(width, height, random);
+    homePollution = new HomePollution(map, zones);
     visits = new VisitMap(width, height);
     trafficTrend = new TrafficTrend(traffic.getDensity());
     fireCoverage = new StationCoverage(map, settings);
@@ -100,6 +102,11 @@ public final class OverlayScans implements CityAverages, Checkpointed {
   @Override
   public int getPollutionAverage() {
     return landScan.getPollutionAverage();
+  }
+
+  @Override
+  public int getHomePollutionAverage() {
+    return homePollution.average(landScan.getPollution());
   }
 
   @Override

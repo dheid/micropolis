@@ -175,7 +175,10 @@ public enum CityRule {
   FAIR_TAXES_ACCEPTED(38),
 
   /** An industrial zone grows more readily beside other industrial zones (#1373). */
-  INDUSTRIAL_CLUSTERS(37);
+  INDUSTRIAL_CLUSTERS(37),
+
+  /** The citizens complain about the pollution where they live, not on empty land (#1386). */
+  POLLUTION_AT_HOMES(42);
 
   @Getter private final int bit;
 }

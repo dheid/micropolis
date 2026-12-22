@@ -31,6 +31,11 @@ class ExactSurveysTest {
           }
 
           @Override
+          public int getHomePollutionAverage() {
+            return 0;
+          }
+
+          @Override
           public int getLandValueAverage() {
             return 0;
           }
