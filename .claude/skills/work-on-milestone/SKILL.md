@@ -54,7 +54,10 @@ before, such decisions arrived one by one and the same code was changed three ti
 - One issue per subagent, `isolation: "worktree"`, and `model` and `effort` set explicitly from the labels `model:` and
   `effort:` of the issue.
 - The prompt names the issue, the milestone branch, the answers of the maintainer that concern the issue and tells the
-  agent to read and follow `.claude/skills/work-on-milestone/subagent.md` first.
+  agent to rebase onto the milestone branch first and only then to read and follow
+  `.claude/skills/work-on-milestone/subagent.md` and the rules in AGENTS.md again, because its worktree starts at `main`
+  and shows the rules without the changes of this milestone. Name rules that changed during the run in the prompt, and send
+  them to the agents that already run.
 
 ## 5. Merge
 
@@ -66,7 +69,8 @@ One branch after another, in the main checkout:
    look may change, and nothing outside the issue.
 3. Run the build of the changed modules (and of those that use a changed API) yourself in the worktree of the agent and
    judge it by the exit code alone, never by the report or by words in the output. The tree is the one the agent built,
-   so the build cache answers quickly; the build of all modules runs once, at the end (step 7):
+   so the build cache answers quickly; the build of all modules runs once, at the end (step 7). A branch that changes only
+   Python scripts gets the Python tests instead, no Java build (AGENTS.md, section 3):
 
    ```bash
    cd <worktree> && .claude/scripts/gradle.sh :<module>:build :<module>:build --warning-mode=fail

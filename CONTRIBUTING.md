@@ -109,7 +109,8 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
 - **Every build reformats your code** (Spotless: Google Java Style, 100 columns, also the Kotlin build scripts and Markdown; CI only checks).
   Don't fight it. If it touches files you did not change on purpose, revert those hunks – keep diffs focused.
 - **No command is mandatory**, but before a commit everything your change can affect must be built, tested and
-  checked – pick the commands that cover it ([AGENTS.md section 3](AGENTS.md#3-commands), "Choosing the checks").
+  checked – pick the commands that cover it ([AGENTS.md section 3](AGENTS.md#3-commands), "Choosing the checks"). A change
+  of only Python scripts needs the Python tests and no Gradle build.
 - **Static analysis and warnings fail the build**: Error Prone with NullAway inside `javac`, SpotBugs and PMD in
   every `build` before the tests (a plain `test` skips them), compiler warnings everywhere. Fix new findings; suppressing one is
   a last resort ([AGENTS.md section 5.3b](AGENTS.md#53b-suppressions-are-the-very-last-resort)), and baselines never grow.

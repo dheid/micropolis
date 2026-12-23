@@ -134,6 +134,12 @@ runs just the tests, so a test is often red on purpose without them. `./gradlew 
 to a build file, the build itself or what another module uses (exported API, `module-info.java`), because CI runs it for
 every pull request anyway (maintainer decision).
 
+**No Java build for Python work** (maintainer decision): a change of only Python scripts (`*.py`, `tools/requirements.txt`,
+`tools/music/requirements.txt`) needs no Gradle task, because Gradle neither reads nor runs them. Run the Python tests instead
+(`~/.venvs/music/bin/python -m unittest discover -s tools/music`, setup in [docs/MUSIC.md](docs/MUSIC.md#setup)) and the script
+you changed; Markdown changed with it needs `spotlessApply`, as always. As soon as another file that the build reads changes too,
+the rules above apply to that file.
+
 **Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
 give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
 them in parallel) and never run `spotlessApply` before a build, which formats by itself.
@@ -769,9 +775,10 @@ milestones.
    localization, performance, Clean Code (5.6).
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
    and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
-   (maintainer decision), because no other check reads them; CI skips the build for such changes too. A merge
+   (maintainer decision), because no other check reads them; CI skips the build for such changes too. A commit that changes only
+   Python scripts needs only the Python tests (section 3, "No Java build for Python work"). A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
-   read (Markdown, `docs/`, `.claude/`, `.github/`), because the code of the merged tree is then exactly that of `main`, which CI
+   read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
