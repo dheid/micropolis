@@ -11,6 +11,9 @@ pieces/<piece>.py  →  MIDI file  →  Ardour with FluidR3 GM  →  loudness, M
 
 MIDI is only the step between the script and Ardour; the game never plays it.
 
+**The script of every shipped piece and sound stays in the repository** (maintainer decision), so that each can be made
+again and changed later. An audio file without its script is not committed.
+
 ## Setup
 
 On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
