@@ -84,6 +84,9 @@ then the city's music follows, or silence in a classic city. A game that begins 
 file the dialog is silent and the city's music begins with the game. A start that continues the last city has no start
 music.
 
+While the player has paused the game, the music plays at half its level. A city that was saved paused does not count
+until it has run (`PlayerPause`), so that the music is heard in full when a game begins.
+
 ## The files
 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.

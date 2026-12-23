@@ -32,8 +32,8 @@ public final class IdlePause {
   private boolean savingBattery;
 
   /**
-   * Is told with every update whether the player has paused the game and whether it waits because
-   * it is out of sight.
+   * Is told with every update whether the speed is the pause and whether the game waits because it
+   * is out of sight.
    */
   @Setter private BiConsumer<Boolean, Boolean> pauseListener = (paused, outOfSight) -> {};
 

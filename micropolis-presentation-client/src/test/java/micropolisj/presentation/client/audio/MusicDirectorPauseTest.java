@@ -13,8 +13,9 @@ class MusicDirectorPauseTest {
   @Test
   void playsAtHalfItsLevelWhileThePlayerHasPaused() {
     stage.play();
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
-    stage.getMusic().follow(/* pausedByPlayer= */ true, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ true, /* waitingOutOfSight= */ false);
 
     assertThat(stage.getOutput().getCalls()).endsWith("soften 0.5");
   }
@@ -22,9 +23,10 @@ class MusicDirectorPauseTest {
   @Test
   void playsInFullWhenTheGameGoesOn() {
     stage.play();
-    stage.getMusic().follow(/* pausedByPlayer= */ true, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ true, /* waitingOutOfSight= */ false);
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(stage.getOutput().getCalls()).endsWith("soften 1.0");
   }
@@ -33,7 +35,7 @@ class MusicDirectorPauseTest {
   void holdsThePieceWhileTheGameWaitsOutOfSight() {
     stage.play();
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
 
     assertThat(stage.getOutput().getCalls()).endsWith("pause PT2S");
   }
@@ -41,9 +43,9 @@ class MusicDirectorPauseTest {
   @Test
   void goesOnWithThePieceWhenTheWindowIsBack() {
     stage.play();
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(stage.getOutput().getCalls()).endsWith("resume PT2S");
   }
@@ -53,7 +55,7 @@ class MusicDirectorPauseTest {
     stage.play();
     stage.finishPiece();
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
 
     assertThat(stage.getScheduler().activeTasks()).isZero();
   }
@@ -62,10 +64,10 @@ class MusicDirectorPauseTest {
   void waitsForTheRestOfTheSilenceWhenTheWindowIsBackSoon() {
     stage.play();
     stage.finishPiece();
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
     stage.getClock().advance(Duration.ofSeconds(1));
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(stage.getScheduler().activeTasks()).isOne();
   }
@@ -74,10 +76,10 @@ class MusicDirectorPauseTest {
   void playsAtOnceWhenTheSilenceEndedOutOfSight() {
     stage.play();
     stage.finishPiece();
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
     stage.getClock().advance(Duration.ofHours(1));
 
-    stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(stage.played()).hasSize(2);
   }
@@ -85,7 +87,7 @@ class MusicDirectorPauseTest {
   @Test
   void startsNoStartMusicOutOfSight() {
     MusicStage start = MusicStage.beforeTheStart(START);
-    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    start.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
 
     start.openStartDialog();
 
@@ -95,10 +97,10 @@ class MusicDirectorPauseTest {
   @Test
   void startsTheStartMusicWhenTheWindowIsBack() {
     MusicStage start = MusicStage.beforeTheStart(START);
-    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    start.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
     start.openStartDialog();
 
-    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+    start.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(start.played()).containsExactly(START);
   }
@@ -109,7 +111,7 @@ class MusicDirectorPauseTest {
     start.openStartDialog();
     start.finishPiece();
 
-    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    start.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ true);
 
     assertThat(start.getScheduler().activeTasks()).isZero();
   }

@@ -21,6 +21,7 @@ class MusicReleaseTest {
     City city = new City(new Random(1));
     stage.setCity(city);
     stage.play();
+    stage.getMusic().follow(/* paused= */ false, /* waitingOutOfSight= */ false);
     stage.setCity(new City(new Random(1)));
     stage.play();
     return new ReleaseProbe(city);

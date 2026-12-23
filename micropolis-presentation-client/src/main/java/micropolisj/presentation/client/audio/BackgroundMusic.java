@@ -23,6 +23,8 @@ public final class BackgroundMusic implements AutoCloseable {
 
   private final MusicOutput output;
   private final MusicDirector director;
+  private final Supplier<MusicScene> scenes;
+  private final PlayerPause pause = new PlayerPause();
 
   private boolean playing;
   private boolean softened;
@@ -36,6 +38,7 @@ public final class BackgroundMusic implements AutoCloseable {
       RandomGenerator random,
       Supplier<MusicScene> scenes) {
     this.output = output;
+    this.scenes = scenes;
     director = new MusicDirector(output, repertoire, scheduler, clock, random, scenes);
   }
 
@@ -82,9 +85,13 @@ public final class BackgroundMusic implements AutoCloseable {
 
   /**
    * Follows the pauses of the game: the music is softer while the player has paused, and waits
-   * while the game waits out of sight.
+   * while the game waits out of sight. A city that is paused from the start does not count until it
+   * has run, so that the music is heard in full when a game begins.
+   *
+   * @param paused whether the speed of the city that is shown is the pause
    */
-  public void follow(boolean pausedByPlayer, boolean waitingOutOfSight) {
+  public void follow(boolean paused, boolean waitingOutOfSight) {
+    boolean pausedByPlayer = pause.follow(scenes.get().city(), paused);
     if (pausedByPlayer != softened) {
       softened = pausedByPlayer;
       output.soften(softened ? PAUSED_LEVEL : 1, SOFTEN_FADE);
