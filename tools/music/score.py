@@ -11,6 +11,7 @@ import mido
 
 BEATS = 4  # per bar
 LEAD_IN = 60  # seconds of silence before the music, see _setup(); render.py cuts them off
+START = 0.25  # seconds of silence between the lead-in and the first beat
 TICKS_PER_BEAT = 960
 TICKS_PER_SECOND = 2 * TICKS_PER_BEAT  # the file runs at 120 BPM; the tempo of the piece is in the times of its notes
 
@@ -18,6 +19,10 @@ PITCH_CLASSES = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6,
     "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
 }  # fmt: skip
+SHARP_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+FLAT_NAMES = ("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm"}
+MAJOR, MINOR = (0, 2, 4, 5, 7, 9, 11), (0, 2, 3, 5, 7, 8, 10)  # semitones above the tonic; the minor is the natural one
 CHORDS = {
     "": (0, 4, 7, 14), "add6": (0, 4, 7, 9), "sus": (0, 5, 7, 12), "7": (0, 4, 10, 14), "maj7": (0, 4, 7, 11),
     "m6": (0, 3, 7, 9), "m7": (0, 3, 7, 10), "m7b5": (0, 3, 6, 10), "9": (0, 4, 7, 10, 14), "9sus": (0, 5, 7, 10, 14),
@@ -74,6 +79,94 @@ def melody(text):
             at += length
 
 
+# Helpers for a motif that comes back disguised. They take and return the text of melody(), so that Score.line() plays
+# the result; a key is "G" for G major or "Em" for E minor.
+
+
+def step(motif, by, key):
+    """The motif that many steps of the key higher, or lower."""
+    return _changed(motif, lambda index: index + by, key)
+
+
+def invert(motif, key):
+    """The motif upside down: it goes down where it went up, around its first note."""
+    first = next(name for _, _, name, _ in melody(motif) if name != "r")
+    axis, _ = _degree(pitch(first), key)
+    return _changed(motif, lambda index: 2 * axis - index, key, mirrored=True)
+
+
+def backwards(motif):
+    events = [(name, length) for _, _, name, length in melody(motif)]
+    return _bars(reversed(events))
+
+
+def stretch(motif, factor):
+    """Every note and rest that much longer; a note must not end up across a bar line."""
+    return _bars((name, length * factor) for _, _, name, length in melody(motif))
+
+
+def octaves(motif, by):
+    """The motif for another voice, that many octaves higher or lower."""
+    events = [(name, length) for _, _, name, length in melody(motif)]
+    return _bars((name if name == "r" else name[:-1] + str(int(name[-1]) + by), length) for name, length in events)
+
+
+def _degree(number, key):
+    """The step of the key a MIDI note lies on, counted over all octaves, and its semitones above that step."""
+    tonic, scale = _scale(key)
+    octave, above = divmod(number - tonic, 12)
+    index = max(index for index, semitones in enumerate(scale) if semitones <= above)
+    return octave * 7 + index, above - scale[index]
+
+
+def _scale(key):
+    root = key.removesuffix("m")
+    return PITCH_CLASSES[root], MINOR if key.endswith("m") else MAJOR
+
+
+def _changed(motif, move, key, mirrored=False):
+    tonic, scale = _scale(key)
+    names = FLAT_NAMES if key in FLAT_KEYS else SHARP_NAMES
+    events = []
+    for _, _, name, length in melody(motif):
+        if name != "r":
+            index, alteration = _degree(pitch(name), key)
+            octave, degree = divmod(move(index), 7)
+            number = tonic + 12 * octave + scale[degree] + (-alteration if mirrored else alteration)
+            name = names[number % 12] + str(number // 12 - 1)
+        events.append((name, length))
+    return _bars(events)
+
+
+def _bars(events):
+    """The text of notes and rests; rests are split at bar lines and the last bar is filled with one."""
+    bars, at = [[]], 0.0
+
+    def add(name, length):
+        nonlocal at
+        if at >= BEATS - 1e-6:
+            bars.append([])
+            at = 0.0
+        if name == "r" and bars[-1] and bars[-1][-1][0] == "r":
+            bars[-1][-1] = ("r", bars[-1][-1][1] + length)
+        else:
+            bars[-1].append((name, length))
+        at += length
+
+    for name, length in events:
+        while name == "r" and length > 1e-6:
+            fitting = min(length, BEATS - at % BEATS if at < BEATS - 1e-6 else BEATS)
+            add(name, fitting)
+            length -= fitting
+        if name != "r":
+            if at < BEATS - 1e-6 and at + length > BEATS + 1e-6:
+                raise ValueError(f"the note {name} of {length:g} beats crosses a bar line")
+            add(name, length)
+    if at < BEATS - 1e-6:
+        add("r", BEATS - at)
+    return "|".join(" ".join(f"{name} {length:g}" for name, length in bar) for bar in bars)
+
+
 class Score:
     """The notes of a piece, in seconds.
 
@@ -89,10 +182,23 @@ class Score:
             self.bars += chords.split("|")
         self._swing = swing
         self._random = random.Random(seed)
-        self._notes, self._controls = {}, {}
+        self._notes, self._controls, self._written = {}, {}, []
         self._grid = [0.0]  # the time of each sixteenth
         for sixteenth in range(len(self.bars) * 16 + 64):
             self._grid.append(self._grid[-1] + 60 / tempo(sixteenth / 16, len(self.bars)) / 4)
+
+    def written(self):
+        """(part, beat, length in beats, pitch) of every note as the script wrote it, without the deviations."""
+        return list(self._written)
+
+    def section_times(self):
+        """(name, start, end) of every section, in seconds from the start of the rendered file."""
+        starts = list(self.sections.items())
+        ends = [start for _, start in starts[1:]] + [len(self.bars)]
+        return [
+            (name, START + self.seconds(start * BEATS), START + self.seconds(end * BEATS))
+            for (name, start), end in zip(starts, ends)
+        ]
 
     def section(self, bar):
         return max((start, name) for name, start in self.sections.items() if start <= bar)[1]
@@ -115,6 +221,7 @@ class Score:
 
     def note(self, part, beat, length, number, velocity, jitter, entry=False):
         """Adds a note; jitter is the standard deviation of its start in seconds, because nobody plays exactly."""
+        self._written.append((part, beat, round(length, 3), number))
         start = max(0, self.seconds(beat) + self._random.gauss(0, jitter))
         length = max(0.06, self.seconds(beat + length) - self.seconds(beat))
         velocity = max(1, min(127, round(velocity + self._random.gauss(0, 2.5))))
@@ -180,7 +287,7 @@ class Score:
 
 
 def _tick(seconds):
-    return round((seconds + LEAD_IN + 0.25) * TICKS_PER_SECOND)
+    return round((seconds + LEAD_IN + START) * TICKS_PER_SECOND)
 
 
 def _setup(instrument):

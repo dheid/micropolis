@@ -19,7 +19,7 @@ again and changed later. An audio file without its script is not committed.
 On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
 
 ```bash
-sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg
+sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg python3-venv
 python3 -m venv ~/.venvs/music
 ~/.venvs/music/bin/pip install -r tools/music/requirements.txt
 ```
@@ -30,24 +30,73 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ## Commands
 
 ```bash
-~/.venvs/music/bin/python tools/music/render.py village-day               # about 25 seconds
+~/.venvs/music/bin/python tools/music/render.py village-day               # about 30 seconds
+~/.venvs/music/bin/python tools/music/transition.py village-day metropolis-night
 ~/.venvs/music/bin/python -m unittest discover -s tools/music
 ```
 
 `render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (320 kbit/s, 48 kHz) to
-`tools/music/out/<piece>/`, which git ignores. It fails if the loudness is not −17 LUFS ± 1, the true peak of the MP3 is
-above −1 dBTP, more than 3 dB are lost in mono, or an instrument is missing or wrong.
+`tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
+
+`transition.py` needs both pieces rendered and writes `out/transitions/<first>-to-<second>.mp3`: the last 40 seconds of
+the first, and the second one fading in with equal power over its last 8 seconds, as the player is to do it
+([#157](https://github.com/dheid/micropolis/issues/157)). The first is not faded, so that its ending and its reverb ring
+out in full.
+
+## The checks
+
+`render.py` fails, and names why, unless:
+
+- the piece lasts 4:00 to 5:00 minutes (a script can name other limits: `SECONDS = (150, 210)`);
+- there is no silence longer than 2 seconds inside, and the last 0.2 seconds are silent, so that the reverb has rung out;
+- no 8 bars are heard more than three times (the first time and two returns). This compares the notes of all parts as the
+  script wrote them, so another instrument or one other note makes a variation;
+- the loudness is −17 LUFS ± 1 and the true peak at most −1 dBTP;
+- no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz;
+- no instrument is missing or wrong (see [What Ardour needs](#what-ardour-needs)).
+
+It also reports, without a limit: the loudness of the first and last 8 seconds, the share of energy between 1 and 4 kHz
+(where the sound effects lie) and above 4 kHz of the mix, and for each part the share above 4 kHz and the level of its
+loudest section. The parts are measured as FluidSynth alone plays them, without the mix, so their levels are for
+comparing them with each other.
+
+**Short signals** set `SIGNAL = True` in their script: they are written as `out/<piece>/<piece>.wav` (48 kHz, 16 bit)
+without the silence before the first note, and have no limits of length or repetition.
+
+## The music in the game
+
+Each file under `/music/` of the client module has a row in the `SOURCES.md` of that folder, with the file in the first
+cell and the name of its script (such as `village_day.py`) in another one. `MusicSourcesTest` checks this, and that the
+script is in `tools/music/pieces/`.
 
 ## The files
 
-- [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, and the MIDI file.
+- [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
   - `village_day.py`: the reference of the maintainer for character, sound and mix.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
 - [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
   one track per part, a gentle equalizer and one reverb for all.
+- [`checks.py`](../tools/music/checks.py): the measurements and their limits.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
+- [`transition.py`](../tools/music/transition.py): the preview of a transition.
+
+## Motifs
+
+A motif is a melody text in whole bars, so `Score.line()` plays what these functions of `score.py` return. A key is `"G"`
+for G major or `"Em"` for E minor (natural).
+
+```python
+MOTIF = "G4 .5 A4 .5 B4 1 D5 2"
+step(MOTIF, 1, "G")    # one step higher:  A4 B4 C5 E5
+invert(MOTIF, "G")     # upside down:      G4 F#4 E4 C4
+backwards(MOTIF)       # last note first:  D5 B4 A4 G4
+stretch(MOTIF, 2)      # twice as long:    G4 1 A4 1 B4 2|D5 4
+score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to another voice
+```
+
+`stretch` refuses a factor that puts a note across a bar line, because the text has no ties.
 
 ## Writing a piece
 
@@ -76,4 +125,5 @@ Each of these cost a wrong render:
 - `DummyMidiBuffer: it's too late for this event` and an error about `fluid_synth_set_sample_rate()` are harmless.
 
 To find such errors, `render.py` also plays each part with FluidSynth alone and compares the sum with the render of
-Ardour. Good renders differ by at most 2 dB, one with a silent part by more than 20 dB.
+Ardour. Good renders differ by at most 2 dB, one with a silent part by more than 20 dB; more than
+4 dB fails.

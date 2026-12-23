@@ -1,4 +1,4 @@
-"""Turns the script of a piece into a checked MP3 file: python3 tools/music/render.py village-day
+"""Turns the script of a piece into a checked MP3 file, or of a signal (SIGNAL = True) into a WAV file: python3 tools/music/render.py village-day
 
 Python writes the MIDI file, Ardour plays and mixes it without its window, and ffmpeg sets the loudness and encodes it.
 The files are in tools/music/out/<piece>/. docs/MUSIC.md names what has to be installed.
@@ -19,16 +19,13 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "pieces")]
 
+import checks  # noqa: E402
 import session  # noqa: E402
-from score import LEAD_IN  # noqa: E402
+from score import LEAD_IN, START  # noqa: E402
 
 SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 RATE = 48_000
-LOUDNESS = -17  # LUFS, leaves headroom for the sound effects of the game
-LOUDNESS_TOLERANCE = 1
-MAX_PEAK = -1  # dBTP, of the MP3, because encoding raises peaks
-MAX_MONO_LOSS = 3  # dB
-MAX_DEVIATION = 4  # dB, the good renders stayed below 2, one with a wrong instrument was above 20
+SECONDS = (240, 300)  # length of a piece; a script can name other limits as SECONDS
 EXPORT_SECONDS, EXPORT_ATTEMPTS = 40, 3  # the export takes about 10 seconds, but sometimes blocks for good
 
 
@@ -68,11 +65,7 @@ def loudness(path, *options):
 def encode(wav, title, folder, name):
     """Cuts off the lead-in and changes the loudness by a constant gain; only the highest peaks are limited."""
     skip = ("-ss", LEAD_IN)
-    gain = LOUDNESS - loudness(wav, *skip)[0]
-    filters = (
-        f"highpass=f=25,volume={gain:.2f}dB,aresample=192000,"  # some samples contain an offset or sound below 20 Hz
-        f"alimiter=limit=0.82:attack=3:release=80:level=disabled:latency=1,aresample={RATE}"
-    )
+    filters = mix_filters(wav, skip)
     source = ("ffmpeg", "-v", "error", "-y", *skip, "-i", wav, "-af", filters, "-ar", RATE)
     mp3 = folder / f"{name}.mp3"
     run(*source, "-c:a", "pcm_s24le", folder / f"{name}.wav")
@@ -81,13 +74,29 @@ def encode(wav, title, folder, name):
     return mp3
 
 
+def encode_signal(wav, target):
+    """A short signal as WAV with 16 bits, without the silence before its first note, because it has to start at once."""
+    skip = ("-ss", LEAD_IN + START)
+    filters = mix_filters(wav, skip) + ":osf=s16:dither_method=triangular"
+    run("ffmpeg", "-v", "error", "-y", *skip, "-i", wav, "-af", filters, "-ar", RATE, "-c:a", "pcm_s16le", target)
+    return target
+
+
+def mix_filters(wav, skip):
+    gain = checks.LOUDNESS - loudness(wav, *skip)[0]
+    return (
+        f"highpass=f=25,volume={gain:.2f}dB,aresample=192000,"  # some samples contain an offset or sound below 20 Hz
+        f"alimiter=limit=0.82:attack=3:release=80:level=disabled:latency=1,aresample={RATE}"
+    )
+
+
 def samples(path, *options):
     command = ["ffmpeg", "-v", "error", *options, "-i", path, "-f", "f32le", "-ac", "2", "-ar", RATE, "-"]
     audio = subprocess.run([str(word) for word in command], capture_output=True, check=True).stdout
     return np.frombuffer(audio, np.float32).reshape(-1, 2)
 
 
-def play_directly(folder, file, number):
+def play_directly(folder, file, number, skip):
     """Plays one part with FluidSynth alone, without Ardour."""
     single = mido.MidiFile(ticks_per_beat=file.ticks_per_beat)
     single.tracks += [mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(120))]), file.tracks[number]]
@@ -95,69 +104,76 @@ def play_directly(folder, file, number):
     single.save(midi)
     options = ("-ni", "-R", "0", "-C", "0", "-g", "0.35", "-r", RATE, "-O", "float")
     run("fluidsynth", *options, "-F", wav, SOUNDFONT, midi)
-    audio = samples(wav, "-ss", LEAD_IN)
+    audio = samples(wav, "-ss", skip)
     midi.unlink()
     wav.unlink()
     return audio
 
 
-def deviation(ardour, direct):
-    """By how many dB the spectra differ, for a window of two seconds in every four.
+def check(output, wav, folder, file, score, instruments, seconds):
+    """Prints what was measured and returns why the piece fails."""
+    skip = LEAD_IN if seconds else LEAD_IN + START
+    lead = START if seconds else 0
+    spans = [(name, start - START + lead, end - START + lead) for name, start, end in score.section_times()]
 
-    A wrong instrument shows in no other check: Ardour loses the program of a part or leaves the part out.
-    """
-    size = 2 * RATE
-    frequencies = np.fft.rfftfreq(size, 1 / RATE)
-    edges = [80 * 2 ** (third / 3) for third in range(22)]
-    window = np.hanning(size)
+    def part(number):
+        audio = play_directly(folder, file, number, skip)
+        return audio, checks.shares(audio, RATE)[1], checks.loudest_section(audio, RATE, spans)
 
-    def bands(audio, start):
-        power = np.abs(np.fft.rfft(audio[start : start + size].mean(1) * window)) ** 2
-        sums = [power[(frequencies >= a) & (frequencies < b)].sum() for a, b in zip(edges, edges[1:])]
-        return 10 * np.log10(np.array(sums) + 1e-9)
-
-    result = []
-    for start in range(size, min(len(ardour), len(direct)) - 4 * size, 2 * size):
-        first, second = bands(ardour, start), bands(direct, start)
-        audible = second > second.max() - 35
-        result.append(float(np.std((first - second)[audible])))
-    return result
-
-
-def problems(mp3, wav, folder, file):
-    level, peak = loudness(mp3)
-    audio = samples(mp3)
-    mono_loss = -10 * np.log10((audio.mean(1) ** 2).mean() / (audio**2).mean())
     with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(lambda number: play_directly(folder, file, number), range(len(file.tracks))))
-    direct = np.zeros((max(map(len, parts)), 2), np.float32)
-    for part in parts:
-        direct[: len(part)] += part
-    difference = deviation(samples(wav, "-ss", LEAD_IN), direct)
-    print(f"  {len(audio) / RATE:.0f} s, {level} LUFS, true peak {peak} dBTP, mono loss {mono_loss:.1f} dB")
+        parts = list(pool.map(part, range(len(file.tracks))))
+    direct = np.zeros((max(len(audio) for audio, _, _ in parts), 2), np.float32)
+    for audio, _, _ in parts:
+        direct[: len(audio)] += audio
+    difference = checks.deviation(samples(wav, "-ss", skip), direct, RATE)
+
+    level, peak = loudness(output)
+    audio = samples(output)
+    measured = checks.Measured(
+        seconds=len(audio) / RATE,
+        loudness=level,
+        peak=peak,
+        mono_loss=checks.mono_loss(audio),
+        bass_mono_loss=checks.bass_mono_loss(audio, RATE),
+        silence=checks.longest_silence(audio, RATE),
+        end_level=checks.end_level(audio, RATE),
+        passage=checks.repeated_bars(score.written()),
+        deviation=max(difference),
+    )
+    effects, above = checks.shares(audio, RATE)
+    print(f"  {measured.seconds:.0f} s, {level} LUFS, true peak {peak} dBTP")
+    print(f"  mono loss {measured.mono_loss:.1f} dB, below {checks.BASS} Hz {measured.bass_mono_loss:.1f} dB")
+    repeats = f", the same {checks.PASSAGE} bars heard at most {len(measured.passage)} times" if seconds else ""
+    print(f"  longest silence {measured.silence:.1f} s, end {measured.end_level:.0f} dBFS{repeats}")
+    if seconds:
+        first, last = loudness(output, "-t", 8)[0], loudness(output, "-sseof", -8)[0]
+        print(f"  first 8 s {first} LUFS, last 8 s {last} LUFS")
+    print(f"  energy 1-4 kHz {effects:.1%}, above 4 kHz {above:.1%}")
+    print(f"  {'part':<12}{'above 4 kHz':>12}  loudest section (FluidSynth alone)")
+    for instrument, (_, share, (loudest, section)) in zip(instruments, parts):
+        print(f"  {instrument.part:<12}{share:>12.1%}  {loudest:6.1f} dBFS in {section}")
     print(f"  Ardour against FluidSynth alone: median {np.median(difference):.1f} dB, highest {max(difference):.1f} dB")
-    if abs(level - LOUDNESS) > LOUDNESS_TOLERANCE:
-        yield f"loudness {level} LUFS instead of {LOUDNESS}"
-    if peak > MAX_PEAK:
-        yield f"true peak {peak} dBTP is above {MAX_PEAK}"
-    if mono_loss > MAX_MONO_LOSS:
-        yield f"loses {mono_loss:.1f} dB in mono"
-    if max(difference) > MAX_DEVIATION:
-        yield "a part is missing or has a wrong instrument in the render of Ardour"
+    return list(checks.failures(measured, seconds))
 
 
 def render(name):
     """Returns whether the piece passed the checks."""
     piece = importlib.import_module(name.replace("-", "_"))
+    signal = getattr(piece, "SIGNAL", False)
     folder = HERE / "out" / name
     folder.mkdir(parents=True, exist_ok=True)
     midi = folder / f"{name}.mid"
-    piece.compose().write(midi, piece.INSTRUMENTS)
+    score = piece.compose()
+    score.write(midi, piece.INSTRUMENTS)
     file = mido.MidiFile(midi)
     wav = export(folder, file)
-    mp3 = encode(wav, piece.TITLE, folder, name)
-    print(mp3)
-    found = list(problems(mp3, wav, folder, file))
+    if signal:
+        output = encode_signal(wav, folder / f"{name}.wav")
+    else:
+        output = encode(wav, piece.TITLE, folder, name)
+    print(f"{name}: {output}")
+    seconds = None if signal else getattr(piece, "SECONDS", SECONDS)
+    found = check(output, wav, folder, file, score, piece.INSTRUMENTS, seconds)
     for problem in found:
         print(f"  FAILED: {problem}")
     wav.unlink()

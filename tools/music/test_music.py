@@ -34,6 +34,43 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(written(village_day).tracks, written(village_day).tracks)
 
 
+class MotifTest(unittest.TestCase):
+    MOTIF = "G4 .5 A4 .5 B4 1 D5 2"
+
+    def test_repeats_a_motif_on_another_step_of_the_key(self):
+        self.assertEqual(score.step(self.MOTIF, 1, "G"), "A4 0.5 B4 0.5 C5 1 E5 2")
+
+    def test_keeps_a_note_outside_the_key_as_far_from_it(self):
+        self.assertEqual(score.step("C#4 4", 1, "G"), "D#4 4")
+
+    def test_spells_flats_in_a_flat_key(self):
+        self.assertEqual(score.step("A4 4", 1, "F"), "Bb4 4")
+
+    def test_turns_a_motif_upside_down_around_its_first_note(self):
+        self.assertEqual(score.invert(self.MOTIF, "G"), "G4 0.5 F#4 0.5 E4 1 C4 2")
+
+    def test_plays_a_motif_backwards(self):
+        self.assertEqual(score.backwards("G4 1 r 1 B4 2|D5 4"), "D5 4|B4 2 r 1 G4 1")
+
+    def test_stretches_a_motif_over_more_bars(self):
+        self.assertEqual(score.stretch(self.MOTIF, 2), "G4 1 A4 1 B4 2|D5 4")
+
+    def test_fills_the_last_bar_of_a_stretched_motif_with_a_rest(self):
+        self.assertEqual(score.stretch("G4 2 r 2", 1.5), "G4 3 r 1|r 4")
+
+    def test_refuses_to_stretch_a_note_across_a_bar_line(self):
+        with self.assertRaisesRegex(ValueError, "crosses a bar line"):
+            score.stretch("G4 1 A4 2 r 1", 2)
+
+    def test_gives_a_motif_to_a_voice_in_another_octave(self):
+        self.assertEqual(score.octaves("G4 2 r 2", -1), "G3 2 r 2")
+
+    def test_keeps_the_notes_as_written_without_the_deviations(self):
+        piece = score.Score([("A", "G")], lambda bar, bars: 90, swing=0.09, seed=1)
+        piece.line("flute", 0, "G4 .5 r 3.5", 60)
+        self.assertEqual(piece.written(), [("flute", 0, 0.48, 67)])
+
+
 class SessionTest(unittest.TestCase):
     def test_further_parts_share_the_last_track_on_channels_of_their_own(self):
         last = session.tracks_for_ardour(written(metropolis_night))[-1]
