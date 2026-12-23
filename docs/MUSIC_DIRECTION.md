@@ -1,6 +1,7 @@
-# Music direction of the modern mode
+# Music direction
 
-How the music of the modern mode sounds, so that all pieces belong to one game. Read it before composing or reviewing a
+How the music of the modern mode sounds, so that all pieces belong to one game; the three pieces of the classic mode have
+[a section of their own](#the-classic-mode). Read it before composing or reviewing a
 piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); the look it accompanies is in
 [ART_DIRECTION.md](ART_DIRECTION.md).
 
@@ -34,6 +35,34 @@ measuring and from reasoning; the approval of each piece and the playtest
 - Models are for the mood, never for notes: no melody, chord sequence, arrangement or title is copied.
 - Each piece is a composition of its own with a development, not a background pattern. Its **idea** in the
   [table](#the-pieces) is what distinguishes it; a listener should be able to guess it.
+
+## The classic mode
+
+The three pieces of the classic mode ([#1482](https://github.com/dheid/micropolis/issues/1482)) have a style of their own,
+which holds only there (maintainer decision of 2026-12-23). Three sketches in the style of a home computer, a march, a swing
+and a dreamy lilt, were rejected as too funny and too playful.
+
+- **In one sentence**: an eclectic, urban soundtrack for the office and the drawing board, focused and optimistic, with
+  a dry wink.
+- **Genres**: above all smooth jazz and fusion, light funk, synth pop as from a MIDI file, and lounge or elevator music; now
+  and then an ambient or minimal moment, an excursion to electronic music or to an orchestral arrangement.
+- **Mood**: progress, planning, something grows. Jazzy chords and dry grooves keep it sober and relaxed: never solemn as for
+  a war or a fantasy, never funny, cute or childish. It has the flavor of a PC of the 1990s and still suits hours of work.
+- **Instruments**: winds, above all the saxophone, smooth or with a cheeky accent; electric piano, FM keys, synthesizer pads,
+  now and then a piano; a fretless bass or one close to slap; tight MIDI drum kits, hi-hats and light percussion,
+  dry rather than massive. No guitars here either.
+- **Mix**: tidy, with the weight in the middle, little below 60 Hz and little in the highest range, so that clicks and
+  messages stay clear.
+- **Groove**: mostly a medium tempo, an even, rolling motion with a slight pull forward that suits zoning and drawing roads,
+  never hectic.
+- **Melody and harmony**: short motifs one recognizes, call and response instead of long dramatic arcs; sevenths, ninths and small
+  syncopations; small turns and changes of instrument, so that a theme does not sink into the background.
+- **It stands being heard often**: nothing in it tires when the three pieces come round for hours. They still play from their
+  beginning to their end, without a loop.
+
+The rules for game music, the limits and the [leitmotif](#leitmotif) hold here too; the genres, the tables and the variety rules of
+the modern mode do not. The pieces are original: the style is a mood, and no melody, progression, arrangement or sound of the
+soundtrack of a commercial city simulation is taken over or imitated closely.
 
 ## Rules for game music
 
@@ -199,19 +228,19 @@ key), and keep the rules of [Variety](#variety); check this when a row changes.
 
 **First release.** The order is the order of composing:
 
-|       Piece        |             Genre              |        Key         | BPM, bars |                                          Players                                          |                   Leads                   |        Solo        |  Motif   |                                                        Idea                                                         |
-|--------------------|--------------------------------|--------------------|-----------|-------------------------------------------------------------------------------------------|-------------------------------------------|--------------------|----------|---------------------------------------------------------------------------------------------------------------------|
-| `village-day`      | electronica: downtempo         | G major → E♭ major | 92, 104   | bell, FM piano, vibraphone, digital lead, marimba, pluck, pad, synth bass, electronic kit | bell, vibraphone, digital lead            | none               | 8, 1, 2  | approved: the first plan on the drawing board becomes streets                                                       |
-| `metropolis-night` | jazz: smooth jazz              | E minor, G major   | 96, 104   | soprano saxophone, electric piano, vibraphone, pulse, pad, brass, finger bass, jazz kit   | soprano saxophone, vibraphone             | electric piano, 16 | approved | approved, the reference for the calm                                                                                |
-| `start`            | dance: nu-disco                | G major → E♭ major | 122, 84   | own rules, see [the start music](#the-start-music); swing 0.02                            | digital lead with vibraphone, bell        | none               | open     | approved, the reference for the drive                                                                               |
-| `village-day-2`    | electronica: pulse electronica | E minor → C major  | 100, 112  | digital lead, glass, marimba, FM piano, pad, synth bass, electronic kit; swing 0.03       | digital lead, glass                       | marimba, 8         | 5, 1, 6  | approved: a power line is laid, a short call runs from mast to mast as its own echo                                 |
-| `village-night`    | chamber: nocturne              | A minor → F major  | 76, 84    | bassoon, celesta, cello, contrabass                                                       | bassoon, celesta                          | none               | 5, 2     | one lamp over the crossing: the celesta is the lamp, the bassoon walks past, the contrabass hums like a transformer |
-| `village-night-2`  | minimal: mallet minimalism     | G major → C major  | 84, 96    | marimba, xylophone, fast strings                                                          | marimba, strings                          | none               | 8, 6     | the plant runs on alone: patterns that shift against each other by one eighth                                       |
-| `town-day`         | soul: soul jazz and funk       | D major → F major  | 104, 116  | percussive organ, clavinet, brass, finger bass, drum kit; swing 0.02                      | percussive organ, brass                   | organ, 16          | 1, 4, 2  | shops open one by one: each phrase brings a player who stays                                                        |
-| `town-night`       | jazz: late piano trio          | E minor → G major  | 68, 76    | piano, muted trumpet, acoustic bass, brushes; swing 0.16                                  | piano, muted trumpet                      | none               | 2, 6     | the last bus: the trumpet comes by three times                                                                      |
-| `city-day`         | swing: electro swing           | G major → B♭ major | 112, 124  | muted trumpet, trombone, piano, acoustic bass, drum machine; swing 0.14                   | muted trumpet, piano                      | piano, 16          | 3, 1, 5  | rush hour that runs smoothly: old riffs over a modern beat                                                          |
-| `city-night`       | hip-hop: trip-hop              | D major → B minor  | 82, 92    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello                     | none               | 8, 2, 6  | lit windows go out one after another: each round loses a sound                                                      |
-| `metropolis-day`   | fusion: jazz fusion            | A minor → F major  | 106, 120  | electric piano, alto saxophone, brass, clavinet, slap bass, drum kit; swing 0.035         | electric piano with alto saxophone, brass | electric piano, 16 | 3, 1, 2  | an elevator between high floors: the harmony climbs by thirds                                                       |
+|       Piece        |             Genre              |        Key         | BPM, bars |                                          Players                                          |                   Leads                   |        Solo        |  Motif   |                                                             Idea                                                              |
+|--------------------|--------------------------------|--------------------|-----------|-------------------------------------------------------------------------------------------|-------------------------------------------|--------------------|----------|-------------------------------------------------------------------------------------------------------------------------------|
+| `village-day`      | electronica: downtempo         | G major → E♭ major | 92, 104   | bell, FM piano, vibraphone, digital lead, marimba, pluck, pad, synth bass, electronic kit | bell, vibraphone, digital lead            | none               | 8, 1, 2  | approved: the first plan on the drawing board becomes streets                                                                 |
+| `metropolis-night` | jazz: smooth jazz              | E minor, G major   | 96, 104   | soprano saxophone, electric piano, vibraphone, pulse, pad, brass, finger bass, jazz kit   | soprano saxophone, vibraphone             | electric piano, 16 | approved | approved, the reference for the calm                                                                                          |
+| `start`            | dance: nu-disco                | G major → E♭ major | 122, 84   | own rules, see [the start music](#the-start-music); swing 0.02                            | digital lead with vibraphone, bell        | none               | open     | approved, the reference for the drive                                                                                         |
+| `village-day-2`    | electronica: pulse electronica | E minor → C major  | 100, 112  | digital lead, glass, marimba, FM piano, pad, synth bass, electronic kit; swing 0.03       | digital lead, glass                       | marimba, 8         | 5, 1, 6  | approved: a power line is laid, a short call runs from mast to mast as its own echo                                           |
+| `village-night`    | chamber: nocturne              | A minor → F major  | 76, 84    | bassoon, celesta, cello, contrabass, choir                                                | bassoon, celesta                          | none               | 5, 2     | approved: one lamp over the crossing: the celesta is the lamp, the bassoon walks past, the contrabass hums like a transformer |
+| `village-night-2`  | minimal: mallet minimalism     | G major → C major  | 84, 96    | marimba, xylophone, fast strings                                                          | marimba, strings                          | none               | 8, 6     | the plant runs on alone: patterns that shift against each other by one eighth                                                 |
+| `town-day`         | soul: soul jazz and funk       | D major → F major  | 104, 116  | percussive organ, clavinet, brass, finger bass, drum kit; swing 0.02                      | percussive organ, brass                   | organ, 16          | 1, 4, 2  | shops open one by one: each phrase brings a player who stays                                                                  |
+| `town-night`       | jazz: late piano trio          | E minor → G major  | 68, 76    | piano, muted trumpet, acoustic bass, brushes; swing 0.16                                  | piano, muted trumpet                      | none               | 2, 6     | the last bus: the trumpet comes by three times                                                                                |
+| `city-day`         | swing: electro swing           | G major → B♭ major | 112, 124  | muted trumpet, trombone, piano, acoustic bass, drum machine; swing 0.14                   | muted trumpet, piano                      | piano, 16          | 3, 1, 5  | rush hour that runs smoothly: old riffs over a modern beat                                                                    |
+| `city-night`       | hip-hop: trip-hop              | D major → B minor  | 82, 92    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello                     | none               | 8, 2, 6  | lit windows go out one after another: each round loses a sound                                                                |
+| `metropolis-day`   | fusion: jazz fusion            | A minor → F major  | 106, 120  | electric piano, alto saxophone, brass, clavinet, slap bass, drum kit; swing 0.035         | electric piano with alto saxophone, brass | electric piano, 16 | 3, 1, 2  | an elevator between high floors: the harmony climbs by thirds                                                                 |
 
 **After the playtest**:
 
