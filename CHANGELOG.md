@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.8.0](https://github.com/dheid/micropolis/compare/v3.7.0...v3.8.0) (2026-12-23)
+
+
+### Features
+
+* add a tutorial with four lessons and first-time hints ([#1486](https://github.com/dheid/micropolis/issues/1486)) ([a17897c](https://github.com/dheid/micropolis/commit/a17897ca10a83456e3bad832e9f08619216ff27a))
+* retake the screenshots and clips with the modern pictures ([#1469](https://github.com/dheid/micropolis/issues/1469)) ([0d9888b](https://github.com/dheid/micropolis/commit/0d9888b30766ba4ec83d073fa2b55186caae4ca8))
+
+
+### Bug Fixes
+
+* keep the keyboard cursor while the pointer rests on the map ([#1470](https://github.com/dheid/micropolis/issues/1470)) ([9e19b5d](https://github.com/dheid/micropolis/commit/9e19b5d36c52a9748a07f779896d2509bfa1a3b5))
+
 ## [3.7.0](https://github.com/dheid/micropolis/compare/v3.6.0...v3.7.0) (2026-12-23)
 
 
