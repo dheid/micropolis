@@ -40,7 +40,7 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 `tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
 
 `transition.py` needs both pieces rendered and writes `out/transitions/<first>-to-<second>.mp3`: the last 40 seconds of
-the first, and the second one fading in with equal power over its last 8 seconds, as the player is to do it
+the first, and the second one fading in with equal power over its last 8 seconds, as the player of the game does it
 ([#157](https://github.com/dheid/micropolis/issues/157)). The first is not faded, so that its ending and its reverb ring
 out in full.
 
@@ -70,6 +70,12 @@ without the silence before the first note, and have no limits of length or repet
 Each file under `/music/` of the client module has a row in the `SOURCES.md` of that folder, with the file in the first
 cell and the name of its script (such as `village_day.py`) in another one. `MusicSourcesTest` checks this, and that the
 script is in `tools/music/pieces/`.
+
+The game plays the files through `MusicOutput` of the foundation. On the desktop `StreamingMusicOutput` streams MP3 of
+48 kHz with JLayer on a thread of its own, decodes 8 seconds ahead (so it knows when the end of a piece comes), mixes in
+floating point and writes 24 bits where the device takes them. A piece ends as it was made; the next one fades in under
+it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
+-1 dBTP never reaches, so their sum cannot clip.
 
 ## The files
 

@@ -11,3 +11,6 @@ portions Copyright (C) 1989-2007 Electronic Arts Inc.
 
 "Micropolis" is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here under
 the Micropolis Public Name License (MicropolisPublicNameLicense.md).
+
+The background music is decoded with JLayer (C) JavaZoom, http://www.javazoom.net, under the GNU Lesser
+General Public License, version 2.1.

@@ -48,6 +48,7 @@ com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava=comp
 com.google.j2objc:j2objc-annotations:3.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.tngtech.archunit:archunit:1.5.1=testCompileClasspath,testRuntimeClasspath
 info.picocli:picocli:4.7.7=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+javazoom:jlayer:1.0.1=runtimeClasspath,testRuntimeClasspath
 net.bytebuddy:byte-buddy:1.18.3=testCompileClasspath,testRuntimeClasspath
 net.java.dev.jna:jna:5.19.1=runtimeClasspath,testRuntimeClasspath
 org.apache.commons:commons-lang3:3.22.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
