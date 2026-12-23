@@ -5,7 +5,7 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 [ART_DIRECTION.md](ART_DIRECTION.md).
 
 **In one sentence**: warm, melodic, grown-up jazz and folk for a cheerful toy city in the sun, which accompanies for hours
-without asking for attention.
+without asking for attention. The exception is [the start music](#the-start-music), which wakes the player up.
 
 **What was heard and what was not.** The maintainer approved the two pilots, the soundfont and the leitmotif with its
 disguises by ear. Keys, tempos, players and limits below come from measuring the pilots and the
@@ -56,8 +56,8 @@ The motif is the four rising notes **G A B D**, the steps 1, 2, 3 and 5 of a maj
 without the player being able to say why.
 
 - It appears **two to four times** in a piece and **at most once in the foreground**; in a disaster piece once at most,
-  and bright again in the last bars. It is not the melody: each piece has one of its own. Only the start music states it
-  openly.
+  and bright again in the last bars. It is not the melody: each piece has one of its own. Only [the start music](#the-start-music)
+  states it openly, as its hook.
 - Between two appearances lie at least 16 bars, and the same disguise is used at most twice in a piece.
 - In D major it is D E F# A. In a minor key it takes the notes of the relative major, as in *Metropolis by night*: G A B D
   in E minor, C D E G in A minor. The disaster pieces alone use the steps 1, 2, 3 and 5 of the minor key.
@@ -85,6 +85,7 @@ pieces meet in one harmony:
 
 - **The first 8 and the last 8 seconds use only the notes G A B D E.** No two of them are a semitone or a tritone apart, so
   any ending agrees with any beginning. (*Metropolis by night* adds the ninth F# of its first chord.)
+- The start music begins when nothing else plays, so only its end follows these rules.
 - In these seconds there are no drums and no note below G2, so that two basses do not blur. In a disaster piece the drums
   may begin after 4 seconds, because the playing piece has faded out by then.
 - **Home keys** are only G major, E minor, D major and A minor, because their tonic chord can be played with these notes:
@@ -97,7 +98,7 @@ Listen to `transition.py` in both directions with the pilot of the same size and
 
 ## Form
 
-All pieces are in 4/4 and last 4 to 5 minutes; the start music lasts 2:30 to 3:30 minutes (`SECONDS = (150, 210)`) and a
+All pieces are in 4/4 and last 4 to 5 minutes; the start music lasts 2:30 to 3:00 minutes (`SECONDS = (150, 180)`) and a
 disaster piece 2 to 3 (`SECONDS = (120, 180)`).
 
 |     Part      | Bars  |                                                        What happens                                                        |
@@ -111,8 +112,7 @@ disaster piece 2 to 3 (`SECONDS = (120, 180)`).
 | Ending        | 8     | players leave one after the other, no drums in the last 4 bars, slower: the last bar has about three quarters of the tempo |
 
 - The bars of the table below may change by up to 8, so that the form and the length work out.
-- The start music is shorter: beginning 8, theme 16, theme in the jazz of the big city 16, quiet passage 8, theme with the
-  open motif 8, ending 4.
+- The start music has a form of its own ([the start music](#the-start-music)).
 - A disaster piece has a beginning of 4 bars, a theme of 32, a middle part and a last theme, and at least 8 bars of relief
   in G major.
 
@@ -133,24 +133,24 @@ have different solo instruments.
 ## The pieces
 
 The key is followed by the key of the middle part. The players are listed with their program numbers in
-[Instruments](#instruments). The swing is the number `Score` takes: start music and village 0.09, town 0.15, capital 0.12, metropolis 0.035,
+[Instruments](#instruments). The swing is the number `Score` takes: village 0.09, town 0.15, capital 0.12, metropolis 0.035,
 megalopolis 0; others as noted. The motif column names the disguises.
 
 **First release.** The order is the order of composing:
 
-|       Piece        |        Key         | BPM, bars |                                                     Players                                                      |             Leads             |         Solo         |   Motif    |
-|--------------------|--------------------|-----------|------------------------------------------------------------------------------------------------------------------|-------------------------------|----------------------|------------|
-| `village-day`      | G major            | 84, 96    | pilot                                                                                                            | piano, flute, clarinet        | piano, 16            | approved   |
-| `metropolis-night` | E minor, G major   | 96, 104   | pilot                                                                                                            | soprano saxophone, vibraphone | electric piano 1, 16 | approved   |
-| `start`            | G major → E minor  | 80, 60    | nylon guitar, piano, acoustic bass, flute, slow strings, vibraphone, brush kit                                   | guitar, vibraphone, flute     | none                 | 5, 1, open |
-| `village-day-2`    | D major → B minor  | 88, 96    | nylon guitar, piano, acoustic bass, clarinet, flute, pizzicato, glockenspiel, brush kit                          | clarinet, flute               | nylon guitar, 8      | 1, 4, 6    |
-| `village-night`    | G major → E minor  | 72, 76    | piano, slow strings, clarinet                                                                                    | piano, clarinet               | none                 | 5, 2, 6    |
-| `village-night-2`  | E minor → G major  | 74, 76    | nylon guitar, flute, slow strings, glockenspiel                                                                  | flute, guitar                 | none                 | 8, 2       |
-| `town-day`         | D major → F major  | 94, 104   | clarinet, jazz guitar, piano, acoustic bass (walking), trombone, brush kit                                       | piano, trombone               | clarinet, 16         | 1, 4, 2    |
-| `town-night`       | A minor → C major  | 80, 80    | jazz guitar, clarinet, piano, acoustic bass, slow strings                                                        | jazz guitar, clarinet         | none                 | 2, 6       |
-| `city-day`         | G major → E♭ major | 100, 108  | piano, nylon guitar (bossa nova), acoustic bass, vibraphone, flute, slow strings, brush kit with congas; swing 0 | flute, piano                  | vibraphone, 16       | 3, 1, 5    |
-| `city-night`       | D major → B minor  | 88, 92    | piano, acoustic bass, vibraphone, slow strings, brush kit; swing 0.1                                             | piano, vibraphone             | none                 | 8, 2, 6    |
-| `metropolis-day`   | A minor → F major  | 104, 112  | electric piano 1, finger bass, muted guitar, brass, alto saxophone, vibraphone, pulse, jazz kit                  | electric piano, vibraphone    | alto saxophone, 16   | 3, 1, 2    |
+|       Piece        |        Key         | BPM, bars |                                                     Players                                                      |               Leads                |         Solo         |  Motif   |
+|--------------------|--------------------|-----------|------------------------------------------------------------------------------------------------------------------|------------------------------------|----------------------|----------|
+| `village-day`      | G major            | 84, 96    | pilot                                                                                                            | piano, flute, clarinet             | piano, 16            | approved |
+| `metropolis-night` | E minor, G major   | 96, 104   | pilot                                                                                                            | soprano saxophone, vibraphone      | electric piano 1, 16 | approved |
+| `start`            | G major → E♭ major | 122, 84   | own rules, see [the start music](#the-start-music); swing 0.02                                                   | digital lead with vibraphone, bell | none                 | open     |
+| `village-day-2`    | D major → B minor  | 88, 96    | nylon guitar, piano, acoustic bass, clarinet, flute, pizzicato, glockenspiel, brush kit                          | clarinet, flute                    | nylon guitar, 8      | 1, 4, 6  |
+| `village-night`    | G major → E minor  | 72, 76    | piano, slow strings, clarinet                                                                                    | piano, clarinet                    | none                 | 5, 2, 6  |
+| `village-night-2`  | E minor → G major  | 74, 76    | nylon guitar, flute, slow strings, glockenspiel                                                                  | flute, guitar                      | none                 | 8, 2     |
+| `town-day`         | D major → F major  | 94, 104   | clarinet, jazz guitar, piano, acoustic bass (walking), trombone, brush kit                                       | piano, trombone                    | clarinet, 16         | 1, 4, 2  |
+| `town-night`       | A minor → C major  | 80, 80    | jazz guitar, clarinet, piano, acoustic bass, slow strings                                                        | jazz guitar, clarinet              | none                 | 2, 6     |
+| `city-day`         | G major → E♭ major | 100, 108  | piano, nylon guitar (bossa nova), acoustic bass, vibraphone, flute, slow strings, brush kit with congas; swing 0 | flute, piano                       | vibraphone, 16       | 3, 1, 5  |
+| `city-night`       | D major → B minor  | 88, 92    | piano, acoustic bass, vibraphone, slow strings, brush kit; swing 0.1                                             | piano, vibraphone                  | none                 | 8, 2, 6  |
+| `metropolis-day`   | A minor → F major  | 104, 112  | electric piano 1, finger bass, muted guitar, brass, alto saxophone, vibraphone, pulse, jazz kit                  | electric piano, vibraphone         | alto saxophone, 16   | 3, 1, 2  |
 
 **After the playtest**:
 
@@ -191,6 +191,29 @@ electronica (megalopolis).
 A night piece of a season uses the melodies, keys and swing of its day piece in a new arrangement. A disaster piece cuts into a playing
 one, so it begins with the notes G and D or E and B alone. Its limits for 1 to 4 kHz are half as high, because warnings
 matter most then.
+
+## The start music
+
+The start music (`start`) greets the player before the first road is built. It is electronic, unlike the pieces of the
+villages and towns: the maintainer rejected a pastoral first draft on 2026-12-23 as too slow and too close to village
+life, and chose a sketch in the style of nu-disco. It has to sound like a city: stimulating, with enthusiasm and
+curiosity, an energetic beat, and a bit digital and modern.
+
+- **G A B D is the hook**, openly and always in the same rhythm (three eighths and a long note that comes early), on the
+  first beat of the piece and at the start of every chorus. The rules above on how often and how hidden the motif is do
+  not hold here.
+- **122 beats per minute, four kicks in a bar**, a bass between the kicks and an arpeggio in sixteenths.
+- **The players**: a detuned synthesizer lead with a vibraphone, a digital bell (verses), a soft lead (middle part),
+  synthesizer bass, arpeggio and pad, an electronic drum kit, and from the soundfont piano, electric piano 1, muted
+  guitar, fast strings, French horn and brass. The limit of 9 parts does not hold, because the sections need contrast;
+  the lead stays at least 2 dB above the rest in its range.
+- **The form**: hook at once 2, hook 8, verse 8, lift 4, chorus 8, break 2, second verse 8, second lift 4, second chorus 8,
+  middle part in E♭ major with half the beat 12, build-up 4, last chorus 10, way out 6. Every return changes drums, bass,
+  arpeggio or harmony, and each 8 bars bring something new.
+- **It begins loud**: the limit for the first 8 seconds and their notes do not hold, because nothing else plays then and
+  the dialog fades it in within 3 seconds. The end keeps all rules of
+  [Keys and transitions](#keys-and-transitions), because the city's music follows.
+- All other limits hold, also those above 4 kHz: hats and claps are filtered instead of left out.
 
 ## Instruments
 
@@ -241,7 +264,7 @@ one phrase in the register named. The level is relative to the grand piano; it s
   cabasa (98 % and more) are not used; hand percussion is the congas, notes 62 to 64 (about 1 %).
 - Not in the palette, because they are too bright or too prominent: harmonica, bandoneon, violin, oboe, tubular bells, saw
   lead, clean guitar and the TR-808 kit.
-- At most 9 parts in a piece.
+- At most 9 parts in a piece ([the start music](#the-start-music) has more).
 
 ## Mix
 
@@ -250,7 +273,8 @@ one phrase in the register named. The level is relative to the grand piano; it s
   each other, the bass 2 to 3 dB below the loudest of them, the jazz kit 4 dB, the brushes up to 19 dB, short chords and
   strings 9 to 15 dB. Only a warm pad may be as loud as a lead, because it lies below it.
 - While a melody lies above C5, no other part has long notes in the same octave. The accompaniment pauses or goes down.
-- Room, equalizer and loudness are the same for all pieces and set in the tool chain, not in a piece.
+- Room, equalizer and loudness are the same for all pieces and set in the tool chain, not in a piece. Only a piece with
+  a `MIX` ([MUSIC.md](MUSIC.md#pieces-with-digital-sounds)) sets its own room and levels.
 
 ## Licence
 

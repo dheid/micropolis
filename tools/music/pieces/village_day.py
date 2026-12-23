@@ -20,6 +20,7 @@ from score import (
     Span,
     Stroke,
     Touch,
+    closest,
     lowest,
 )
 
@@ -189,27 +190,15 @@ def voicing(
 
     So every voice moves as little as possible.
     """
-
-    def cost(notes: Sequence[int]) -> float:
-        missing = len(set(tones[1:]) - {note % 12 for note in notes})
-        moved = (
-            sum(abs(a - b) for a, b in zip(notes, last, strict=True))
-            if last
-            else abs(sum(notes) / 3 - (bottom + top) / 2)
-        )
-        return missing * 6 + moved
-
     chosen = itertools.combinations(
         [note for note in range(bottom, top) if note % 12 in tones], 3
     )
-    return min(
-        (
-            n
-            for n in chosen
-            if n[1] - n[0] > 1 and n[2] - n[1] > 1 and n[2] - n[0] <= WIDEST_VOICING
-        ),
-        key=cost,
+    playable = (
+        n
+        for n in chosen
+        if n[1] - n[0] > 1 and n[2] - n[1] > 1 and n[2] - n[0] <= WIDEST_VOICING
     )
+    return closest(playable, set(tones[1:]), last, (bottom + top) / 2)
 
 
 def guitar(score: Score) -> None:

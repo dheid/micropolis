@@ -10,6 +10,8 @@ import pytest
 import render
 import score
 from fakes import FakePrograms
+from studio import Mix, Track
+from synth import Clap, Timbre
 
 
 @pytest.fixture
@@ -35,6 +37,60 @@ def tiny(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     )
     monkeypatch.setitem(sys.modules, "pieces.tiny", module)
     return module
+
+
+@pytest.fixture
+def digital(tiny: ModuleType) -> ModuleType:
+    """The same piece with a mix, so that our own synthesizer plays it."""
+    del tiny.__dict__["INSTRUMENTS"]
+    tiny.__dict__["MIX"] = Mix({"flute": Track(Timbre(), -20)})
+    return tiny
+
+
+@pytest.mark.usefixtures("out", "digital")
+def test_needs_no_ardour_for_a_piece_with_a_mix(fake: FakePrograms) -> None:
+    render.render("tiny")
+    assert {command[0] for command in fake.commands} == {"ffmpeg"}
+
+
+@pytest.mark.usefixtures("fake", "digital")
+def test_leaves_the_same_files_of_a_piece_with_a_mix(out: Path) -> None:
+    render.render("tiny")
+    left = {path.name for path in (out / "tiny").iterdir()}
+    assert left == {"tiny.mid", "tiny.mp3", "tiny.wav"}
+
+
+@pytest.mark.usefixtures("fake", "out", "digital")
+def test_checks_a_piece_with_a_mix(capsys: pytest.CaptureFixture[str]) -> None:
+    render.render("tiny")
+    assert "FAILED: lasts 0:05 instead of 4:00 to 5:00" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("fake", "out", "digital")
+def test_compares_only_ardour_with_fluidsynth(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    render.render("tiny")
+    assert "Ardour" not in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("out")
+def test_lets_fluidsynth_play_the_soundfont_in_a_mix(
+    fake: FakePrograms, digital: ModuleType
+) -> None:
+    track = Track(score.Instrument("flute", 73, 100, 64), -20)
+    digital.__dict__["MIX"] = Mix({"flute": track})
+    render.render("tiny")
+    assert [c[0] for c in fake.commands].count("fluidsynth") == 1
+
+
+@pytest.mark.usefixtures("fake", "out")
+def test_leaves_the_drums_of_a_mix_out_of_the_notes_at_its_edges(
+    digital: ModuleType, capsys: pytest.CaptureFixture[str]
+) -> None:
+    digital.__dict__["MIX"] = Mix({"flute": Track(Clap(), -20)})
+    render.render("tiny")
+    assert "LUFS, notes \n" in capsys.readouterr().out
 
 
 @pytest.mark.usefixtures("fake", "out", "tiny")

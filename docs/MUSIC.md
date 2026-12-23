@@ -6,10 +6,13 @@ sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The other pieces a
 starting point for that work.
 
 ```text
-pieces/<piece>.py  →  MIDI file  →  Ardour with FluidR3 GM  →  loudness, MP3  →  checks
+                         ┌→  Ardour with FluidR3 GM (INSTRUMENTS)  ─┐
+pieces/<piece>.py  →  MIDI file                                     ├→  loudness, MP3  →  checks
+                         └→  our own synthesizer (MIX)             ─┘
 ```
 
-MIDI is only the step between the script and Ardour; the game never plays it.
+A piece with `INSTRUMENTS` is played by Ardour, one with a `MIX` by
+[our own synthesizer](#pieces-with-digital-sounds). MIDI is only a step on the way; the game never plays it.
 
 **The script of every shipped piece and sound stays in the repository** (maintainer decision), so that each can be made
 again and changed later. An audio file without its script is not committed.
@@ -28,7 +31,7 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ## Commands
 
 ```bash
-uv run python tools/music/render.py village-day               # about 30 seconds
+uv run python tools/music/render.py village-day               # about 30 seconds, with a MIX about 2 minutes
 uv run python tools/music/transition.py village-day metropolis-night
 uv run pytest                                                 # docs/PYTHON.md
 ```
@@ -51,13 +54,14 @@ out in full.
   script wrote them, so another instrument or one other note makes a variation;
 - the loudness is −17 LUFS ± 1 and the true peak at most −1 dBTP;
 - no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz;
-- no instrument is missing or wrong (see [What Ardour needs](#what-ardour-needs)).
+- no instrument is missing or wrong (pieces of Ardour only, see [What Ardour needs](#what-ardour-needs)).
 
 It also reports, without failing: the loudness and the notes of the first and last 8 seconds, in which another piece is
 heard too, the share of energy between 1 and 4 kHz (where the sound effects lie) and above 4 kHz of the mix and of each
 section ([limits](MUSIC_DIRECTION.md#rules-for-game-music)), and for each part the share above 4 kHz and the level of its
-loudest section. The parts are measured as FluidSynth alone plays them, without the mix, so their levels are for
-comparing them with each other.
+loudest section. The parts of an Ardour piece are measured as FluidSynth alone plays them, without the mix, those of a
+piece with a `MIX` after their effects but before the reverb and the compressor, so their levels are for comparing them
+with each other.
 
 **Short signals** set `SIGNAL = True` in their script: they are written as `out/<piece>/<piece>.wav` (48 kHz, 16 bit)
 without the silence before the first note, and have no limits of length or repetition.
@@ -105,6 +109,8 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 ## The files
 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
+- [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
+- [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
 - [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
@@ -140,11 +146,41 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
 - **Balance the instruments by measuring.** Those of the soundfont differ in loudness by up to 20 dB. Measure each part
   alone in its loudest section, then set the volumes in `INSTRUMENTS`.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
-  (`Harmony` in `metropolis_night.py`).
+  (`Harmony` in `score.py`).
 - **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at
   the velocity 64 to 20 % at 90. The measured instruments are in
   [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#instruments).
 - **Written-out solos need rests, swing and approach notes**, or they sound like an exercise.
+
+## Pieces with digital sounds
+
+Ardour plays the soundfont, which has no modern synthesizer. A piece that needs one defines `MIX` instead of
+`INSTRUMENTS`: one `Track` for each part with a sound of `synth.py` or an `Instrument` of the soundfont, which
+FluidSynth then plays. `render.py` mixes it with numpy in `studio.py`; loudness, encoding, checks and `SOURCES.md` are
+the same as for Ardour. Only the comparison with FluidSynth is missing, because there is no second program to compare.
+A piece with digital sounds alone needs neither Ardour nor the soundfont, only ffmpeg.
+
+```python
+MIX = Mix(
+    tracks={
+        "kick": Track(Kick(), -20.5),
+        "bass": Track(Timbre(cutoff=420, sweep=4, body=1.1), -21, duck=0.5, width=0.2),
+        "piano": Track(Instrument("piano", 0, 100, 64), -26.5, room=0.12),
+    },
+    gains=((0, -1), (10, -2.5)),  # dB from a bar on, with straight lines between
+)
+```
+
+- **The level of a track** is what `studio.loud()` measures where the part plays, weighted roughly as the ear does. So a
+  changed sound keeps its place in the mix, and the volume of an `Instrument` does not matter, only its velocities do.
+- **`duck`** lets a track make way for the kick, **`opening`** moves the filter of a tone over the bars, **`gains`** moves
+  the whole mix.
+- **Everything is data**, so the fingerprint of an approved piece in
+  [`approved_pieces.txt`](../tools/tests/approved_pieces.txt) covers the notes of all parts and every setting. The code of
+  the sounds and effects is not in it: `test_synth.py` and `test_studio.py` compare their levels within 0.2 dB, so a
+  change that keeps these levels passes. Listen to the pieces with a `MIX` again after changing that code.
+- **Every noise has a fixed seed**, so a piece always sounds the same.
+- **Filter hats, claps and cymbals** (`highest`) instead of turning them down, to stay below the limit above 4 kHz.
 
 ## What Ardour needs
 

@@ -8,7 +8,7 @@ explained in docs/MUSIC.md.
 
 import random
 import re
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
@@ -73,6 +73,8 @@ OFF_BEAT = 0.5  # where the second eighth of a beat begins
 EPSILON = 1e-6  # beats, so that sums of floats compare as written
 SHORTEST_NOTE = 0.03  # seconds; a shorter one would not be heard
 LONG_NOTE = 1.5  # beats, from which a note of a melody counts as long
+STROKES = {"X": 104, "x": 84, "o": 62, "g": 38}  # velocities of steps()
+DRUM = 60  # the pitch of a drum that has only one
 
 
 Event = tuple[int, int, mido.Message]  # tick, order, message
@@ -155,6 +157,32 @@ def chord(name: str) -> tuple[int, list[int]]:
 def lowest(pitch_class: int, bottom: int) -> int:
     """The lowest note of a pitch class that is not below the bottom."""
     return bottom + (pitch_class - bottom) % 12
+
+
+def closest(
+    chosen: Iterable[tuple[int, ...]],
+    needed: set[int],
+    last: Sequence[int] | None,
+    middle: float,
+    penalty: Callable[[Sequence[int]], float] = lambda _notes: 0,
+) -> tuple[int, ...]:
+    """The notes for a chord that are closest to those of the last chord.
+
+    So every voice moves as little as possible. Each needed pitch class that is missing
+    counts as much as six semitones, and a penalty as many as it says. The first chord
+    lies around the middle.
+    """
+
+    def cost(notes: Sequence[int]) -> float:
+        missing = len(needed - {note % 12 for note in notes})
+        moved = (
+            sum(abs(a - b) for a, b in zip(notes, last, strict=True))
+            if last
+            else abs(sum(notes) / len(notes) - middle)
+        )
+        return missing * 6 + penalty(notes) + moved
+
+    return min(chosen, key=cost)
 
 
 def melody(text: str) -> Iterator[tuple[int, float, str, float]]:
@@ -497,6 +525,46 @@ class Score:
                     off = mido.Message("note_off", note=number, velocity=0)
                     events += [(_tick(note.start), 2, on), (_tick(end), 0, off)]
         return events
+
+
+def steps(score: Score, part: str, bar: int, pattern: str) -> None:
+    """One bar of a drum in sixteenths: X accent, x stroke, o soft, g ghost note."""
+    for step, sign in enumerate(pattern):
+        if sign in STROKES:
+            stroke = Stroke(bar * BEATS + step / 4, 0.2, DRUM, STROKES[sign])
+            score.note(part, stroke, 0.0025)
+
+
+class Harmony:
+    """The chords without the tones that rub against the melody.
+
+    These lie a semitone below a long note of it.
+    """
+
+    def __init__(self, score: Score, leads: Mapping[str, str]) -> None:
+        """Notes where the melodies of the sections hold long notes."""
+        self._score = score
+        self._long_notes: dict[int, list[tuple[float, float, int]]] = {}
+        for section, text in leads.items():
+            for number, at, name, length in melody(text):
+                if name != "r" and length >= 1:
+                    bar = score.sections[section] + number
+                    self._long_notes.setdefault(bar, []).append(
+                        (at, at + length, pitch(name))
+                    )
+
+    def __call__(self, bar: int) -> list[tuple[int, list[int], int, int]]:
+        """The chords of a bar with the beat they start on and their length."""
+        chords = []
+        for low, tones, at, length in self._score.chords(bar):
+            avoided = {
+                (note - 1) % 12
+                for start, end, note in self._long_notes.get(bar, [])
+                if start < at + length and end > at
+            }
+            kept = [tone for tone in tones[1:] if tone not in avoided]
+            chords.append((low, tones[:1] + kept, at, length))
+        return chords
 
 
 def _tick(seconds: float) -> int:

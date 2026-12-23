@@ -14,13 +14,13 @@ from score import (
     HALF_BAR,
     MODULATION,
     PHRASE_END,
+    Harmony,
     Instrument,
     Score,
     Stroke,
     Touch,
+    closest,
     lowest,
-    melody,
-    pitch,
 )
 
 TITLE = "Metropolis by Night"
@@ -189,7 +189,7 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, swing=0.035, seed=2000)
-    harmony = Harmony(score)
+    harmony = Harmony(score, LEADS)
     electric_piano(score, harmony)
     pad(score, harmony)
     bass(score, harmony)
@@ -200,45 +200,6 @@ def compose() -> Score:
     brass(score, harmony)
     drums(score)
     return score
-
-
-class Harmony:
-    """The chords without the tones that rub against the melody.
-
-    These lie a semitone below a long note of it.
-    """
-
-    def __init__(self, score: Score) -> None:
-        """Notes where the melody holds long notes."""
-        self._score = score
-        self._long_notes: dict[int, list[tuple[float, float, int]]] = {}
-        for section, text in LEADS.items():
-            for number, at, name, length in melody(text):
-                if name != "r" and length >= 1:
-                    bar = score.sections[section] + number
-                    self._long_notes.setdefault(bar, []).append(
-                        (at, at + length, pitch(name))
-                    )
-
-    def __call__(self, bar: int) -> list[tuple[int, list[int], int, int]]:
-        """The chords of a bar with the beat they start on and their length."""
-        chords = []
-        for low, tones, at, length in self._score.chords(bar):
-            sounding = [
-                note
-                for start, end, note in self._long_notes.get(bar, [])
-                if start < at + length and end > at
-            ]
-            avoided = {(note - 1) % 12 for note in sounding}
-            chords.append(
-                (
-                    low,
-                    tones[:1] + [tone for tone in tones[1:] if tone not in avoided],
-                    at,
-                    length,
-                )
-            )
-        return chords
 
 
 def voicing(
@@ -259,20 +220,13 @@ def voicing(
             and (size > THREE_VOICES or min(steps(notes)) > 1)
         )
 
-    def cost(notes: Sequence[int]) -> float:
-        missing = len(needed - {note % 12 for note in notes})
-        close = sum(step < WHOLE_STEP for step in steps(notes))
-        moved = (
-            sum(abs(a - b) for a, b in zip(notes, last, strict=True))
-            if last
-            else abs(sum(notes) / size - (bottom + top) / 2)
-        )
-        return missing * 6 + close * 2 + moved
+    def close(notes: Sequence[int]) -> int:
+        return 2 * sum(step < WHOLE_STEP for step in steps(notes))
 
     chosen = itertools.combinations(
         [note for note in range(bottom, top) if note % 12 in tones], size
     )
-    return min(filter(allowed, chosen), key=cost)
+    return closest(filter(allowed, chosen), needed, last, (bottom + top) / 2, close)
 
 
 def electric_piano(score: Score, harmony: Harmony) -> None:

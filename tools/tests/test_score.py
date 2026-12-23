@@ -61,3 +61,19 @@ def test_bends_a_part(tmp_path: Path) -> None:
         if m.type == "pitchwheel"
     ]
     assert pitches == [100]
+
+
+def test_moves_the_voices_of_a_chord_as_little_as_possible() -> None:
+    chosen = [(60, 64, 67), (59, 62, 67), (62, 67, 71)]
+    assert score.closest(chosen, {7, 11, 2}, (60, 64, 67), 0) == (59, 62, 67)
+
+
+def test_writes_the_strokes_of_a_drum_in_sixteenths() -> None:
+    piece = a_piece("G|G")
+    score.steps(piece, "snare", 1, "....X..g")
+    assert [beat for _, beat, _, _ in piece.written()] == [5, 5.75]
+
+
+def test_leaves_out_a_tone_a_semitone_below_a_long_note() -> None:
+    harmony = score.Harmony(a_piece("Cmaj7"), {"A": "C5 4"})
+    assert harmony(0) == [(0, [0, 4, 7], 0, 4)]

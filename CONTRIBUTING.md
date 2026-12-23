@@ -438,7 +438,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
 - Drawing tiles, buildings and icons in the style of the game: [docs/DRAWING.md](docs/DRAWING.md).
 - The Python scripts, their checks and tests: [docs/PYTHON.md](docs/PYTHON.md).
-- Composing and rendering music with Python and Ardour: [docs/MUSIC.md](docs/MUSIC.md); how it should
+- Composing and rendering music with Python scripts: [docs/MUSIC.md](docs/MUSIC.md); how it should
   sound: [docs/MUSIC_DIRECTION.md](docs/MUSIC_DIRECTION.md).
 - The lessons of the tutorial and their cities: [docs/TUTORIAL.md](docs/TUTORIAL.md).
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).

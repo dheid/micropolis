@@ -3,9 +3,9 @@
 Run it as uv run python tools/music/render.py village-day.
 
 A piece becomes an MP3 file, a signal (SIGNAL = True) a WAV file. Python writes the MIDI
-file, Ardour plays and mixes it without its window, and ffmpeg sets the loudness and
-encodes it. The files are in tools/music/out/<piece>/. docs/MUSIC.md names what has to
-be installed.
+file, then Ardour plays and mixes a piece with INSTRUMENTS without its window, and our
+own synthesizer (studio.py) one with a MIX. ffmpeg sets the loudness and encodes it. The
+files are in tools/music/out/<piece>/. docs/MUSIC.md names what has to be installed.
 """
 
 import argparse
@@ -16,6 +16,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
 
 import mido
@@ -24,6 +25,8 @@ import numpy as np
 import checks
 import programs
 import session
+import studio
+import synth
 from checks import Audio
 from score import LEAD_IN, START, Instrument, Score
 
@@ -94,19 +97,25 @@ def _value(summary: str, label: str) -> float:
     return float(found[1])
 
 
-def encode(wav: Path, title: str, folder: Path, name: str) -> Path:
-    """Cuts off the lead-in and changes the loudness by a constant gain.
+def encode(
+    wav: Path,
+    title: str,
+    folder: Path,
+    name: str,
+    options: tuple[object, ...] = ("-ss", LEAD_IN),
+) -> Path:
+    """Changes the loudness by a constant gain.
 
-    Only the highest peaks are limited.
+    Only the highest peaks are limited. The options tell ffmpeg how to read the sound;
+    without them the lead-in of Ardour is cut off.
     """
-    skip = ("-ss", LEAD_IN)
-    filters = mix_filters(wav, skip)
+    filters = mix_filters(wav, options)
     source = (
         "ffmpeg",
         "-v",
         "error",
         "-y",
-        *skip,
+        *options,
         "-i",
         wav,
         "-af",
@@ -131,19 +140,20 @@ def encode(wav: Path, title: str, folder: Path, name: str) -> Path:
     return mp3
 
 
-def encode_signal(wav: Path, target: Path) -> Path:
+def encode_signal(
+    wav: Path, target: Path, options: tuple[object, ...] = ("-ss", LEAD_IN + START)
+) -> Path:
     """A short signal as WAV with 16 bits.
 
     It has no silence before its first note, because it has to start at once.
     """
-    skip = ("-ss", LEAD_IN + START)
-    filters = mix_filters(wav, skip) + ":osf=s16:dither_method=triangular"
+    filters = mix_filters(wav, options) + ":osf=s16:dither_method=triangular"
     programs.run(
         "ffmpeg",
         "-v",
         "error",
         "-y",
-        *skip,
+        *options,
         "-i",
         wav,
         "-af",
@@ -205,43 +215,100 @@ def play_directly(folder: Path, file: mido.MidiFile, number: int, skip: float) -
     return audio
 
 
+class Part(NamedTuple):
+    """What stands out in a part."""
+
+    above: float  # the share of its energy above the sound effects
+    level: float  # dBFS, of its loudest section
+    section: str
+
+
 class Take(NamedTuple):
-    """A rendered piece that is checked."""
+    """A piece as it was played, before its loudness is set."""
 
-    folder: Path
-    file: mido.MidiFile
+    raw: Path
+    options: tuple[object, ...]  # how ffmpeg reads it from the first note
+    parts: dict[str, Part]
+    drums: list[str]
+    difference: list[float]  # dB, between Ardour and FluidSynth alone
+
+
+class Work(NamedTuple):
+    """What a piece is played from."""
+
+    piece: ModuleType
     score: Score
-    instruments: list[Instrument]
-    wav: Path  # of Ardour, with the lead-in
-    output: Path
+    folder: Path
+    midi: Path
+    spans: list[tuple[str, float, float]]  # the sections, in seconds of the output
+    before: float  # seconds of silence before the first note
+
+    def part(self, audio: Audio) -> Part:
+        """What stands out in the sound of a part."""
+        above = checks.shares(audio, RATE)[1]
+        return Part(above, *checks.loudest_section(audio, RATE, self.spans))
 
 
-def check(take: Take, seconds: tuple[float, float] | None) -> list[str]:
-    """Prints what was measured and returns why the piece fails."""
-    folder, file, score, instruments, wav, output = take
-    skip = LEAD_IN if seconds else LEAD_IN + START
-    lead = START if seconds else 0
-    spans = [
-        (name, start - START + lead, end - START + lead)
-        for name, start, end in score.section_times()
-    ]
+def by_ardour(work: Work) -> Take:
+    """Ardour plays the piece, and FluidSynth each part alone for comparison."""
+    instruments: list[Instrument] = work.piece.INSTRUMENTS
+    work.score.write(work.midi, instruments)
+    file = mido.MidiFile(work.midi)
+    wav = export(work.folder, file)
+    shutil.rmtree(work.folder / "session")
+    skip = LEAD_IN + START - work.before
 
-    def part(number: int) -> tuple[Audio, float, tuple[float, str]]:
-        """The sound of one part and what stands out in it."""
-        audio = play_directly(folder, file, number, skip)
-        return (
-            audio,
-            checks.shares(audio, RATE)[1],
-            checks.loudest_section(audio, RATE, spans),
-        )
+    def part(number: int) -> tuple[Audio, Part]:
+        audio = play_directly(work.folder, file, number, skip)
+        return audio, work.part(audio)
 
     with ThreadPoolExecutor(3) as pool:
         parts = list(pool.map(part, range(len(file.tracks))))
-    direct = np.zeros((max(len(audio) for audio, _, _ in parts), 2), np.float32)
-    for audio, _, _ in parts:
+    direct = np.zeros((max(len(audio) for audio, _ in parts), 2), np.float32)
+    for audio, _ in parts:
         direct[: len(audio)] += audio
-    difference = checks.deviation(samples(wav, "-ss", skip), direct, RATE)
+    return Take(
+        wav,
+        ("-ss", skip),
+        {
+            instrument.part: found
+            for instrument, (_, found) in zip(instruments, parts, strict=True)
+        },
+        [instrument.part for instrument in instruments if instrument.drums],
+        checks.deviation(samples(wav, "-ss", skip), direct, RATE),
+    )
 
+
+def by_studio(work: Work) -> Take:
+    """Our own synthesizer plays the piece, FluidSynth the parts of the soundfont."""
+    mix: studio.Mix = work.piece.MIX
+    instruments = mix.soundfont()
+    work.score.write(work.midi, instruments)
+    file = mido.MidiFile(work.midi)
+    numbers = {instrument.part: at for at, instrument in enumerate(instruments)}
+    skip = START - work.before
+    audio, parts = studio.mix_down(
+        work.score,
+        mix,
+        lambda part: play_directly(work.folder, file, numbers[part], LEAD_IN),
+        lambda audio: work.part(audio[round(skip * RATE) :]),
+    )
+    raw = work.folder / "mix.f32"
+    audio.astype(np.float32).tofile(raw)
+    drums = [
+        part
+        for part, track in mix.tracks.items()
+        if isinstance(track.sound, synth.UNPITCHED)
+        or (isinstance(track.sound, Instrument) and track.sound.drums)
+    ]
+    options = ("-f", "f32le", "-ac", 2, "-ar", RATE, "-ss", skip)
+    return Take(raw, options, parts, drums, [])
+
+
+def check(
+    work: Work, take: Take, output: Path, seconds: tuple[float, float] | None
+) -> list[str]:
+    """Prints what was measured and returns why the piece fails."""
     level, peak = loudness(output)
     audio = samples(output)
     measured = checks.Measured(
@@ -252,8 +319,8 @@ def check(take: Take, seconds: tuple[float, float] | None) -> list[str]:
         bass_mono_loss=checks.bass_mono_loss(audio, RATE),
         silence=checks.longest_silence(audio, RATE),
         end_level=checks.end_level(audio, RATE),
-        passage=checks.repeated_bars(score.written()),
-        deviation=max(difference),
+        passage=checks.repeated_bars(work.score.written()),
+        deviation=max(take.difference, default=0),
     )
     effects, above = checks.shares(audio, RATE)
     print(f"  {measured.seconds:.0f} s, {level} LUFS, true peak {peak} dBTP")
@@ -271,31 +338,30 @@ def check(take: Take, seconds: tuple[float, float] | None) -> list[str]:
         f"end {measured.end_level:.0f} dBFS{repeats}"
     )
     if seconds:
-        report_edges(output, score, instruments, measured.seconds)
-        report_sections(audio, spans)
+        report_edges(output, work.score, take.drums, measured.seconds)
+        report_sections(audio, work.spans)
     print(f"  energy 1-4 kHz {effects:.1%}, above 4 kHz {above:.1%}")
-    print(f"  {'part':<12}{'above 4 kHz':>12}  loudest section (FluidSynth alone)")
-    for instrument, (_, share, (loudest, section)) in zip(
-        instruments, parts, strict=True
-    ):
-        print(
-            f"  {instrument.part:<12}{share:>12.1%}  {loudest:6.1f} dBFS in {section}"
-        )
     print(
-        f"  Ardour against FluidSynth alone: median {np.median(difference):.1f} dB, "
-        f"highest {max(difference):.1f} dB"
+        f"  {'part':<12}{'above 4 kHz':>12}  loudest section (before the mix is done)"
     )
+    for name, part in take.parts.items():
+        print(
+            f"  {name:<12}{part.above:>12.1%}  {part.level:6.1f} dBFS in {part.section}"
+        )
+    if take.difference:
+        median, highest = np.median(take.difference), max(take.difference)
+        print(
+            f"  Ardour against FluidSynth alone: median {median:.1f} dB, "
+            f"highest {highest:.1f} dB"
+        )
     return list(checks.failures(measured, seconds))
 
 
-def report_edges(
-    output: Path, score: Score, instruments: list[Instrument], seconds: float
-) -> None:
+def report_edges(output: Path, score: Score, drums: list[str], seconds: float) -> None:
     """What is heard while one piece fades into another.
 
     docs/MUSIC_DIRECTION.md says what it may be.
     """
-    drums = [instrument.part for instrument in instruments if instrument.drums]
     first = score.sounding(0, EDGE - START, without=drums)
     last = score.sounding(seconds - EDGE - START, seconds, without=drums)
     print(
@@ -324,23 +390,24 @@ def render(name: str) -> bool:
     signal = getattr(piece, "SIGNAL", False)
     folder = OUT / name
     folder.mkdir(parents=True, exist_ok=True)
-    midi = folder / f"{name}.mid"
     score = piece.compose()
-    score.write(midi, piece.INSTRUMENTS)
-    file = mido.MidiFile(midi)
-    wav = export(folder, file)
+    before = 0 if signal else START
+    spans = [
+        (section, start - START + before, end - START + before)
+        for section, start, end in score.section_times()
+    ]
+    work = Work(piece, score, folder, folder / f"{name}.mid", spans, before)
+    take = by_studio(work) if hasattr(piece, "MIX") else by_ardour(work)
     if signal:
-        output = encode_signal(wav, folder / f"{name}.wav")
+        output = encode_signal(take.raw, folder / f"{name}.wav", take.options)
     else:
-        output = encode(wav, piece.TITLE, folder, name)
+        output = encode(take.raw, piece.TITLE, folder, name, take.options)
     print(f"{name}: {output}")
     seconds = None if signal else getattr(piece, "SECONDS", SECONDS)
-    take = Take(folder, file, score, piece.INSTRUMENTS, wav, output)
-    found = check(take, seconds)
+    found = check(work, take, output, seconds)
     for problem in found:
         print(f"  FAILED: {problem}")
-    wav.unlink()
-    shutil.rmtree(folder / "session")
+    take.raw.unlink()
     return not found
 
 
