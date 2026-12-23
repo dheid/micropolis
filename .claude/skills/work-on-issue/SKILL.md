@@ -72,6 +72,9 @@ the push: a merge after the build makes it run twice, and conflicts show while t
 A change to the window, a panel, a dialog or what the start shows: run `/play-check` before the first push, because
 the headless tests never pack the window (a start crash passed all of them, #906).
 
+A change of only Python scripts runs no Gradle build, neither here nor in step 3, but the Python tests (AGENTS.md, section 3,
+"No Java build for Python work").
+
 `build` runs the compiler checks, PMD and SpotBugs before the tests, then the coverage gates; Gradle builds the modules the
 module needs by itself, and a task that reports `UP-TO-DATE` or `FROM-CACHE` has a real result (`--rerun` forces it):
 
