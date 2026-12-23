@@ -1,6 +1,7 @@
 name: OSV-Scanner
 
-# Weekly scan of the Gradle dependencies (gradle.lockfile) for known vulnerabilities, so that
+# Weekly scan of the Gradle dependencies (gradle.lockfile) and the Python packages (uv.lock) for
+# known vulnerabilities, so that
 # advisories published after a dependency was added are noticed (dependency-review only checks what a pull request
 # adds). Findings fail the run and appear in the Security tab.
 

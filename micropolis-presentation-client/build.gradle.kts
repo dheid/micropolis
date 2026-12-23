@@ -22,11 +22,4 @@ tasks.processResources { from(rootProject.file("LICENSE")) }
 // the coverage its classes had inside the front end module (96.98 %, 2026-12-14); never lower
 coverageGate { minimumLineCoverage = "0.969".toBigDecimal() }
 
-tasks.test {
-  jvmArgs(WITHOUT_CLASS_DATA_SHARING)
-  // MusicSourcesTest checks that the script of every shipped piece exists
-  inputs
-    .files(rootProject.fileTree("tools/music/pieces") { include("*.py") })
-    .withPropertyName("musicScripts")
-    .withPathSensitivity(PathSensitivity.RELATIVE)
-}
+tasks.test { jvmArgs(WITHOUT_CLASS_DATA_SHARING) }

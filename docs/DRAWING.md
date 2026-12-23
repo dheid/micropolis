@@ -19,10 +19,9 @@ a change is a changed line instead of a repainted file, and all buildings share 
   from the forest edges of `terrain.png`
 
 ```bash
-python3 -m pip install -r tools/requirements.txt
-python3 tools/draw_buildings.py --preview build/drawing museum   # beside the originals, and layer by layer
-python3 tools/draw_buildings.py museum                           # writes the tiles and the three icons
-python3 tools/draw_buildings.py --check                          # whether the committed pictures are those of the program
+uv run python tools/draw_buildings.py --preview build/drawing museum   # beside the originals, and layer by layer
+uv run python tools/draw_buildings.py museum                           # writes the tiles and the three icons
+uv run python tools/draw_buildings.py --check                          # whether the committed pictures are those of the program
 ```
 
 ## The style of the original

@@ -1,0 +1,3 @@
+# piece sha256 of its MIDI messages, see test_pieces.py
+metropolis_night cb70a48c76aede212fe613602b40afee2f314d5522e7328664e7e54f26ee4e89
+village_day f68dce308038323c7b0fe046bf2991f21d6964b2598faa9a5cd9b7d4c5086789

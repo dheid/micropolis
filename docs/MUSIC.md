@@ -20,20 +20,18 @@ again and changed later. An audio file without its script is not committed.
 On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
 
 ```bash
-sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg python3-venv
-python3 -m venv ~/.venvs/music
-~/.venvs/music/bin/pip install -r tools/music/requirements.txt
+sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg
 ```
 
-Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
+The Python packages come with [uv](PYTHON.md#commands). Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
 ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 
 ## Commands
 
 ```bash
-~/.venvs/music/bin/python tools/music/render.py village-day               # about 30 seconds
-~/.venvs/music/bin/python tools/music/transition.py village-day metropolis-night
-~/.venvs/music/bin/python -m unittest discover -s tools/music
+uv run python tools/music/render.py village-day               # about 30 seconds
+uv run python tools/music/transition.py village-day metropolis-night
+uv run pytest                                                 # docs/PYTHON.md
 ```
 
 `render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (320 kbit/s, 48 kHz) to
@@ -68,8 +66,8 @@ without the silence before the first note, and have no limits of length or repet
 ## The music in the game
 
 Each file under `/music/` of the client module has a row in the `SOURCES.md` of that folder, with the file in the first
-cell and the name of its script (such as `village_day.py`) in another one. `MusicSourcesTest` checks this, and that the
-script is in `tools/music/pieces/`.
+cell and the name of its script (such as `village_day.py`) in another one. `test_music_sources.py` checks this, and that
+the script is in `tools/music/pieces/`.
 
 The game plays the files through `MusicOutput` of the foundation. On the desktop `StreamingMusicOutput` streams MP3 of
 48 kHz with JLayer on a thread of its own, decodes 8 seconds ahead (so it knows when the end of a piece comes), mixes in
@@ -80,6 +78,7 @@ it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to 
 ## The files
 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
+- [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
   - `village_day.py`: the reference of the maintainer for character, sound and mix.

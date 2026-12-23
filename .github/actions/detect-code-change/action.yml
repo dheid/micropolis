@@ -1,9 +1,10 @@
 name: Detect code changes
 description: >-
   Tells whether a change needs the build, so that pull requests and merges that change only
-  documentation, the website or the files of the agents (.claude) skip the expensive steps but still
-  report the required checks. Anything that is not clearly one of them counts as code, also when the
-  lookup fails, and the nightly run always builds. On main the job needs the permission actions: read.
+  documentation, the website, the Python scripts (python.yml checks them) or the files of the agents
+  (.claude) skip the expensive steps but still report the required checks. Anything that is not
+  clearly one of them counts as code, also when the lookup fails, and the nightly run always builds.
+  On main the job needs the permission actions: read.
 
 outputs:
   code:
@@ -39,8 +40,10 @@ runs:
             return 1
           fi
         }
+        # The probes tools/*.java are code. The music files are in the player JAR, so they are too.
+        no_code='^(docs/|website/|\.claude/|tools/tests/|\.github/(ISSUE_TEMPLATE/|CODEOWNERS$|workflows/(website|python)\.yml$)|LICENSE$|pyproject\.toml$|uv\.lock$)|\.(md|pyi?)$'
         code=true
-        if files=$(changed_files) && [ -n "$files" ] && ! grep -qvE '^(docs/|website/|\.claude/|\.github/(ISSUE_TEMPLATE/|CODEOWNERS$|workflows/website\.yml$)|LICENSE$)|\.md$' <<< "$files"; then
+        if files=$(changed_files) && [ -n "$files" ] && ! grep -qvE "$no_code" <<< "$files"; then
           code=false
         fi
         echo "code=$code" >> "$GITHUB_OUTPUT"

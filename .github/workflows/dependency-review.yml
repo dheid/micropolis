@@ -17,10 +17,16 @@ jobs:
       pull-requests: write # post the summary comment on failure
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detect a change without code
+        id: scope
+        uses: ./.github/actions/detect-code-change
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: on-failure
-          # the Gradle dependencies arrive with the workflows "Dependency graph…"
-          retry-on-snapshot-warnings: true
+          # The Gradle dependencies arrive with the workflows "Dependency graph…", which submit none for a
+          # change without code; uv.lock is read by GitHub itself.
+          retry-on-snapshot-warnings: ${{ steps.scope.outputs.code }}
           retry-on-snapshot-warnings-timeout: 600

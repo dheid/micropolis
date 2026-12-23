@@ -70,7 +70,7 @@ One branch after another, in the main checkout:
 3. Run the build of the changed modules (and of those that use a changed API) yourself in the worktree of the agent and
    judge it by the exit code alone, never by the report or by words in the output. The tree is the one the agent built,
    so the build cache answers quickly; the build of all modules runs once, at the end (step 7). A branch that changes only
-   Python scripts gets the Python tests instead, no Java build (AGENTS.md, section 3):
+   Python scripts gets `.claude/scripts/python-check.sh` instead, no Java build (AGENTS.md, section 3):
 
    ```bash
    cd <worktree> && .claude/scripts/gradle.sh :<module>:build :<module>:build --warning-mode=fail
