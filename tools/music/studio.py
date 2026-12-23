@@ -93,7 +93,7 @@ def mix_down[Found](
         audio = _treat(audio, track)
         if track.duck:
             hits = [START + note.start for note in kicks]
-            audio = audio * ducking(size, hits, track.duck, mix.return_after)
+            audio *= ducking(size, hits, track.duck, mix.return_after)
         return audio, measure(part, audio)
 
     dry, send = np.zeros((size, 2)), np.zeros((size, 2))
@@ -134,10 +134,16 @@ def _treat(audio: Audio, track: Track) -> Audio:
     if track.echo:
         audio = echoes(audio, track.echo)
     audio = synth.band(audio, track.low, HIGHEST)
-    middle = audio.mean(1, keepdims=True)
-    audio = middle + (audio - middle) * track.width
-    audio = audio * np.array([1 - track.pan, 1 + track.pan])
-    return np.asarray(audio * 10 ** ((track.level - loud(audio)) / 20))
+    # in place, because new arrays of this size cost more than the numbers in them
+    if track.width != 1:
+        middle = audio.mean(1, keepdims=True)
+        audio -= middle
+        audio *= track.width
+        audio += middle
+    if track.pan:
+        audio *= np.array([1 - track.pan, 1 + track.pan])
+    audio *= 10 ** ((track.level - loud(audio)) / 20)
+    return audio
 
 
 def _follow(score: Score, points: Points, seconds: Audio) -> Audio:
@@ -169,7 +175,7 @@ def loud(audio: Audio) -> float:
     weighted = filters.shaped(audio, weight)
     block = RATE * 4 // 10
     blocks = weighted[: len(audio) // block * block].reshape(-1, block, 2)
-    power = (blocks**2).sum(2).mean(1)
+    power = np.einsum("bsc,bsc->b", blocks, blocks) / block
     playing = power[power >= power.max() / 100]
     return float(10 * np.log10(playing.mean() + 1e-20))
 

@@ -31,7 +31,7 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ## Commands
 
 ```bash
-uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 1 minute
+uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 40 seconds
 uv run python tools/music/render.py village-day --tracks      # also keeps the sound of each part
 uv run python tools/music/transition.py start metropolis-night
 uv run python tools/music/effects.py                          # no stroke may sound like an effect of the game

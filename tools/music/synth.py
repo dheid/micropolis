@@ -8,6 +8,7 @@ A sound is described by its settings only, so that a fingerprint of these settin
 notices every change (test_pieces.py). studio.py mixes the sounds.
 """
 
+from collections.abc import Sequence
 from typing import Any, NamedTuple, Protocol
 
 import numpy as np
@@ -33,6 +34,14 @@ class Sound(Protocol):
 
     def sound(self, pitch: float, seconds: float, opening: float, /) -> Audio:
         """One note in stereo; opening moves the filter of a tone."""
+
+
+class Overtone(NamedTuple):
+    """One of the sine waves that a tone is made of."""
+
+    number: int
+    gain: Audio  # at every point of the filter
+    phase: float
 
 
 class Timbre(NamedTuple):
@@ -89,7 +98,7 @@ class Timbre(NamedTuple):
         cutoffs: Audio,
         random: np.random.Generator | None,
     ) -> Audio:
-        wave = np.zeros(len(turns))
+        overtones = []
         for number in range(1, int(HIGHEST / base) + 1):
             strength = 1 / number
             if self.width:
@@ -100,9 +109,10 @@ class Timbre(NamedTuple):
             phase = random.uniform(0, 2 * np.pi) if random else 0
             if np.abs(gain).max() < AUDIBLE:
                 continue
-            moving = np.interp(np.arange(len(turns)), points, gain)
-            wave += moving * np.sin(number * base * turns + phase)
-        return wave
+            overtones.append(Overtone(number, gain, phase))
+        if self.vibrato:
+            return _wandering(overtones, base * turns, points)
+        return _steady(overtones, 2 * np.pi * base / RATE, len(turns))
 
     def _envelope(self, seconds: float, size: int) -> Audio:
         """Attack, decay, sustain and release."""
@@ -336,6 +346,40 @@ class Transformer(NamedTuple):
 
 # these have no notes to compare with those of another piece
 UNPITCHED = (Kick, Snare, Clap, Hat, Crash, Tom, Riser, Relay, Steam, Press)
+
+
+def _wandering(
+    overtones: Sequence[Overtone], angle: Audio, points: npt.NDArray[np.int_]
+) -> Audio:
+    """The sum of the overtones of a wave with any angle, sine by sine."""
+    wave = np.zeros(len(angle))
+    for number, gain, phase in overtones:
+        moving = np.interp(np.arange(len(angle)), points, gain)
+        wave += moving * np.sin(number * angle + phase)
+    return wave
+
+
+def _steady(overtones: Sequence[Overtone], turn: float, size: int) -> Audio:
+    """The same for a wave that turns by the same angle from sample to sample.
+
+    Between two points of the filter every overtone then goes the same way, only from
+    another angle and with another gain. So the sum is a product of two matrices, which
+    takes a small part of the time of the sines.
+    """
+    if not overtones:
+        return np.zeros(size)
+    numbers = np.array([overtone.number for overtone in overtones])
+    gains = np.array([overtone.gain for overtone in overtones])
+    phases = np.array([overtone.phase for overtone in overtones])
+    within = np.arange(CONTROL)
+    first = 1 + CONTROL * np.arange(gains.shape[1] - 1)
+    begin = np.exp(1j * (np.outer(first, numbers) * turn + phases))
+    way = np.exp(1j * np.outer(numbers, within) * turn)
+    rise = np.diff(gains) / CONTROL
+    left = np.hstack([begin * gains[:, :-1].T, begin * rise.T])
+    right = np.vstack([way, way * within])
+    wave = left.real @ right.imag + left.imag @ right.real
+    return np.asarray(wave.ravel()[:size])
 
 
 def frequency(pitch: float) -> float:

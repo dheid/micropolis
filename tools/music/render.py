@@ -125,19 +125,12 @@ def encode(
         RATE,
     )
     mp3 = folder / f"{name}.mp3"
-    programs.run(*source, "-c:a", "pcm_s24le", folder / f"{name}.wav")
     tags = ("-metadata", f"title={title}", "-metadata", "album=Micropolis")
-    programs.run(
-        *source,
-        "-c:a",
-        "libmp3lame",
-        "-b:a",
-        "320k",
-        "-compression_level",
-        0,
-        *tags,
-        mp3,
-    )
+    quality = ("-c:a", "libmp3lame", "-b:a", "320k", "-compression_level", 0)
+    outputs = (("-c:a", "pcm_s24le", folder / f"{name}.wav"), (*quality, *tags, mp3))
+    with ThreadPoolExecutor(len(outputs)) as pool:
+        # the list waits for both and passes on what went wrong
+        list(pool.map(lambda output: programs.run(*source, *output), outputs))
     return mp3
 
 

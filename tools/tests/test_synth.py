@@ -106,3 +106,14 @@ def test_cuts_what_lies_outside_a_band() -> None:
     low, high = np.sin(2 * np.pi * 100 * t), np.sin(2 * np.pi * 5000 * t)
     left = synth.band(low + high, 1000, 20_000)
     assert np.sqrt((left**2).mean() * 2) == pytest.approx(1, abs=0.05)
+
+
+@pytest.mark.parametrize("voices", [(0,), (-12, 0, 12)])
+def test_makes_a_steady_tone_like_one_that_hardly_wanders(
+    voices: tuple[float, ...],
+) -> None:
+    steady = synth.Timbre(voices=voices, sweep=2, resonance=0.5, width=0.3)
+    wandering = steady._replace(vibrato=1e-9)
+    assert steady.sound(50, 0.7, 1) == pytest.approx(
+        wandering.sound(50, 0.7, 1), abs=1e-6
+    )
