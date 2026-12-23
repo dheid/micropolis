@@ -24,9 +24,11 @@ picture can overlap the tile behind it.
 
 ## Tile size
 
-**32 pixels per tile**, for tiles and sprites; icons keep the size of the classic ones. 32 is the largest zoom level
-(`ZoomLevels`), so the closest view shows every pixel as it was drawn, and 16 and 8 are exact halves and quarters. A
-picture is drawn at 32, never enlarged from 16.
+**32 pixels per tile**, for tiles and sprites; icons keep the size of the classic ones. At the zoom
+level 32 (`ZoomLevels`) the map shows every pixel as it was drawn, and 16 and 8 are exact halves and quarters. The three
+closer levels enlarge the pixels: 64 and 96 by a whole factor, 48 by one and a half, where smooth scaling evens the
+borders. They show no more detail, so no picture is drawn finer for them. A picture is drawn at 32, never enlarged
+from 16.
 
 ## Palette
 

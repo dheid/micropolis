@@ -136,6 +136,11 @@ a general rule, and delete it once it is fixed or no longer true.
   dialog keeps its primary button in view at 200 % on 1280 x 800 in French; `SettingsContentSizeTest` keeps the
   settings within 1280 x 760 at 175 % and 200 %. A scroll inside the scrolling content needs a maximum height, or it
   throws.
+- 2026-12-23 – A dialog window is shown without its title bar, whose height the system reports some time later; the window
+  then keeps its outer size, so the content loses that much, and the system may set the old size once more after a
+  correction. `KeepFitted` therefore compares the room the content really gets with the size it wants, instead of
+  watching the insets or a timer. To see it, run the dialog in a headless GNOME Shell (`gnome-shell --headless`) and set
+  the window to the height of its content; Xvfb has no window manager and shows none of it.
 - 2026-12-17 – A `setContent` lambda of a Compose UI test keeps every model it captures alive, so a `ReleaseProbe` test
   never sees it released – keep the model only in a `mutableStateOf` that the test clears or replaces
   (`ModelStateTest`), and take the probe with `checkNotNull(state.value)` instead of a local variable.

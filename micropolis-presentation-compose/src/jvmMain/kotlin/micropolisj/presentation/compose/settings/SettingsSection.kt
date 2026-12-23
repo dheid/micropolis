@@ -15,10 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -105,6 +107,13 @@ private fun SectionItem(text: String, chosen: Boolean, onChoose: () -> Unit) {
       .padding(horizontal = MicropolisTheme.spacing.s),
     contentAlignment = Alignment.CenterStart,
   ) {
+    // the room of the bold text, so that the dialog does not grow when the section is chosen
+    Text(
+      text,
+      Modifier.alpha(0f).clearAndSetSemantics {},
+      style = MicropolisTheme.type.label,
+      fontWeight = FontWeight.SemiBold,
+    )
     Text(
       text,
       style = MicropolisTheme.type.label,

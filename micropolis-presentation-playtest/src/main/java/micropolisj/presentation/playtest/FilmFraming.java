@@ -24,6 +24,9 @@ final class FilmFraming {
   private static final int DEFAULT_FPS = 30;
   private static final int MOST_FPS = 60;
 
+  /** The whole map at 32 pixels per tile; every pixel takes four bytes in several buffers. */
+  private static final long MOST_PIXELS = 3840L * 3200;
+
   /** The request for a film of a map of that size, with effects only in the modern mode. */
   static FilmRequest request(int columns, int rows, GameMode mode, FilmCommand command)
       throws CommandException {
@@ -33,7 +36,7 @@ final class FilmFraming {
     int fps = chosenFps == null ? DEFAULT_FPS : Range.require(chosenFps, 1, MOST_FPS);
     LocalTime time = command.time();
     return new FilmRequest(
-        area(columns, rows, command),
+        requireFilmable(area(columns, rows, command), zoom),
         zoom,
         effects(mode, command.effects()),
         fps,
@@ -54,6 +57,22 @@ final class FilmFraming {
       throw new CommandException("zoom is one of " + Arrays.toString(ZoomLevels.all()));
     }
     return zoom;
+  }
+
+  private static TileArea requireFilmable(TileArea area, int zoom) throws CommandException {
+    long width = (long) area.width() * zoom;
+    long height = (long) area.height() * zoom;
+    if (width * height > MOST_PIXELS) {
+      throw new CommandException(
+          "the film has "
+              + width
+              + "x"
+              + height
+              + " pixels, more than "
+              + MOST_PIXELS
+              + ": choose a smaller zoom or part of the map");
+    }
+    return area;
   }
 
   private static Set<EffectSwitch> effects(GameMode mode, @Nullable Set<EffectSwitch> wanted)

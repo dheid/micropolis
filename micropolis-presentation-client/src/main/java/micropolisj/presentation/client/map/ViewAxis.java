@@ -10,15 +10,19 @@ final class ViewAxis {
   }
 
   /**
-   * The position nearest to {@code position} that shows the part from {@code start} that is {@code
-   * length} long, or its start if the view is shorter.
+   * The position nearest to {@code position} that shows the tile with that number and a tile before
+   * and after it. A view shorter than these three has the tile in its middle, and one shorter than
+   * the tile shows its start.
    */
-  static int reveal(int position, int start, int length, int viewLength) {
+  static int reveal(int position, int tile, int tileSize, int viewLength) {
+    int room = Math.clamp((viewLength - tileSize) / 2, 0, tileSize);
+    int start = tile * tileSize - room;
     if (start < position) {
       return start;
     }
-    if (start + length > position + viewLength) {
-      return Math.min(start, start + length - viewLength);
+    int end = start + tileSize + 2 * room;
+    if (end > position + viewLength) {
+      return Math.min(start, end - viewLength);
     }
     return position;
   }
