@@ -140,6 +140,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `village_night.py`: *Low Voltage*, approved by the maintainer, a nocturne played by the soundfont alone.
   - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by the soundfont alone.
   - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by the soundfont alone.
+  - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode, played by the
     soundfont alone.
 - [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for
