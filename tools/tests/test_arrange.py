@@ -73,3 +73,10 @@ def test_replaces_the_pattern_of_a_drum_in_a_fill() -> None:
     patterns = {"A": {"kick": ["x..............."]}}
     arrange.drums(score, patterns, {("A", 1): {"kick": "....x..........."}})
     assert [beat for _, beat, _, _ in score.written()] == [0, 5]
+
+
+def test_plays_the_drums_of_a_kit_on_their_keys() -> None:
+    score = song("G")
+    patterns = {"A": {"snare": ["....x..........."]}}
+    arrange.drums(score, patterns, {}, {"snare": 38})
+    assert [number for _, _, _, number in score.written()] == [38]

@@ -5,7 +5,7 @@ import itertools
 from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
-from score import BEATS, Harmony, Score, Stroke, closest, lowest, steps
+from score import BEATS, DRUM, Harmony, Score, Stroke, closest, lowest, steps
 
 LEADING = -1  # instead of a step of the bass: the note that leads to the next chord
 FOUR_TONES = 4
@@ -134,8 +134,16 @@ def voicing(
     return closest(chosen, needed, last, bottom + RANGE // 2, penalty)
 
 
-def drums(score: Score, patterns: Patterns, fills: Fills) -> None:
-    """Every bar of the drums."""
+def drums(
+    score: Score,
+    patterns: Patterns,
+    fills: Fills,
+    keys: Mapping[str, int] | None = None,
+) -> None:
+    """Every bar of the drums.
+
+    The keys say which note of its kit a drum of the soundfont is.
+    """
     for bar in range(len(score.bars)):
         section = score.section(bar)
         number = bar - score.sections[section]
@@ -144,4 +152,4 @@ def drums(score: Score, patterns: Patterns, fills: Fills) -> None:
             for part, bars in patterns.get(section, {}).items()
         }
         for part, pattern in (played | dict(fills.get((section, number), {}))).items():
-            steps(score, part, bar, pattern)
+            steps(score, part, bar, pattern, (keys or {}).get(part, DRUM))

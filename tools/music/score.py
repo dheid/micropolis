@@ -527,11 +527,11 @@ class Score:
         return events
 
 
-def steps(score: Score, part: str, bar: int, pattern: str) -> None:
+def steps(score: Score, part: str, bar: int, pattern: str, number: int = DRUM) -> None:
     """One bar of a drum in sixteenths: X accent, x stroke, o soft, g ghost note."""
     for step, sign in enumerate(pattern):
         if sign in STROKES:
-            stroke = Stroke(bar * BEATS + step / 4, 0.2, DRUM, STROKES[sign])
+            stroke = Stroke(bar * BEATS + step / 4, 0.2, number, STROKES[sign])
             score.note(part, stroke, 0.0025)
 
 
