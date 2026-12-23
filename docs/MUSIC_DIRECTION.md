@@ -65,7 +65,9 @@ composer compares them:
 ## Leitmotif
 
 The motif is the four rising notes **G A B D**, the steps 1, 2, 3 and 5 of a major key. It lets the pieces belong together
-without the player being able to say why.
+without the player being able to say why. **It runs through every piece of the game** (maintainer decision of 2026-12-23), so
+these rules hold for the three pieces of the classic mode too, although
+[#1482](https://github.com/dheid/micropolis/issues/1482) left it out there.
 
 - It appears **two to four times** in a piece and **at most once in the foreground**; in a disaster piece once at most,
   and bright again in the last bars. It is not the melody: each piece has one of its own. Only [the start music](#the-start-music)
