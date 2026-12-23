@@ -25,6 +25,8 @@ import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
+import micropolisj.presentation.client.maplook.GraphicsSet
+import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.query.ZoneQueryBoard
@@ -77,15 +79,23 @@ public data class MapSection(
  */
 public object PlaytestPictures {
 
-  /** The tiles of [section] with the sprites of [city], the tile [mark] framed if there is one. */
+  /**
+   * The tiles of [section] with the sprites of [city] in the pictures of [graphics], the tile
+   * [mark] framed if there is one.
+   */
   @JvmStatic
-  public fun map(city: MapSource, section: MapSection, mark: CityLocation?): ByteArray {
+  public fun map(
+    city: MapSource,
+    section: MapSection,
+    mark: CityLocation?,
+    graphics: GraphicsSet = GraphicsSet.classic(),
+  ): ByteArray {
     val tile = section.tileSize
     return renderPng(section.width * tile, section.height * tile) {
       // the pictures are made inside the scene, because Compose registers its graphics with the
       // first scene of the JVM and an image made before it fails
-      val scene = remember { sceneOf(city, section) }
-      val pictures = remember { MapPictures(SpriteImages(), GhostTiles(frames(), TileSheets())) }
+      val scene = remember { sceneOf(city, section, graphics) }
+      val pictures = remember { picturesOf(graphics) }
       Canvas(Modifier.fillMaxSize()) {
         drawMap(scene, pictures, 1f)
         mark?.let { frame(it, section) }
@@ -95,9 +105,19 @@ public object PlaytestPictures {
 
   /** The whole [city] in the map [state], three pixels for each tile. */
   @JvmStatic
-  public fun miniMap(city: MapSource, state: MapState): ByteArray =
+  public fun miniMap(
+    city: MapSource,
+    state: MapState,
+    graphics: GraphicsSet = GraphicsSet.classic(),
+  ): ByteArray =
     renderPng(city.tiles().width * MINI_MAP_TILE, city.tiles().height * MINI_MAP_TILE) {
-      MiniMapPicture(city, state, frame = null, modifier = Modifier.fillMaxSize())
+      MiniMapPicture(
+        city,
+        state,
+        frame = null,
+        modifier = Modifier.fillMaxSize(),
+        graphics = graphics,
+      )
     }
 
   /** The budget [form] with the balance of the last years, its options and the loan. */
@@ -132,6 +152,7 @@ public object PlaytestPictures {
     board: ZoneQueryBoard,
     place: CityLocation,
     locale: Locale,
+    graphics: GraphicsSet = GraphicsSet.classic(),
   ): ByteArray {
     val columns = minOf(ZONE_COLUMNS, city.tiles().width)
     val rows = minOf(ZONE_ROWS, city.tiles().height)
@@ -154,8 +175,8 @@ public object PlaytestPictures {
         rows,
       )
     return renderFixedPanel(view.width, view.height, locale) {
-      val scene = remember { sceneOf(city, section) }
-      val pictures = remember { MapPictures(SpriteImages(), GhostTiles(frames(), TileSheets())) }
+      val scene = remember { sceneOf(city, section, graphics) }
+      val pictures = remember { picturesOf(graphics) }
       Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
         QueryOverlay(board, mutableStateOf(view), 1f)
@@ -174,9 +195,12 @@ public object PlaytestPictures {
 
 private fun frames(): TileFrames = TileFrames.load()
 
-private fun sceneOf(city: MapSource, section: MapSection): MapScene {
+private fun picturesOf(graphics: GraphicsSet): MapPictures =
+  MapPictures(SpriteImages(graphics), GhostTiles(frames(), TileSheets(graphics)))
+
+private fun sceneOf(city: MapSource, section: MapSection, graphics: GraphicsSet): MapScene {
   val tile = section.tileSize
-  val sheets = TileSheets()
+  val sheets = TileSheets(graphics)
   return MapScene(
     layer = MapLayer(city, stillMotion(), frames(), sheets, TileTints.none()),
     spriteSource = { city.sprites().get() },
@@ -188,6 +212,8 @@ private fun sceneOf(city: MapSource, section: MapSection): MapScene {
     previewOf = { null },
     chalkOf = { emptyList() },
     scaling = if (tile == sheets.tileSize) MapScaling.PIXELATED else MapScaling.SMOOTH,
+    // no smoke moves in a picture
+    stillPlumes = StillPlume.belongsTo(graphics),
   )
 }
 

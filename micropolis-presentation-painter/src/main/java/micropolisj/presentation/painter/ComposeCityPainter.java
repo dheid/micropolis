@@ -5,9 +5,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Locale;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.maplook.GraphicsSet;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.query.ZoneAnswer;
 import micropolisj.presentation.client.query.ZoneQueryBoard;
@@ -43,7 +45,8 @@ public final class ComposeCityPainter implements CityPainter {
   private static byte[] draw(City city, PictureRequest request, Locale locale) {
     return switch (request.view()) {
       case MAP -> map(city, request);
-      case MINIMAP -> PlaytestPictures.miniMap(city.getMapSource(), request.overlay());
+      case MINIMAP ->
+          PlaytestPictures.miniMap(city.getMapSource(), request.overlay(), graphicsOf(city));
       case BUDGET -> budget(city, locale);
       case EVALUATION -> evaluation(city, locale);
       case GRAPHS -> graphs(city, locale);
@@ -58,7 +61,15 @@ public final class ComposeCityPainter implements CityPainter {
     return PlaytestPictures.map(
         city.getMapSource(),
         new MapSection(area.x(), area.y(), area.width(), area.height(), request.tileSize()),
-        mark == null ? null : new CityLocation(mark.x(), mark.y()));
+        mark == null ? null : new CityLocation(mark.x(), mark.y()),
+        graphicsOf(city));
+  }
+
+  /** The pictures that the window shows the city with. */
+  private static GraphicsSet graphicsOf(City city) {
+    return city.getSettings().getOptions().mode() == GameMode.MODERN
+        ? GraphicsSet.modern()
+        : GraphicsSet.classic();
   }
 
   private static byte[] budget(City city, Locale locale) {
@@ -95,7 +106,7 @@ public final class ComposeCityPainter implements CityPainter {
             city.getZoneQuery().statusAt(tile.x(), tile.y()),
             GameOptions.defaults()));
     return PlaytestPictures.zone(
-        city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale);
+        city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale, graphicsOf(city));
   }
 
   private static byte[] messages(City city, PictureRequest request, Locale locale) {
