@@ -159,7 +159,7 @@ private fun DrawScope.drawPreview(scene: MapScene, pictures: MapPictures) {
 }
 
 private fun DrawScope.drawMovers(scene: MapScene, pictures: MapPictures, shown: IntRect) {
-  scene.cars?.let { drawCars(it, scene.tileSize, scene.night, scene.rowOffset) }
+  scene.cars?.let { drawCars(it, scene.tileSize, scene.night, scene.roofedCars, scene.rowOffset) }
   if (scene.layer.showsTowers) {
     drawRotors(scene, pictures.rotors, pictures.sprites, shown)
   }

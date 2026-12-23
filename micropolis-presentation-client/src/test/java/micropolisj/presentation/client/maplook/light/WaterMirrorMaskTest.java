@@ -10,6 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 class WaterMirrorMaskTest {
+  private static final int FIRST_SHORE = 5;
+
   @Test
   void riverWaterIsMirrored() {
     assertThat(WaterMirror.maskOf(RIVER)).isEqualTo(255);
@@ -33,5 +35,10 @@ class WaterMirrorMaskTest {
   @Test
   void aRoadIsNotMirrored() {
     assertThat(WaterMirror.maskOf(ROADS)).isZero();
+  }
+
+  @Test
+  void mirrorsHalfAsMuchOnAShoreWhichIsHalfLand() {
+    assertThat(WaterMirror.maskOf(FIRST_SHORE)).isEqualTo(128);
   }
 }

@@ -47,12 +47,13 @@ internal const val NIGHT_LIGHT_SHADER =
 
 /**
  * The lights of the night mirrored in the water: for a pixel of water (the child `water`, one pixel
- * per tile, the alpha 1 on water) it looks up the screen from the pixel at six places over `reach`
- * tiles into the light picture `lights` (the same as [LIGHT_SAMPLING] reads, filtered linearly),
- * each shifted sideways by a wave of `waver` tiles that has come `phase` far, and adds what it
- * finds with the six `weights`, `level` of it and `intensity` of what it would be on the full
- * range. A light so mirrors downward on the screen, and the light is added, so it never darkens a
- * pixel. Land, and pixels beyond the reach of any light, get nothing.
+ * per tile, the alpha 1 on water and half of it on a shore, filtered linearly) it looks up the
+ * screen from the pixel at six places over `reach` tiles into the light picture `lights` (the same
+ * as [LIGHT_SAMPLING] reads, filtered linearly), each shifted sideways by a wave of `waver` tiles
+ * that has come `phase` far, and adds what it finds with the six `weights`, `level` of it and
+ * `intensity` of what it would be on the full range. A light so mirrors downward on the screen, and
+ * the light is added, so it never darkens a pixel; the mirrored light is as strong as the water of
+ * the pixel. Land away from water, and pixels beyond the reach of any light, get nothing.
  */
 internal const val WATER_MIRROR_SHADER =
   """
@@ -70,7 +71,8 @@ internal const val WATER_MIRROR_SHADER =
 
   half4 main(float2 position) {
     float2 here = position / 16.0;
-    if (water.eval(here).a < 0.5) {
+    half wet = water.eval(here).a;
+    if (wet == 0.0) {
       return half4(0.0);
     }
     half3 mirrored = half3(0.0);
@@ -79,7 +81,7 @@ internal const val WATER_MIRROR_SHADER =
       float x = here.x + waver * sin(phase + y * RIPPLES_PER_TILE);
       mirrored += lights.eval(float2(x, y)).rgb * half(weights[step]);
     }
-    half3 light = mirrored * half(level * intensity);
+    half3 light = mirrored * half(level * intensity) * wet;
     return half4(light, max(light.r, max(light.g, light.b)));
   }
   """

@@ -50,7 +50,8 @@ internal val NO_MOVING_SMOKE: (Int, Int) -> Boolean = { _, _ -> false }
  * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
  * With [stillPlumes] each smoking chimney gets a still plume, unless [movingSmoke] tells that its
  * moving smoke shows, which a picture drawn apart from the window has not. A [layer] that shows
- * towers gets their rotors, turned as far as [rotorMillis] after the start.
+ * towers gets their rotors, turned as far as [rotorMillis] after the start. With [roofedCars] the
+ * [cars] have the roof of those painted on the roads of the modern mode.
  *
  * What the clocks, the tool and the chalk change is asked for when a pass uses it, so that a map
  * drawn in groups redraws a group only for what it shows (see [MapGroup]).
@@ -118,6 +119,7 @@ internal class MapScene(
   val panelGlints: PanelGlints? = null,
   val stageLights: StageLightSweep? = null,
   val stillPlumes: Boolean = false,
+  val roofedCars: Boolean = false,
   val movingSmoke: () -> (Int, Int) -> Boolean = { NO_MOVING_SMOKE },
 ) {
   val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)

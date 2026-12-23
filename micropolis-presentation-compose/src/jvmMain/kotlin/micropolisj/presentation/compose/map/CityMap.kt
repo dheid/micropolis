@@ -60,6 +60,7 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.PanelGlint
 import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.RouteLine
@@ -937,6 +938,7 @@ internal fun sceneOf(
     panelGlints = panelGlints,
     stageLights = stageLights,
     stillPlumes = StillPlume.belongsTo(state.graphics),
+    roofedCars = state.graphics == GraphicsSet.modern(),
     movingSmoke = movingSmoke,
   )
 }

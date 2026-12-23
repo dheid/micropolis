@@ -171,8 +171,10 @@ sprite("n_wire_rail_EW", { w: T, h: T }, (c) => { land(c); track(c, "EW"); for (
 sprite("n_wire_rail_NS", { w: T, h: T }, (c) => { land(c); track(c, "NS"); for (const y of WIRE_Y) c.hline(0, y, T, "B") })
 sprite("n_wire_unused15", { w: T, h: T }, (c) => land(c))
 sheet("wires", ["n_cable_NS", "n_cable_EW", ...SHAPES.map((s) => "n_wire_" + s), "n_wire_rail_EW", "n_wire_rail_NS", "n_wire_unused15"], { cols: 1, pad: 0 })
-sprite("n_over_NS", { w: T, h: T }, (c) => { for (const x of WIRE_X) c.vline(x, 0, T, "B") })
-sprite("n_over_EW", { w: T, h: T }, (c) => { for (const y of WIRE_Y) c.hline(0, y, T, "B") })
+// dark over sidewalk and verge like the wires of the fields, light over the asphalt, where dark ones would not be seen
+const ASPHALT_FROM = 5, ASPHALT_WIDTH = 22
+sprite("n_over_NS", { w: T, h: T }, (c) => { for (const x of WIRE_X) { c.vline(x, 0, T, "B"); c.vline(x, ASPHALT_FROM, ASPHALT_WIDTH, "v") } })
+sprite("n_over_EW", { w: T, h: T }, (c) => { for (const y of WIRE_Y) { c.hline(0, y, T, "B"); c.hline(ASPHALT_FROM, y, ASPHALT_WIDTH, "v") } })
 sheet("roadwire", ["n_over_NS", "n_over_EW"], { cols: 1, pad: 0 })
 
 // ---- traffic: cars as layers over the road. The game counts the columns of a loop backwards, and a car moves a quarter

@@ -116,6 +116,8 @@ last two a line of one pixel surrounds the motif, so that it stands out from its
   [`city.px.js`](../tools/art/city.px.js)), so it always fits the still picture around it.
 - What moves: water, fire, the fountain, the radar, the lamp of the old factory, the atom of the nuclear plant, the ball
   of the match. Nothing flashes more than three times a second.
+- The cars that the traffic effect drives (`CarPicture.drawRoofed`) have the shape of those painted in `traffic.png`;
+  change both together.
 - Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty. Where the effect does not run (no
   GPU, reduced motion, its switch off), the map draws a still plume over each working chimney (`StillPlume`), because
   smoke tells the player that industry works and pollutes.
