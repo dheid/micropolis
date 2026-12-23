@@ -42,6 +42,7 @@ def level(audio: Audio, start: float, end: float) -> float:
 
 PAD = Track(Timbre(cutoff=900, sustain=1), -20)
 KICK = Track(Kick(), -20)
+BRIGHT = Track(Timbre(cutoff=9000, sustain=1), -20)
 
 
 def test_brings_every_track_to_its_level(score: Score) -> None:
@@ -126,3 +127,12 @@ def test_mixes_as_approved(score: Score) -> None:
     audio, _ = mixed(score, Mix({"pad": track, "kick": KICK}))
     found = [round(level(audio, start, start + 0.5), 1) for start in (0, 2, 2.5, 8)]
     assert found == pytest.approx([-16.2, -15.0, -16.9, -26.7], abs=0.2)
+
+
+def test_cuts_the_treble_of_a_track(score: Score) -> None:
+    # changes from sample to sample grow with the brightness
+    bright, dull = (
+        np.abs(np.diff(mixed(score, Mix({"pad": track}))[0][RATE : 3 * RATE, 0])).max()
+        for track in (BRIGHT, BRIGHT._replace(high=800))
+    )
+    assert dull < bright / 2

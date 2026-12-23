@@ -201,7 +201,7 @@ MIX = Mix(
 - **Long sounds are filtered in blocks** ([`filters.py`](../tools/music/filters.py)), because six tracks at once are four
   times as fast this way. The pieces with a `MIX` approved on 2026-12-23 were rendered without blocks: a new render differs from
   them by less than −180 dB, which nobody hears, but is not the same file.
-- **Filter hats, claps and cymbals** (`highest`) instead of turning them down, to stay below the limit above 4 kHz.
+- **Filter hats, claps and cymbals** (`highest` of a digital sound, `high` of the track of a sampled one) instead of turning them down, to stay below the limit above 4 kHz.
 
 ## What Ardour needs
 

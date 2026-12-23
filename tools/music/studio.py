@@ -19,7 +19,7 @@ from synth import RATE, Audio, Sound
 
 FULL = 100  # the velocity that plays a sound at its own level
 TOUCH = 1.6  # how much the level follows the velocity
-HIGHEST = 17_000  # Hz, in every track
+HIGHEST = 17_000  # Hz, in a track that names no other edge
 SILENCE = 0.25  # seconds after the last sound has died away
 WORKERS = 6  # tracks at the same time
 Points = tuple[tuple[float, float], ...]  # (bar, value), with straight lines between
@@ -46,6 +46,7 @@ class Track(NamedTuple):
     opening: Points = ((0, 1),)  # moves the filter of a digital sound
     echo: Echo | None = None
     chorus: float = 0  # seconds the copy wanders
+    high: float = HIGHEST  # Hz, above which it is cut
 
 
 class Mix(NamedTuple):
@@ -133,7 +134,7 @@ def _treat(audio: Audio, track: Track) -> Audio:
         audio = chorus(audio, track.chorus)
     if track.echo:
         audio = echoes(audio, track.echo)
-    audio = synth.band(audio, track.low, HIGHEST)
+    audio = synth.band(audio, track.low, track.high)
     # in place, because new arrays of this size cost more than the numbers in them
     if track.width != 1:
         middle = audio.mean(1, keepdims=True)

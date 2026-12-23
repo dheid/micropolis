@@ -15,7 +15,7 @@ import pytest
 
 import session
 from score import Instrument, Score
-from studio import Mix, Track
+from studio import HIGHEST, Mix, Track
 from synth import Timbre
 
 MUSIC = Path(__file__).resolve().parent.parent / "music"
@@ -58,7 +58,8 @@ def fingerprint(piece: ModuleType, folder: Path) -> str:
     file = composed(piece, folder)
     text = "\n".join(str(message) for track in file.tracks for message in [*track, "-"])
     if hasattr(piece, "MIX"):
-        text += repr(piece.MIX)
+        # the approved pieces are older than this setting
+        text += repr(piece.MIX).replace(f", high={HIGHEST}", "")
     return hashlib.sha256(text.encode()).hexdigest()
 
 
