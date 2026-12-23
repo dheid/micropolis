@@ -104,12 +104,14 @@ public final class MapView implements PieArea, ViewMover {
         && top + tileSize <= originY + Math.min(height, rows * tileSize - originY);
   }
 
-  /** Scrolls as little as needed to show the tile with a tile of room around it. */
+  /**
+   * Scrolls as little as needed to show the tile with a tile of room around it, or with as much as
+   * a small view has.
+   */
   public void reveal(CityLocation tile) {
-    int room = 3 * tileSize;
     scrollTo(
-        ViewAxis.reveal(originX, (tile.getX() - 1) * tileSize, room, width),
-        ViewAxis.reveal(originY, (tile.getY() - 1) * tileSize, room, height));
+        ViewAxis.reveal(originX, tile.getX(), tileSize, width),
+        ViewAxis.reveal(originY, tile.getY(), tileSize, height));
   }
 
   /**

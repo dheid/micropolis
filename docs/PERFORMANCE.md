@@ -146,6 +146,11 @@ Rules:
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
     the atlas (twice by day light), and the soft borders and the surf multiply their own reads per tap.
+  - The zoom levels above 32 pixels per tile (48, 64, 96) need no memory of their own: no picture is enlarged for a
+    level, the shaders scale the atlas, the chunks and the sprites while they draw. So a chunk stays at most 512 × 512
+    pixels (1 MiB) and the picture of the map of the software renderer (`MapPicture`) at most 3840 × 3200 (47 MiB). Never
+    keep a picture of the map in the pixels of the zoom level: at 96 it would have 11,520 × 9,600 pixels (422 MiB), and
+    some GPUs take no texture that wide.
   - The smooth pixel art redraws tiles of 24 screen pixels and more with the xBR upscaler (`XBR_LV2`,
     `UpscaleChoice`): 21 taps per screen pixel instead of the 4 of sharp bilinear, each tap as above, so a shore with
     surf or soft borders costs the most. Below 24 pixels and on the woods the shader keeps sharp bilinear; sprites get

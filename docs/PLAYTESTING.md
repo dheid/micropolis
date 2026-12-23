@@ -230,12 +230,15 @@ answers with the path, the number of frames, the length in seconds and the steps
 |-----------------------------|------------------------|-----------------------------------------------------------------------------|
 | `name`                      | seed, week and number  | Letters, digits, `-` and `_`                                                |
 | `x`, `y`, `width`, `height` | the whole map          | The tiles to show; all four together                                        |
-| `zoom`                      | 16                     | Pixels per tile: 8, 12, 16, 24 or 32                                        |
+| `zoom`                      | 16                     | Pixels per tile: 8, 12, 16, 24, 32, 48, 64 or 96                            |
 | `effects`                   | those on in a new game | Names of the effects; they need the modern mode                             |
 | `fps`                       | 30                     | 1 to 60 frames a second                                                     |
 | `speed`                     | `NORMAL`               | Speed of the game; at `NORMAL` four steps are one second                    |
 | `time`                      | `12:00`                | Time of day, which `DAY_LIGHT` follows                                      |
 | `tool`                      | none                   | A `tool` command (with `"command":"tool"`) applied at the start of the film |
+
+A film has at most 12,288,000 pixels, the whole map at a `zoom` of 32, because a frame takes four bytes a pixel in
+several buffers. So 48 shows up to 5333 tiles, 64 up to 3000 and 96 up to 1333.
 
 Disasters and other commands before `film` set the scene. The same input gives the same film on a machine. Skia draws
 without a graphics card, so a frame takes a second or two and a few seconds of film take minutes; the shake of an

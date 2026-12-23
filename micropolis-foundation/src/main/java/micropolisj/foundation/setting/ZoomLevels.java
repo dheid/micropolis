@@ -2,7 +2,7 @@ package micropolisj.foundation.setting;
 
 /** The tile sizes the map can be displayed in. */
 public final class ZoomLevels {
-  private static final int[] LEVELS = {8, 12, 16, 24, 32};
+  private static final int[] LEVELS = {8, 12, 16, 24, 32, 48, 64, 96};
 
   private ZoomLevels() {}
 
