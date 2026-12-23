@@ -12,8 +12,16 @@ import micropolisj.foundation.audio.MusicOutput;
 final class RecordingMusicOutput implements MusicOutput {
   @Getter private final List<String> calls = new ArrayList<>();
 
+  @Getter private final List<String> played = new ArrayList<>();
+  @Getter private final List<Duration> fadeIns = new ArrayList<>();
+  @Getter private MusicListener listener = new PieceReports(() -> {}, () -> {});
+
   @Override
-  public void play(List<URL> layers, Duration fadeIn, MusicListener listener) {
+  public void play(List<URL> layers, Duration fadeIn, MusicListener reports) {
+    String file = layers.get(0).getPath();
+    played.add(file.substring(file.lastIndexOf('/') + 1, file.length() - ".mp3".length()));
+    fadeIns.add(fadeIn);
+    listener = reports;
     calls.add("play");
   }
 
@@ -29,12 +37,12 @@ final class RecordingMusicOutput implements MusicOutput {
 
   @Override
   public void pause(Duration fade) {
-    calls.add("pause");
+    calls.add("pause " + fade);
   }
 
   @Override
   public void resume(Duration fade) {
-    calls.add("resume");
+    calls.add("resume " + fade);
   }
 
   @Override
@@ -44,7 +52,7 @@ final class RecordingMusicOutput implements MusicOutput {
 
   @Override
   public void soften(double level, Duration fade) {
-    calls.add("soften");
+    calls.add("soften " + level);
   }
 
   @Override

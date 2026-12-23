@@ -1,0 +1,89 @@
+package micropolisj.presentation.client.audio;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
+import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import lombok.Getter;
+import lombok.Setter;
+import micropolisj.foundation.audio.MusicListener;
+import micropolisj.foundation.audio.MusicOutput;
+import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.setting.MapLight;
+
+/** The music with a city, a clock and an output that a test steers. */
+@Getter
+final class MusicStage {
+  private static final Duration PIECE = Duration.ofSeconds(270);
+
+  private final FakeScheduler scheduler = new FakeScheduler();
+  private final SteppingClock clock = new SteppingClock();
+  private final RecordingMusicOutput output = new RecordingMusicOutput();
+  private final BackgroundMusic music;
+
+  @Setter private Object city = new Object();
+  @Setter private GameMode mode = GameMode.MODERN;
+  @Setter private int cityClass;
+  @Setter private boolean inhabited = true;
+  @Setter private MapLight light = MapLight.DAY;
+
+  MusicStage(String... pieces) {
+    music =
+        new BackgroundMusic(
+            output,
+            repertoireOf(pieces),
+            scheduler,
+            clock,
+            new Random(1),
+            () -> new MusicScene(city, mode, cityClass, inhabited, light));
+  }
+
+  static MusicRepertoire repertoireOf(String... pieces) {
+    List<String> existing = List.of(pieces);
+    return new MusicRepertoire(
+        name -> existing.contains(name) ? Optional.of(fileOf(name)) : Optional.empty());
+  }
+
+  /** Switches the music on, which also tells it of a changed city. */
+  void play() {
+    music.apply(GameOptions.defaults().withMusic(true));
+  }
+
+  void switchOff() {
+    music.apply(GameOptions.defaults().withMusic(false));
+  }
+
+  /** Lets the piece that plays report its coming end and then its end. */
+  void finishPiece() {
+    MusicListener listener = output.getListener();
+    clock.advance(PIECE.minus(MusicOutput.CROSSFADE));
+    listener.endingSoon();
+    clock.advance(MusicOutput.CROSSFADE);
+    listener.ended();
+  }
+
+  /** Lets the time of the scheduled wake-up pass and returns it. */
+  Duration wake() {
+    Duration delay = Duration.ofMillis(scheduler.getRequestedDelay());
+    clock.advance(delay);
+    scheduler.elapse();
+    return delay;
+  }
+
+  List<String> played() {
+    return output.getPlayed();
+  }
+
+  private static URL fileOf(String name) {
+    try {
+      return URI.create("file:/music/" + name + ".mp3").toURL();
+    } catch (MalformedURLException e) {
+      throw new IllegalArgumentException(name, e);
+    }
+  }
+}

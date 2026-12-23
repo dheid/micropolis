@@ -1,8 +1,7 @@
 # Composing and rendering the music
 
 The background music is written as Python scripts and rendered to MP3 files. How the music should
-sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The game does not play music yet; the
-player, the selection and the other pieces are planned in
+sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The other pieces are planned in
 [milestone 13](https://github.com/dheid/micropolis/milestone/13). The scripts in [`tools/music/`](../tools/music) are the
 starting point for that work.
 
@@ -74,6 +73,10 @@ The game plays the files through `MusicOutput` of the foundation. On the desktop
 floating point and writes 24 bits where the device takes them. A piece ends as it was made; the next one fades in under
 it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
 -1 dBTP never reaches, so their sum cannot clip.
+
+`MusicSelection` of the client chooses the next piece and `MusicDirector` asks it when a piece ends. A file is named
+`<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
+`metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
 ## The files
 

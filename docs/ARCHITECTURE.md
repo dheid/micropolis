@@ -233,7 +233,7 @@ micropolisj
     │   ├── tutorial      Tutorial: the running lesson (Lesson, LessonStep: data with text keys and StepConditions), its current step (ShownStep) and why it ended (TutorialEnd); TutorialReports tells it the moves, zooms, queries, tool actions and opened evaluations of the player, without those the game makes itself (GameMoves); it watches the parts of a city (LessonCity), completes steps after tool actions and with the census, has no timer and lets the city go at the end
     │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
     │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
-    │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
+    │   ├── audio         CitySounds, SoundFiles: which sound plays when; BackgroundMusic: which piece of music follows; a front end plays them
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates

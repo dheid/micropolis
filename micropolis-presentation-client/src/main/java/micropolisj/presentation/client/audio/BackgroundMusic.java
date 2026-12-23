@@ -1,30 +1,99 @@
 package micropolisj.presentation.client.audio;
 
-import lombok.RequiredArgsConstructor;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.ZoneId;
+import java.util.Random;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import micropolisj.foundation.audio.MusicOutput;
+import micropolisj.foundation.timing.Scheduler;
+import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.setting.GameOptions;
 
 /**
- * The music behind the game, as the options of the player want it: it sets the volume of the output
- * and fades the music out when it is switched off. No piece is chosen here yet.
+ * The music behind the game: in the modern mode one piece after the other that fits the city and
+ * the light on the map, at the volume the player chose.
  */
-@RequiredArgsConstructor
 public final class BackgroundMusic implements AutoCloseable {
+  /** The share of its level at which the music plays while the player has paused the game. */
+  private static final double PAUSED_LEVEL = 0.5;
+
+  private static final Duration SOFTEN_FADE = Duration.ofSeconds(1);
+
   private final MusicOutput output;
+  private final MusicDirector director;
 
   private boolean playing;
+  private boolean softened;
+  private boolean away;
 
-  /** Takes over the choices of the player; heard at once. */
+  BackgroundMusic(
+      MusicOutput output,
+      MusicRepertoire repertoire,
+      Scheduler scheduler,
+      Clock clock,
+      RandomGenerator random,
+      Supplier<MusicScene> scenes) {
+    this.output = output;
+    director = new MusicDirector(output, repertoire, scheduler, clock, random, scenes);
+  }
+
+  /**
+   * The music of the game. Its random numbers are its own, so that it does not touch those of the
+   * simulation.
+   *
+   * @param scheduler wakes the music after a silence, also while the simulation is halted
+   * @param pauses tells the music when the game is paused
+   * @param scenes what is shown when the next piece is chosen
+   */
+  public static BackgroundMusic forGame(
+      MusicOutput output, Scheduler scheduler, IdlePause pauses, Supplier<MusicScene> scenes) {
+    BackgroundMusic music =
+        new BackgroundMusic(
+            output,
+            MusicRepertoire.ofGame(),
+            scheduler,
+            Clock.system(ZoneId.systemDefault()),
+            new Random(),
+            scenes);
+    pauses.setPauseListener(music::follow);
+    return music;
+  }
+
+  /** Takes over the choices of the player and the city that is shown; heard at once. */
   public void apply(GameOptions options) {
     output.setVolume(amplitudeOf(options.musicVolume()));
     if (playing && !options.music()) {
       output.fadeOut(MusicOutput.SWITCH_OFF);
     }
     playing = options.music();
+    director.apply(playing);
+  }
+
+  /**
+   * Follows the pauses of the game: the music is softer while the player has paused, and waits
+   * while the game waits out of sight.
+   */
+  public void follow(boolean pausedByPlayer, boolean waitingOutOfSight) {
+    if (pausedByPlayer != softened) {
+      softened = pausedByPlayer;
+      output.soften(softened ? PAUSED_LEVEL : 1, SOFTEN_FADE);
+    }
+    if (waitingOutOfSight != away) {
+      away = waitingOutOfSight;
+      if (away) {
+        output.pause(MusicOutput.SWITCH_OFF);
+      } else {
+        output.resume(MusicOutput.SWITCH_OFF);
+      }
+      director.setAway(away);
+    }
   }
 
   @Override
   public void close() {
+    director.halt();
     output.close();
   }
 

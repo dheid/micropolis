@@ -326,6 +326,9 @@ move and release. Without the mouse, the menu key or Shift+F10 opens it at the m
 Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
 queries a tile with any tool selected, and dragging queries every tile you pass.
 
+In the modern mode music plays behind the city: one piece after the other that fits the size of the city and the light on
+the map, with a silence now and then. A new piece is chosen only when one ends.
+
 **Game → Settings** holds the mode of new cities (Classic or Modern), sound, music and its volume, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),

@@ -47,6 +47,7 @@ import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.BackgroundMusic;
 import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.audio.MusicScene;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -176,8 +177,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final StatusBar statusBar;
   private final SimulationLoop simulation;
   private final CitySounds sounds;
-  private final BackgroundMusic music =
-      new BackgroundMusic(new StreamingMusicOutput(EventQueue::invokeLater));
+  private final BackgroundMusic music;
   private final IdlePause idle;
   private final PolledPowerSource power = powerSource();
   private final BatterySaving saving;
@@ -364,6 +364,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             destructionPrompts);
     verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
     lessonEffects = LessonEffects.follow(tutorial, settings::getOptions, this::showEffects);
+    music =
+        BackgroundMusic.forGame(
+            new StreamingMusicOutput(EventQueue::invokeLater),
+            new EventThreadScheduler(errors::guard),
+            idle,
+            () ->
+                MusicScene.showing(
+                    getPlayed().getEvaluation(),
+                    getPlayed().getSettings(),
+                    getPlayed().getPopulation().getAsInt(),
+                    lessonEffects.shownIn(settings.getOptions())));
     preferences =
         new SettingsActions(
             settings,
@@ -411,7 +422,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new MenuCommands(errors, session.getActions()::note));
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
-    menuState.showRecentCities(settings.getRecentCities());
 
     palette = new ToolPalettePanel(this::useTool, currentTheme(), interfaceZoom);
     statusBar =
@@ -488,6 +498,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void buildLayout(ErrorReporter errors) {
     files.markSaved();
     placeWindow();
+    showRecentCities();
     LessonRecorder.follow(tutorial, settings.getLessons(), menuState::showFinishedLessons);
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     PhotoSaving.connect(
