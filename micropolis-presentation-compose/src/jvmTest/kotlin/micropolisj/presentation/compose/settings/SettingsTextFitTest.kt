@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.LayoutInfo
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,7 +16,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import java.util.Locale
@@ -31,11 +34,12 @@ import org.junit.jupiter.api.Test
 
 private const val SCREEN_WIDTH = 1280
 private const val SCREEN_HEIGHT = 760
+private const val NORMAL_ZOOM = 1f
 private const val LARGEST_ZOOM = 2f
 
 /**
- * No text of the "Sound and Input" section, which has the most rows, is cut off on a small screen
- * at the largest interface size.
+ * No text of the sections with the most rows and the widest choices is cut off, broken within a
+ * word or wider than its control on a small screen at the largest interface size.
  */
 @OptIn(ExperimentalTestApi::class)
 class SettingsTextFitTest {
@@ -51,17 +55,17 @@ class SettingsTextFitTest {
     Locale.setDefault(previous)
   }
 
-  private fun ComposeUiTest.showSoundAndInput(language: Locale) {
+  private fun ComposeUiTest.show(section: SettingsSection, language: Locale, zoom: Float) {
     // the names of the choices follow the default locale, as in the game
     Locale.setDefault(language)
     setContent {
       MicropolisTheme(InterfaceTheme.LIGHT) {
-        InterfaceScale(LARGEST_ZOOM) {
+        InterfaceScale(zoom) {
           Box(
             Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
               .sizeIn(
-                maxWidth = (SCREEN_WIDTH / LARGEST_ZOOM).dp,
-                maxHeight = (SCREEN_HEIGHT / LARGEST_ZOOM).dp,
+                maxWidth = (SCREEN_WIDTH / zoom).dp,
+                maxHeight = (SCREEN_HEIGHT / zoom).dp,
               )
           ) {
             CompositionLocalProvider(LocalGuiLocale provides language) {
@@ -71,13 +75,11 @@ class SettingsTextFitTest {
         }
       }
     }
-    val section =
-      ResourceBundle.getBundle("strings.GuiStrings", language)
-        .getString("settings.section.sound_input")
-    onNode(hasText(section) and isSelectable()).performClick()
+    val name = ResourceBundle.getBundle("strings.GuiStrings", language).getString(section.key)
+    onNode(hasText(name) and isSelectable()).performClick()
   }
 
-  /** The texts on screen that lose something at the edge of their room. */
+  /** The texts on screen that lose something at the edge of their room or stick out of it. */
   private fun ComposeUiTest.cutTexts(): List<String> =
     onAllNodes(
         SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
@@ -89,29 +91,56 @@ class SettingsTextFitTest {
       .flatMap { node ->
         val layouts = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        layouts.filter(::isCut).map { it.layoutInput.text.text }
+        layouts.filter { isCut(it) || sticksOut(node.layoutInfo) }.map { it.layoutInput.text.text }
       }
+
+  /** Whether something around the text, as the control it names, ends before the text does. */
+  private fun sticksOut(text: LayoutInfo): Boolean =
+    generateSequence(text.parentInfo) { it.parentInfo }.any { rightOf(text) > rightOf(it) + 1 }
+
+  private fun rightOf(part: LayoutInfo): Float =
+    part.coordinates.positionInRoot().x + part.coordinates.size.width
 
   // hasVisualOverflow is no help, because it is true for a text that needs a fraction of a pixel
   private fun isCut(layout: TextLayoutResult): Boolean {
-    val widest =
-      (0 until layout.lineCount).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
-    return widest > layout.size.width + 1 || layout.multiParagraph.height > layout.size.height + 1
+    val text = layout.multiParagraph
+    return text.intrinsics.minIntrinsicWidth > layout.size.width + 1 ||
+      text.height > layout.size.height + 1 ||
+      text.didExceedMaxLines
   }
 
-  private fun cutTextsIn(language: String): List<String> {
+  private fun cutTextsIn(section: SettingsSection, language: String, zoom: Float): List<String> {
     var cut = listOf<String>()
-    runComposeUiTest {
-      showSoundAndInput(Locale.forLanguageTag(language))
+    runSkikoComposeUiTest(Size(SCREEN_WIDTH.toFloat(), SCREEN_HEIGHT.toFloat())) {
+      show(section, Locale.forLanguageTag(language), zoom)
       cut = cutTexts()
     }
-    return cut
+    return cut.map { "$language: $it" }
+  }
+
+  private fun cutTextsInAllLanguages(
+    section: SettingsSection,
+    zoom: Float = LARGEST_ZOOM,
+  ): List<String> =
+    SettingsChoices.LANGUAGES.filter { it.isNotEmpty() }.flatMap { cutTextsIn(section, it, zoom) }
+
+  @Test
+  fun cutsNoTextOfSoundAndInputOffInAnyLanguage() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.SOUND_AND_INPUT)).isEmpty()
   }
 
   @Test
-  fun cutsNoTextOffInAnyLanguage() {
-    val cut = SettingsChoices.LANGUAGES.filter { it.isNotEmpty() }.flatMap(::cutTextsIn)
+  fun cutsNoTextOfTheEffectsOffInAnyLanguage() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.EFFECTS)).isEmpty()
+  }
 
-    assertThat(cut).isEmpty()
+  @Test
+  fun cutsNoTextOfTheEffectsOffAtTheNormalSize() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.EFFECTS, NORMAL_ZOOM)).isEmpty()
+  }
+
+  @Test
+  fun cutsNoTextOfTheGameOffInAnyLanguage() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.GAME)).isEmpty()
   }
 }

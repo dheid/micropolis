@@ -176,7 +176,8 @@ public fun Modifier.invertedChoiceGap(selected: Boolean, shape: Shape): Modifier
 
 /**
  * The segments side by side, [TRACK_PADDING] apart; where the row is given more room than they
- * need, each grows by the same amount, so that controls of one width line up in a form.
+ * need, each grows by the same amount, so that controls of one width line up in a form. Where they
+ * need more room than there is, they stand in several lines, in columns of one width.
  */
 @Composable
 private fun SegmentRow(modifier: Modifier, content: @Composable () -> Unit) {
@@ -184,20 +185,38 @@ private fun SegmentRow(modifier: Modifier, content: @Composable () -> Unit) {
     val gap = TRACK_PADDING.roundToPx()
     val natural = segments.map { it.maxIntrinsicWidth(Constraints.Infinity) }
     val needed = natural.sum() + gap * (segments.size - 1)
+    val columns =
+      if (needed <= constraints.maxWidth) segments.size
+      else columnsThatFit(segments.size, natural.max(), gap, constraints.maxWidth)
     val extra = (constraints.minWidth - needed).coerceAtLeast(0) / segments.size.coerceAtLeast(1)
-    val placeables = segments.mapIndexed { index, segment ->
-      segment.measure(
-        Constraints.fixedWidth(natural[index] + extra).copy(maxHeight = constraints.maxHeight)
-      )
-    }
-    val height = placeables.maxOfOrNull { it.height } ?: 0
-    val width = placeables.sumOf { it.width } + gap * (placeables.size - 1)
+    val lines =
+      segments
+        .mapIndexed { index, segment ->
+          val width =
+            if (columns == segments.size) natural[index] + extra
+            else (constraints.maxWidth - gap * (columns - 1)) / columns
+          segment.measure(Constraints.fixedWidth(width).copy(maxHeight = constraints.maxHeight))
+        }
+        .chunked(columns.coerceAtLeast(1))
+    val heights = lines.map { line -> line.maxOf { it.height } }
+    val width = lines.maxOfOrNull { line -> line.sumOf { it.width } + gap * (line.size - 1) } ?: 0
+    val height = heights.sum() + gap * (lines.size - 1).coerceAtLeast(0)
     layout(width.coerceIn(constraints.minWidth, constraints.maxWidth), height) {
-      var x = 0
-      placeables.forEach {
-        it.place(x, (height - it.height) / 2)
-        x += it.width + gap
+      var y = 0
+      lines.forEachIndexed { index, line ->
+        var x = 0
+        line.forEach {
+          it.place(x, y + (heights[index] - it.height) / 2)
+          x += it.width + gap
+        }
+        y += heights[index] + gap
       }
     }
   }
 }
+
+/**
+ * How many columns of the [widest] of [count] segments fit [room], fewer than all and at least one.
+ */
+private fun columnsThatFit(count: Int, widest: Int, gap: Int, room: Int): Int =
+  ((room + gap) / (widest + gap)).coerceIn(1, (count - 1).coerceAtLeast(1))

@@ -489,6 +489,8 @@ large empty area beside them.
   four short options next to the content they change, and takes less room than radio buttons. Use the shared
   `SegmentedChoice` (`compose.choice`): a track in a faint tint with the chosen segment raised, bold and outlined, so
   that the choice shows without color (high contrast inverts the chosen segment, `invertedChoiceGap`); it is one stop of the Tab key, and the arrow keys move the choice.
+  Where its options do not fit one line, it shows them in several lines instead of cutting one off, and a row of the
+  settings puts a control below its label where the longest word of the label has no room beside it.
 - A list of items to choose from (scenarios, sample cities) is the shared `ChoiceList`
   under a heading, whose chosen item is tinted and bold.
 - Round arrow buttons over the edges of a preview instead of wide text buttons for stepping through items (a disabled
