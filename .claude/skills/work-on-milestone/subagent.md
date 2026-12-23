@@ -30,8 +30,9 @@ which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md
   status. Never use `sleep` or a loop of your own, never start the build a second time, and do not end your turn before
   you have the result. Do not merge.
 
-  **If you changed only Python scripts** (with or without Markdown), run no Java build: the Python tests and the scripts you
-  changed are the check, and `spotlessApply` only for Markdown (AGENTS.md, section 3, "No Java build for Python work").
+  **If you write Python**, read [docs/PYTHON.md](../../../docs/PYTHON.md#write-it-right-at-once) first, so that the checks are green at the first run.
+  **If you changed only Python scripts** (with or without Markdown), run no Java build: `.claude/scripts/python-check.sh` and the
+  scripts you changed are the check, and `spotlessApply` only for Markdown (AGENTS.md, section 3, "No Java build for Python work").
 
 - **Report** in at most ten lines: branch and commit, changed files, the red line of each new test, the build command and
   its exit code, pictures, learnings, and what is open or was not checked.

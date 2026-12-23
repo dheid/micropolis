@@ -20,7 +20,18 @@ jobs:
       actions: read # download the artifact of the other workflow
       contents: write # the dependency submission API
     steps:
+      # "Dependency graph" saves none for a change without code.
+      - name: Look for a saved graph
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          count=$(gh api "repos/$REPO/actions/runs/$RUN/artifacts" --jq .total_count)
+          echo "found=$([ "$count" = 0 ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.graph.outputs.found == 'true'
         with:
           # without a checkout there are no build files to derive a cache key from
           cache-disabled: true

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
@@ -23,10 +24,12 @@ private val CHOICES = listOf("Easy", "Medium", "Hard")
 
 @OptIn(ExperimentalTestApi::class)
 class SegmentedChoiceTest {
-  private fun ComposeUiTest.show(first: String = "Medium") = setContent {
+  private fun ComposeUiTest.show(first: String = "Medium", enabled: Boolean = true) = setContent {
     MicropolisTheme(InterfaceTheme.LIGHT) {
       var chosen by remember { mutableStateOf(first) }
-      SegmentedChoice(CHOICES, chosen, { it }, label = "Difficulty") { chosen = it }
+      SegmentedChoice(CHOICES, chosen, { it }, label = "Difficulty", enabled = enabled) {
+        chosen = it
+      }
     }
   }
 
@@ -60,6 +63,22 @@ class SegmentedChoiceTest {
     onNodeWithText("Medium").requestFocus().performKeyInput { pressKey(Key.DirectionRight) }
 
     onNodeWithText("Hard").assertIsSelected()
+  }
+
+  @Test
+  fun tellsThatItIsDisabled() = runComposeUiTest {
+    show(enabled = false)
+
+    onNodeWithText("Hard").assertIsNotEnabled()
+  }
+
+  @Test
+  fun keepsTheChoiceWhileItIsDisabled() = runComposeUiTest {
+    show(enabled = false)
+
+    onNodeWithText("Hard").performClick()
+
+    onNodeWithText("Medium").assertIsSelected()
   }
 
   @Test

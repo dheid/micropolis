@@ -1,6 +1,11 @@
 .idea
 target/
 __pycache__/
+.venv/
+.coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 *.iml
 .cifuzz-corpus/
 crash-*

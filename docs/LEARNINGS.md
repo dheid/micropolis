@@ -721,3 +721,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-23 – `gradle.sh` cuts long AssertJ dumps, so the name of a failing element is lost – put it into `as(...)`.
 - 2026-12-23 – One longer text in `game-images/SOURCES.md` pads the whole table again and conflicts in a rebase – take
   the file of the base and insert your rows again.
+- 2026-12-24 – FluidSynth stops at the last MIDI event and cuts what still rings – the MIDI file needs an event after the last tone. A
+  Fourier transform over a whole piece does not fit the processor cache – filter in blocks (`tools/music/filters.py`), which made
+  the renders about three times as fast.
+- 2026-12-24 – A maintainer who approves music by ear needs a short sketch of each new genre first: whole pieces were discarded
+  before that (guitars, folk, too playful, always the same instruments), none after it.

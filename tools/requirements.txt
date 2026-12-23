@@ -1,3 +1,0 @@
-# Python packages of the scripts in tools/. A lower bound instead of a pin: the fixed Pillow releases need a newer
-# Python than some systems ship, and the icon check compares pixels, so the version does not change its result.
-Pillow>=11.3

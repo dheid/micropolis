@@ -18,6 +18,10 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ false,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
+                /* classicModeMusic= */ false,
+                MusicStyle.MODERN,
                 0,
                 "",
                 16,
@@ -53,6 +57,10 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
+                /* classicModeMusic= */ false,
+                MusicStyle.MODERN,
                 0,
                 "",
                 16,
@@ -88,6 +96,10 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
+                /* classicModeMusic= */ false,
+                MusicStyle.MODERN,
                 2,
                 "",
                 24,

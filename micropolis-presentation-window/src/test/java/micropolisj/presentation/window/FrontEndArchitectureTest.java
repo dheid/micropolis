@@ -57,12 +57,17 @@ class FrontEndArchitectureTest {
   private static final ArchRule ONLY_PROMPT_ADAPTERS_OPEN_DIALOG_BOXES =
       onlyAdaptersUse("file dialogs", assignableTo(FileDialog.class));
 
-  /** Tests run without a sound card; logic plays sounds through {@code SoundOutput}. */
+  /**
+   * Tests run without a sound card; logic plays through {@code SoundOutput} and {@code
+   * MusicOutput}.
+   */
   private static final ArchRule ONLY_THE_SOUND_ADAPTER_PLAYS_SOUND =
       onlyAdaptersUse(
           "the sound system",
           resideInAPackage("javax.sound.."),
-          "micropolisj.subsystem.audio.ClipSoundOutput");
+          "micropolisj.subsystem.audio.ClipSoundOutput",
+          "micropolisj.subsystem.audio.JavaSoundMusicDevice",
+          "micropolisj.subsystem.audio.SourceDataMusicLine");
 
   /** Tests must not change the settings of the player; logic uses {@code PreferenceStore}. */
   private static final ArchRule ONLY_THE_PREFERENCE_ADAPTERS_TOUCH_PREFERENCES =

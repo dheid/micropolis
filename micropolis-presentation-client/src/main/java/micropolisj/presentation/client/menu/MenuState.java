@@ -14,6 +14,7 @@ import micropolisj.presentation.client.chalk.ChalkBoard;
 import micropolisj.presentation.client.layout.ShownViews;
 import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.minimap.MapGroup;
+import micropolisj.presentation.client.setting.AudioChannel;
 import micropolisj.presentation.client.setting.DisplaySwitch;
 import micropolisj.presentation.client.setting.GameOptions;
 
@@ -25,7 +26,7 @@ import micropolisj.presentation.client.setting.GameOptions;
 public final class MenuState {
   private final List<Runnable> listeners = new ArrayList<>();
   private CityOptions options;
-  private boolean soundOn;
+  private Set<AudioChannel> audioOn = Set.of();
   private boolean announcesScenario;
   private boolean smoothScaling;
   private boolean pieMenu;
@@ -67,7 +68,7 @@ public final class MenuState {
   public void showOptions(
       CityOptions cityOptions, GameOptions stored, InterpolationMode interpolation) {
     options = cityOptions;
-    soundOn = stored.sound();
+    audioOn = AudioChannel.switchedOnIn(stored);
     announcesScenario = stored.announceScenario();
     smoothScaling = interpolation == InterpolationMode.BILINEAR;
     undoOffered = stored.undo();

@@ -20,6 +20,9 @@ val excluded = buildList {
     add(".claude/worktrees/**")
     add("target/**")
     add("website/node_modules/**")
+    // the environment of uv and pytest's cache hold the Markdown files of others
+    add(".venv/**")
+    add(".pytest_cache/**")
     add("build-logic/build/**")
     add(".gradle/**")
     add("build-logic/.gradle/**")

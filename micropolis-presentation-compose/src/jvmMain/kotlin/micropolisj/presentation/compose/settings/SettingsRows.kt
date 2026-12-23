@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.slider.ValueSlider
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the smallest width of every control, so that the controls of a section line up in one column
@@ -43,6 +45,9 @@ private val CONTROL_WIDTH = 200.dp
 // the height of a row with one line of text, with room around its control, so that the longest
 // section still fits 760 pixels at twice the interface size
 private val ROW_MIN_HEIGHT = 40.dp
+
+// room for "100 %" beside a slider, so that the slider keeps its length while the value changes
+private val VALUE_WIDTH = 48.dp
 
 /** An option that is on or off: its label at the left, a switch at the right. */
 @Composable
@@ -63,6 +68,34 @@ internal fun SwitchRow(
     Label(guiText(key), hintKey?.let { guiText(it) }, Modifier.weight(1f))
     Spacer(Modifier.width(MicropolisTheme.spacing.m))
     Switch(checked, onCheckedChange = null, enabled = enabled)
+  }
+}
+
+/**
+ * A number out of [range]: its label at the left, a slider and the value as [valueText] writes it
+ * at the right. The arrow keys move it by one.
+ */
+@Composable
+internal fun SliderRow(
+  key: String,
+  value: Int,
+  range: IntRange,
+  valueText: (Int) -> String,
+  enabled: Boolean = true,
+  onChange: (Int) -> Unit,
+) {
+  val label = guiText(key)
+  val text = valueText(value)
+  LabeledRow(label, hint = null) {
+    Row(Modifier.width(CONTROL_WIDTH), verticalAlignment = Alignment.CenterVertically) {
+      ValueSlider(label, value, range, text, steps = 0, onChange, Modifier.weight(1f), enabled)
+      Text(
+        text,
+        Modifier.width(VALUE_WIDTH).clearAndSetSemantics {},
+        style = MicropolisTheme.type.label,
+        textAlign = TextAlign.End,
+      )
+    }
   }
 }
 
@@ -110,12 +143,21 @@ internal fun <T> SegmentedRow(
   current: T,
   choices: List<T>,
   name: (T) -> String,
+  enabled: Boolean = true,
   hintKey: String? = null,
   onChoose: (T) -> Unit,
 ) {
   val label = guiText(key)
   LabeledRow(label, hintKey?.let { guiText(it) }) {
-    SegmentedChoice(choices, current, name, label, Modifier.widthIn(min = CONTROL_WIDTH), onChoose)
+    SegmentedChoice(
+      choices,
+      current,
+      name,
+      label,
+      Modifier.widthIn(min = CONTROL_WIDTH),
+      enabled,
+      onChoose,
+    )
   }
 }
 

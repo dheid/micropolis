@@ -42,6 +42,8 @@ safer or faster – never worse in any of these dimensions.
   desktop API to `commonMain`, and desktop-only code stays behind a small interface
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
+- **Python**: the scripts of `tools/` draw pictures and compose music; uv, Ruff, mypy and pytest check them in CI, not
+  Gradle ([docs/PYTHON.md](docs/PYTHON.md), read it before writing or changing one: it lists what the checks want)
 - **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook while it is online, otherwise GitHub's runner; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,
@@ -134,11 +136,11 @@ runs just the tests, so a test is often red on purpose without them. `./gradlew 
 to a build file, the build itself or what another module uses (exported API, `module-info.java`), because CI runs it for
 every pull request anyway (maintainer decision).
 
-**No Java build for Python work** (maintainer decision): a change of only Python scripts (`*.py`, `tools/requirements.txt`,
-`tools/music/requirements.txt`) needs no Gradle task, because Gradle neither reads nor runs them. Run the Python tests instead
-(`~/.venvs/music/bin/python -m unittest discover -s tools/music`, setup in [docs/MUSIC.md](docs/MUSIC.md#setup)) and the script
-you changed; Markdown changed with it needs `spotlessApply`, as always. As soon as another file that the build reads changes too,
-the rules above apply to that file.
+**No Java build for Python work** (maintainer decision): a change of only Python scripts (`*.py`, `*.pyi`,
+`pyproject.toml`, `uv.lock`, `tools/tests/`), and of music files with their `SOURCES.md` that a script made, needs no
+Gradle task, because Gradle neither reads nor runs the scripts. Run `.claude/scripts/python-check.sh` instead (ruff,
+mypy and pytest through uv, [docs/PYTHON.md](docs/PYTHON.md)) and the script you changed; Markdown changed with it needs
+`spotlessApply`, as always. As soon as another file that the build reads changes too, the rules above apply to that file.
 
 **Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
 give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
@@ -776,7 +778,7 @@ milestones.
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
    and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
    (maintainer decision), because no other check reads them; CI skips the build for such changes too. A commit that changes only
-   Python scripts needs only the Python tests (section 3, "No Java build for Python work"). A merge
+   Python scripts needs only the Python checks (section 3, "No Java build for Python work"). A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
    read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks

@@ -1,0 +1,62 @@
+# The Python scripts in tools/ (docs/PYTHON.md). They are no package: nothing is built or published.
+[project]
+name = "micropolis-tools"
+version = "0"
+description = "Scripts that draw the pictures and compose the music of Micropolis"
+license = { text = "GPL-3.0-only" }
+requires-python = ">=3.12"
+# Lower bounds, because uv.lock pins the versions.
+dependencies = ["defusedxml>=0.7", "mido>=1.3", "numpy>=2", "pillow>=11.3"]
+
+[dependency-groups]
+lint = ["mypy>=2", "ruff>=0.15", "types-defusedxml>=0.7"]
+test = ["pytest>=9", "pytest-cov>=7"]
+
+[tool.uv]
+package = false
+default-groups = ["lint", "test"]
+
+[tool.ruff]
+src = ["tools", "tools/music", "tools/tests"]
+# Spotless formats the Markdown files, and two formatters would fight over their code blocks.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+  "A", "ANN", "ARG", "B", "BLE", "C4", "C90", "D", "E", "EM", "ERA", "F", "FBT", "G", "I", "ICN", "ISC", "LOG", "N",
+  "PERF", "PGH", "PIE", "PL", "PT", "PTH", "Q", "RET", "RSE", "RUF", "S", "SIM", "SLF", "TID", "TRY", "UP", "W",
+]
+# The formatter may join strings on one line, which only ISC001 reports; its documentation names the pair.
+ignore = ["ISC001"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# pytest asserts with `assert`, which S101 forbids everywhere else. The name of a test describes it, so a docstring
+# would repeat it (D103), and the expected values are the point of a test, so naming them hides them (PLR2004).
+"tools/tests/**" = ["D103", "PLR2004", "S101"]
+
+[tool.mypy]
+strict = true
+warn_unreachable = true
+files = ["tools"]
+# rendered music, which git and so ruff ignore
+exclude = ["^tools/music/out/"]
+mypy_path = "tools/tests:tools/music:tools:tools/typings"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tools/tests"]
+pythonpath = ["tools", "tools/music", "tools/tests"]
+addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers", "--cov", "--cov-report=term-missing:skip-covered"]
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["tools"]
+omit = ["tools/tests/*"]
+
+[tool.coverage.report]
+fail_under = 90

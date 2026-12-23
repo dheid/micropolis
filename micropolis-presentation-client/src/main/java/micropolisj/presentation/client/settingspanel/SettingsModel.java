@@ -10,6 +10,7 @@ import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.EffectQuality;
 import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.client.setting.GameOptions;
+import micropolisj.presentation.client.setting.MusicStyle;
 import micropolisj.presentation.client.setting.WheelMode;
 
 /**
@@ -45,6 +46,23 @@ public final class SettingsModel {
 
   public void setSound(boolean on) {
     options = options.withSound(on);
+  }
+
+  public void setMusic(boolean on) {
+    options = options.withMusic(on);
+  }
+
+  public void setMusicVolume(int percent) {
+    options = options.withMusicVolume(percent);
+  }
+
+  public void setClassicModeMusic(boolean on) {
+    options = options.withClassicModeMusic(on);
+  }
+
+  /** Chooses the music of the modern mode. */
+  public void setMusicStyle(MusicStyle style) {
+    options = options.withMusicStyle(style);
   }
 
   public void setUpdateCheck(boolean on) {

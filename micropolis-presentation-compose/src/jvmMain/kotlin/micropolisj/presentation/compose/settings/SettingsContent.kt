@@ -38,7 +38,8 @@ private val AROUND_SECTIONS = 116.dp
  * as Cancel and Escape do. The switch of an effect works while the mode it belongs to is that of
  * the city shown now, [cityMode], or that of new cities. Reset only shows the defaults. Save calls
  * [onShowHintsAgain] before [onSave] if the player asked for it. The save button has the focus, so
- * that Enter saves.
+ * that Enter saves. [onPreview] gets the options after each change, so that the music can be heard
+ * as it will be; whoever shows the form restores it if nothing is saved.
  */
 @Composable
 public fun SettingsContent(
@@ -47,6 +48,7 @@ public fun SettingsContent(
   onCancel: () -> Unit,
   cityMode: GameMode = GameMode.CLASSIC,
   onShowHintsAgain: () -> Unit = {},
+  onPreview: (GameOptions) -> Unit = {},
 ) {
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
@@ -56,6 +58,7 @@ public fun SettingsContent(
   val change = { edit: SettingsModel.() -> Unit ->
     model.edit()
     shown = model.options
+    onPreview(shown)
   }
   // the labels are read outside the lambdas, so that these capture them: the Compose compiler
   // would otherwise keep a lambda without captures in a static field (ArchitectureTest)

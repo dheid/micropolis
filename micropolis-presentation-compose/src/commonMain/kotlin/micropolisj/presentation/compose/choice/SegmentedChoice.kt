@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -44,11 +45,15 @@ private val FOCUS_GAP = 2.dp
 private val TRACK_SHAPE = RoundedCornerShape(8.dp)
 private val SEGMENT_SHAPE = RoundedCornerShape(6.dp)
 
+// the opacity of a disabled control of Material 3
+private const val DISABLED_ALPHA = 0.38f
+
 /**
  * A segmented control for two to four exclusive [choices], named by [name], of which [chosen] is
  * shown as a raised card with bold text and an outline, so that the choice shows without color too;
  * high contrast inverts that card. It is one stop of the Tab key and the arrow keys move the
- * choice, as in a group of radio buttons; [label] names the group for screen readers.
+ * choice, as in a group of radio buttons; [label] names the group for screen readers. A control
+ * that is not [enabled] is drawn pale and keeps its choice.
  */
 @Composable
 public fun <T> SegmentedChoice(
@@ -57,6 +62,7 @@ public fun <T> SegmentedChoice(
   name: (T) -> String,
   label: String,
   modifier: Modifier = Modifier,
+  enabled: Boolean = true,
   onChoose: (T) -> Unit,
 ) {
   val requesters = remember(choices) { choices.map { FocusRequester() } }
@@ -69,6 +75,7 @@ public fun <T> SegmentedChoice(
   }
   SegmentRow(
     modifier
+      .alpha(if (enabled) 1f else DISABLED_ALPHA)
       .semantics { contentDescription = label }
       .selectableGroup()
       .background(MaterialTheme.colorScheme.surfaceContainer, TRACK_SHAPE)
@@ -90,6 +97,7 @@ public fun <T> SegmentedChoice(
       Segment(
         name(choice),
         selected = index == chosenIndex,
+        enabled,
         Modifier.focusRequester(requesters[index]).focusProperties {
           canFocus = index == chosenIndex
         },
@@ -110,7 +118,13 @@ private fun arrowStep(key: Key): Int =
   }
 
 @Composable
-private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+private fun Segment(
+  text: String,
+  selected: Boolean,
+  enabled: Boolean,
+  modifier: Modifier,
+  onSelect: () -> Unit,
+) {
   val scheme = MaterialTheme.colorScheme
   val fill = if (selected) scheme.secondaryContainer else Color.Transparent
   val edge = if (selected) scheme.onSurfaceVariant else Color.Transparent
@@ -121,7 +135,7 @@ private fun Segment(text: String, selected: Boolean, modifier: Modifier, onSelec
       .background(fill, SEGMENT_SHAPE)
       .border(MicropolisTheme.sizes.divider, edge, SEGMENT_SHAPE)
       .invertedChoiceGap(selected, SEGMENT_SHAPE)
-      .selectable(selected, role = Role.RadioButton, onClick = onSelect)
+      .selectable(selected, enabled, Role.RadioButton, onClick = onSelect)
       .padding(horizontal = MicropolisTheme.spacing.m - MicropolisTheme.spacing.xs),
     contentAlignment = Alignment.Center,
   ) {

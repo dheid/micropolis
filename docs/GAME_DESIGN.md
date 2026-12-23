@@ -374,9 +374,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern
   mode may differ in palette, resolution, sound quality and style and may use what the original could not (lighting,
   shadows, particles, weather, smooth motion, higher resolution; milestone
-  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one art direction of its own,
-  keeps the map readable and respects the reduced motion setting. The user interface around the map
-  (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
+  [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one
+  [art direction](ART_DIRECTION.md) and one [music direction](MUSIC_DIRECTION.md) of its own, keeps the map readable and
+  respects the reduced motion setting. The user interface around the map (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
   two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
   behavior it produces in a running city, not only for the rule itself.

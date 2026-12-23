@@ -27,6 +27,8 @@ dependencies {
   api(libs.guava)
   // GetSystemPowerStatus of Windows; the FFM API of the JDK is a preview in Java 21
   implementation(libs.jna)
+  // decodes the MP3 of the music in pure Java (docs/LIBRARIES.md)
+  implementation(libs.jlayer)
   testImplementation(project(":micropolis-testing"))
   testImplementation(testFixtures(project(":micropolis-foundation")))
   testImplementation(testFixtures(project(":micropolis-presentation-client")))

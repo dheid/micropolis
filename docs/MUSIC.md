@@ -1,15 +1,18 @@
 # Composing and rendering the music
 
-The background music is written as Python scripts and rendered to MP3 files. The game does not play music yet; the
-player, the selection and the other pieces are planned in
+The background music is written as Python scripts and rendered to MP3 files. How the music should
+sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The other pieces are planned in
 [milestone 13](https://github.com/dheid/micropolis/milestone/13). The scripts in [`tools/music/`](../tools/music) are the
 starting point for that work.
 
 ```text
-pieces/<piece>.py  →  MIDI file  →  Ardour with FluidR3 GM  →  loudness, MP3  →  checks
+                         ┌→  Ardour with FluidR3 GM (INSTRUMENTS)  ─┐
+pieces/<piece>.py  →  MIDI file                                     ├→  loudness, MP3  →  checks
+                         └→  our own synthesizer (MIX)             ─┘
 ```
 
-MIDI is only the step between the script and Ardour; the game never plays it.
+A piece with `INSTRUMENTS` is played by Ardour, one with a `MIX` by
+[our own synthesizer](#pieces-with-digital-sounds). MIDI is only a step on the way; the game never plays it.
 
 **The script of every shipped piece and sound stays in the repository** (maintainer decision), so that each can be made
 again and changed later. An audio file without its script is not committed.
@@ -20,44 +23,215 @@ On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
 
 ```bash
 sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg
-python3 -m venv ~/.venvs/music
-~/.venvs/music/bin/pip install -r tools/music/requirements.txt
 ```
 
-Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
+The Python packages come with [uv](PYTHON.md#commands). Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
 ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 
 ## Commands
 
 ```bash
-~/.venvs/music/bin/python tools/music/render.py village-day               # about 25 seconds
-~/.venvs/music/bin/python -m unittest discover -s tools/music
+uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 40 seconds
+uv run python tools/music/render.py village-day --tracks      # also keeps the sound of each part
+uv run python tools/music/transition.py start metropolis-night
+uv run python tools/music/effects.py                          # no stroke may sound like an effect of the game
+uv run pytest                                                 # docs/PYTHON.md
 ```
 
 `render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (320 kbit/s, 48 kHz) to
-`tools/music/out/<piece>/`, which git ignores. It fails if the loudness is not −17 LUFS ± 1, the true peak of the MP3 is
-above −1 dBTP, more than 3 dB are lost in mono, or an instrument is missing or wrong.
+`tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
+
+**Do not play a piece a second time to measure it**, because this doubles the time. The report of `render.py` already
+names the level of each part and, for each section, the shares of the parts in the range of the melodies (350 to 2500 Hz):
+a lead, or two that play together, with 61 % is 2 dB above the rest. For any other measurement render with `--tracks` and
+read `out/<piece>/tracks/<part>.npy` with `np.load(file, mmap_mode="r")`: stereo at 48 kHz, as the part is in the mix, and
+aligned with the MP3 file. The tracks of a piece take up to 2 GB; the next render replaces or removes them.
+
+`transition.py` needs both pieces rendered and writes `out/transitions/<first>-to-<second>.mp3`: the last 40 seconds of
+the first, and the second one fading in with equal power over its last 8 seconds, as the player of the game does it
+([#157](https://github.com/dheid/micropolis/issues/157)). The first is not faded, so that its ending and its reverb ring
+out in full. With `--at 60` a game begins after 60 seconds of the first piece, which is the start music then: it fades out
+within 4 seconds while the second one fades in.
+
+## The checks
+
+`render.py` fails, and names why, unless:
+
+- the piece lasts 4:00 to 5:00 minutes (a script can name other limits: `SECONDS = (150, 210)`);
+- there is no silence longer than 2 seconds inside, and the last 0.2 seconds are silent, so that the reverb has rung out;
+- no 8 bars are heard more than three times (the first time and two returns). This compares the notes of all parts as the
+  script wrote them, so another instrument or one other note makes a variation;
+- the loudness is −17 LUFS ± 1 and the true peak at most −1 dBTP;
+- no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz;
+- no instrument is missing or wrong (pieces of Ardour only, see [What Ardour needs](#what-ardour-needs)).
+
+It also reports, without failing: the loudness and the notes of the first and last 8 seconds, in which another piece is
+heard too, the share of energy between 1 and 4 kHz (where the sound effects lie) and above 4 kHz of the mix and of each
+section ([limits](MUSIC_DIRECTION.md#rules-for-game-music)), and for each part the share above 4 kHz and the level of its
+loudest section. The parts of an Ardour piece are measured as FluidSynth alone plays them, without the mix, those of a
+piece with a `MIX` after their effects but before the reverb and the compressor, so their levels are for comparing them
+with each other.
+
+**Short signals** set `SIGNAL = True` in their script: they are written as `out/<piece>/<piece>.wav` (48 kHz, 16 bit)
+without the silence before the first note, and have no limits of length or repetition.
+
+## The music in the game
+
+Each file under `/music/` of the client module has a row in the `SOURCES.md` of that folder, with the file in the first
+cell and the name of its script (such as `metropolis_night.py`) in another one. `test_music_sources.py` checks this, and that
+the script is in `tools/music/pieces/`.
+
+The game plays the files through `MusicOutput` of the foundation. On the desktop `StreamingMusicOutput` streams MP3 of
+48 kHz with JLayer on a thread of its own, decodes 8 seconds ahead (so it knows when the end of a piece comes), mixes in
+floating point and writes 24 bits where the device takes them. A piece ends as it was made; the next one fades in under
+it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
+-1 dBTP never reaches, so their sum cannot clip.
+
+`MusicSelection` of the client chooses the next piece and `MusicDirector` asks it when a piece ends. A file is named
+`<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
+`metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
+
+`classic-1.mp3`, `classic-2.mp3` and `classic-3.mp3` are the music of the classic mode. They play in turn in this order,
+with the same transitions and silences, and follow neither the class of the city nor the time of day. What plays
+(`Soundtrack`) depends on three settings:
+
+|            Setting             | At first |                                  Effect                                  |
+|--------------------------------|----------|--------------------------------------------------------------------------|
+| Music                          | on       | Off: no music at all, the start music included; the two below are locked |
+| Music in the Classic Mode      | off      | Off: a classic city is silent; on: the classic pieces play there         |
+| Music Style in the Modern Mode | Modern   | Classic: the classic pieces play in the modern mode instead of its own   |
+
+The Options menu has the two switches under the same names and with the same meaning, whatever the mode of the city. A
+change of a setting or of the mode of the running city fades out a piece that no longer belongs there and begins the
+right music at once; another city lets the piece finish first. Without any of the three files, the music that needs them
+is a silence without a timer.
+
+`start.mp3` plays while the start dialog is open, whatever mode the player prefers, with a fade-in of only 3 seconds so
+that its opening is heard, and again after 3 to 5 minutes of silence. When a game begins in the dialog, by founding,
+continuing or loading a city, with a sample city, a scenario or a lesson, the start music fades out within 4 seconds and
+the city's music fades in over 8 seconds at the same time; a city without fitting music is silent then. During the
+silence the city's music begins at once too. Without the file the dialog is silent and the city's music begins with the
+game, faded in over 20 seconds, as after a start that continues the last city without the dialog.
+
+While the player has paused the game, the music plays at half its level. A city that was saved paused does not count
+until it has run (`PlayerPause`), so that the music is heard in full when a game begins.
 
 ## The files
 
-- [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, and the MIDI file.
+- [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
+- [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
+- [`fm.py`](../tools/music/fm.py): the FM voices of a sound card of the 1990s, for the pieces of the classic mode, which play
+  them next to the soundfont.
+- [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
+- [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
+- [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
+- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass and drums.
+- [`bending.py`](../tools/music/bending.py): players of the soundfont who bend their notes, the saxophone and the fretless
+  bass, for the pieces of the classic mode.
+- [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
+  ([rule](MUSIC_DIRECTION.md#machines)).
+- [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
-  - `village_day.py`: the reference of the maintainer for character, sound and mix.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
+  - `start.py`: *Skyline*, approved by the maintainer, the start music, with a `MIX` of digital and acoustic sounds.
+  - `village_day.py`: *Blueprint*, approved by the maintainer, the reference for the sound of the city's pieces.
+  - `village_day_2.py`: *Mast to Mast*, approved by the maintainer.
+  - `village_night.py`: *Low Voltage*, approved by the maintainer, a nocturne played by the soundfont alone.
+  - `village_night_2.py`: *Standing Order*, approved by the maintainer, calm mallet minimalism played by the soundfont alone.
+  - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by the soundfont alone.
+  - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by the soundfont alone.
+  - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
+  - `city_night.py`: *One Window Left*, approved by the maintainer, calm trip-hop.
+  - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
+  - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
+  - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
+  - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
+- [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for
+  piano, written to `out/leitmotif/` with FluidSynth alone.
 - [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
   one track per part, a gentle equalizer and one reverb for all.
+- [`checks.py`](../tools/music/checks.py): the measurements and their limits.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
+- [`transition.py`](../tools/music/transition.py): the preview of a transition.
+
+## Motifs
+
+A motif is a melody text in whole bars, so `Score.line()` plays what these functions of `score.py` return. A key is `"G"`
+for G major or `"Em"` for E minor (natural).
+
+```python
+MOTIF = "G4 .5 A4 .5 B4 1 D5 2"
+step(MOTIF, 1, "G")    # one step higher:  A4 B4 C5 E5
+invert(MOTIF, "G")     # upside down:      G4 F#4 E4 C4
+backwards(MOTIF)       # last note first:  D5 B4 A4 G4
+stretch(MOTIF, 2)      # twice as long:    G4 1 A4 1 B4 2|D5 4
+score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to another voice
+```
+
+`stretch` refuses a factor that puts a note across a bar line, because the text has no ties.
 
 ## Writing a piece
 
-- **Start from one of the two pieces** and keep its structure: form and melodies at the top, one function per part.
+- **Start from the newest piece with a `MIX`** and keep its structure: form and melodies at the top, patterns as data, the
+  sounds of [`palette.py`](../tools/music/palette.py) and the players of [`arrange.py`](../tools/music/arrange.py).
 - **Balance the instruments by measuring.** Those of the soundfont differ in loudness by up to 20 dB. Measure each part
-  alone in its loudest section, then set the volumes in `INSTRUMENTS`.
+  alone in its loudest section, then set the volumes in `INSTRUMENTS`; a `MIX` does this with the level of the track.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
-  (`Harmony` in `metropolis_night.py`).
-- **Avoid piercing samples.** A muted trumpet had 61 % of its energy above 4 kHz, a soprano saxophone 0.1 %.
+  (`Harmony` in `score.py`).
+- **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at
+  the velocity 64 to 20 % at 90. The measured instruments are in
+  [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#instruments).
 - **Written-out solos need rests, swing and approach notes**, or they sound like an exercise.
+- **Look for clashes in the notes before the first render**: semitones and minor ninths held for 0.3 beats or more, between all
+  parts. Most come from a ninth chord under a part that holds the root, or from notes that ring over a bar line. Two parts that hold
+  the same chord need the same lowest note (`bottom`), or their voicings rub.
+- **Compare the intervals of a new melody with the approved pieces** before the render, because solos fall into the same licks;
+  more than five in a row are too close.
+- **Look for strokes that sound alone in a rest**: there even a very soft xylophone or marimba is like a click of the game.
+- **Take loudness from the arrangement**: when players enter and leave one after another, the 5 to 8 dB between sections come
+  nearly by themselves, and `gains` only lifts or lowers the opening and the end. In an end of short single strokes look for
+  near-silence, because the check allows holes of up to 2 seconds.
+- **Run `test_variety.py` before you change a row** of the tables in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md), because few tempos
+  are free between the neighbors, and the basses and the piano are close to their limits.
+
+## Pieces with digital sounds
+
+Ardour plays the soundfont, which has no modern synthesizer. A piece that needs one defines `MIX` instead of
+`INSTRUMENTS`: one `Track` for each part with a sound of `synth.py` or an `Instrument` of the soundfont, which
+FluidSynth then plays. `render.py` mixes it with numpy in `studio.py`; loudness, encoding, checks and `SOURCES.md` are
+the same as for Ardour. Only the comparison with FluidSynth is missing, because there is no second program to compare.
+A piece with digital sounds alone needs neither Ardour nor the soundfont, only ffmpeg.
+
+```python
+MIX = Mix(
+    tracks={
+        "kick": Track(Kick(), -20.5),
+        "bass": Track(Timbre(cutoff=420, sweep=4, body=1.1), -21, duck=0.5, width=0.2),
+        "piano": Track(Instrument("piano", 0, 100, 64), -26.5, room=0.12),
+    },
+    gains=((0, -1), (10, -2.5)),  # dB from a bar on, with straight lines between
+)
+```
+
+- **The level of a track** is what `studio.loud()` measures where the part plays, weighted roughly as the ear does. So a
+  changed sound keeps its place in the mix, and the volume of an `Instrument` does not matter, only its velocities do.
+- **That level is an average over the bars where the part plays**, so a rare part is as loud as a constant one, and softer notes in one
+  section make the same part louder in the others. An instrument that both leads and accompanies needs two tracks.
+- **Measure a lead only while it has notes**, or rests and long notes distort the result.
+- **The electric piano and the vibraphone of the soundfont have almost no overtones**, however hard they are struck below 65. A quiet FM
+  partial ([`fm.py`](../tools/music/fm.py)) 5 to 12 dB below them makes them audible on small speakers.
+- **`duck`** lets a track make way for the kick, **`opening`** moves the filter of a tone over the bars, **`gains`** moves
+  the whole mix.
+- **Everything is data**, so the fingerprint of an approved piece in
+  [`approved_pieces.txt`](../tools/tests/approved_pieces.txt) covers the notes of all parts and every setting. The code of
+  the sounds and effects is not in it: `test_synth.py` and `test_studio.py` compare their levels within 0.2 dB, so a
+  change that keeps these levels passes. Listen to the pieces with a `MIX` again after changing that code.
+- **Every noise has a fixed seed**, so a piece always sounds the same.
+- **Long sounds are filtered in blocks** ([`filters.py`](../tools/music/filters.py)), because six tracks at once are four
+  times as fast this way. The pieces with a `MIX` approved on 2026-12-23 were rendered without blocks: a new render differs from
+  them by less than −180 dB, which nobody hears, but is not the same file.
+- **Filter hats, claps and cymbals** (`highest` of a digital sound, `high` of the track of a sampled one) instead of turning them down, to stay below the limit above 4 kHz.
 
 ## What Ardour needs
 
@@ -76,4 +250,5 @@ Each of these cost a wrong render:
 - `DummyMidiBuffer: it's too late for this event` and an error about `fluid_synth_set_sample_rate()` are harmless.
 
 To find such errors, `render.py` also plays each part with FluidSynth alone and compares the sum with the render of
-Ardour. Good renders differ by at most 2 dB, one with a silent part by more than 20 dB.
+Ardour. Good renders differ by at most 2 dB, one with a silent part by more than 20 dB; more than
+4 dB fails.

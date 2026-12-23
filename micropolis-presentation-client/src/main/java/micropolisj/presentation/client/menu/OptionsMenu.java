@@ -5,6 +5,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.presentation.client.setting.AudioChannel;
 
 /**
  * The Options menu: how the game plays. The difficulty comes first, then what the city does on its
@@ -28,9 +29,18 @@ final class OptionsMenu {
     entries.add(new MenuSeparator());
     entries.add(check("disasters", !state.getOptions().noDisasters()));
     entries.add(check("announce_scenario", state.isAnnouncesScenario()));
-    entries.add(check("sound", state.isSoundOn()));
+    entries.add(check("sound", isOn(AudioChannel.SOUND)));
+    entries.add(check("music", isOn(AudioChannel.MUSIC)));
+    // the same switches as in the settings, so that a silent classic city explains itself here too
+    entries.add(
+        check("classic_mode_music", isOn(AudioChannel.CLASSIC_MODE_MUSIC))
+            .withEnabled(isOn(AudioChannel.MUSIC)));
     entries.add(check("pie_menu", state.isPieMenu()));
     return MenuCommands.group("menu.options", entries);
+  }
+
+  private boolean isOn(AudioChannel channel) {
+    return state.getAudioOn().contains(channel);
   }
 
   private MenuCommand check(String name, boolean selected) {

@@ -30,6 +30,7 @@ import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
+import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
@@ -240,6 +241,34 @@ private fun ComfortRows(
 private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
   SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
+  SwitchRow("settings.music", options.music()) { change { setMusic(it) } }
+  val locale = Locale.getDefault(Locale.Category.FORMAT)
+  SliderRow(
+    "settings.music_volume",
+    options.musicVolume(),
+    0..GameOptions.MAX_MUSIC_VOLUME,
+    { LocalizedNumbers.percent(it.toDouble() / GameOptions.MAX_MUSIC_VOLUME, locale) },
+    enabled = options.music(),
+  ) {
+    change { setMusicVolume(it) }
+  }
+  SwitchRow(
+    "settings.classic_mode_music",
+    options.classicModeMusic(),
+    "settings.classic_mode_music_hint",
+    enabled = options.music(),
+  ) {
+    change { setClassicModeMusic(it) }
+  }
+  SegmentedRow(
+    "settings.music_style",
+    options.musicStyle(),
+    SettingsChoices.MUSIC_STYLES,
+    SettingsChoices::musicStyleName,
+    enabled = options.music(),
+  ) {
+    change { setMusicStyle(it) }
+  }
   SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(

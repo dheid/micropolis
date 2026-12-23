@@ -29,7 +29,7 @@ needs_format=true
 needs_compile=true
 if base=$(git merge-base origin/main HEAD 2>/dev/null) && changed=$(git diff --name-only --no-renames "$base" HEAD) &&
   [[ -n "$changed" ]]; then
-  other=$(grep -vE '\.py$|^tools/([^/]+/)*requirements\.txt$' <<<"$changed")
+  other=$(grep -vE '\.pyi?$|^(pyproject\.toml|uv\.lock)$|^tools/tests/' <<<"$changed")
   [[ -n "$other" ]] || needs_format=false
   # Markdown is formatted, but never compiled
   grep -qvE '\.md$' <<<"${other:-none.md}" || needs_compile=false

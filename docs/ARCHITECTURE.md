@@ -118,7 +118,7 @@ packages with the code under test. Players get one JAR with all modules (Shadow 
 
 Compose draws every window and dialog, so no class uses Swing or the AWT hosts of Compose (`ComposeArchitectureTest`).
 A few `java.desktop` APIs remain, because Compose Desktop offers nothing of its own for them or builds on them:
-`javax.sound` for the sound output (`ClipSoundOutput`), the native file dialog (`FileDialog` in `CityFileDialog`), the
+`javax.sound` for the sound output (`ClipSoundOutput`; the music: `JavaSoundMusicDevice`, `SourceDataMusicLine`), the native file dialog (`FileDialog` in `CityFileDialog`), the
 Dock icon, the browser and the session and screen events (`Taskbar` in `AppIcon`, `Desktop` in `DesktopBrowser` and
 `ScreenPresence`), the screens and their insets
 (`Screens.kt`), the clipboard (`AboutDialog`), the AWT event thread on which Compose runs (`EventQueue` in
@@ -174,7 +174,7 @@ micropolisj
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, TileLoops, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
-│   ├── audio             SoundOutput: where sounds are played
+│   ├── audio             SoundOutput, MusicOutput and MusicListener: where sounds and music are played
 │   ├── power             PowerState: whether the device runs on battery or saves power
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
@@ -205,7 +205,7 @@ micropolisj
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
-│   ├── audio             ClipSoundOutput
+│   ├── audio             ClipSoundOutput; StreamingMusicOutput: MP3 decoded (Mp3PcmSource, JLayer) and mixed (MusicMixer: fades, layers, levels) on a thread of its own (MusicThread)
 │   └── platform          Browser, DisplayScaling, icon, ScreenPresence (screen lock), PowerProbes (battery and power saver)
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;
@@ -233,7 +233,7 @@ micropolisj
     │   ├── tutorial      Tutorial: the running lesson (Lesson, LessonStep: data with text keys and StepConditions), its current step (ShownStep) and why it ended (TutorialEnd); TutorialReports tells it the moves, zooms, queries, tool actions and opened evaluations of the player, without those the game makes itself (GameMoves); it watches the parts of a city (LessonCity), completes steps after tool actions and with the census, has no timer and lets the city go at the end
     │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
     │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
-    │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
+    │   ├── audio         CitySounds, SoundFiles: which sound plays when; BackgroundMusic: which piece of music follows; a front end plays them
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates

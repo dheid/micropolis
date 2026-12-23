@@ -1,312 +1,552 @@
-"""Village by day: G major, 84 BPM with a light swing, 96 bars, 4:44.
+"""The village by day "Blueprint": G major with a middle in E flat, 92 BPM, 104 bars.
 
-Guitar alone, theme on the piano, theme on the flute, a middle part with the clarinet, a piano solo over a walking bass,
-a quiet passage, the theme with a second voice, a calm ending. The leitmotif G A B D opens the theme.
+Downtempo electronica: the first plan on the drawing board becomes streets. Bell, FM
+piano and pads draw the lines; marimba and pluck turn like two gears, with a few relays.
+Bars from 1:
+
+- 1-4 opening: pad, a transformer, two low notes and two bells
+- 5-12 the theme on the bell, over a soft broken beat
+- 13-20 its second half climbs higher, the vibraphone joins, first relays
+- 21-28 the gears come forward: marimba and pluck interlock, the digital lead plays
+  short calls between them
+- 29-36 theme again on the vibraphone, half the beat, the bass walks up in half notes
+- 37-44 vibraphone and bell in turns, the beat returns
+- 45-60 middle part in E flat major: long lines of the digital lead; an arpeggio joins
+- 61-68 quiet passage: the FM piano alone over the pad
+- 69-72 the machines start again one after the other
+- 73-88 the last theme, everybody, with a second voice below
+- 89-92 its highest point
+- 93-104 way out: the players leave, the bell keeps the beginning of the theme
+
+The leitmotif G A B D, hidden: divided between a low mallet and a bell in bar 2
+(disguise 8), in the bass in half notes in bars 29-30 (1), in a middle voice, one note
+in each bar, in bars 61-64 (2) and divided again in bar 100 (8).
 """
 
-import itertools
+from arrange import LEADING, Band, Fills, Hit, Patterns, drums
+from palette import (
+    BASS,
+    BELL,
+    FM_PIANO,
+    GLASS,
+    HUM,
+    KIT,
+    LEAD,
+    MARIMBA,
+    PAD,
+    PLUCK,
+    VIBRAPHONE,
+    VOICE,
+    echo,
+    sampled,
+)
+from score import BEATS, Score, Stroke, Touch, pitch
+from studio import Mix, Track
 
-from score import BEATS, EXPRESSION, PEDAL, Instrument, Score, lowest
+TITLE = "Blueprint"
+TEMPO = 92
+SLOWEST = 70  # beats per minute at the very end
+SLOWING = 4  # bars at the end, in which the tempo falls
 
-TITLE = "Village by Day"
-INSTRUMENTS = [  # General MIDI programs; the volumes fit the instruments of FluidR3 GM to each other
-    Instrument("guitar", 24, 68, 46),
-    Instrument("piano", 0, 100, 74),
-    Instrument("bass", 32, 75, 62),
-    Instrument("flute", 73, 67, 70),
-    Instrument("clarinet", 71, 59, 46),
-    Instrument("strings", 49, 47, 64),
-    Instrument("glockenspiel", 9, 127, 88),
-    Instrument("brushes", 40, 87, 58, drums=True),
-]
-KICK, SNARE, HAT, RIDE = 36, 40, 44, 51
-
+THEME = "Gmaj9|Bbmaj7|Cmaj9|Am9|Gmaj9/B|Em9|A9|D9sus"
+THEME_HIGHER = "Gmaj9|Bbmaj7|Cmaj9|Bm7|Em9|A9|Cmaj9|D9sus"
 FORM = [
-    ("intro", "G|Cmaj7/G|G|Cmaj7/G|Em7|Cmaj7|Am7|Dsus D7"),
-    ("A", "G|Em7|Cadd6|D/F#|G|B7/D#|Em7 Am7|D7|G|Em7|Cmaj7|Cm6|G/B|Am7|D7|G"),
-    ("A2", "G|Em7|Cadd6|D/F#|G|B7/D#|Em7 Am7|D7|G|Em7|Cmaj7|Cm6|G/B|Am7|D7|G"),
-    ("B", "Em7|Bm7|Cmaj7|G/B|Am7|Em7|Fmaj7|Dsus D7"),
-    ("solo", "G|Em7|Am7|D7|Bm7|E7|Am7|D7|G|G7/B|Cmaj7|Cm6|G/D|Em7|Am7 D7|G"),
-    ("breath", "Cmaj7|Cmaj7|G/B|G/B|Am7|Am7|Em7|D/F#"),
-    ("A3", "G|Em7|Am7|D/F#|G|B7/D#|Em7 A7/C#|D7|G|D/F#|Em7|Cadd6 Cm6|G/B|Am7|D7|G"),
-    ("coda", "Cmaj7|G/B|Am7 D7|Em7|Cadd6|Cm6|G|G"),
+    ("opening", "Em7|Gadd6|Em7|G"),
+    ("theme", THEME),
+    ("theme higher", THEME_HIGHER),
+    ("gears", "Cmaj9|Gadd6/B|Am9|Em9|Cmaj9|A9/C#|Gadd6/D|D9sus"),
+    ("again", "Gmaj9 Am9|Gmaj7/B D9sus|Cmaj9|Am9|Gmaj9/B|Em9|A9|D9sus"),
+    ("turns", "Gmaj9|Bbmaj7|Cmaj9|Bm7|Em9|A9|Am9|D9sus"),
+    ("middle", "Ebmaj9|Fm9|Gm7|Abmaj9|Cm9|Fadd6/A|Abmaj9|Bb9sus"),
+    ("middle higher", "Ebmaj9|Fm9|Gm7|Abmaj9|Cm9|Abmaj7|Am9|D9sus"),
+    ("quiet", "Cmaj9|Am9|Em9|Bm7|Cmaj9|Gadd6/B|Am9|D9sus"),
+    ("start-up", "Em9|Gadd6/D|Cmaj9|D9sus"),
+    ("last", THEME),
+    ("last higher", THEME_HIGHER),
+    ("top", "Cmaj9|Gmaj9/B|A9|D9sus"),
+    ("out", "Gmaj9|Cmaj9|Gadd6/B|Am9|Cmaj9|Gadd6/D"),
+    ("end", "Em7|Gadd6|Em7|G|Gadd6|Gadd6"),
 ]
 
 # Melodies, one bar between two |, see score.melody()
-THEME = """\
-G4 .5 A4 .5 B4 1 D5 1.5 B4 .5|A4 1 G4 .5 E4 .5 G4 2
-E4 .5 G4 .5 A4 1 C5 1.5 B4 .5|A4 3 r 1
-G4 .5 A4 .5 B4 1 D5 1 E5 1|F#5 1 E5 .5 D#5 .5 B4 2
-E5 1 B4 1 C5 1 A4 1|F#4 1 A4 2 r 1
-G4 .5 A4 .5 B4 1 D5 1.5 B4 .5|A4 .5 B4 .5 G4 1 E4 2
-E4 .5 G4 .5 A4 1 E5 1.5 D5 .5|Eb5 1.5 D5 .5 C5 2
-B4 1 D5 1 G5 1.5 F#5 .5|E5 1 C5 .5 A4 .5 C5 2
-B4 .5 A4 .5 F#4 1 A4 2|G4 3 r 1"""
-THEME_FLUTE = """\
-G4 .5 A4 .5 B4 1 D5 1 E5 .5 D5 .5|B4 1 A4 .5 G4 .5 E4 1 G4 1
-E4 .5 G4 .5 A4 .5 B4 .5 C5 1.5 B4 .5|A4 1.5 B4 .5 A4 1 F#4 1
-G4 .5 A4 .5 B4 1 D5 1 G5 1|F#5 1.5 E5 .5 D#5 1 B4 1
-E5 .5 D5 .5 B4 1 C5 .5 B4 .5 A4 1|F#4 .5 A4 .5 D5 1 C5 1.5 A4 .5
-B4 1 D5 1 G5 1.5 D5 .5|E5 .5 D5 .5 B4 1 G4 2
-E5 1 D5 .5 C5 .5 E5 1 G5 1|Eb5 1 D5 .5 C5 .5 A4 1 C5 1
-B4 .5 D5 .5 G5 1 A5 1 G5 1|E5 1 D5 .5 C5 .5 B4 .5 A4 .5 C5 1
-B4 1 A4 1 F#4 .5 G4 .5 A4 1|G4 3 r 1"""
-MIDDLE = """\
-B4 1.5 G4 .5 E4 2|F#4 .5 A4 .5 D5 1 A4 2
-G4 1 E4 .5 G4 .5 B4 1.5 A4 .5|G4 1 D4 2 r 1
-E4 .5 G4 .5 A4 1 C5 1.5 B4 .5|B4 1 G4 1 E4 2
-A4 1.5 G4 .5 E4 1 C5 1|A4 3 r 1"""
-# The improvised chorus, written out: swing lines, approach notes and rests
-SOLO = """\
-r .5 D5 .5 B4 .5 G4 .5 A4 .5 B4 .5 D5 1|E5 1.5 D5 .5 B4 1 r 1
-r .5 C5 .5 E5 .5 G5 .5 F#5 .5 E5 .5 C5 .5 A4 .5|B4 .5 C5 .5 A4 .5 F#4 .5 D4 1 r 1
-r 1 F#5 .5 D5 .5 B4 .5 A4 .5 F#4 1|G#4 .5 B4 .5 D5 .5 F5 .5 E5 1 D5 .5 B4 .5
-C5 1 r .5 E5 .5 A5 1 G5 .5 E5 .5|F#5 .5 E5 .5 D#5 .5 E5 .5 C5 1 r 1
-G5 1.5 E5 .5 D5 .5 B4 .5 A4 .5 G4 .5|A4 .5 Bb4 .5 B4 .5 D5 .5 F5 1.5 D5 .5
-E5 .5 G5 .5 B5 1 A5 .5 G5 .5 E5 1|Eb5 1 D5 .5 C5 .5 A4 .5 G4 .5 Eb4 1
-D4 .5 G4 .5 A4 .5 B4 .5 D5 1 E5 1|G5 .5 F#5 .5 E5 .5 D5 .5 B4 2
-C5 .5 E5 .5 D5 .5 C5 .5 B4 .5 A4 .5 F#4 .5 A4 .5|G4 1 B4 1 D5 2"""
-BREATH = """\
-E4 1 G4 1 B4 2|A4 1 G4 1 r 2
-D4 1 G4 1 A4 2|B4 3 r 1
-C5 1 B4 1 A4 1 E4 1|G4 2 r 2
-B4 1 A4 1 G4 1 E4 1|F#4 1 A4 1 D5 2"""
-THEME_LAST = """\
-G4 .5 A4 .5 B4 1 D5 2|B4 .5 A4 .5 G4 1 A4 .5 G4 .5 E4 1
-E4 .5 G4 .5 A4 1 C5 1 D5 1|A4 3 r 1
-B4 .5 D5 .5 G5 1 F#5 .5 E5 .5 D5 1|D#5 1 F#5 1 B4 2
-G4 .5 B4 .5 E5 1 E5 .5 C#5 .5 A4 1|D5 1.5 C5 .5 A4 1 r 1
-G4 .5 A4 .5 B4 1 D5 1.5 B4 .5|A4 1 D5 1 F#5 2
-E5 1 B4 .5 G4 .5 B4 1 D5 1|C5 1 E5 1 Eb5 1 C5 1
-D5 1.5 G5 .5 G5 1 D5 1|C5 .5 D5 .5 E5 1 C5 1 A4 1
-A4 .5 B4 .5 C5 1 A4 1 F#4 1|G4 3 r 1"""
-CODA = """\
-r 2 G4 1 A4 1|B4 1 D5 1 B4 2
-C5 1 A4 1 F#4 2|G4 3 r 1
+MELODY = """\
+r .5 B4 .5 D5 .5 F#5 1.5 D5 1|F5 1 D5 1.5 r 1.5
+r .5 E5 .5 G5 .5 B5 1.5 G5 1|E5 1.5 C5 .5 A4 1 r 1
+r .5 D5 .5 B4 .5 A5 1.5 F#5 1|G5 1 F#5 .5 E5 .5 B4 1 r 1
+r .5 C#5 .5 E5 .5 G5 1.5 E5 1|D5 1 E5 .5 A4 1.5 r 1"""
+MELODY_HIGHER = """\
+r .5 B4 .5 D5 .5 F#5 1.5 A5 1|F5 1 D5 1 r .5 F5 .5 A5 1
+G5 1.5 E5 .5 B5 1 G5 1|F#5 1.5 D5 .5 B4 1 r 1
+r .5 B4 .5 E5 .5 G5 1.5 F#5 1|E5 1 C#5 1.5 r 1.5
+r .5 E5 .5 G5 .5 D5 1.5 B4 1|A4 2.5 r 1.5"""
+CALLS = """\
+E5 .5 D5 .5 r .5 E5 .5 G5 1 r 1|D5 .5 B4 .5 r .5 D5 .5 E5 1 r 1
+E5 .5 C5 .5 r .5 E5 .5 G5 .5 E5 .5 A4 1|B4 1.5 D5 .5 E5 1 r 1
+E5 .5 D5 .5 r .5 E5 .5 B5 1 r 1|A5 .5 E5 .5 r .5 C#5 .5 E5 1 r 1
+D5 .5 E5 .5 r .5 G5 .5 B5 .5 A5 .5 G5 1|A5 2 r 2"""
+AGAIN = """\
+D5 1.5 B4 .5 C5 .5 E5 1.5|F#5 1 D5 1 E5 .5 G5 1.5
+r .5 E5 .5 G5 .5 B5 1.5 G5 1|E5 1.5 C5 .5 A4 1 r 1
+r .5 B4 .5 D5 .5 A5 1.5 G5 1|F#5 1 E5 .5 D5 .5 B4 1 r 1
+C#5 1 E5 .5 G5 1.5 B5 1|A5 1.5 G5 .5 E5 1 r 1"""
+TURNS_FIRST = """\
+B4 .5 D5 .5 F#5 1 A5 .5 F#5 .5 D5 1|F5 1.5 D5 .5 C5 1 r 1
 r 4|r 4
-G4 1 A4 1 B4 2|D5 4"""
+E5 .5 G5 .5 B5 1 G5 .5 E5 .5 B4 1|C#5 1.5 E5 .5 A5 1 r 1
+r 4|r 4"""
+TURNS_SECOND = """\
+r 4|r 4
+r .5 G5 .5 E5 .5 G5 .5 B5 1 G5 1|F#5 1 D5 1 r 2
+r 4|r 4
+r .5 C5 .5 E5 .5 G5 .5 B5 1 G5 1|E5 1.5 D5 .5 A4 1 r 1"""
+MIDDLE = """\
+G4 1 Bb4 1 F5 1.5 Eb5 .5|C5 2 Ab4 1 r 1
+Bb4 1 D5 1 F5 1.5 D5 .5|Eb5 2 C5 1 r 1
+r 1 Eb5 1 G5 1.5 F5 .5|C5 1 F5 1 A5 1.5 r .5
+G5 1 Eb5 1 C5 1 Eb5 1|F5 3 r 1"""
+MIDDLE_HIGHER = """\
+G4 .5 Bb4 .5 Eb5 1 G5 1.5 F5 .5|Eb5 1 C5 1.5 r 1.5
+Bb4 .5 D5 .5 G5 1 Bb5 1.5 G5 .5|G5 1 Eb5 1.5 r 1.5
+Eb5 1 G5 1 Bb5 1 G5 1|C5 1 Eb5 1 G5 2
+G5 1 E5 1 C5 1 E5 1|A4 2.5 r 1.5"""
+QUIET = """\
+r 2 B5 1 G5 1|E5 3 r 1
+r 2 G5 1 F#5 1|D5 3 r 1
+r 2 E5 1 G5 1|D5 2 B4 1 r 1
+r 1 C5 1 E5 1 G5 1|A5 2 r 2"""
+START_UP = "r 4|r 4|r 2.5 G5 .5 E5 .5 G5 .5|A5 1 G5 .5 E5 .5 D5 1 r 1"
 SECOND_VOICE = """\
-B3 4|G3 2 B3 2
-C4 2 E4 2|D4 1 F#4 .5 E4 .5 D4 2
-D4 4|B3 2 D#4 2
-E4 2 C#4 2|C4 1.5 D4 .5 F#4 2
-B3 4|D4 2 A3 2
-G3 2 B3 2|G3 2 A3 2
-D4 2 B3 2|C4 2 E4 2
-F#4 2 C4 2|B3 1 D4 1 G4 2"""
-# Short answers in the rests of the melody: bar of the section, notes
-PIANO_ANSWERS = {3: "r 2 F#4 .5 A4 .5 D5 1", 7: "r 4", 15: "r 1 D4 .5 G4 .5 B4 1 D5 1"}
-FLUTE_ANSWERS = {3: "r 2 G4 .5 B4 .5 D5 1", 7: "r 1 D5 1 F#5 .5 E5 .5 D5 1"}
-BELLS = {
-    ("intro", 3): "r 2 B5 1 G5 1",
-    ("intro", 7): "r 3 A5 1",
-    ("A2", 7): "r 2 D6 .5 A5 .5 F#5 1",
-    ("A2", 15): "r 2 G5 .5 B5 .5 D6 1",
-    ("breath", 1): "r 2 B5 .5 D6 .5 G6 1",
-    ("breath", 3): "r 2 r 1 D6 1",
-    ("breath", 5): "r 2 E6 .5 D6 .5 B5 1",
-    ("breath", 7): "r 2 r 1 A5 1",
-    ("A3", 3): "r 2 F#5 .5 A5 .5 D6 1",
-    ("A3", 15): "r 1 G5 .5 B5 .5 D6 1 B5 1",
-    ("coda", 3): "r 2 B5 1 E6 1",
-    ("coda", 7): "r 1 G5 1 B5 1 D6 1",
+r 1 B3 1 D4 2|F4 3 D4 1|E4 3 D4 1|C4 2 E4 2
+D4 3 B3 1|E4 2 G4 2|E4 2 C#4 2|D4 2 E4 1 r 1"""
+SECOND_VOICE_HIGHER = """\
+r 1 B3 1 D4 2|F4 3 A4 1|G4 2 E4 2|F#4 3 D4 1
+E4 2 G4 2|E4 2 C#4 2|E4 2 G4 2|A4 2 E4 1 r 1"""
+TOP = """\
+E5 .5 G5 .5 B5 1.5 G5 .5 E5 1|D5 .5 F#5 .5 A5 1.5 F#5 .5 D5 1
+C#5 .5 E5 .5 G5 1.5 B5 .5 A5 1|G5 1 E5 1 D5 1 r 1"""
+OUT = """\
+r .5 B4 .5 D5 .5 F#5 1.5 D5 1|E5 1.5 D5 .5 B4 1 r 1
+r .5 D5 .5 B4 .5 G5 1.5 E5 1|E5 1.5 C5 .5 A4 1 r 1
+r 1 G5 1 E5 1 D5 1|B4 2.5 r 1.5"""
+END = "r 4|r 4|r .5 B4 .5 D5 .5 E5 1.5 D5 1|B4 1.5 A4 .5 D5 1 r 1|E5 2 D5 2|G5 4"
+LEADS = {
+    "theme": MELODY,
+    "theme higher": MELODY_HIGHER,
+    "gears": CALLS,
+    "again": AGAIN,
+    "turns": TURNS_FIRST,
+    "middle": MIDDLE,
+    "middle higher": MIDDLE_HIGHER,
+    "quiet": QUIET,
+    "start-up": START_UP,
+    "last": MELODY,
+    "last higher": MELODY_HIGHER,
+    "top": TOP,
+    "out": OUT,
+    "end": END,
+}
+# Who sings what: part, section, melody, velocity
+SINGING = [
+    ("bell", "theme", MELODY, 80),
+    ("bell", "theme higher", MELODY_HIGHER, 80),
+    ("vibraphone", "theme higher", MELODY_HIGHER, 56),
+    ("lead", "gears", CALLS, 80),
+    # the bell gives the vibraphone the overtones that small speakers need
+    ("vibraphone", "again", AGAIN, 72),
+    ("bell", "again", AGAIN, 50),
+    ("vibraphone", "turns", TURNS_FIRST, 72),
+    ("bell", "turns", TURNS_FIRST, 50),
+    ("bell", "turns", TURNS_SECOND, 80),
+    ("lead", "middle", MIDDLE, 80),
+    ("lead", "middle higher", MIDDLE_HIGHER, 82),
+    ("keys", "quiet", QUIET, 78),
+    ("vibraphone", "start-up", START_UP, 68),
+    ("bell", "start-up", START_UP, 50),
+    ("bell", "last", MELODY, 84),
+    ("lead", "last", MELODY, 66),
+    ("bell", "last higher", MELODY_HIGHER, 84),
+    ("lead", "last higher", MELODY_HIGHER, 66),
+    ("voice", "last", SECOND_VOICE, 80),
+    ("voice", "last higher", SECOND_VOICE_HIGHER, 80),
+    ("bell", "top", TOP, 86),
+    ("lead", "top", TOP, 72),
+    ("vibraphone", "top", TOP, 66),
+    ("bell", "out", OUT, 74),
+    ("bell", "end", END, 66),
+]
+# Short answers in the rests of the melody, and the hidden leitmotif
+ANSWERS = [
+    ("mallet", "opening", 1, "G3 1 A3 1 r 2"),
+    ("bell", "opening", 1, "r 2 B5 1 D6 1"),
+    ("glass", "opening", 3, "r 2 G5 .5 D6 1.5"),
+    ("glass", "theme", 1, "r 3 A5 .5 F5 .5"),
+    ("glass", "theme", 3, "r 3 E5 .5 G5 .5"),
+    ("glass", "theme", 5, "r 3 G5 .5 B5 .5"),
+    ("vibraphone", "theme", 7, "r 3 G5 .5 A5 .5"),
+    ("vibraphone", "gears", 1, "r 3 G5 .5 B5 .5"),
+    ("vibraphone", "gears", 4, "r 3 G5 .5 E5 .5"),
+    ("vibraphone", "gears", 7, "r 2 G5 .5 E5 .5 D5 1"),
+    ("glass", "again", 3, "r 3 G5 .5 C6 .5"),
+    ("bell", "again", 5, "r 3 E5 .5 G5 .5"),
+    ("glass", "middle", 1, "r 3 Eb5 .5 G5 .5"),
+    ("glass", "middle", 3, "r 3 G5 .5 Bb5 .5"),
+    ("vibraphone", "middle", 7, "r 3 C5 .5 Eb5 .5"),
+    ("voice", "quiet", 0, "G3 4|A3 4|B3 4|D4 4"),
+    ("glass", "quiet", 5, "r 3 D6 1"),
+    ("vibraphone", "last", 1, "r 2.5 D5 .5 F5 .5 A5 .5"),
+    ("vibraphone", "last", 3, "r 3 G5 .5 E5 .5"),
+    ("vibraphone", "last", 5, "r 3 E5 .5 G5 .5"),
+    ("vibraphone", "last", 7, "r 3 G5 .5 A5 .5"),
+    ("vibraphone", "last higher", 3, "r 3 F#5 .5 A5 .5"),
+    ("vibraphone", "last higher", 5, "r 2.5 E5 .5 G5 .5 A5 .5"),
+    ("vibraphone", "last higher", 7, "r 2.5 G5 .5 E5 .5 D5 .5"),
+    ("vibraphone", "out", 1, "r 3 G5 .5 B5 .5"),
+    ("vibraphone", "out", 3, "r 3 E5 .5 G5 .5"),
+    ("mallet", "end", 1, "G3 1 A3 1 r 2"),
+    ("bell", "end", 1, "r 2 B5 1 D6 1"),
+]
+
+# The chords, by section, for bars that come in turn
+Rhythm = list[Hit]
+HELD = [Hit(0, 4, 60)]
+HELD_TWICE = [Hit(0, 2, 60), Hit(2, 2, 60)]
+FLOATING: list[Rhythm] = [
+    [Hit(0, 0.8, 62), Hit(1.75, 1.6, 66)],
+    [Hit(0, 1.3, 62), Hit(2.75, 0.9, 64)],
+]
+PUSHING: list[Rhythm] = [
+    [Hit(0, 0.6, 64), Hit(0.75, 0.4, 56), Hit(1.75, 1.2, 68), Hit(3.5, 0.4, 60)],
+    [Hit(0, 0.9, 64), Hit(1.5, 0.4, 58), Hit(2.75, 0.9, 68)],
+]
+SHORT: list[Rhythm] = [
+    [Hit(0.5, 0.25, 62), Hit(1.5, 0.25, 66), Hit(2.75, 0.7, 62)],
+    [Hit(0.5, 0.25, 62), Hit(2, 0.25, 60), Hit(2.75, 0.25, 66), Hit(3.5, 0.3, 60)],
+]
+KEYS: dict[str, list[Rhythm]] = {
+    "opening": [[Hit(0, 3.8, 54)]],
+    "theme": FLOATING,
+    "theme higher": PUSHING,
+    "gears": SHORT,
+    "again": [[Hit(0, 1.7, 60), Hit(2, 1.7, 60)]],
+    "turns": FLOATING[::-1],
+    "middle": [[Hit(0, 2.6, 60), Hit(3, 0.8, 52)]],
+    "middle higher": [[Hit(0, 1.4, 60), Hit(1.5, 2.2, 64)]],
+    "quiet": [[Hit(0, 3.9, 46)]],
+    "start-up": [[Hit(0, 3.8, 56)], [Hit(0, 3.8, 56)], *SHORT],
+    "last": PUSHING[::-1],
+    "last higher": PUSHING,
+    "top": [[Hit(0, 0.4, 68), Hit(0.75, 0.4, 62), Hit(1.5, 1.4, 70), Hit(3, 0.8, 64)]],
+    "out": FLOATING,
+    "end": [[Hit(0, 3.9, 50)]],
+}
+WITHOUT_PAD = ("gears",)
+
+# The gears: which note of the chord in each sixteenth, see Band.gears()
+SLOW_GEAR = ["0-----2-----1---", "0-----1-----3---"]
+LARGE_GEAR = ["0--1--2--1--0-1-", "0--2--1--3--1-2-"]
+SMALL_GEAR = [".0.21..2.31..0.2", ".1.02..1.42..3.1"]
+ARPEGGIO = ["0-2-1-3-2-4-3-1-", "1-3-2-4-3-5-4-2-"]
+SPARKS = ["------0---2---1-", "--3---1-----2---"]
+GEARS: dict[str, list[tuple[str, int, list[str]]]] = {
+    "theme": [("marimba", 60, ["", "", "", "", *SLOW_GEAR * 2])],
+    "theme higher": [("marimba", 60, ["0--1----2-----1-", "0-----1---3--2--"])],
+    "gears": [("marimba", 60, LARGE_GEAR), ("pluck", 67, SMALL_GEAR)],
+    "again": [("marimba", 60, ["0-2-1-3-0-2-1-3-", "0-21-3-20-21-3-4"])],
+    "turns": [("pluck", 67, SPARKS)],
+    "middle higher": [("pluck", 67, ARPEGGIO)],
+    "start-up": [
+        ("marimba", 60, LARGE_GEAR),
+        ("pluck", 67, ["", *SMALL_GEAR, SMALL_GEAR[0]]),
+    ],
+    "last": [("marimba", 60, LARGE_GEAR[::-1]), ("pluck", 67, SMALL_GEAR)],
+    "last higher": [
+        ("marimba", 60, ["0-1--2-1-3--2-1-", "0-2--1-3-1--2-3-"]),
+        ("pluck", 67, [".2.1.0.2.1.3.2.1", ".3.1.2.0.4.2.3.1"]),
+    ],
+    "top": [
+        ("marimba", 60, ["0-1-2-3-4-3-2-1-"]),
+        ("pluck", 67, [".1.2.3.4.5.4.3.2"]),
+    ],
+    "out": [("marimba", 60, [*LARGE_GEAR, *SLOW_GEAR, SLOW_GEAR[0], ""])],
 }
 
-# Broken chords of the guitar in eighths: 0 is the bass, 1 to 3 the upper strings
-PATTERNS = ["0 1 2 3 2 1 2 1", "0 2 1 3 2 3 1 2", "0 1 3 2 1 2 3 2", "0 - 1 2 3 - 2 1", "0 2 3 - 1 2 3 1"]
-SCALE = {0, 2, 4, 6, 7, 9, 11}  # G major
+# The bass: a rhythm and, for each stroke, the semitones above the root
+Figure = tuple[Rhythm, list[int]]
+RESTING: list[Figure] = [
+    ([Hit(0, 1.2, 86), Hit(1.75, 0.3, 66), Hit(2.5, 0.8, 76)], [0, 0, 7]),
+    (
+        [Hit(0, 0.8, 86), Hit(1.5, 0.3, 62), Hit(2.5, 0.6, 78), Hit(3.5, 0.4, 68)],
+        [0, 12, 0, LEADING],
+    ),
+]
+WALKING: list[Figure] = [
+    (
+        [
+            Hit(0, 0.7, 88),
+            Hit(0.75, 0.2, 62),
+            Hit(1.5, 0.4, 76),
+            Hit(2.5, 0.6, 82),
+            Hit(3.25, 0.2, 64),
+            Hit(3.5, 0.35, 70),
+        ],
+        [0, 0, 12, 0, 7, 10],
+    ),
+    (
+        [
+            Hit(0, 0.7, 88),
+            Hit(1.25, 0.2, 60),
+            Hit(1.5, 0.4, 76),
+            Hit(2.25, 0.2, 62),
+            Hit(2.5, 0.6, 82),
+            Hit(3.5, 0.4, 74),
+        ],
+        [0, 12, 7, 0, 0, LEADING],
+    ),
+]
+TICKING: list[Figure] = [
+    (
+        [Hit(n, 0.3, v) for n, v in ((0, 88), (0.75, 72), (1.5, 78), (2.5, 82))],
+        [0, 0, 7, 0],
+    ),
+    (
+        [
+            Hit(0, 0.3, 88),
+            Hit(0.75, 0.3, 72),
+            Hit(1.5, 0.3, 78),
+            Hit(2.25, 0.3, 70),
+            Hit(3, 0.3, 76),
+            Hit(3.5, 0.4, 76),
+        ],
+        [0, 0, 7, 12, 7, LEADING],
+    ),
+]
+HALVES: Figure = ([Hit(0, 1.9, 74), Hit(2, 1.9, 70)], [0, 0])
+BASSES: dict[str, list[Figure]] = {
+    "theme": RESTING,
+    "theme higher": WALKING,
+    "gears": TICKING,
+    "again": [HALVES, HALVES, *RESTING * 3],
+    "turns": WALKING[::-1],
+    "middle": [([Hit(0, 2.6, 80), Hit(3, 0.8, 66)], [0, 7])],
+    "middle higher": RESTING[::-1],
+    "start-up": [([], []), ([], []), ([Hit(0, 3.6, 76)], [0]), TICKING[1]],
+    "last": WALKING,
+    "last higher": WALKING[::-1],
+    "top": [TICKING[0], WALKING[1]],
+    "out": [*RESTING, *RESTING, ([Hit(0, 3.6, 74)], [0])],
+}
+LOWEST_BASS = 31
+
+# Drums in sixteenths, see score.steps()
+BROKEN = {
+    "kick": ["x.....g...o.....", "x..g......o..g.."],
+    "rim": ["....o.......o...", "....o..g....o.g."],
+    "hat": ["o.g.o.gg..g.o.g.", "o.g...g.o.gg..g."],
+}
+FULLER = {
+    "kick": ["x.....o...o....g", "x..g..o...o..g.."],
+    "rim": ["....x..g....x...", "....x..g.g..x.g."],
+    "hat": ["o.g.o.ggo.g.o.gg", "o.ggo.g.o.ggo.g."],
+}
+DRUMS: Patterns = {
+    "theme": BROKEN,
+    "theme higher": BROKEN | {"relay": ["", "..........g..g.."]},
+    "gears": {
+        "kick": ["x.....o...x.....", "x.....o...x..g.."],
+        "rim": ["............o...", "....g.......o..g"],
+        "relay": ["..g.o..g....o...", "..g...g...g.o..."],
+        "steam": ["", "....o..........."],
+    },
+    "again": {"kick": ["x.......o......."], "hat": ["..g...g...g...g."]},
+    "turns": FULLER,
+    "middle": {
+        "kick": ["x.........o.....", "x.........o..g.."],
+        "rim": ["........o......."],
+        "hat": ["g...g...g...g.g."],
+    },
+    "middle higher": {
+        "kick": ["x......g..o.....", "x.....g...o....."],
+        "rim": ["........o.......", "........o.....g."],
+        "hat": ["g.g.o.g.g.g.o.g."],
+    },
+    "last": FULLER | {"relay": ["..g....g..g.....", "..g.......g..g.."]},
+    "last higher": FULLER
+    | {
+        "relay": ["..g....g..g..g..", "..g..g....g....g"],
+        "steam": ["", "........o......."],
+    },
+    "top": FULLER | {"kick": ["x...o...x...o..g"]},
+    "out": BROKEN,
+}
+OFF = ""  # a drum that rests in a bar
+FILLS: Fills = {
+    ("opening", 3): {"hat": "........g.g.o.gg"},
+    ("theme", 0): {"rim": "............o..."},
+    ("theme", 7): {"rim": "....o.....g.o.gg"},
+    ("theme higher", 3): {"hat": "o.g.o.g.o.gggogg"},
+    ("theme higher", 7): {"kick": "x.....g...o..o..", "rim": "....o..g..o.g.oo"},
+    ("gears", 7): {"rim": "....o..g..o.o.oo", "relay": "..g.o.g......", "thud": "o"},
+    ("again", 6): {"rim": "............o..."},
+    ("again", 7): {"kick": "x.....o...o.....", "rim": "....o...g.o.ggoo"},
+    ("turns", 3): {"rim": "....x..g..o.x.o."},
+    ("turns", 7): {"kick": "x...............", "rim": "....x...", "hat": "o.g.o.g."},
+    ("middle", 7): {"rim": "........o...g.oo"},
+    ("middle higher", 6): {"hat": "g.g.g.g."},
+    ("middle higher", 7): {"kick": "x...............", "rim": OFF, "hat": OFF},
+    ("start-up", 1): {"relay": "....g.......g..."},
+    ("start-up", 2): {"relay": "..g.g.....g.g...", "kick": "x.......x......."},
+    ("start-up", 3): {
+        "kick": "x...x...x.x.....",
+        "relay": "..g.g..g....",
+        "rim": "........g.g.oooo",
+        "hat": "o.g.o.g.o.g.",
+    },
+    ("last", 0): {"thud": "o..............."},
+    ("last", 3): {"rim": "....x..g..o.x.oo"},
+    ("last", 7): {"rim": "....x..g.go.xoxo", "hat": "o.ggo.g.o.gg"},
+    ("last higher", 0): {"thud": "o..............."},
+    ("last higher", 3): {"rim": "....x..g.go.x..g"},
+    ("last higher", 7): {"rim": "....x...x.o.xoxx"},
+    ("top", 0): {"thud": "o..............."},
+    ("top", 3): {"kick": "x.........o.....", "rim": "....x...", "relay": OFF},
+    ("out", 4): {"kick": "x.......o.......", "rim": "............g..."},
+    ("out", 5): {"kick": "x...............", "rim": OFF, "hat": "o.g.g..."},
+}
+HUMMING = [("opening", 0, 4), ("start-up", 0, 2), ("end", 0, 5)]
+HUM_NOTE = "G2"
+
+SUNG = Touch(legato=0.95, accent=3, jitter=0.006)
 
 
-def tempo(bar, bars):
-    if bar < 8:
-        return 79 + 5 * bar / 8
-    if 64 <= bar < 72:  # the quiet passage
-        return 81
-    if bar >= bars - 5:
-        return 84 - 5.5 * (bar - (bars - 5))
-    return 84
+def tempo(bar: float, bars: int) -> float:
+    """Beats per minute at a bar: steady until the last bars."""
+    slowed = max(0, min(1, (bar - bars + SLOWING) / SLOWING))
+    return TEMPO - (TEMPO - SLOWEST) * slowed
 
 
-def compose():
-    score = Score(FORM, tempo, swing=0.09, seed=1989)
-    guitar(score)
-    bass(score)
-    piano(score)
-    winds(score)
-    strings(score)
-    for (section, bar), text in BELLS.items():
-        line(score, "glockenspiel", section, text, 44, 1.5, bar)
-    brushes(score)
+def compose() -> Score:
+    """The notes of the piece."""
+    score = Score(FORM, tempo, swing=0.07, seed=1989)
+    for part, section, text, velocity in SINGING:
+        score.line(part, score.sections[section], text, velocity, SUNG)
+    for part, section, bar, text in ANSWERS:
+        score.line(part, score.sections[section] + bar, text, 72, SUNG)
+    for section, bar, bars in HUMMING:
+        beat = (score.sections[section] + bar) * BEATS
+        score.note("hum", Stroke(beat, bars * BEATS, pitch(HUM_NOTE), 90), 0)
+    accompany(score)
+    drums(score, DRUMS, FILLS)
     return score
 
 
-def line(score, part, section, text, velocity, legato=0.96, bar=0):
-    score.line(part, score.sections[section] + bar, text, velocity, legato, accent=3, jitter=0.008)
-
-
-def voicing(tones, bottom, top, last):
-    """Three notes close to the last chord, so that every voice moves as little as possible."""
-
-    def cost(notes):
-        missing = len(set(tones[1:]) - {note % 12 for note in notes})
-        moved = sum(abs(a - b) for a, b in zip(notes, last)) if last else abs(sum(notes) / 3 - (bottom + top) / 2)
-        return missing * 6 + moved
-
-    chosen = itertools.combinations([note for note in range(bottom, top) if note % 12 in tones], 3)
-    return min((n for n in chosen if n[1] - n[0] > 1 and n[2] - n[1] > 1 and n[2] - n[0] <= 14), key=cost)
-
-
-def guitar(score):
-    velocities = {"intro": 58, "A": 54, "A2": 57, "B": 55, "solo": 50, "A3": 59, "coda": 52}
-    notes = None
+def accompany(score: Score) -> None:
+    """Piano, pad, gears and bass."""
+    band = Band(score, LEADS)
     for bar in range(len(score.bars)):
         section = score.section(bar)
-        for low, tones, at, length in score.chords(bar):
-            notes = voicing(tones, 55, 68, notes)
-            strings = [lowest(low, 40), *notes]
-            beat = bar * BEATS + at
-            if section == "breath" or bar >= len(score.bars) - 4:
-                if section != "breath" or bar % 2 == 0:
-                    for string, note in enumerate(strings):
-                        score.note("guitar", beat + string * 0.045, length * 0.98, note, 48 + string * 2, 0.003)
-            elif section == "solo":
-                strum(score, beat, length, notes, bar % 2 == 1, velocities[section])
-            else:
-                number = bar // 4 + (bar % 4 == 3) * 2 + (section == "A3")
-                pattern = PATTERNS[number % len(PATTERNS)].split()[: length * 2]
-                pluck(score, beat, length, strings, pattern, velocities[section])
+        number = bar - score.sections[section]
+        rhythms = KEYS[section]
+        band.chords("keys", bar, rhythms[number % len(rhythms)])
+        if section not in WITHOUT_PAD:
+            band.chords("pad", bar, HELD if len(score.chords(bar)) == 1 else HELD_TWICE)
+        for part, bottom, patterns in GEARS.get(section, []):
+            band.gears(part, bar, patterns[number % len(patterns)], bottom)
+        if section in BASSES:
+            rhythm, above = BASSES[section][number % len(BASSES[section])]
+            band.bass(bar, rhythm, above, LOWEST_BASS)
 
 
-def strum(score, beat, length, notes, odd, velocity):
-    for at, duration in [(0, 0.9), (1.5, 0.4), (3, 0.7)] if odd else [(0.5, 0.4), (2, 1.2), (3.5, 0.4)]:
-        if at < length:
-            for string, note in enumerate(notes):
-                score.note("guitar", beat + at + string * 0.012, min(duration, length - at), note, velocity, 0.004)
-
-
-def pluck(score, beat, length, strings, pattern, velocity):
-    for eighth, string in enumerate(pattern):
-        if string != "-":
-            at = eighth * 0.5
-            ring = length - at if string == "0" else min(1.6, length - at)
-            stress = (7 if eighth == 0 else 0) - (3 if eighth % 2 else 0)
-            score.note("guitar", beat + at, ring, strings[int(string)], velocity + stress, 0.007)
-
-
-def bass(score):
-    for bar in range(len(score.bars) - 4):
-        section = score.section(bar)
-        if section not in ("A2", "B", "solo", "A3", "coda"):
-            continue
-        following = lowest(score.chords(bar + 1)[0][0], 31)
-        for low, tones, at, length in score.chords(bar):
-            root, beat = lowest(low, 31), bar * BEATS + at
-            if section == "solo":  # walking bass
-                chord = [root] + [note for note in range(root + 3, root + 11) if note % 12 in tones]
-                walk = [root, chord[1], chord[-1], following + (1 if bar % 2 else -1)][:length]
-                for step, note in enumerate(walk):
-                    score.note("bass", beat + step, 0.9, max(30, note), 60 if step % 2 else 66, 0.008)
-            elif length == 2 or section == "coda":
-                score.note("bass", beat, length * 0.92, root, 62, 0.008)
-            elif bar % 4 == 3:
-                score.note("bass", beat, 2.8, root, 64, 0.008)
-                score.note("bass", beat + 3, 0.9, approach(following), 55, 0.008)
-            else:
-                fifth = next((note for note in range(root + 5, root + 9) if note % 12 in tones), root)
-                score.note("bass", beat, 1.9, root, 64, 0.008)
-                score.note("bass", beat + 2, 1.8, fifth, 56, 0.008)
-
-
-def approach(target):
-    """A neighbour of the next bass note, from the scale if possible."""
-    if target - 2 >= 31 and (target - 2) % 12 in SCALE:
-        return target - 2
-    return target + 2 if (target + 2) % 12 in SCALE else target + 1
-
-
-def piano(score):
-    line(score, "piano", "A", THEME, 70)
-    line(score, "piano", "breath", BREATH, 60)
-    line(score, "piano", "solo", SOLO, 65, 0.9)
-    notes = None
-    for bar in range(score.sections["A2"], score.sections["solo"]):
-        if bar >= score.sections["B"] and bar % 4 == 3:
-            continue
-        for _, tones, at, length in score.chords(bar):
-            notes = voicing(tones, 53, 66, notes)
-            for off in [0.5] if length == 2 else [1, 2.5] if bar % 2 else [1]:
-                for note in notes:
-                    score.note("piano", bar * BEATS + at + off, 1.1, note, 40, 0.005)
-    left_hand(score)
-    for bar, text in PIANO_ANSWERS.items():
-        line(score, "piano", "A2", text, 54, bar=bar)
-    for number in range(16):
-        bar = score.sections["A3"] + number
-        for _, tones, at, length in score.chords(bar):
-            notes = voicing(tones, 55, 68, notes)
-            for beat in range(length):
-                note = notes[(beat * 2 + number) % 3]
-                score.note("piano", bar * BEATS + at + beat + 0.5, 0.45, note, 42, 0.006)
-    line(score, "piano", "coda", CODA, 58)
-
-
-def left_hand(score):
-    """The piano accompanies itself in the quiet passage, with the pedal half down."""
-    for bar in range(score.sections["breath"], score.sections["breath"] + 8):
-        beat = bar * BEATS
-        for low, tones, _, _ in score.chords(bar):
-            root = lowest(low, 36)
-            fifth = next((note for note in (root + 7, root + 8, root + 6, root + 9) if note % 12 in tones), root + 12)
-            third = next(note for note in range(fifth + 3, fifth + 13) if note % 12 in tones)
-            score.note("piano", beat, 3.9, root, 50, 0.008)
-            score.note("piano", beat + 1, 2.9, fifth, 42, 0.008)
-            score.note("piano", beat + 2, 1.9, third, 42, 0.008)
-        score.control("piano", score.seconds(beat) + 0.06, PEDAL, 100)
-        score.control("piano", score.seconds(beat + 3.95), PEDAL, 0)
-
-
-def winds(score):
-    line(score, "flute", "A2", THEME_FLUTE, 74, 0.97)
-    line(score, "clarinet", "B", MIDDLE, 70, 0.97)
-    for bar, text in FLUTE_ANSWERS.items():
-        line(score, "flute", "B", text, 60, 0.95, bar)
-    line(score, "flute", "A3", THEME_LAST, 76, 0.97)
-    line(score, "clarinet", "A3", SECOND_VOICE, 56, 0.98)
-    for part in ("flute", "clarinet"):  # breath: long notes swell
-        for note in score.notes(part):
-            if note.length > 1:
-                for step in range(9):
-                    swell = 98 + 20 * (1 - abs(step - 3) / 5)
-                    score.control(part, note.start + note.length * step / 8, EXPRESSION, swell)
-
-
-def strings(score):
-    notes = None
-    for section, first, last, velocity in [
-        ("B", 0, 8, 38),
-        ("solo", 8, 16, 34),
-        ("breath", 4, 8, 38),
-        ("A3", 0, 16, 46),
-        ("coda", 0, 8, 40),
-    ]:
-        for number, bar in enumerate(range(score.sections[section] + first, score.sections[section] + last)):
-            for _, tones, at, length in score.chords(bar):
-                notes = voicing(tones, 52, 67, notes)
-                for note in notes:
-                    score.note("strings", bar * BEATS + at, length * 1.02, note, velocity + number * 0.3, 0.012)
-
-
-def brushes(score):
-    """Very soft, and only where the piece moves."""
-    for bar in range(score.sections["B"], score.sections["coda"]):
-        section, beat = score.section(bar), bar * BEATS
-        if section == "breath":
-            continue
-        for at in (1, 3):
-            score.note("brushes", beat + at, 0.4, SNARE, 46, 0.006)
-            score.note("brushes", beat + at, 0.2, HAT, 32, 0.006)
-        if section == "solo" or bar >= score.sections["A3"] + 8:
-            for at in (0, 1, 1.5, 2, 3, 3.5):
-                score.note("brushes", beat + at, 0.3, RIDE, 42 if at in (0, 2) else 34, 0.005)
-        if bar % 4 == 0:
-            score.note("brushes", beat, 0.4, KICK, 34, 0.008)
+# bar, counted from 0: how far the filters of pad and pluck are open
+OPENING = (
+    (0, 0.7),
+    (4, 0.9),
+    (12, 1),
+    (20, 1.1),
+    (44, 0.8),
+    (60, 1.1),
+    (61, 0.7),
+    (68, 0.7),
+    (72, 1.4),
+    (92, 1.5),
+    (100, 0.7),
+)
+MIX = Mix(
+    tracks=KIT
+    | {
+        "bass": Track(BASS, -23.5, duck=0.2, low=35, width=0.2),
+        "bell": Track(
+            BELL,
+            -18.5,
+            room=0.3,
+            low=200,
+            echo=echo(TEMPO, 0.42, 0.32),
+            opening=((0, 0.5), (4, 0.5), (4, 1), (92, 1), (98, 0.6)),
+        ),
+        "vibraphone": Track(
+            sampled("vibraphone", VIBRAPHONE),
+            -20,
+            room=0.28,
+            low=180,
+            pan=0.08,
+            echo=echo(TEMPO, 0.35, 0.22),
+        ),
+        "lead": Track(
+            LEAD,
+            -19,
+            room=0.24,
+            low=180,
+            pan=-0.05,
+            echo=echo(TEMPO, 0.38, 0.28),
+            chorus=0.002,
+        ),
+        "voice": Track(VOICE, -28, room=0.3, low=120),
+        "glass": Track(
+            GLASS, -28, room=0.4, low=300, pan=0.3, echo=echo(TEMPO, 0.5, 0.45)
+        ),
+        "mallet": Track(
+            sampled("mallet", MARIMBA),
+            -26,
+            room=0.3,
+            low=120,
+            echo=echo(TEMPO, 0.4, 0.3),
+        ),
+        "marimba": Track(
+            sampled("marimba", MARIMBA), -26.5, room=0.18, low=150, pan=-0.28
+        ),
+        "pluck": Track(
+            PLUCK,
+            -27,
+            room=0.2,
+            duck=0.15,
+            low=250,
+            pan=0.28,
+            opening=OPENING,
+            echo=echo(TEMPO, 0.35, 0.2),
+        ),
+        "keys": Track(
+            sampled("keys", FM_PIANO), -25.5, room=0.2, low=150, chorus=0.003
+        ),
+        "pad": Track(
+            PAD, -28, room=0.35, duck=0.2, low=170, width=1.4, opening=OPENING
+        ),
+        "hum": Track(HUM, -30, room=0.1, low=60),
+    },
+    gains=(
+        (0, 1.5),
+        (4, 0.5),
+        (12, 0),
+        (28, 0),
+        (36, 0),
+        (44, -0.5),
+        (52, 0),
+        (60, 0),
+        (60, 3),
+        (68, 2),
+        (72, 0),
+        (88, -0.3),
+        (92, 0),
+        (98, 1.2),
+        (104, 0.5),
+    ),
+    room=2.2,
+)

@@ -8,6 +8,7 @@ import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.setting.AudioChannel;
 import micropolisj.presentation.client.setting.DisplaySwitch;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.SettingsActions;
@@ -38,7 +39,11 @@ final class MenuActions {
       actions.put(ModeMenu.keyOf(mode), () -> game.getModes().chooseMode(mode));
     }
     actions.put(ModeMenu.RULES_KEY, windows::rules);
-    actions.put("menu.options.sound", preferences::toggleSound);
+    actions.put("menu.options.sound", () -> preferences.toggle(AudioChannel.SOUND));
+    actions.put("menu.options.music", () -> preferences.toggle(AudioChannel.MUSIC));
+    actions.put(
+        "menu.options.classic_mode_music",
+        () -> preferences.toggle(AudioChannel.CLASSIC_MODE_MUSIC));
     for (DisplaySwitch part : DisplaySwitch.values()) {
       actions.put("menu.view." + part.getKey(), () -> preferences.toggle(part));
     }

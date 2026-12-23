@@ -142,10 +142,10 @@ dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup 
 [`tools/draw_modern.py`](../tools/draw_modern.py).
 
 ```bash
-python3 tools/draw_modern.py                    # draws every picture
-python3 tools/draw_modern.py --check            # whether the committed pictures are those of the art files
-python3 tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
-python3 tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
+uv run python tools/draw_modern.py                    # draws every picture
+uv run python tools/draw_modern.py --check            # whether the committed pictures are those of the art files
+uv run python tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
+uv run python tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
 ```
 
 |            File in `tools/art/`             |                               What it draws                                |

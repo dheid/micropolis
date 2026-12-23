@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import micropolisj.foundation.timing.SuspendableScheduler;
 import micropolisj.gameplay.setting.Speed;
 
@@ -29,6 +30,12 @@ public final class IdlePause {
   private boolean sessionActive = true;
   private boolean screenAwake = true;
   private boolean savingBattery;
+
+  /**
+   * Is told with every update whether the speed is the pause and whether the game waits because it
+   * is out of sight.
+   */
+  @Setter private BiConsumer<Boolean, Boolean> pauseListener = (paused, outOfSight) -> {};
 
   public void setMinimized(boolean minimized) {
     this.minimized = minimized;
@@ -78,6 +85,7 @@ public final class IdlePause {
       simulation.resume();
     }
     shown.accept(speed.get(), suspended);
+    pauseListener.accept(speed.get() == Speed.PAUSED, suspended && outOfSight);
     watching.accept(!suspended && speed.get() != Speed.PAUSED, !outOfSight);
     blinking.accept(!suspended && !outOfSight && !savingBattery && speed.get() != Speed.PAUSED);
   }

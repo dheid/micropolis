@@ -1,0 +1,84 @@
+name: Python
+
+# Lints, type-checks and tests the Python scripts of tools/ (docs/PYTHON.md). Gradle does not run
+# them. The job reports its check on every pull request, so that it can be required: it skips its
+# steps, not itself, when no file it reads changed (docs/SUPPLY_CHAIN.md). Pushes to main always check.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # the changed files
+    steps:
+      - name: Detect relevant changes
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RELEVANT: >-
+            \.pyi?$|^pyproject\.toml$|^uv\.lock$|^tools/tests/|^\.github/workflows/python\.yml$|^micropolis-presentation-client/src/main/resources/music/
+        run: |
+          # Check unless the changed files are known and none of them matters (also when the lookup
+          # fails). A rename counts with its old and new name.
+          check=true
+          if [ -n "$PR_NUMBER" ] && files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate \
+            --jq '.[] | .filename, .previous_filename // empty'); then
+            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qE "$RELEVANT"; then
+              check=false
+            fi
+          fi
+          echo "check=$check" >> "$GITHUB_OUTPUT"
+          echo "Check: $check"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.scope.outputs.check == 'true'
+        with:
+          persist-credentials: false
+      - name: Set up uv and its cache
+        if: steps.scope.outputs.check == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          # the oldest version that pyproject.toml allows, the one of Ubuntu LTS
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install the locked packages
+        if: steps.scope.outputs.check == 'true'
+        run: uv sync --locked
+      - name: Lint
+        if: steps.scope.outputs.check == 'true'
+        run: uv run --no-sync ruff check
+      - name: Check the formatting
+        if: steps.scope.outputs.check == 'true'
+        run: uv run --no-sync ruff format --check
+      - name: Check the types
+        if: steps.scope.outputs.check == 'true'
+        run: uv run --no-sync mypy
+      - name: Test
+        if: steps.scope.outputs.check == 'true'
+        run: uv run --no-sync pytest
+
+  abort-on-red-python:
+    # Cancels all other checks of the commit (docs/BUILD.md, "Abort on a failed check").
+    name: Abort on red Python
+    needs: python
+    if: github.event_name == 'pull_request' && failure()
+    permissions:
+      actions: write # cancel the workflow runs
+    uses: ./.github/workflows/abort-pull-request.yml

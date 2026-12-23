@@ -274,6 +274,8 @@ keys.
 - No information by sound alone: every warning also appears as text or icon (XAG 103, APX *Second Channel*).
 - Separate volume controls for each kind of audio as soon as there is more than one, for example music and effects
   (XAG 105).
+- Music leaves room for the sound effects between 1 and 4 kHz; the limits are in the
+  [music direction](MUSIC_DIRECTION.md#rules-for-game-music).
 
 ## Time, difficulty and safety nets
 
@@ -371,6 +373,8 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | Save as                    | Ctrl+Shift+S                     |
 | Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G           |
 | Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0           |
+| Music                      | Ctrl+Shift+F9                    |
+| Music in the classic mode  | Ctrl+Shift+F8                    |
 | Every other item           | Ctrl+Shift+letter, see the menus |
 | Lessons after the first    | Ctrl+Shift+7…9 (no letter left)  |
 | Undo, redo                 | Ctrl+Z, Ctrl+Y                   |

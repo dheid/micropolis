@@ -15,7 +15,9 @@ import micropolisj.presentation.compose.dialog.DialogHost
  * [zoom]: the [SettingsContent], closed by Save, Cancel and Escape. Save hands the edited options,
  * and whether the hints are wanted again, to [onSave], which also applies a language that was
  * chosen: the game shows it at once. [cityMode] is the mode of the city shown now, which decides
- * whether the effects of the modern mode can be switched. Completes once the dialog is closed.
+ * whether the effects of the modern mode can be switched. [onPreview] hears each change before it
+ * is saved, and gets [current] again if the dialog is closed without saving. Completes once the
+ * dialog is closed.
  */
 @JvmOverloads
 public fun showSettingsDialog(
@@ -23,16 +25,29 @@ public fun showSettingsDialog(
   current: GameOptions,
   zoom: Float,
   cityMode: GameMode = GameMode.CLASSIC,
+  onPreview: Consumer<GameOptions> = Consumer {},
   onSave: Consumer<SettingsChoice>,
 ): CompletionStage<Unit> {
-  return host.askThemed("settings.title", current.theme(), zoom, Unit) { answer ->
-    val hintsAgain = remember { AtomicBoolean() }
-    SettingsContent(
-      current,
-      onSave = { onSave.accept(SettingsChoice(it, hintsAgain.get())) },
-      onCancel = { answer(Unit) },
-      cityMode = cityMode,
-      onShowHintsAgain = { hintsAgain.set(true) },
-    )
+  val saved = AtomicBoolean()
+  val closed =
+    host.askThemed("settings.title", current.theme(), zoom, Unit) { answer ->
+      val hintsAgain = remember { AtomicBoolean() }
+      SettingsContent(
+        current,
+        onSave = {
+          saved.set(true)
+          onSave.accept(SettingsChoice(it, hintsAgain.get()))
+        },
+        onCancel = { answer(Unit) },
+        cityMode = cityMode,
+        onShowHintsAgain = { hintsAgain.set(true) },
+        onPreview = onPreview::accept,
+      )
+    }
+  // Cancel, Escape and the close button of the window give up what was only tried out
+  return closed.whenComplete { _, _ ->
+    if (!saved.get()) {
+      onPreview.accept(current)
+    }
   }
 }

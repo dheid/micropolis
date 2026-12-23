@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.setting.InterpolationMode;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.presentation.client.setting.AudioChannel;
 import org.junit.jupiter.api.Test;
 
 class GameActionsTest {
@@ -35,7 +36,7 @@ class GameActionsTest {
   @Test
   void togglingSoundIsStored() {
     boolean before = game.getSettings().getOptions().sound();
-    PreferencesFixture.preferencesOf(game).toggleSound();
+    PreferencesFixture.preferencesOf(game).toggle(AudioChannel.SOUND);
 
     assertThat(game.getSettings().getOptions().sound()).isNotEqualTo(before);
   }
