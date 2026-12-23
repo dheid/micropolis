@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -52,14 +53,6 @@ internal fun EffectRows(
     else EffectListHeight.MINIMUM
   val filter = EffectFilter(query.text, LocalGuiLocale.current)
   val shown = filter.apply(EffectSwitch.all(), effectTexts(modes, gpu))
-  if (GameMode.MODERN !in modes) {
-    Text(
-      guiText("settings.effects.classic_hint"),
-      Modifier.padding(bottom = MicropolisTheme.spacing.xs),
-      style = MicropolisTheme.type.caption,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
   EffectQualityRow(options, change)
   FilterField(
     query.text,
@@ -69,7 +62,18 @@ internal fun EffectRows(
   ) {
     query.text = it
   }
-  EffectList(shown, options, modes, gpu, listHeight, change)
+  // the note takes its room from the list, so that the dialog keeps its size when it comes
+  Column(Modifier.height(listHeight.dp)) {
+    if (GameMode.MODERN !in modes) {
+      Text(
+        guiText("settings.effects.classic_hint"),
+        Modifier.padding(bottom = MicropolisTheme.spacing.xs),
+        style = MicropolisTheme.type.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    EffectList(shown, options, modes, gpu, Modifier.weight(1f), change)
+  }
 }
 
 /** The texts a filter looks in for every effect: its name and the note below it, if any. */
@@ -87,7 +91,7 @@ private fun effectTexts(modes: Set<GameMode>, gpu: Boolean): (EffectSwitch) -> L
 
 /**
  * The switches of [effects], in a list that scrolls in its own part, with a scrollbar that shows
- * that there is more; a focused switch scrolls into view. The list keeps its [height] while the
+ * that there is more; a focused switch scrolls into view. The list keeps its height while the
  * filter leaves few rows, so that the dialog does not jump while the player types.
  */
 @Composable
@@ -96,10 +100,10 @@ private fun EffectList(
   options: GameOptions,
   modes: Set<GameMode>,
   gpu: Boolean,
-  height: Int,
+  modifier: Modifier,
   change: (SettingsModel.() -> Unit) -> Unit,
 ) {
-  ScrollingList(height.dp, "effects") {
+  ScrollingList(modifier, "effects") {
     if (effects.isEmpty()) {
       Text(
         guiText("settings.effects.no_match"),

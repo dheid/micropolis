@@ -160,7 +160,7 @@ private fun RuleList(view: RulesView, change: (RulesModel.() -> Unit) -> Unit) {
       Spacer(Modifier.width(MicropolisTheme.spacing.s))
       SmallButton(on) { change { turnShownOn() } }
     }
-    ScrollingList(LIST_HEIGHT, "rules") {
+    ScrollingList(Modifier.height(LIST_HEIGHT), "rules") {
       view.sections().forEach { section -> Section(section, view, change) }
     }
   }

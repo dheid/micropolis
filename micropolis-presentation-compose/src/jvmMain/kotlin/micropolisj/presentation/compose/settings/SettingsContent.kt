@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SectionWidth
@@ -27,9 +28,8 @@ import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// the height of the tallest section in English, so that the dialog keeps its size when the player
-// moves between the sections; a longer language may make a section taller
-private val SECTION_MIN_HEIGHT = 256.dp
+// the buttons and the margins of the dialog above and below the sections
+private val AROUND_SECTIONS = 116.dp
 
 /**
  * The settings form: the [SettingsSection]s in a list at the left, the rows of the chosen one at
@@ -91,25 +91,30 @@ public fun SettingsContent(
             SectionList(sectionsLabel, sectionNames, section.ordinal) {
               section = SettingsSection.entries[it]
             }
-            Column(
-              Modifier.width(sectionWidth)
-                .startDivider()
-                .heightIn(min = SECTION_MIN_HEIGHT)
-                .padding(start = MicropolisTheme.spacing.l),
-              verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
-            ) {
-              Text(
-                guiText(section.key),
-                Modifier.padding(bottom = MicropolisTheme.spacing.xs),
-                style = MicropolisTheme.type.heading,
-              )
-              section.Rows(
-                shown,
-                model.isSmoothScaling,
-                modes = setOf(cityMode, shown.newCityMode()),
-                effectQuery,
-                change,
-              )
+            SectionPages(
+              section,
+              room =
+                if (screenHeight.isSpecified) (screenHeight - AROUND_SECTIONS).coerceAtLeast(0.dp)
+                else Dp.Infinity,
+              Modifier.width(sectionWidth).startDivider(),
+            ) { page ->
+              Column(
+                Modifier.fillMaxWidth().padding(start = MicropolisTheme.spacing.l),
+                verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+              ) {
+                Text(
+                  guiText(page.key),
+                  Modifier.padding(bottom = MicropolisTheme.spacing.xs),
+                  style = MicropolisTheme.type.heading,
+                )
+                page.Rows(
+                  shown,
+                  model.isSmoothScaling,
+                  modes = setOf(cityMode, shown.newCityMode()),
+                  effectQuery,
+                  change,
+                )
+              }
             }
           }
         }
