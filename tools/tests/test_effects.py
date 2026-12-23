@@ -9,7 +9,7 @@ import effects
 import palette
 import render
 from fakes import FakePrograms
-from synth import Audio
+from synth import Audio, Press, Relay
 
 
 def quieter(audio: Audio) -> Audio:
@@ -22,10 +22,8 @@ def test_finds_the_same_sound_at_another_level_and_time() -> None:
 
 
 def test_tells_a_relay_from_a_low_stroke() -> None:
-    relay, thud = (
-        palette.KIT[part].sound.sound(60, 0.2, 1)  # type: ignore[union-attr]
-        for part in ("relay", "thud")
-    )
+    relay = Relay().sound(60, 0.2, 1)
+    thud = Press().sound(60, 0.2, 1)
     assert effects.likeness(relay, thud) < effects.MOST_ALIKE
 
 
