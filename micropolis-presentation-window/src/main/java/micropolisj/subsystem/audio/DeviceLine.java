@@ -6,7 +6,10 @@ import java.lang.System.Logger.Level;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** The line of the device, opened when the first sound is due. A missing device is logged. */
+/**
+ * The line of the device, opened when the first sound is due. A computer without an audio device is
+ * no error of the game, so it is only warned of.
+ */
 @RequiredArgsConstructor
 final class DeviceLine implements AutoCloseable {
   private static final Logger LOG = System.getLogger(DeviceLine.class.getName());
@@ -21,7 +24,7 @@ final class DeviceLine implements AutoCloseable {
       try {
         line = device.open();
       } catch (IOException e) {
-        LOG.log(Level.ERROR, "Cannot play music", e);
+        LOG.log(Level.WARNING, "Cannot play music: " + e.getMessage());
       }
     }
     return line != null;

@@ -29,7 +29,7 @@ final class JavaSoundMusicDevice implements MusicDevice {
     try {
       return openWith(PLAIN_BITS);
     } catch (LineUnavailableException | IllegalArgumentException e) {
-      throw new IOException("No audio line for the music", e);
+      throw new IOException("No audio line for the music: " + e.getMessage(), e);
     }
   }
 

@@ -611,6 +611,11 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-20 – GitHub blocks `pull_request_target` in public repositories by default since 2026-12-02: the run ends in
   `startup_failure` without jobs or logs and mails "No jobs were run" – react to `push` of all branches instead
   (`cancel-on-conflict.yml`), or `pull_request` where a conflict does not matter.
+- 2026-12-24 – CI runners have no audio device, the smoke test fails on any `Exception` or `Error:` in the game's log,
+  and `package.yml` runs on a pull request only for packaging changes, so the music broke it unseen – log what a
+  computer may simply lack as a warning without a stack trace. To reproduce: give the game in
+  `smoke-test.sh --staged-snap` a `--tmpfs /dev/snd` and `ALSA_CONFIG_PATH=/dev/null`, and delete `build/libs/*.jar`
+  first, because `package.sh` keeps an existing JAR.
 
 ## Tools for agents
 
