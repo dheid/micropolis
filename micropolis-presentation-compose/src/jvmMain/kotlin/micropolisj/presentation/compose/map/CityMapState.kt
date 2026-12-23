@@ -567,8 +567,9 @@ constructor(
   }
 
   /**
-   * Whether a narrow soft shade darkens the land along the water; it needs a GPU, shows by night
-   * too and follows the tiles, so it draws no frame of its own.
+   * Whether a narrow soft shade darkens the foot of everything that stands up and the land along
+   * the water, from the heights of the tiles; it needs a GPU, shows by night too and follows the
+   * tiles, so it draws no frame of its own.
    */
   public var contactShadows: Boolean by mutableStateOf(false)
 

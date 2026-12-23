@@ -131,7 +131,7 @@ function parked(c, x, y, angle, tail) { c.shade([x - 14, y + 4, 32, 10], 1); sol
 /**
  * The control tower with the radar on its roof; eight pictures turn the dish once. It stands inside the third tile of the
  * top row, from which `TileHeights` throws the long shadow, and that tile is the one that moves. The asphalt of the apron
- * fills the tile, because the long shadow around the tower follows the border of its tile.
+ * fills the tile, because the shade at the foot of a building follows the border of its tile.
  */
 function tower(c, phase) {
   const a = (phase / 8) * 6.283, w = Math.abs(Math.cos(a)) * 7, front = Math.sin(a) >= 0

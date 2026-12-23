@@ -6,13 +6,13 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.map.TileConstants.DIRT
-import micropolisj.foundation.map.TileConstants.RIVER
+import micropolisj.foundation.map.TileConstants.NUCLEAR
 import micropolisj.foundation.map.TileConstants.ROADS
 import micropolisj.presentation.client.maplook.NightTint
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** The large map darkens the land along the water in the modern mode, with a GPU, when on. */
+/** The large map darkens the foot of tall buildings in the modern mode, with a GPU, when on. */
 @OptIn(ExperimentalTestApi::class)
 class CityMapContactShadowsTest {
   private val curtain = Curtain()
@@ -23,7 +23,7 @@ class CityMapContactShadowsTest {
     contact: Boolean = true,
     gpu: Boolean = true,
     night: Boolean = false,
-    water: Boolean = true,
+    tower: Boolean = true,
   ): IntArray {
     var result = IntArray(0)
     runComposeUiTest {
@@ -34,7 +34,7 @@ class CityMapContactShadowsTest {
       if (night) {
         state.tint = NightTint.night()
       }
-      city.cityMap.setTile(3, 3, if (water) RIVER else DIRT)
+      city.cityMap.setTile(3, 3, if (tower) NUCLEAR else DIRT)
       city.cityMap.setTile(4, 4, ROADS)
       setContent {
         SmallMap(state, gpu, curtain = curtain)
@@ -61,7 +61,7 @@ class CityMapContactShadowsTest {
   }
 
   @Test
-  fun `draws nothing more where there is no water`() {
-    assertThat(pixels(water = false)).isEqualTo(pixels(contact = false, water = false))
+  fun `draws nothing more where no building is tall`() {
+    assertThat(pixels(tower = false)).isEqualTo(pixels(contact = false, tower = false))
   }
 }
