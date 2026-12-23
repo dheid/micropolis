@@ -208,7 +208,7 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+Shift+F9 for the music, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
@@ -326,7 +326,7 @@ move and release. Without the mouse, the menu key or Shift+F10 opens it at the m
 Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
 queries a tile with any tool selected, and dragging queries every tile you pass.
 
-**Game → Settings** holds the mode of new cities (Classic or Modern), sound, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+**Game → Settings** holds the mode of new cities (Classic or Modern), sound, music and its volume, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at
@@ -383,7 +383,7 @@ chosen size comes on top of the scaling of the screen.
 
 ## ♿ Accessibility
 
-Today you can pause or slow the game, pick one of three difficulty levels, switch disasters (off at first) and sound,
+Today you can pause or slow the game, pick one of three difficulty levels, switch disasters (off at first), sound and music,
 shaking and blinking, zoom the map, enlarge the whole interface and reach the menus by keyboard. The game asks before it starts a
 disaster or bulldozes a large building. Not there yet: building with the
 keyboard alone, screen reader support, color-blind palettes, scaling the text alone and custom keys. Our targets are in the

@@ -18,6 +18,8 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ false,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
                 0,
                 "",
                 16,
@@ -53,6 +55,8 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
                 0,
                 "",
                 16,
@@ -88,6 +92,8 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* music= */ true,
+                /* musicVolume= */ 60,
                 2,
                 "",
                 24,

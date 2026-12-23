@@ -16,7 +16,7 @@ class SettingsActionsTest {
 
   @Test
   void toggleSoundFlipsTheStoredOption() {
-    actions.toggleSound();
+    actions.toggle(AudioChannel.SOUND);
 
     assertThat(settings.getOptions().sound()).isFalse();
   }
@@ -37,7 +37,7 @@ class SettingsActionsTest {
 
   @Test
   void toggleSoundNotifiesTheListener() {
-    actions.toggleSound();
+    actions.toggle(AudioChannel.SOUND);
 
     assertThat(changed).hasValue(1);
   }

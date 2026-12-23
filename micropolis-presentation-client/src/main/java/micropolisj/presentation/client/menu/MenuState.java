@@ -26,6 +26,7 @@ public final class MenuState {
   private final List<Runnable> listeners = new ArrayList<>();
   private CityOptions options;
   private boolean soundOn;
+  private boolean musicOn;
   private boolean announcesScenario;
   private boolean smoothScaling;
   private boolean pieMenu;
@@ -68,6 +69,7 @@ public final class MenuState {
       CityOptions cityOptions, GameOptions stored, InterpolationMode interpolation) {
     options = cityOptions;
     soundOn = stored.sound();
+    musicOn = stored.music();
     announcesScenario = stored.announceScenario();
     smoothScaling = interpolation == InterpolationMode.BILINEAR;
     undoOffered = stored.undo();

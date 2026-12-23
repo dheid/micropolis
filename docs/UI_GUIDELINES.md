@@ -373,6 +373,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | Save as                    | Ctrl+Shift+S                     |
 | Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G           |
 | Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0           |
+| Music                      | Ctrl+Shift+F9                    |
 | Every other item           | Ctrl+Shift+letter, see the menus |
 | Lessons after the first    | Ctrl+Shift+7…9 (no letter left)  |
 | Undo, redo                 | Ctrl+Z, Ctrl+Y                   |

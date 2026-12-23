@@ -45,6 +45,7 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.audio.BackgroundMusic;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
@@ -143,6 +144,7 @@ import micropolisj.presentation.compose.window.GameWindow;
 import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.compose.window.ScreensKt;
 import micropolisj.subsystem.audio.ClipSoundOutput;
+import micropolisj.subsystem.audio.StreamingMusicOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
 import micropolisj.subsystem.platform.LogRecorder;
 import micropolisj.subsystem.platform.PowerProbes;
@@ -174,6 +176,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final StatusBar statusBar;
   private final SimulationLoop simulation;
   private final CitySounds sounds;
+  private final BackgroundMusic music =
+      new BackgroundMusic(new StreamingMusicOutput(EventQueue::invokeLater));
   private final IdlePause idle;
   private final PolledPowerSource power = powerSource();
   private final BatterySaving saving;
@@ -433,6 +437,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             cities,
             files,
             preferences,
+            () ->
+                showSettingsDialog(
+                    dialogs,
+                    preferences.currentOptions(),
+                    interfaceZoom,
+                    GameMode.CLASSIC,
+                    music::apply,
+                    preferences::apply),
             interfaceZoom,
             application.getTitleScreen(),
             saving::isActive,
@@ -584,6 +596,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   /** Stores the placement of the window and closes it, which ends the game. */
   private void closeWindow() {
     placement.persist(application.getArea().bounds(), application.getArea().isMaximized());
+    music.close();
     application.close();
   }
 
@@ -667,6 +680,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     showEffects();
     showAvailableRestores();
     switches.show(settings.getOptions());
+    music.apply(settings.getOptions());
     menuState.showOptions(
         getPlayed().getSettings().getOptions(),
         settings.getOptions(),
@@ -808,6 +822,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 preferences.currentOptions(),
                 interfaceZoom,
                 getPlayed().getSettings().getOptions().mode(),
+                music::apply,
                 preferences::apply));
       }
 

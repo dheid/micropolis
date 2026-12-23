@@ -29,6 +29,7 @@ final class OptionsMenu {
     entries.add(check("disasters", !state.getOptions().noDisasters()));
     entries.add(check("announce_scenario", state.isAnnouncesScenario()));
     entries.add(check("sound", state.isSoundOn()));
+    entries.add(check("music", state.isMusicOn()));
     entries.add(check("pie_menu", state.isPieMenu()));
     return MenuCommands.group("menu.options", entries);
   }

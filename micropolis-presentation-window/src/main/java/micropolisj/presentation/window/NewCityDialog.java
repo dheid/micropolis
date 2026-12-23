@@ -10,7 +10,6 @@ package micropolisj.presentation.window;
 
 import static micropolisj.presentation.client.newcity.RecentCityOffer.recentCities;
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
-import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.net.URI;
 import java.util.List;
@@ -50,6 +49,7 @@ final class NewCityDialog {
   private final Supplier<City> cities;
   private final CityFiles files;
   private final SettingsActions preferences;
+  private final Supplier<CompletionStage<?>> settingsDialog;
   private final float zoom;
   private final TitleScreen title;
   private final BooleanSupplier batterySaving;
@@ -105,11 +105,7 @@ final class NewCityDialog {
         chooser,
         showCancelOption,
         new NewCityActions(
-            choice::load,
-            choice::loadSample,
-            choice::startScenario,
-            () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
-            close),
+            choice::load, choice::loadSample, choice::startScenario, settingsDialog, close),
         NewCityLessons.listed(
             tutorials, settings.getLessons(), lesson -> lesson.mapIn(cities), choice),
         recent,

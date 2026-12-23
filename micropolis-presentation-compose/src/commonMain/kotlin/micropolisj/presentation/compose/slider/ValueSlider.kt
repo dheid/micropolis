@@ -32,6 +32,7 @@ private val THUMB_SLOT = 44.dp
  * A slider in whole units over [range], named [name] for screen readers, which read [valueText] as
  * its value; [steps] discrete positions between the ends (0: all values). It is drawn as a thin
  * track with a round thumb, without the dots of Material's steps, which looked like a dotted line.
+ * A slider that is not [enabled] is drawn pale and cannot be moved.
  */
 @Composable
 internal fun ValueSlider(
@@ -42,6 +43,7 @@ internal fun ValueSlider(
   steps: Int,
   onChange: (Int) -> Unit,
   modifier: Modifier = Modifier,
+  enabled: Boolean = true,
 ) {
   val state =
     remember(range, steps) {
@@ -61,8 +63,10 @@ internal fun ValueSlider(
       activeTickColor = Color.Transparent,
       inactiveTickColor = Color.Transparent,
     )
+  val thumbBorder = if (enabled) scheme.primary else scheme.outlineVariant
   Slider(
     state = state,
+    enabled = enabled,
     onValueChange = { onChange(it.roundToInt()) },
     modifier =
       modifier.focusRing().semantics {
@@ -76,7 +80,7 @@ internal fun ValueSlider(
         Box(
           Modifier.size(THUMB_SIZE)
             .background(scheme.surfaceContainerLowest, CircleShape)
-            .border(THUMB_BORDER, scheme.primary, CircleShape)
+            .border(THUMB_BORDER, thumbBorder, CircleShape)
         )
       }
     },
@@ -84,6 +88,7 @@ internal fun ValueSlider(
       SliderDefaults.Track(
         it,
         Modifier.height(TRACK_HEIGHT),
+        enabled = enabled,
         colors = colors,
         drawStopIndicator = null,
         drawTick = { _, _ -> },

@@ -93,6 +93,7 @@ class MenuOrderTest {
             text("menu.options.disasters"),
             text("menu.options.announce_scenario"),
             text("menu.options.sound"),
+            text("menu.options.music"),
             text("menu.options.pie_menu"));
   }
 

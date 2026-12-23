@@ -11,12 +11,6 @@ public final class SettingsActions {
   private final SettingsSurface surface;
   private final Runnable optionsChanged;
 
-  public void toggleSound() {
-    settings.setOptions(settings.getOptions().withSound(!settings.getOptions().sound()));
-    settings.store();
-    optionsChanged.run();
-  }
-
   public void toggleAnnounceScenario() {
     settings.setOptions(
         settings.getOptions().withAnnounceScenario(!settings.getOptions().announceScenario()));
@@ -26,6 +20,18 @@ public final class SettingsActions {
 
   public void togglePieMenu() {
     settings.setOptions(settings.getOptions().withPieMenu(!settings.getOptions().pieMenu()));
+    settings.store();
+    optionsChanged.run();
+  }
+
+  /** Switches the sound effects or the music the other way round. */
+  public void toggle(AudioChannel channel) {
+    GameOptions options = settings.getOptions();
+    settings.setOptions(
+        switch (channel) {
+          case SOUND -> options.withSound(!options.sound());
+          case MUSIC -> options.withMusic(!options.music());
+        });
     settings.store();
     optionsChanged.run();
   }

@@ -47,6 +47,14 @@ public final class SettingsModel {
     options = options.withSound(on);
   }
 
+  public void setMusic(boolean on) {
+    options = options.withMusic(on);
+  }
+
+  public void setMusicVolume(int percent) {
+    options = options.withMusicVolume(percent);
+  }
+
   public void setUpdateCheck(boolean on) {
     options = options.withUpdateCheck(on);
   }
