@@ -8,8 +8,26 @@ function button(c, w, h, state, ramp, ground) {
   if (state === "hi") { c.rect(0, 0, w, h, mid(ramp)); c.rect(1, 1, w - 2, h - 2, "W"); c.rect(3, 3, w - 6, h - 6, ground) }
   if (state === "flat") { c.rect(0, 0, w, h, mid(ramp)); c.rect(2, 2, w - 4, h - 4, "7") }
 }
+/**
+ * The line around the motif on the card and on the bright ground, so that it stands out from them by 3:1: dark,
+ * light on a dark ground, none on the night sky of the flame, which needs none. The raised button keeps its motif bare.
+ */
+function inkOn(ground) { if (ground === "x") return null; return "jz".includes(ground) ? "W" : "B" }
+/** Draws the motif with `draw` and then the line in `ink` on the ground around the pixels it changed. */
+function outlined(c, w, h, ink, draw) {
+  const inner = []
+  for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) inner.push([x, y])
+  const bare = new Map(inner.map(([x, y]) => [x + "," + y, c.get(x, y)]))
+  draw()
+  const drawn = new Set(inner.filter(([x, y]) => c.get(x, y) !== bare.get(x + "," + y)).map(([x, y]) => x + "," + y))
+  for (const [x, y] of inner) if (!drawn.has(x + "," + y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => drawn.has(x + u + "," + (y + v)))) c.px(x, y, ink)
+}
 function tool(name, w, h, ramp, ground, draw) {
-  for (const state of ["", "hi", "flat"]) sprite(name + state, { w, h }, (c) => { button(c, w, h, state, ramp, ground); c.clip([3, 3, w - 6, h - 6], () => draw(c, state)) })
+  for (const state of ["", "hi", "flat"]) sprite(name + state, { w, h }, (c) => {
+    button(c, w, h, state, ramp, ground)
+    const ink = state === "" ? null : inkOn(state === "hi" ? ground : "7")
+    c.clip([3, 3, w - 6, h - 6], () => (ink ? outlined(c, w, h, ink, () => draw(c, state)) : draw(c, state)))
+  })
 }
 const CARE = "NOP", ZONE_HOME = "jkl", ZONE_SHOP = "OPQ", ZONE_WORK = "IJK", POWER = "FGH", WAY = "tuv"
 

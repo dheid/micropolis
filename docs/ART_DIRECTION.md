@@ -106,7 +106,8 @@ to 3 × 3 pixels, so the ground of the three zones and the four values differs c
 ![The city at 32, 16 and 8 pixels per tile and in gray](images/art-direction-sizes.png)
 
 **Tool icons** show the thing itself in the same perspective. The three states differ in frame and brightness: the normal
-one is a raised dark button, the selected one has bright ground in a thick white frame, the flat one is a light card.
+one is a raised dark button, the selected one has bright ground in a thick white frame, the flat one is a light card. On the
+last two a line of one pixel surrounds the motif, so that it stands out from its ground by 3:1.
 
 ## Animation
 
