@@ -271,7 +271,7 @@ mini map the arrow keys move the view. Ctrl+Tab and Shift+Tab move the focus awa
 chronicle the arrow keys, Home and End choose a moment, and Ctrl+C (Command+C on macOS) copies it.
 
 A city is played in one of two modes: **Modern** (the default) is a superset of the original game with its own
-graphics (none are drawn yet, so the tiles look the same) and changed rules, for example a query tool that names
+graphics and changed rules, for example a query tool that names
 hospitals, churches, parks and coal smoke, and pollution that fades smoothly with the distance; **Classic** is the
 original game. New cities start in the mode of new cities in **Settings**, which is Modern until you choose Classic
 there; the scenarios, the sample cities and the city files of earlier versions store no mode and open with the modern
