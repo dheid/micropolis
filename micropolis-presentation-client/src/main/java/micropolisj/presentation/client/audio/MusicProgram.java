@@ -10,8 +10,6 @@ import org.jspecify.annotations.Nullable;
 
 /** What was heard and what comes next. */
 final class MusicProgram {
-  private static final int FEWEST_UNBROKEN = 2;
-  private static final int UNBROKEN_CHOICES = 2;
 
   private final MusicRepertoire repertoire;
   private final MusicSelection selection;
@@ -68,10 +66,5 @@ final class MusicProgram {
   /** A piece ends, or ended, after the given time from now. */
   void ended(String piece, Duration fromNow) {
     memory.ended(piece, clock.instant().plus(fromNow));
-  }
-
-  /** A silence is over; the next one is due after two or three pieces. */
-  void rested() {
-    memory.rested(FEWEST_UNBROKEN + random.nextInt(UNBROKEN_CHOICES));
   }
 }

@@ -46,17 +46,6 @@ class ClassicMusicOrderTest {
   }
 
   @Test
-  void keepsTheOrderWhenTheCityGrowsDuringTheSilence() {
-    ClassicCity.hear(stage, 2);
-    stage.finishPiece();
-    stage.setCityClass(3);
-
-    stage.wake();
-
-    assertThat(stage.played()).containsExactly(FIRST, SECOND, THIRD);
-  }
-
-  @Test
   void leavesOutAMissingPiece() {
     MusicStage city = ClassicCity.withPieces(FIRST, THIRD);
 

@@ -38,17 +38,15 @@ class MusicDirectorSilenceTest {
   }
 
   @Test
-  void isSilentAfterThreePiecesAtTheLatest() {
-    MusicStage many =
-        new MusicStage(DAY_PIECE, "village-day-2", "town-day", "city-day", "capital-day");
-    many.setCityClass(3);
-    many.play();
+  void goesFromPieceToPieceWithoutASilence() {
+    MusicStage two = new MusicStage(DAY_PIECE, "village-day-2");
+    two.play();
+    two.finishPiece();
+    two.finishPiece();
+    two.finishPiece();
 
-    many.finishPiece();
-    many.finishPiece();
-    many.finishPiece();
-
-    assertThat(many.getScheduler().activeTasks()).isOne();
+    assertThat(two.played())
+        .containsExactly("village-day-2", DAY_PIECE, "village-day-2", DAY_PIECE);
   }
 
   @Test

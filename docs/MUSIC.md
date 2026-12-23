@@ -91,8 +91,12 @@ it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to 
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
+A different piece always fades in under the end of the one before, without a silence, because
+silences of 1 to 5 minutes sounded as if the music had ended. Only when the program has nothing but the
+piece that has just played does it come back after 3 to 5 minutes of silence, so that no piece sounds like a loop.
+
 `classic-1.mp3`, `classic-2.mp3` and `classic-3.mp3` are the music of the classic mode. They play in turn in this order,
-with the same transitions and silences, and follow neither the class of the city nor the time of day. What plays
+with the same transitions, and follow neither the class of the city nor the time of day. What plays
 (`Soundtrack`) depends on three settings:
 
 |            Setting             | At first |                                  Effect                                  |

@@ -10,11 +10,11 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.maplook.light.DayPhase;
 
 /**
- * Which piece comes next, and after how much silence: the pieces of the class of the city and of
- * all smaller ones for the time of day, those of its own class twice as often, and none that was
- * just heard. While nobody lives in the city yet, the quiet pieces of the village play, because the
- * player looks at the land and plans. The start dialog has a piece of its own, which comes back
- * after a long silence, and those of the classic mode play in turn. Without side effects.
+ * Which piece comes next: the pieces of the class of the city and of all smaller ones for the time
+ * of day, those of its own class twice as often, and none that was just heard. Only if there is no
+ * other, the same piece comes back, after a silence. While nobody lives in the city yet, the quiet
+ * pieces of the village play, because the player looks at the land and plans. The start dialog has
+ * a piece of its own, and those of the classic mode play in turn. Without side effects.
  */
 @RequiredArgsConstructor
 final class MusicSelection {
@@ -24,12 +24,10 @@ final class MusicSelection {
   /** From this many pieces on, the last two are left out, otherwise only the last one. */
   private static final int LARGE_PROGRAM = 4;
 
-  private static final Duration SHORT_SILENCE_MIN = Duration.ofMinutes(1);
-  private static final Duration SHORT_SILENCE_MAX = Duration.ofMinutes(2);
-  private static final Duration LONG_SILENCE_MIN = Duration.ofMinutes(3);
-  private static final Duration LONG_SILENCE_MAX = Duration.ofMinutes(5);
+  private static final Duration SILENCE_MIN = Duration.ofMinutes(3);
+  private static final Duration SILENCE_MAX = Duration.ofMinutes(5);
 
-  /** A piece that ended less than this long ago only comes back after a long silence. */
+  /** The piece heard last only comes back after a silence, unless it ended this long ago. */
   static final Duration REPEAT_WINDOW = Duration.ofMinutes(15);
 
   private final MusicRepertoire repertoire;
@@ -106,18 +104,16 @@ final class MusicSelection {
     return weighted.get((int) (draw * weighted.size()));
   }
 
+  /** Only the piece heard last keeps the player waiting; any other fades in under its end. */
   private static Duration silenceBefore(
       String piece, MusicHistory history, Instant now, double draw) {
     Instant recently = now.minus(REPEAT_WINDOW);
     boolean repeated =
-        history.pieces().stream()
-            .anyMatch(each -> each.name().equals(piece) && each.endedAt().isAfter(recently));
-    if (repeated) {
-      return between(LONG_SILENCE_MIN, LONG_SILENCE_MAX, draw);
-    }
-    return history.unbroken() >= history.unbrokenLimit()
-        ? between(SHORT_SILENCE_MIN, SHORT_SILENCE_MAX, draw)
-        : Duration.ZERO;
+        history
+            .latest()
+            .filter(last -> last.name().equals(piece) && last.endedAt().isAfter(recently))
+            .isPresent();
+    return repeated ? between(SILENCE_MIN, SILENCE_MAX, draw) : Duration.ZERO;
   }
 
   private static Duration between(Duration shortest, Duration longest, double draw) {

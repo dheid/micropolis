@@ -7,12 +7,15 @@ import java.util.Optional;
  * What was heard before.
  *
  * @param pieces the pieces heard since the game started, each once, the latest last
- * @param unbroken how many pieces have ended since the last silence
- * @param unbrokenLimit after how many of them a silence is due
  */
-record MusicHistory(List<PlayedPiece> pieces, int unbroken, int unbrokenLimit) {
+record MusicHistory(List<PlayedPiece> pieces) {
   MusicHistory {
     pieces = List.copyOf(pieces);
+  }
+
+  /** The piece heard last, or none if none was heard yet. */
+  Optional<PlayedPiece> latest() {
+    return pieces.isEmpty() ? Optional.empty() : Optional.of(pieces.getLast());
   }
 
   /** The one of these after the one that was heard last, or the first of them. */

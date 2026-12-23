@@ -11,27 +11,32 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class MusicSelectionSilenceTest {
+  private static final String PIECE = "village-day";
   private static final Instant NOW = Instant.EPOCH.plus(Duration.ofHours(1));
   private static final MusicSituation VILLAGE =
       new MusicSituation(0, /* inhabited= */ true, DayPhase.DAY);
 
-  private final MusicSelection selection =
-      new MusicSelection(MusicStage.repertoireOf("village-day"));
+  private final MusicSelection selection = new MusicSelection(MusicStage.repertoireOf(PIECE));
 
-  @ParameterizedTest
-  @CsvSource({"1, 2, 0", "2, 2, 90", "2, 3, 0", "3, 3, 90"})
-  void isSilentAfterTwoOrThreePieces(int unbroken, int limit, int seconds) {
-    MusicHistory history = new MusicHistory(List.of(), unbroken, limit);
+  @Test
+  void fadesIntoAnotherPieceHoweverLatelyItWasHeard() {
+    MusicSelection two = new MusicSelection(MusicStage.repertoireOf(PIECE, "village-day-2"));
+    MusicHistory history =
+        new MusicHistory(
+            List.of(
+                new PlayedPiece(PIECE, NOW.minus(Duration.ofMinutes(5))),
+                new PlayedPiece("village-day-2", NOW)));
 
-    assertThat(silenceAfter(history)).isEqualTo(Duration.ofSeconds(seconds));
+    assertThat(two.next(VILLAGE, history, NOW, new MusicDraw(0, 0.5)))
+        .contains(new NextPiece(PIECE, Duration.ZERO));
   }
 
   @ParameterizedTest
   @CsvSource({"14, 240", "16, 0"})
   void isSilentLongBeforeAPieceThatEndedLately(int minutesAgo, int seconds) {
-    PlayedPiece heard = new PlayedPiece("village-day", NOW.minus(Duration.ofMinutes(minutesAgo)));
+    PlayedPiece heard = new PlayedPiece(PIECE, NOW.minus(Duration.ofMinutes(minutesAgo)));
 
-    assertThat(silenceAfter(new MusicHistory(List.of(heard), 0, 2)))
+    assertThat(silenceAfter(new MusicHistory(List.of(heard))))
         .isEqualTo(Duration.ofSeconds(seconds));
   }
 

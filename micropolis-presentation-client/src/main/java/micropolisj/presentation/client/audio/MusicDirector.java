@@ -173,7 +173,6 @@ final class MusicDirector {
   }
 
   private void wake() {
-    program.rested();
     MusicSituation situation = game.situationIn(scenes.get());
     Optional<NextPiece> planned = program.stillFitting(situation);
     if (planned.isPresent()) {
