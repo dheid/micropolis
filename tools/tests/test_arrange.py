@@ -80,3 +80,10 @@ def test_plays_the_drums_of_a_kit_on_their_keys() -> None:
     patterns = {"A": {"snare": ["....x..........."]}}
     arrange.drums(score, patterns, {}, {"snare": 38})
     assert [number for _, _, _, number in score.written()] == [38]
+
+
+def test_rolls_a_chord_as_slowly_as_asked() -> None:
+    score = song("G")
+    Band(score, {}).chords("piano", 0, [Hit(1, 1, 60)], roll=0.1)
+    starts = [round(beat, 2) for _, beat, _, _ in score.written()]
+    assert starts == [1, 1.1, 1.2]

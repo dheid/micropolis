@@ -62,16 +62,24 @@ class Band:
         return bars
 
     def chords(
-        self, part: str, bar: int, rhythm: Sequence[Hit], bottom: int = 55
+        self,
+        part: str,
+        bar: int,
+        rhythm: Sequence[Hit],
+        bottom: int = 55,
+        roll: float = ROLL,
     ) -> None:
-        """Strikes the chords of a bar in a rhythm; none sounds into the next one."""
+        """Strikes the chords of a bar in a rhythm; none sounds into the next one.
+
+        The roll is the time between two notes of a chord in beats.
+        """
         for chord in self._voiced(bottom)[bar]:
             for beat, length, velocity in rhythm:
                 if not chord.start <= beat < chord.end:
                     continue
                 held = min(length, chord.end - beat)
                 for finger, note in enumerate(chord.notes):
-                    start = bar * BEATS + beat + finger * ROLL
+                    start = bar * BEATS + beat + finger * roll
                     self._score.note(part, Stroke(start, held, note, velocity), 0.004)
 
     def gears(
