@@ -41,7 +41,7 @@ above −1 dBTP, more than 3 dB are lost in mono, or an instrument is missing or
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
   - `village_day.py`: the reference of the maintainer for character, sound and mix.
-  - `metropolis_night.py`: a proposal for the big city, not approved yet.
+  - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
 - [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
   one track per part, a gentle equalizer and one reverb for all.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
