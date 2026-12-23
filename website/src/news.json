@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.7.0",
+    "title": "Your city in a new light",
+    "points": [
+      { "benefit": "See every detail", "text": "the whole city is redrawn at twice the resolution, and you can zoom in much closer." },
+      { "benefit": "Give your city character", "text": "build wind and solar power plants, museums, an open-air stage, large parks and a city hall." },
+      { "benefit": "Get people onto trains", "text": "new train stations link your districts by rail, and people walk to them from nearby blocks." }
+    ]
+  },
+  {
     "version": "3.6.0",
     "title": "Know your city inside out",
     "points": [
