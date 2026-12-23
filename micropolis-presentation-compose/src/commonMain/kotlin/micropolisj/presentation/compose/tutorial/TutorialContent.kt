@@ -79,11 +79,11 @@ public fun TutorialContent(step: TutorialStep, actions: TutorialStepActions) {
   val forwardFocus = remember { FocusRequester() }
   BoxWithConstraints {
     val low = maxHeight < LOW_CARD
-    val endFocus = focusKeptAcross(low)
+    val endFocus = rememberKeptFocus(low)
     CardBody(
       step.number,
       low,
-      Modifier.testTag("tutorial.step"),
+      "tutorial.step",
       header = {
         if (low) ProgressAndEnd(step, actions.onEnd, endFocus) else Progress(step.progress)
       },
@@ -107,24 +107,29 @@ public fun TutorialContent(step: TutorialStep, actions: TutorialStepActions) {
 }
 
 /**
- * The modifier of a button that leaves one place for another when [place] changes: it gives the
- * focus back to the button in its new place.
+ * The focus of a button that leaves one place for another when [place] changes: the button gets it
+ * back in its new place.
  */
 @Composable
-private fun focusKeptAcross(place: Any): Modifier {
-  val requester = remember { FocusRequester() }
-  val button = remember { ButtonFocus() }
+private fun rememberKeptFocus(place: Any): KeptFocus {
+  val focus = remember { KeptFocus() }
   // asked before the button leaves its old place, which takes the focus off it
-  val held = remember(place) { button.held }
+  val held = remember(place) { focus.held }
   LaunchedEffect(place) {
     if (held) {
-      requester.requestFocus()
+      focus.requester.requestFocus()
     }
   }
-  return Modifier.focusRequester(requester).onFocusChanged { button.held = it.isFocused }
+  return focus
 }
 
-private class ButtonFocus(var held: Boolean = false)
+private class KeptFocus {
+  val requester = FocusRequester()
+  var held = false
+}
+
+private fun Modifier.keeping(focus: KeptFocus): Modifier =
+  focusRequester(focus.requester).onFocusChanged { focus.held = it.isFocused }
 
 @Composable
 private fun Progress(progress: String, modifier: Modifier = Modifier) {
@@ -137,7 +142,7 @@ private fun Progress(progress: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit, endFocus: Modifier) {
+private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit, endFocus: KeptFocus) {
   FlowRow(
     Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -149,8 +154,10 @@ private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit, endFocus: Modi
 }
 
 @Composable
-private fun EndButton(label: String, onEnd: () -> Unit, modifier: Modifier) {
-  TextButton(onEnd, modifier.buttonFocusRing(), shape = buttonShape()) { Text(label) }
+private fun EndButton(label: String, onEnd: () -> Unit, focus: KeptFocus) {
+  TextButton(onEnd, Modifier.keeping(focus).buttonFocusRing(), shape = buttonShape()) {
+    Text(label)
+  }
 }
 
 /**
@@ -162,7 +169,7 @@ public fun TutorialEndContent(title: String, sentence: String, close: String, on
   CardBody(
     0,
     low = false,
-    Modifier.testTag("tutorial.end"),
+    "tutorial.end",
     header = { Title(title) },
     footer = {
       Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
@@ -174,12 +181,12 @@ public fun TutorialEndContent(title: String, sentence: String, close: String, on
   }
 }
 
-// the header and the text are one node for screen readers, which [announced] marks
+// the header and the text are one node for screen readers, which [tag] marks
 @Composable
 private fun CardBody(
   number: Int,
   low: Boolean,
-  announced: Modifier,
+  tag: String,
   header: @Composable () -> Unit,
   footer: @Composable () -> Unit,
   text: @Composable ColumnScope.() -> Unit,
@@ -194,7 +201,7 @@ private fun CardBody(
     else PaddingValues(spacing.m, spacing.m, spacing.m, spacing.s)
   Column(Modifier.padding(padding), Arrangement.spacedBy(if (low) 0.dp else spacing.s)) {
     Column(
-      Modifier.weight(1f, fill = false).then(announced).semantics(mergeDescendants = true) {
+      Modifier.weight(1f, fill = false).testTag(tag).semantics(mergeDescendants = true) {
         liveRegion = LiveRegionMode.Polite
       },
       Arrangement.spacedBy(spacing.xs),
@@ -222,7 +229,7 @@ private fun StepButtons(
   step: TutorialStep,
   actions: TutorialStepActions,
   forwardFocus: FocusRequester,
-  endFocus: Modifier?,
+  endFocus: KeptFocus?,
 ) {
   val spacing = MicropolisTheme.spacing
   // a low card has the way to end the lesson beside the number of the step
