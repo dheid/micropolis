@@ -165,7 +165,6 @@ tiles/stadium.png
 tiles/stadium2.png
 tiles/stage.png
 tiles/station.png
-tiles/terrain.png
 tiles/traffic.png
 tiles/wide_roads.png
 tiles/wind.png

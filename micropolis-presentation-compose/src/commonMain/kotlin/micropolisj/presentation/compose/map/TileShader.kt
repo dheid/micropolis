@@ -311,7 +311,7 @@ internal const val XBR_LV2 =
  * tile) looks up a place moved by up to `softShift` pixels, waves `softWave` long, and the two
  * sides of a border blend over `softBlend` pixels; the middle of a tile and everything that is not
  * natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3) shift sideways by up to
- * `swayShift` sixteenths of a tile, the more the higher they are in the tile, in a wave `swayWave`
+ * `swayShift` sixteenths of a tile, the most in the middle of its height, in a wave `swayWave`
  * tiles long moved by `waterPhase`. With `blend` above 0 the tiles of the loops that flow (smoke,
  * fire) are mixed, by that part, with the image that follows them in `loops`. `scale` is the size
  * of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in pixels of the
@@ -377,20 +377,37 @@ internal const val TILE_MAP_SHADER =
     return lightMix > 0.0 ? mix(color, atlasTo.eval(at), half(lightMix)) : color;
   }
 
-  // the pixel of a tree tile moved sideways by up to swayShift units, none at the bottom row and
-  // the most at the top, in a wave over the map swayWave tiles long; the place is clamped to the
-  // cell of the tile, so that no neighbor bleeds in
-  half4 swayed(float2 inAtlas, float2 local, float2 tile) {
-    float perUnit = tileSize / 16.0;
-    float crown = max((15.0 - local.y / perUnit) / 15.0, 0.0);
-    float wave = sin(waterPhase + dot(tile, float2(1.0, 0.5)) * 6.2831853 / swayWave);
-    float x = clamp(local.x + wave * swayShift * perUnit * crown, 0.0, tileSize - 1.0);
+  // what a tile shows, from its pixel of numbers: 3 for woods
+  float surfaceOf(half4 code) {
+    return mod(floor(code.b * 255.0 + 0.5), 8.0);
+  }
+
+  // the whole pixel p of the woods, read for the tile `tile`: beyond its side the pixel of the tile
+  // there if that is a wood too, else the last one before the side
+  half4 treePixel(float2 p, float2 tile) {
+    float2 beside = floor(p / tileSize);
+    float2 from = tile;
+    if (beside.x != tile.x && p.x >= 0.0 && p.x < mapSize.x
+        && surfaceOf(numbers.eval(beside + 0.5)) == 3.0) {
+      from = beside;
+    }
+    float2 local = float2(clamp(p.x - from.x * tileSize, 0.0, tileSize - 1.0), p.y - from.y * tileSize);
+    float number = numberOf(imageOf(numbers.eval(from + 0.5)));
+    float row = floor(number / atlasColumns);
+    return lit(float2(number - row * atlasColumns, row) * tileSize + local + 0.5);
+  }
+
+  // the pixel p of the woods moved sideways by up to swayShift units, the most in the middle of the
+  // height of a tile and none at its top and bottom row, in a wave over the map swayWave tiles long;
+  // so a crown that reaches into the tile above or beside moves in one piece with its other part
+  half4 swayed(float2 p, float2 tile) {
+    float height = (p.y - tile.y * tileSize) / (tileSize - 1.0);
+    float crown = 4.0 * height * (1.0 - height);
+    float wave = sin(waterPhase + dot(p / tileSize, float2(1.0, 0.5)) * 6.2831853 / swayWave);
+    float x = p.x + wave * swayShift * (tileSize / 16.0) * crown;
     float left = floor(x);
-    float right = min(left + 1.0, tileSize - 1.0);
     return mix(
-      lit(inAtlas + float2(left, local.y) + 0.5),
-      lit(inAtlas + float2(right, local.y) + 0.5),
-      half(x - left));
+      treePixel(float2(left, p.y), tile), treePixel(float2(left + 1.0, p.y), tile), half(x - left));
   }
 
   // the surf on a pixel of a shore tile: a water pixel within surfWidth units of land is mixed toward
@@ -451,9 +468,9 @@ internal const val TILE_MAP_SHADER =
     float number = numberOf(image);
     float row = floor(number / atlasColumns);
     float2 inAtlas = float2(number - row * atlasColumns, row) * tileSize;
-    float surface = mod(floor(code.b * 255.0 + 0.5), 8.0);
+    float surface = surfaceOf(code);
     if (sway > 0.5 && surface == 3.0) {
-      return swayed(inAtlas, p - tile * tileSize, tile);
+      return swayed(p, tile);
     }
     float2 local = p - tile * tileSize;
     half4 color = unlit(blended(lit(inAtlas + local + 0.5), code, image, local), tile);

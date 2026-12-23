@@ -12,8 +12,11 @@ public final class GroundVariation {
   /** The first tile number of natural ground: bare land. */
   public static final int FIRST_NATURAL = TileConstants.DIRT;
 
-  /** The last tile number of natural ground: the densest woods. */
-  public static final int LAST_NATURAL = TileConstants.WOODS5;
+  /**
+   * The last tile number of natural ground: the woods. The parks of a single tile that follow are
+   * laid out, and a bent border would dent their ponds and paths.
+   */
+  public static final int LAST_NATURAL = TileConstants.WOODS_HIGH;
 
   /** The width of a patch of lighter or darker ground, in tiles. */
   public static final int PATCH_TILES = 7;

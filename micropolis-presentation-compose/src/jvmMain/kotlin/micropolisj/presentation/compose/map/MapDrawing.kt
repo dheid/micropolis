@@ -23,6 +23,7 @@ import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.map.ToolMark
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.SpriteAltitude
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
@@ -231,7 +232,8 @@ private fun DrawScope.drawRoute(scene: MapScene) {
 }
 
 private fun DrawScope.drawNotes(scene: MapScene, pictures: MapPictures) {
-  drawChalk(scene.chalk, scene.tileSize)
+  val isFine = scene.layer.atlas.tileSize > GraphicsSet.CLASSIC_TILE
+  drawChalk(scene.chalk, scene.tileSize, rimmed = isFine)
   scene.cursor?.let { drawCursor(it, scene.tileSize) }
   if (scene.previewGlow) {
     scene.cursor?.let { drawPreviewGlow(it, scene.tileSize, scene.previewMillis) }

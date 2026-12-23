@@ -15,8 +15,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-MODERN = ROOT / "tools/art/pictures"
+WAITING = ROOT / "tools/art/pictures"
 CLASSIC = ROOT / "micropolis-foundation/src/main/resources/game-images"
+MODERN = CLASSIC / "modern"
 TILES_RC = ROOT / "micropolis-foundation/src/main/resources/graphics/tiles.rc"
 OUT = ROOT / "build/art"
 TILE = 32
@@ -28,6 +29,11 @@ NIGHT = (0.35, 0.40, 0.62)
 MINI_TILE = 3
 HOUSES = 249
 FIRST_ROAD, LIGHT_TRAFFIC, HEAVY_TRAFFIC = 64, 80, 144
+
+
+def modern_picture(name):
+    """Where the modern picture of this name lies: in the game, or among those that wait for their group."""
+    return MODERN / name if (MODERN / name).exists() else WAITING / name
 
 
 class Tiles:
@@ -43,7 +49,7 @@ class Tiles:
 
     def sheet(self, name):
         if name not in self.sheets:
-            path = MODERN / "tiles" / f"{name}.png"
+            path = modern_picture(f"tiles/{name}.png")
             if self.modern and path.exists():
                 self.sheets[name] = Image.open(path).convert("RGBA")
             else:
@@ -52,7 +58,7 @@ class Tiles:
         return self.sheets[name]
 
     def sprite(self, name):
-        path = MODERN / "sprites" / f"{name}.png"
+        path = modern_picture(f"sprites/{name}.png")
         if self.modern:
             return Image.open(path).convert("RGBA") if path.exists() else None
         classic = Image.open(CLASSIC / "sprites" / f"{name}.png").convert("RGBA")

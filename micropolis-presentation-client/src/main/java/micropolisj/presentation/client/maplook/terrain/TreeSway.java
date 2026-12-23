@@ -13,7 +13,7 @@ public final class TreeSway {
   /** The surface of a tile with trees, in the blue byte of the picture of tile numbers. */
   public static final int SURFACE = WaterShimmer.FLOOD + 1;
 
-  /** The largest shift of a crown, in pixels of the tile pictures, at the top of a tile. */
+  /** The largest shift of a crown, in sixteenths of a tile, in the middle of its height. */
   public static final float MAX_SHIFT = 0.6f;
 
   /** The length of the wave that runs over the map, in tiles. */
@@ -21,14 +21,18 @@ public final class TreeSway {
 
   private TreeSway() {}
 
-  /** Whether the tile {@code cell} (flags are ignored) shows woods. */
+  /** Whether the tile {@code cell} (flags are ignored) shows woods or a park of one tile. */
   public static boolean isTree(int cell) {
     int tile = cell & TileConstants.NUMBER_MASK;
     return tile >= TileConstants.WOODS_LOW && tile <= TileConstants.WOODS5;
   }
 
-  /** The surface of the tile {@code cell}: {@link #SURFACE} for woods, else none. */
+  /**
+   * The surface of the tile {@code cell}: {@link #SURFACE} for the woods of the map, else none. The
+   * parks of a single tile stand still, because a bench and a pond would sway with their trees.
+   */
   public static int surfaceOf(int cell) {
-    return isTree(cell) ? SURFACE : WaterShimmer.NONE;
+    boolean isPark = (cell & TileConstants.NUMBER_MASK) >= TileConstants.WOODS2;
+    return isTree(cell) && !isPark ? SURFACE : WaterShimmer.NONE;
   }
 }

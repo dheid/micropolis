@@ -26,8 +26,7 @@ picture can overlap the tile behind it.
 
 **32 pixels per tile**, for tiles and sprites; icons keep the size of the classic ones. 32 is the largest zoom level
 (`ZoomLevels`), so the closest view shows every pixel as it was drawn, and 16 and 8 are exact halves and quarters. A
-picture is drawn at 32, never enlarged from 16. The game cannot show tiles of this size before
-[#230](https://github.com/dheid/micropolis/issues/230).
+picture is drawn at 32, never enlarged from 16.
 
 ## Palette
 
@@ -58,6 +57,16 @@ in the wrong place:
   night a lit window. There is no picture for the night.
 
 ![The city at night: the same pictures with the night tint](images/art-direction-night.png)
+
+## Shores and woods
+
+The map has no piece for an inner corner, so the edge pieces are drawn to meet there:
+
+- **Shores** draw back to the land at both ends, so only a step of about 2 pixels is left where two ends meet open water.
+- **Trees reach into a neighbor only in the middle of a side**, with the same tree on both sides (`ON_SIDE` in
+  [`terrain.px.js`](../tools/art/terrain.px.js)); all others stay inside their tile. So no crown is cut, and the swaying
+  trees move in one piece.
+- **The four parks of one tile are laid out**, not natural ground: they neither sway nor bend with the soft borders.
 
 ## What the pictures tell
 
@@ -120,7 +129,7 @@ dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup 
 [`tools/draw_modern.py`](../tools/draw_modern.py).
 
 ```bash
-python3 tools/draw_modern.py                    # draws everything into tools/art/pictures/
+python3 tools/draw_modern.py                    # draws every picture where it lies
 python3 tools/draw_modern.py --check            # whether the committed pictures are those of the art files
 python3 tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
 python3 tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
@@ -134,8 +143,9 @@ python3 tools/modern_city.py                    # an example city by day, at nig
 | `public.px.js`, `city.px.js`                | public buildings and power plants; their sheets and the animations         |
 | `sprites.px.js`, `icons.px.js`              | everything that moves; the tool icons                                      |
 
-A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. The pictures stay in
-`tools/art/pictures/` until #230 lets the game draw them; then `OUTPUT` in `draw_modern.py` becomes `game-images/modern/`.
+A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. The pictures the game
+shows lie in `game-images/modern/`; those of the groups that are not in the game yet (#233 to #236) wait in
+`tools/art/pictures/`. `draw_modern.py` writes and checks a picture where it lies.
 
 **License**: every picture is an original work of the Micropolis contributors under GPL-3.0. Nothing is taken or traced
 from another game or from the web; `image()` and `trace` of pxl are only for pictures this repository drew itself. A

@@ -135,7 +135,7 @@ Tests that count tiles or list tools change too: `ModernTileNumberTest`, `TileFr
 
 1. Draw it in its art file in [`tools/art/`](../tools/art/) as [ART_DIRECTION.md](ART_DIRECTION.md) describes.
 2. Put the picture into `game-images/modern/<tiles|sprites|icons>/` under the name of the classic file: tile sheets and
-   sprites twice as wide and high (or as large), icons as large as the classic one.
+   sprites twice as wide and high, icons as large as the classic one.
 3. Remove its line from `micropolis-foundation/src/test/resources/modern-set-missing.txt`.
 4. Add a row for `modern/<folder>/<file>` to
    [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md) that names the art file.

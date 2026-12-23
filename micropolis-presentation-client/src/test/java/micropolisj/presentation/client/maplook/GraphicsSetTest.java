@@ -28,8 +28,8 @@ class GraphicsSetTest {
   }
 
   @Test
-  void drawsTheModernTilesWithSixteenPixels() {
-    assertThat(GraphicsSet.modern().tileSize()).isEqualTo(16);
+  void drawsTheModernTilesWithThirtyTwoPixels() {
+    assertThat(GraphicsSet.modern().tileSize()).isEqualTo(32);
   }
 
   @ParameterizedTest

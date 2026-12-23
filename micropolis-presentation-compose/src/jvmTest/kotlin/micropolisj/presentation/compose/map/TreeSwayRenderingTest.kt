@@ -63,6 +63,15 @@ class TreeSwayRenderingTest {
   }
 
   @Test
+  fun `the top row of a forest tile stays, so that no crown tears at the border`() {
+    val layer = layer()
+    val first = region(pixels(layer), FOREST_COLUMN, 0 until 1)
+
+    assertThat(region(pixels(layer, QUARTER_CYCLE_LOOPS), FOREST_COLUMN, 0 until 1))
+      .isEqualTo(first)
+  }
+
+  @Test
   fun `a road beside the forest stays`() {
     val layer = layer()
     val first = region(pixels(layer), ROAD_COLUMN, 0 until TILE)

@@ -17,7 +17,7 @@ public record GraphicsSet(String folder, int tileSize) {
   private static final int FINE_TILE = 32;
   private static final String ROOT = "/game-images/";
   private static final GraphicsSet CLASSIC = new GraphicsSet("", CLASSIC_TILE);
-  private static final GraphicsSet MODERN = new GraphicsSet("modern", CLASSIC_TILE);
+  private static final GraphicsSet MODERN = new GraphicsSet("modern", FINE_TILE);
 
   /** Checks the tile size, because the map can only draw these two. */
   public GraphicsSet {

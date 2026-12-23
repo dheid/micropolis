@@ -43,7 +43,7 @@ class ModernSetCoverageTest {
   }
 
   @Test
-  void drawsModernPicturesInTheClassicSizeOrTiles32PixelsWide() {
+  void drawsTilesAndSpritesTwiceAsLargeAsTheClassicOnesAndIconsAsLarge() {
     assertThat(picturesBelow(MODERN).stream().filter(name -> !hasUsableSize(name)))
         .as("modern pictures of a wrong size or without a classic picture")
         .isEmpty();
@@ -80,10 +80,9 @@ class ModernSetCoverageTest {
       return false;
     }
     Dimension size = sizeOf(classic);
-    Dimension modern = sizeOf(MODERN.resolve(name));
-    return modern.equals(size)
-        || (!name.startsWith(ICONS)
-            && modern.equals(new Dimension(2 * size.width, 2 * size.height)));
+    int factor = name.startsWith(ICONS) ? 1 : 2;
+    return sizeOf(MODERN.resolve(name))
+        .equals(new Dimension(factor * size.width, factor * size.height));
   }
 
   private static List<String> picturesBelow(Path folder) {

@@ -4,12 +4,12 @@
 Setup:   git clone https://github.com/uilianks/pxl.git build/pxl
          git -C build/pxl checkout c1bea5c20e8ed6c0dadaf59a9a1dee3797afce8e
          python3 -m pip install -r tools/requirements.txt
-Draw:    python3 tools/draw_modern.py                    (writes tools/art/pictures/)
+Draw:    python3 tools/draw_modern.py                    (writes every picture where it lies)
 Check:   python3 tools/draw_modern.py --check            (exit 1 if a committed picture differs)
 Preview: python3 tools/draw_modern.py --preview roads    (beside the classic picture, in build/art/preview/)
 
-PXL_HOME names another checkout of pxl. The pictures stay in tools/art/pictures/ until the renderer can draw tiles of 32
-pixels (#230); then OUTPUT becomes game-images/modern/ of the foundation module.
+PXL_HOME names another checkout of pxl. A picture that the game shows lies in game-images/modern/ of the foundation
+module, one that waits for its group (#233 to #236) in tools/art/pictures/; #236 removes that second place.
 """
 
 import argparse
@@ -24,8 +24,9 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "tools/art"
 BUILD = ROOT / "build/art"
-OUTPUT = ART / "pictures"
+WAITING = ART / "pictures"
 CLASSIC = ROOT / "micropolis-foundation/src/main/resources/game-images"
+MODERN = CLASSIC / "modern"
 PXL = Path(os.environ.get("PXL_HOME", ROOT / "build/pxl")) / "bin/pxl.js"
 KINDS = ("tiles", "sprites", "icons")
 
@@ -78,8 +79,13 @@ def same(first, second):
     return one.size == two.size and ImageChops.difference(one, two).getbbox(alpha_only=False) is None
 
 
+def place_of(name):
+    """Where a picture is kept: in the modern set once the game shows it, until then among the waiting ones."""
+    return MODERN / name if (MODERN / name).exists() else WAITING / name
+
+
 def check(built):
-    stale = [name for name, path in built.items() if not (OUTPUT / name).exists() or not same(path, OUTPUT / name)]
+    stale = [name for name, path in built.items() if not place_of(name).exists() or not same(path, place_of(name))]
     for name in stale:
         print(f"{name} is not what its art file draws")
     return 1 if stale else 0
@@ -87,10 +93,10 @@ def check(built):
 
 def write(built):
     for name, path in built.items():
-        target = OUTPUT / name
+        target = place_of(name)
         target.parent.mkdir(parents=True, exist_ok=True)
         Image.open(path).convert("RGBA").save(target, optimize=True)
-    print(f"wrote {len(built)} pictures to {OUTPUT.relative_to(ROOT)}")
+    print(f"wrote {len(built)} pictures")
 
 
 def preview(built, names):

@@ -15,8 +15,7 @@ class GroundVariationTest {
         TileConstants.REDGE,
         TileConstants.CHANNEL,
         TileConstants.WOODS_LOW,
-        TileConstants.WOODS,
-        TileConstants.WOODS5
+        TileConstants.WOODS
       })
   void landWoodsAndWaterAreNaturalGround(int cell) {
     assertThat(GroundVariation.isNaturalGround(cell)).isTrue();
@@ -25,6 +24,12 @@ class GroundVariationTest {
   @ParameterizedTest
   @ValueSource(ints = {TileConstants.RUBBLE, TileConstants.FLOOD, TileConstants.BRWH, 240, 423})
   void rubbleFloodRoadsAndHousesAreNot(int cell) {
+    assertThat(GroundVariation.isNaturalGround(cell)).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {TileConstants.WOODS2, TileConstants.WOODS5})
+  void aParkIsBuiltAndNotNatural(int cell) {
     assertThat(GroundVariation.isNaturalGround(cell)).isFalse();
   }
 
