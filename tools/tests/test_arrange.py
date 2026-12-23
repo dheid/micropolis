@@ -42,6 +42,12 @@ def test_plays_a_pattern_on_the_notes_of_the_chord() -> None:
     assert high == low + 12
 
 
+def test_lets_the_notes_of_a_slow_gear_ring_until_the_chord_changes() -> None:
+    score = song("G C")
+    Band(score, {}).gears("keys", 0, "0-----1-", 60, held=1.5)
+    assert [length for _, _, length, _ in score.written()] == [1.5, 0.5]
+
+
 def test_leaves_out_a_tone_that_rubs_against_the_melody() -> None:
     score = song("Cmaj7")
     Band(score, {"A": "C5 4"}).gears("marimba", 0, "012", 60)

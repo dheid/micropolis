@@ -13,6 +13,7 @@ RANGE = 17  # semitones in which the notes of a chord lie
 WIDEST_VOICING = 15  # semitones
 RUBS = (1, 13)  # semitones between two voices of a chord
 ROLL = 0.006  # beats between the notes of a struck chord
+SHORT = 0.24  # beats that a note of the gears is held
 ACCENTS = (80, 60, 68, 64)  # velocities of the sixteenths of a beat
 
 # section: part: patterns as in score.steps() for bars that come in turn
@@ -73,11 +74,14 @@ class Band:
                     start = bar * BEATS + beat + finger * ROLL
                     self._score.note(part, Stroke(start, held, note, velocity), 0.004)
 
-    def gears(self, part: str, bar: int, pattern: str, bottom: int) -> None:
+    def gears(
+        self, part: str, bar: int, pattern: str, bottom: int, held: float = SHORT
+    ) -> None:
         """Sixteenths that turn over the notes of the chord.
 
         A digit counts these notes from the lowest one upwards, over three octaves;
         everything else is a rest. Two parts that play in each other's rests interlock.
+        The notes are held for so many beats, but not into the next chord.
         """
         for chord in self._voiced(bottom)[bar]:
             ladder = [note + up for up in (0, 12, 24) for note in chord.notes]
@@ -86,7 +90,8 @@ class Band:
                     start = bar * BEATS + step / 4
                     note = ladder[int(sign)]
                     velocity = ACCENTS[step % 4]
-                    self._score.note(part, Stroke(start, 0.24, note, velocity), 0.002)
+                    length = min(held, chord.end - step / 4)
+                    self._score.note(part, Stroke(start, length, note, velocity), 0.002)
 
     def bass(
         self, bar: int, rhythm: Sequence[Hit], above: Sequence[int], bottom: int
