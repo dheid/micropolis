@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+// The days of the releases come from the changelog, which release-please writes.
+import changelog from '../../../CHANGELOG.md?raw';
+import { formatDate, newsArchive } from '../lib/news.mjs';
+import { latestRelease } from '../lib/release.mjs';
+
+const release = await latestRelease();
+const entries = newsArchive(release.version, changelog);
+---
+
+<Page title="News" description="What was new for players in every released version of Micropolis, the newest first.">
+  <p>What changed for players, release by release, the newest first.</p>
+
+  {
+    entries.map(({ version, title, points, date, notes }) => (
+      <section class="news-entry" aria-labelledby={`v${version}`}>
+        <h2 id={`v${version}`}>
+          <span class="eyebrow">Version {version}</span> {title}
+        </h2>
+        {date && <p class="news-date">Released <time datetime={date}>{formatDate(date)}</time></p>}
+        <ul class="notes">
+          {points.map(({ benefit, text }) => <li><strong>{benefit}:</strong> {text}</li>)}
+        </ul>
+        {notes && (
+          <p>
+            <a href={notes.href}>{notes.isChangelog ? 'Technical changes' : 'Technical release notes'} for {version}</a>
+          </p>
+        )}
+      </section>
+    ))
+  }
+</Page>
