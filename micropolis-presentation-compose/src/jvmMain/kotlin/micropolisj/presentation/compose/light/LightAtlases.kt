@@ -17,7 +17,7 @@ import micropolisj.presentation.client.maplook.light.DayLight
 import micropolisj.presentation.client.maplook.light.DayPhase
 import micropolisj.presentation.client.maplook.light.LightMix
 import micropolisj.presentation.compose.TileSheets
-import micropolisj.presentation.compose.map.TileAtlas
+import micropolisj.presentation.compose.map.tile.TileAtlas
 
 /**
  * The tiles of the game in the light of each phase of the day. Each atlas is built once, by the

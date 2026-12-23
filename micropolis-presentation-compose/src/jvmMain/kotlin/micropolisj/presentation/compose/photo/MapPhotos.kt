@@ -8,7 +8,6 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.photo.PhotoArea
 import micropolisj.presentation.client.photo.PhotoFrame
 import micropolisj.presentation.client.photo.PhotoSource
-import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.LocalGpuRendering
@@ -55,7 +54,7 @@ internal class MapPhotos(
     val tile = frame.scale.factor * PhotoFrame.TILE_PIXELS
     val city = state.city
     // its own layer: the one of the window follows the city and must stay as it is
-    val layer = MapLayer(city, state.motion, TileFrames.load(), TileSheets(), state.tint)
+    val layer = MapLayer(city, state.motion, TileFrames.load(), state.sheets, state.tint)
     try {
       layer.showTowers(state.turningRotors && !state.isMotionReduced)
       val tiles = city.tiles()

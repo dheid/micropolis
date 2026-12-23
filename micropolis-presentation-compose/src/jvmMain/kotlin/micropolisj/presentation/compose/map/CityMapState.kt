@@ -21,6 +21,7 @@ import micropolisj.presentation.client.map.MapView
 import micropolisj.presentation.client.maplook.FireworkShow
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.NightTint
+import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.effect.CityMood
@@ -58,6 +59,8 @@ import micropolisj.presentation.compose.effect.glowEffect
 import micropolisj.presentation.compose.effect.tiltShiftEffect
 import micropolisj.presentation.compose.motion.FrameCountingSource
 import micropolisj.presentation.compose.motion.HeatHazeEffect
+import micropolisj.presentation.compose.motion.PlantPicture
+import micropolisj.presentation.compose.motion.RotorImages
 
 /**
  * The large map of [city] as the composable [CityMap] shows it: the part shown ([view]), what moves
@@ -227,7 +230,12 @@ constructor(
     get() = shownPictures
 
   private fun picturesOf(set: GraphicsSet): MapPictures =
-    MapPictures(SpriteImages(set), GhostTiles(frames, TileSheets(set)))
+    MapPictures(
+      SpriteImages(set),
+      GhostTiles(frames, TileSheets(set)),
+      rotors = RotorImages(set),
+      plant = PlantPicture(set),
+    )
 
   /** The particles that lie over the map; none are drawn without one. */
   public var particles: ParticleSource? by mutableStateOf(null)
@@ -338,7 +346,7 @@ constructor(
     val sources =
       listOfNotNull(
         particles,
-        chimneys.takeIf { chimneySmoke && gpu },
+        smokeSource.takeIf { chimneySmoke && gpu },
         sparks.takeIf { fireLight && gpu },
         trails.takeIf { spriteTrails && gpu },
         birds.takeIf { wildlife && gpu },
@@ -350,6 +358,32 @@ constructor(
       )
     return if (sources.size > 1) ParticleMix(sources) else sources.firstOrNull()
   }
+
+  /**
+   * Asked while the modern map is drawn, for the chimneys where the moving smoke shows, which get
+   * no still plume: those the smoke serves in this view while it runs, and those with a puff still
+   * in the air.
+   */
+  internal fun movingSmoke(gpu: Boolean): () -> (Int, Int) -> Boolean = {
+    if (chimneySmoke && gpu && !isMotionReduced) {
+      chimneys.takeStock(particlesRunning)
+      chimneys::smokesAt
+    } else {
+      NO_MOVING_SMOKE
+    }
+  }
+
+  /** How often the smoke of a chimney left behind ended, which draws the still plumes again. */
+  internal var smokeTrailsEnded: Int by mutableIntStateOf(0)
+    private set
+
+  private val smokeSource by lazy {
+    FrameCountingSource(chimneys) { smokeTrailsEnded = chimneys.trailsEnded }
+  }
+
+  /** How often the date changed on a map with still plumes, which draws them again. */
+  internal var plumeDates: Int by mutableIntStateOf(0)
+    private set
 
   /**
    * Whether the borders between land, woods and water wander instead of following the grid of
@@ -410,6 +444,10 @@ constructor(
 
   /** Tells the map that the date of the city changed, which is when a zone may have got power. */
   public fun showDate() {
+    // a factory loses its power without a new tile, which its still plume would not see
+    if (StillPlume.belongsTo(graphics)) {
+      plumeDates++
+    }
     // a zone gets its power without a new tile, which the light picture would not see
     if (nightLights) {
       layer?.lights?.markAll()

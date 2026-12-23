@@ -159,6 +159,10 @@ public final class TileConstants {
   // numbers up to 1151 are free for its bridges and crossings
   public static final char WIDE_ROADS = 1120;
   public static final char LAST_WIDE_ROAD = 1130;
+  // the ends of woods for which the original has no piece (graphics/drawn_tiles.rc): only the maps
+  // of the modern mode draw them (maplook.terrain.WoodEdges); the simulation has no such tile
+  public static final char WOOD_ENDS = 1160;
+  public static final char LAST_WOOD_END = 1173;
   private static final char FIRSTRIVEDGE = 5;
   private static final char LASTRIVEDGE = 20;
   private static final char LASTRUBBLE = 47;

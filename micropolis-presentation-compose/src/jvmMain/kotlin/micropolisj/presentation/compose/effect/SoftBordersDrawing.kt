@@ -2,7 +2,6 @@ package micropolisj.presentation.compose.effect
 
 import micropolisj.presentation.client.maplook.terrain.SoftBorders
 import micropolisj.presentation.compose.map.MapLayer
-import micropolisj.presentation.compose.map.SHEET_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -29,9 +28,10 @@ internal fun bindSoftBorders(
     } else {
       unused
     }
+  val tile = layer.atlas.tileSize
   builder.child("soft", mask)
   builder.uniform("softBorders", if (bent) 1f else 0f)
-  builder.uniform("softShift", SoftBorders.MAX_SHIFT * SHEET_TILE)
-  builder.uniform("softWave", SoftBorders.WAVE_TILES * SHEET_TILE)
-  builder.uniform("softBlend", SoftBorders.BLEND * SHEET_TILE)
+  builder.uniform("softShift", SoftBorders.MAX_SHIFT * tile)
+  builder.uniform("softWave", SoftBorders.WAVE_TILES * tile)
+  builder.uniform("softBlend", SoftBorders.BLEND * tile)
 }

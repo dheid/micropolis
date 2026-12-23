@@ -15,8 +15,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-MODERN = ROOT / "tools/art/pictures"
 CLASSIC = ROOT / "micropolis-foundation/src/main/resources/game-images"
+MODERN = CLASSIC / "modern"
 TILES_RC = ROOT / "micropolis-foundation/src/main/resources/graphics/tiles.rc"
 OUT = ROOT / "build/art"
 TILE = 32

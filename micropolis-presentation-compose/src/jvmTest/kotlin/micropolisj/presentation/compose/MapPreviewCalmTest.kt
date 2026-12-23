@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileView
+import micropolisj.presentation.client.maplook.GraphicsSet
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -45,7 +46,7 @@ class MapPreviewCalmTest {
 
   @Test
   fun previewShowsAForestAsACalmArea() {
-    val range = rangeOfGreen(PREVIEW) { MapPreview(Forest) }
+    val range = rangeOfGreen(PREVIEW) { MapPreview(Forest, GraphicsSet.classic()) }
 
     assertThat(range).isLessThan(CALM)
   }
@@ -53,7 +54,9 @@ class MapPreviewCalmTest {
   @Test
   fun thumbnailShowsAForestAsACalmArea() {
     val range =
-      rangeOfGreen(THUMBNAIL) { Box(Modifier.size(THUMBNAIL.dp)) { MapThumbnail(Forest) } }
+      rangeOfGreen(THUMBNAIL) {
+        Box(Modifier.size(THUMBNAIL.dp)) { MapThumbnail(Forest, GraphicsSet.classic()) }
+      }
 
     assertThat(range).isLessThan(CALM)
   }

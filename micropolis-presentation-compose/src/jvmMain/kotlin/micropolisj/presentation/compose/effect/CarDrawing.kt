@@ -12,19 +12,24 @@ import micropolisj.presentation.client.maplook.TrafficFlow
 /** The edge of a tile in the classic pixels that a car is drawn in. */
 private const val CLASSIC_TILE = 16f
 
+/** The edge of a tile in the pixels that a car with a roof is drawn in. */
+private const val FINE_TILE = 32f
+
 /**
  * Draws [cars] on a map of tiles [tileSize] large, [night] lit, a row shaken by [rowOffset] moving
- * with its cars. One rectangle at a time and not in a `RectBatch`, whose corners have no
- * anti-aliasing: a car would jump and change its size at most zooms. One sink serves all cars, so
- * that a frame makes no object for each.
+ * with its cars. With [roofed] the cars are shaped as the painted ones of the modern mode. One
+ * rectangle at a time and not in a `RectBatch`, whose corners have no anti-aliasing: a car would
+ * jump and change its size at most zooms. One sink serves all cars, so that a frame makes no object
+ * for each.
  */
 internal fun DrawScope.drawCars(
   cars: TrafficFlow,
   tileSize: Int,
   night: Boolean,
+  roofed: Boolean,
   rowOffset: (Int) -> Int,
 ) {
-  val toMap = tileSize / CLASSIC_TILE
+  val toMap = tileSize / if (roofed) FINE_TILE else CLASSIC_TILE
   scale(toMap, pivot = Offset.Zero) {
     var shake = 0f
     val pixels = PixelSink { left, top, width, height, argb ->
@@ -36,7 +41,11 @@ internal fun DrawScope.drawCars(
     }
     cars.forEach { x, y, heading, color ->
       shake = rowOffset(y.toInt()) / toMap
-      CarPicture.draw(x, y, heading, color, night, pixels)
+      if (roofed) {
+        CarPicture.drawRoofed(x, y, heading, color, night, pixels)
+      } else {
+        CarPicture.draw(x, y, heading, color, night, pixels)
+      }
     }
   }
 }

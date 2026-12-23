@@ -43,13 +43,21 @@ public final class StadiumFlashes implements ParticleSource {
   /** How many images the loop of the football game has. */
   private static final int GAME_IMAGES = 8;
 
-  /** The stands of a stadium reach this many tiles left of the football tile and 1 above it. */
-  private static final int STANDS_LEFT = 2;
+  /**
+   * The middle of the field, in tiles from the upper left corner of the football tile, in the
+   * modern picture of the stadium; left of the stands it has a garden.
+   */
+  private static final float FIELD_MIDDLE_X = 0.5f;
 
-  private static final int STANDS_TOP = 1;
+  private static final float FIELD_MIDDLE_Y = 0.875f;
 
-  /** The stands are as wide and as high as a stadium, in tiles. */
-  private static final int STANDS_TILES = 4;
+  /** The ring of the stands is this far from the middle of the field at the least, in tiles. */
+  private static final float STANDS_ACROSS = 1.03f;
+
+  private static final float STANDS_DOWN = 1.28f;
+
+  /** How much farther out the last row of the stands is than the first one. */
+  private static final float STANDS_DEPTH = 0.2f;
 
   private static final float CHANCE = 0.75f;
   private static final float SIXTEENTHS = 16f;
@@ -133,8 +141,11 @@ public final class StadiumFlashes implements ParticleSource {
     long before = (elapsed + phase) / SLOT_MILLIS;
     long after = (elapsed + millis + phase) / SLOT_MILLIS;
     if (after > before && random.nextFloat() < CHANCE) {
-      flashX[flashCount] = column - STANDS_LEFT + random.nextFloat() * STANDS_TILES;
-      flashY[flashCount] = row - STANDS_TOP + random.nextFloat() * STANDS_TILES;
+      double angle = 2 * Math.PI * random.nextFloat();
+      float out = 1 + STANDS_DEPTH * random.nextFloat();
+      flashX[flashCount] =
+          column + FIELD_MIDDLE_X + STANDS_ACROSS * out * (float) StrictMath.cos(angle);
+      flashY[flashCount] = row + FIELD_MIDDLE_Y + STANDS_DOWN * out * (float) StrictMath.sin(angle);
       flashCount++;
     }
   }

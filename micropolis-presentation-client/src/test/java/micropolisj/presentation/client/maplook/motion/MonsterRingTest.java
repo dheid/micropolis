@@ -40,7 +40,7 @@ class MonsterRingTest {
 
   private float distanceToStep(Puff dot) {
     float stepX = (100 + STEP) / 16f;
-    float stepY = 160 / 16f;
+    float stepY = (160 + 7) / 16f;
     return (float) Math.hypot(world.tileX(dot) - stepX, world.tileY(dot) - stepY);
   }
 }

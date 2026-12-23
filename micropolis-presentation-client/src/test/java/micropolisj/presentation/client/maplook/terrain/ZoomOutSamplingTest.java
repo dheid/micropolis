@@ -33,6 +33,18 @@ class ZoomOutSamplingTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"32,32,1", "24,32,2", "16,32,2", "12,32,4", "8,32,4", "16,16,1", "8,16,2"})
+  void readsMorePointsFromAFinerPicture(double tileSize, int pictureTile, int samples) {
+    assertThat(ZoomOutSampling.samplesPerAxis(tileSize, pictureTile)).isEqualTo(samples);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"64,32,32", "32,32,32", "24,32,24", "17.6,32,17", "7.9999,32,8", "0.4,32,1"})
+  void copiesNoMorePixelsThanTheScreenShows(double tileSize, int pictureTile, int copy) {
+    assertThat(ZoomOutSampling.copyTile(tileSize, pictureTile)).isEqualTo(copy);
+  }
+
+  @ParameterizedTest
   @ValueSource(doubles = {0, -1, Double.NaN})
   void refusesATileWithoutSize(double tileSize) {
     assertThatThrownBy(() -> ZoomOutSampling.samplesPerAxis(tileSize))

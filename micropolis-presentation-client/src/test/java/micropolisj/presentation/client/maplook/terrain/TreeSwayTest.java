@@ -41,7 +41,7 @@ class TreeSwayTest {
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {TileConstants.WOODS, TileConstants.WOODS5})
+  @ValueSource(ints = {TileConstants.WOODS_LOW, TileConstants.WOODS_HIGH})
   void aForestTileHasTheSwayingSurface(int cell) {
     assertThat(TreeSway.surfaceOf(cell)).isEqualTo(TreeSway.SURFACE);
   }
@@ -49,6 +49,12 @@ class TreeSwayTest {
   @ParameterizedTest
   @ValueSource(ints = {TileConstants.RIVER, TileConstants.ROADBASE})
   void otherTilesHaveNoSurface(int cell) {
+    assertThat(TreeSway.surfaceOf(cell)).isEqualTo(WaterShimmer.NONE);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {TileConstants.WOODS2, TileConstants.WOODS5})
+  void aParkStandsStillWithItsPondAndItsBench(int cell) {
     assertThat(TreeSway.surfaceOf(cell)).isEqualTo(WaterShimmer.NONE);
   }
 

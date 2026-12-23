@@ -41,6 +41,13 @@ class ChimneySmokeSettlingTest {
   }
 
   @Test
+  void isNotSettledWhileAPoweredFactoryWithoutASmokeLoopIsInView() {
+    map.set(5, 5, 634).power(5, 5).set(6, 4, 632);
+
+    assertThat(smoke.isSettled()).isFalse();
+  }
+
+  @Test
   void isNotSettledWhileAPuffLivesAfterTheChimneyIsGone() {
     map.set(5, 5, COAL_SMOKE);
     smoke.advance(ChimneySmoke.PUFF_MILLIS);

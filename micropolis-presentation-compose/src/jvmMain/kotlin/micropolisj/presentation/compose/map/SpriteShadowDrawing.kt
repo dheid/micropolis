@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
+import micropolisj.presentation.compose.GamePicture
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -28,8 +29,8 @@ import org.jetbrains.skia.RuntimeShaderBuilder
 /** A dark blue instead of black, 40 % opaque. */
 private val SHADOW_COLOR = Color(0x66101828)
 
-/** The soft shadow is blurred by a picture pixel for every so many units of height. */
-private const val UNITS_PER_BLURRED_PIXEL = 4f
+/** The soft shadow is blurred by a sixteenth of a tile for every so many units of height. */
+private const val HEIGHT_PER_BLURRED_UNIT = 4f
 
 /** At this height the soft shadow would have faded away. */
 private const val VANISHING_ALTITUDE = 40f
@@ -63,11 +64,12 @@ internal fun DrawScope.drawSpriteShadows(
     val image = images.frame(sprite.kind, pose.frame() - 1) ?: continue
     val shift = mapPixels(altitude, tile)
     val area = spriteArea(sprite, pose, image, tile).translate(shift, shift)
+    val shown = image.shownAt(onScreen(tile))
     turned(pose.turnDegrees(), area) {
       if (shadow == SpriteShadow.SOFT) {
-        drawSoftShadow(image, area, altitude)
+        drawSoftShadow(shown, area, altitude)
       } else {
-        drawHardShadow(image, area, scaling, isTurned = pose.turnDegrees() != 0f)
+        drawHardShadow(shown.image, area, scaling, isTurned = pose.turnDegrees() != 0f)
       }
     }
   }
@@ -102,8 +104,10 @@ private fun DrawScope.drawHardShadow(
 }
 
 // the picture of the sprite, blurred into [area] and beyond it by the radius of the blur
-private fun DrawScope.drawSoftShadow(image: ImageBitmap, area: IntRect, altitude: Float) {
-  val radius = altitude / UNITS_PER_BLURRED_PIXEL
+private fun DrawScope.drawSoftShadow(picture: GamePicture, area: IntRect, altitude: Float) {
+  val image = picture.image
+  // the shader counts in the pixels of the picture
+  val radius = altitude / HEIGHT_PER_BLURRED_UNIT * picture.tileSize / UNITS_PER_TILE
   val scale = area.width.toFloat() / image.width
   val alpha = SHADOW_COLOR.alpha * (1 - altitude / VANISHING_ALTITUDE)
   val builder = RuntimeShaderBuilder(softShadow)

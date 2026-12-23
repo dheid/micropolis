@@ -2,6 +2,7 @@ package micropolisj.presentation.client.setting;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.setting.GameMode;
 
 /** The effects of the map that belong to no building. */
 @Getter
@@ -59,11 +60,18 @@ public enum MapEffect implements EffectSwitch {
   BUILD_FEEDBACK("build_feedback", GpuUse.REQUIRED, /* animates= */ true),
   /** Little sparkles rise when a zone grows, a gray puff when it declines (#1217). */
   GROWTH_SPARKLES("growth_sparkles", GpuUse.REQUIRED, /* animates= */ true),
-  /** Tall buildings throw soft shadows onto their neighbors (#1208). */
+  /**
+   * Tall buildings throw soft shadows onto their neighbors (#1208), with the classic pictures only,
+   * as the {@link #CONTACT_SHADOWS}.
+   */
   BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tornado whirls debris, the monster stirs the ground and radioactive tiles glow (#1222). */
   DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true),
-  /** A soft shade at the foot of buildings and along the shores (#1241). */
+  /**
+   * A soft shade at the foot of buildings and along the shores (#1241), with the classic pictures
+   * only: the modern ones show a whole lot with lawn or paving and shadows of their own, so a shade
+   * around the lot made it look like a floating plate.
+   */
   CONTACT_SHADOWS("contact_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tool preview glows and pulses; it stands still at full strength (#1218). */
   PREVIEW_GLOW("preview_glow", GpuUse.REQUIRED, /* animates= */ false),
@@ -126,4 +134,9 @@ public enum MapEffect implements EffectSwitch {
   private final String key;
   private final GpuUse gpuUse;
   private final boolean animates;
+
+  @Override
+  public GameMode getMode() {
+    return this == BUILDING_SHADOWS || this == CONTACT_SHADOWS ? GameMode.CLASSIC : GameMode.MODERN;
+  }
 }

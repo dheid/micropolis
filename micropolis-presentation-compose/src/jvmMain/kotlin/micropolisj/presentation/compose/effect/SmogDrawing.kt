@@ -8,8 +8,8 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.unit.IntSize
-import micropolisj.presentation.compose.map.SHEET_TILE
 import micropolisj.presentation.compose.map.SMOG_SHADER
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -40,7 +40,7 @@ internal fun DrawScope.drawSmogByShader(
   rows: Int,
   tileSize: Int,
 ) {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(smogEffect)
   builder.child(
     "haze",
@@ -48,10 +48,10 @@ internal fun DrawScope.drawSmogByShader(
   )
   builder.uniform(
     "cell",
-    columns * SHEET_TILE / smog.width.toFloat(),
-    rows * SHEET_TILE / smog.height.toFloat(),
+    columns * UNITS_PER_TILE / smog.width.toFloat(),
+    rows * UNITS_PER_TILE / smog.height.toFloat(),
   )
-  builder.uniform("grain", (SMOG_GRAIN_TILES * SHEET_TILE).toFloat())
+  builder.uniform("grain", (SMOG_GRAIN_TILES * UNITS_PER_TILE).toFloat())
   builder.uniform("thinnest", SMOG_THINNEST)
   val paint =
     Paint().apply {

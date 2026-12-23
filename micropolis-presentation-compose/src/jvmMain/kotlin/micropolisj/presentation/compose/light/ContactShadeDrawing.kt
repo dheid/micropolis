@@ -8,9 +8,9 @@ import micropolisj.presentation.client.maplook.light.ContactShade
 import micropolisj.presentation.client.maplook.light.TileHeights
 import micropolisj.presentation.compose.effect.bindSoftBorders
 import micropolisj.presentation.compose.map.MapLayer
-import micropolisj.presentation.compose.map.SHEET_TILE
-import micropolisj.presentation.compose.map.TileAtlas
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import micropolisj.presentation.compose.map.atlasShader
+import micropolisj.presentation.compose.map.bindAtlasSize
 import micropolisj.presentation.compose.map.bindNumbers
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
@@ -41,20 +41,27 @@ internal fun DrawScope.drawContactShadows(
   tileSize: Int,
   shadowLevel: Float,
 ) {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val pictured = layer.atlas.tileSize
+  // the shader counts in the pixels of the atlas
+  val s = tileSize / pictured.toFloat()
   val heights = layer.heights
   val builder = RuntimeShaderBuilder(contactShadeEffect)
   builder.child("ground", heights.steppedShader())
   val numbers = bindNumbers(builder, layer)
   builder.child("atlas", atlasShader(layer.atlas))
-  builder.uniform("mapSize", layer.image.width.toFloat(), layer.image.height.toFloat())
-  builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
+  bindAtlasSize(builder, layer)
   bindSoftBorders(builder, layer, bent, numbers)
   // without shadows the child is a placeholder that the shader does not read
   builder.child(
     "shadow",
     if (shadowLevel > 0f) {
-      buildingShadowShader(heights, shadowLevel, Matrix33.IDENTITY)
+      // which counts in sixteenths of a tile
+      val perUnit = pictured / UNITS_PER_TILE.toFloat()
+      buildingShadowShader(
+        heights,
+        shadowLevel,
+        Matrix33(perUnit, 0f, 0f, 0f, perUnit, 0f, 0f, 0f, 1f),
+      )
     } else {
       heights.steppedShader()
     },

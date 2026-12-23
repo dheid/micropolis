@@ -19,7 +19,11 @@ public fun loadGameImage(resource: String): ImageBitmap {
  * It fails if there is neither.
  */
 public fun loadGameImage(set: GraphicsSet, kind: String, file: String): ImageBitmap =
-  checkNotNull(findGameImage(set, kind, file)) { "No picture $kind/$file" }
+  loadGamePicture(set, kind, file).image
+
+/** Like [loadGameImage], with the resolution of the picture. */
+internal fun loadGamePicture(set: GraphicsSet, kind: String, file: String): GamePicture =
+  checkNotNull(findGamePicture(set, kind, file)) { "No picture $kind/$file" }
 
 /**
  * The icon at [resource] as the [set] has it, else the classic one. A picture outside of the icons
@@ -32,12 +36,12 @@ internal fun loadIcon(set: GraphicsSet, resource: String): ImageBitmap =
     loadGameImage(resource)
   }
 
-/** Like [loadGameImage], but none if neither the [set] nor the classic set has the picture. */
-internal fun findGameImage(set: GraphicsSet, kind: String, file: String): ImageBitmap? =
+/** Like [loadGamePicture], but none if neither the [set] nor the classic set has the picture. */
+internal fun findGamePicture(set: GraphicsSet, kind: String, file: String): GamePicture? =
   set
     .candidates(kind, file)
     .firstOrNull { GameImagesAnchor::class.java.getResource(it) != null }
-    ?.let(::loadGameImage)
+    ?.let { GamePicture(loadGameImage(it), set.tileSizeOf(it), set.isAveraged) }
 
 private const val ICONS = "/game-images/icons/"
 

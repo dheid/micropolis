@@ -60,10 +60,12 @@ import micropolisj.presentation.client.chalk.ChalkLine
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.PanelGlint
 import micropolisj.presentation.client.maplook.RotorSpin
 import micropolisj.presentation.client.maplook.RouteLine
 import micropolisj.presentation.client.maplook.StageLights
+import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.effect.HeatWatch
 import micropolisj.presentation.client.maplook.light.Altitude
@@ -352,6 +354,8 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
                 layer.lights.version
                 layer.windows.version
                 state.feedbackFrames
+                state.plumeDates
+                state.smokeTrailsEnded
               }
               MapGroup.MOVERS -> {
                 layer.spritesVersion
@@ -391,6 +395,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             rotorMillis::value,
             panelGlints,
             stageLights,
+            state.movingSmoke(gpu),
           )
         }
         MapParticles(
@@ -863,6 +868,7 @@ internal fun sceneOf(
   rotorMillis: () -> Int = { 0 },
   panelGlints: PanelGlints? = null,
   stageLights: StageLightSweep? = null,
+  movingSmoke: () -> (Int, Int) -> Boolean = { NO_MOVING_SMOKE },
 ): MapScene {
   val shown = view.value
   return MapScene(
@@ -931,6 +937,9 @@ internal fun sceneOf(
     rotorClock = rotorMillis,
     panelGlints = panelGlints,
     stageLights = stageLights,
+    stillPlumes = StillPlume.belongsTo(state.graphics),
+    roofedCars = state.graphics == GraphicsSet.modern(),
+    movingSmoke = movingSmoke,
   )
 }
 

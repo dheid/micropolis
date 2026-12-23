@@ -62,7 +62,7 @@ for (let i = 0; i < 4; i++) {
   sprite(cells[13 + i], { w: T, h: T }, (c) => {
     parkGround(c); c.shade([19, 20, 11], 1); c.circ(15.5, 17, 12, "w"); c.circ(15.5, 17, 10, "!"); c.circ(15.5, 17.5, 9, "@"); c.ring(15.5, 17, 4 + i * 1.4, "Q"); c.circ(15.5, 15, 3, "v"); c.rect(14, 8, 4, 8, "w"); c.vline(17, 8, 8, "u"); c.rect(12, 7, 8, 2, "w")
     for (const s of [-1, 1]) for (let k = 0; k < 7; k++) { const t = k / 6, x = 15.5 + s * (1 + t * 7), y = 6 - Math.sin(t * 2.4) * 5 + t * 11; if ((k + i) % 4) c.px(Math.round(x), Math.round(y), "W") }
-    c.rect(15, 1 + (i % 2), 2, 6, "W"); flowers(c, 1, 27, 9, 4, "DKZ", 3, 0.4); flowers(c, 23, 27, 8, 4, "DKZ", 5, 0.4)
+    c.rect(15, 1 + (i >> 1), 2, 6, "W"); flowers(c, 1, 27, 9, 4, "DKZ", 3, 0.4); flowers(c, 23, 27, 8, 4, "DKZ", 5, 0.4)
   })
 }
 // the small explosion of a crash: a ball of fire, then rubble

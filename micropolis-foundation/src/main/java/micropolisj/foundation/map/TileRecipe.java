@@ -15,20 +15,35 @@ import java.util.Properties;
  */
 public final class TileRecipe {
   private static final String RESOURCE = "/graphics/tiles.rc";
+  private static final String DRAWN_ONLY = "/graphics/drawn_tiles.rc";
 
   private TileRecipe() {}
 
   /** Reads the recipe; every call returns a fresh copy. */
   public static Properties load() {
     Properties recipe = new Properties();
+    read(RESOURCE, recipe);
+    return recipe;
+  }
+
+  /**
+   * Reads the recipe and the tiles that only maps draw ({@code drawn_tiles.rc}). The simulation
+   * does not know those, so a city file cannot bring them into a city.
+   */
+  static Properties loadWithDrawnTiles() {
+    Properties recipe = load();
+    read(DRAWN_ONLY, recipe);
+    return recipe;
+  }
+
+  private static void read(String resource, Properties recipe) {
     try (Reader reader =
         new InputStreamReader(
-            checkNotNull(TileRecipe.class.getResourceAsStream(RESOURCE), RESOURCE),
+            checkNotNull(TileRecipe.class.getResourceAsStream(resource), resource),
             StandardCharsets.UTF_8)) {
       recipe.load(reader);
     } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read " + RESOURCE, e);
+      throw new UncheckedIOException("Cannot read " + resource, e);
     }
-    return recipe;
   }
 }

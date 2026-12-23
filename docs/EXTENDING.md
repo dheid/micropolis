@@ -81,7 +81,8 @@ Tiles and pictures:
    for them: `isModernBuildingPart` lets them burn and shake down like those of classic buildings, and the bulldozer
    finds the center through their owner.
 3. Pictures, drawn as [DRAWING.md](DRAWING.md) describes, in `game-images/tiles/` (16 px per tile) and `game-images/icons/` (`ic<name>.png`, `ic<name>hi.png`,
-   `ic<name>flat.png`), each with a row in [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md).
+   `ic<name>flat.png`) for the classic set, and the same files at 32 px per tile (icons in the same size) for the
+   [modern set](#add-a-picture-of-the-modern-set), each with a row in [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md).
    The unselected icon has the checkerboard of the originals, and `tools/flatten_tool_icons.py` writes the flat one from it
    (`FlatToolIconsTest` checks the pair).
 
@@ -119,7 +120,7 @@ Front end (`micropolis-presentation-client` unless named):
     locales.
 14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze`. `WindowTiles` finds the building by its `zone` and `building`
     attributes and leaves its bright pixels lit at night, so exclude a building without windows there; `ChimneyTiles` lists the
-    buildings whose chimneys smoke.
+    buildings whose chimneys smoke, and the chimneys without a smoke loop.
 15. Playtest: the name of the description in `Words.BUILDINGS` (its index is the number, so fill the numbers in between with `UNKNOWN`), the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
     every tool, so shorten a text of `Help` for the new name.
 
@@ -127,6 +128,20 @@ Tests: behavior, rule off in both modes, fire and flood, bulldozer, city file, c
 `ToolGoldenMasterTest` changes with the new tool; `EngineGoldenMasterTest` and `DeterministicSimulationTest` must not.
 Tests that count tiles or list tools change too: `ModernTileNumberTest`, `TileFramesTest`, `ToolPaletteModelTest`,
 `ToolStepKeysTest` and, because every entry moves the others, `PieKeysTest` and `PieOfferTest`.
+
+## Add a picture of the modern set
+
+`ModernSetCoverageTest` (`micropolis-foundation`) knows which pictures the modern set still lacks; its list is empty,
+because the set is complete. For each new picture:
+
+1. Draw it in its art file in [`tools/art/`](../tools/art/) as [ART_DIRECTION.md](ART_DIRECTION.md) describes.
+2. Put the picture into `game-images/modern/<tiles|sprites|icons>/` under the name of the classic file: tile sheets and
+   sprites twice as wide and high, icons as large as the classic one.
+3. Remove its line from `micropolis-foundation/src/test/resources/modern-set-missing.txt`.
+4. Add a row for `modern/<folder>/<file>` to
+   [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md) that names the art file.
+
+A new classic picture gets a line in the list until its modern picture exists.
 
 ## Add a disaster
 
@@ -187,14 +202,15 @@ own in **Settings → Modern Mode Effects**, on at first. All switches share one
 per place and the settings, the stored preferences and the gate need no further code:
 
 1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
-   does nothing in the classic mode.
+   does nothing in the mode the effect is not made for.
 2. **The constant** in `MapEffect` or, for what a building does, in `BuildingEffect` (both `EffectSwitch`,
    `micropolis-presentation-client`, `setting`): `(key, GpuUse, animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
    and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
    that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
    the stored preference `effect_<key>` and the text. A new effect is on by default (`EffectPresets.isOnByDefault`, which
    lists the one exception, the night look, in one place); an effect that changes how the whole city
-   looks needs a reason to be added there.
+   looks needs a reason to be added there. An effect belongs to the modern mode; one made for the classic pictures says
+   so in `MapEffect.getMode`, as the two shadows of buildings, and the settings name it.
 3. **The branch** in `CityMapState.show` (a `when` over `EffectSwitch`, which the compiler demands) that sets the property.
    The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
 4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant

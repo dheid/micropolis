@@ -146,6 +146,12 @@ Rules:
     shader costs more only when zoomed out: 1 tap per screen pixel from a tile size of 16 pixels (the shader takes the
     old path), 4 taps (2 × 2) from 8 to just under 16 and at most 16 taps (4 × 4) below 8; each tap reads `numbers` and
     the atlas (twice by day light), and the soft borders and the surf multiply their own reads per tap.
+  - A graphics set of 32 pixels (`GraphicsSet.tileSize`) is averaged whether the calm zoom-out is on or not, so its taps
+    start one zoom step earlier: 1 from a tile size of 32 pixels, 4 from 16 to just under 32 and up to 16 below 16. Its
+    atlas has four times the pixels, once for each light of the day. Without the tile shader the map draws from an
+    averaged copy of the atlas and of each sprite with as many pixels as the screen shows (`GamePicture.shownAt`), made
+    when a zoom level first needs it; the last four copies are kept. The picture of the map that the chunks copy
+    (`MapPicture`) has the size of that copy and takes memory only once a chunk is drawn, never for the shader.
   - The zoom levels above 32 pixels per tile (48, 64, 96) need no memory of their own: no picture is enlarged for a
     level, the shaders scale the atlas, the chunks and the sprites while they draw. So a chunk stays at most 512 × 512
     pixels (1 MiB) and the picture of the map of the software renderer (`MapPicture`) at most 3840 × 3200 (47 MiB). Never
@@ -153,7 +159,8 @@ Rules:
     some GPUs take no texture that wide.
   - The smooth pixel art redraws tiles of 24 screen pixels and more with the xBR upscaler (`XBR_LV2`,
     `UpscaleChoice`): 21 taps per screen pixel instead of the 4 of sharp bilinear, each tap as above, so a shore with
-    surf or soft borders costs the most. Below 24 pixels and on the woods the shader keeps sharp bilinear; sprites get
+    surf or soft borders costs the most. Below 24 pixels and on the woods the shader keeps sharp bilinear, and so it does
+    up to 32 pixels for a set of 32, which is upscaled only at 48, 64 and 96 (or on a scaled display); sprites get
     the same upscaler, one shader per sprite picture.
   - Every shader text of the map lies in `TileShader.kt` of `commonMain`, is listed in `MAP_SHADERS` and must compile
     with `RuntimeEffect.makeForShader`, which uses the language of Android's `RuntimeShader` (AGSL) too, so that the

@@ -16,7 +16,7 @@ class SoftBordersTest {
         TileConstants.REDGE,
         TileConstants.CHANNEL,
         TileConstants.WOODS_LOW,
-        TileConstants.WOODS5
+        TileConstants.WOODS
       })
   void landWoodsAndWaterBend(int cell) {
     assertThat(SoftBorders.bends(cell)).isTrue();
@@ -29,10 +29,11 @@ class SoftBordersTest {
         TileConstants.ROADBASE,
         TileConstants.POWERBASE,
         TileConstants.HRAILROAD,
+        TileConstants.WOODS2,
         240,
         423
       })
-  void roadsRailsWiresAndZonesStayStraight(int cell) {
+  void roadsRailsWiresZonesAndParksStayStraight(int cell) {
     assertThat(SoftBorders.bends(cell)).isFalse();
   }
 

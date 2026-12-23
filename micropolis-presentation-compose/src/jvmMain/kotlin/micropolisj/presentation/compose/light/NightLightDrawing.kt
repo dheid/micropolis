@@ -1,7 +1,7 @@
 package micropolisj.presentation.compose.light
 
 import micropolisj.presentation.client.maplook.light.NightLights
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
@@ -15,7 +15,7 @@ private val nightLightEffect: RuntimeEffect = RuntimeEffect.makeForShader(NIGHT_
  * large and the lights burn [level] of the full (0 to 1). It is light to add to the map.
  */
 internal fun nightLightShader(lights: LightPicture, tileSize: Int, level: Float): Shader {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(nightLightEffect)
   builder.child("lights", lights.shader())
   builder.uniform("spread", NightLights.SPREAD_TILES)

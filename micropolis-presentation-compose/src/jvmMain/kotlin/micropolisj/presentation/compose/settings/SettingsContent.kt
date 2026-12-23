@@ -35,9 +35,9 @@ private val AROUND_SECTIONS = 116.dp
  * The settings form: the [SettingsSection]s in a list at the left, the rows of the chosen one at
  * the right. It shows and edits a copy of [options]; nothing leaves it until the player chooses
  * Save, which hands the edited options to [onSave] and then calls [onCancel] to close the dialog,
- * as Cancel and Escape do. The switches of the effects of the modern mode work while the mode of
- * the city shown now, [cityMode], or the mode of new cities is the modern one. Reset only shows the
- * defaults. The save button has the focus, so that Enter saves.
+ * as Cancel and Escape do. The switch of an effect works while the mode it belongs to is that of
+ * the city shown now, [cityMode], or that of new cities. Reset only shows the defaults. The save
+ * button has the focus, so that Enter saves.
  */
 @Composable
 public fun SettingsContent(
@@ -110,7 +110,7 @@ public fun SettingsContent(
                 page.Rows(
                   shown,
                   model.isSmoothScaling,
-                  effectsOn = cityMode == GameMode.MODERN || shown.newCityMode() == GameMode.MODERN,
+                  modes = setOf(cityMode, shown.newCityMode()),
                   effectQuery,
                   change,
                 )

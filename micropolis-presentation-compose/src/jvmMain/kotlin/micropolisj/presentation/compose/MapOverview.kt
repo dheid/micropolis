@@ -9,16 +9,21 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.map.TileView
+import micropolisj.presentation.client.maplook.GraphicsSet
 
 /** The edge of a tile in the overview of a map, in pixels, as in the small map of the game. */
 internal const val OVERVIEW_TILE = 3
 
-private const val SHEET_TILE = 16
-
-/** The map [tiles] as one picture, every tile scaled down to [OVERVIEW_TILE] pixels. */
-internal fun mapOverview(tiles: TileView): PixelGrid {
+/**
+ * The map [tiles] as one picture from the sheets of [graphics], every tile scaled down to
+ * [OVERVIEW_TILE] pixels.
+ */
+internal fun mapOverview(
+  tiles: TileView,
+  graphics: GraphicsSet,
+): PixelGrid {
   val frames = TileFrames.load()
-  val sheets = TileSheets()
+  val sheets = TileSheets(graphics)
   val small = mutableMapOf<Int, PixelGrid>()
   val width = tiles.width * OVERVIEW_TILE
   val height = tiles.height * OVERVIEW_TILE
@@ -38,10 +43,11 @@ internal fun mapOverview(tiles: TileView): PixelGrid {
 
 /** The [tile] at its full size. */
 private fun tilePicture(tile: Int, frames: TileFrames, sheets: TileSheets): PixelGrid {
-  val picture = ImageBitmap(SHEET_TILE, SHEET_TILE)
-  val size = Size(SHEET_TILE.toFloat(), SHEET_TILE.toFloat())
+  val edge = sheets.tileSize
+  val picture = ImageBitmap(edge, edge)
+  val size = Size(edge.toFloat(), edge.toFloat())
   CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(picture), size) {
-    drawTile(tile, frames, sheets, SHEET_TILE, 0, 0)
+    drawTile(tile, frames, sheets, edge, 0, 0)
   }
-  return PixelGrid(SHEET_TILE, SHEET_TILE, picture.toPixelMap().buffer)
+  return PixelGrid(edge, edge, picture.toPixelMap().buffer)
 }

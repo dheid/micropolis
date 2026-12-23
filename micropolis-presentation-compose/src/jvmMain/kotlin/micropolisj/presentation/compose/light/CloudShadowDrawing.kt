@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import micropolisj.presentation.client.maplook.light.CloudDrift
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
@@ -26,7 +26,7 @@ internal fun DrawScope.drawCloudShadows(
   millis: Int,
   level: Float,
 ) {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(cloudShadowEffect)
   builder.uniform("offset", CloudDrift.offsetX(millis), CloudDrift.offsetY(millis))
   builder.uniform("cell", CloudDrift.CELL_TILES.toFloat())

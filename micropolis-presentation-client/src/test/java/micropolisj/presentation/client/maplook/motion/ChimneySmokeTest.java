@@ -40,6 +40,15 @@ class ChimneySmokeTest {
   }
 
   @Test
+  void sendsAPuffFromAPoweredFactoryWithoutASmokeLoop() {
+    map.set(5, 5, 634).power(5, 5).set(6, 4, 632);
+
+    smoke.advance(ChimneySmoke.PUFF_MILLIS);
+
+    assertThat(PuffList.puffsOf(smoke)).hasSize(1);
+  }
+
+  @Test
   void letsOnlyTheNearestChimneysSendPuffs() {
     for (int i = 0; i < 100; i++) {
       map.set(5 + i % 10, 5 + i / 10, COAL_SMOKE);

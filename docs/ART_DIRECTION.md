@@ -28,7 +28,7 @@ picture can overlap the tile behind it.
 level 32 (`ZoomLevels`) the map shows every pixel as it was drawn, and 16 and 8 are exact halves and quarters. The three
 closer levels enlarge the pixels: 64 and 96 by a whole factor, 48 by one and a half, where smooth scaling evens the
 borders. They show no more detail, so no picture is drawn finer for them. A picture is drawn at 32, never enlarged
-from 16. The game cannot show tiles of this size before [#230](https://github.com/dheid/micropolis/issues/230).
+from 16.
 
 ## Palette
 
@@ -38,27 +38,44 @@ their role. No other file states a color, with one exception: the half-transpare
 ### Colors the map effects read
 
 The shaders recognize things by the color of a pixel. A picture that breaks one of these rules glows, glitters or ripples
-in the wrong place:
+in the wrong place. The last three rules are about places instead:
 
 |                                                              Rule                                                               |                                      Reason                                      |
 |---------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | On terrain, roads and rails only water is blue. Pools and fountains are turquoise and glass is teal, with more green than blue. | `wetPixel` in `TileShader.kt` finds the shore by blue, the small map its shimmer |
-| On a building only `W`, `L`, `M` and `$` have a brightness of 200 or more; the lightest wall and paving is `w`.                 | `NightTint.LIGHT_LUMINANCE`: brighter pixels are the lit windows of the night    |
+| On a building only `W`, `L`, `M` and `$` have a brightness of 200 or more; the lightest wall, paving and flower is `w`.         | `NightTint.LIGHT_LUMINANCE`: brighter pixels are the lit windows of the night    |
 | Only flames (`8`, `9`, `$`) have a red of 240 or more with a blue of 32 or less.                                                | `NightTint` lets fire and explosions burn on at night                            |
 | Solar panels are blue: at least 90 more blue than red.                                                                          | `PANEL_GLINTS` moves the glint of the sun over them                              |
 | The mouth of a chimney that smokes lies at (16, 12) of its tile.                                                                | `ChimneyTiles`: there the smoke rises                                            |
+| The control tower of the airport stands in the third tile of its top row and fills the tile with its asphalt.                   | `TileHeights` throws the long shadow from there                                  |
+| The stands of the full stadium are a ring around the field, whose middle is (80, 60) of the picture.                            | `StadiumFlashes`: there the cameras flash                                        |
 
 ## Light and shadow
 
 - **The sun stands at the upper left**: roofs are light with a lit edge at the top and left, front walls are one tone
   darker.
 - **The picture holds only the short shadow on its own lot**, to the lower right and at most 9 pixels long.
-- **The effects add the rest**, and a picture must not paint it: smoke, long shadows, the shadow below sprites, foam,
+- **The effects add the rest**, and a picture must not paint it: smoke, the shadow below sprites, foam,
   swaying trees, night and glow. All effects can be off, so a picture is complete without them.
 - **Night is prepared by day**: a part of the windows is painted in lamp light (`L`). By day it is a pane in the sun, at
   night a lit window. There is no picture for the night.
 
 ![The city at night: the same pictures with the night tint](images/art-direction-night.png)
+
+## Shores and woods
+
+The map has no piece for an inner corner, so the edge pieces are drawn to meet there:
+
+- **Shores** draw back to the land at both ends, so only a step of about 2 pixels is left where two ends meet open water.
+- **Trees reach into a neighbor only in the middle of a side**, with the same tree on both sides (`ON_SIDE` in
+  [`terrain.px.js`](../tools/art/terrain.px.js)); all others stay inside their tile. So no crown is cut, and the swaying
+  trees move in one piece.
+- **A wood ends inside its own tile beside everything that is no wood**, a road, a rail, a wire or a lot. The city keeps
+  the tiles it has; the maps of the modern mode pick the piece from the four neighbors of the moment (`WoodEdges`), so
+  building, bulldozing and undo change the edge at once. The classic mode shows the cut of the original.
+- **Narrow woods have pieces of their own** (`wood_ends.png`, `ENDS` in `terrain.px.js`): a strip one tile wide, its end
+  and a single tile. Their trees and shadows stay clear of the open sides, because a road may lie there.
+- **The four parks of one tile are laid out**, not natural ground: they neither sway nor bend with the soft borders.
 
 ## What the pictures tell
 
@@ -98,7 +115,8 @@ to 3 × 3 pixels, so the ground of the three zones and the four values differs c
 ![The city at 32, 16 and 8 pixels per tile and in gray](images/art-direction-sizes.png)
 
 **Tool icons** show the thing itself in the same perspective. The three states differ in frame and brightness: the normal
-one is a raised dark button, the selected one has bright ground in a thick white frame, the flat one is a light card.
+one is a raised dark button, the selected one has bright ground in a thick white frame, the flat one is a light card. On the
+last two a line of one pixel surrounds the motif, so that it stands out from its ground by 3:1.
 
 ## Animation
 
@@ -106,8 +124,13 @@ one is a raised dark button, the selected one has bright ground in a thick white
   moves is drawn by the function of its building with another phase (`moving()` in
   [`city.px.js`](../tools/art/city.px.js)), so it always fits the still picture around it.
 - What moves: water, fire, the fountain, the radar, the lamp of the old factory, the atom of the nuclear plant, the ball
-  of the match. Nothing flashes more than three times a second.
-- Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty.
+  of the match. Nothing flashes more than three times a second. The loops keep that at normal speed, where each picture
+  stays for 125 ms; at fast speed they run five times as fast and still break the rule.
+- The cars that the traffic effect drives (`CarPicture.drawRoofed`) have the shape of those painted in `traffic.png`;
+  change both together.
+- Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty. Where the effect does not run (no
+  GPU, reduced motion, its switch off), the map draws a still plume over each working chimney (`StillPlume`), because
+  smoke tells the player that industry works and pollutes.
 
 ![All sprites](images/art-direction-sprites.png)
 
@@ -119,7 +142,7 @@ dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup 
 [`tools/draw_modern.py`](../tools/draw_modern.py).
 
 ```bash
-python3 tools/draw_modern.py                    # draws everything into tools/art/pictures/
+python3 tools/draw_modern.py                    # draws every picture
 python3 tools/draw_modern.py --check            # whether the committed pictures are those of the art files
 python3 tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
 python3 tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
@@ -133,8 +156,8 @@ python3 tools/modern_city.py                    # an example city by day, at nig
 | `public.px.js`, `city.px.js`                | public buildings and power plants; their sheets and the animations         |
 | `sprites.px.js`, `icons.px.js`              | everything that moves; the tool icons                                      |
 
-A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. The pictures stay in
-`tools/art/pictures/` until #230 lets the game draw them; then `OUTPUT` in `draw_modern.py` becomes `game-images/modern/`.
+A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. `draw_modern.py` writes
+the pictures into `game-images/modern/`, where the game takes them from, and checks them there.
 
 **License**: every picture is an original work of the Micropolis contributors under GPL-3.0. Nothing is taken or traced
 from another game or from the web; `image()` and `trace` of pxl are only for pictures this repository drew itself. A

@@ -3,6 +3,7 @@ package micropolisj.presentation.client.maplook.light;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import micropolisj.presentation.client.maplook.WaterShimmer;
+import micropolisj.presentation.client.maplook.terrain.WaterDepth;
 
 /**
  * How the lights of the night are mirrored in the water of the modern mode: the shader looks up the
@@ -41,9 +42,13 @@ public final class WaterMirror {
     return STEP_SHARES.clone();
   }
 
-  /** The value of the water mask at the tile {@code cell}: 255 on water, else 0. */
+  /**
+   * The value of the water mask at the tile {@code cell}: 255 on open and flood water, half of it
+   * on a shore, which holds water and land in equal parts, else 0. The shader blends it between the
+   * tiles, so that a reflection fades toward the land instead of ending at the edge of a tile.
+   */
   public static int maskOf(int cell) {
-    return WaterShimmer.surfaceOf(cell) == WaterShimmer.NONE ? 0 : WATER_MASK;
+    return WaterShimmer.surfaceOf(cell) == WaterShimmer.NONE ? WaterDepth.maskOf(cell) : WATER_MASK;
   }
 
   /** How far the wave has come {@code millis} after the start, from 0 to below 2π. */

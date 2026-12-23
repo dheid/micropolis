@@ -5,13 +5,20 @@ import micropolisj.foundation.map.TileView;
 /** A map of given tiles, everything else dirt. */
 final class SmokeMap implements TileView {
   private final char[][] tiles;
+  private final boolean[][] powered;
 
   SmokeMap(int width, int height) {
     tiles = new char[height][width];
+    powered = new boolean[height][width];
   }
 
   SmokeMap set(int x, int y, int tile) {
     tiles[y][x] = (char) tile;
+    return this;
+  }
+
+  SmokeMap power(int x, int y) {
+    powered[y][x] = true;
     return this;
   }
 
@@ -32,7 +39,7 @@ final class SmokeMap implements TileView {
 
   @Override
   public boolean isTilePowered(int xpos, int ypos) {
-    return false;
+    return powered[ypos][xpos];
   }
 
   @Override

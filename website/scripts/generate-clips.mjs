@@ -34,7 +34,7 @@ const jarArgument = args[0];
  */
 const CLIPS = [
   { name: 'water', city: 'yokohama', x: 30, y: 30, width: 30, height: 20, zoom: 24, effects: ['WATER_SHIMMER', 'WATER_MIRROR', 'WATER_DEPTH', 'SURF', 'SOFT_BORDERS'] },
-  { name: 'traffic', city: 'kowloon', x: 34, y: 58, width: 30, height: 20, zoom: 24, effects: ['DRIVING_CARS', 'SMOOTH_SPRITES', 'CONTACT_SHADOWS', 'BUILDING_SHADOWS'], before: [{ command: 'step', steps: 200, stops: [] }] },
+  { name: 'traffic', city: 'kowloon', x: 34, y: 58, width: 30, height: 20, zoom: 24, effects: ['DRIVING_CARS', 'SMOOTH_SPRITES'], before: [{ command: 'step', steps: 200, stops: [] }] },
   { name: 'nature', city: 'kowloon', x: 34, y: 22, width: 30, height: 20, zoom: 24, effects: ['SWAYING_TREES', 'WILDLIFE', 'CLOUD_SHADOWS', 'GROUND_VARIATION'] },
   { name: 'industry', city: 'kobe', x: 4, y: 70, width: 30, height: 20, zoom: 24, effects: ['CHIMNEY_SMOKE', 'SMOG', 'HEAT_HAZE'] },
   { name: 'night', city: 'kowloon', x: 34, y: 40, width: 30, height: 20, zoom: 24, effects: ['NIGHT_LOOK', 'NIGHT_LIGHTS', 'GLOW', 'DARK_WITHOUT_POWER'] },

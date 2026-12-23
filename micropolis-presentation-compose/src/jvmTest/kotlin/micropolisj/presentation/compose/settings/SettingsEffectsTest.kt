@@ -85,7 +85,7 @@ class SettingsEffectsTest {
   fun explainsWhyTheSwitchesAreDisabled() = runComposeUiTest {
     show(classicOptions())
 
-    assertThat(textCount("These effects need the modern mode", substring = true)).isEqualTo(1)
+    assertThat(textCount("of these effects need the modern mode", substring = true)).isEqualTo(1)
   }
 
   @Test
@@ -106,7 +106,7 @@ class SettingsEffectsTest {
   fun hidesTheExplanationInTheModernMode() = runComposeUiTest {
     show(cityMode = GameMode.MODERN)
 
-    assertThat(textCount("These effects need the modern mode", substring = true)).isZero()
+    assertThat(textCount("of these effects need the modern mode", substring = true)).isZero()
   }
 
   @Test

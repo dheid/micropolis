@@ -39,7 +39,6 @@ import micropolisj.presentation.compose.map.MapPictures
 import micropolisj.presentation.compose.map.MapScaling
 import micropolisj.presentation.compose.map.MapScene
 import micropolisj.presentation.compose.map.QueryOverlay
-import micropolisj.presentation.compose.map.SHEET_TILE
 import micropolisj.presentation.compose.map.SpriteImages
 import micropolisj.presentation.compose.map.ViewSnapshot
 import micropolisj.presentation.compose.map.drawMap
@@ -177,8 +176,9 @@ private fun frames(): TileFrames = TileFrames.load()
 
 private fun sceneOf(city: MapSource, section: MapSection): MapScene {
   val tile = section.tileSize
+  val sheets = TileSheets()
   return MapScene(
-    layer = MapLayer(city, stillMotion(), frames(), TileSheets(), TileTints.none()),
+    layer = MapLayer(city, stillMotion(), frames(), sheets, TileTints.none()),
     spriteSource = { city.sprites().get() },
     originX = section.x * tile,
     originY = section.y * tile,
@@ -187,7 +187,7 @@ private fun sceneOf(city: MapSource, section: MapSection): MapScene {
     cursorOf = { null },
     previewOf = { null },
     chalkOf = { emptyList() },
-    scaling = if (tile == SHEET_TILE) MapScaling.PIXELATED else MapScaling.SMOOTH,
+    scaling = if (tile == sheets.tileSize) MapScaling.PIXELATED else MapScaling.SMOOTH,
   )
 }
 

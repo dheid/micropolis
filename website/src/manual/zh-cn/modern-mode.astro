@@ -38,7 +38,7 @@ const manual = (path) => manualPath(lang, path);
   <p>
     Micropolis has two modes. <strong>Classic</strong> is the original game, its graphics and its rules. <strong>Modern</strong> is the
     default for new cities: the same simulation with a few changed rules that you can switch off one by one (<em>Options → Game
-    Mode → Rules…</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city never shows them. With the rule <em>Zones Need a Road</em>, the
+    Mode → Rules…</em>), and the map effects of this chapter, which are only drawn in the modern mode. A classic city shows none of them but <a href="#shadows">two shadows</a> made for its graphics. With the rule <em>Zones Need a Road</em>, the
     map puts a round sign with a crossed out road on a powered zone that no road or rail touches: build one beside it. Before you build a zone, the frame of the zone tool already shows a bolt where power would not reach it and the road sign where no road or rail would touch it; you may build there all the same.规则对城市做了哪些假设，请见<a href={manual('/how-it-thinks/')}>模型如何思考</a>。
   </p>
   <p>
@@ -134,9 +134,10 @@ const manual = (path) => manualPath(lang, path);
   <h2 id="shadows">Shadows</h2>
   <Shot name="effShadows" lang={lang} />
   <p>
-    <em>Shadows of Tall Buildings</em> throw soft shadows onto the neighbors of high buildings, in the direction of the sun, and they
-    fade away at night. <em>Contact Shadows</em> darken the foot of buildings and the land along the shores a little (not under trees), so
-    that everything seems to stand on the ground. <em>Shadows of Ships and Aircraft</em> lets them cast their shadow on what lies below.
+    Two effects belong to the classic graphics and are drawn in the classic mode only, because the buildings of the modern mode bring
+    shadows of their own: <em>Shadows of Tall Buildings</em> throw soft shadows onto the neighbors of high buildings, and
+    <em>Contact Shadows</em> darken the foot of buildings and the land along the shores a little (not under trees), so that everything
+    seems to stand on the ground. <em>Shadows of Ships and Aircraft</em> lets them cast their shadow on what lies below.
   </p>
 
   {/* TODO translate */}
@@ -266,9 +267,9 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Surf on the Shores</td><td>Foam rolls onto the shores.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Dust and Bounce When Building</td><td>A puff of dust and a small bounce show where something was built or bulldozed.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Sparkles When Zones Grow</td><td>Little sparkles rise when a zone grows, and a gray puff when it declines.</td><td>Needs one</td><td>High</td></tr>
-      <tr><td>Shadows of Tall Buildings</td><td>Tall buildings throw soft shadows onto their neighbors.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Shadows of Tall Buildings</td><td>Tall buildings throw soft shadows onto their neighbors, in the classic mode only.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Disaster Effects</td><td>The tornado whirls up debris, the monster raises rings and dust at its steps, and radioactive ground glows green.</td><td>Needs one</td><td>High</td></tr>
-      <tr><td>Contact Shadows</td><td>A soft shade darkens the foot of buildings and the land along the shores.</td><td>Needs one</td><td>Low and High</td></tr>
+      <tr><td>Contact Shadows</td><td>A soft shade darkens the foot of buildings and the land along the shores, in the classic mode only.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Glowing Tool Preview</td><td>The preview of a tool glows and pulses, and a hatching shows where nothing can be built.</td><td>Needs one</td><td>Low and High</td></tr>
       <tr><td>Water Depth and Sun Glitter</td><td>Water gets darker away from the shore and glitters in the sun by day.</td><td>Needs one</td><td>High</td></tr>
       <tr><td>Gliding View</td><td>The view glides when you zoom or scroll with the keys instead of jumping.</td><td>Needs one</td><td>Low and High</td></tr>

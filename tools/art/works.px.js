@@ -27,7 +27,7 @@ const OLD = [
     heap(c, 24, 88, 13, "FGH"); c.rect(18, 80, 6, 2, "u"); c.rect(27, 82, 3, 4, "P"); sludge(c, 60, 78, 15, 7); drums(c, 78, 90, 2); rust(c, [[34, 54, 5], [60, 52, 7]])
   },
   (c) => {
-    sawHall(c, 9, 52, 56, 34, 13, "FGH", "tuv", 4); gate(c, 16, 52, 11, 9); gate(c, 34, 52, 11, 9); windows(c, 50, 43, 2, 1, { w: 5, h: 4, dx: 7, seed: 2, lit: 1 }); chimney(c, 78, 12, 54, 6, "234", "D")
+    sawHall(c, 9, 52, 56, 34, 13, "FGH", "tuv", 4); gate(c, 16, 52, 11, 9); gate(c, 34, 52, 11, 9); windows(c, 50, 43, 2, 1, { w: 5, h: 4, dx: 7, seed: 2, lit: 1 }); chimney(c, 80, 12, 54, 6, "234", "D")
     tank(c, 20, 86, 9, 12, "FGH", "F"); tank(c, 42, 86, 9, 12, "FGH", "F"); pipe(c, 26, 70, 40, "FGH"); sludge(c, 72, 78, 14, 9); drums(c, 54, 92, 2)
   },
   (c) => {

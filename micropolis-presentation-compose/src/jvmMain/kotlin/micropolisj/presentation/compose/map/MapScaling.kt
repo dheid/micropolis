@@ -25,6 +25,7 @@ import micropolisj.presentation.client.maplook.terrain.Surf
 import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.client.maplook.terrain.ZoomOutSampling
 import micropolisj.presentation.compose.effect.bindSoftBorders
+import micropolisj.presentation.compose.map.tile.TileAtlas
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -38,7 +39,7 @@ import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Shader
 
-/** How the map scales its pictures of 16 pixel tiles to the size of its tiles on the screen. */
+/** How the map scales its pictures to the size of its tiles on the screen. */
 internal enum class MapScaling {
   /** Every pixel of the picture becomes a block of whole pixels of the screen. */
   PIXELATED,
@@ -54,6 +55,15 @@ private val spriteUpscale: RuntimeEffect = RuntimeEffect.makeForShader(SPRITE_UP
 
 private val linear = FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE)
 private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
+
+/**
+ * How many pixels of the screen a tile of [tile] pixels of the map is wide, because the display and
+ * the zoom of the map scale the canvas before it reaches the screen.
+ */
+internal fun DrawScope.onScreen(tile: Int): Double {
+  val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
+  return tile * hypot(device[0], device[3]).toDouble()
+}
 
 /**
  * Draws the part [srcOffset], [srcSize] of [image] into [dstOffset], [dstSize] by [scaling], with
@@ -300,9 +310,11 @@ private val tileMap: RuntimeEffect = RuntimeEffect.makeForShader(TILE_MAP_SHADER
 internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val layer = scene.layer
   val tileSize = scene.tileSize
-  val s = tileSize / SHEET_TILE.toFloat()
-  val columns = layer.image.width / SHEET_TILE
-  val rows = layer.image.height / SHEET_TILE
+  val pictured = layer.atlas.tileSize
+  // the shader counts in the pixels of the atlas
+  val s = tileSize / pictured.toFloat()
+  val columns = layer.columns
+  val rows = layer.rows
   val device = drawContext.canvas.skiaCanvas.localToDeviceAsMatrix33.mat
   val builder = RuntimeShaderBuilder(tileMap)
   val numbers = bindNumbers(builder, layer)
@@ -319,10 +331,9 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   val scaleX = s * hypot(device[0], device[3])
   val scaleY = s * hypot(device[1], device[4])
   builder.uniform("scale", scaleX, scaleY)
-  builder.uniform("mapSize", columns * SHEET_TILE.toFloat(), rows * SHEET_TILE.toFloat())
-  builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
-  val tileOnScreen = SHEET_TILE * minOf(scaleX, scaleY)
-  val upscaled = scene.smoothPixelArt && UpscaleChoice.isUpscaledAt(tileOnScreen.toDouble())
+  bindAtlasSize(builder, layer)
+  val tileOnScreen = (pictured * minOf(scaleX, scaleY)).toDouble()
+  val upscaled = scene.smoothPixelArt && UpscaleChoice.isUpscaledAt(tileOnScreen, pictured)
   // the smooth pixel art falls back to sharp bilinear where it does not upscale
   val sharp = scene.scaling == MapScaling.SMOOTH || scene.smoothPixelArt
   builder.uniform("sharp", if (sharp) 1f else 0f)
@@ -337,7 +348,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("surfWidth", Surf.FOAM_WIDTH.toFloat())
   builder.uniform("surfMax", Surf.MAX_FOAM)
   builder.uniform("surfStill", if (layer.isReducedMotion) 1f else 0f)
-  builder.uniform("area", samplesPerAxis(scene.calmZoomOut, tileOnScreen))
+  builder.uniform("area", samplesPerAxis(scene, tileOnScreen))
   bindUpscale(builder, layer, upscaled, numbers)
   val blend = if (scene.blendedAnimations && !layer.isReducedMotion) scene.blendShare else 0f
   builder.uniform("blend", blend)
@@ -368,10 +379,25 @@ internal fun bindNumbers(builder: RuntimeShaderBuilder, layer: MapLayer): Shader
   return numbers
 }
 
-// the samples per axis the tile shader averages for tiles [tileOnScreen] pixels wide, 1 when the
-// calm zoom-out is off
-private fun samplesPerAxis(calm: Boolean, tileOnScreen: Float): Float =
-  if (calm) ZoomOutSampling.samplesPerAxis(tileOnScreen.toDouble()).toFloat() else 1f
+/**
+ * Gives a shader that reads the atlas ([DRAWN_GROUND]) the size of its tiles and of the map of
+ * [layer] in its pixels.
+ */
+internal fun bindAtlasSize(builder: RuntimeShaderBuilder, layer: MapLayer) {
+  val tile = layer.atlas.tileSize.toFloat()
+  builder.uniform("tileSize", tile)
+  builder.uniform("mapSize", layer.columns * tile, layer.rows * tile)
+  builder.uniform("atlasColumns", TileAtlas.COLUMNS.toFloat())
+}
+
+// the samples per axis the tile shader averages for tiles [tileOnScreen] pixels wide: 1 for the
+// classic pictures while the calm zoom-out is off, but a finer picture never loses a line
+private fun samplesPerAxis(scene: MapScene, tileOnScreen: Double): Float {
+  val atlas = scene.layer.atlas
+  val averages = scene.calmZoomOut || atlas.isAveraged
+  return if (averages) ZoomOutSampling.samplesPerAxis(tileOnScreen, atlas.tileSize).toFloat()
+  else 1f
+}
 
 // the smooth pixel art: the mask of the tiles that are upscaled, or the tile numbers again (which
 // the shader does not read) while nothing is upscaled

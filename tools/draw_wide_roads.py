@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the wide road of the modern mode: its eleven tiles and its tool icons (placeholders until #234).
+"""Draws the wide road of the modern mode: its eleven tiles and its tool icons, 16 pixels per tile.
 
 The shapes are those of the roads of the original, in the same order. The wide road fills its tile up to a light curb
 where the normal road leaves a strip of earth, and has a solid double center line instead of a dashed one, so that the

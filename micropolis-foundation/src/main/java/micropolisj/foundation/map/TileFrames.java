@@ -32,7 +32,7 @@ public final class TileFrames {
   }
 
   private static TileFrames readAll() {
-    Properties recipe = TileRecipe.load();
+    Properties recipe = TileRecipe.loadWithDrawnTiles();
     @Nullable String[] tileNames = TileSpec.generateTileNames(recipe);
     List<TileFrame> dirt = readLayers(DIRT, checkNotNull(tileNames[DIRT]), recipe);
     List<List<TileFrame>> layersByTile = new ArrayList<>(tileNames.length);

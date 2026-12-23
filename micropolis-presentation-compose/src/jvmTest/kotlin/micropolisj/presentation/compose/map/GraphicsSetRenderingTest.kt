@@ -11,13 +11,14 @@ import micropolisj.gameplay.City
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.map.tile.TileAtlas
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val TEST_SPRITE = 0xFF00FFFF.toInt()
 
 /** The set of the test resources, which holds a terrain sheet and one sprite frame only. */
-internal val testSet = GraphicsSet("test-set")
+internal val testSet = GraphicsSet("test-set", 16)
 
 internal const val TEST_TERRAIN = 0xFFFF00FF.toInt()
 
@@ -28,7 +29,7 @@ class GraphicsSetRenderingTest {
     layerOf(City(Random(7)))
     val atlas = TileAtlas(frames, TileSheets(set), TileTints.none())
     val origin = atlas.origin(frames.tileNumber(cell.code))
-    return atlas.image.toPixelMap(origin.x, origin.y, SHEET_TILE, SHEET_TILE).buffer
+    return atlas.image.toPixelMap(origin.x, origin.y, TILE, TILE).buffer
   }
 
   @Test
@@ -47,6 +48,6 @@ class GraphicsSetRenderingTest {
 
     val frame = checkNotNull(SpriteImages(testSet).frame(SpriteKind.TRA, 0))
 
-    assertThat(frame.toPixelMap()[0, 0]).isEqualTo(Color(TEST_SPRITE))
+    assertThat(frame.image.toPixelMap()[0, 0]).isEqualTo(Color(TEST_SPRITE))
   }
 }

@@ -4,17 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -30,6 +22,7 @@ import micropolisj.presentation.client.maplook.light.WaterMirror
 import micropolisj.presentation.client.maplook.motion.curve.SpriteMotion
 import micropolisj.presentation.client.maplook.terrain.StepClock
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
+import micropolisj.presentation.client.maplook.terrain.WoodEdges
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
@@ -37,24 +30,28 @@ import micropolisj.presentation.compose.light.LightAtlases
 import micropolisj.presentation.compose.light.LightPicture
 import micropolisj.presentation.compose.light.WindowPicture
 import micropolisj.presentation.compose.light.heightPicture
+import micropolisj.presentation.compose.map.tile.CHUNK_TILES
+import micropolisj.presentation.compose.map.tile.MapChunk
+import micropolisj.presentation.compose.map.tile.MapPicture
+import micropolisj.presentation.compose.map.tile.TileAtlas
 import micropolisj.presentation.compose.motion.FirePicture
 import micropolisj.presentation.compose.motion.HeatPicture
 import micropolisj.presentation.compose.motion.RadiationPicture
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
 
-/** The edge of a tile in the tile sheets and in the picture of the map, in pixels. */
-internal const val SHEET_TILE: Int = 16
-
-/** The edge of a chunk in the picture of the map, in pixels. */
-private const val CHUNK_PIXELS = CHUNK_TILES * SHEET_TILE
+/**
+ * The places on the map are counted in this many units for the edge of a tile, whatever the pixels
+ * of the pictures: by the sprites, the shaders of the effects and the patterns of the tile shader.
+ */
+internal const val UNITS_PER_TILE: Int = 16
 
 private const val NANOS_PER_MILLI = 1_000_000L
 
 /**
- * The tiles of [city], drawn from the [atlas], in one picture, a tile [SHEET_TILE] pixels large, as
- * [motion] shows them. It draws a tile again only when the city reports that it changed, so the map
- * is not drawn tile by tile for every frame; scrolling and zooming only draw this picture
+ * The tiles of [city], drawn from the [atlas], in one picture, a tile [pictureTile] pixels large,
+ * as [motion] shows them. It draws a tile again only when the city reports that it changed, so the
+ * map is not drawn tile by tile for every frame; scrolling and zooming only draw this picture
  * elsewhere. The map draws the picture in [chunks], so that a change renews only the chunks it
  * touches. A changed tile and the tiles that loop are drawn when the map draws their chunk, not
  * when the city reports them: a fast city reports several changes and next images for one frame,
@@ -85,40 +82,32 @@ internal class MapLayer(
   /** Every tile in the light of [phase], which the shader mixes with another one. */
   fun lightAtlas(phase: DayPhase): TileAtlas = lightAtlases.of(phase)
 
-  private val tiles = AnimatedTiles(city.tiles())
+  private val tiles = AnimatedTiles(WoodEdges.shownWith(sheets.set, city.tiles()))
 
   /** Whether the powered wind power plants show their tower alone, for the turning rotors. */
   var showsTowers: Boolean by mutableStateOf(false)
     private set
 
-  private val columns = tiles.width
-  private val rows = tiles.height
-  private val scope = CanvasDrawScope()
+  /** The size of the map, in tiles. */
+  val columns: Int = tiles.width
+  val rows: Int = tiles.height
+
+  private var picture = MapPicture(columns, rows, atlas)
+
+  /** The edge of a tile in the [image] and the areas of the [chunks], in pixels. */
+  val pictureTile: Int
+    get() = picture.tileSize
+
   /**
    * The picture of all tiles, which the chunks copy. A tile shows what it showed when
    * [forEachChunkIn] last reached its chunk.
    */
-  val image: ImageBitmap = ImageBitmap(columns * SHEET_TILE, rows * SHEET_TILE)
-  private val canvas = Canvas(image)
-  private val chunkColumns = (columns + CHUNK_TILES - 1) / CHUNK_TILES
-  private val chunkRows = (rows + CHUNK_TILES - 1) / CHUNK_TILES
+  val image: ImageBitmap
+    get() = picture.image
 
   /** The parts of the picture, row by row. */
-  val chunks: List<MapChunk> =
-    (0 until chunkRows).flatMap { row ->
-      (0 until chunkColumns).map { column ->
-        MapChunk(
-          IntRect(
-            column * CHUNK_PIXELS,
-            row * CHUNK_PIXELS,
-            minOf((column + 1) * CHUNK_PIXELS, image.width),
-            minOf((row + 1) * CHUNK_PIXELS, image.height),
-          ),
-          image.width,
-          image.height,
-        )
-      }
-    }
+  val chunks: List<MapChunk>
+    get() = picture.chunks
 
   /** Counts the changes of the picture, so that the map draws again when it changed. */
   var tilesVersion: Int by mutableIntStateOf(0)
@@ -178,16 +167,22 @@ internal class MapLayer(
   /** Whether the picture holds the tiles of each chunk, row by row; the shader needs none. */
   private val drawnChunks = BooleanArray(chunks.size)
 
+  /**
+   * Makes the picture fit tiles [tileOnScreen] pixels of the screen large, so that drawing it
+   * leaves out no pixel of a fine atlas; the chunks are drawn anew when it takes another size.
+   */
+  fun fitTo(tileOnScreen: Double) {
+    val fitting = atlas.shownAt(tileOnScreen)
+    if (fitting.tileSize != pictureTile) {
+      picture.close()
+      picture = MapPicture(columns, rows, fitting)
+      drawnChunks.fill(false)
+    }
+  }
+
   private fun DrawScope.drawFromAtlas(cell: Int, x: Int, y: Int) {
     val shown = if (showsTowers) RotorSpin.shownTile(cell, tiles.isTilePowered(x, y)) else cell
-    drawImage(
-      atlas.image,
-      srcOffset = atlas.origin(frames.tileNumber(shown)),
-      srcSize = IntSize(SHEET_TILE, SHEET_TILE),
-      dstOffset = IntOffset(x * SHEET_TILE, y * SHEET_TILE),
-      dstSize = IntSize(SHEET_TILE, SHEET_TILE),
-      filterQuality = FilterQuality.None,
-    )
+    with(picture) { drawCell(frames.tileNumber(shown), x, y) }
   }
 
   /** Shows the towers in place of the painted wind power plants, or the plants again. */
@@ -235,7 +230,7 @@ internal class MapLayer(
       heights.mark(x, y)
       radiation.mark(x, y)
       heat.mark(x, y)
-      staleChunks[y / CHUNK_TILES * chunkColumns + x / CHUNK_TILES] = true
+      staleChunks[y / CHUNK_TILES * picture.chunkColumns + x / CHUNK_TILES] = true
       tilesVersion++
     }
   }
@@ -244,19 +239,15 @@ internal class MapLayer(
   fun forEachChunkIn(area: IntRect, action: (MapChunk, ImageBitmap) -> Unit) {
     // all of them before the first picture is made, because a tile also changes its neighbor chunk
     renewAround(area)
-    val first = chunkColumnOf(area.left)
-    val last = chunkColumnOf(area.right - 1)
-    for (row in chunkRowOf(area.top)..chunkRowOf(area.bottom - 1)) {
+    val first = picture.chunkColumnOf(area.left)
+    val last = picture.chunkColumnOf(area.right - 1)
+    for (row in picture.chunkRowOf(area.top)..picture.chunkRowOf(area.bottom - 1)) {
       for (column in first..last) {
-        val chunk = chunks[row * chunkColumns + column]
+        val chunk = chunks[row * picture.chunkColumns + column]
         action(chunk, chunk.pictureOf(image))
       }
     }
   }
-
-  private fun chunkColumnOf(pixel: Int): Int = (pixel / CHUNK_PIXELS).coerceIn(0, chunkColumns - 1)
-
-  private fun chunkRowOf(pixel: Int): Int = (pixel / CHUNK_PIXELS).coerceIn(0, chunkRows - 1)
 
   /** The number of the tile at each place, as the picture the tile shader reads. */
   fun numbers(): Bitmap = tileNumbers.picture(tilesVersion)
@@ -285,7 +276,7 @@ internal class MapLayer(
 
   /** Frees the pictures of the chunks and of the tile numbers. */
   fun release() {
-    chunks.forEach(MapChunk::release)
+    picture.release()
     tileNumbers.release()
     groundMask.release()
     waterMask.release()
@@ -303,7 +294,18 @@ internal class MapLayer(
     zonesVersion++
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
+    // the woods beside it may end there now, or go on
+    redrawWoods(xpos, ypos - 1)
+    redrawWoods(xpos + 1, ypos)
+    redrawWoods(xpos, ypos + 1)
+    redrawWoods(xpos - 1, ypos)
     onTileChanged(xpos, ypos)
+  }
+
+  private fun redrawWoods(x: Int, y: Int) {
+    if (tiles.testBounds(x, y) && WoodEdges.isWoods(tiles.getPlacedTile(x, y).code)) {
+      redraw(x, y)
+    }
   }
 
   /** How far the water has moved; it stands still with reduced motion. */
@@ -323,11 +325,11 @@ internal class MapLayer(
 
   // the chunks with pixels in the area, and those beside it, of which a chunk copies a pixel
   private fun renewAround(area: IntRect) {
-    val first = chunkColumnOf(area.left - 1)
-    val last = chunkColumnOf(area.right)
-    for (row in chunkRowOf(area.top - 1)..chunkRowOf(area.bottom)) {
+    val first = picture.chunkColumnOf(area.left - 1)
+    val last = picture.chunkColumnOf(area.right)
+    for (row in picture.chunkRowOf(area.top - 1)..picture.chunkRowOf(area.bottom)) {
       for (column in first..last) {
-        renew(row * chunkColumns + column)
+        renew(row * picture.chunkColumns + column)
       }
     }
   }
@@ -343,17 +345,17 @@ internal class MapLayer(
     shownLoopFrames[chunk] = loopFrame
     staleChunks[chunk] = false
     val area = chunks[chunk].area
-    onPicture {
-      for (y in area.top / SHEET_TILE until area.bottom / SHEET_TILE) {
-        for (x in area.left / SHEET_TILE until area.right / SHEET_TILE) {
+    picture.change {
+      for (y in area.top / pictureTile until area.bottom / pictureTile) {
+        for (x in area.left / pictureTile until area.right / pictureTile) {
           val place = y * columns + x
           if (stale[place]) {
             stale[place] = false
             drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
-            changedTile(x, y)
+            picture.changedTile(x, y)
           } else if (showsNextImages && tiles.isLooping(x, y)) {
             drawFromAtlas(tiles.getTile(x, y).code, x, y)
-            changedTile(x, y)
+            picture.changedTile(x, y)
           } else if (!isDrawn) {
             // no chunk has copied it yet, so none has to be told
             drawFromAtlas(motion.shownTile(tiles, x, y), x, y)
@@ -382,26 +384,5 @@ internal class MapLayer(
   override fun mapOverlayDataChanged() {
     zonesVersion++
     overlaysVersion++
-  }
-
-  // the chunks that hold the tile, or the pixel beside it that smooth scaling mixes with it
-  private fun changedTile(x: Int, y: Int) {
-    val left = x * SHEET_TILE
-    val top = y * SHEET_TILE
-    for (row in chunkRowOf(top - 1)..chunkRowOf(top + SHEET_TILE)) {
-      for (column in chunkColumnOf(left - 1)..chunkColumnOf(left + SHEET_TILE)) {
-        chunks[row * chunkColumns + column].changed()
-      }
-    }
-  }
-
-  private fun onPicture(block: DrawScope.() -> Unit) {
-    scope.draw(
-      Density(1f),
-      LayoutDirection.Ltr,
-      canvas,
-      Size(image.width.toFloat(), image.height.toFloat()),
-      block,
-    )
   }
 }

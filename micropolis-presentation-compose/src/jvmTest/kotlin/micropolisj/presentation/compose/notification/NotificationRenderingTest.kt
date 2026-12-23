@@ -13,6 +13,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -59,7 +60,9 @@ class NotificationRenderingTest {
         density = Density(1f),
       ) {
         androidx.compose.runtime.CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-          InterfaceScale(zoom) { NotificationScreen(board, shower) { theme } }
+          InterfaceScale(zoom) {
+            NotificationScreen(board, shower, GraphicsSet.classic()) { theme }
+          }
         }
       }
     val png = checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)).bytes

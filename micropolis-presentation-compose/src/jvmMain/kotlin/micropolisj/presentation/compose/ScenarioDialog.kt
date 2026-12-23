@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.scenario.Scenario
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.scenario.ScenarioDetails
 import micropolisj.presentation.client.scenario.ShippedScenario
 import micropolisj.presentation.compose.dialog.DialogHost
@@ -41,6 +42,6 @@ private fun ScenarioChooser(onDone: (Scenario?) -> Unit) {
     onCancel = { onDone(null) },
   ) { index ->
     val tiles = remember(index) { ShippedScenario.previewTiles(details[index].scenario()) }
-    MapThumbnail(tiles)
+    MapThumbnail(tiles, GraphicsSet.modern())
   }
 }

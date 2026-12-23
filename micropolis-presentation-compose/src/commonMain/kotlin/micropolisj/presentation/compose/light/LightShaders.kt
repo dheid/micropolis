@@ -47,12 +47,13 @@ internal const val NIGHT_LIGHT_SHADER =
 
 /**
  * The lights of the night mirrored in the water: for a pixel of water (the child `water`, one pixel
- * per tile, the alpha 1 on water) it looks up the screen from the pixel at six places over `reach`
- * tiles into the light picture `lights` (the same as [LIGHT_SAMPLING] reads, filtered linearly),
- * each shifted sideways by a wave of `waver` tiles that has come `phase` far, and adds what it
- * finds with the six `weights`, `level` of it and `intensity` of what it would be on the full
- * range. A light so mirrors downward on the screen, and the light is added, so it never darkens a
- * pixel. Land, and pixels beyond the reach of any light, get nothing.
+ * per tile, the alpha 1 on water and half of it on a shore, filtered linearly) it looks up the
+ * screen from the pixel at six places over `reach` tiles into the light picture `lights` (the same
+ * as [LIGHT_SAMPLING] reads, filtered linearly), each shifted sideways by a wave of `waver` tiles
+ * that has come `phase` far, and adds what it finds with the six `weights`, `level` of it and
+ * `intensity` of what it would be on the full range. A light so mirrors downward on the screen, and
+ * the light is added, so it never darkens a pixel; the mirrored light is as strong as the water of
+ * the pixel. Land away from water, and pixels beyond the reach of any light, get nothing.
  */
 internal const val WATER_MIRROR_SHADER =
   """
@@ -70,7 +71,8 @@ internal const val WATER_MIRROR_SHADER =
 
   half4 main(float2 position) {
     float2 here = position / 16.0;
-    if (water.eval(here).a < 0.5) {
+    half wet = water.eval(here).a;
+    if (wet == 0.0) {
       return half4(0.0);
     }
     half3 mirrored = half3(0.0);
@@ -79,7 +81,7 @@ internal const val WATER_MIRROR_SHADER =
       float x = here.x + waver * sin(phase + y * RIPPLES_PER_TILE);
       mirrored += lights.eval(float2(x, y)).rgb * half(weights[step]);
     }
-    half3 light = mirrored * half(level * intensity);
+    half3 light = mirrored * half(level * intensity) * wet;
     return half4(light, max(light.r, max(light.g, light.b)));
   }
   """
@@ -124,7 +126,7 @@ internal const val BUILDING_SHADOW_SHADER =
 
 /**
  * The contact shadows: a narrow soft shade at the foot of everything that stands up and along the
- * water's edge, for a pixel of the map (16 to a tile). The foot of a building is square, so it is
+ * water's edge, for a pixel of the tile pictures. The foot of a building is square, so it is
  * decided by tiles: it compares the tile of the pixel with the eight around it, by the heights of
  * the child `ground` (one pixel per tile, the height as alpha), and shades the pixel by how much
  * higher a neighbor is, `fullAt` of the height giving the full `maxShade`, and by how close the
@@ -177,7 +179,7 @@ internal const val CONTACT_SHADE_SHADER =
 
   // whether water or a shore is within a tile of the pixel, so that every other pixel need not look
   bool nearWater(float2 pixel) {
-    float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / 16.0);
+    float2 tile = floor(clamp(pixel, float2(0.0), mapSize - 1.0) / tileSize);
     for (int dy = -1; dy <= 1; dy++) {
       for (int dx = -1; dx <= 1; dx++) {
         float surface = mod(
@@ -196,7 +198,7 @@ internal const val CONTACT_SHADE_SHADER =
     if (!nearWater(pixel) || drawnWet(pixel)) {
       return 0.0;
     }
-    float far = reach * 16.0;
+    float far = reach * tileSize;
     for (int ring = 1; ring <= 4; ring++) {
       float radius = far * float(ring) / 5.0;
       for (int point = 0; point < 8; point++) {
@@ -211,7 +213,7 @@ internal const val CONTACT_SHADE_SHADER =
   }
 
   half4 main(float2 position) {
-    float2 here = position / 16.0;
+    float2 here = position / tileSize;
     float2 cell = floor(here);
     float darkest = max(footShade(cell, here - cell), edgeShade(floor(position)));
     return half4(0.0, 0.0, 0.0, half(max(darkest, shadow.eval(position).a * shadowOn)));

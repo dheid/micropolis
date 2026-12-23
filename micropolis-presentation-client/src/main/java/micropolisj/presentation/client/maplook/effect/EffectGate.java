@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.maplook.effect;
 
 import lombok.With;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.EffectSwitch;
 import micropolisj.presentation.client.setting.GpuUse;
 
@@ -20,7 +21,8 @@ public record EffectGate(
 
   /** Whether the effect is shown, given whether the player switched it on. */
   public boolean shows(EffectSwitch effect, boolean switchedOn) {
-    if (!modern || !switchedOn) {
+    boolean isForModern = effect.getMode() == GameMode.MODERN;
+    if (!switchedOn || modern != isForModern) {
       return false;
     }
     if (effect.getGpuUse() == GpuUse.REQUIRED && !gpu) {

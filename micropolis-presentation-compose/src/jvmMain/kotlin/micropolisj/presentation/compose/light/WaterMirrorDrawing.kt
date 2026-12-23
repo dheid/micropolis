@@ -2,7 +2,7 @@ package micropolisj.presentation.compose.light
 
 import micropolisj.presentation.client.maplook.light.NightLights
 import micropolisj.presentation.client.maplook.light.WaterMirror
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -16,8 +16,8 @@ import org.jetbrains.skia.Shader
 // compiled once; the effect holds no state of a drawing
 private val waterMirrorEffect: RuntimeEffect = RuntimeEffect.makeForShader(WATER_MIRROR_SHADER)
 
-// a tile is water or it is not, so the mask is not blended
-private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
+// blended between the tiles, so that the reflection fades toward a shore
+private val linear = FilterMipmap(FilterMode.LINEAR, MipmapMode.NONE)
 
 // the weights never change, so no array is made per frame
 private val weights: FloatArray = WaterMirror.weights()
@@ -34,12 +34,12 @@ internal fun waterMirrorShader(
   level: Float,
   millis: Int,
 ): Shader {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(waterMirrorEffect)
   builder.child("lights", lights.shader())
   builder.child(
     "water",
-    water.makeShader(FilterTileMode.DECAL, FilterTileMode.DECAL, nearest, null),
+    water.makeShader(FilterTileMode.DECAL, FilterTileMode.DECAL, linear, null),
   )
   builder.uniform("weights", weights)
   builder.uniform("reach", WaterMirror.REACH_TILES)

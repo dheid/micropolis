@@ -12,6 +12,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -39,7 +40,7 @@ class NoticeCardCornerTest {
     val scene =
       ImageComposeScene(SCENE_WIDTH, SCENE_HEIGHT, Density(1f)) {
         CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-          NoticeCard(board, shower, { theme })
+          NoticeCard(board, shower, { theme }, GraphicsSet.classic())
         }
       }
     scene.render()

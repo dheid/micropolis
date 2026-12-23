@@ -97,6 +97,7 @@ internal fun layerOf(
   tint: TileTint = TileTints.none(),
   nowMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
   reducedMotion: Boolean = true,
+  sheets: TileSheets = CLASSIC_SHEETS,
 ): MapLayer {
   registerGraphics()
   val motion = MapMotion(StoppedTimer) {}
@@ -105,7 +106,7 @@ internal fun layerOf(
     city.mapSource,
     motion,
     TileFrames.load(),
-    CLASSIC_SHEETS,
+    sheets,
     tint,
     nowMillis = nowMillis,
   )

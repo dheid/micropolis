@@ -15,6 +15,8 @@ a change is a changed line instead of a repainted file, and all buildings share 
 - [`tools/draw_buildings.py`](../tools/draw_buildings.py): one function per building, `museum()` is a good model
 - [`tools/draw_wide_roads.py`](../tools/draw_wide_roads.py): the tiles and icons of the wide road, made from the ways
   of each road shape
+- [`tools/draw_wood_ends.py`](../tools/draw_wood_ends.py): the classic picture of the narrow ends of woods, put together
+  from the forest edges of `terrain.png`
 
 ```bash
 python3 -m pip install -r tools/requirements.txt
@@ -132,20 +134,27 @@ exists only once.
 
 ## A completely new set of graphics
 
-The modern mode gets new pictures for everything (issues
-[#231](https://github.com/dheid/micropolis/issues/231) to [#236](https://github.com/dheid/micropolis/issues/236)). They
-are drawn with pxl in [`tools/art/`](../tools/art/); perspective, colors and tool chain are in
-[ART_DIRECTION.md](ART_DIRECTION.md). The Python programs above stay only for the pictures of 16 pixels in `game-images/`.
+The modern mode has pictures of its own for everything in `game-images/modern/`, 32 pixels per tile. They are drawn with
+pxl in [`tools/art/`](../tools/art/); perspective, colors and tool chain are in [ART_DIRECTION.md](ART_DIRECTION.md). The
+pictures of 16 pixels in `game-images/` are the classic set, and the Python programs above draw those of them that are
+not from the original.
 
 ### What has to be drawn
 
 `GraphicsSet.modern()` takes a file from `game-images/modern/<tiles|sprites|icons>/` and the classic one while it is
-missing, so the set can be delivered file by file. A file keeps the name and the layout of its classic file, because
-`graphics/tiles.rc` addresses the cells by position.
+missing, so another set can be delivered file by file. A file keeps the name and the layout of its classic file, because
+`graphics/tiles.rc` addresses the cells by position, and `graphics/drawn_tiles.rc` those of the tiles that only maps draw.
+
+A set says in `GraphicsSet.tileSize` how many pixels its pictures have for a tile, 16 or 32; at 32 every tile sheet and
+every sprite (the blades of `rotor.png` too) is exactly twice as wide and high as the classic one. A sprite covers the
+same part of the map in both. A classic picture that stands in is enlarged without smoothing. The map averages a set of
+32 pixels where the screen shows fewer, so a line of one pixel gets paler when the player zooms out but does not break.
+The sizes below are those of the classic files.
 
 |                                                 Group                                                  |                                                                        Content                                                                        |
 |--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `terrain.png`, 16 × 1024                                                                               | earth, 3 kinds of water, 16 shores, 17 forest and forest edges, 4 woods, 4 rubble, 4 flood, 4 radiation, 8 frames of fire                             |
+| `wood_ends.png`, 16 × 224                                                                              | 7 narrow ends of woods in 2 variants, shown by the modern mode only                                                                                   |
 | `roads.png`, `rails.png`, `wires.png`, 16 × 256 each; `roadwire.png`                                   | straight pieces, curves, junctions, crossings, bridges                                                                                                |
 | `traffic.png`, 128 × 256                                                                               | cars as transparent layers, light and heavy traffic, each moving in frames                                                                            |
 | `res_zones.png` (19 lots), `com_zones.png` (21), `ind_zones.png` (9), 48 × 48 per lot                  | the empty zone first, then density and land value; the last two of `res_zones` are hospital and church                                                |
@@ -154,7 +163,7 @@ missing, so the set can be delivered file by file. A file keeps the name and the
 | `misc_animation.png`, 16 × 2128                                                                        | 133 cells: power-out flash, radar 8, fountain 4, factory 8, explosion 8, football game, open bridges, reactor 4 and others                            |
 | `*_smoke_frames.png`                                                                                   | transparent smoke of the coal plant and of four factories, 4 frames each                                                                              |
 | 61 sprites                                                                                             | train 5, helicopter 8 directions, airplane 11 (8 directions and 3 small ones of start and landing), ship 8, monster 16, tornado 3, explosion 6, bus 4 |
-| 83 icons                                                                                               | the tools in three versions each, the overlays, the buildings                                                                                         |
+| 78 icons                                                                                               | the tools in three versions each (`ic*.png`)                                                                                                          |
 
 The numbers come from `tiles.rc` and `SpriteKind`; look there before drawing, because a comment tells what each cell is.
 

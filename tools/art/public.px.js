@@ -54,7 +54,7 @@ function planter(c, x, y, kind = "bush") { c.rect(x - 3, y - 1, 7, 4, "2"); c.hl
 function stage(c) {
   lot(c, 3, "green", 2, 6)
   // seats in half rings around the stage, bright so that it reads as a theatre from afar
-  for (let ring = 4; ring >= 0; ring--) for (let a = 6; a <= 174; a += 1) { const w = (a * Math.PI) / 180, d = 21 + ring * 5, x = 48 + Math.cos(w) * d * 1.05, y = 46 + Math.sin(w) * d * 0.92, aisle = Math.abs(a - 90) < 9 - ring || Math.abs(a - 45) < 2.5 || Math.abs(a - 135) < 2.5; if (y < 91) { c.rect(Math.round(x), Math.round(y), 2, 3, aisle ? "o" : "DGKPV"[ring]); if (!aisle && a % 6 < 2) c.px(Math.round(x), Math.round(y), "EHLQX"[ring]) } }
+  for (let ring = 4; ring >= 0; ring--) for (let a = 6; a <= 174; a += 1) { const w = (a * Math.PI) / 180, d = 21 + ring * 5, x = 48 + Math.cos(w) * d * 1.05, y = 46 + Math.sin(w) * d * 0.92, aisle = Math.abs(a - 90) < 9 - ring || Math.abs(a - 45) < 2.5 || Math.abs(a - 135) < 2.5; if (y < 91) { c.rect(Math.round(x), Math.round(y), 2, 3, aisle ? "o" : "DGKPV"[ring]); if (!aisle && a % 6 < 2) c.px(Math.round(x), Math.round(y), "EH7QX"[ring]) } }
   // the shell: arches that grow to the front
   c.shade([54, 40, 30], 1); for (const [r, k] of [[31, "w"], [29, "O"], [26, "w"], [24, "P"], [20, "w"], [18, "Q"], [13, "x"]]) c.clip((x, y) => y < 44, () => c.ellipse(48, 42, r, r * 1.08, k))
   c.ellipse(48, 48, 21, 9, "2"); c.ellipse(48, 46, 21, 9, "4"); for (let i = -16; i <= 16; i += 4) c.vline(48 + i, 40, 12, "3"); c.rect(33, 36, 5, 8, "B"); c.circ(35, 40, 1.5, "u"); c.rect(58, 36, 5, 8, "B"); c.circ(60, 40, 1.5, "u"); star(c, 48, 21, 5, "K"); tree(c, 9, 26, "blossom", 5); tree(c, 87, 26, "blossom", 5)
@@ -68,12 +68,12 @@ function largePark(c) {
 }
 function bigDuckBoat(c, x, y) { c.ellipse(x, y, 6, 3, "w"); c.rect(x + 4, y - 7, 2, 6, "w"); c.rect(x + 4, y - 8, 4, 2, "w"); c.px(x + 8, y - 7, "G"); c.rect(x - 2, y - 2, 4, 2, "D") }
 function solarPlant(c) {
-  c.rect(0, 0, 96, 96, "c"); c.box(0, 0, 96, 96, "K"); c.box(1, 1, 94, 94, "J"); flowers(c, 4, 4, 88, 88, "WKZ", 8, 0.05)
+  c.rect(0, 0, 96, 96, "c"); c.box(0, 0, 96, 96, "K"); c.box(1, 1, 94, 94, "J"); flowers(c, 4, 4, 88, 88, "wKZ", 8, 0.05)
   for (let row = 0; row < 4; row++) for (let i = 0; i < (row === 3 ? 2 : 4); i++) { const x = 7 + i * 21, y = 7 + row * 21; c.shade([x + 2, y + 15, 19, 4], 1); c.rect(x + 3, y + 14, 2, 4, "t"); c.rect(x + 14, y + 14, 2, 4, "t"); c.rect(x, y, 19, 14, "S"); c.rect(x, y, 19, 7, "R"); for (let k = 0; k < 19; k += 6) c.vline(x + k, y, 14, "T"); c.hline(x, y, 19, "T"); c.hline(x, y + 7, 19, "T"); c.hline(x, y + 14, 19, "v") }
   block(c, 51, 90, 38, 14, 10, WHITE, "IJK"); bolt(c, 70, 72, 5, "x", null); c.circ(70, 73, 0.1, "x"); door(c, 55, 90, 5, 8, "O"); windows(c, 64, 82, 3, 1, { w: 5, h: 4, dx: 8, seed: 2, lit: 0.7 })
 }
 function wind(c, blades) {
-  land(c); c.shade([17, 27, 30, 30, 31, 31, 17, 30], 1); c.poly([14.6, 29, 15.4, 15, 17, 15, 17.8, 29], "w"); c.vline(17, 16, 13, "u"); c.ellipse(16, 29, 4, 2, "v"); c.rect(14, 12, 5, 4, "w"); c.hline(14, 15, 5, "u"); flowers(c, 3, 20, 9, 9, "KW", 2, 0.12)
+  land(c); c.shade([17, 27, 30, 30, 31, 31, 17, 30], 1); c.poly([14.6, 29, 15.4, 15, 17, 15, 17.8, 29], "w"); c.vline(17, 16, 13, "u"); c.ellipse(16, 29, 4, 2, "v"); c.rect(14, 12, 5, 4, "w"); c.hline(14, 15, 5, "u"); flowers(c, 3, 20, 9, 9, "Kw", 2, 0.12)
   if (blades) for (const a of [-90, 30, 150]) { const w = (a * Math.PI) / 180, x = 16 + Math.cos(w) * 13, y = 14 + Math.sin(w) * 13, nx = -Math.sin(w), ny = Math.cos(w); c.poly([16 - nx, 14 - ny, 16 + nx * 2.4 + Math.cos(w) * 3, 14 + ny * 2.4 + Math.sin(w) * 3, x, y], "W"); c.line(16, 14, x, y, "v"); c.line(16 + Math.cos(w) * 10, 14 + Math.sin(w) * 10, x, y, "D") }
   if (blades) { c.rect(14, 12, 4, 4, "u"); c.rect(15, 13, 2, 2, "K") }
 }
@@ -128,17 +128,29 @@ function seaport(c) {
   crane(c, 80, 58, "D"); crane(c, 80, 112, "J"); container(c, 84, 72, 18, "UVX"); container(c, 100, 122, 18, "NOP"); cylinder(c, 114, 86, 7, 26, WHITE, "CDE", { squash: 0.7 }); c.hline(107, 70, 14, "D"); c.hline(107, 71, 14, "D"); c.hline(107, 80, 14, "D"); c.hline(107, 81, 14, "D"); c.rect(110, 49, 9, 7, "L"); c.vline(114, 49, 7, "x"); c.poly([108, 49, 114.5, 43, 121, 49], "D")
 }
 function parked(c, x, y, angle, tail) { c.shade([x - 14, y + 4, 32, 10], 1); solid(c, x, y, angle, 24, (f, r, z) => { const k = airliner(f, r, z); return k === "CDE" ? tail : k }, { scale: 0.48, reach: 24 }) }
-/** The dish of the radar on its mast in the third tile; eight pictures turn it once. */
-function radar(c, phase) { const a = (phase / 8) * 6.283, w = Math.cos(a) * 10, f = Math.sin(a); c.shade([82, 25, 9, 4], 1); c.rect(74, 21, 12, 5, "v"); c.hline(74, 21, 12, "w"); c.rect(78, 13, 4, 9, "D"); c.vline(81, 13, 9, "C"); c.ellipse(80, 9, Math.max(2.5, Math.abs(w)), 6, f > 0 ? "w" : "u"); if (f > 0) { c.ellipse(80, 9, Math.max(1.5, Math.abs(w) - 1.5), 4.4, "v"); c.line(80, 9, 80 + Math.cos(a) * 3, 11, "D") } else c.vline(80, 4, 10, "t") }
+/**
+ * The control tower with the radar on its roof; eight pictures turn the dish once. It stands inside the third tile of the
+ * top row, from which `TileHeights` throws the long shadow, and that tile is the one that moves. The asphalt of the apron
+ * fills the tile, because the shade at the foot of a building follows the border of its tile.
+ */
+function tower(c, phase) {
+  const a = (phase / 8) * 6.283, w = Math.abs(Math.cos(a)) * 7, front = Math.sin(a) >= 0
+  c.rect(64, 2, 32, 30, "z"); c.box(64, 2, 32, 30, "A")
+  cylinder(c, 80, 31, 5, 14, WHITE, WHITE, { squash: 0.5 }); c.rect(75, 25, 10, 2, "D"); c.rect(83, 25, 2, 2, "C")
+  cylinder(c, 80, 20, 10, 6, GLASS, ROOF, { bare: true, squash: 0.35 })
+  for (const [x, y] of [[-9, 12], [-5, 13], [-1, 14], [3, 13], [7, 12]]) c.rect(80 + x, y, 2, 4, "L")
+  c.rect(79, 7, 2, 4, "D"); c.ellipse(79.5, 5, Math.max(1.5, w), 3.4, front ? "w" : "u")
+  if (front) { c.ellipse(79.5, 5, Math.max(0.5, w - 1.5), 2, "u"); c.rect(79, 4, 2, 2, "D") }
+}
 function airport(c, phase = 0) {
   const s = 192; lot(c, 6, "green", 2, 9); c.box(0, 0, s, s, "K"); c.box(1, 1, s - 2, s - 2, "J")
   c.rect(4, 32, 184, 32, "y"); c.box(4, 32, 184, 32, "A"); for (let x = 32; x < 164; x += 14) c.rect(x, 47, 8, 2, "W"); for (const x of [9, 173]) for (let y = 36; y < 61; y += 5) c.rect(x, y, 10, 3, "W"); for (let x = 8; x < 188; x += 12) { c.px(x, 33, "L"); c.px(x, 62, "L") }
-  c.rect(8, 76, 176, 46, "z"); c.rect(18, 62, 22, 16, "z"); c.rect(150, 62, 22, 16, "z"); c.hline(12, 80, 168, "K"); for (const x of [29, 161]) c.vline(x, 62, 18, "K"); for (const x of [36, 76, 116]) c.vline(x, 80, 38, "K"); radar(c, phase)
+  c.rect(8, 76, 176, 46, "z"); c.rect(18, 62, 22, 16, "z"); c.rect(150, 62, 22, 16, "z"); c.hline(12, 80, 168, "K"); for (const x of [29, 161]) c.vline(x, 62, 18, "K"); for (const x of [36, 76, 116]) c.vline(x, 80, 38, "K"); tower(c, phase)
   parked(c, 36, 98, 180, "CDE"); parked(c, 76, 98, 180, "IJK"); parked(c, 116, 98, 180, "UVX")
-  // the terminal with its wavy roof, the bridges to the airplanes and the tower
-  shadow(c, 10, 168, 124, 36, 22); for (let i = 0; i < 124; i++) { const k = i % 31; c.vline(10 + i, 124 + Math.round(Math.sin((k / 31) * 3.14) * -4), 28, k < 7 ? "w" : k < 18 ? "v" : k < 27 ? "u" : "t") } for (const x of [36, 76, 116]) { c.rect(x + 6, 108, 5, 16, "O"); c.vline(x + 6, 108, 16, "Q") }
+  // the terminal with its wavy roof and the bridges to the airplanes
+  shadow(c, 10, 168, 124, 36, 22); for (let i = 0; i < 124; i++) { const k = i % 31; const y = 124 + Math.round(Math.sin((k / 31) * 3.14) * -4); c.vline(10 + i, y, 150 - y, k < 7 ? "w" : k < 18 ? "v" : k < 27 ? "u" : "t") } for (const x of [36, 76, 116]) { c.rect(x + 6, 108, 5, 16, "O"); c.vline(x + 6, 108, 16, "Q") }
   c.rect(10, 150, 124, 18, "O"); glassWall(c, 10, 150, 124, 18, { step: 9, mull: 6, lit: 0.45, seed: 8, frame: "w" }); c.rect(60, 157, 24, 11, "L"); c.vline(72, 157, 11, "O"); c.hline(10, 149, 124, "w"); planeSign(c, 72, 137)
-  cylinder(c, 154, 168, 8, 36, WHITE, WHITE); cylinder(c, 154, 128, 14, 10, GLASS, ROOF, { bare: true, squash: 0.6 }); c.vline(154, 92, 14, "D"); c.px(154, 91, "E"); for (let i = -12; i < 12; i += 5) c.rect(154 + i, 118, 3, 5, "L"); c.rect(174, 140, 0.1, 1, "w")
+  tree(c, 152, 142, "round", 6); tree(c, 178, 146, "blossom", 6); bed(c, 148, 156, 36, 6, "DKZ", 6)
   gable(c, 168, 118, 18, 18, 12, "vww", "NOP"); gate(c, 171, 118, 12, 10); path(c, 8, 172, 176, 8, "w"); for (const x of [16, 40, 104, 128, 176]) tree(c, x, 189, x % 3 ? "round" : "blossom", 6); bed(c, 56, 183, 32, 6, "DKZ", 6)
   c.vline(178, 8, 18, "t"); c.poly([179, 8, 190, 10, 190, 13, 179, 16], "G"); c.rect(183, 9, 2, 7, "w"); tree(c, 14, 26, "round", 6); tree(c, 32, 24, "round", 6); tree(c, 120, 26, "round", 6); tree(c, 140, 24, "blossom", 6)
 }

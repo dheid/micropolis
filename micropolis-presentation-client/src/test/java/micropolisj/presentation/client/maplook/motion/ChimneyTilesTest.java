@@ -25,36 +25,40 @@ class ChimneyTilesTest {
   @ParameterizedTest
   @ValueSource(ints = {COAL_SMOKE_LEFT, COAL_SMOKE_RIGHT_LAST_FRAME, INDUSTRIAL_SMOKE})
   void findsTheTopOfASmokingChimney(int tile) {
-    assertThat(ChimneyTiles.isChimney(tile)).isTrue();
+    assertThat(smokes(tile)).isTrue();
   }
 
   @ParameterizedTest
   @ValueSource(
       ints = {SMALL_FACTORY_SMOKE, TWIN_CHIMNEY_SMOKE, REFINERY_SMOKE, LARGE_FACTORY_SMOKE})
   void findsTheChimneysOfEveryKindOfFactory(int tile) {
-    assertThat(ChimneyTiles.isChimney(tile)).isTrue();
+    assertThat(smokes(tile)).isTrue();
   }
 
   @ParameterizedTest
   @ValueSource(ints = {RADAR, RADAR_LAST_FRAME})
   void findsNoChimneyInTheRadarOfTheAirport(int tile) {
-    assertThat(ChimneyTiles.isChimney(tile)).isFalse();
+    assertThat(smokes(tile)).isFalse();
   }
 
   @ParameterizedTest
   @ValueSource(ints = {COAL_SMOKE_LOWER_ROW, INDUSTRIAL_SMOKE_LOWER_ROW, NUCLEAR_SWIRL})
   void findsNoChimneyInTheRestOfTheSmoke(int tile) {
-    assertThat(ChimneyTiles.isChimney(tile)).isFalse();
+    assertThat(smokes(tile)).isFalse();
   }
 
   @ParameterizedTest
   @ValueSource(ints = {TileConstants.POWERPLANT, TileConstants.RZB, TileConstants.IZB})
   void findsNoChimneyInABuildingWithoutSmoke(int tile) {
-    assertThat(ChimneyTiles.isChimney(tile)).isFalse();
+    assertThat(smokes(tile)).isFalse();
   }
 
   @Test
   void findsNoChimneyInANumberWithoutTile() {
-    assertThat(ChimneyTiles.isChimney(-1)).isFalse();
+    assertThat(smokes(Character.MAX_VALUE)).isFalse();
+  }
+
+  private static boolean smokes(int tile) {
+    return ChimneyTiles.smokes(new SmokeMap(1, 1).set(0, 0, tile), 0, 0);
   }
 }

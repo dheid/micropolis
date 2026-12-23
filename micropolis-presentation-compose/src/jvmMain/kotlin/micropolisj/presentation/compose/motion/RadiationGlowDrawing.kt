@@ -1,7 +1,7 @@
 package micropolisj.presentation.compose.motion
 
 import micropolisj.presentation.client.maplook.motion.RadiationGlow
-import micropolisj.presentation.compose.map.SHEET_TILE
+import micropolisj.presentation.compose.map.UNITS_PER_TILE
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
@@ -22,7 +22,7 @@ private val nearest = FilterMipmap(FilterMode.NEAREST, MipmapMode.NONE)
  * large and [millis] is the time of the pulse. It is light to add to the map.
  */
 internal fun radiationGlowShader(tiles: Image, tileSize: Int, millis: Int): Shader {
-  val s = tileSize / SHEET_TILE.toFloat()
+  val s = tileSize / UNITS_PER_TILE.toFloat()
   val builder = RuntimeShaderBuilder(radiationEffect)
   builder.child(
     "tiles",

@@ -2,11 +2,14 @@ package micropolisj.presentation.client.maplook.motion;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import java.util.BitSet;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.TileView;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.StillPlume;
 import micropolisj.presentation.client.particle.ParticleSink;
 import micropolisj.presentation.client.particle.ParticleSource;
 
@@ -42,7 +45,6 @@ public final class ChimneySmoke implements ParticleSource {
   /** The opacity of a young puff, 0 to 255. */
   static final int YOUNG_ALPHA = 150;
 
-  private static final int SMOKE_RGB = 0xD2D2D2;
   private static final int ALPHA_SHIFT = 24;
   private static final float SIXTEENTHS = 16f;
   private static final float MILLIS_PER_SECOND = 1000f;
@@ -74,6 +76,21 @@ public final class ChimneySmoke implements ParticleSource {
   private final SmokePuffs puffs = new SmokePuffs(CAPACITY);
   private long elapsed;
 
+  /** The chimneys that are chosen and those with a puff in the air, by their place in the map. */
+  private final BitSet chosen = new BitSet();
+
+  private final BitSet inAir = new BitSet();
+  private int columns;
+
+  /** How many puffs rise from chimneys that are not chosen. */
+  private int leftBehind;
+
+  /**
+   * How often puffs of a chimney that is not chosen ended, after which a map that left out its
+   * still smoke there is drawn again.
+   */
+  @Getter private int trailsEnded;
+
   @Override
   public void advance(int millis) {
     checkArgument(millis >= 0, "Time %s", millis);
@@ -81,6 +98,11 @@ public final class ChimneySmoke implements ParticleSource {
     findChimneys();
     sendPuffs(millis);
     elapsed += millis;
+    int left = countLeftBehind();
+    if (left < leftBehind) {
+      trailsEnded++;
+    }
+    leftBehind = left;
   }
 
   @Override
@@ -88,9 +110,31 @@ public final class ChimneySmoke implements ParticleSource {
     if (puffs.getCount() > 0) {
       return false;
     }
-    TileView map = tiles.get();
-    inView.measure(map, view, 0);
-    return !inView.anyTile(map, ChimneyTiles::isChimney);
+    findChimneys();
+    return chimneys.getSize() == 0;
+  }
+
+  /**
+   * Looks where the smoke shows in the view as it is now, for {@link #smokesAt}: at the chimneys
+   * that are chosen while the smoke runs, and at those with a puff still in the air. It is asked
+   * once for a picture of the view, which may be drawn before the smoke moved there.
+   */
+  public void takeStock(boolean isRunning) {
+    findChimneys();
+    leftBehind = countLeftBehind();
+    if (!isRunning) {
+      chosen.clear();
+    }
+    inAir.clear();
+    for (int i = 0; i < puffs.getCount(); i++) {
+      inAir.set(place(puffs.startX(i), puffs.startY(i)));
+    }
+  }
+
+  /** Checks whether the smoke showed at this chimney when {@link #takeStock} last looked. */
+  public boolean smokesAt(int column, int row) {
+    int place = place(column, row);
+    return chosen.get(place) || inAir.get(place);
   }
 
   /** Gives each puff that is in view, at its place in parts of the view. */
@@ -118,7 +162,10 @@ public final class ChimneySmoke implements ParticleSource {
     }
     int alpha = Math.round(YOUNG_ALPHA * (1 - progress));
     sink.dot(
-        left / view.getWidth(), top / view.getHeight(), size, alpha << ALPHA_SHIFT | SMOKE_RGB);
+        left / view.getWidth(),
+        top / view.getHeight(),
+        size,
+        alpha << ALPHA_SHIFT | StillPlume.RGB);
   }
 
   /** Looks for the chimneys that are in view, the nearest to its middle first. */
@@ -128,11 +175,31 @@ public final class ChimneySmoke implements ParticleSource {
     chimneys.startAt(inView.getCenterColumn(), inView.getCenterRow());
     for (int row = inView.getFirstRow(); row <= inView.getLastRow(); row++) {
       for (int column = inView.getFirstColumn(); column <= inView.getLastColumn(); column++) {
-        if (ChimneyTiles.isChimney(map.getTile(column, row))) {
+        if (ChimneyTiles.smokes(map, column, row)) {
           chimneys.offer(column, row);
         }
       }
     }
+    columns = map.getWidth();
+    chosen.clear();
+    for (int i = 0; i < chimneys.getSize(); i++) {
+      chosen.set(place(chimneys.tileX(i), chimneys.tileY(i)));
+    }
+  }
+
+  private int countLeftBehind() {
+    int count = 0;
+    for (int i = 0; i < puffs.getCount(); i++) {
+      if (!chosen.get(place(puffs.startX(i), puffs.startY(i)))) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // a puff starts inside the tile of its chimney, so the whole part of its start names that tile
+  private int place(float column, float row) {
+    return ((int) row) * columns + (int) column;
   }
 
   /** Lets each chimney that passes a multiple of its interval in these milliseconds send a puff. */

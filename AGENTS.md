@@ -667,7 +667,10 @@ The ones that shape most decisions:
   rule off, so
   that it gets the modern look and keeps its classic simulation (maintainer decision of 2026-12-21,
   [SAVE_FORMAT.md](docs/SAVE_FORMAT.md)).
-- **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The renderer may
+- **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The one addition
+  to that look are the contact shadows and the shadows of tall buildings, on by default with a switch each (maintainer
+  decision of 2026-12-23): they follow the borders of the lots, which suits the classic pictures and made the modern ones
+  look like floating plates, so the modern mode never draws them (`EffectSwitch.getMode`). The renderer may
   use the GPU, shaders, layers and caches in both modes, and the modern mode may add lighting, shadows, particles,
   smooth motion and higher resolution (milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the

@@ -11,24 +11,25 @@ import micropolisj.foundation.view.SpriteKind
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
-import micropolisj.presentation.compose.findGameImage
+import micropolisj.presentation.compose.GamePicture
+import micropolisj.presentation.compose.findGamePicture
 
 /** The pictures of the sprites of the graphics [set], each frame loaded once when first drawn. */
 internal class SpriteImages(private val set: GraphicsSet = GraphicsSet.classic()) {
-  private val frames = mutableMapOf<Pair<SpriteKind, Int>, ImageBitmap?>()
-  private val tinted = mutableMapOf<Triple<SpriteKind, Int, TileTint>, ImageBitmap?>()
+  private val frames = mutableMapOf<Pair<SpriteKind, Int>, GamePicture?>()
+  private val tinted = mutableMapOf<Triple<SpriteKind, Int, TileTint>, GamePicture?>()
 
   /** The picture of the [frame] of [kind], counted from 0, or none if the game has none. */
-  fun frame(kind: SpriteKind, frame: Int): ImageBitmap? =
+  fun frame(kind: SpriteKind, frame: Int): GamePicture? =
     frames.getOrPut(kind to frame) {
-      findGameImage(set, "sprites", "obj${kind.objectId}-$frame.png")
+      findGamePicture(set, "sprites", "obj${kind.objectId}-$frame.png")
     }
 
   /**
    * The picture of the [frame] of [kind] in the light of [tint], recolored once as the tiles of the
    * atlas are. An explosion keeps its color, as the flames of the map do.
    */
-  fun frame(kind: SpriteKind, frame: Int, tint: TileTint): ImageBitmap? {
+  fun frame(kind: SpriteKind, frame: Int, tint: TileTint): GamePicture? {
     if (tint === TileTints.none() || kind == SpriteKind.EXP) return frame(kind, frame)
     return tinted.getOrPut(Triple(kind, frame, tint)) {
       frame(kind, frame)?.let { recolored(it, tint) }
@@ -36,10 +37,11 @@ internal class SpriteImages(private val set: GraphicsSet = GraphicsSet.classic()
   }
 
   /**
-   * A copy of [image] in the light of [tint], for a picture that is no tile: the cell 0 is none of
-   * the cells a tint treats specially.
+   * A copy of [picture] in the light of [tint], for a picture that is no tile: the cell 0 is none
+   * of the cells a tint treats specially.
    */
-  fun recolored(image: ImageBitmap, tint: TileTint): ImageBitmap {
+  fun recolored(picture: GamePicture, tint: TileTint): GamePicture {
+    val image = picture.image
     val copy = ImageBitmap(image.width, image.height)
     Canvas(copy).drawImage(image, Offset.Zero, Paint())
     val skia = copy.asSkiaBitmap()
@@ -52,7 +54,7 @@ internal class SpriteImages(private val set: GraphicsSet = GraphicsSet.classic()
     }
     check(skia.installPixels(bytes)) { "The picture takes no pixels" }
     skia.setImmutable()
-    return copy
+    return picture.with(copy)
   }
 
   private companion object {

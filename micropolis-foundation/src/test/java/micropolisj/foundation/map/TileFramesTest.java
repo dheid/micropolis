@@ -41,8 +41,19 @@ class TileFramesTest {
   }
 
   @Test
-  void knowsEveryTileOfTheRecipe() {
-    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WIDE_ROAD + 1);
+  void knowsEveryTileOfTheRecipeAndThoseThatOnlyMapsDraw() {
+    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WOOD_END + 1);
+  }
+
+  @Test
+  void drawsTheEndsOfWoodsFromTheirOwnSheet() {
+    assertThat(frames.layersOf(TileConstants.LAST_WOOD_END))
+        .containsExactly(new TileFrame("wood_ends", 0, 208));
+  }
+
+  @Test
+  void leavesTheEndsOfWoodsOutOfTheTilesOfTheSimulation() {
+    assertThat(Tiles.get(TileConstants.WOOD_ENDS)).isNull();
   }
 
   @Test

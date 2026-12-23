@@ -322,7 +322,7 @@ a general rule, and delete it once it is fixed or no longer true.
   glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
 - 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) reuse the height picture and draw the building shadows as a
   child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
-  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
+  alphas instead of stacking two black layers. Since 2026-12-23 only the classic mode shows both (`MapEffect.getMode`). The edge of the water shades the *land* side by `SHORE_DROP`,
   as the issue's done-when says, although its text calls water lower.
 - 2026-12-21 – A shade decided by tile heights can only change at tile borders, but the soft borders (#1246) bend the
   drawn edge of woods and water by up to 3 pixels and the shore tiles are round, so the contact shade lay as a square
@@ -389,6 +389,19 @@ a general rule, and delete it once it is fixed or no longer true.
   quality "Low" – add it to `STANDING_LOOPS` of `EffectPresets` when it has a frame loop of its own (#1233).
 - 2026-12-22 – Every row of the palette makes it higher, and no test looks at a low window – think of the smallest window
   when a part grows (`ToolPaletteScrollTest`).
+- 2026-12-23 – `MapFilm` draws every GPU effect without a display and is the quickest way to judge a group of
+  pictures, but a large section takes seconds per frame and many frames exceed the limit of five minutes per test –
+  draw small sections in several tests.
+- 2026-12-23 – `MapFilm` redraws a moved sprite only after `MapListener.spriteMoved`, and `MonsterSteps` follows one
+  route for all monsters, so two test monsters cancel each other's dust – use one, and report its move.
+- 2026-12-23 – The heat haze slants everything within two tiles above a fire or a power plant, which looks like a
+  drawing error in a still picture – switch the effect off before judging the drawing.
+- 2026-12-23 – A focus ring shows in a Compose test only if `LocalShowsFocusRing` is provided inside
+  `MicropolisTheme`, because the theme sets it.
+- 2026-12-23 – Compare an effect that moves pixels between picture sets of 16 and 32 pixels by the mean of 2 × 2
+  pixels, and half transparent pictures by their alpha, or rounding makes the test red.
+- 2026-12-23 – A pixel of brightness 200 or more on a building tile shines at night (`NightTint.LIGHT_LUMINANCE`),
+  white flowers and seats included – keep light details below it ([ART_DIRECTION.md](ART_DIRECTION.md)).
 
 ## Coverage gates
 
@@ -685,3 +698,9 @@ a general rule, and delete it once it is fixed or no longer true.
   command is added.
 - 2026-12-22 – Never switch the branch of the main checkout during a milestone run: a build that ran at that moment tested
   `main` and looked green – compare the number of tests with the run before.
+- 2026-12-23 – Another session may switch the main checkout to `main` while a milestone run merges there (it follows
+  the sync rule of `CLAUDE.md`), and `git merge --ff-only` then lands on `main` – merge in a worktree that has the
+  milestone branch checked out, behind `test "$(git branch --show-current)" = <branch> &&`.
+- 2026-12-23 – `gradle.sh` cuts long AssertJ dumps, so the name of a failing element is lost – put it into `as(...)`.
+- 2026-12-23 – One longer text in `game-images/SOURCES.md` pads the whole table again and conflicts in a rebase – take
+  the file of the base and insert your rows again.

@@ -16,6 +16,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.City
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
@@ -38,7 +39,7 @@ class NotificationScreenTest {
   private fun androidx.compose.ui.test.ComposeUiTest.show() {
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        NotificationScreen(board, shower) { InterfaceTheme.LIGHT }
+        NotificationScreen(board, shower, GraphicsSet.classic()) { InterfaceTheme.LIGHT }
       }
     }
   }
@@ -111,7 +112,8 @@ class NotificationScreenTest {
     val shown = androidx.compose.runtime.mutableStateOf(true)
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
-        if (shown.value) NotificationScreen(board, shower) { InterfaceTheme.LIGHT }
+        if (shown.value)
+          NotificationScreen(board, shower, GraphicsSet.classic()) { InterfaceTheme.LIGHT }
       }
     }
     shown.value = false

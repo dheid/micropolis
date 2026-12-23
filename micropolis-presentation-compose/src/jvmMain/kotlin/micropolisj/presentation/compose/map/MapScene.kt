@@ -18,6 +18,9 @@ import micropolisj.presentation.compose.motion.PanelGlints
 import micropolisj.presentation.compose.motion.StageLightSweep
 import micropolisj.presentation.compose.route.RoutePath
 
+/** No chimney shows moving smoke. */
+internal val NO_MOVING_SMOKE: (Int, Int) -> Boolean = { _, _ -> false }
+
 /**
  * What the large map shows at one moment: the part of the map from [originX] and [originY] in
  * pixels of tiles [tileSize] large, the tiles of [layer], the [sprites], the [cursor] of the tool,
@@ -45,7 +48,10 @@ import micropolisj.presentation.compose.route.RoutePath
  * the trips of the queried zone as a line over everything but the chalk. The road tiles of [reach],
  * which a station tool in hand would protect, are marked with dots. Both marks are drawn in
  * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
- * A [layer] that shows towers gets their rotors, turned as far as [rotorMillis] after the start.
+ * With [stillPlumes] each smoking chimney gets a still plume, unless [movingSmoke] tells that its
+ * moving smoke shows, which a picture drawn apart from the window has not. A [layer] that shows
+ * towers gets their rotors, turned as far as [rotorMillis] after the start. With [roofedCars] the
+ * [cars] have the roof of those painted on the roads of the modern mode.
  *
  * What the clocks, the tool and the chalk change is asked for when a pass uses it, so that a map
  * drawn in groups redraws a group only for what it shows (see [MapGroup]).
@@ -112,6 +118,9 @@ internal class MapScene(
   private val rotorClock: () -> Int = { 0 },
   val panelGlints: PanelGlints? = null,
   val stageLights: StageLightSweep? = null,
+  val stillPlumes: Boolean = false,
+  val roofedCars: Boolean = false,
+  val movingSmoke: () -> (Int, Int) -> Boolean = { NO_MOVING_SMOKE },
 ) {
   val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)
 

@@ -5,32 +5,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.map.TileConstants;
 import org.junit.jupiter.api.Test;
 
-/** The warm air above the coal and the nuclear power plant. */
+/** The warm air above the coal and the nuclear power plant, whose own walls stay straight. */
 class HeatHazePowerPlantTest {
-  /** A tile of the building of the coal power plant that is not its center. */
-  private static final int COAL_PLANT_PART = TileConstants.POWERPLANT + 1;
-
-  /** A tile of the building of the nuclear power plant that is not its center. */
-  private static final int NUCLEAR_PLANT_PART = TileConstants.NUCLEAR + 1;
+  /** The plants are 4 tiles wide and their center lies in the second row. */
+  private static final int ROW = 4;
 
   @Test
-  void theCenterOfACoalPowerPlantIsWarm() {
-    assertThat(HeatHaze.heatOf(TileConstants.POWERPLANT)).isEqualTo(HeatHaze.PLANT_HEAT);
+  void theTopRowOfACoalPowerPlantIsWarm() {
+    assertThat(HeatHaze.heatOf(TileConstants.POWERPLANT - ROW)).isEqualTo(HeatHaze.PLANT_HEAT);
   }
 
   @Test
-  void aPartOfACoalPowerPlantIsWarm() {
-    assertThat(HeatHaze.heatOf(COAL_PLANT_PART)).isEqualTo(HeatHaze.PLANT_HEAT);
+  void aCoalPowerPlantIsColdBelowItsTopRow() {
+    assertThat(HeatHaze.heatOf(TileConstants.POWERPLANT)).isZero();
   }
 
   @Test
-  void theCenterOfANuclearPowerPlantIsWarm() {
-    assertThat(HeatHaze.heatOf(TileConstants.NUCLEAR)).isEqualTo(HeatHaze.PLANT_HEAT);
+  void theTopRowOfANuclearPowerPlantIsWarm() {
+    assertThat(HeatHaze.heatOf(TileConstants.NUCLEAR - ROW)).isEqualTo(HeatHaze.PLANT_HEAT);
   }
 
   @Test
-  void aPartOfANuclearPowerPlantIsWarm() {
-    assertThat(HeatHaze.heatOf(NUCLEAR_PLANT_PART)).isEqualTo(HeatHaze.PLANT_HEAT);
+  void aNuclearPowerPlantIsColdBelowItsTopRow() {
+    assertThat(HeatHaze.heatOf(TileConstants.NUCLEAR)).isZero();
   }
 
   @Test
