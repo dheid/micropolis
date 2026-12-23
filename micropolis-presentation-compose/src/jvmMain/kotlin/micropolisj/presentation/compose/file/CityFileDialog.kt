@@ -19,15 +19,20 @@ private val LATER = Executor { EventQueue.invokeLater(it) }
 /**
  * Asks for a city file with the native file dialog of the system, titled with the text of the key
  * [titleKey]: the one to save to if [saving], otherwise the one to open, starting in [directory]
- * when given. Only city files are offered where the system supports filters. Completes with null if
- * the player leaves without a file. The game window owns the dialog, so that it is modal.
+ * when given and with the file name [proposed] filled in when given. Only city files are offered
+ * where the system supports filters. Completes with null if the player leaves without a file. The
+ * game window owns the dialog, so that it is modal.
  */
 public fun chooseCityFile(
   titleKey: String,
   saving: Boolean,
   directory: File?,
+  proposed: String?,
 ): CompletionStage<File?> =
-  CompletableFuture.supplyAsync({ showFileDialog(titleKey, saving, directory) }, LATER)
+  CompletableFuture.supplyAsync(
+    { showFileDialog(titleKey, saving, directory, proposed = proposed) },
+    LATER,
+  )
 
 /**
  * Asks for the PNG file of a picture to save with the native file dialog, titled with the text of

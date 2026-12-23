@@ -1,12 +1,12 @@
 package micropolisj.presentation.client.game;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.setting.LastCity;
@@ -42,9 +42,10 @@ public final class NewCityChoice {
     close.run();
   }
 
-  public void play(City city) {
+  /** Plays a new city under {@code name}, which the player may change when saving it. */
+  public void play(City city, String name) {
     settings.rememberDifficulty(city.getSettings().getOptions().gameLevel());
-    files.started(city, Optional.empty());
+    files.started(city, CityOrigin.ofName(name));
     declineTutorial();
     close.run();
   }

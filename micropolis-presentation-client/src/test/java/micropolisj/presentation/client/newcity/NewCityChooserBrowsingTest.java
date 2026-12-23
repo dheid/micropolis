@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 class NewCityChooserBrowsingTest {
   private static NewCityChooser chooser() {
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, city -> {});
+        new GeneratedMaps(
+            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {});
     return new NewCityChooser(maps, GameLevel.MIN_LEVEL, /* showCancelOption= */ true, () -> {});
   }
 

@@ -3,7 +3,6 @@ package micropolisj.presentation.client.persistence;
 import static java.util.concurrent.CompletableFuture.completedStage;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +49,7 @@ public final class AutosaveRestore {
         .read(file, prompts)
         .thenApply(city -> {
           city.ifPresent(each -> {
-            files.started(each, Optional.empty());
+            files.started(each, CityOrigin.unnamed());
             timelines.opened(file.toPath());
             changes.playerActed();
           });

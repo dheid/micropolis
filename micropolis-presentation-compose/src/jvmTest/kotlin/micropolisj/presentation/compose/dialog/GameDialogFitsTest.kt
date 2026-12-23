@@ -41,7 +41,11 @@ class GameDialogFitsTest {
   @Test
   fun theNewCityChoiceFits() = runComposeUiTest {
     val chooser =
-      NewCityChooser(GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, {}), 0, true) {}
+      NewCityChooser(
+        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }),
+        0,
+        true,
+      ) {}
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
     showNewCityDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE) {

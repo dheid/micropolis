@@ -41,14 +41,16 @@ final class ComposeUserPrompts implements UserPrompts {
   }
 
   @Override
-  public CompletionStage<Optional<File>> chooseCityToSave() {
-    return chooseCityFile("menu.game.save_as", /* saving= */ true, /* directory= */ null)
+  public CompletionStage<Optional<File>> chooseCityToSave(String proposedFile) {
+    return chooseCityFile(
+            "menu.game.save_as", /* saving= */ true, /* directory= */ null, proposedFile)
         .thenApply(Optional::ofNullable);
   }
 
   @Override
   public CompletionStage<Optional<File>> chooseCityToOpen() {
-    return chooseCityFile("menu.game.load", /* saving= */ false, /* directory= */ null)
+    return chooseCityFile(
+            "menu.game.load", /* saving= */ false, /* directory= */ null, /* proposed= */ null)
         .thenApply(Optional::ofNullable);
   }
 
@@ -60,7 +62,11 @@ final class ComposeUserPrompts implements UserPrompts {
 
   @Override
   public CompletionStage<Optional<File>> chooseAutosaveToOpen(Path directory) {
-    return chooseCityFile("menu.game.restore_autosave", /* saving= */ false, directory.toFile())
+    return chooseCityFile(
+            "menu.game.restore_autosave",
+            /* saving= */ false,
+            directory.toFile(),
+            /* proposed= */ null)
         .thenApply(Optional::ofNullable);
   }
 

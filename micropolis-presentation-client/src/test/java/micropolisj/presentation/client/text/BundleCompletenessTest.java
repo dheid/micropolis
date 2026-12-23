@@ -29,7 +29,7 @@ class BundleCompletenessTest {
           ".*\\.(key|shortcut|icon|selected_icon|flat_icon|border|bgcolor)" + "|graph_button\\..*");
 
   private static final List<String> BUNDLES =
-      List.of("CityMessages", "CityStrings", "GuiStrings", "StatusMessages");
+      List.of("CityMessages", "CityNames", "CityStrings", "GuiStrings", "StatusMessages");
 
   private static final List<String> LANGUAGES =
       List.of("bn", "de", "es", "fr", "hi", "ja", "pt_BR", "sv", "zh_CN");

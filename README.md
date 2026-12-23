@@ -331,7 +331,9 @@ high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at
 once, without losing the city you play). These choices and the recently used cities
-(**Game → Recent Cities**) are remembered between sessions. At the start, the new city window lists up to five of these
+(**Game → Recent Cities**) are remembered between sessions. Every new map has a
+name for its city that suits its land and the language of the game; it is filled in when you first save the city, and the
+name you save it under becomes the name of the city. At the start, the new city window lists up to five of these
 cities, with when each was saved and its date in the game; **Continue** with the name of the selected city (or just
 Enter) resumes it, and the setting **Open the Last City at Start** skips the window for the city played last.
 

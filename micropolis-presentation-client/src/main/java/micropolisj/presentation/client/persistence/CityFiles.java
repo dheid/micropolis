@@ -4,7 +4,6 @@ import static java.util.concurrent.CompletableFuture.completedStage;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
@@ -14,7 +13,6 @@ import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +34,7 @@ public final class CityFiles {
   @Getter(AccessLevel.PUBLIC)
   private final ScenarioCities scenarios;
 
-  private @Nullable File currentFile;
+  private CityOrigin origin = CityOrigin.unnamed();
 
   private static final Logger LOG = LoggerFactory.getLogger(CityFiles.class);
 
@@ -63,10 +61,7 @@ public final class CityFiles {
             cities,
             simulation,
             this::mayDiscard,
-            (city, title) -> {
-              started(city, Optional.empty());
-              game.named(Optional.of(title));
-            },
+            (city, title) -> started(city, CityOrigin.ofName(title)),
             prompts);
     this.scenarios =
         new ScenarioCities(
@@ -74,26 +69,28 @@ public final class CityFiles {
             simulation,
             this::mayDiscard,
             (city, scenario) -> {
-              started(city, Optional.empty());
-              game.named(Optional.of(scenario.getTitle()));
+              started(city, CityOrigin.ofName(scenario.getTitle()));
               announcer.announce(scenario);
             },
             scenarioChooser);
   }
 
-  /** Makes the game show a city that is as saved as {@code file}, or new if there is none. */
-  public void started(City city, Optional<File> file) {
+  /** Makes the game show a city that has nothing to lose yet. */
+  public void started(City city, CityOrigin from) {
     game.play(city);
-    currentFile = file.orElse(null);
+    origin = from;
     autosave.restart();
     markSaved();
-    file.ifPresent(each -> recent.remember(each.getPath()));
+    File file = from.file();
+    if (file != null) {
+      recent.remember(file.getPath());
+    }
   }
 
   /** The city shown has nothing to lose. */
   public void markSaved() {
     changes.saved();
-    game.named(Optional.ofNullable(currentFile).map(CityFileNames::name));
+    game.named(origin.shownName());
   }
 
   /**
@@ -122,6 +119,7 @@ public final class CityFiles {
    * @return whether the city was saved, once the player has answered every question
    */
   public CompletionStage<Boolean> save() {
+    File currentFile = origin.file();
     if (currentFile == null) {
       return saveAs();
     }
@@ -146,7 +144,7 @@ public final class CityFiles {
   public CompletionStage<Boolean> saveAs() {
     return simulation.pausedUntil(() ->
         prompts
-            .chooseCityToSave()
+            .chooseCityToSave(origin.proposedFile())
             .thenCompose(chosen ->
                 chosen
                     .map(CityFileNames::withExtension)
@@ -209,7 +207,7 @@ public final class CityFiles {
         .read(file, errors)
         .thenApply(city -> {
           city.ifPresent(each -> {
-            started(each, Optional.of(file));
+            started(each, CityOrigin.ofFile(file));
             timelines.opened(file.toPath());
           });
           return city.isPresent();
@@ -218,7 +216,7 @@ public final class CityFiles {
 
   @SuppressWarnings("PMD.AvoidCatchingGenericException") // the player must learn about it
   private CompletionStage<Boolean> saveTo(File file) {
-    currentFile = file;
+    origin = CityOrigin.ofFile(file);
     try {
       AtomicFile.write(file.toPath(), game.city().getStorage()::save);
     } catch (IOException | RuntimeException e) {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
+import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.text.GuiStrings;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class CityStartTest {
   @Test
   void aNewCityIsUnnamed() {
     savedCity();
-    game.getFiles().started(game.city(), Optional.empty());
+    game.getFiles().started(game.city(), CityOrigin.unnamed());
 
     assertThat(game.getShownCaption())
         .isEqualTo(GuiStrings.STRINGS.getString("main.caption_unnamed_city"));

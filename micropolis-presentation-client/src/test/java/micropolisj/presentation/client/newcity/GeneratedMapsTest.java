@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.TerrainShares;
@@ -17,7 +18,8 @@ class GeneratedMapsTest {
   @Test
   void suppliesMapOfNewCity() {
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, city -> {});
+        new GeneratedMaps(
+            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {});
 
     assertThat(maps.get().map()).isNotNull();
   }
@@ -25,7 +27,8 @@ class GeneratedMapsTest {
   @Test
   void countsTheTerrainOfTheGeneratedMap() {
     City city = new City(new Random(1));
-    GeneratedMaps maps = new GeneratedMaps(() -> city, () -> GameMode.CLASSIC, played -> {});
+    GeneratedMaps maps =
+        new GeneratedMaps(() -> city, () -> GameMode.CLASSIC, (played, name) -> {});
 
     TerrainShares shares = maps.get().shares();
 
@@ -36,7 +39,10 @@ class GeneratedMapsTest {
   void playPassesCityToCallback() {
     List<City> played = new ArrayList<>();
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
+        new GeneratedMaps(
+            () -> new City(new Random(1)),
+            () -> GameMode.CLASSIC,
+            (city, name) -> played.add(city));
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -47,7 +53,10 @@ class GeneratedMapsTest {
   void playSetsChosenGameLevel() {
     List<City> played = new ArrayList<>();
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
+        new GeneratedMaps(
+            () -> new City(new Random(1)),
+            () -> GameMode.CLASSIC,
+            (city, name) -> played.add(city));
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -58,7 +67,8 @@ class GeneratedMapsTest {
   void playSetsTheModeOfNewCities() {
     List<City> played = new ArrayList<>();
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.MODERN, played::add);
+        new GeneratedMaps(
+            () -> new City(new Random(1)), () -> GameMode.MODERN, (city, name) -> played.add(city));
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -69,11 +79,27 @@ class GeneratedMapsTest {
   void playSetsStartingFundsOfChosenLevel() {
     List<City> played = new ArrayList<>();
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
+        new GeneratedMaps(
+            () -> new City(new Random(1)),
+            () -> GameMode.CLASSIC,
+            (city, name) -> played.add(city));
 
     maps.get().play().accept(HARD_LEVEL);
 
     assertThat(played.get(0).getBudget().getTotalFunds())
         .isEqualTo(GameLevel.getStartingFunds(HARD_LEVEL));
+  }
+
+  @Test
+  void playsTheCityUnderTheNameItWasOfferedWith() {
+    List<String> names = new ArrayList<>();
+    GeneratedMaps maps =
+        new GeneratedMaps(
+            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> names.add(name));
+    NewMap map = maps.get();
+
+    map.play().accept(HARD_LEVEL);
+
+    assertThat(names).containsExactly(map.name(Locale.getDefault()));
   }
 }

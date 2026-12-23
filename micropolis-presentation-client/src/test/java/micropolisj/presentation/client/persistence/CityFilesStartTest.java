@@ -3,7 +3,6 @@ package micropolisj.presentation.client.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,7 +13,7 @@ class CityFilesStartTest {
   void showsTheStartedCity() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().started(game.getSecond(), Optional.empty());
+    game.getFiles().started(game.getSecond(), CityOrigin.unnamed());
 
     assertThat(game.getHost().city()).isSameAs(game.getSecond());
   }
@@ -23,7 +22,7 @@ class CityFilesStartTest {
   void remembersTheFileOfAStartedCity() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().started(game.getSecond(), Optional.of(game.file("a.cty")));
+    game.getFiles().started(game.getSecond(), CityOrigin.ofFile(game.file("a.cty")));
 
     assertThat(game.getRecent().getRemembered()).containsExactly(game.file("a.cty").getPath());
   }
@@ -32,7 +31,7 @@ class CityFilesStartTest {
   void namesTheStartedCityAfterItsFile() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().started(game.getSecond(), Optional.of(game.file("a.cty")));
+    game.getFiles().started(game.getSecond(), CityOrigin.ofFile(game.file("a.cty")));
 
     assertThat(game.getHost().getNames()).containsExactly("a");
   }
@@ -42,7 +41,7 @@ class CityFilesStartTest {
     CityFilesFixture game = new CityFilesFixture(dir);
     game.getChanges().playerActed();
 
-    game.getFiles().started(game.getSecond(), Optional.empty());
+    game.getFiles().started(game.getSecond(), CityOrigin.unnamed());
 
     assertThat(game.getChanges().isDirty()).isFalse();
   }
@@ -51,7 +50,7 @@ class CityFilesStartTest {
   void remembersNoFileForAnUnsavedStart() {
     CityFilesFixture game = new CityFilesFixture(dir);
 
-    game.getFiles().started(game.getSecond(), Optional.empty());
+    game.getFiles().started(game.getSecond(), CityOrigin.unnamed());
 
     assertThat(game.getRecent().getRemembered()).isEmpty();
   }

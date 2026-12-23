@@ -3,7 +3,6 @@ package micropolisj.presentation.client.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import micropolisj.presentation.client.prompt.SaveChoice;
 import org.junit.jupiter.api.Test;
@@ -42,7 +41,7 @@ class CityFilesSaveTest {
     CityFilesFixture game = new CityFilesFixture(dir);
     game.getChanges().playerActed();
     game.getPrompts().setSaveChoice(SaveChoice.SAVE);
-    game.getFiles().started(game.getFirst(), Optional.of(game.file("s.cty")));
+    game.getFiles().started(game.getFirst(), CityOrigin.ofFile(game.file("s.cty")));
 
     assertThat(game.getFiles().mayDiscard()).isCompletedWithValue(true);
   }
@@ -50,7 +49,7 @@ class CityFilesSaveTest {
   @Test
   void savesToTheFileTheCityCameFrom() {
     CityFilesFixture game = new CityFilesFixture(dir);
-    game.getFiles().started(game.getFirst(), Optional.of(game.file("a.cty")));
+    game.getFiles().started(game.getFirst(), CityOrigin.ofFile(game.file("a.cty")));
 
     game.getFiles().save();
 
@@ -60,7 +59,8 @@ class CityFilesSaveTest {
   @Test
   void saveReportsAFailureWhenWritingFails() {
     CityFilesFixture game = new CityFilesFixture(dir);
-    game.getFiles().started(game.getFirst(), Optional.of(dir.resolve("missing/x.cty").toFile()));
+    game.getFiles()
+        .started(game.getFirst(), CityOrigin.ofFile(dir.resolve("missing/x.cty").toFile()));
 
     assertThat(game.getFiles().save()).isCompletedWithValue(false);
   }

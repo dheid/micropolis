@@ -71,7 +71,7 @@ class NewCityChoiceTest {
 
   @Test
   void playingClosesTheDialog() {
-    choice.play(city);
+    choice.play(city, "Lakeview");
 
     assertThat(closed).hasSize(1);
   }
@@ -79,7 +79,7 @@ class NewCityChoiceTest {
   @Test
   void playingRemembersTheDifficultyForNextTime() {
     city.getSettings().setGameLevel(2);
-    choice.play(city);
+    choice.play(city, "Lakeview");
 
     assertThat(settings.getOptions().difficulty()).isEqualTo(2);
   }

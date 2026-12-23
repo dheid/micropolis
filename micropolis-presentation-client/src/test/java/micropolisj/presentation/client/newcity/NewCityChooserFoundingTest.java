@@ -25,7 +25,10 @@ class NewCityChooserFoundingTest {
 
   private NewCityChooser chooser(boolean showCancelOption, int level) {
     GeneratedMaps maps =
-        new GeneratedMaps(() -> new City(new Random(1)), () -> GameMode.CLASSIC, played::add);
+        new GeneratedMaps(
+            () -> new City(new Random(1)),
+            () -> GameMode.CLASSIC,
+            (city, name) -> played.add(city));
     return new NewCityChooser(maps, level, showCancelOption, () -> events.add("left"));
   }
 

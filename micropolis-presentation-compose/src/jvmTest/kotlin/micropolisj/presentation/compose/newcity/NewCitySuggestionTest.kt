@@ -39,7 +39,8 @@ class NewCitySuggestionTest {
     selected: Int = 0,
     map: Supplier<MapSource> = Supplier { city().mapSource },
   ) {
-    val chooser = NewCityChooser(GeneratedMaps({ city() }, { GameMode.MODERN }, {}), 0, false) {}
+    val chooser =
+      NewCityChooser(GeneratedMaps({ city() }, { GameMode.MODERN }, { _, _ -> }), 0, false) {}
     val done = CompletableFuture.completedFuture(true)
     val parts =
       NewCityParts(
