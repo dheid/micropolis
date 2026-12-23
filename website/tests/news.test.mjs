@@ -1,8 +1,8 @@
-// The news for players: which entry the start page shows, and the check that keeps a release from going out without one.
-// Run with `npm test`; it needs no build.
+// The news for players: which entry the start page shows, what the archive page lists, and the check that keeps a release
+// from going out without one. Run with `npm test`; it needs no build.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { NEWS, latestNews, missingNews, newsStatus } from '../src/lib/news.mjs';
+import { NEWS, formatDate, latestNews, missingNews, newsArchive, newsStatus } from '../src/lib/news.mjs';
 
 const POINT = { benefit: 'Undo', text: 'take back a mistake.' };
 const ENTRIES = [
@@ -63,4 +63,58 @@ test('keeps a release without an entry pending instead of failed', () => {
 
 test('marks a release with an entry as successful', () => {
   assert.equal(newsStatus('chore(main): release 2.10.0', ENTRIES).state, 'success');
+});
+
+const CHANGELOG = [
+  '## [2.10.0](https://github.com/o/r/compare/v2.9.0...v2.10.0) (2026-03-02)',
+  '* feat: something that names (2020-01-01)',
+  '## [2.9.0](https://github.com/o/r/compare/v2.8.0...v2.9.0) (2026-02-01)',
+  '## [3.2.0](https://github.com/o/r/compare/v3.1.0...v3.2.0) (2026-12-20)',
+].join('\n');
+
+function archived(releasedVersion, version) {
+  return newsArchive(releasedVersion, CHANGELOG, [...ENTRIES, { version: '3.2.0', title: 'Draft', points: [POINT] }]).find(
+    (entry) => entry.version === version,
+  );
+}
+
+test('archives only released versions with news for players', () => {
+  assert.deepEqual(
+    newsArchive('2.9.5', CHANGELOG, ENTRIES).map((entry) => entry.version),
+    ['2.8.0'],
+  );
+});
+
+test('lists the archive newest version first', () => {
+  assert.deepEqual(
+    newsArchive('2.10.0', CHANGELOG, [...ENTRIES].reverse()).map((entry) => entry.version),
+    ['2.10.0', '2.8.0'],
+  );
+});
+
+test('dates an archived version as the changelog does', () => {
+  assert.equal(archived('2.10.0', '2.10.0').date, '2026-03-02');
+});
+
+test('archives a version that the changelog does not name without a date', () => {
+  assert.equal(archived('2.10.0', '2.8.0').date, undefined);
+});
+
+test('links the technical release notes of a version', () => {
+  assert.equal(archived('2.10.0', '2.10.0').notes.href, 'https://github.com/dheid/micropolis/releases/tag/v2.10.0');
+});
+
+test('links the changelog for a version whose release was never published', () => {
+  assert.equal(
+    archived('3.2.0', '3.2.0').notes.href,
+    'https://github.com/dheid/micropolis/blob/main/CHANGELOG.md#320-2026-12-20',
+  );
+});
+
+test('links nothing for an unpublished release that the changelog does not name', () => {
+  assert.equal(newsArchive('3.2.0', '', [{ version: '3.2.0', title: 'Draft', points: [POINT] }])[0].notes, undefined);
+});
+
+test('writes a date in words whatever the time zone', () => {
+  assert.equal(formatDate('2026-03-02'), 'March 2, 2026');
 });

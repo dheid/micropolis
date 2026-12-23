@@ -103,5 +103,46 @@
       { "benefit": "Take back a mistake", "text": "switch on Allow Undo in the settings and build without worry." },
       { "benefit": "Know why people leave", "text": "the game explains why the population suddenly drops." }
     ]
+  },
+  {
+    "version": "2.4.0",
+    "title": "Speaks your language",
+    "points": [
+      { "benefit": "Play in your language", "text": "now also in Japanese, Spanish, Portuguese, Chinese, Hindi and Bengali." },
+      { "benefit": "Enjoy a fresh look", "text": "the windows and dialogs have a new, tidier design." },
+      { "benefit": "Take your time", "text": "the new Super Slow speed lets you watch your city grow step by step." }
+    ]
+  },
+  {
+    "version": "2.3.0",
+    "title": "Build without worry",
+    "points": [
+      { "benefit": "Keep your city safe", "text": "it is saved automatically, and an interrupted save cannot ruin your last one." },
+      { "benefit": "Avoid costly slips", "text": "the game asks before it starts a disaster or bulldozes a large building." },
+      { "benefit": "Play in comfort", "text": "you can switch off screen shake and blinking, and the game scales up on sharp screens." }
+    ]
+  },
+  {
+    "version": "2.2.0",
+    "title": "Just the way you like it",
+    "points": [
+      { "benefit": "Set it once", "text": "the game now remembers your settings for the next time you play." },
+      { "benefit": "See more of your city", "text": "the game window now starts at full size." }
+    ]
+  },
+  {
+    "version": "2.1.0",
+    "title": "Easier to get started",
+    "points": [
+      { "benefit": "Just install and play", "text": "the new installers bring Java along, so you no longer set it up yourself." }
+    ]
+  },
+  {
+    "version": "2.0.0",
+    "title": "Fewer surprises",
+    "points": [
+      { "benefit": "Build bridges safely", "text": "a bridge no longer leaves a black hole on the map." },
+      { "benefit": "Hear about the monster", "text": "the game's warning about it now works." }
+    ]
   }
 ]

@@ -434,6 +434,13 @@ h2.display {
   padding-left: 1.25rem;
 }
 
+.news-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  align-items: center;
+}
+
 @media (min-width: 52rem) {
   .spotlight {
     grid-template-columns: 1fr 1fr;
@@ -780,6 +787,22 @@ h2.display {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--text-muted);
   text-align: left;
+}
+
+/* The news archive */
+.news-entry {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--text-muted);
+}
+
+.news-entry .eyebrow {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.news-date {
+  margin: 0;
+  color: var(--text-muted);
 }
 
 code {

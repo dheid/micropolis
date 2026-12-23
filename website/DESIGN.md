@@ -20,7 +20,11 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
 - **Downloads** come from the latest release, read from the GitHub API during the build (`src/lib/release.mjs`); the
   build fails if a file is missing, so no button is dead. `release.yml` starts the site workflow after publishing.
 - **News** are written by hand for players in `src/news.json`, because the release notes are commit titles for developers. The site
-  shows the newest entry with points up to the released version (`src/lib/news.mjs`) and links the release notes as the technical list.
+  shows the newest entry with points up to the released version (`src/lib/news.mjs`) and links the release notes as the technical list. The page
+  `/news/` lists all of them, each under an anchor such as `#v3.7.0`, with the day that [CHANGELOG.md](../CHANGELOG.md) names (none for
+  versions before 2.1.0, which it does not list) and the release notes; a release that stayed a draft links its changelog section instead
+  (`UNPUBLISHED` in `src/lib/news.mjs`). It is linked from the news on the start page and the footer, not from the header, which is for what
+  a new visitor needs first.
 - **Pictures** are drawn during the build, without Gradle, by the headless playtest in the JAR of the latest release (`scripts/generate-pictures.mjs`, from
   the sample cities and scenarios), so they always match the release and none is committed.
   Astro converts them to AVIF and WebP; the hero has a crop for narrow screens.
@@ -123,7 +127,8 @@ list, and the cards have text labels.
    button to the manual chapter. The videos in `src/clips/` are written by `node scripts/generate-clips.mjs --publish`
    (with a still picture each, and the animated WebP that the README shows); they load and play only when the visitor
    starts them.
-6. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
+6. **Spotlight blocks**: the news for players from `src/news.json`, with a plain link to all news beside the button, and *Ten languages*, alternating, in a framed
+   picture.
 7. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
 8. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.

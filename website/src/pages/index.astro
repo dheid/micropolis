@@ -384,7 +384,10 @@ const structuredData = {
             <p>Every release comes with its notes on GitHub.</p>
           )
         }
-        <p><a class="button button-accent" href={release.url}>All changes (technical) <span aria-hidden="true">›</span></a></p>
+        <p class="news-links">
+          <a class="button button-accent" href={release.url}>All changes (technical) <span aria-hidden="true">›</span></a>
+          <a href={sitePath('/news/')}>All news</a>
+        </p>
       </div>
     </div>
   </section>
