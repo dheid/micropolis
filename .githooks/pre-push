@@ -5,7 +5,8 @@
 # cache (AGENTS.md, section 3). The format check runs alone first, because the compile tasks apply the
 # formatting locally and would hide the drift. Install it with .githooks/install.sh; the Claude Code hook
 # .claude/hooks/check-format-before-push.sh runs this script too. A push that only deletes branches, and a
-# push without Gradle at hand, are let through, because the hook must not block work. Skip it once with
+# push without Gradle at hand, are let through, because the hook must not block work. A branch that changes
+# only Python scripts runs nothing, with Markdown only the format check. Skip it once with
 # `git push --no-verify`.
 set -uo pipefail
 
@@ -23,12 +24,23 @@ fi
 cd "$(git rev-parse --show-toplevel)" || exit 0
 [[ -x ./gradlew ]] || exit 0
 
-if ! output=$(./gradlew spotlessCheck --quiet --warning-mode=fail 2>&1); then
+# Python scripts need no Gradle task (AGENTS.md, section 3); with an unknown base everything is checked
+needs_format=true
+needs_compile=true
+if base=$(git merge-base origin/main HEAD 2>/dev/null) && changed=$(git diff --name-only --no-renames "$base" HEAD) &&
+  [[ -n "$changed" ]]; then
+  other=$(grep -vE '\.py$|^tools/([^/]+/)*requirements\.txt$' <<<"$changed")
+  [[ -n "$other" ]] || needs_format=false
+  # Markdown is formatted, but never compiled
+  grep -qvE '\.md$' <<<"${other:-none.md}" || needs_compile=false
+fi
+
+if [[ "$needs_format" == true ]] && ! output=$(./gradlew spotlessCheck --quiet --warning-mode=fail 2>&1); then
   echo "spotlessCheck fails, so CI would fail too. Run ./gradlew spotlessApply, commit the result and push again." >&2
   tail -n 15 <<<"$output" >&2
   exit 1
 fi
-if ! output=$(./gradlew classes testClasses --quiet --warning-mode=fail 2>&1); then
+if [[ "$needs_compile" == true ]] && ! output=$(./gradlew classes testClasses --quiet --warning-mode=fail 2>&1); then
   echo "The code does not compile without findings (javac, Error Prone, NullAway), so CI would fail too. Fix it, commit and push again." >&2
   # the compiler's own lines name file and finding; Gradle's summary at the end does not
   findings=$(grep -E '(error|warning):|^e: |^w: ' <<<"$output" | awk '{ key = $0; sub(/^[[:space:]]+/, "", key) } !seen[key]++' | head -n 15)
