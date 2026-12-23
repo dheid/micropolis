@@ -63,7 +63,7 @@ public enum MapEffect implements EffectSwitch {
   BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tornado whirls debris, the monster stirs the ground and radioactive tiles glow (#1222). */
   DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true),
-  /** A soft shade at the foot of buildings and along the shores (#1241). */
+  /** A soft shade on the land along the shores (#1241). */
   CONTACT_SHADOWS("contact_shadows", GpuUse.REQUIRED, /* animates= */ false),
   /** The tool preview glows and pulses; it stands still at full strength (#1218). */
   PREVIEW_GLOW("preview_glow", GpuUse.REQUIRED, /* animates= */ false),

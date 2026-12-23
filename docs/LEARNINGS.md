@@ -315,14 +315,14 @@ a general rule, and delete it once it is fixed or no longer true.
   (`SpriteTrails`, `MonsterSteps`) shows only what lived. A wake for such a sprite must be a value that changes when the
   sprite comes or goes (`disasterShown` in `CityMap`), because `spritesVersion` alone raises on every move. Tiles that
   glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
-- 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) reuse the height picture and draw the building shadows as a
+- 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) draw the building shadows as a
   child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
-  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
+  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_SHADE`,
   as the issue's done-when says, although its text calls water lower.
 - 2026-12-21 – A shade decided by tile heights can only change at tile borders, but the soft borders (#1246) bend the
   drawn edge of woods and water by up to 3 pixels and the shore tiles are round, so the contact shade lay as a square
-  frame beside and under them (#1241). Only square things (buildings, houses) are shaded by tiles now; woods count as
-  flat (`ContactShade.castHeight`), and the shore is shaded by pixels: `CONTACT_SHADE_SHADER` shares `DRAWN_GROUND`
+  frame beside and under them (#1241), and around the lots of the modern buildings, which looked like floating plates.
+  So no tile casts a contact shade any more, and the shore is shaded by pixels: `CONTACT_SHADE_SHADER` shares `DRAWN_GROUND`
   with the tile shader (`wetPixel`, `bentPlace`, so it reads the same atlas pixel the map draws) and looks for water on
   rings around the pixel, only within a tile of a water or shore tile. A rendering test of such an overlay compares
   the picture with and without it, against the blue pixels of the picture itself, and watches only the part the

@@ -76,25 +76,17 @@ class ContactShadeRenderingTest {
     green(off, at) - green(on, at)
 
   private val besideBuilding = at(BUILDING_COLUMN + 1, BUILDING_ROW, 1, 8)
-  private val middleOfRoad = at(BUILDING_COLUMN + 1, BUILDING_ROW, 8, 8)
   private val onBuilding = at(BUILDING_COLUMN, BUILDING_ROW, 8, 8)
   private val farAway = at(OPEN_LAND_FROM, OPEN_LAND_FROM, 8, 8)
   private val besideWater = at(WATER_COLUMN - 2, WATER_ROW, 15, 8)
   private val inWater = at(WATER_COLUMN, WATER_ROW, 8, 8)
 
   @Test
-  fun `darkens the road right next to a tall building`() {
+  fun `leaves the ground beside a building as it is, whose picture has its own shadow`() {
     val layer = built()
 
-    assertThat(darkening(view(layer, true), view(layer, false), besideBuilding)).isPositive()
-  }
-
-  @Test
-  fun `leaves the middle of that road as it is`() {
-    val layer = built()
-
-    assertThat(view(layer, true).getRGB(middleOfRoad.first, middleOfRoad.second))
-      .isEqualTo(view(layer, false).getRGB(middleOfRoad.first, middleOfRoad.second))
+    assertThat(view(layer, true).getRGB(besideBuilding.first, besideBuilding.second))
+      .isEqualTo(view(layer, false).getRGB(besideBuilding.first, besideBuilding.second))
   }
 
   @Test
@@ -121,15 +113,6 @@ class ContactShadeRenderingTest {
   }
 
   @Test
-  fun `shades the edge of the water less than the foot of a building`() {
-    val layer = built()
-    val on = view(layer, true)
-    val off = view(layer, false)
-
-    assertThat(darkening(on, off, besideWater)).isLessThan(darkening(on, off, besideBuilding))
-  }
-
-  @Test
   fun `leaves the open water as it is`() {
     val layer = built()
 
@@ -148,31 +131,21 @@ class ContactShadeRenderingTest {
   }
 
   @Test
-  fun `darkens a pixel by no more than the greater of the two shades where both are drawn`() {
+  fun `leaves the building shadow as dark as it is alone`() {
     val layer = built()
-    val off = view(layer, false)
-    val contact = darkening(view(layer, true), off, besideBuilding)
-    val shadow = darkening(view(layer, false, shadows = true), off, besideBuilding)
 
-    assertThat(darkening(view(layer, true, shadows = true), off, besideBuilding))
-      .isLessThanOrEqualTo(maxOf(contact, shadow) + 1)
+    assertThat(
+        view(layer, true, shadows = true).getRGB(besideBuilding.first, besideBuilding.second)
+      )
+      .isEqualTo(
+        view(layer, false, shadows = true).getRGB(besideBuilding.first, besideBuilding.second)
+      )
   }
 
   @Test
-  fun `still darkens by night when the building shadows are gone`() {
+  fun `still darkens the shore by night when the building shadows are gone`() {
     val layer = built()
 
-    assertThat(darkening(view(layer, true, true, 0f), view(layer, false), besideBuilding))
-      .isPositive()
-  }
-
-  @Test
-  fun `takes the shade away when the building is bulldozed`() {
-    val layer = built()
-    city.cityMap.setTile(BUILDING_COLUMN, BUILDING_ROW, DIRT)
-    layer.tileChanged(BUILDING_COLUMN, BUILDING_ROW)
-
-    assertThat(view(layer, true).getRGB(besideBuilding.first, besideBuilding.second))
-      .isEqualTo(view(layer, false).getRGB(besideBuilding.first, besideBuilding.second))
+    assertThat(darkening(view(layer, true, true, 0f), view(layer, false), besideWater)).isPositive()
   }
 }
