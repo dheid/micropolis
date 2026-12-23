@@ -443,7 +443,8 @@ Every spacing token is a multiple of 4 dp, those from `spacing.s` on of 8 dp (`S
 smaller than 16 sp (`TypeRolesTest`). A dialog window takes the size of its content (`Dialogs` packs it, no larger
 than the screen) and `DialogButtons` scrolls the content where the screen is too small, so a dialog has no fixed size;
 its content takes no vertical weights, and a part that scrolls itself gets a maximum height. `DialogFitsTest` checks
-every dialog at 200 % on a screen of 1280 x 800 in French. The dominant
+every dialog at 200 % on a screen of 1280 x 800 in French. A dialog with pages (`SectionPages` in the settings) is as
+tall as its tallest page, so that it does not jump when the player changes the page. The dominant
 element (map preview, list, text) sets the width, and the other groups line up with its edges instead of leaving a
 large empty area beside them.
 
