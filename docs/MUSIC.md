@@ -33,6 +33,7 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ```bash
 uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 2 minutes
 uv run python tools/music/transition.py start metropolis-night
+uv run python tools/music/effects.py                          # no stroke may sound like an effect of the game
 uv run pytest                                                 # docs/PYTHON.md
 ```
 
@@ -42,7 +43,8 @@ uv run pytest                                                 # docs/PYTHON.md
 `transition.py` needs both pieces rendered and writes `out/transitions/<first>-to-<second>.mp3`: the last 40 seconds of
 the first, and the second one fading in with equal power over its last 8 seconds, as the player of the game does it
 ([#157](https://github.com/dheid/micropolis/issues/157)). The first is not faded, so that its ending and its reverb ring
-out in full.
+out in full. With `--at 60` a game begins after 60 seconds of the first piece, which is the start music then: it fades out
+within 4 seconds while the second one fades in.
 
 ## The checks
 
@@ -112,6 +114,10 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
 - [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
 - [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
+- [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
+- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass and drums.
+- [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
+  ([rule](MUSIC_DIRECTION.md#machines)).
 - [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
@@ -143,9 +149,10 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
 
 ## Writing a piece
 
-- **Start from one of the two pieces** and keep its structure: form and melodies at the top, one function per part.
+- **Start from the newest piece with a `MIX`** and keep its structure: form and melodies at the top, patterns as data, the
+  sounds of [`palette.py`](../tools/music/palette.py) and the players of [`arrange.py`](../tools/music/arrange.py).
 - **Balance the instruments by measuring.** Those of the soundfont differ in loudness by up to 20 dB. Measure each part
-  alone in its loudest section, then set the volumes in `INSTRUMENTS`.
+  alone in its loudest section, then set the volumes in `INSTRUMENTS`; a `MIX` does this with the level of the track.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
   (`Harmony` in `score.py`).
 - **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at

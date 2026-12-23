@@ -1,0 +1,69 @@
+"""The players that every piece with digital sounds needs."""
+
+import pytest
+
+import arrange
+from arrange import LEADING, Band, Hit
+from score import Score
+
+
+def song(chords: str) -> Score:
+    return Score([("A", chords)], lambda _bar, _bars: 120, swing=0, seed=1)
+
+
+def test_leaves_the_root_to_the_bass() -> None:
+    notes = arrange.voicing([7, 11, 2, 6, 9], 55, None)
+    assert 7 not in {note % 12 for note in notes}
+
+
+def test_moves_to_the_nearest_notes_of_the_next_chord() -> None:
+    first = arrange.voicing([0, 4, 7], 55, None)
+    second = arrange.voicing([9, 0, 4], 55, first)
+    assert sum(abs(a - b) for a, b in zip(first, second, strict=True)) <= 4
+
+
+def test_strikes_each_chord_of_a_bar_in_the_rhythm() -> None:
+    score = song("G Am7")
+    Band(score, {}).chords("keys", 0, [Hit(0, 1, 60), Hit(2.5, 1, 60)])
+    starts = sorted({beat for _, beat, _, _ in score.written()})
+    assert [round(beat, 1) for beat in starts if round(beat % 0.5, 3) == 0] == [0, 2.5]
+
+
+def test_ends_a_chord_where_the_next_one_begins() -> None:
+    score = song("G Am7")
+    Band(score, {}).chords("keys", 0, [Hit(0, 4, 60)])
+    assert max(beat + length for _, beat, length, _ in score.written()) < 2.1
+
+
+def test_plays_a_pattern_on_the_notes_of_the_chord() -> None:
+    score = song("G")
+    Band(score, {}).gears("marimba", 0, "0--3", 60)
+    (_, _, _, low), (_, _, _, high) = score.written()
+    assert high == low + 12
+
+
+def test_leaves_out_a_tone_that_rubs_against_the_melody() -> None:
+    score = song("Cmaj7")
+    Band(score, {"A": "C5 4"}).gears("marimba", 0, "012", 60)
+    assert 11 not in {note % 12 for _, _, _, note in score.written()}
+
+
+def test_leads_the_bass_to_the_next_chord() -> None:
+    score = song("G|C")
+    Band(score, {}).bass(0, [Hit(0, 1, 80)], [0], 28)
+    Band(score, {}).bass(0, [Hit(3.5, 0.5, 80)], [LEADING], 28)
+    assert [note for _, _, _, note in score.written()] == [31, 35]
+
+
+@pytest.mark.parametrize(("above", "note"), [(7, 38), (10, 42)])
+def test_keeps_the_bass_to_the_chord(above: int, note: int) -> None:
+    score = song("Gmaj7")
+    Band(score, {}).bass(0, [Hit(0, 1, 80)], [above], 28)
+    assert score.written()[0][3] == note
+
+
+def test_replaces_the_pattern_of_a_drum_in_a_fill() -> None:
+    score = song("G|G")
+    patterns = {"A": {"kick": ["x..............."]}}
+    arrange.drums(score, patterns, {("A", 1): {"kick": "....x..........."}})
+    assert [beat for _, beat, _, _ in score.written()] == [0, 5]

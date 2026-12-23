@@ -259,8 +259,81 @@ class Riser(NamedTuple):
         return _stereo(wave * way**2, np.roll(wave, 331) * way**2)
 
 
+class Relay(NamedTuple):
+    """The contact of a relay closes and bounces once: a short, wooden tick."""
+
+    tone: float = 1100  # Hz
+    highest: float = 5500
+
+    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+        """One stroke."""
+        size = round(0.09 * RATE)
+        t = np.arange(size) / RATE
+        wave = noise(0.09, 21, 900, self.highest) * _fall(size, 0.004)
+        wave += 0.7 * np.sin(2 * np.pi * self.tone * t) * _fall(size, 0.012)
+        bounce = round(0.014 * RATE)
+        wave[bounce:] += 0.4 * wave[:-bounce].copy()
+        return _stereo(wave * np.minimum(1, t / 0.0006))
+
+
+class Steam(NamedTuple):
+    """A soft puff of a valve, far below the hiss of a hi-hat."""
+
+    length: float = 0.06
+    highest: float = 4200  # Hz
+
+    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+        """One puff."""
+        size = round(self.length * 6 * RATE)
+        shape = np.minimum(1, np.arange(size) / RATE / 0.018) * _fall(size, self.length)
+        left, right = (
+            noise(size / RATE, seed, 600, self.highest) * shape for seed in (22, 23)
+        )
+        return _stereo(left, right)
+
+
+class Press(NamedTuple):
+    """A press comes down far away: a low, dull stroke with some weight behind it."""
+
+    tone: float = 104  # Hz, two octaves below the effect bop.wav
+    length: float = 0.1
+
+    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+        """One stroke."""
+        size = round(0.45 * RATE)
+        t = np.arange(size) / RATE
+        glide = self.tone * (1 + 0.25 * np.exp(-t / 0.02))
+        wave = np.sin(2 * np.pi * np.cumsum(glide) / RATE) * _fall(size, self.length)
+        wave += 0.35 * noise(0.45, 24, 250, 1400) * _fall(size, 0.018)
+        return _stereo(wave * np.minimum(1, t / 0.002))
+
+
+class Transformer(NamedTuple):
+    """The hum of a transformer, whose 100 Hz are nearly a G2, tuned to its note."""
+
+    overtones: tuple[float, ...] = (1, 0.7, 0.16, 0.3, 0.05, 0.1)
+    fade: float = 0.6  # seconds in and out
+
+    def sound(self, pitch: float, seconds: float, _opening: float, /) -> Audio:
+        """The hum for the length of the note."""
+        size = round((seconds + self.fade) * RATE)
+        t = np.arange(size) / RATE
+        shape = np.minimum(1, t / self.fade)
+        shape *= (1 - np.clip((t - seconds) / self.fade, 0, 1)) ** 2
+        shape *= 0.85 + 0.15 * np.sin(2 * np.pi * 0.35 * t)
+        left, right = (
+            sum(
+                strength
+                * np.sin(2 * np.pi * frequency(pitch) * number * detuned * t + number)
+                for number, strength in enumerate(self.overtones, 1)
+            )
+            for detuned in (0.9985, 1.0015)
+        )
+        return _stereo(left * shape, right * shape)
+
+
 # these have no notes to compare with those of another piece
-UNPITCHED = (Kick, Snare, Clap, Hat, Crash, Tom, Riser)
+UNPITCHED = (Kick, Snare, Clap, Hat, Crash, Tom, Riser, Relay, Steam, Press)
 
 
 def frequency(pitch: float) -> float:
