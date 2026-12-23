@@ -190,8 +190,8 @@ steps asked for, so ask for the long horizons (100, 1000 steps) when the questio
 ## Pictures
 
 `screenshot` shows what is odd: it writes a PNG into the report folder (`--report` is required) and answers only with
-the file path, never with image data. It draws with the code of the game, needs no display and leaves the city as it
-is. All members may be left out:
+the file path, never with image data. It draws with the code of the game, in the pictures of the mode of the city (classic or modern), needs no
+display and leaves the city as it is. All members may be left out:
 
 |           Member            |           Default           |                                                                                  Meaning                                                                                  |
 |-----------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

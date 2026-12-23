@@ -8,6 +8,7 @@
 
 package micropolisj.presentation.client.map;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.presentation.client.tool.CursorTools;
@@ -23,6 +24,9 @@ public final class MapCursor {
   private int x;
   private int y;
   private boolean placed;
+
+  /** Whether the keys, not the mouse, put the cursor where it stands. */
+  @Getter private boolean movedByKeys;
 
   /** Moves the cursor by that many tiles, or shows it first while it is off screen. */
   public void move(int dx, int dy) {
@@ -53,6 +57,7 @@ public final class MapCursor {
     x = at.getX();
     y = at.getY();
     placed = true;
+    movedByKeys = false;
   }
 
   /**
@@ -76,6 +81,7 @@ public final class MapCursor {
     x = Math.clamp(to.getX(), 0, view.getColumns() - 1);
     y = Math.clamp(to.getY(), 0, view.getRows() - 1);
     placed = true;
+    movedByKeys = true;
     if (tools.isDrawing()) {
       tools.drawTo(x, y);
     } else {
