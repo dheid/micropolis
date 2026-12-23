@@ -38,6 +38,6 @@ gh pr create -R dheid/micropolis --base main --title '<type>: <subject>' --body-
 2. `mcp__ccd_pr__set_monitor` and `mcp__ccd_pr__set_auto_merge` in one message (both need the `url` of the pull request):
    `set_monitor` with `auto_fix: true` and `url`, and `set_auto_merge` with `enabled: true`, `merge_method: squash` and `url`; it merges only once the checks are green.
 3. Do the whole sequence (commit, push, `gh pr create`, bind, switch on) in one go without reporting in between.
-4. Never approve or merge the pull request yourself (AGENTS.md 8.1). Do not poll CI: the app wakes the session.
+4. Never approve the pull request yourself (AGENTS.md 8.1). Do not poll CI: the app wakes the session.
 
 Report the URL in a `<pr-created>` tag on its own line.

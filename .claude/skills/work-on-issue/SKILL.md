@@ -122,7 +122,7 @@ gh pr create --base main --title '<type>: <subject>' --body-file <body file>
 - Fill in every section of `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<n>` (or `Part of #<n>`), the review guide
   (where to start, what to check closely, what is mechanical), how the test failed before the change, which commands
   ran, what could not be tested, and each line of "Impact".
-- Never approve or merge the own pull request (8.1).
+- Never approve the own pull request (8.1).
 - Before pushing more commits later, check that the pull request was not merged meanwhile:
   `test "$(gh api repos/dheid/micropolis/pulls/<pr> --jq .merged)" = false && git push`.
 
