@@ -43,7 +43,7 @@ safer or faster – never worse in any of these dimensions.
 - **Tests**: JUnit Jupiter 6 + AssertJ, ArchUnit, Jazzer, coverage via JaCoCo
 - **Formatting**: Spotless: Google Java Format, unused imports removed, ktfmt for `*.gradle.kts`, flexmark for `*.md`
 - **Python**: the scripts of `tools/` draw pictures and compose music; uv, Ruff, mypy and pytest check them in CI, not
-  Gradle ([docs/PYTHON.md](docs/PYTHON.md), read it before changing one)
+  Gradle ([docs/PYTHON.md](docs/PYTHON.md), read it before writing or changing one: it lists what the checks want)
 - **CI**: `.github/workflows/build.yml`: `./gradlew build` on Linux, Windows and macOS for every PR (macOS on the maintainer's MacBook while it is online, otherwise GitHub's runner; Linux only on
   `main`); also CodeQL, dependency review, PR title check (list in CONTRIBUTING.md)
 - **Website**: `website/` (Astro, Node.js 22+, outside the Gradle modules): the homepage at `https://micropolis.daniel-heid.de`,

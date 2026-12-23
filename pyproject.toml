@@ -41,6 +41,8 @@ convention = "google"
 strict = true
 warn_unreachable = true
 files = ["tools"]
+# rendered music, which git and so ruff ignore
+exclude = ["^tools/music/out/"]
 mypy_path = "tools/tests:tools/music:tools:tools/typings"
 explicit_package_bases = true
 
