@@ -8,12 +8,10 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 **In one sentence**: every piece has a genre and an ensemble of its own, and all of them belong to one city: optimistic,
 clever, with a wink, a melody one remembers and nothing that disturbs hours of thinking.
 
-**What was heard and what was not.** The maintainer approved *Metropolis by night*, the start music, the village by day, the
-soundfont and the leitmotif with its disguises by ear. On 2026-12-23 the maintainer asked for more variety, because three
-pieces in a row had the same genre and nearly the same instruments, and chose by ear, from sketches, the genres of
-`village-night` (nocturne), `town-day` (soul jazz and funk), `town-night` (late piano trio), `city-day` (electro swing),
-`city-night` (trip-hop), `village-night-2` (mallet minimalism) and `metropolis-day` (orchestral motorik). The genres of the other pieces are plans. Keys, tempos, players, ideas and limits come from
-measuring and from reasoning; the approval of each piece and the playtest
+**What was heard and what was not.** The maintainer approved every piece that the tables call approved, the soundfont and the
+leitmotif with its disguises by ear, and chose the genres of these pieces from sketches, after three pieces in a row had the same
+genre and nearly the same instruments. The genres of the other pieces are plans. Keys, tempos, players, ideas and limits come
+from measuring and from reasoning; the approval of each piece and the playtest
 ([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
 
 ## Character
@@ -245,12 +243,12 @@ key), and keep the rules of [Variety](#variety); check this when a row changes.
 | `start`            | dance: nu-disco                | G major → E♭ major | 122, 84   | own rules, see [the start music](#the-start-music); swing 0.02                            | digital lead with vibraphone, bell | none               | open     | approved, the reference for the drive                                                                                         |
 | `village-day-2`    | electronica: pulse electronica | E minor → C major  | 100, 112  | digital lead, glass, marimba, FM piano, pad, synth bass, electronic kit; swing 0.03       | digital lead, glass                | marimba, 8         | 5, 1, 6  | approved: a power line is laid, a short call runs from mast to mast as its own echo                                           |
 | `village-night`    | chamber: nocturne              | A minor → F major  | 76, 84    | bassoon, celesta, cello, contrabass, choir                                                | bassoon, celesta                   | none               | 5, 2     | approved: one lamp over the crossing: the celesta is the lamp, the bassoon walks past, the contrabass hums like a transformer |
-| `village-night-2`  | minimal: mallet minimalism     | G major → C major  | 84, 96    | marimba, xylophone, slow strings                                                          | marimba, strings                   | none               | 8, 6     | the plant runs on alone: soft patterns that slowly shift against each other                                                   |
+| `village-night-2`  | minimal: mallet minimalism     | G major → C major  | 84, 96    | marimba, xylophone, slow strings                                                          | marimba, strings                   | none               | 8, 6     | approved: the plant runs on alone: soft patterns that slowly shift against each other                                         |
 | `town-day`         | soul: soul jazz and funk       | D major → F major  | 104, 116  | percussive organ, clavinet, brass, finger bass, drum kit; swing 0.02                      | percussive organ, brass            | organ, 16          | 1, 4, 2  | approved: shops open one by one: each phrase brings a player who stays                                                        |
 | `town-night`       | jazz: late piano trio          | E minor → G major  | 68, 76    | piano, muted trumpet, acoustic bass, brushes; swing 0.16                                  | piano, muted trumpet               | none               | 2, 6     | approved: the last bus: the trumpet comes by three times                                                                      |
 | `city-day`         | swing: electro swing           | G major → B♭ major | 112, 124  | muted trumpet, trombone, piano, acoustic bass, drum machine; swing 0.14                   | muted trumpet, piano               | piano, 16          | 3, 1, 5  | approved: rush hour that runs smoothly: old riffs over a modern beat                                                          |
 | `city-night`       | hip-hop: trip-hop              | D major → B minor  | 78, 88    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello              | none               | 8, 2, 6  | approved: lit windows go out one after another: each round loses a sound                                                      |
-| `metropolis-day`   | motorik: orchestral motorik    | A minor → F major  | 116, 128  | horn, digital lead, brass, piano, finger bass, electronic kit; swing 0                    | horn, digital lead                 | digital lead, 16   | 3, 1, 2  | an elevator between high floors: one phrase returns a third higher on every floor, over a beat that never stops               |
+| `metropolis-day`   | motorik: orchestral motorik    | A minor → F major  | 116, 128  | horn, digital lead, brass, piano, finger bass, electronic kit; swing 0                    | horn, digital lead                 | digital lead, 16   | 3, 1, 2  | approved: an elevator between high floors: one phrase returns a third higher on every floor, over a beat that never stops     |
 
 **After the playtest**:
 
@@ -390,8 +388,9 @@ Relays, steam and the press (`thud`) make the city heard in the electronic piece
   this reason: it was too close to the sound that refuses a click.
 - **Accepted by ear** (maintainer decision of 2026-12-23): the acoustic drums, the clavinet and the short brass chords of the
   sketches, though alone they are more like a short knock of the game (`layzone`) or the refused click (`bop`) than 0.5: rim
-  0.67, brushes 0.63, clavinet 0.62, kick of the room kit 0.59, brass 0.59. They play inside a beat, never alone. A new sound
-  is still measured, and one above the limit needs the same decision.
+  0.67, brushes 0.63, clavinet 0.62, kick of the room kit 0.59, brass 0.59. They play inside a beat, never alone. The
+  soft marimba (0.72) and xylophone (0.73) of *Standing Order* were accepted on 2026-12-24, where the marimba also plays alone. A new
+  sound is still measured, and one above the limit needs the same decision.
 - No beeps, alarms, sirens, car horns or engines, and no two equal high notes in a row that could be a signal.
 - Few: in the village at most four relays in a bar, and half of the piece without any.
 
