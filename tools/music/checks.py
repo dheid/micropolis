@@ -21,6 +21,7 @@ MAX_PEAK = -1  # dBTP, of the encoded file, because encoding raises peaks
 MAX_MONO_LOSS = 3  # dB, for the whole mix and for the bass alone
 BASS = 200  # Hz
 EFFECTS = (1000, 4000)  # Hz, where the sound effects lie
+MELODY = (350, 2500)  # Hz, where the lead has to stand out
 SILENCE = -60  # dBFS
 MAX_SILENCE = 2  # seconds inside a piece
 END = 0.2  # seconds at the end that have to be silent, so that the reverb has rung out
@@ -175,6 +176,24 @@ def shares(audio: Audio, rate: int) -> tuple[float, float]:
         float(stereo[(frequencies >= low) & (frequencies < high)].sum() / total),
         float(stereo[frequencies >= high].sum() / total),
     )
+
+
+def melody_levels(
+    audio: Audio, rate: int, spans: Sequence[tuple[str, float, float]]
+) -> list[float]:
+    """The power of a part in each span, in the range where a melody is heard.
+
+    It compares the parts of one span, not the spans with each other.
+    """
+    low, high = MELODY
+    levels = []
+    for _, start, end in spans:
+        frequencies, stereo, _ = spectrum(
+            audio[int(start * rate) : int(end * rate)], rate
+        )
+        inside = (frequencies >= low) & (frequencies < high)
+        levels.append(float(stereo[inside].sum()))
+    return levels
 
 
 def loudest_section(

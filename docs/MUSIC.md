@@ -31,7 +31,8 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ## Commands
 
 ```bash
-uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 2 minutes
+uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 1 minute
+uv run python tools/music/render.py village-day --tracks      # also keeps the sound of each part
 uv run python tools/music/transition.py start metropolis-night
 uv run python tools/music/effects.py                          # no stroke may sound like an effect of the game
 uv run pytest                                                 # docs/PYTHON.md
@@ -39,6 +40,12 @@ uv run pytest                                                 # docs/PYTHON.md
 
 `render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (320 kbit/s, 48 kHz) to
 `tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
+
+**Do not play a piece a second time to measure it**, because this doubles the time. The report of `render.py` already
+names the level of each part and, for each section, the shares of the parts in the range of the melodies (350 to 2500 Hz):
+a lead, or two that play together, with 61 % is 2 dB above the rest. For any other measurement render with `--tracks` and
+read `out/<piece>/tracks/<part>.npy` with `np.load(file, mmap_mode="r")`: stereo at 48 kHz, as the part is in the mix, and
+aligned with the MP3 file. The tracks of a piece take up to 2 GB; the next render replaces or removes them.
 
 `transition.py` needs both pieces rendered and writes `out/transitions/<first>-to-<second>.mp3`: the last 40 seconds of
 the first, and the second one fading in with equal power over its last 8 seconds, as the player of the game does it
@@ -114,6 +121,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
 - [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
 - [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
+- [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
 - [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass and drums.
 - [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
@@ -190,6 +198,9 @@ MIX = Mix(
   the sounds and effects is not in it: `test_synth.py` and `test_studio.py` compare their levels within 0.2 dB, so a
   change that keeps these levels passes. Listen to the pieces with a `MIX` again after changing that code.
 - **Every noise has a fixed seed**, so a piece always sounds the same.
+- **Long sounds are filtered in blocks** ([`filters.py`](../tools/music/filters.py)), because six tracks at once are four
+  times as fast this way. The pieces with a `MIX` approved on 2026-12-23 were rendered without blocks: a new render differs from
+  them by less than −180 dB, which nobody hears, but is not the same file.
 - **Filter hats, claps and cymbals** (`highest`) instead of turning them down, to stay below the limit above 4 kHz.
 
 ## What Ardour needs

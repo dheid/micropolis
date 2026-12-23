@@ -5,6 +5,7 @@ from pathlib import Path
 from types import ModuleType
 
 import mido
+import numpy as np
 import pytest
 
 import render
@@ -104,6 +105,31 @@ def test_reports_the_sections_of_a_piece(capsys: pytest.CaptureFixture[str]) -> 
     assert "loudest section" in capsys.readouterr().out
 
 
+@pytest.mark.usefixtures("fake", "out", "digital")
+def test_reports_which_part_leads_each_section(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    render.render("tiny")
+    assert "A                 flute 100%" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("kind", ["tiny", "digital"])
+@pytest.mark.usefixtures("fake")
+def test_keeps_the_tracks_if_told(
+    request: pytest.FixtureRequest, out: Path, kind: str
+) -> None:
+    request.getfixturevalue(kind)
+    render.render("tiny", tracks=True)
+    assert np.load(out / "tiny" / "tracks" / "flute.npy").shape[1] == 2
+
+
+@pytest.mark.usefixtures("fake", "digital")
+def test_removes_the_tracks_of_an_earlier_render(out: Path) -> None:
+    render.render("tiny", tracks=True)
+    render.render("tiny")
+    assert not (out / "tiny" / "tracks").exists()
+
+
 @pytest.mark.usefixtures("fake", "tiny")
 def test_leaves_no_session_and_no_wav_of_ardour_behind(out: Path) -> None:
     render.render("tiny")
@@ -145,7 +171,9 @@ def test_gives_up_when_every_export_blocks(fake: FakePrograms, tmp_path: Path) -
 def test_ends_with_the_result_of_the_checks(
     monkeypatch: pytest.MonkeyPatch, *, passed: bool, code: int
 ) -> None:
-    monkeypatch.setattr(render, "render", lambda _name: passed)
+    monkeypatch.setattr(
+        render, "render", lambda _name, *, tracks: passed and not tracks
+    )
     monkeypatch.setattr("sys.argv", ["render.py", "metropolis-night"])
     with pytest.raises(SystemExit) as ending:
         render.main()

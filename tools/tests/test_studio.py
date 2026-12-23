@@ -30,7 +30,9 @@ def silent(_part: str) -> Audio:
 def mixed(
     score: Score, mix: Mix, soundfont: Callable[[str], Audio] = silent
 ) -> tuple[Audio, dict[str, float]]:
-    return studio.mix_down(score, mix, soundfont, studio.loud)
+    return studio.mix_down(
+        score, mix, soundfont, lambda _part, audio: studio.loud(audio)
+    )
 
 
 def level(audio: Audio, start: float, end: float) -> float:

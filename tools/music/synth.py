@@ -13,6 +13,8 @@ from typing import Any, NamedTuple, Protocol
 import numpy as np
 import numpy.typing as npt
 
+import filters
+
 RATE = 48_000
 CONTROL = 96  # samples between two values of a filter
 HIGHEST = 15_000  # Hz, the highest overtone
@@ -349,13 +351,12 @@ def sides(side: float) -> Audio:
 
 def band(audio: Audio, low: float, high: float) -> Audio:
     """Only the frequencies between two edges, which fall off by 12 dB in an octave."""
-    size = 1 << int(np.ceil(np.log2(len(audio) + 4096)))
-    frequencies = np.fft.rfftfreq(size, 1 / RATE) + 1e-9
-    gain = 1 / np.sqrt(1 + (low / frequencies) ** SLOPE)
-    gain /= np.sqrt(1 + (frequencies / high) ** SLOPE)
-    shape = gain if audio.ndim == 1 else gain[:, None]
-    filtered = np.fft.irfft(np.fft.rfft(audio, size, axis=0) * shape, size, axis=0)
-    return np.asarray(filtered[: len(audio)])
+
+    def gain(frequencies: Audio) -> Audio:
+        below = np.sqrt(1 + (low / frequencies) ** SLOPE)
+        return np.asarray(1 / below / np.sqrt(1 + (frequencies / high) ** SLOPE))
+
+    return filters.shaped(audio, gain)
 
 
 def noise(seconds: float, seed: int, low: float, high: float) -> Audio:

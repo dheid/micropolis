@@ -6,13 +6,13 @@ piece covers it. render.py calls mix_down() and does the rest as for every other
 """
 
 import functools
-import itertools
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
 import numpy as np
 
+import filters
 import synth
 from score import BEATS, START, Instrument, Note, Score
 from synth import RATE, Audio, Sound
@@ -21,7 +21,7 @@ FULL = 100  # the velocity that plays a sound at its own level
 TOUCH = 1.6  # how much the level follows the velocity
 HIGHEST = 17_000  # Hz, in every track
 SILENCE = 0.25  # seconds after the last sound has died away
-WORKERS = 3  # tracks at the same time; each needs about 1 GB for three minutes
+WORKERS = 6  # tracks at the same time
 Points = tuple[tuple[float, float], ...]  # (bar, value), with straight lines between
 
 
@@ -71,11 +71,12 @@ def mix_down[Found](
     score: Score,
     mix: Mix,
     soundfont: Callable[[str], Audio],
-    measure: Callable[[Audio], Found],
+    measure: Callable[[str, Audio], Found],
 ) -> tuple[Audio, dict[str, Found]]:
     """The whole piece, and what was measured in each part as it is in the mix.
 
-    soundfont plays a part whose sound is an Instrument. The first beat comes after
+    soundfont plays a part whose sound is an Instrument, measure gets the name of a part
+    and its sound. The first beat comes after
     START, as in the file of Ardour.
     """
     seconds = START + score.seconds(len(score.bars) * BEATS) + mix.ring
@@ -83,7 +84,7 @@ def mix_down[Found](
     # not every piece with a mix has a kick
     kicks = score.notes(mix.kick) if mix.kick in mix.tracks else []
 
-    def play(part: str) -> tuple[Audio, Audio, Found]:
+    def play(part: str) -> tuple[Audio, Found]:
         track = mix.tracks[part]
         if isinstance(track.sound, Instrument):
             audio = _fitted(soundfont(part), size)
@@ -93,18 +94,17 @@ def mix_down[Found](
         if track.duck:
             hits = [START + note.start for note in kicks]
             audio = audio * ducking(size, hits, track.duck, mix.return_after)
-        return audio, audio * track.room, measure(audio)
+        return audio, measure(part, audio)
 
     dry, send = np.zeros((size, 2)), np.zeros((size, 2))
     found = {}
     with ThreadPoolExecutor(WORKERS) as pool:
-        for some in itertools.batched(mix.tracks, WORKERS):
-            for part, (audio, sent, measured) in zip(
-                some, pool.map(play, some), strict=True
-            ):
-                dry += audio
-                send += sent
-                found[part] = measured
+        for part, (audio, measured) in zip(
+            mix.tracks, pool.map(play, mix.tracks), strict=True
+        ):
+            dry += audio
+            send += audio * mix.tracks[part].room
+            found[part] = measured
     wet = room(synth.band(send, 180, 9000), mix.room)
     curve = _follow(score, mix.gains, np.arange(size) / RATE - START)
     audio = glue((dry + wet) * 10 ** (curve[:, None] / 20))
@@ -160,13 +160,13 @@ def _faded(audio: Audio) -> Audio:
 
 def loud(audio: Audio) -> float:
     """The level in dB where the track plays, weighted roughly as the ear does."""
-    size = 1 << int(np.ceil(np.log2(len(audio))))
-    frequencies = np.fft.rfftfreq(size, 1 / RATE) + 1e-9
-    weight = 1 / np.sqrt(1 + (60 / frequencies) ** 4)
-    above = (frequencies / 1200) ** 2
-    weight *= np.sqrt((1 + 2.5 * above) / (1 + above))
-    spectrum = np.fft.rfft(audio, size, axis=0) * weight[:, None]
-    weighted = np.fft.irfft(spectrum, size, axis=0)
+
+    def weight(frequencies: Audio) -> Audio:
+        above = (frequencies / 1200) ** 2
+        rumble = np.sqrt(1 + (60 / frequencies) ** 4)
+        return np.asarray(np.sqrt((1 + 2.5 * above) / (1 + above)) / rumble)
+
+    weighted = filters.shaped(audio, weight)
     block = RATE * 4 // 10
     blocks = weighted[: len(audio) // block * block].reshape(-1, block, 2)
     power = (blocks**2).sum(2).mean(1)

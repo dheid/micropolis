@@ -124,3 +124,13 @@ def test_measures_the_loss_in_mono() -> None:
     audio = tone(1)
     audio[:, 1] = 0
     assert checks.mono_loss(audio) == pytest.approx(3.0, abs=0.1)
+
+
+def test_measures_the_melody_range_of_each_section() -> None:
+    seconds = np.arange(4 * RATE) / RATE
+    bass, melody = (np.sin(2 * np.pi * hertz * seconds) for hertz in (80, 800))
+    mono = np.where(seconds < 2, bass, melody)
+    low, high = checks.melody_levels(
+        np.column_stack([mono, mono]), RATE, [("low", 0, 2), ("high", 2, 4)]
+    )
+    assert high > 1000 * low

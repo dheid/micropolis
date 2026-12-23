@@ -24,7 +24,9 @@ def test_keeps_the_peak_of_a_relay_below_the_kick() -> None:
     for part in ("kick", "relay"):
         steps(score, part, 0, "o...o...o...o...")
     tracks = {part: palette.KIT[part] for part in ("kick", "relay")}
-    _, peaks = mix_down(score, Mix(tracks), lambda _part: np.empty(0), np.max)
+    _, peaks = mix_down(
+        score, Mix(tracks), lambda _part: np.empty(0), lambda _part, audio: audio.max()
+    )
     assert peaks["relay"] < peaks["kick"]
 
 

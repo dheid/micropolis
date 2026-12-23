@@ -37,6 +37,7 @@ RATE = 48_000
 SECONDS = (240, 300)  # length of a piece; a script can name other limits as SECONDS
 # seconds at both ends of a piece, in which another one is heard too (transition.py)
 EDGE = 8
+HEARD = 0.03  # the smallest share of a part that the report of the balance names
 EXPORT_SECONDS, EXPORT_ATTEMPTS = (
     40,
     3,
@@ -221,6 +222,7 @@ class Part(NamedTuple):
     above: float  # the share of its energy above the sound effects
     level: float  # dBFS, of its loudest section
     section: str
+    melody: list[float]  # its power in each section where a melody is heard
 
 
 class Take(NamedTuple):
@@ -242,11 +244,16 @@ class Work(NamedTuple):
     midi: Path
     spans: list[tuple[str, float, float]]  # the sections, in seconds of the output
     before: float  # seconds of silence before the first note
+    tracks: Path | None  # where the sound of each part is kept
 
-    def part(self, audio: Audio) -> Part:
-        """What stands out in the sound of a part."""
+    def part(self, name: str, audio: Audio) -> Part:
+        """What stands out in the sound of a part, which begins with the output."""
+        if self.tracks:
+            np.save(self.tracks / f"{name}.npy", audio.astype(np.float32))
         above = checks.shares(audio, RATE)[1]
-        return Part(above, *checks.loudest_section(audio, RATE, self.spans))
+        level, section = checks.loudest_section(audio, RATE, self.spans)
+        melody = checks.melody_levels(audio, RATE, self.spans)
+        return Part(above, level, section, melody)
 
 
 def by_ardour(work: Work) -> Take:
@@ -260,7 +267,7 @@ def by_ardour(work: Work) -> Take:
 
     def part(number: int) -> tuple[Audio, Part]:
         audio = play_directly(work.folder, file, number, skip)
-        return audio, work.part(audio)
+        return audio, work.part(instruments[number].part, audio)
 
     with ThreadPoolExecutor(3) as pool:
         parts = list(pool.map(part, range(len(file.tracks))))
@@ -291,7 +298,7 @@ def by_studio(work: Work) -> Take:
         work.score,
         mix,
         lambda part: play_directly(work.folder, file, numbers[part], LEAD_IN),
-        lambda audio: work.part(audio[round(skip * RATE) :]),
+        lambda part, audio: work.part(part, audio[round(skip * RATE) :]),
     )
     raw = work.folder / "mix.f32"
     audio.astype(np.float32).tofile(raw)
@@ -348,6 +355,8 @@ def check(
         print(
             f"  {name:<12}{part.above:>12.1%}  {part.level:6.1f} dBFS in {part.section}"
         )
+    if seconds:
+        report_balance(take.parts, work.spans)
     if take.difference:
         median, highest = np.median(take.difference), max(take.difference)
         print(
@@ -384,19 +393,45 @@ def report_sections(audio: Audio, spans: list[tuple[str, float, float]]) -> None
         print(f"  {name:<12}{level:>7.1f} dBFS{effects:>9.1%}{above:>7.1%}")
 
 
-def render(name: str) -> bool:
-    """Returns whether the piece passed the checks."""
+def report_balance(
+    parts: dict[str, Part], spans: list[tuple[str, float, float]]
+) -> None:
+    """Prints which parts are heard in the range of the melodies, section by section."""
+    low, high = checks.MELODY
+    print(f"  {'section':<18}shares of the parts at {low}-{high} Hz")
+    for number, (section, _, _) in enumerate(spans):
+        powers = {name: part.melody[number] for name, part in parts.items()}
+        total = sum(powers.values()) + 1e-20
+        heard = sorted(powers, key=lambda name: -powers[name])
+        shares = [
+            f"{name} {powers[name] / total:.0%}"
+            for name in heard
+            if powers[name] >= HEARD * total
+        ]
+        print(f"  {section:<18}{', '.join(shares)}")
+
+
+def render(name: str, *, tracks: bool = False) -> bool:
+    """Returns whether the piece passed the checks.
+
+    With tracks the sound of each part is kept for further measurements.
+    """
     piece = importlib.import_module("pieces." + name.replace("-", "_"))
     signal = getattr(piece, "SIGNAL", False)
     folder = OUT / name
     folder.mkdir(parents=True, exist_ok=True)
+    kept = folder / "tracks"
+    shutil.rmtree(kept, ignore_errors=True)
+    if tracks:
+        kept.mkdir()
     score = piece.compose()
     before = 0 if signal else START
     spans = [
         (section, start - START + before, end - START + before)
         for section, start, end in score.section_times()
     ]
-    work = Work(piece, score, folder, folder / f"{name}.mid", spans, before)
+    midi = folder / f"{name}.mid"
+    work = Work(piece, score, folder, midi, spans, before, kept if tracks else None)
     take = by_studio(work) if hasattr(piece, "MIX") else by_ardour(work)
     if signal:
         output = encode_signal(take.raw, folder / f"{name}.wav", take.options)
@@ -420,7 +455,13 @@ def main() -> None:
         description="Renders pieces of music to tools/music/out/."
     )
     parser.add_argument("piece", nargs="+", choices=names)
-    passed = [render(name) for name in parser.parse_args().piece]
+    parser.add_argument(
+        "--tracks",
+        action="store_true",
+        help="keep the sound of each part as out/<piece>/tracks/<part>.npy",
+    )
+    arguments = parser.parse_args()
+    passed = [render(name, tracks=arguments.tracks) for name in arguments.piece]
     sys.exit(0 if all(passed) else 1)
 
 
