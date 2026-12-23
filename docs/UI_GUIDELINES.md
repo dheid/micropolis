@@ -43,7 +43,9 @@ Required for every new or changed piece of UI, so that more people can play; thr
   consistency, minimum workload, error prevention and recovery, flexibility.
 - **The panel of the tutorial** is a card in the bottom left corner of the map, away from the notice in the top right
   one. It never stops the game, moves the map or blocks a tool, hides while the player draws and lets clicks beside it
-  reach the map, because a lesson is followed by playing. The tool a step asks for carries a still arrow badge at its
+  reach the map, because a lesson is followed by playing. After *Next* the map gets the keyboard focus, because the
+  player acts there next and the button under the focus would then be *Skip Step*; a step that is done already keeps
+  it on *Next*. The tool a step asks for carries a still arrow badge at its
   corner, which differs by its shape from the rings of the chosen and the focused tool, and a screen reader says it
   with the tool. A new step and a finished one are announced once; a finished step shows a check mark with words and
   stays until the player goes on. Beside a notice the card takes at most half of the height of the map; its text

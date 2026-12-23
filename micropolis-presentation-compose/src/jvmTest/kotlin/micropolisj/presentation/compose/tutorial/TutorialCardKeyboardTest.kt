@@ -1,17 +1,24 @@
 package micropolisj.presentation.compose.tutorial
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
@@ -30,11 +37,19 @@ private val LONG_TEXT = "Build a road beside the zone, so that it can grow. ".re
 @OptIn(ExperimentalTestApi::class)
 class TutorialCardKeyboardTest {
   private val lesson = LessonFixture().start()
+  private val map = FocusRequester()
 
   private fun ComposeUiTest.show(text: String? = null, height: Int = 600) = setContent {
     CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
       Box(Modifier.requiredSize(360.dp, height.dp)) {
-        TutorialCard(lesson.tutorial, { InterfaceTheme.LIGHT }, lessonText = { text ?: it })
+        // stands in for the map, which the card gives the focus to
+        Box(Modifier.size(1.dp).focusRequester(map).focusable().testTag("map"))
+        TutorialCard(
+          lesson.tutorial,
+          { InterfaceTheme.LIGHT },
+          lessonText = { text ?: it },
+          onGoOn = { map.requestFocus() },
+        )
       }
     }
   }
@@ -64,6 +79,40 @@ class TutorialCardKeyboardTest {
     focus("Skip Step")
 
     lesson.complete(1)
+
+    onNodeWithText("Next").assertIsFocused()
+  }
+
+  @Test
+  fun givesTheFocusToTheMapAfterNext() = runComposeUiTest {
+    show()
+    focus("Skip Step")
+    lesson.complete(1)
+
+    pressEnterOnTheFocused()
+
+    onNodeWithTag("map").assertIsFocused()
+  }
+
+  @Test
+  fun givesTheFocusToTheMapAfterAClickOnNext() = runComposeUiTest {
+    show()
+    lesson.complete(1)
+
+    onNodeWithText("Next").performClick()
+    waitForIdle()
+
+    onNodeWithTag("map").assertIsFocused()
+  }
+
+  @Test
+  fun keepsTheFocusOnNextWhenTheNextStepIsDoneAlready() = runComposeUiTest {
+    show()
+    focus("Skip Step")
+    lesson.complete(2)
+    lesson.complete(1)
+
+    pressEnterOnTheFocused()
 
     onNodeWithText("Next").assertIsFocused()
   }

@@ -46,7 +46,9 @@ internal fun rememberTutorial(tutorial: Tutorial) =
 /**
  * The current step of [tutorial] as a card to lay over the map, or why its last lesson ended by
  * itself; nothing otherwise. The words of the lessons come from [lessonText]; [onClosed] runs when
- * the card goes, so that the focus can return to the map.
+ * the card goes, so that the focus can return to the map. [onGoOn] runs after Next to a step that
+ * is still open, where the player acts on the map next; otherwise the button would leave the focus
+ * in its place, which is then Skip Step, and a second Enter would pass over the step.
  */
 @Composable
 public fun TutorialCard(
@@ -55,6 +57,7 @@ public fun TutorialCard(
   modifier: Modifier = Modifier,
   lessonText: @Composable (String) -> String = { guiText(it) },
   onClosed: () -> Unit = {},
+  onGoOn: () -> Unit = {},
 ) {
   val shown by rememberTutorial(tutorial)
   val step = shown.step
@@ -63,6 +66,7 @@ public fun TutorialCard(
     return
   }
   val closed by rememberUpdatedState(onClosed)
+  val goOn by rememberUpdatedState(onGoOn)
   DisposableEffect(Unit) { onDispose { closed() } }
   ThemeValues(theme()) {
     Surface(
@@ -74,7 +78,7 @@ public fun TutorialCard(
     ) {
       KeyboardFocusIndication {
         if (step != null) {
-          Step(tutorial, step, lessonText)
+          Step(tutorial, step, lessonText) { goOn() }
         } else if (endKey != null) {
           TutorialEndContent(
             guiText("tutorial.title"),
@@ -93,6 +97,7 @@ private fun Step(
   tutorial: Tutorial,
   step: ShownStep,
   lessonText: @Composable (String) -> String,
+  onGoOn: () -> Unit,
 ) {
   val forward = step.forward()
   TutorialContent(
@@ -108,7 +113,13 @@ private fun Step(
     ),
     TutorialStepActions(
       if (step.canGoBack()) ({ tutorial.move(LessonMove.BACK) }) else null,
-      { tutorial.move(forward) },
+      {
+        tutorial.move(forward)
+        // a step that is done already keeps the focus on Next
+        if (forward == LessonMove.NEXT && !tutorial.step.map { it.completed() }.orElse(false)) {
+          onGoOn()
+        }
+      },
       tutorial::stop,
     ),
   )

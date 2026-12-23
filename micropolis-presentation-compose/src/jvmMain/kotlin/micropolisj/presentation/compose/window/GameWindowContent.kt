@@ -87,6 +87,7 @@ internal fun GameWindowContent(
                         parts.tutorial,
                         { theme },
                         onClosed = parts.map.state::takeFocus,
+                        onGoOn = parts.map.state::takeFocus,
                       )
                     }
                   },
