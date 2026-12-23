@@ -1,4 +1,5 @@
 // tiles/terrain.png: land, water, 16 shores, woods, parks, rubble, flood, radiation, fire. Cells in the order of tiles.rc.
+// tiles/wood_ends.png: the narrow ends of woods. Cells in the order of drawn_tiles.rc.
 if (typeof T === "undefined") include("kit.px.js")
 
 const WAVES = [[[4, 6], [20, 14], [8, 24]], [[18, 5], [3, 16], [21, 26]], [[10, 10], [23, 20], [2, 27]]]
@@ -40,23 +41,43 @@ const WOODED = {
   all: ["NESW", "NW NE C SW SE"], S: ["ESW", "C SW SE"], N: ["NEW", "NW NE C"], W: ["NSW", "NW C SW"], E: ["NES", "NE C SE"],
   SW: ["SW", "SW C"], NW: ["NW", "NW C"], NE: ["NE", "NE C"], SE: ["ES", "SE C"],
 }
+// woods one tile wide, for which the original has no piece: the sides with woods and the trees of both variants. They stay
+// clear of the open sides with their shadows too, because a road may lie there
+const ENDS = {
+  alone: ["", [[13, 16, 4], [21, 21, 4], [12, 26, 5]], [[11, 17, 4], [20, 25, 5, "conifer"], [11, 26, 4]]],
+  north: ["N", [[11, 18, 4], [19, 24, 5]], [[21, 17, 4], [14, 25, 5, "conifer"]]],
+  east: ["E", [[12, 18, 4], [19, 25, 5]], [[22, 15, 4], [13, 24, 5, "conifer"], [21, 26, 4]]],
+  south: ["S", [[20, 18, 4], [12, 24, 5]], [[12, 17, 4], [19, 25, 5, "conifer"]]],
+  west: ["W", [[20, 18, 4], [12, 25, 5]], [[11, 15, 4], [19, 24, 5, "conifer"], [11, 26, 4]]],
+  ns: ["NS", [[20, 18, 4], [12, 24, 5]], [[11, 18, 4], [20, 25, 5, "conifer"]]],
+  ew: ["EW", [[11, 25, 5], [19, 19, 4], [22, 26, 4]], [[21, 25, 5], [12, 26, 4], [14, 20, 5, "conifer"]]],
+}
+function forest(c, trees) {
+  for (const [x, y, , , floor = [10, 6]] of trees) c.ellipse(x, y - 2, ...floor, "a")
+  trees.sort((p, q) => p[1] - q[1])
+  for (const [x, y, r, kind = "round"] of trees) tree(c, x, y, kind, r)
+}
+const onSides = (sides) => [...sides].map((s) => [...ON_SIDE[s], "round"])
 function woods(c, side, variant) {
   land(c)
   const [sides, places] = WOODED[side]
   const conifer = side === "all" ? "SE" : variant ? "C" : ""
-  const trees = [...sides].map((s) => [...ON_SIDE[s], "round"])
-  for (const place of places.split(" ")) trees.push([...INSIDE[place], place === conifer ? "conifer" : "round"])
   // the forest floor, darker than the meadow
   const wooded = (s) => sides.includes(s)
   for (const [y, n] of [[0, "N"], [T / 2, "S"]]) for (const [x, w] of [[0, "W"], [T / 2, "E"]]) if (wooded(n) && wooded(w)) c.rect(x, y, T / 2, T / 2, "a")
-  for (const [x, y] of trees) c.ellipse(x, y - 2, 10, 6, "a")
-  trees.sort((p, q) => p[1] - q[1])
-  for (const [x, y, r, kind] of trees) tree(c, x, y, kind, r)
+  forest(c, [...onSides(sides), ...places.split(" ").map((place) => [...INSIDE[place], place === conifer ? "conifer" : "round"])])
   for (const place of places.split(" ")) if (BUSHES[place]) tree(c, ...BUSHES[place], "bush")
+}
+function woodEnd(c, side, variant) {
+  land(c)
+  const [sides, ...trees] = ENDS[side]
+  forest(c, [...onSides(sides), ...trees[variant].map(([x, y, r, kind]) => [x, y, r, kind, [r + 4, r]])])
 }
 const WOOD_SIDES = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]
 for (const s of WOOD_SIDES) for (const v of [0, 1]) sprite(`t_wood_${s}${v}`, { w: T, h: T }, (c) => woods(c, s, v))
 sprite("t_wood_all", { w: T, h: T }, (c) => woods(c, "all", 0))
+const END_SIDES = Object.keys(ENDS)
+for (const s of END_SIDES) for (const v of [0, 1]) sprite(`t_wood_end_${s}${v}`, { w: T, h: T }, (c) => woodEnd(c, s, v))
 
 // ---- the four parks of the park tool, a tile each
 function parkGround(c) { c.rect(0, 0, T, T, "c"); for (const [x, y] of [[4, 12], [25, 7], [14, 27]]) { c.hline(x, y, 3, "d"); c.hline(x + 9, y + 6, 2, "b") } }
@@ -120,3 +141,4 @@ sheet("terrain", [
   "t_park0", "t_park1", "t_park2", "t_park3", ...[0, 1, 2, 3].map((v) => "t_rubble" + v), ...[0, 1, 2, 3].map((v) => "t_flood" + v),
   ...[0, 1, 2, 3].map((v) => "t_radiation" + v), ...[0, 1, 2, 3, 4, 5, 6, 7].map((f) => "t_fire" + f),
 ], { cols: 1, pad: 0 })
+sheet("wood_ends", [0, 1].flatMap((v) => END_SIDES.map((s) => `t_wood_end_${s}${v}`)), { cols: 1, pad: 0 })

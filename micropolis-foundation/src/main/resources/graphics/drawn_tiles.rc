@@ -1,0 +1,21 @@
+# Tiles that only the maps draw: no city holds them, and the simulation does not know them.
+# The format is that of tiles.rc.
+
+# BEGIN ENDS OF WOODS #
+#   woods that go on at no side, north, east, south, west, north and south, east and west only,
+#   and the second variant of each; the modern mode shows them (WoodEdges), and terrain.png has the
+#   pieces for all other sides
+1160  wood_ends@0,0
+1161  wood_ends@0,16
+1162  wood_ends@0,32
+1163  wood_ends@0,48
+1164  wood_ends@0,64
+1165  wood_ends@0,80
+1166  wood_ends@0,96
+1167  wood_ends@0,112
+1168  wood_ends@0,128
+1169  wood_ends@0,144
+1170  wood_ends@0,160
+1171  wood_ends@0,176
+1172  wood_ends@0,192
+1173  wood_ends@0,208

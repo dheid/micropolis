@@ -36,20 +36,21 @@ power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds
 attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road (1120 to 1130) stands for the normal
 road of the same shape (66 to 76), so that a classic reader sees a road.
 
-The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. Reserved, so that parallel work does not collide:
+The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. The ends of woods (`drawn_tiles.rc`) are not even tiles of the simulation: a file that holds such a number loads dirt there, as for every unknown number. Reserved, so that parallel work does not collide:
 
-|       Numbers        |            For             |                          Issue                           |
-|----------------------|----------------------------|----------------------------------------------------------|
-| 1024–1027            | wind power plant (#1231)   | [#398](https://github.com/dheid/micropolis/issues/398)   |
-| 1028–1036            | solar power plant          | [#1143](https://github.com/dheid/micropolis/issues/1143) |
-| 1040–1048            | school                     | [#1136](https://github.com/dheid/micropolis/issues/1136) |
-| 1050–1058, 1060–1068 | the two universities       | [#1138](https://github.com/dheid/micropolis/issues/1138) |
-| 1070–1078            | museum                     | [#396](https://github.com/dheid/micropolis/issues/396)   |
-| 1080–1088, 1090–1098 | open-air stage, large park | [#1141](https://github.com/dheid/micropolis/issues/1141) |
-| 1100–1108            | city hall                  | [#397](https://github.com/dheid/micropolis/issues/397)   |
-| 1110–1118            | train station              | [#1145](https://github.com/dheid/micropolis/issues/1145) |
-| 1120–1151            | wide road                  | [#1144](https://github.com/dheid/micropolis/issues/1144) |
-| 1152–1156            | landmarks                  | [#265](https://github.com/dheid/micropolis/issues/265)   |
+|       Numbers        |               For                |                          Issue                           |
+|----------------------|----------------------------------|----------------------------------------------------------|
+| 1024–1027            | wind power plant (#1231)         | [#398](https://github.com/dheid/micropolis/issues/398)   |
+| 1028–1036            | solar power plant                | [#1143](https://github.com/dheid/micropolis/issues/1143) |
+| 1040–1048            | school                           | [#1136](https://github.com/dheid/micropolis/issues/1136) |
+| 1050–1058, 1060–1068 | the two universities             | [#1138](https://github.com/dheid/micropolis/issues/1138) |
+| 1070–1078            | museum                           | [#396](https://github.com/dheid/micropolis/issues/396)   |
+| 1080–1088, 1090–1098 | open-air stage, large park       | [#1141](https://github.com/dheid/micropolis/issues/1141) |
+| 1100–1108            | city hall                        | [#397](https://github.com/dheid/micropolis/issues/397)   |
+| 1110–1118            | train station                    | [#1145](https://github.com/dheid/micropolis/issues/1145) |
+| 1120–1151            | wide road                        | [#1144](https://github.com/dheid/micropolis/issues/1144) |
+| 1152–1156            | landmarks                        | [#265](https://github.com/dheid/micropolis/issues/265)   |
+| 1160–1173            | narrow ends of woods, only drawn | –                                                        |
 
 ### Animated tiles
 

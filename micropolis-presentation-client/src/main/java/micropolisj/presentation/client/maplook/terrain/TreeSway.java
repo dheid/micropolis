@@ -23,8 +23,7 @@ public final class TreeSway {
 
   /** Whether the tile {@code cell} (flags are ignored) shows woods or a park of one tile. */
   public static boolean isTree(int cell) {
-    int tile = cell & TileConstants.NUMBER_MASK;
-    return tile >= TileConstants.WOODS_LOW && tile <= TileConstants.WOODS5;
+    return WoodEdges.isWoods(cell) || isPark(cell);
   }
 
   /**
@@ -32,7 +31,11 @@ public final class TreeSway {
    * parks of a single tile stand still, because a bench and a pond would sway with their trees.
    */
   public static int surfaceOf(int cell) {
-    boolean isPark = (cell & TileConstants.NUMBER_MASK) >= TileConstants.WOODS2;
-    return isTree(cell) && !isPark ? SURFACE : WaterShimmer.NONE;
+    return WoodEdges.isWoods(cell) ? SURFACE : WaterShimmer.NONE;
+  }
+
+  private static boolean isPark(int cell) {
+    int tile = cell & TileConstants.NUMBER_MASK;
+    return tile >= TileConstants.WOODS2 && tile <= TileConstants.WOODS5;
   }
 }

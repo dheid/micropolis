@@ -22,6 +22,7 @@ import micropolisj.presentation.client.maplook.light.WaterMirror
 import micropolisj.presentation.client.maplook.motion.curve.SpriteMotion
 import micropolisj.presentation.client.maplook.terrain.StepClock
 import micropolisj.presentation.client.maplook.terrain.WaterDepth
+import micropolisj.presentation.client.maplook.terrain.WoodEdges
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.effect.GroundMask
 import micropolisj.presentation.compose.effect.MapExplosions
@@ -81,7 +82,7 @@ internal class MapLayer(
   /** Every tile in the light of [phase], which the shader mixes with another one. */
   fun lightAtlas(phase: DayPhase): TileAtlas = lightAtlases.of(phase)
 
-  private val tiles = AnimatedTiles(city.tiles())
+  private val tiles = AnimatedTiles(WoodEdges.shownWith(sheets.set, city.tiles()))
 
   /** Whether the powered wind power plants show their tower alone, for the turning rotors. */
   var showsTowers: Boolean by mutableStateOf(false)
@@ -293,7 +294,18 @@ internal class MapLayer(
     zonesVersion++
     tiles.restart(xpos, ypos)
     redraw(xpos, ypos)
+    // the woods beside it may end there now, or go on
+    redrawWoods(xpos, ypos - 1)
+    redrawWoods(xpos + 1, ypos)
+    redrawWoods(xpos, ypos + 1)
+    redrawWoods(xpos - 1, ypos)
     onTileChanged(xpos, ypos)
+  }
+
+  private fun redrawWoods(x: Int, y: Int) {
+    if (tiles.testBounds(x, y) && WoodEdges.isWoods(tiles.getPlacedTile(x, y).code)) {
+      redraw(x, y)
+    }
   }
 
   /** How far the water has moved; it stands still with reduced motion. */

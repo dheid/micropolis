@@ -15,6 +15,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.map.AnimatedTiles
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.StillPlume
+import micropolisj.presentation.client.maplook.terrain.WoodEdges
 import micropolisj.presentation.client.notification.Excerpt
 import micropolisj.presentation.compose.TileSheets
 import micropolisj.presentation.compose.drawTiles
@@ -35,12 +36,13 @@ private val TILE_EDGE = 16.dp
  */
 @Composable
 public fun MapExcerpt(city: MapSource, place: CityLocation, graphics: GraphicsSet) {
-  val tiles = remember(city) { AnimatedTiles(city.tiles()) }
+  val tiles =
+    remember(city, graphics) { AnimatedTiles(WoodEdges.shownWith(graphics, city.tiles())) }
   val frames = remember { TileFrames.load() }
   val sheets = remember(graphics) { TileSheets(graphics) }
   val sprites = remember(graphics) { SpriteImages(graphics) }
-  val changes = remember(city) { CityChanges(tiles) }
-  DisposableEffect(city) {
+  val changes = remember(tiles) { CityChanges(tiles) }
+  DisposableEffect(city, changes) {
     city.events().subscribe(changes)
     onDispose { city.events().unsubscribe(changes) }
   }

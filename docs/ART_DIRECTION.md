@@ -68,6 +68,11 @@ The map has no piece for an inner corner, so the edge pieces are drawn to meet t
 - **Trees reach into a neighbor only in the middle of a side**, with the same tree on both sides (`ON_SIDE` in
   [`terrain.px.js`](../tools/art/terrain.px.js)); all others stay inside their tile. So no crown is cut, and the swaying
   trees move in one piece.
+- **A wood ends inside its own tile beside everything that is no wood**, a road, a rail, a wire or a lot. The city keeps
+  the tiles it has; the maps of the modern mode pick the piece from the four neighbors of the moment (`WoodEdges`), so
+  building, bulldozing and undo change the edge at once. The classic mode shows the cut of the original.
+- **Narrow woods have pieces of their own** (`wood_ends.png`, `ENDS` in `terrain.px.js`): a strip one tile wide, its end
+  and a single tile. Their trees and shadows stay clear of the open sides, because a road may lie there.
 - **The four parks of one tile are laid out**, not natural ground: they neither sway nor bend with the soft borders.
 
 ## What the pictures tell

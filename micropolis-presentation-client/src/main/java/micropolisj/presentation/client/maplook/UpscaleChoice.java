@@ -2,7 +2,7 @@ package micropolisj.presentation.client.maplook;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import micropolisj.foundation.map.TileConstants;
+import micropolisj.presentation.client.maplook.terrain.TreeSway;
 
 /**
  * Where the tile shader of the modern mode redraws the zoomed-in pixel art with smooth edges (xBR,
@@ -22,8 +22,7 @@ public final class UpscaleChoice {
 
   /** Whether the tile {@code cell} (flags are ignored) is upscaled: all but the woods. */
   public static boolean isUpscaled(int cell) {
-    int tile = cell & TileConstants.NUMBER_MASK;
-    return tile < TileConstants.WOODS_LOW || tile > TileConstants.WOODS5;
+    return !TreeSway.isTree(cell);
   }
 
   /** The value of the mask at the tile {@code cell}: {@link #UPSCALED_MASK} or 0. */

@@ -13,8 +13,9 @@ public final class GroundVariation {
   public static final int FIRST_NATURAL = TileConstants.DIRT;
 
   /**
-   * The last tile number of natural ground: the woods. The parks of a single tile that follow are
-   * laid out, and a bent border would dent their ponds and paths.
+   * The last tile number of natural ground, but for the ends of woods that only maps draw ({@link
+   * WoodEdges}): the woods. The parks of a single tile that follow are laid out, and a bent border
+   * would dent their ponds and paths.
    */
   public static final int LAST_NATURAL = TileConstants.WOODS_HIGH;
 
@@ -35,7 +36,7 @@ public final class GroundVariation {
   /** Whether the tile {@code cell} (flags are ignored) is natural ground. */
   public static boolean isNaturalGround(int cell) {
     int tile = cell & TileConstants.NUMBER_MASK;
-    return tile >= FIRST_NATURAL && tile <= LAST_NATURAL;
+    return (tile >= FIRST_NATURAL && tile <= LAST_NATURAL) || WoodEdges.isWoods(tile);
   }
 
   /** The value of the mask at the tile {@code cell}: 255 for natural ground, else 0. */

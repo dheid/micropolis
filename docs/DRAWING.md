@@ -15,6 +15,8 @@ a change is a changed line instead of a repainted file, and all buildings share 
 - [`tools/draw_buildings.py`](../tools/draw_buildings.py): one function per building, `museum()` is a good model
 - [`tools/draw_wide_roads.py`](../tools/draw_wide_roads.py): the tiles and icons of the wide road, made from the ways
   of each road shape
+- [`tools/draw_wood_ends.py`](../tools/draw_wood_ends.py): the classic picture of the narrow ends of woods, put together
+  from the forest edges of `terrain.png`
 
 ```bash
 python3 -m pip install -r tools/requirements.txt
@@ -141,7 +143,7 @@ not from the original.
 
 `GraphicsSet.modern()` takes a file from `game-images/modern/<tiles|sprites|icons>/` and the classic one while it is
 missing, so another set can be delivered file by file. A file keeps the name and the layout of its classic file, because
-`graphics/tiles.rc` addresses the cells by position.
+`graphics/tiles.rc` addresses the cells by position, and `graphics/drawn_tiles.rc` those of the tiles that only maps draw.
 
 A set says in `GraphicsSet.tileSize` how many pixels its pictures have for a tile, 16 or 32; at 32 every tile sheet and
 every sprite (the blades of `rotor.png` too) is exactly twice as wide and high as the classic one. A sprite covers the
@@ -152,6 +154,7 @@ The sizes below are those of the classic files.
 |                                                 Group                                                  |                                                                        Content                                                                        |
 |--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `terrain.png`, 16 × 1024                                                                               | earth, 3 kinds of water, 16 shores, 17 forest and forest edges, 4 woods, 4 rubble, 4 flood, 4 radiation, 8 frames of fire                             |
+| `wood_ends.png`, 16 × 224                                                                              | 7 narrow ends of woods in 2 variants, shown by the modern mode only                                                                                   |
 | `roads.png`, `rails.png`, `wires.png`, 16 × 256 each; `roadwire.png`                                   | straight pieces, curves, junctions, crossings, bridges                                                                                                |
 | `traffic.png`, 128 × 256                                                                               | cars as transparent layers, light and heavy traffic, each moving in frames                                                                            |
 | `res_zones.png` (19 lots), `com_zones.png` (21), `ind_zones.png` (9), 48 × 48 per lot                  | the empty zone first, then density and land value; the last two of `res_zones` are hospital and church                                                |
