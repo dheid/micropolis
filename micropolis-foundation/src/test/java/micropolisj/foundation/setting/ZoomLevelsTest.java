@@ -12,13 +12,18 @@ class ZoomLevelsTest {
   }
 
   @Test
-  void zoomInFromNonIntegerLevelGoesToMaximum() {
+  void zoomInFromNonIntegerLevelGoesToWholeLevel() {
     assertThat(ZoomLevels.next(24, 1)).isEqualTo(32);
   }
 
   @Test
+  void zoomInGoesBeyondThePixelsOfThePictures() {
+    assertThat(ZoomLevels.next(32, 1)).isEqualTo(48);
+  }
+
+  @Test
   void zoomInAtMaximumStaysAtMaximum() {
-    assertThat(ZoomLevels.next(32, 1)).isEqualTo(32);
+    assertThat(ZoomLevels.next(96, 1)).isEqualTo(96);
   }
 
   @Test
@@ -48,6 +53,6 @@ class ZoomLevelsTest {
 
   @Test
   void offersTheTileSizesInOrder() {
-    assertThat(ZoomLevels.all()).containsExactly(8, 12, 16, 24, 32);
+    assertThat(ZoomLevels.all()).containsExactly(8, 12, 16, 24, 32, 48, 64, 96);
   }
 }
