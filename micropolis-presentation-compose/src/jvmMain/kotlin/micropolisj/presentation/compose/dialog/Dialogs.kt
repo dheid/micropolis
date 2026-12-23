@@ -1,10 +1,10 @@
 package micropolisj.presentation.compose.dialog
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +23,6 @@ import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.rememberDialogState
 import java.awt.EventQueue
-import java.awt.Insets
-import java.awt.event.ComponentAdapter
-import java.awt.event.ComponentEvent
 import kotlin.math.ceil
 
 // the title bar of the system, which the window of a dialog adds to its content
@@ -62,22 +59,15 @@ public fun FrameWindowScope.Dialogs(
         var preferred by remember { mutableStateOf(IntSize.Zero) }
         val density = LocalDensity.current.density
         val fit = remember(frame) { ContentFit(frame) }
+        var room by remember { mutableStateOf(IntSize.Zero) }
         // later, because Compose may be packing the window itself while the content is measured
-        KeepFitted(preferred to density, fit::bordersChanged) {
+        KeepFitted(preferred, room, density) {
           EventQueue.invokeLater { fit(preferred, density) }
         }
-        // the system adds its title bar only after the window is shown, so it is fitted again then
-        DisposableEffect(fit) {
-          val refit =
-            object : ComponentAdapter() {
-              override fun componentResized(event: ComponentEvent) {
-                if (fit.bordersChanged()) EventQueue.invokeLater { fit(preferred, density) }
-              }
-            }
-          frame.addComponentListener(refit)
-          onDispose { frame.removeComponentListener(refit) }
+        // as large as the window lets it, which shows whether the title bar took a part of the room
+        Box(Modifier.fillMaxSize().onSizeChanged { room = it }) {
+          DialogFrame(screen, onPreferredSize = { preferred = it }) { dialog.Content() }
         }
-        DialogFrame(screen, onPreferredSize = { preferred = it }) { dialog.Content() }
       }
     }
   }
@@ -89,16 +79,11 @@ public fun FrameWindowScope.Dialogs(
  * About dialog) as one line, so the window came out too short and cut off its buttons.
  */
 private class ContentFit(private val frame: java.awt.Window) {
-  private var fittedInsets: Insets? = null
-
-  /** Whether the borders of the window are no longer those it was last sized for. */
-  fun bordersChanged(): Boolean = fittedInsets != null && fittedInsets != frame.insets
-
   operator fun invoke(content: IntSize, density: Float) {
     if (content == IntSize.Zero) return
-    frame.pack()
+    // only a window that is not shown yet, because packing a visible one shows it cut off meanwhile
+    if (!frame.isDisplayable) frame.pack()
     val insets = frame.insets
-    fittedInsets = insets
     frame.setSize(
       ceil(content.width / density).toInt() + insets.left + insets.right,
       ceil(content.height / density).toInt() + insets.top + insets.bottom,
