@@ -160,14 +160,42 @@ internal fun NewMapRow(
   onSelect: () -> Unit,
   onFound: () -> Unit,
 ) {
+  SignRow("+", title, hint, selected, onSelect, onFound)
+}
+
+/**
+ * The tutorial as an entry of the list, named [title] and described by [hint]: a click selects it,
+ * a double click and Enter start it.
+ */
+@Composable
+internal fun TutorialRow(
+  title: String,
+  hint: String,
+  selected: Boolean,
+  onSelect: () -> Unit,
+  onStart: () -> Unit,
+) {
+  SignRow("?", title, hint, selected, onSelect, onStart)
+}
+
+/** An entry that has a [sign] instead of a picture. */
+@Composable
+private fun SignRow(
+  sign: String,
+  title: String,
+  hint: String,
+  selected: Boolean,
+  onSelect: () -> Unit,
+  onActivate: () -> Unit,
+) {
   val scheme = MaterialTheme.colorScheme
-  SelectableRow(selected, Modifier, onSelect, onFound) {
+  SelectableRow(selected, Modifier, onSelect, onActivate) {
     Box(
       Modifier.size(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
         .border(MicropolisTheme.sizes.divider, scheme.outline, ROW_SHAPE),
       contentAlignment = Alignment.Center,
     ) {
-      Text("+", color = scheme.onSurfaceVariant)
+      Text(sign, color = scheme.onSurfaceVariant)
     }
     Column(Modifier.weight(1f)) {
       Text(title, style = MicropolisTheme.type.label, fontWeight = FontWeight.SemiBold)

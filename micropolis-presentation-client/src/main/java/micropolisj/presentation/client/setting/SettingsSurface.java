@@ -21,4 +21,7 @@ public interface SettingsSurface {
 
   /** The player chose the options, so that the effects of the map come back as far as they may. */
   void showEffectsChosen();
+
+  /** The player chose a light, which may be the stored one. */
+  void showLightChosen();
 }

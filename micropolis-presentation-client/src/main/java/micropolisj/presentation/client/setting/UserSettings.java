@@ -19,6 +19,9 @@ public class UserSettings {
   private final FoundSecretList foundSecrets;
   private final StoredNames seenHints;
 
+  /** The lessons the player is done with, stored as soon as one is. */
+  @Getter private final LessonList lessons;
+
   // the language "System" returns to, after the player chose another and the default changed
   private final Locale systemLocale = Locale.getDefault();
 
@@ -33,6 +36,7 @@ public class UserSettings {
     this.recentCities = RecentCityList.read(preferences);
     this.foundSecrets = FoundSecretList.read(preferences);
     this.seenHints = StoredNames.read(preferences, "hints.seen");
+    this.lessons = new LessonList(preferences);
   }
 
   /**

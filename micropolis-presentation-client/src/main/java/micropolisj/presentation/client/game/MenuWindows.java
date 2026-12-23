@@ -16,6 +16,8 @@ public interface MenuWindows {
 
   void manual();
 
+  void tutorial();
+
   void reportProblem();
 
   void secrets();

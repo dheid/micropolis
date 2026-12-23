@@ -31,6 +31,15 @@ class MainMenuManualTest {
   }
 
   @Test
+  void startsTheTutorialFromTheHelpMenu() {
+    MainMenuFixture game = new MainMenuFixture(autosaves);
+
+    game.command(HELP, "menu.help.tutorial").action().run();
+
+    assertThat(game.getWindows().getOpened()).containsExactly("tutorial");
+  }
+
+  @Test
   void checksForUpdatesFromTheHelpMenu() {
     MainMenuFixture game = new MainMenuFixture(autosaves);
 

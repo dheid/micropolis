@@ -30,6 +30,7 @@ import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.chooseSampleCity
 import micropolisj.presentation.compose.chooseScenario
 import micropolisj.presentation.compose.newcity.NewCityParts
+import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.prompt.askPrompt
 import micropolisj.presentation.compose.settings.showSettingsDialog
@@ -173,6 +174,7 @@ class DialogShotsTest {
         chooser,
         true,
         actions,
+        NewCityTutorial(false, City(Random(SEED)).mapSource) {},
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },

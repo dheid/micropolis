@@ -22,11 +22,29 @@ public final class NewCityChoice {
   private final CityFiles files;
   private final UserPrompts prompts;
   private final ScenarioChooser scenarios;
+  private final OfferedLesson lesson;
   private final Runnable close;
+  private final boolean firstStart;
+
+  /**
+   * Whether the window suggests the tutorial: at the first start of a player who has neither a city
+   * to continue nor finished or declined it, and so may not know the game.
+   */
+  public boolean isTutorialSuggested() {
+    return firstStart
+        && settings.getRecentCities().isEmpty()
+        && settings.getLessons().isNew(lesson.key());
+  }
+
+  public void startTutorial() {
+    lesson.start().run();
+    close.run();
+  }
 
   public void play(City city) {
     settings.rememberDifficulty(city.getSettings().getOptions().gameLevel());
     files.started(city, Optional.empty());
+    declineTutorial();
     close.run();
   }
 
@@ -64,9 +82,17 @@ public final class NewCityChoice {
   private CompletionStage<Boolean> closedIf(CompletionStage<Boolean> opened) {
     return opened.thenApply(done -> {
       if (done) {
+        declineTutorial();
         close.run();
       }
       return done;
     });
+  }
+
+  // a player who plays another city at the first start is not asked again
+  private void declineTutorial() {
+    if (firstStart) {
+      settings.getLessons().rememberDeclined(lesson.key());
+    }
   }
 }

@@ -55,6 +55,7 @@ class MainMenuTest {
         .extracting(entry -> ((MenuCommand) entry).label())
         .containsExactly(
             text("menu.help.manual"),
+            text("menu.help.tutorial"),
             text("menu.help.updates"),
             text("menu.help.report"),
             text("menu.help.about"));

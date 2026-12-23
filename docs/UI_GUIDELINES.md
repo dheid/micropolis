@@ -499,7 +499,9 @@ map does the same in the modern mode; in the classic mode it keeps the sampled p
 (`MiniMapTileImages`).
 
 **Worked example: the start dialog.** The welcome dialog is a list to choose from on the left and what is chosen on
-the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry; *Continue
+the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry, and *Tutorial*
+below it, which is selected, with *Start Tutorial* as the primary button, only at the very first start (no recent city,
+the lesson neither finished nor declined), so that Enter starts the lesson for a new player; *Continue
 Playing*, up to five recently played cities whose files still exist (`RecentCityOffer`), each with a thumbnail, its
 name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
 ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
@@ -509,7 +511,8 @@ buttons at its edges, and the difficulty as a segmented control, or the map of t
 both on the same framed card with the text below the map, so that nothing moves between them. Below the number of a
 new map, a stacked bar and a legend give its shares of water, forest and land (`MapSharesLegend`): every share has a
 text and a number, so that color is never the only signal, and the legend wraps instead of widening the card.
-The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
+For the tutorial it shows the map of the lesson and what it is about. The footer holds one primary button, *Found City
+on This Map*, *Start Tutorial* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
 is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
 there would lose the choice by accident.
 The dialog is a composable (`NewCityContent`, hosted by `showNewCityDialog`); its logic is `NewCityChooser`. A map is generated off the UI thread.

@@ -45,8 +45,11 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 // wide enough for the name and the time a recent city was saved beside its thumbnail
 private val CHOICE_WIDTH = 300.dp
 
-// the selection of the new map instead of a recent city
-private const val NEW_MAP = -1
+/** The selection of a new map instead of a recent city. */
+public const val NEW_MAP_ENTRY: Int = -1
+
+/** The selection of the tutorial instead of a map. */
+public const val TUTORIAL_ENTRY: Int = -2
 private val PREVIEW_SHAPE = RoundedCornerShape(8.dp)
 
 /** The texts of the "new city" dialog. */
@@ -81,6 +84,11 @@ public data class NewCityTexts(
   val loadHint: String,
   val samplesHint: String,
   val scenariosHint: String,
+  val tutorial: String,
+  val tutorialHint: String,
+  val tutorialTitle: String,
+  val tutorialDescription: String,
+  val startTutorial: String,
 )
 
 /**
@@ -117,6 +125,7 @@ public data class NewCityHandlers(
   val onCancel: () -> Unit,
   val onDismiss: () -> Unit,
   val onSelectRecent: (Int) -> Unit,
+  val onStartTutorial: () -> Unit = {},
 )
 
 /**
@@ -133,13 +142,18 @@ public fun NewCityContent(
   handlers: NewCityHandlers,
   thumbnail: @Composable (Int) -> Unit = {},
   cityPreview: @Composable (Int) -> Unit = {},
+  tutorialPreview: @Composable () -> Unit = {},
   preview: @Composable () -> Unit,
 ) {
   val selected = view.recent.getOrNull(view.selectedRecent)
+  val tutorialSelected = view.selectedRecent == TUTORIAL_ENTRY
   DialogButtons(
     primary =
-      if (selected == null) DialogAction(texts.play, handlers.onFound)
-      else DialogAction(texts.continueCity(selected.name), handlers.onContinue),
+      when {
+        tutorialSelected -> DialogAction(texts.startTutorial, handlers.onStartTutorial)
+        selected == null -> DialogAction(texts.play, handlers.onFound)
+        else -> DialogAction(texts.continueCity(selected.name), handlers.onContinue)
+      },
     cancel = DialogAction(texts.cancel, handlers.onCancel).takeIf { view.showCancel },
     onEscape = handlers.onDismiss,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
@@ -150,10 +164,10 @@ public fun NewCityContent(
     ) {
       ChoiceColumn(view, texts, handlers, thumbnail)
       VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
-      if (selected == null) {
-        NewMapSide(view, texts, handlers, preview)
-      } else {
-        CitySide(selected) { cityPreview(view.selectedRecent) }
+      when {
+        tutorialSelected -> TutorialSide(texts, tutorialPreview)
+        selected == null -> NewMapSide(view, texts, handlers, preview)
+        else -> CitySide(selected) { cityPreview(view.selectedRecent) }
       }
     }
   }
@@ -221,6 +235,20 @@ private fun NewMapSide(
   }
 }
 
+/** The tutorial that is chosen: its name, the map it is played on and what it teaches. */
+@Composable
+private fun TutorialSide(texts: NewCityTexts, preview: @Composable () -> Unit) {
+  Column(
+    verticalArrangement =
+      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
+  ) {
+    Heading(texts.tutorialTitle)
+    Framed(caption = { Caption(texts.tutorialDescription) }) {
+      preview()
+    }
+  }
+}
+
 /** The recent [city] that is chosen: its name, its map drawn by [preview], when it was saved. */
 @Composable
 private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
@@ -280,9 +308,16 @@ private fun ChoiceColumn(
     NewMapRow(
       texts.newMap,
       texts.newMapHint,
-      view.recent.getOrNull(view.selectedRecent) == null,
-      onSelect = { handlers.onSelectRecent(NEW_MAP) },
+      view.selectedRecent != TUTORIAL_ENTRY && view.recent.getOrNull(view.selectedRecent) == null,
+      onSelect = { handlers.onSelectRecent(NEW_MAP_ENTRY) },
       onFound = handlers.onFound,
+    )
+    TutorialRow(
+      texts.tutorial,
+      texts.tutorialHint,
+      view.selectedRecent == TUTORIAL_ENTRY,
+      onSelect = { handlers.onSelectRecent(TUTORIAL_ENTRY) },
+      onStart = handlers.onStartTutorial,
     )
     if (view.recent.isNotEmpty()) {
       Spacer(Modifier.height(MicropolisTheme.spacing.xs))

@@ -31,10 +31,12 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tutorial.PreparedLesson;
+import micropolisj.presentation.client.tutorial.TutorialCities;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.newcity.NewCityParts;
+import micropolisj.presentation.compose.newcity.NewCityTutorial;
 import micropolisj.presentation.compose.title.TitleScreen;
-import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
 /**
@@ -51,6 +53,7 @@ final class NewCityDialog {
   private final float zoom;
   private final TitleScreen title;
   private final BooleanSupplier batterySaving;
+  private final TutorialCities tutorials;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -74,6 +77,7 @@ final class NewCityDialog {
   }
 
   private NewCityParts parts(Runnable close, boolean showCancelOption) {
+    PreparedLesson lesson = PreparedLesson.ALL.getFirst();
     NewCityChoice choice =
         new NewCityChoice(
             settings,
@@ -84,14 +88,15 @@ final class NewCityDialog {
                 preferences::currentTheme,
                 zoom),
             () -> ScenarioDialog.choose(host, preferences::currentTheme, zoom),
-            close);
+            tutorials.offer(lesson),
+            close,
+            !showCancelOption);
     NewCityChooser chooser =
         new NewCityChooser(
             new GeneratedMaps(cities, () -> settings.getOptions().newCityMode(), choice::play),
             settings.getOptions().difficulty(),
             showCancelOption,
             close);
-    Browser browser = new DesktopBrowser();
     List<RecentCity> recent =
         showCancelOption
             ? List.of()
@@ -105,9 +110,11 @@ final class NewCityDialog {
             choice::startScenario,
             () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
             close),
+        new NewCityTutorial(
+            choice.isTutorialSuggested(), lesson.mapIn(cities), choice::startTutorial),
         recent,
         choice::continueCity,
-        address -> browser.open(URI.create(address)),
+        address -> new DesktopBrowser().open(URI.create(address)),
         () -> settings.getOptions().difficulty());
   }
 }

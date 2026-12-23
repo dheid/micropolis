@@ -105,6 +105,7 @@ import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.setting.RecentCities;
@@ -120,7 +121,11 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
+import micropolisj.presentation.client.tutorial.LessonEffects;
+import micropolisj.presentation.client.tutorial.LessonRecorder;
+import micropolisj.presentation.client.tutorial.PreparedLesson;
 import micropolisj.presentation.client.tutorial.Tutorial;
+import micropolisj.presentation.client.tutorial.TutorialCities;
 import micropolisj.presentation.client.tutorial.TutorialReports;
 import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
@@ -193,6 +198,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final PlayedHistory history;
   private final PlayedCity played;
   private final NewCityDialog newCity;
+  private final TutorialCities tutorials;
+  private final LessonEffects lessonEffects;
   private final TileAnimation tileAnimation = new TileAnimation();
   private final ShownSwitches switches;
   private final SessionRecord session = new SessionRecord(InstantSource.system());
@@ -352,10 +359,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             message -> messages.appendCityMessage(message, null),
             destructionPrompts);
     verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
+    lessonEffects = LessonEffects.follow(tutorial, settings::getOptions, this::showEffects);
     preferences =
         new SettingsActions(
             settings,
-            new SwingSettingsSurface(() -> getPlayed().getSettings(), map.getState(), zoom),
+            new SwingSettingsSurface(
+                () -> getPlayed().getSettings(), map.getState(), zoom, lessonEffects::lightChosen),
             this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
     files =
@@ -409,6 +418,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             light -> errors.guard(() -> preferences.chooseLight(light)),
             currentTheme(),
             interfaceZoom);
+    tutorials =
+        new TutorialCities(
+            cities,
+            files::mayDiscard,
+            city -> files.started(city, Optional.empty()),
+            tutorial,
+            map.getState().getView(),
+            map.getState()::takeFocus);
     newCity =
         new NewCityDialog(
             dialogs,
@@ -418,16 +435,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             preferences,
             interfaceZoom,
             application.getTitleScreen(),
-            saving::isActive);
+            saving::isActive,
+            tutorials);
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
-    placeWindow();
 
     // start things up
     played.start();
     views.showStatus(first);
     reloadOptions();
     simulation.start();
-    files.markSaved();
     buildLayout(errors);
   }
 
@@ -458,6 +474,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    files.markSaved();
+    placeWindow();
+    LessonRecorder.follow(tutorial, settings.getLessons());
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
@@ -645,12 +664,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     palette.offer(getPlayed().getSettings().getOptions()::has);
     notificationBoard.modeChanged();
     messages.textsChanged();
-    map.getState()
-        .getEffects()
-        .showOptions(
-            settings.getOptions().effectsOn(),
-            settings.getOptions().reducedMotion(),
-            getPlayed().getSettings().getOptions().mode());
+    showEffects();
     showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(
@@ -670,10 +684,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         map);
     saving.apply();
     status.showCityClassProgress(settings.getOptions().cityClassProgress());
-    status.showLight(
-        MapLight.chosenIn(settings.getOptions()),
-        getPlayed().getSettings().getOptions().mode() == GameMode.MODERN);
     idle.update();
+  }
+
+  /** Shows the effects and the light of the map, which a lesson of the tutorial may decide on. */
+  private void showEffects() {
+    GameOptions shown = lessonEffects.shownIn(settings.getOptions());
+    GameMode mode = getPlayed().getSettings().getOptions().mode();
+    map.getState().getEffects().showOptions(shown.effectsOn(), shown.reducedMotion(), mode);
+    status.showLight(MapLight.chosenIn(shown), mode == GameMode.MODERN);
   }
 
   private BudgetWindow budgetWindow() {
@@ -790,6 +809,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 interfaceZoom,
                 getPlayed().getSettings().getOptions().mode(),
                 preferences::apply));
+      }
+
+      @Override
+      public void tutorial() {
+        tutorials.load(PreparedLesson.ALL.getFirst());
       }
 
       @Override

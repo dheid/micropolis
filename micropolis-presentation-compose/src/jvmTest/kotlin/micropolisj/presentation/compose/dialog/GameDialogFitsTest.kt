@@ -16,6 +16,7 @@ import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.newcity.NewCityParts
+import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.rules.showRulesDialog
 import org.assertj.core.api.Assertions.assertThat
@@ -47,6 +48,7 @@ class GameDialogFitsTest {
         chooser,
         true,
         actions,
+        NewCityTutorial(false, City(Random(SEED)).mapSource) {},
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },

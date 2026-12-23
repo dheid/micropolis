@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
@@ -29,6 +30,7 @@ import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.client.text.ManualAddress
+import micropolisj.presentation.client.tutorial.GettingStartedLesson
 import micropolisj.presentation.compose.MapPreview
 import micropolisj.presentation.compose.MapPreviewRoom
 import micropolisj.presentation.compose.MapThumbnail
@@ -41,6 +43,16 @@ import micropolisj.presentation.compose.guiText
 private const val PERCENT = 100.0
 
 /**
+ * The tutorial as the "new city" dialog offers it: whether it is [suggested], so that it is chosen
+ * when the dialog opens, the [map] it is played on, and what starts it.
+ */
+public class NewCityTutorial(
+  public val suggested: Boolean,
+  public val map: MapSource,
+  public val start: Runnable,
+)
+
+/**
  * What the "new city" dialog needs from the game: the [chooser] with the maps, whether the window
  * was opened from a running game ([showCancelOption]), what the buttons do ([actions]), the
  * [recent] cities to continue, newest first, and how to [resume] one by its path (false: it cannot
@@ -51,6 +63,7 @@ public class NewCityParts(
   public val chooser: NewCityChooser,
   public val showCancelOption: Boolean,
   public val actions: NewCityActions,
+  public val tutorial: NewCityTutorial,
   public val recent: List<RecentCity>,
   public val resume: Function<String, CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
@@ -81,7 +94,7 @@ public fun showNewCityDialog(
 }
 
 @Composable
-private fun NewCityScreen(parts: NewCityParts) {
+internal fun NewCityScreen(parts: NewCityParts) {
   val chooser = parts.chooser
   var shown by remember { mutableStateOf(chooser.getShownMap()) }
   var canGoPrevious by remember { mutableStateOf(chooser.hasPrevious()) }
@@ -89,7 +102,9 @@ private fun NewCityScreen(parts: NewCityParts) {
   var busy by remember { mutableStateOf(false) }
   var mapNumber by remember { mutableIntStateOf(chooser.getMapNumber()) }
   var recent by remember { mutableStateOf(parts.recent) }
-  var selectedRecent by remember { mutableIntStateOf(0) }
+  var selectedRecent by remember {
+    mutableIntStateOf(if (parts.tutorial.suggested) TUTORIAL_ENTRY else 0)
+  }
   val previews = recent.map { city -> recentPreview(city.path) }
   val savedText = remember {
     SavedTimeText(GuiStrings.STRINGS, Locale.getDefault(), Clock.systemDefaultZone())
@@ -170,6 +185,7 @@ private fun NewCityScreen(parts: NewCityParts) {
       onCancel = parts.actions.onLeave()::run,
       onDismiss = chooser::dismiss,
       onSelectRecent = { selectedRecent = it },
+      onStartTutorial = parts.tutorial.start::run,
     )
   NewCityContent(
     view,
@@ -179,6 +195,10 @@ private fun NewCityScreen(parts: NewCityParts) {
       previews.getOrNull(index)?.let {
         MapThumbnail(it.tiles(), it.graphics())
       }
+    },
+    tutorialPreview = {
+      val tiles = remember { parts.tutorial.map.tiles() }
+      MapPreview(tiles, GraphicsSet.modern())
     },
     cityPreview = { index ->
       // the room of the map while the city is read, so that the dialog keeps its size
@@ -220,6 +240,11 @@ private fun newCityTexts(): NewCityTexts {
     loadHint = guiText("welcome.load_city_hint"),
     samplesHint = guiText("welcome.samples_hint"),
     scenariosHint = guiText("welcome.scenarios_hint"),
+    tutorial = guiText("welcome.tutorial"),
+    tutorialHint = guiText("welcome.tutorial_hint"),
+    tutorialTitle = guiText(GettingStartedLesson.LESSON.titleKey()),
+    tutorialDescription = guiText("${GettingStartedLesson.KEY}.description"),
+    startTutorial = guiText("welcome.start_tutorial"),
     mapNumber = { number ->
       formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
     },

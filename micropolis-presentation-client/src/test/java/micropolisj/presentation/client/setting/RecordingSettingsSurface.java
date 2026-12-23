@@ -50,4 +50,9 @@ final class RecordingSettingsSurface implements SettingsSurface {
   public void showEffectsChosen() {
     calls.add("effects chosen");
   }
+
+  @Override
+  public void showLightChosen() {
+    calls.add("light chosen");
+  }
 }

@@ -48,6 +48,7 @@ public final class SettingsActions {
   public void chooseLight(MapLight light) {
     settings.setOptions(light.appliedTo(settings.getOptions()));
     settings.store();
+    surface.showLightChosen();
     optionsChanged.run();
   }
 
