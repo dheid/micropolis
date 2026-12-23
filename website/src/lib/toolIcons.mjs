@@ -18,5 +18,19 @@ import airport from '../../../micropolis-foundation/src/main/resources/game-imag
 import query from '../../../micropolis-foundation/src/main/resources/game-images/icons/icqryflat.png';
 import chalk from '../../../micropolis-foundation/src/main/resources/game-images/icons/icchlkflat.png';
 import eraser from '../../../micropolis-foundation/src/main/resources/game-images/icons/icersrflat.png';
+import modernBulldozer from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icdozr.png';
+import modernRoad from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icroad.png';
+import modernResidential from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icres.png';
+import modernCommercial from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/iccom.png';
+import modernIndustrial from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icind.png';
+import modernPolice from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icpol.png';
+import modernStadium from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icstad.png';
+import modernSeaport from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icseap.png';
+import modernPowerplant from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/iccoal.png';
+import modernNuclear from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icnuc.png';
+import modernAirport from '../../../micropolis-foundation/src/main/resources/game-images/modern/icons/icairp.png';
 
 export const TOOL_ICONS = { bulldozer, wire, roads, rail, residential, commercial, industrial, fire, police, stadium, park, seaport, powerplant, nuclear, airport, query, chalk, eraser };
+
+// Some buttons of the palette as the modern mode draws them, for the new graphics on the start page.
+export const MODERN_TOOL_ICONS = [modernBulldozer, modernRoad, modernResidential, modernCommercial, modernIndustrial, modernPolice, modernStadium, modernSeaport, modernPowerplant, modernNuclear, modernAirport];

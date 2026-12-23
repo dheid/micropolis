@@ -492,6 +492,39 @@ h2.display {
   }
 }
 
+.showcase figcaption strong {
+  color: var(--text);
+}
+
+.showcase-wide {
+  margin: 2rem 0;
+}
+
+.showcase-wide figcaption,
+.tool-row figcaption {
+  padding-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* The buttons of the tool palette in whole pixels, twice their size */
+.tool-row {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.tool-row div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.tool-row img {
+  image-rendering: pixelated;
+}
+
 /* Downloads */
 .download-grid {
   display: grid;
