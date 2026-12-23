@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class MusicRepertoireTest {
   private static final int VILLAGE = 0;
+  private static final int METROPOLIS = 4;
 
   @Test
   void asksForEveryPieceOnce() {
@@ -35,6 +36,7 @@ class MusicRepertoireTest {
 
   @Test
   void findsThePiecesThatShipWithTheGame() {
-    assertThat(MusicRepertoire.ofGame().pieces(VILLAGE, DayPhase.DAY)).contains("village-day");
+    assertThat(MusicRepertoire.ofGame().pieces(METROPOLIS, DayPhase.NIGHT))
+        .contains("metropolis-night");
   }
 }

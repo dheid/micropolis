@@ -7,16 +7,21 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 **In one sentence**: warm, melodic, grown-up jazz and folk for a cheerful toy city in the sun, which accompanies for hours
 without asking for attention. The exception is [the start music](#the-start-music), which wakes the player up.
 
-**What was heard and what was not.** The maintainer approved the two pilots, the soundfont and the leitmotif with its
-disguises by ear. Keys, tempos, players and limits below come from measuring the pilots and the
+**What was heard and what was not.** The maintainer approved *Metropolis by night*, the start music, the soundfont and the
+leitmotif with its disguises by ear. Keys, tempos, players and limits below come from measuring the first pieces and the
 soundfont and from reasoning; the approval of each piece and the playtest
 ([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
 
 ## Character
 
-- **The pilots are the reference**: [`village_day.py`](../tools/music/pieces/village_day.py) for the small places,
-  [`metropolis_night.py`](../tools/music/pieces/metropolis_night.py) for the large ones. Both are approved and stay as they
-  are.
+- **No guitars and no country idyll** (maintainer decision of 2026-12-23), because they do not suit a city of coal power,
+  nuclear power and zoning; even the smallest place is the beginning of a city. The pieces may be more electronic, like the
+  start music. A folk piece for the village by day was discarded for this reason. **The rows below that name a guitar, and the
+  players of the small places, are out of date**: they are replaced once the maintainer has chosen the new sound from
+  sketches.
+- **The references** are [`metropolis_night.py`](../tools/music/pieces/metropolis_night.py) for the calm and
+  [`start.py`](../tools/music/pieces/start.py) for the drive. Both are approved and stay as they are; the muted guitar in
+  their background is no precedent.
 - Models for the mood, never for notes: the warmth and simple melodies of Stardew Valley, and the optimistic jazz of
   classic city builders. No melody, chord sequence, arrangement or title is copied.
 - Each piece is a composition of its own with a development, not a background pattern. Relaxed and hopeful; never
@@ -141,7 +146,7 @@ megalopolis 0; others as noted. The motif column names the disguises.
 
 |       Piece        |        Key         | BPM, bars |                                                     Players                                                      |               Leads                |         Solo         |  Motif   |
 |--------------------|--------------------|-----------|------------------------------------------------------------------------------------------------------------------|------------------------------------|----------------------|----------|
-| `village-day`      | G major            | 84, 96    | pilot                                                                                                            | piano, flute, clarinet             | piano, 16            | approved |
+| `village-day`      | open               | open      | open, see [Character](#character)                                                                                | open                               | open                 | open     |
 | `metropolis-night` | E minor, G major   | 96, 104   | pilot                                                                                                            | soprano saxophone, vibraphone      | electric piano 1, 16 | approved |
 | `start`            | G major → E♭ major | 122, 84   | own rules, see [the start music](#the-start-music); swing 0.02                                                   | digital lead with vibraphone, bell | none                 | open     |
 | `village-day-2`    | D major → B minor  | 88, 96    | nylon guitar, piano, acoustic bass, clarinet, flute, pizzicato, glockenspiel, brush kit                          | clarinet, flute                    | nylon guitar, 8      | 1, 4, 6  |

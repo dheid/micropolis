@@ -146,7 +146,7 @@ def test_ends_with_the_result_of_the_checks(
     monkeypatch: pytest.MonkeyPatch, *, passed: bool, code: int
 ) -> None:
     monkeypatch.setattr(render, "render", lambda _name: passed)
-    monkeypatch.setattr("sys.argv", ["render.py", "village-day"])
+    monkeypatch.setattr("sys.argv", ["render.py", "metropolis-night"])
     with pytest.raises(SystemExit) as ending:
         render.main()
     assert ending.value.code == code

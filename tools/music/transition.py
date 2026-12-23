@@ -1,6 +1,6 @@
 """Writes a preview of one rendered piece fading into another.
 
-uv run python tools/music/transition.py village-day metropolis-night
+uv run python tools/music/transition.py start metropolis-night
 
 As the player of the game does it (#157): the next piece starts 8 seconds before the end
 of the playing one and fades in with equal power. The playing one is not faded, so that

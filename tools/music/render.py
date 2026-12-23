@@ -1,6 +1,6 @@
 """Turns the script of a piece into a checked file.
 
-Run it as uv run python tools/music/render.py village-day.
+Run it as uv run python tools/music/render.py metropolis-night.
 
 A piece becomes an MP3 file, a signal (SIGNAL = True) a WAV file. Python writes the MIDI
 file, then Ardour plays and mixes a piece with INSTRUMENTS without its window, and our

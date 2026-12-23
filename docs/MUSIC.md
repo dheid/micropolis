@@ -31,8 +31,8 @@ ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 ## Commands
 
 ```bash
-uv run python tools/music/render.py village-day               # about 30 seconds, with a MIX about 2 minutes
-uv run python tools/music/transition.py village-day metropolis-night
+uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 2 minutes
+uv run python tools/music/transition.py start metropolis-night
 uv run pytest                                                 # docs/PYTHON.md
 ```
 
@@ -69,7 +69,7 @@ without the silence before the first note, and have no limits of length or repet
 ## The music in the game
 
 Each file under `/music/` of the client module has a row in the `SOURCES.md` of that folder, with the file in the first
-cell and the name of its script (such as `village_day.py`) in another one. `test_music_sources.py` checks this, and that
+cell and the name of its script (such as `metropolis_night.py`) in another one. `test_music_sources.py` checks this, and that
 the script is in `tools/music/pieces/`.
 
 The game plays the files through `MusicOutput` of the foundation. On the desktop `StreamingMusicOutput` streams MP3 of
@@ -115,7 +115,6 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 - [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
-  - `village_day.py`: the reference of the maintainer for character, sound and mix.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
   - `start.py`: *Skyline*, approved by the maintainer, the start music, with a `MIX` of digital and acoustic sounds.
 - [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for

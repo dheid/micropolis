@@ -23,7 +23,7 @@ def test_rejects_a_melody_with_a_missing_beat() -> None:
 
 
 def test_the_same_seed_gives_the_same_piece(tmp_path: Path) -> None:
-    piece = importlib.import_module("pieces.village_day")
+    piece = importlib.import_module("pieces.metropolis_night")
     files = [tmp_path / "first.mid", tmp_path / "second.mid"]
     for file in files:
         piece.compose().write(file, piece.INSTRUMENTS)
