@@ -9,7 +9,8 @@ name: Website
 #   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
 #   the `release` event of other workflows, and a run on the tag would be refused by the environment github-pages)
 # - manually (Run workflow, no input): the first deployment, or a rebuild
-# The deb packages of the latest releases are published with the site as an APT repository below /apt.
+# The deb packages of the latest releases are published with the site as an APT repository below /apt, as many as fit a
+# size budget (packaging/apt-releases.sh), because GitHub Pages allows 1 GB for the whole site.
 # Settings > Pages > Source must be "GitHub Actions" (CONTRIBUTING.md, section on the website).
 
 on:
@@ -19,7 +20,9 @@ on:
       - 'website/**'
       - 'README.md'
       - 'packaging/icons/micropolis.svg'
+      - 'packaging/apt-releases.sh'
       - 'packaging/apt-repository.sh'
+      - 'packaging/check-site-size.sh'
       - '.github/workflows/website.yml'
   pull_request:
     paths:
@@ -137,14 +140,13 @@ jobs:
     name: Build the APT repository
     if: github.event_name != 'pull_request'
     # The deb packages of the latest releases as a signed APT repository below /apt of the site (README.md, "Install
-    # with apt"). Only the latest few releases, because GitHub Pages limits the size of a site.
+    # with apt"). Only as many releases as packaging/apt-releases.sh chooses, because GitHub Pages limits the size of a
+    # site.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: apt-repository # holds the secret APT_SIGNING_KEY (CONTRIBUTING.md, section on the website)
     outputs:
       built: ${{ steps.repository.outputs.built }}
-    env:
-      RELEASES: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -154,17 +156,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir debs
-          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
-            --limit "$RELEASES" --json tagName --jq '.[].tagName')"
+          # assigned one by one, so that a failing request fails the step instead of leaving the site without a repository
+          sizes="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '.[]
+            | select((.draft or .prerelease) | not) | {tag: .tag_name, asset: .assets[]}
+            | select(.asset.name | test("^micropolis-java_.*_amd64[.]deb$")) | "\(.tag) \(.asset.size)"')"
+          tags="$(packaging/apt-releases.sh <<< "$sizes")"
           for tag in $tags; do
-            # releases before the package was renamed to micropolis-java have none
-            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
-                | grep -q '^micropolis-java_.*_amd64\.deb$'; then
-              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "release/$tag" \
-                --pattern 'micropolis-java_*_amd64.deb' --pattern SHA256SUMS
-              (cd "release/$tag" && sha256sum --check --ignore-missing SHA256SUMS)
-              mv "release/$tag"/*.deb debs/
-            fi
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "release/$tag" \
+              --pattern 'micropolis-java_*_amd64.deb' --pattern SHA256SUMS
+            (cd "release/$tag" && sha256sum --check --ignore-missing SHA256SUMS)
+            mv "release/$tag"/*.deb debs/
           done
       - name: Install apt-ftparchive
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends apt-utils
@@ -251,6 +252,8 @@ jobs:
         with:
           name: apt-repository
           path: website/dist/apt
+      - name: Check the size of the site
+        run: packaging/check-site-size.sh website/dist
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
