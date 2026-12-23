@@ -103,8 +103,8 @@ pieces meet in one harmony:
   own, and returns.
 - The last chord is the tonic (in E minor also G major, as in *Metropolis by night*), struck once and held.
 
-Listen to `transition.py` with the pieces before and after it in the table, and with the start music breaking off
-(`transition.py start <piece> --at 60`).
+The limits of the first and last 8 seconds are checked by measurement. No preview of the transitions is rendered for the
+approval of a piece (maintainer decision of 2026-12-23); `transition.py` is there for a suspected problem.
 
 ## Form
 
