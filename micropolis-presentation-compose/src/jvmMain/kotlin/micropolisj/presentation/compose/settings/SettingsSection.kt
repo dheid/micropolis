@@ -252,6 +252,23 @@ private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() ->
   ) {
     change { setMusicVolume(it) }
   }
+  SwitchRow(
+    "settings.classic_mode_music",
+    options.classicModeMusic(),
+    "settings.classic_mode_music_hint",
+    enabled = options.music(),
+  ) {
+    change { setClassicModeMusic(it) }
+  }
+  SegmentedRow(
+    "settings.music_style",
+    options.musicStyle(),
+    SettingsChoices.MUSIC_STYLES,
+    SettingsChoices::musicStyleName,
+    enabled = options.music(),
+  ) {
+    change { setMusicStyle(it) }
+  }
   SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(

@@ -78,9 +78,24 @@ it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to 
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
+`classic-1.mp3`, `classic-2.mp3` and `classic-3.mp3` are the music of the classic mode. They play in turn in this order,
+with the same transitions and silences, and follow neither the class of the city nor the time of day. What plays
+(`Soundtrack`) depends on three settings:
+
+|            Setting             | At first |                                  Effect                                  |
+|--------------------------------|----------|--------------------------------------------------------------------------|
+| Music                          | on       | Off: no music at all, the start music included; the two below are locked |
+| Music in the Classic Mode      | off      | Off: a classic city is silent; on: the classic pieces play there         |
+| Music Style in the Modern Mode | Modern   | Classic: the classic pieces play in the modern mode instead of its own   |
+
+The Options menu has the two switches under the same names and with the same meaning, whatever the mode of the city. A
+change of a setting or of the mode of the running city fades out a piece that no longer belongs there and begins the
+right music at once; another city lets the piece finish first. The start music always plays to its end, unless the music
+is switched off. Without any of the three files, the music that needs them is a silence without a timer.
+
 `start.mp3` plays while the start dialog is open, whatever mode the player prefers, with a fade-in of only 3 seconds so
 that its opening is heard, and again after 3 to 5 minutes of silence. A game that begins leaves it playing to its end;
-then the city's music follows, or silence in a classic city. A game that begins during the silence ends it. Without the
+then the city's music follows, or silence in a classic city whose music is off. A game that begins during the silence ends it. Without the
 file the dialog is silent and the city's music begins with the game. A start that continues the last city has no start
 music.
 

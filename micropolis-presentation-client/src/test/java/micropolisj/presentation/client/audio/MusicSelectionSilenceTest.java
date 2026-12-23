@@ -36,13 +36,16 @@ class MusicSelectionSilenceTest {
   }
 
   @Test
-  void forgetsPiecesThatEndedLongAgoButKeepsTheLastTwo() {
+  void remembersEachPieceOnceWithTheLatestLast() {
     MusicMemory memory = new MusicMemory();
     memory.ended("a", Instant.EPOCH);
     memory.ended("b", Instant.EPOCH);
     memory.ended("c", NOW);
+    memory.ended("a", NOW);
 
-    assertThat(memory.history().pieces()).extracting(PlayedPiece::name).containsExactly("b", "c");
+    assertThat(memory.history().pieces())
+        .extracting(PlayedPiece::name)
+        .containsExactly("b", "c", "a");
   }
 
   private Duration silenceAfter(MusicHistory history) {

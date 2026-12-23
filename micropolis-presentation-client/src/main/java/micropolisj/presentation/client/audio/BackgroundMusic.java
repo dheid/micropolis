@@ -13,7 +13,9 @@ import micropolisj.presentation.client.setting.GameOptions;
 
 /**
  * The music behind the game, at the volume the player chose: the start music in the start dialog,
- * then in the modern mode one piece after the other that fits the city and the light on the map.
+ * then one piece after the other. In the modern mode they fit the city and the light on the map or
+ * have the style of the classic mode; the classic mode is silent until the player wants music
+ * there.
  */
 public final class BackgroundMusic implements AutoCloseable {
   /** The share of its level at which the music plays while the player has paused the game. */
@@ -80,7 +82,7 @@ public final class BackgroundMusic implements AutoCloseable {
       output.fadeOut(MusicOutput.SWITCH_OFF);
     }
     playing = options.music();
-    director.apply(playing);
+    director.apply(options);
   }
 
   /**

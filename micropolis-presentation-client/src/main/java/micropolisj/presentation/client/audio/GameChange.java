@@ -5,6 +5,8 @@ enum GameChange {
   NOTHING,
   /** A city replaced the one behind the start dialog. */
   BEGAN,
-  /** The player changed the city that is played to the classic mode. */
-  LEFT_MODERN
+  /**
+   * The player changed the mode of the city that is played, or a setting, so that it has others.
+   */
+  OTHER_MUSIC
 }

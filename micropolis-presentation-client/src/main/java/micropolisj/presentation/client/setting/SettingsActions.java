@@ -24,13 +24,14 @@ public final class SettingsActions {
     optionsChanged.run();
   }
 
-  /** Switches the sound effects or the music the other way round. */
+  /** Switches what the player hears on that channel the other way round. */
   public void toggle(AudioChannel channel) {
     GameOptions options = settings.getOptions();
     settings.setOptions(
         switch (channel) {
           case SOUND -> options.withSound(!options.sound());
           case MUSIC -> options.withMusic(!options.music());
+          case CLASSIC_MODE_MUSIC -> options.withClassicModeMusic(!options.classicModeMusic());
         });
     settings.store();
     optionsChanged.run();

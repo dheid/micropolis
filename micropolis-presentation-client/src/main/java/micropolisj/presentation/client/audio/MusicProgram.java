@@ -35,6 +35,19 @@ final class MusicProgram {
     return repertoire.fileOf(piece);
   }
 
+  /**
+   * Whether there is nothing to play and no use in waiting: the modern mode may have a piece later,
+   * when the city or the time of day has changed, the others have one now or never.
+   */
+  boolean hasNothingFor(Soundtrack soundtrack) {
+    return switch (soundtrack) {
+      case SILENCE -> true;
+      case START -> repertoire.startPieces().isEmpty();
+      case CLASSIC -> repertoire.classicPieces().isEmpty();
+      case MODERN -> false;
+    };
+  }
+
   /** Chooses the next piece, or none if there is none for the situation. */
   Optional<NextPiece> plan(MusicSituation situation) {
     plannedFor = situation;

@@ -41,6 +41,9 @@ final class MenuActions {
     actions.put(ModeMenu.RULES_KEY, windows::rules);
     actions.put("menu.options.sound", () -> preferences.toggle(AudioChannel.SOUND));
     actions.put("menu.options.music", () -> preferences.toggle(AudioChannel.MUSIC));
+    actions.put(
+        "menu.options.classic_mode_music",
+        () -> preferences.toggle(AudioChannel.CLASSIC_MODE_MUSIC));
     for (DisplaySwitch part : DisplaySwitch.values()) {
       actions.put("menu.view." + part.getKey(), () -> preferences.toggle(part));
     }

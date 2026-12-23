@@ -12,14 +12,16 @@ import java.util.function.Function;
 import micropolisj.presentation.client.maplook.light.DayPhase;
 
 /**
- * The pieces that ship with the game: {@code start.mp3} for the start dialog and those of the city,
- * named {@code <class>-<phase>.mp3}, a second one {@code <class>-<phase>-2.mp3}. Which of them
- * exist is asked for once, one by one, because a JAR has no directory to list.
+ * The pieces that ship with the game: {@code start.mp3} for the start dialog, {@code classic-1.mp3}
+ * to {@code classic-3.mp3} for the classic mode and those of the modern mode, named {@code
+ * <class>-<phase>.mp3}, a second one {@code <class>-<phase>-2.mp3}. Which of them exist is asked
+ * for once, one by one, because a JAR has no directory to list.
  */
 final class MusicRepertoire {
   /** The start music: it greets the player and plays on when a game begins. */
   static final String START = "start";
 
+  private static final List<String> CLASSIC = List.of("classic-1", "classic-2", "classic-3");
   private static final List<String> CLASSES =
       List.of("village", "town", "city", "capital", "metropolis", "megalopolis");
   private static final List<String> VARIANTS = List.of("", "-2");
@@ -39,6 +41,9 @@ final class MusicRepertoire {
       }
     }
     lookup.apply(START).ifPresent(file -> found.put(START, file));
+    for (String name : CLASSIC) {
+      lookup.apply(name).ifPresent(file -> found.put(name, file));
+    }
     files = found.build();
   }
 
@@ -55,6 +60,19 @@ final class MusicRepertoire {
   /** The piece of the start dialog, or none if it is missing. */
   List<String> startPieces() {
     return files.containsKey(START) ? List.of(START) : List.of();
+  }
+
+  /** The pieces of the classic mode that exist, in the order they play in. */
+  List<String> classicPieces() {
+    return CLASSIC.stream().filter(files::containsKey).toList();
+  }
+
+  /** Where a piece belongs. */
+  static Soundtrack soundtrackOf(String piece) {
+    if (START.equals(piece)) {
+      return Soundtrack.START;
+    }
+    return CLASSIC.contains(piece) ? Soundtrack.CLASSIC : Soundtrack.MODERN;
   }
 
   URL fileOf(String piece) {

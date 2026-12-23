@@ -24,6 +24,8 @@ public record GameOptions(
     @With boolean toolSounds,
     @With boolean music,
     @With int musicVolume,
+    @With boolean classicModeMusic,
+    @With MusicStyle musicStyle,
     @With int difficulty,
     @With String language,
     @With int zoom,
@@ -59,6 +61,7 @@ public record GameOptions(
 
   public GameOptions {
     checkNotNull(language, "language");
+    checkNotNull(musicStyle, "musicStyle");
     checkNotNull(interpolation, "interpolation");
     checkNotNull(theme, "theme");
     checkNotNull(wheel, "wheel");
@@ -88,6 +91,8 @@ public record GameOptions(
         /* toolSounds= */ false,
         /* music= */ true,
         DEFAULT_MUSIC_VOLUME,
+        /* classicModeMusic= */ false,
+        MusicStyle.MODERN,
         GameLevel.MIN_LEVEL,
         "",
         DEFAULT_ZOOM,
@@ -122,6 +127,8 @@ public record GameOptions(
         toolSounds,
         music,
         musicVolume,
+        classicModeMusic,
+        musicStyle,
         newDifficulty,
         language,
         newZoom,

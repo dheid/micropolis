@@ -15,6 +15,8 @@ class UserSettingsTest {
           /* toolSounds= */ false,
           /* music= */ true,
           /* musicVolume= */ 60,
+          /* classicModeMusic= */ true,
+          MusicStyle.CLASSIC,
           2,
           "de",
           24,

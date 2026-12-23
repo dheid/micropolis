@@ -17,6 +17,8 @@ public final class StoredOptions {
   private static final String TOOL_SOUNDS_KEY = "tool_sounds";
   private static final String MUSIC_KEY = "music";
   private static final String MUSIC_VOLUME_KEY = "music_volume";
+  private static final String CLASSIC_MODE_MUSIC_KEY = "classic_mode_music";
+  private static final String MUSIC_STYLE_KEY = "music_style";
   private static final String LANGUAGE_KEY = "language";
   private static final String INTERPOLATION_KEY = "interpolation_mode";
   private static final String REDUCED_MOTION_KEY = "reduced_motion";
@@ -57,6 +59,8 @@ public final class StoredOptions {
         preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
         preferences.getBoolean(MUSIC_KEY, defaults.music()),
         preferences.getInt(MUSIC_VOLUME_KEY, defaults.musicVolume()),
+        preferences.getBoolean(CLASSIC_MODE_MUSIC_KEY, defaults.classicModeMusic()),
+        readEnum(preferences, MUSIC_STYLE_KEY, MusicStyle.class, defaults.musicStyle()),
         preferences.getInt(DIFFICULTY_KEY, defaults.difficulty()),
         preferences.get(LANGUAGE_KEY, defaults.language()),
         preferences.getInt(ZOOM_KEY, defaults.zoom()),
@@ -134,6 +138,8 @@ public final class StoredOptions {
     preferences.storeBoolean(TOOL_SOUNDS_KEY, options.toolSounds());
     preferences.storeBoolean(MUSIC_KEY, options.music());
     preferences.storeInt(MUSIC_VOLUME_KEY, options.musicVolume());
+    preferences.storeBoolean(CLASSIC_MODE_MUSIC_KEY, options.classicModeMusic());
+    preferences.store(MUSIC_STYLE_KEY, options.musicStyle().name());
     preferences.storeInt(DIFFICULTY_KEY, options.difficulty());
     preferences.storeInt(ZOOM_KEY, options.zoom());
     preferences.store(INTERPOLATION_KEY, options.interpolation().name());

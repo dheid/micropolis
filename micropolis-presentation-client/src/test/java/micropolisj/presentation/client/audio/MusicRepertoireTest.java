@@ -21,9 +21,9 @@ class MusicRepertoireTest {
     });
 
     assertThat(asked)
-        .hasSize(49)
+        .hasSize(52)
         .doesNotHaveDuplicates()
-        .contains("village-dawn", "village-day-2", "megalopolis-night-2", "start");
+        .contains("village-dawn", "village-day-2", "megalopolis-night-2", "start", "classic-3");
   }
 
   @Test

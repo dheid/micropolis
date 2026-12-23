@@ -14,7 +14,7 @@ import micropolisj.presentation.client.maplook.light.DayPhase;
  * all smaller ones for the time of day, those of its own class twice as often, and none that was
  * just heard. While nobody lives in the city yet, the quiet pieces of the village play, because the
  * player looks at the land and plans. The start dialog has a piece of its own, which comes back
- * after a long silence. Without side effects.
+ * after a long silence, and those of the classic mode play in turn. Without side effects.
  */
 @RequiredArgsConstructor
 final class MusicSelection {
@@ -37,22 +37,24 @@ final class MusicSelection {
   /** The next piece, or empty if there is none for this situation. */
   Optional<NextPiece> next(
       MusicSituation situation, MusicHistory history, Instant now, MusicDraw draw) {
+    Optional<String> piece =
+        switch (situation.soundtrack()) {
+          case SILENCE -> Optional.empty();
+          case START -> history.nextInTurn(repertoire.startPieces());
+          case CLASSIC -> history.nextInTurn(repertoire.classicPieces());
+          case MODERN -> drawn(situation, history, draw.piece());
+        };
+    return piece.map(
+        name -> new NextPiece(name, silenceBefore(name, history, now, draw.silence())));
+  }
+
+  private Optional<String> drawn(MusicSituation situation, MusicHistory history, double draw) {
     List<String> candidates = withoutLast(program(situation), history);
-    if (candidates.isEmpty()) {
-      return Optional.empty();
-    }
-    String piece =
-        pick(
-            candidates,
-            repertoire.pieces(cityClassOf(situation), phaseOf(situation)),
-            draw.piece());
-    return Optional.of(new NextPiece(piece, silenceBefore(piece, history, now, draw.silence())));
+    List<String> ownClass = repertoire.pieces(cityClassOf(situation), phaseOf(situation));
+    return candidates.isEmpty() ? Optional.empty() : Optional.of(pick(candidates, ownClass, draw));
   }
 
   private List<String> program(MusicSituation situation) {
-    if (situation.startDialog()) {
-      return repertoire.startPieces();
-    }
     if (!situation.inhabited()) {
       List<String> quiet = new ArrayList<>(repertoire.pieces(VILLAGE, DayPhase.DAWN));
       quiet.addAll(repertoire.pieces(VILLAGE, DayPhase.DUSK));

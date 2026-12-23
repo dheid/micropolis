@@ -8,12 +8,13 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import micropolisj.foundation.audio.MusicOutput;
 import micropolisj.foundation.timing.Scheduler;
+import micropolisj.presentation.client.setting.GameOptions;
 
 /**
  * Plays one piece after the other. It looks at the city only when the next piece is chosen: when
  * the output reports the coming end of a piece, when a silence is over or when the music starts. A
- * piece that plays is left alone, except when the player leaves the modern mode, and even then the
- * start music plays to its end.
+ * piece that plays is left alone, except when the player gives the running city other music, by its
+ * mode or by the settings, and even then the start music plays to its end.
  */
 final class MusicDirector {
   /** A first piece of the city comes slowly, so that nobody is startled. */
@@ -35,7 +36,7 @@ final class MusicDirector {
   // the piece that plays, or the last one that did
   private String piece = "";
   private int generation;
-  private boolean wanted;
+  private GameOptions options = GameOptions.defaults().withMusic(false);
   private boolean away;
   private boolean heard;
 
@@ -55,40 +56,42 @@ final class MusicDirector {
 
   /** The window shows; before that, nothing plays. */
   void begin(boolean cityContinued) {
-    game.begin(cityContinued, scenes.get());
-    apply(wanted);
+    game.begin(cityContinued, scenes.get().city());
+    apply(options);
   }
 
   /** Takes over a change of the settings or another city. */
-  void apply(boolean musicWanted) {
-    wanted = musicWanted;
+  void apply(GameOptions chosen) {
+    options = chosen;
     if (game.isOpening()) {
       return;
     }
     MusicScene scene = scenes.get();
-    GameChange change = game.follow(scene);
-    if (change == GameChange.LEFT_MODERN && !MusicRepertoire.START.equals(piece)) {
-      leaveModern();
-    } else if (change == GameChange.BEGAN && state != MusicState.PLAYING) {
-      // the city does not wait for the silence after which the start music would play again
+    GameChange change = game.follow(scene, options);
+    if (change == GameChange.OTHER_MUSIC && isUnfitting(game.soundtrackOf(scene))) {
+      output.fadeOut(MusicOutput.SWITCH_OFF);
+      halt();
+    } else if (change != GameChange.NOTHING && state != MusicState.PLAYING) {
+      // the new music does not wait for a silence of the one before
       halt();
     }
-    if (wanted) {
+    if (options.music()) {
       follow(scene);
     } else {
       halt();
     }
   }
 
-  private void leaveModern() {
-    if (state == MusicState.PLAYING || state == MusicState.ENDING) {
-      output.fadeOut(MusicOutput.SWITCH_OFF);
-    }
-    halt();
+  /** Whether a piece plays that belongs neither to the music wanted now nor to the start dialog. */
+  private boolean isUnfitting(Soundtrack now) {
+    Soundtrack playing = MusicRepertoire.soundtrackOf(piece);
+    return (state == MusicState.PLAYING || state == MusicState.ENDING)
+        && playing != now
+        && playing != Soundtrack.START;
   }
 
   private void follow(MusicScene scene) {
-    if (game.isSilent(scene)) {
+    if (program.hasNothingFor(game.soundtrackOf(scene))) {
       // the start music or a piece of the city before plays to its end, but no timer runs for
       // another one
       if (state == MusicState.ENDING || state == MusicState.RESTING) {
@@ -98,8 +101,7 @@ final class MusicDirector {
       Optional<NextPiece> next = program.plan(game.situationIn(scene));
       if (next.isPresent()) {
         play(next.orElseThrow().name());
-      } else if (!game.isStartDialogOpen()) {
-        // without the start music, there is nothing to wait for in the start dialog
+      } else {
         rest(EMPTY_PROGRAM_SILENCE);
       }
     }
@@ -110,7 +112,7 @@ final class MusicDirector {
     away = nobodyListens;
     silence.hold(away);
     if (!away) {
-      apply(wanted);
+      apply(options);
     }
   }
 
@@ -153,7 +155,7 @@ final class MusicDirector {
   private void endingSoon() {
     program.ended(piece, MusicOutput.CROSSFADE);
     MusicScene scene = scenes.get();
-    if (game.isSilent(scene)) {
+    if (program.hasNothingFor(game.soundtrackOf(scene))) {
       state = MusicState.IDLE;
       return;
     }

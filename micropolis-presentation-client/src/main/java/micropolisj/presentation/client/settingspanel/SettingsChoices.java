@@ -13,6 +13,7 @@ import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.BatterySaver;
 import micropolisj.presentation.client.setting.EffectQuality;
+import micropolisj.presentation.client.setting.MusicStyle;
 import micropolisj.presentation.client.setting.WheelMode;
 import micropolisj.presentation.client.text.LocalizedNumbers;
 
@@ -35,6 +36,9 @@ public final class SettingsChoices {
   public static final List<EffectQuality> EFFECT_QUALITIES = List.of(EffectQuality.values());
 
   public static final List<GameMode> GAME_MODES = List.of(GameMode.values());
+
+  /** In the order of {@link #GAME_MODES}, whose names they share. */
+  public static final List<MusicStyle> MUSIC_STYLES = List.of(MusicStyle.values());
 
   private SettingsChoices() {}
 
@@ -73,6 +77,10 @@ public final class SettingsChoices {
 
   public static String gameModeName(GameMode mode) {
     return STRINGS.getString("menu.options.mode." + mode.name().toLowerCase(Locale.ROOT));
+  }
+
+  public static String musicStyleName(MusicStyle style) {
+    return STRINGS.getString("settings.music_style." + style.name());
   }
 
   public static String difficultyName(int level) {

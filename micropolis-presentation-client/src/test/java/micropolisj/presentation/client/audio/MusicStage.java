@@ -15,6 +15,7 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.MapLight;
+import micropolisj.presentation.client.setting.MusicStyle;
 
 /** The music with a city, a clock and an output that a test steers. */
 @Getter
@@ -31,6 +32,8 @@ final class MusicStage {
   @Setter private int cityClass;
   @Setter private boolean inhabited = true;
   @Setter private MapLight light = MapLight.DAY;
+  @Setter private boolean classicModeMusic;
+  @Setter private MusicStyle style = MusicStyle.MODERN;
 
   /** A game that continued a city, so that the music of the city plays once it is switched on. */
   MusicStage(String... pieces) {
@@ -75,11 +78,15 @@ final class MusicStage {
 
   /** Switches the music on, which also tells it of a changed city. */
   void play() {
-    music.apply(GameOptions.defaults().withMusic(true));
+    music.apply(getChosenOptions().withMusic(true));
   }
 
   void switchOff() {
-    music.apply(GameOptions.defaults().withMusic(false));
+    music.apply(getChosenOptions().withMusic(false));
+  }
+
+  private GameOptions getChosenOptions() {
+    return GameOptions.defaults().withClassicModeMusic(classicModeMusic).withMusicStyle(style);
   }
 
   /** Lets the piece that plays report its coming end and then its end. */
