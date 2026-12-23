@@ -21,11 +21,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -77,11 +79,14 @@ public fun TutorialContent(step: TutorialStep, actions: TutorialStepActions) {
   val forwardFocus = remember { FocusRequester() }
   BoxWithConstraints {
     val low = maxHeight < LOW_CARD
+    val endFocus = focusKeptAcross(low)
     CardBody(
       step.number,
       low,
       Modifier.testTag("tutorial.step"),
-      header = { if (low) ProgressAndEnd(step, actions.onEnd) else Progress(step.progress) },
+      header = {
+        if (low) ProgressAndEnd(step, actions.onEnd, endFocus) else Progress(step.progress)
+      },
       footer = {
         // one column, so that the confirmation costs no room while there is none
         Column {
@@ -91,7 +96,7 @@ public fun TutorialContent(step: TutorialStep, actions: TutorialStepActions) {
               Done(step.done)
             }
           }
-          StepButtons(step, actions, forwardFocus, low)
+          StepButtons(step, actions, forwardFocus, endFocus.takeUnless { low })
         }
       },
     ) {
@@ -100,6 +105,26 @@ public fun TutorialContent(step: TutorialStep, actions: TutorialStepActions) {
     }
   }
 }
+
+/**
+ * The modifier of a button that leaves one place for another when [place] changes: it gives the
+ * focus back to the button in its new place.
+ */
+@Composable
+private fun focusKeptAcross(place: Any): Modifier {
+  val requester = remember { FocusRequester() }
+  val button = remember { ButtonFocus() }
+  // asked before the button leaves its old place, which takes the focus off it
+  val held = remember(place) { button.held }
+  LaunchedEffect(place) {
+    if (held) {
+      requester.requestFocus()
+    }
+  }
+  return Modifier.focusRequester(requester).onFocusChanged { button.held = it.isFocused }
+}
+
+private class ButtonFocus(var held: Boolean = false)
 
 @Composable
 private fun Progress(progress: String, modifier: Modifier = Modifier) {
@@ -112,20 +137,20 @@ private fun Progress(progress: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit) {
+private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit, endFocus: Modifier) {
   FlowRow(
     Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     Progress(step.progress, Modifier.padding(start = MicropolisTheme.spacing.xs))
-    EndButton(step.end, onEnd)
+    EndButton(step.end, onEnd, endFocus)
   }
 }
 
 @Composable
-private fun EndButton(label: String, onEnd: () -> Unit) {
-  TextButton(onEnd, Modifier.buttonFocusRing(), shape = buttonShape()) { Text(label) }
+private fun EndButton(label: String, onEnd: () -> Unit, modifier: Modifier) {
+  TextButton(onEnd, modifier.buttonFocusRing(), shape = buttonShape()) { Text(label) }
 }
 
 /**
@@ -197,16 +222,18 @@ private fun StepButtons(
   step: TutorialStep,
   actions: TutorialStepActions,
   forwardFocus: FocusRequester,
-  low: Boolean,
+  endFocus: Modifier?,
 ) {
   val spacing = MicropolisTheme.spacing
+  // a low card has the way to end the lesson beside the number of the step
+  val low = endFocus == null
   FlowRow(
     Modifier.fillMaxWidth(),
     // wrapped rows need no gap of their own, the room for touch around each button parts them
     horizontalArrangement = Arrangement.spacedBy(if (low) 0.dp else spacing.s, Alignment.End),
   ) {
-    if (!low) {
-      EndButton(step.end, actions.onEnd)
+    if (endFocus != null) {
+      EndButton(step.end, actions.onEnd, endFocus)
     }
     OutlinedButton(
       {
