@@ -12,8 +12,8 @@ import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.setting.GameOptions;
 
 /**
- * The music behind the game: in the modern mode one piece after the other that fits the city and
- * the light on the map, at the volume the player chose.
+ * The music behind the game, at the volume the player chose: the start music in the start dialog,
+ * then in the modern mode one piece after the other that fits the city and the light on the map.
  */
 public final class BackgroundMusic implements AutoCloseable {
   /** The share of its level at which the music plays while the player has paused the game. */
@@ -59,6 +59,15 @@ public final class BackgroundMusic implements AutoCloseable {
             scenes);
     pauses.setPauseListener(music::follow);
     return music;
+  }
+
+  /**
+   * The window shows. Until then nothing plays, because the city behind it is only a placeholder.
+   *
+   * @param cityContinued whether the last city goes on; otherwise the start dialog is open
+   */
+  public void begin(boolean cityContinued) {
+    director.begin(cityContinued);
   }
 
   /** Takes over the choices of the player and the city that is shown; heard at once. */

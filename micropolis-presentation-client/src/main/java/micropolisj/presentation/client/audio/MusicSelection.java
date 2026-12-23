@@ -13,7 +13,8 @@ import micropolisj.presentation.client.maplook.light.DayPhase;
  * Which piece comes next, and after how much silence: the pieces of the class of the city and of
  * all smaller ones for the time of day, those of its own class twice as often, and none that was
  * just heard. While nobody lives in the city yet, the quiet pieces of the village play, because the
- * player looks at the land and plans. Without side effects.
+ * player looks at the land and plans. The start dialog has a piece of its own, which comes back
+ * after a long silence. Without side effects.
  */
 @RequiredArgsConstructor
 final class MusicSelection {
@@ -49,6 +50,9 @@ final class MusicSelection {
   }
 
   private List<String> program(MusicSituation situation) {
+    if (situation.startDialog()) {
+      return repertoire.startPieces();
+    }
     if (!situation.inhabited()) {
       List<String> quiet = new ArrayList<>(repertoire.pieces(VILLAGE, DayPhase.DAWN));
       quiet.addAll(repertoire.pieces(VILLAGE, DayPhase.DUSK));

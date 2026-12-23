@@ -78,6 +78,12 @@ it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to 
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
+`start.mp3` plays while the start dialog is open, whatever mode the player prefers, with a fade-in of only 3 seconds so
+that its opening is heard, and again after 3 to 5 minutes of silence. A game that begins leaves it playing to its end;
+then the city's music follows, or silence in a classic city. A game that begins during the silence ends it. Without the
+file the dialog is silent and the city's music begins with the game. A start that continues the last city has no start
+music.
+
 ## The files
 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.

@@ -12,11 +12,14 @@ import java.util.function.Function;
 import micropolisj.presentation.client.maplook.light.DayPhase;
 
 /**
- * The pieces of the city that ship with the game. A file is named {@code <class>-<phase>.mp3}, a
- * second piece {@code <class>-<phase>-2.mp3}. Which of them exist is asked for once, one by one,
- * because a JAR has no directory to list.
+ * The pieces that ship with the game: {@code start.mp3} for the start dialog and those of the city,
+ * named {@code <class>-<phase>.mp3}, a second one {@code <class>-<phase>-2.mp3}. Which of them
+ * exist is asked for once, one by one, because a JAR has no directory to list.
  */
 final class MusicRepertoire {
+  /** The start music: it greets the player and plays on when a game begins. */
+  static final String START = "start";
+
   private static final List<String> CLASSES =
       List.of("village", "town", "city", "capital", "metropolis", "megalopolis");
   private static final List<String> VARIANTS = List.of("", "-2");
@@ -35,6 +38,7 @@ final class MusicRepertoire {
         }
       }
     }
+    lookup.apply(START).ifPresent(file -> found.put(START, file));
     files = found.build();
   }
 
@@ -46,6 +50,11 @@ final class MusicRepertoire {
   /** The pieces of one class for one time of day that exist. */
   List<String> pieces(int cityClass, DayPhase phase) {
     return names(cityClass, phase).stream().filter(files::containsKey).toList();
+  }
+
+  /** The piece of the start dialog, or none if it is missing. */
+  List<String> startPieces() {
+    return files.containsKey(START) ? List.of(START) : List.of();
   }
 
   URL fileOf(String piece) {

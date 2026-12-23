@@ -32,15 +32,39 @@ final class MusicStage {
   @Setter private boolean inhabited = true;
   @Setter private MapLight light = MapLight.DAY;
 
+  /** A game that continued a city, so that the music of the city plays once it is switched on. */
   MusicStage(String... pieces) {
+    this(repertoireOf(pieces));
+    music.begin(/* cityContinued= */ true);
+  }
+
+  private MusicStage(MusicRepertoire repertoire) {
     music =
         new BackgroundMusic(
             output,
-            repertoireOf(pieces),
+            repertoire,
             scheduler,
             clock,
             new Random(1),
             () -> new MusicScene(city, mode, cityClass, inhabited, light));
+  }
+
+  /** A game whose window does not show yet. */
+  static MusicStage beforeTheStart(String... pieces) {
+    return new MusicStage(repertoireOf(pieces));
+  }
+
+  /** Opens the start dialog with the music switched on. */
+  void openStartDialog() {
+    play();
+    music.begin(/* cityContinued= */ false);
+  }
+
+  /** Replaces the city as founding, loading and choosing a scenario do. */
+  void beginGame(GameMode modeOfCity) {
+    city = new Object();
+    mode = modeOfCity;
+    play();
   }
 
   static MusicRepertoire repertoireOf(String... pieces) {

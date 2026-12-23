@@ -556,7 +556,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private WindowReactions windowEvents(GameKeys keys, MapDragKey drag) {
     return new WindowReactions(
         () -> {
-          new LastCity(settings, files::openRecent).resumeOr(() -> doNewCity(true));
+          new LastCity(settings, files::openRecent)
+              .resumeOr(() -> doNewCity(true))
+              .thenAccept(music::begin);
           checkForUpdatesAtStart();
           new ScreenPresence(idle::followSession, idle::followScreen).listen(backgroundThread());
         },

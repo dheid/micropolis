@@ -6,6 +6,8 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 class MusicDirectorPauseTest {
+  private static final String START = "start";
+
   private final MusicStage stage = new MusicStage("village-day");
 
   @Test
@@ -78,5 +80,37 @@ class MusicDirectorPauseTest {
     stage.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
 
     assertThat(stage.played()).hasSize(2);
+  }
+
+  @Test
+  void startsNoStartMusicOutOfSight() {
+    MusicStage start = MusicStage.beforeTheStart(START);
+    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+
+    start.openStartDialog();
+
+    assertThat(start.played()).isEmpty();
+  }
+
+  @Test
+  void startsTheStartMusicWhenTheWindowIsBack() {
+    MusicStage start = MusicStage.beforeTheStart(START);
+    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+    start.openStartDialog();
+
+    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ false);
+
+    assertThat(start.played()).containsExactly(START);
+  }
+
+  @Test
+  void runsNoTimerForTheSilenceOfTheStartDialogOutOfSight() {
+    MusicStage start = MusicStage.beforeTheStart(START);
+    start.openStartDialog();
+    start.finishPiece();
+
+    start.getMusic().follow(/* pausedByPlayer= */ false, /* waitingOutOfSight= */ true);
+
+    assertThat(start.getScheduler().activeTasks()).isZero();
   }
 }

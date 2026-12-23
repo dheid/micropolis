@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.audio;
 
-import java.lang.ref.WeakReference;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -9,44 +8,36 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import micropolisj.foundation.audio.MusicOutput;
 import micropolisj.foundation.timing.Scheduler;
-import micropolisj.gameplay.setting.GameMode;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Plays one piece after the other. It looks at the city only when the next piece is chosen: when
  * the output reports the coming end of a piece, when a silence is over or when the music starts. A
- * piece that plays is left alone, except when the player leaves the modern mode.
+ * piece that plays is left alone, except when the player leaves the modern mode, and even then the
+ * start music plays to its end.
  */
 final class MusicDirector {
-  /** The first piece after the start of the game comes slowly, so that nobody is startled. */
+  /** A first piece of the city comes slowly, so that nobody is startled. */
   static final Duration FIRST_FADE_IN = Duration.ofSeconds(20);
+
+  /** The start music opens lively, so its first seconds must be heard, but without a fright. */
+  static final Duration START_FADE_IN = Duration.ofSeconds(3);
 
   /** How long a silence lasts after which there may be a piece where there was none. */
   static final Duration EMPTY_PROGRAM_SILENCE = Duration.ofMinutes(3);
 
-  private static final int FEWEST_UNBROKEN = 2;
-  private static final int UNBROKEN_CHOICES = 2;
-
   private final MusicOutput output;
-  private final MusicRepertoire repertoire;
-  private final MusicSelection selection;
-  private final MusicMemory memory = new MusicMemory();
+  private final MusicProgram program;
   private final MusicSilence silence;
-  private final Clock clock;
-  private final RandomGenerator random;
+  private final MusicalGame game;
   private final Supplier<MusicScene> scenes;
 
   private MusicState state = MusicState.IDLE;
-  // the piece that plays, or the one that follows the silence
+  // the piece that plays, or the last one that did
   private String piece = "";
-  private Optional<NextPiece> planned = Optional.empty();
-  private @Nullable MusicSituation plannedFor;
   private int generation;
   private boolean wanted;
   private boolean away;
   private boolean heard;
-  private WeakReference<@Nullable Object> lastCity = new WeakReference<>(null);
-  private GameMode lastMode = GameMode.CLASSIC;
 
   MusicDirector(
       MusicOutput output,
@@ -56,46 +47,61 @@ final class MusicDirector {
       RandomGenerator random,
       Supplier<MusicScene> scenes) {
     this.output = output;
-    this.repertoire = repertoire;
-    this.selection = new MusicSelection(repertoire);
+    this.program = new MusicProgram(repertoire, clock, random);
     this.silence = new MusicSilence(clock, scheduler);
-    this.clock = clock;
-    this.random = random;
+    this.game = new MusicalGame(clock);
     this.scenes = scenes;
+  }
+
+  /** The window shows; before that, nothing plays. */
+  void begin(boolean cityContinued) {
+    game.begin(cityContinued, scenes.get());
+    apply(wanted);
   }
 
   /** Takes over a change of the settings or another city. */
   void apply(boolean musicWanted) {
     wanted = musicWanted;
+    if (game.isOpening()) {
+      return;
+    }
     MusicScene scene = scenes.get();
-    boolean left =
-        lastCity.refersTo(scene.city())
-            && lastMode == GameMode.MODERN
-            && scene.mode() == GameMode.CLASSIC;
-    lastCity = new WeakReference<>(scene.city());
-    lastMode = scene.mode();
+    GameChange change = game.follow(scene);
+    if (change == GameChange.LEFT_MODERN && !MusicRepertoire.START.equals(piece)) {
+      leaveModern();
+    } else if (change == GameChange.BEGAN && state != MusicState.PLAYING) {
+      // the city does not wait for the silence after which the start music would play again
+      halt();
+    }
     if (wanted) {
-      follow(scene, left);
+      follow(scene);
     } else {
       halt();
     }
   }
 
-  private void follow(MusicScene scene, boolean leftModern) {
-    if (leftModern) {
-      if (state == MusicState.PLAYING || state == MusicState.ENDING) {
-        output.fadeOut(MusicOutput.SWITCH_OFF);
-      }
-      halt();
-    } else if (scene.mode() == GameMode.CLASSIC) {
-      // a piece of the city before plays to its end, but no timer runs for another one
+  private void leaveModern() {
+    if (state == MusicState.PLAYING || state == MusicState.ENDING) {
+      output.fadeOut(MusicOutput.SWITCH_OFF);
+    }
+    halt();
+  }
+
+  private void follow(MusicScene scene) {
+    if (game.isSilent(scene)) {
+      // the start music or a piece of the city before plays to its end, but no timer runs for
+      // another one
       if (state == MusicState.ENDING || state == MusicState.RESTING) {
         halt();
       }
     } else if (state == MusicState.IDLE && !away) {
-      choose(scene)
-          .ifPresentOrElse(
-              next -> play(next.name()), () -> rest(EMPTY_PROGRAM_SILENCE, Optional.empty()));
+      Optional<NextPiece> next = program.plan(game.situationIn(scene));
+      if (next.isPresent()) {
+        play(next.orElseThrow().name());
+      } else if (!game.isStartDialogOpen()) {
+        // without the start music, there is nothing to wait for in the start dialog
+        rest(EMPTY_PROGRAM_SILENCE);
+      }
     }
   }
 
@@ -113,7 +119,7 @@ final class MusicDirector {
     generation++;
     silence.cancel();
     if (state == MusicState.PLAYING) {
-      memory.ended(piece, clock.instant());
+      program.ended(piece, Duration.ZERO);
     }
     state = MusicState.IDLE;
   }
@@ -124,9 +130,12 @@ final class MusicDirector {
     generation++;
     int started = generation;
     Duration fadeIn = heard ? MusicOutput.CROSSFADE : FIRST_FADE_IN;
+    if (MusicRepertoire.START.equals(next)) {
+      fadeIn = START_FADE_IN;
+    }
     heard = true;
     output.play(
-        List.of(repertoire.fileOf(next)),
+        List.of(program.fileOf(next)),
         fadeIn,
         new PieceReports(
             () -> {
@@ -136,56 +145,47 @@ final class MusicDirector {
             },
             () -> {
               if (started == generation && state == MusicState.ENDING) {
-                rest(planned.map(NextPiece::silence).orElse(EMPTY_PROGRAM_SILENCE), planned);
+                rest(program.getPlanned().map(NextPiece::silence).orElse(EMPTY_PROGRAM_SILENCE));
               }
             }));
   }
 
   private void endingSoon() {
-    memory.ended(piece, clock.instant().plus(MusicOutput.CROSSFADE));
+    program.ended(piece, MusicOutput.CROSSFADE);
     MusicScene scene = scenes.get();
-    if (scene.mode() == GameMode.CLASSIC) {
+    if (game.isSilent(scene)) {
       state = MusicState.IDLE;
       return;
     }
-    planned = choose(scene);
-    if (planned.map(next -> next.silence().isZero()).orElse(false)) {
-      play(planned.orElseThrow().name());
+    Optional<NextPiece> next = program.plan(game.situationIn(scene));
+    if (next.map(each -> each.silence().isZero()).orElse(false)) {
+      play(next.orElseThrow().name());
     } else {
       state = MusicState.ENDING;
     }
   }
 
-  private void rest(Duration length, Optional<NextPiece> next) {
-    planned = next;
+  private void rest(Duration length) {
     state = MusicState.RESTING;
     silence.begin(length, this::wake);
   }
 
   private void wake() {
-    MusicScene scene = scenes.get();
-    memory.rested(FEWEST_UNBROKEN + random.nextInt(UNBROKEN_CHOICES));
-    if (planned.isPresent() && scene.situationAt(clock).equals(plannedFor)) {
+    program.rested();
+    MusicSituation situation = game.situationIn(scenes.get());
+    Optional<NextPiece> planned = program.stillFitting(situation);
+    if (planned.isPresent()) {
       play(planned.orElseThrow().name());
       return;
     }
     // no piece was planned, or the city or the time of day changed during the silence
-    planned = choose(scene);
-    if (planned.isEmpty()) {
-      rest(EMPTY_PROGRAM_SILENCE, planned);
-    } else if (planned.orElseThrow().silence().compareTo(silence.elapsed()) > 0) {
-      silence.lengthen(planned.orElseThrow().silence(), this::wake);
+    Optional<NextPiece> next = program.plan(situation);
+    if (next.isEmpty()) {
+      rest(EMPTY_PROGRAM_SILENCE);
+    } else if (next.orElseThrow().silence().compareTo(silence.elapsed()) > 0) {
+      silence.lengthen(next.orElseThrow().silence(), this::wake);
     } else {
-      play(planned.orElseThrow().name());
+      play(next.orElseThrow().name());
     }
-  }
-
-  private Optional<NextPiece> choose(MusicScene scene) {
-    plannedFor = scene.situationAt(clock);
-    return selection.next(
-        plannedFor,
-        memory.history(),
-        clock.instant(),
-        new MusicDraw(random.nextDouble(), random.nextDouble()));
   }
 }
