@@ -38,6 +38,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     ([#379](https://github.com/dheid/micropolis/issues/379)).
   - The monster appears next to the river tile found for it. A typo in the original (`!done == 0`) puts every monster
     at the map center instead, and none without a river.
+  - Buildings have a soft contact shade and tall ones throw a shadow ([rule](../AGENTS.md#69-game-design-and-enjoyment)).
+    Both need a graphics card and have a switch in the settings; without them the picture is the original one.
 - **Toggles**: aids, displays and changed rules can be switched off in the settings; the changed rules are all on when
   a new city starts in or a city switches to the modern mode, all off in a scenario, in a loaded file that stores no
   mode and in the classic mode, so that the original feel is always one click away; every deviation of the modern mode is a switch of its own, documented in the PR.

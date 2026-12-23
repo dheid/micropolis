@@ -11,7 +11,7 @@ export const CAPTIONS = {
     effWater: 'Shimmering water that darkens away from the shore, with foam on the beach.',
     effFlood: 'Churning flood water.',
     effTerrain: 'Varied ground, soft borders of the woods and swaying trees.',
-    effShadows: 'Soft shadows of tall buildings and a soft shade at the foot of buildings and along the shore.',
+    effShadows: 'The classic mode: soft shadows of tall buildings and a soft shade at the foot of buildings and along the shore.',
     effSprites: 'A helicopter with its dust, a ship with its wake and an airplane with its trail and its shadow.',
     effCars: 'Small cars on the roads; they are small, so look closely.',
     effWildlife: 'Cameras flash in the stadium.',

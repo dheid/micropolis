@@ -53,7 +53,7 @@ in the wrong place. The last three rules are about places instead:
 - **The sun stands at the upper left**: roofs are light with a lit edge at the top and left, front walls are one tone
   darker.
 - **The picture holds only the short shadow on its own lot**, to the lower right and at most 9 pixels long.
-- **The effects add the rest**, and a picture must not paint it: smoke, long shadows, the shadow below sprites, foam,
+- **The effects add the rest**, and a picture must not paint it: smoke, the shadow below sprites, foam,
   swaying trees, night and glow. All effects can be off, so a picture is complete without them.
 - **Night is prepared by day**: a part of the windows is painted in lamp light (`L`). By day it is a pane in the sun, at
   night a lit window. There is no picture for the night.

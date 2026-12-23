@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
@@ -46,14 +47,14 @@ internal enum class SettingsSection(val key: String) {
   EFFECTS("settings.section.effects");
 
   /**
-   * The rows of this section for [options], which [change] edits; [effectQuery] is what the filter
-   * of the effects holds.
+   * The rows of this section for [options], which [change] edits; [modes] are those of the city
+   * shown and of new cities, [effectQuery] is what the filter of the effects holds.
    */
   @Composable
   fun Rows(
     options: GameOptions,
     smooth: Boolean,
-    effectsOn: Boolean,
+    modes: Set<GameMode>,
     effectQuery: EffectQuery,
     change: (SettingsModel.() -> Unit) -> Unit,
   ) {
@@ -62,7 +63,7 @@ internal enum class SettingsSection(val key: String) {
       DISPLAY -> DisplayRows(options, smooth, change)
       COMFORT -> ComfortRows(options, change)
       SOUND_AND_INPUT -> SoundAndInputRows(options, change)
-      EFFECTS -> EffectRows(options, effectsOn, effectQuery, change)
+      EFFECTS -> EffectRows(options, modes, effectQuery, change)
     }
   }
 }

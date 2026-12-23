@@ -202,14 +202,15 @@ own in **Settings → Modern Mode Effects**, on at first. All switches share one
 per place and the settings, the stored preferences and the gate need no further code:
 
 1. **The property** on `CityMapState` (`micropolis-presentation-compose`), as for every effect; it is false at first and
-   does nothing in the classic mode.
+   does nothing in the mode the effect is not made for.
 2. **The constant** in `MapEffect` or, for what a building does, in `BuildingEffect` (both `EffectSwitch`,
    `micropolis-presentation-client`, `setting`): `(key, GpuUse, animates)`. `GpuUse.REQUIRED` for a shader that is left out without a GPU, `IMPROVES` where a GPU draws it better
    and it is drawn more simply without one, `NOT_USED` otherwise; `animates` is true if the effect moves by itself, so
    that `EffectGate` turns it off with reduced motion, a paused game, a hidden window and battery saving. The key names
    the stored preference `effect_<key>` and the text. A new effect is on by default (`EffectPresets.isOnByDefault`, which
    lists the one exception, the night look, in one place); an effect that changes how the whole city
-   looks needs a reason to be added there.
+   looks needs a reason to be added there. An effect belongs to the modern mode; one made for the classic pictures says
+   so in `MapEffect.getMode`, as the two shadows of buildings, and the settings name it.
 3. **The branch** in `CityMapState.show` (a `when` over `EffectSwitch`, which the compiler demands) that sets the property.
    The window calls `CityMapState.effects` (`MapEffects`) with every fact once; do not set the property anywhere else.
 4. **The text** `settings.effect.<key>` in all locales (Title Case label). The settings dialog lists every constant

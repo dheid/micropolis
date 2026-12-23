@@ -317,7 +317,7 @@ a general rule, and delete it once it is fixed or no longer true.
   glow (`RadiationPicture`) follow the pattern of `FirePicture`, and `rememberCycleClock` is the shared clock of both.
 - 2026-12-21 – The contact shadows (`ContactShade`, `CONTACT_SHADE_SHADER`) reuse the height picture and draw the building shadows as a
   child shader (identity matrix, so it reads the same pixels) in the same pass, which returns the greater of the two
-  alphas instead of stacking two black layers. The edge of the water shades the *land* side by `SHORE_DROP`,
+  alphas instead of stacking two black layers. Since 2026-12-23 only the classic mode shows both (`MapEffect.getMode`). The edge of the water shades the *land* side by `SHORE_DROP`,
   as the issue's done-when says, although its text calls water lower.
 - 2026-12-21 – A shade decided by tile heights can only change at tile borders, but the soft borders (#1246) bend the
   drawn edge of woods and water by up to 3 pixels and the shore tiles are round, so the contact shade lay as a square
