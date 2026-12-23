@@ -732,8 +732,7 @@ hygiene and how to check the score. The rules broken most easily:
   read` and grant write scopes per job.
 - Never put `${{ github.event.* }}` values into `run:`, and never check out pull request code in
   `pull_request_target` or `workflow_run` workflows.
-- Everything reaches `main` through a pull request; agents never approve one and never merge one themselves (auto-merge
-  only when the maintainer asks for it). Who reviews is in
+- Everything reaches `main` through a pull request; agents never approve one. Who reviews is in
   [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md) (Code-Review).
 - No `paths` filter or job-level `if` on a required check; skip work with step conditions (exception: a job that only
   collects the results of the jobs it needs, [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md)).
