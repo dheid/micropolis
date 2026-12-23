@@ -27,6 +27,7 @@ import micropolisj.presentation.compose.status.STATUS_BAR_WIDTH
 import micropolisj.presentation.compose.theme.DEFAULT_SIZES
 import micropolisj.presentation.compose.title.TitleScreen
 import micropolisj.presentation.compose.tools.PALETTE_WIDTH
+import micropolisj.presentation.compose.tutorial.TutorialCard
 
 /** The room the parts of the window need, with or without a menu bar of its own. */
 internal fun windowLayout(menuBar: Boolean): WindowLayout =
@@ -74,12 +75,21 @@ internal fun GameWindowContent(
           WindowSlots(
             menuBar = { InterfaceScale(zoom) { menuBar() } },
             status = { parts.status.Content { parts.demand.Content() } },
-            tools = { parts.tools.Content(parts.map.state.graphics) },
+            tools = { parts.tools.Content(parts.map.state.graphics, parts.tutorial) },
             map = {
               Box(propagateMinConstraints = true) {
                 MapWithNotice(
                   { parts.map.Content() },
                   { parts.side.Notice(parts.map.state.graphics, parts.map.state::takeFocus) },
+                  {
+                    InterfaceScale(zoom) {
+                      TutorialCard(
+                        parts.tutorial,
+                        { theme },
+                        onClosed = parts.map.state::takeFocus,
+                      )
+                    }
+                  },
                 )
                 // the living city behind the welcome dialog, over the still empty map
                 title?.Content()

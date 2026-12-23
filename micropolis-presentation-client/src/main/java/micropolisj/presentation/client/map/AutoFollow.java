@@ -18,8 +18,10 @@ public final class AutoFollow {
       return;
     }
     int tile = view.getTileSize();
-    view.scrollTo(
-        location.getX() * tile + tile / 2 - view.getWidth() / 2,
-        location.getY() * tile + tile / 2 - view.getHeight() / 2);
+    view.getGameMoves()
+        .make(() ->
+            view.scrollTo(
+                location.getX() * tile + tile / 2 - view.getWidth() / 2,
+                location.getY() * tile + tile / 2 - view.getHeight() / 2));
   }
 }

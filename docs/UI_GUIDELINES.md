@@ -41,6 +41,15 @@ Required for every new or changed piece of UI, so that more people can play; thr
   (diegetic or spatial), city-wide numbers in panels (non-diegetic), meta screen effects only as an optional extra.
 - **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
   consistency, minimum workload, error prevention and recovery, flexibility.
+- **The panel of the tutorial** is a card in the bottom left corner of the map, away from the notice in the top right
+  one. It never stops the game, moves the map or blocks a tool, hides while the player draws and lets clicks beside it
+  reach the map, because a lesson is followed by playing. The tool a step asks for carries a still arrow badge at its
+  corner, which differs by its shape from the rings of the chosen and the focused tool, and a screen reader says it
+  with the tool. A new step and a finished one are announced once; a finished step shows a check mark with words and
+  stays until the player goes on. Beside a notice the card takes at most half of the height of the map; its text
+  scrolls and its buttons stay in sight. A low card puts End Tutorial beside the number of the step and drops the room
+  above and below its parts, so that two lines of the instruction show without scrolling; a low notice above the card
+  leaves its preview of the map out, and without the card keeps it.
 - **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
   interruptions, pressure or forced effects (more in [GAME_DESIGN.md](GAME_DESIGN.md#rules)).
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their

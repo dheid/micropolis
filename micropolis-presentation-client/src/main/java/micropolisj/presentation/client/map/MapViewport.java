@@ -35,6 +35,11 @@ public final class MapViewport implements MiniMapViewport {
         (int) (tileX * tile) - view.getWidth() / 2, (int) (tileY * tile) - view.getHeight() / 2);
   }
 
+  @Override
+  public void showPlace(double tileX, double tileY) {
+    view.getGameMoves().make(() -> centerOn(tileX, tileY));
+  }
+
   // moves at once, so there is no animation that "reduce motion" would have to stop
   @Override
   public void pan(int directionX, int directionY, boolean wholeScreen) {

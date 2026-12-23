@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.notification
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -10,7 +11,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -31,8 +34,15 @@ import micropolisj.presentation.compose.theme.DEFAULT_SPACING
 
 private val CARD_WIDTH = 400.dp
 private val CARD_MAX_HEIGHT = 720.dp
+
+// with less than this beside the card of the tutorial, the preview would push the words out of
+// sight
+private val PREVIEW_ROOM = 376.dp
 private val CARD_SHAPE = RoundedCornerShape(12.dp)
 private val CARD_ELEVATION = 6.dp
+
+/** Whether the card of the tutorial lies on the map as well as the notice. */
+internal val LocalNoticeBesideCard = compositionLocalOf { false }
 
 /**
  * The open notice of [board] as a card in the top right corner of the box it is in, which only
@@ -54,8 +64,11 @@ public fun NoticeCard(
   }
   val closed by rememberUpdatedState(onClosed)
   DisposableEffect(Unit) { onDispose { closed() } }
+  val shared = LocalNoticeBesideCard.current
   // no theme surface here, which would fill the rounded corners of the card
-  Box(modifier.fillMaxSize(), Alignment.TopEnd) {
+  BoxWithConstraints(modifier.fillMaxSize(), Alignment.TopEnd) {
+    // the words come before the preview of the map where the tutorial leaves little room
+    val preview = !shared || maxHeight >= PREVIEW_ROOM
     Box(Modifier.padding(DEFAULT_SPACING.s)) {
       ThemeValues(theme()) {
         Surface(
@@ -68,7 +81,9 @@ public fun NoticeCard(
           shadowElevation = CARD_ELEVATION,
         ) {
           KeyboardFocusIndication {
-            NotificationScreen(board, shower, graphics, compact = true, theme = theme)
+            CompositionLocalProvider(LocalNoticePreview provides preview) {
+              NotificationScreen(board, shower, graphics, compact = true, theme = theme)
+            }
           }
         }
       }

@@ -17,6 +17,8 @@ import micropolisj.presentation.client.keys.ToolKeys
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.client.tool.ToolSelection
+import micropolisj.presentation.client.tutorial.ShownStep
+import micropolisj.presentation.client.tutorial.Tutorial
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -24,6 +26,7 @@ import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadIcon
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.shortcutText
+import micropolisj.presentation.compose.tutorial.rememberTutorial
 
 /**
  * The width of the tool palette at an interface size of 100 %: the road and the rail button of 56
@@ -51,11 +54,12 @@ private constructor(
   private var currentTheme by mutableStateOf(theme)
   private var currentZoom by mutableStateOf(zoom)
 
-  /** The palette, as the window lays it out. */
+  /** The palette, as the window lays it out, with the tool that [tutorial] asks for marked. */
   @Composable
-  internal fun Content(graphics: GraphicsSet) {
+  internal fun Content(graphics: GraphicsSet, tutorial: Tutorial? = null) {
     InterfaceScale(currentZoom) {
-      MicropolisTheme(currentTheme) { ToolPaletteScreen(model, graphics) }
+      val step = tutorial?.let { rememberTutorial(it).value.step }
+      MicropolisTheme(currentTheme) { ToolPaletteScreen(model, graphics, step) }
     }
   }
 
@@ -74,6 +78,7 @@ private constructor(
 internal fun ToolPaletteScreen(
   model: ToolPaletteModel,
   graphics: GraphicsSet = GraphicsSet.classic(),
+  step: ShownStep? = null,
 ) {
   val shown by
     rememberModelState(
@@ -90,7 +95,8 @@ internal fun ToolPaletteScreen(
       val key = "tool.${tool.name}"
       val icon = icon(graphics, guiText("$key.flat_icon"))
       val selectedIcon = icon(graphics, guiText("$key.selected_icon"))
-      ToolChoice(guiText("$key.name"), tipOf(tool), icon, selectedIcon, tool == chosen) {
+      val mark = markOf(tool, step)
+      ToolChoice(guiText("$key.name"), tipOf(tool), icon, selectedIcon, tool == chosen, mark) {
         model.select(tool)
       }
     }
@@ -100,6 +106,13 @@ internal fun ToolPaletteScreen(
     chosen?.let { guiText("tool.${it.name}.name") } ?: "",
     ToolPaletteModel.costOf(chosen),
   )
+}
+
+// a step that is done asks for nothing any more
+@Composable
+private fun markOf(tool: MicropolisTool, step: ShownStep?): ToolMark? {
+  val asked = step != null && !step.completed() && step.step().tool() == tool
+  return if (asked) ToolMark(guiText("tutorial.tool"), step.number()) else null
 }
 
 @Composable

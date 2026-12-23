@@ -12,6 +12,16 @@ import org.jspecify.annotations.Nullable;
 public record ShownStep(
     Lesson lesson, int number, boolean completed, @Nullable String recoveryKey) {
 
+  /** Where the player goes on to: past an open step only by skipping it. */
+  public LessonMove forward() {
+    return completed ? LessonMove.NEXT : LessonMove.SKIP;
+  }
+
+  /** Whether there is a step before this one. */
+  public boolean canGoBack() {
+    return number > 1;
+  }
+
   public LessonStep step() {
     return lesson.steps().get(number - 1);
   }

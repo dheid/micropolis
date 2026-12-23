@@ -54,7 +54,7 @@ public final class PlaceShower {
   /** Centers the map on {@code place} and switches the small map to what explains the message. */
   public void show(@Nullable MicropolisMessage message, @Nullable CityLocation place) {
     if (place != null) {
-      miniMap.centerOn(place.getX(), place.getY());
+      miniMap.getViewport().showPlace(place.getX(), place.getY());
     }
     if (message != null) {
       overlayOf(message).ifPresent(miniMap::select);

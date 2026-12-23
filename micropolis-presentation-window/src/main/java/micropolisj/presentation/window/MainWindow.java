@@ -16,7 +16,6 @@ import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
-import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.rules.RulesDialogKt.showRulesDialog;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
@@ -121,6 +120,7 @@ import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tutorial.Tutorial;
+import micropolisj.presentation.client.tutorial.TutorialReports;
 import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
@@ -315,7 +315,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
-            toolFeedback(changes),
+            TutorialReports.following(toolFeedback(changes), views.tutorial()),
             session.getActions()::note,
             stroke ->
                 new DemolitionCheck(this::getPlayed)
@@ -400,7 +400,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     statusBar =
         new StatusBar(
             status,
-            () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
+            () -> errors.guard(() -> actions.viewBudget(budgetWindow()::view)),
             speed -> errors.guard(() -> chooseSpeed(speed)),
             light -> errors.guard(() -> preferences.chooseLight(light)),
             currentTheme(),
@@ -468,9 +468,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     controls.connect(drag::isHeld, errors::guard);
     application.layOut(
         new GameWindowParts(
-            demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
+            demandGauge,
+            statusBar,
+            palette,
+            map,
+            graphs,
+            sidePanel,
+            keys,
+            drag,
+            menu,
+            views.tutorial()),
         windowEvents(keys, drag));
     PlayerViewReport.start(map.getState().getView(), playerView);
+    TutorialReports.watch(views.tutorial(), map.getState().getView(), sidePanel.getViews());
   }
 
   private static PolledPowerSource powerSource() {
@@ -662,14 +672,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     idle.update();
   }
 
-  private void showBudgetWindow() {
-    simulation.pausedUntil(() ->
-        showBudgetDialog(
-            application.getDialogs(),
+  private BudgetWindow budgetWindow() {
+    return new BudgetWindow(
+        simulation,
+        application.getDialogs(),
+        () ->
             BudgetForm.from(
                 getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
-            preferences.currentTheme(),
-            interfaceZoom));
+        this::currentTheme,
+        interfaceZoom,
+        views.tutorial());
   }
 
   private CompletionStage<Unit> reportProblem(String stackTrace) {
@@ -709,7 +721,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void budgetDue() {
-        tools.whenIdle(MainWindow.this::showBudgetWindow);
+        tools.whenIdle(budgetWindow()::showDue);
       }
 
       @Override
@@ -810,7 +822,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void budget() {
-        actions.viewBudget(MainWindow.this::showBudgetWindow);
+        actions.viewBudget(budgetWindow()::view);
       }
 
       @Override

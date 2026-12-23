@@ -60,8 +60,12 @@ final class ZoomGlide {
     // zoomTo keeps the place under the pointer as far as the pixels allow; the place kept in tiles
     // is exact, so the rounding of one frame does not add up
     view.zoomTo(shown, aroundX, aroundY);
-    view.scrollTo(
-        (int) Math.round(anchorX * shown - aroundX), (int) Math.round(anchorY * shown - aroundY));
+    // keeping the place under the pointer is part of the zoom, not a move of the player
+    view.getGameMoves()
+        .make(() ->
+            view.scrollTo(
+                (int) Math.round(anchorX * shown - aroundX),
+                (int) Math.round(anchorY * shown - aroundY)));
     if (size.isSettled(nowMillis)) {
       cancel();
     }

@@ -24,6 +24,9 @@ public final class MapView implements PieArea, ViewMover {
   @Getter private int width;
   @Getter private int height;
 
+  /** Which of the moves of this view are the game's own. */
+  @Getter private final GameMoves gameMoves = new GameMoves();
+
   /** A view of a map of {@code columns} by {@code rows} tiles, not yet laid out. */
   public MapView(int columns, int rows, int tileSize) {
     checkArgument(columns > 0 && rows > 0, "Empty map %sx%s", columns, rows);
