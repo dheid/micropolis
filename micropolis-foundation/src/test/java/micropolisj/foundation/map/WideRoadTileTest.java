@@ -1,17 +1,21 @@
 package micropolisj.foundation.map;
 
 import static micropolisj.foundation.map.TileConstants.LAST_WIDE_ROAD;
+import static micropolisj.foundation.map.TileConstants.WIDE_HROADPOWER;
 import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
-/** The tiles of the wide road are roads, shaped as the normal ones (#1144). */
+/**
+ * The tiles of the wide road are roads, shaped as the normal ones (#1144); those under a power line
+ * are in {@link WideRoadPowerCrossingTest}.
+ */
 class WideRoadTileTest {
 
   private static IntStream shapes() {
-    return IntStream.rangeClosed(WIDE_ROADS, LAST_WIDE_ROAD);
+    return IntStream.range(WIDE_ROADS, WIDE_HROADPOWER);
   }
 
   @Test

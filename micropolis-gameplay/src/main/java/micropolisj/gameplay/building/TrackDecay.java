@@ -17,6 +17,7 @@ import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 import static micropolisj.foundation.map.TileConstants.isOverWater;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
+import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
 import java.util.random.RandomGenerator;
 import micropolisj.gameplay.CityMap;
@@ -73,7 +74,7 @@ final class TrackDecay {
 
   /** The power line across a crossing: vertical over a horizontal road or rail, else horizontal. */
   private static char powerLineOf(int crossing) {
-    int base = neutralizeRoad(crossing);
+    int base = normalRoadOf(neutralizeRoad(crossing));
     return base == HROADPOWER || base == RAILHPOWERV ? LVPOWER : LHPOWER;
   }
 }

@@ -52,6 +52,8 @@ class PowerCrossingDecayTest {
     "ROAD, 78, 210", // VROADPOWER
     "ROAD, 93, 211", // HROADPOWER with light traffic
     "ROAD, 206, 210", // VROADPOWER with heavy traffic
+    "ROAD, 1131, 211", // WIDE_HROADPOWER
+    "ROAD, 1132, 210", // WIDE_VROADPOWER
     "RAIL, 221, 211", // RAILHPOWERV
     "RAIL, 222, 210" // RAILVPOWERH
   })

@@ -1081,7 +1081,7 @@
 1117  station@16,32         (conducts)
 1118  station@32,32         (conducts)
 # BEGIN WIDE ROAD #
-#   the roads of the modern mode in the shapes of the normal ones (#1144); up to 1151 bridges and crossings may follow
+#   the roads of the modern mode in the shapes of the normal ones (#1144), the last two under a power line; up to 1151 bridges and crossings with rails may follow
 1120  wide_roads@0,0   (bulldozable)(description=#39)(behavior=ROAD)(standin=66)
 1121  wide_roads@0,16  (bulldozable)(description=#39)(behavior=ROAD)(standin=67)
 1122  wide_roads@0,32  (bulldozable)(description=#39)(behavior=ROAD)(standin=68)
@@ -1093,3 +1093,5 @@
 1128  wide_roads@0,128 (bulldozable)(description=#39)(behavior=ROAD)(standin=74)
 1129  wide_roads@0,144 (bulldozable)(description=#39)(behavior=ROAD)(standin=75)
 1130  wide_roads@0,160 (bulldozable)(description=#39)(behavior=ROAD)(standin=76)
+1131  wide_roads@0,0  |roadwire@0,0   (bulldozable)(conducts)(description=#39)(behavior=ROAD)(standin=77)
+1132  wide_roads@0,16 |roadwire@0,16  (bulldozable)(conducts)(description=#39)(behavior=ROAD)(standin=78)

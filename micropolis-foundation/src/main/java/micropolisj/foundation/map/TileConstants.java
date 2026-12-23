@@ -155,10 +155,13 @@ public final class TileConstants {
   public static final char LARGE_PARK = 1094; // the 3x3 tiles around it: 1090 to 1098
   public static final char CITY_HALL = 1104; // the 3x3 tiles around it: 1100 to 1108
   public static final char TRAIN_STATION = 1114; // the 3x3 tiles around it: 1110 to 1118
-  // the wide road: the shapes of the roads from ROADS to INTERSECTION in the same order; the
-  // numbers up to 1151 are free for its bridges and crossings
+  // the wide road: the shapes of the roads from ROADS to VROADPOWER in the same order, the last two
+  // under a power line; the numbers up to 1151 are free for its bridges and crossings with rails
   public static final char WIDE_ROADS = 1120;
-  public static final char LAST_WIDE_ROAD = 1130;
+  public static final char WIDE_ROADS2 = 1121;
+  public static final char WIDE_HROADPOWER = 1131;
+  public static final char WIDE_VROADPOWER = 1132;
+  public static final char LAST_WIDE_ROAD = 1132;
   // the ends of woods for which the original has no piece (graphics/drawn_tiles.rc): only the maps
   // of the modern mode draw them (maplook.terrain.WoodEdges); the simulation has no such tile
   public static final char WOOD_ENDS = 1160;
@@ -569,22 +572,22 @@ public final class TileConstants {
   }
 
   public static boolean wireConnectsEast(int tile) {
-    int ntile = neutralizeRoad(tile);
+    int ntile = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && ntile != HPOWER && ntile != HROADPOWER && ntile != RAILHPOWERV;
   }
 
   public static boolean wireConnectsNorth(int tile) {
-    int ntile = neutralizeRoad(tile);
+    int ntile = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && ntile != VPOWER && ntile != VROADPOWER && ntile != RAILVPOWERH;
   }
 
   public static boolean wireConnectsSouth(int tile) {
-    int ntile = neutralizeRoad(tile);
+    int ntile = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && ntile != VPOWER && ntile != VROADPOWER && ntile != RAILVPOWERH;
   }
 
   public static boolean wireConnectsWest(int tile) {
-    int ntile = neutralizeRoad(tile);
+    int ntile = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && ntile != HPOWER && ntile != HROADPOWER && ntile != RAILHPOWERV;
   }
 

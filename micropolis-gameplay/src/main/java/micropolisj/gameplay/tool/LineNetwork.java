@@ -30,19 +30,18 @@ enum LineNetwork {
     for (int y = line.getY(); y < line.getY() + line.getHeight(); y++) {
       for (int x = line.getX(); x < line.getX() + line.getWidth(); x++) {
         int tile = eff.getTile(x, y) & TileConstants.NUMBER_MASK;
-        if (!runsOver(TileConstants.neutralizeRoad(tile))) {
+        if (!runsOver(TileConstants.normalRoadOf(TileConstants.neutralizeRoad(tile)))) {
           eff.block(x, y, PlacementProblem.onTile(tile));
         }
       }
     }
   }
 
-  /** Whether a line of this network runs over the tile, which has no traffic on it. */
+  /** Whether a line of this network runs over the tile, a normal road without traffic if any. */
   private boolean runsOver(char tile) {
     return switch (this) {
       case ROAD ->
           (tile >= TileConstants.ROADBASE && tile <= TileConstants.VROADPOWER)
-              || TileConstants.isWideRoad(tile)
               || tile == TileConstants.HRAILROAD
               || tile == TileConstants.VRAILROAD;
       case RAIL ->
