@@ -183,6 +183,17 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
   the velocity 64 to 20 % at 90. The measured instruments are in
   [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#instruments).
 - **Written-out solos need rests, swing and approach notes**, or they sound like an exercise.
+- **Look for clashes in the notes before the first render**: semitones and minor ninths held for 0.3 beats or more, between all
+  parts. Most come from a ninth chord under a part that holds the root, or from notes that ring over a bar line. Two parts that hold
+  the same chord need the same lowest note (`bottom`), or their voicings rub.
+- **Compare the intervals of a new melody with the approved pieces** before the render, because solos fall into the same licks;
+  more than five in a row are too close.
+- **Look for strokes that sound alone in a rest**: there even a very soft xylophone or marimba is like a click of the game.
+- **Take loudness from the arrangement**: when players enter and leave one after another, the 5 to 8 dB between sections come
+  nearly by themselves, and `gains` only lifts or lowers the opening and the end. In an end of short single strokes look for
+  near-silence, because the check allows holes of up to 2 seconds.
+- **Run `test_variety.py` before you change a row** of the tables in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md), because few tempos
+  are free between the neighbors, and the basses and the piano are close to their limits.
 
 ## Pieces with digital sounds
 
@@ -205,6 +216,11 @@ MIX = Mix(
 
 - **The level of a track** is what `studio.loud()` measures where the part plays, weighted roughly as the ear does. So a
   changed sound keeps its place in the mix, and the volume of an `Instrument` does not matter, only its velocities do.
+- **That level is an average over the bars where the part plays**, so a rare part is as loud as a constant one, and softer notes in one
+  section make the same part louder in the others. An instrument that both leads and accompanies needs two tracks.
+- **Measure a lead only while it has notes**, or rests and long notes distort the result.
+- **The electric piano and the vibraphone of the soundfont have almost no overtones**, however hard they are struck below 65. A quiet FM
+  partial ([`fm.py`](../tools/music/fm.py)) 5 to 12 dB below them makes them audible on small speakers.
 - **`duck`** lets a track make way for the kick, **`opening`** moves the filter of a tone over the bars, **`gains`** moves
   the whole mix.
 - **Everything is data**, so the fingerprint of an approved piece in
