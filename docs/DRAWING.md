@@ -132,15 +132,15 @@ exists only once.
 
 ## A completely new set of graphics
 
-The modern mode gets new pictures for everything (issues
-[#231](https://github.com/dheid/micropolis/issues/231) to [#236](https://github.com/dheid/micropolis/issues/236)). They
-are drawn with pxl in [`tools/art/`](../tools/art/); perspective, colors and tool chain are in
-[ART_DIRECTION.md](ART_DIRECTION.md). The Python programs above stay only for the pictures of 16 pixels in `game-images/`.
+The modern mode has pictures of its own for everything in `game-images/modern/`, 32 pixels per tile. They are drawn with
+pxl in [`tools/art/`](../tools/art/); perspective, colors and tool chain are in [ART_DIRECTION.md](ART_DIRECTION.md). The
+pictures of 16 pixels in `game-images/` are the classic set, and the Python programs above draw those of them that are
+not from the original.
 
 ### What has to be drawn
 
 `GraphicsSet.modern()` takes a file from `game-images/modern/<tiles|sprites|icons>/` and the classic one while it is
-missing, so the set can be delivered file by file. A file keeps the name and the layout of its classic file, because
+missing, so another set can be delivered file by file. A file keeps the name and the layout of its classic file, because
 `graphics/tiles.rc` addresses the cells by position.
 
 A set says in `GraphicsSet.tileSize` how many pixels its pictures have for a tile, 16 or 32; at 32 every tile sheet and

@@ -131,7 +131,8 @@ Tests that count tiles or list tools change too: `ModernTileNumberTest`, `TileFr
 
 ## Add a picture of the modern set
 
-`ModernSetCoverageTest` (`micropolis-foundation`) knows which pictures the modern set still lacks. For each picture:
+`ModernSetCoverageTest` (`micropolis-foundation`) knows which pictures the modern set still lacks; its list is empty,
+because the set is complete. For each new picture:
 
 1. Draw it in its art file in [`tools/art/`](../tools/art/) as [ART_DIRECTION.md](ART_DIRECTION.md) describes.
 2. Put the picture into `game-images/modern/<tiles|sprites|icons>/` under the name of the classic file: tile sheets and

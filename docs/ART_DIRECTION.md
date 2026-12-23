@@ -36,15 +36,17 @@ their role. No other file states a color, with one exception: the half-transpare
 ### Colors the map effects read
 
 The shaders recognize things by the color of a pixel. A picture that breaks one of these rules glows, glitters or ripples
-in the wrong place:
+in the wrong place. The last three rules are about places instead:
 
 |                                                              Rule                                                               |                                      Reason                                      |
 |---------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | On terrain, roads and rails only water is blue. Pools and fountains are turquoise and glass is teal, with more green than blue. | `wetPixel` in `TileShader.kt` finds the shore by blue, the small map its shimmer |
-| On a building only `W`, `L`, `M` and `$` have a brightness of 200 or more; the lightest wall and paving is `w`.                 | `NightTint.LIGHT_LUMINANCE`: brighter pixels are the lit windows of the night    |
+| On a building only `W`, `L`, `M` and `$` have a brightness of 200 or more; the lightest wall, paving and flower is `w`.         | `NightTint.LIGHT_LUMINANCE`: brighter pixels are the lit windows of the night    |
 | Only flames (`8`, `9`, `$`) have a red of 240 or more with a blue of 32 or less.                                                | `NightTint` lets fire and explosions burn on at night                            |
 | Solar panels are blue: at least 90 more blue than red.                                                                          | `PANEL_GLINTS` moves the glint of the sun over them                              |
 | The mouth of a chimney that smokes lies at (16, 12) of its tile.                                                                | `ChimneyTiles`: there the smoke rises                                            |
+| The control tower of the airport stands in the third tile of its top row and fills the tile with its asphalt.                   | `TileHeights` throws the long shadow from there                                  |
+| The stands of the full stadium are a ring around the field, whose middle is (80, 60) of the picture.                            | `StadiumFlashes`: there the cameras flash                                        |
 
 ## Light and shadow
 
@@ -115,7 +117,8 @@ last two a line of one pixel surrounds the motif, so that it stands out from its
   moves is drawn by the function of its building with another phase (`moving()` in
   [`city.px.js`](../tools/art/city.px.js)), so it always fits the still picture around it.
 - What moves: water, fire, the fountain, the radar, the lamp of the old factory, the atom of the nuclear plant, the ball
-  of the match. Nothing flashes more than three times a second.
+  of the match. Nothing flashes more than three times a second. The loops keep that at normal speed, where each picture
+  stays for 125 ms; at fast speed they run five times as fast and still break the rule.
 - The cars that the traffic effect drives (`CarPicture.drawRoofed`) have the shape of those painted in `traffic.png`;
   change both together.
 - Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty. Where the effect does not run (no
@@ -132,7 +135,7 @@ dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup 
 [`tools/draw_modern.py`](../tools/draw_modern.py).
 
 ```bash
-python3 tools/draw_modern.py                    # draws every picture where it lies
+python3 tools/draw_modern.py                    # draws every picture
 python3 tools/draw_modern.py --check            # whether the committed pictures are those of the art files
 python3 tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
 python3 tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
@@ -146,9 +149,8 @@ python3 tools/modern_city.py                    # an example city by day, at nig
 | `public.px.js`, `city.px.js`                | public buildings and power plants; their sheets and the animations         |
 | `sprites.px.js`, `icons.px.js`              | everything that moves; the tool icons                                      |
 
-A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. The pictures the game
-shows lie in `game-images/modern/`; those of the groups that are not in the game yet (#233 to #236) wait in
-`tools/art/pictures/`. `draw_modern.py` writes and checks a picture where it lies.
+A file keeps the name and the layout of its classic file; tiles and sprites have twice its size. `draw_modern.py` writes
+the pictures into `game-images/modern/`, where the game takes them from, and checks them there.
 
 **License**: every picture is an original work of the Micropolis contributors under GPL-3.0. Nothing is taken or traced
 from another game or from the web; `image()` and `trace` of pxl are only for pictures this repository drew itself. A

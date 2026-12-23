@@ -15,7 +15,6 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-WAITING = ROOT / "tools/art/pictures"
 CLASSIC = ROOT / "micropolis-foundation/src/main/resources/game-images"
 MODERN = CLASSIC / "modern"
 TILES_RC = ROOT / "micropolis-foundation/src/main/resources/graphics/tiles.rc"
@@ -31,11 +30,6 @@ HOUSES = 249
 FIRST_ROAD, LIGHT_TRAFFIC, HEAVY_TRAFFIC = 64, 80, 144
 
 
-def modern_picture(name):
-    """Where the modern picture of this name lies: in the game, or among those that wait for their group."""
-    return MODERN / name if (MODERN / name).exists() else WAITING / name
-
-
 class Tiles:
     """The pictures of the tiles by number, from the modern set and the classic one for what it lacks."""
 
@@ -49,7 +43,7 @@ class Tiles:
 
     def sheet(self, name):
         if name not in self.sheets:
-            path = modern_picture(f"tiles/{name}.png")
+            path = MODERN / "tiles" / f"{name}.png"
             if self.modern and path.exists():
                 self.sheets[name] = Image.open(path).convert("RGBA")
             else:
@@ -58,7 +52,7 @@ class Tiles:
         return self.sheets[name]
 
     def sprite(self, name):
-        path = modern_picture(f"sprites/{name}.png")
+        path = MODERN / "sprites" / f"{name}.png"
         if self.modern:
             return Image.open(path).convert("RGBA") if path.exists() else None
         classic = Image.open(CLASSIC / "sprites" / f"{name}.png").convert("RGBA")

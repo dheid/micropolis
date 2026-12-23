@@ -137,7 +137,7 @@ const RICH = [
   },
   (c) => {
     villa(c, 10, 44, 34, "J"); villa(c, 52, 50, 34, "Z"); tennis(c, 54, 58, 32, 26); pool(c, 14, 56, 24, 14); duck(c, 22, 60); parasol(c, 44, 60, "D")
-    tree(c, 48, 92, "poplar"); tree(c, 12, 90, "palm"); tree(c, 30, 90, "blossom", 6); flowers(c, 36, 78, 8, 10, "Z0W", 4)
+    tree(c, 48, 92, "poplar"); tree(c, 12, 90, "palm"); tree(c, 30, 90, "blossom", 6); flowers(c, 36, 78, 8, 10, "Z0w", 4)
   },
   (c) => {
     block(c, 10, 70, 76, 22, 34, WHITE, ROOF); glassWall(c, 14, 38, 68, 30, { step: 7, mull: 6, lit: 0.35, seed: 5, frame: "w" }); balconies(c, 14, 44, 30, 4, { rail: "K", dy: 7 }); balconies(c, 52, 44, 30, 4, { rail: "K", dy: 7, phase: 1 })
@@ -167,7 +167,7 @@ function hospital(c) {
   windows(c, 13, 40, 3, 3, { w: 4, h: 4, dx: 6, seed: 3, lit: 0.5 }); windows(c, 67, 40, 3, 3, { w: 4, h: 4, dx: 6, seed: 5, lit: 0.5 })
   for (const x of [10, 52]) c.rect(x, 60, x === 10 ? 22 : 34, 2, "D"); glassWall(c, 35, 60, 26, 8, { lit: 0.7 }); awning(c, 38, 66, 20, "D", "w", 3); door(c, 45, 74, 7, 5, "O")
   // a heart says what the house is for
-  heart(c, 47, 48, "D"); helipad(c, 47, 26, 10); ac(c, 14, 18); ac(c, 22, 22); solar(c, 68, 17, 3, 4, 8); tree(c, 14, 88, "round", 6); tree(c, 82, 88, "round", 6); bench(c, 22, 82); flowers(c, 62, 82, 12, 8, "DKW", 3)
+  heart(c, 47, 48, "D"); helipad(c, 47, 26, 10); ac(c, 14, 18); ac(c, 22, 22); solar(c, 68, 17, 3, 4, 8); tree(c, 14, 88, "round", 6); tree(c, 82, 88, "round", 6); bench(c, 22, 82); flowers(c, 62, 82, 12, 8, "DKw", 3)
 }
 function heart(c, x, y, k) { c.circ(x - 3, y, 3.5, k); c.circ(x + 4, y, 3.5, k); c.poly([x - 7, y + 1, x + 8, y + 1, x + 0.5, y + 9], k); c.px(x - 4, y - 2, "E"); c.px(x - 5, y - 1, "E") }
 function church(c) {
@@ -176,7 +176,7 @@ function church(c) {
   for (const x of [34, 54]) { c.rect(x, 62, 6, 10, "V"); c.rect(x + 1, 61, 4, 1, "V"); c.rect(x + 1, 63, 2, 4, "K"); c.rect(x + 3, 67, 2, 4, "Z") }
   block(c, 39, 80, 16, 14, 36, CREAM, CREAM, { flat: true }); c.poly([37, 38, 47, 8, 57, 38], "O"); c.poly([37, 38, 47, 8, 47, 38], "P"); c.vline(46, 1, 9, "K"); c.vline(47, 1, 9, "J"); c.rect(43, 3, 8, 2, "K")
   c.circ(46.5, 49, 4, "w"); c.vline(46, 46, 4, "B"); c.hline(46, 49, 3, "B"); c.rect(43, 57, 8, 6, "1"); c.rect(45, 58, 4, 4, "K"); door(c, 43, 80, 8, 11, "2")
-  tree(c, 14, 48, "poplar"); tree(c, 82, 48, "poplar"); tree(c, 16, 88, "blossom", 7); tree(c, 80, 88, "blossom", 7); flowers(c, 28, 84, 10, 6, "WZK", 2); flowers(c, 58, 84, 10, 6, "WZK", 3)
+  tree(c, 14, 48, "poplar"); tree(c, 82, 48, "poplar"); tree(c, 16, 88, "blossom", 7); tree(c, 80, 88, "blossom", 7); flowers(c, 28, 84, 10, 6, "wZK", 2); flowers(c, 58, 84, 10, 6, "wZK", 3)
 }
 const VALUES = [POOR, PLAIN, FINE, RICH]
 sprite("r_empty", { w: L3, h: L3 }, (c) => emptyHome(c))
