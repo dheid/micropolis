@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.9.0",
+    "title": "Your city has a soundtrack",
+    "points": [
+      { "benefit": "Hear your city grow", "text": "new music changes as your village becomes a metropolis, with calmer pieces at night." },
+      { "benefit": "Set the mood", "text": "choose the volume, turn the music off, or play three pieces made for the classic mode." },
+      { "benefit": "Start with a name", "text": "every new map suggests a city name that suits its landscape, ready when you save." }
+    ]
+  },
+  {
     "version": "3.8.0",
     "title": "Your first city, step by step",
     "points": [
