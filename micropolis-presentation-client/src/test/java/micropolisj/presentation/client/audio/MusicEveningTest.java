@@ -36,6 +36,7 @@ class MusicEveningTest {
     stage.play();
     while (stage.getClock().instant().isBefore(end)) {
       stage.finishPiece();
+      stage.wake();
     }
 
     List<String> played = stage.played();

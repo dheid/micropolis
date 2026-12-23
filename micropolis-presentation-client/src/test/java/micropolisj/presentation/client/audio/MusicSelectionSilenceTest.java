@@ -19,7 +19,7 @@ class MusicSelectionSilenceTest {
   private final MusicSelection selection = new MusicSelection(MusicStage.repertoireOf(PIECE));
 
   @Test
-  void fadesIntoAnotherPieceHoweverLatelyItWasHeard() {
+  void pausesBrieflyBeforeAnotherPieceHoweverLatelyItWasHeard() {
     MusicSelection two = new MusicSelection(MusicStage.repertoireOf(PIECE, "village-day-2"));
     MusicHistory history =
         new MusicHistory(
@@ -28,11 +28,11 @@ class MusicSelectionSilenceTest {
                 new PlayedPiece("village-day-2", NOW)));
 
     assertThat(two.next(VILLAGE, history, NOW, new MusicDraw(0, 0.5)))
-        .contains(new NextPiece(PIECE, Duration.ZERO));
+        .contains(new NextPiece(PIECE, Duration.ofSeconds(8)));
   }
 
   @ParameterizedTest
-  @CsvSource({"14, 240", "16, 0"})
+  @CsvSource({"14, 240", "16, 8"})
   void isSilentLongBeforeAPieceThatEndedLately(int minutesAgo, int seconds) {
     PlayedPiece heard = new PlayedPiece(PIECE, NOW.minus(Duration.ofMinutes(minutesAgo)));
 

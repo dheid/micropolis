@@ -33,12 +33,13 @@ class ClassicMusicOrderTest {
     stage.setInhabited(false);
 
     stage.finishPiece();
+    stage.wake();
 
     assertThat(stage.played()).containsExactly(FIRST, SECOND);
   }
 
   @Test
-  void crossfadesFromOnePieceToTheNext() {
+  void fadesTheNextPieceIn() {
     ClassicCity.hear(stage, 2);
 
     assertThat(stage.getOutput().getFadeIns())

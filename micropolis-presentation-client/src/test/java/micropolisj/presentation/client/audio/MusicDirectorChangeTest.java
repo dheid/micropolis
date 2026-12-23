@@ -43,6 +43,7 @@ class MusicDirectorChangeTest {
     stage.setCityClass(CITY);
 
     stage.finishPiece();
+    stage.wake();
 
     assertThat(stage.played()).hasSize(2).element(1).asString().endsWith("-night");
   }

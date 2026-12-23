@@ -38,15 +38,21 @@ class MusicDirectorSilenceTest {
   }
 
   @Test
-  void goesFromPieceToPieceWithoutASilence() {
+  void pausesBrieflyBetweenTwoPieces() {
     MusicStage two = new MusicStage(DAY_PIECE, "village-day-2");
     two.play();
     two.finishPiece();
-    two.finishPiece();
-    two.finishPiece();
 
-    assertThat(two.played())
-        .containsExactly("village-day-2", DAY_PIECE, "village-day-2", DAY_PIECE);
+    assertThat(two.wake()).isEqualTo(Duration.ofSeconds(8));
+  }
+
+  @Test
+  void letsAPieceRingOutBeforeTheNextOne() {
+    MusicStage two = new MusicStage(DAY_PIECE, "village-day-2");
+    two.play();
+    two.getOutput().getListener().endingSoon();
+
+    assertThat(two.played()).hasSize(1);
   }
 
   @Test

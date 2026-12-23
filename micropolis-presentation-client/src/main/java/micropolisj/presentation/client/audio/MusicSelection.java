@@ -12,9 +12,9 @@ import micropolisj.presentation.client.maplook.light.DayPhase;
 /**
  * Which piece comes next: the pieces of the class of the city and of all smaller ones for the time
  * of day, those of its own class twice as often, and none that was just heard. Only if there is no
- * other, the same piece comes back, after a silence. While nobody lives in the city yet, the quiet
- * pieces of the village play, because the player looks at the land and plans. The start dialog has
- * a piece of its own, and those of the classic mode play in turn. Without side effects.
+ * other, the same piece comes back, after a long silence. While nobody lives in the city yet, the
+ * quiet pieces of the village play, because the player looks at the land and plans. The start
+ * dialog has a piece of its own, and those of the classic mode play in turn. Without side effects.
  */
 @RequiredArgsConstructor
 final class MusicSelection {
@@ -23,6 +23,9 @@ final class MusicSelection {
 
   /** From this many pieces on, the last two are left out, otherwise only the last one. */
   private static final int LARGE_PROGRAM = 4;
+
+  /** Between two different pieces: long enough to tell them apart, too short to miss the music. */
+  private static final Duration PAUSE = Duration.ofSeconds(8);
 
   private static final Duration SILENCE_MIN = Duration.ofMinutes(3);
   private static final Duration SILENCE_MAX = Duration.ofMinutes(5);
@@ -104,7 +107,7 @@ final class MusicSelection {
     return weighted.get((int) (draw * weighted.size()));
   }
 
-  /** Only the piece heard last keeps the player waiting; any other fades in under its end. */
+  /** Only the piece heard last keeps the player waiting; any other follows after a short pause. */
   private static Duration silenceBefore(
       String piece, MusicHistory history, Instant now, double draw) {
     Instant recently = now.minus(REPEAT_WINDOW);
@@ -113,7 +116,7 @@ final class MusicSelection {
             .latest()
             .filter(last -> last.name().equals(piece) && last.endedAt().isAfter(recently))
             .isPresent();
-    return repeated ? between(SILENCE_MIN, SILENCE_MAX, draw) : Duration.ZERO;
+    return repeated ? between(SILENCE_MIN, SILENCE_MAX, draw) : PAUSE;
   }
 
   private static Duration between(Duration shortest, Duration longest, double draw) {

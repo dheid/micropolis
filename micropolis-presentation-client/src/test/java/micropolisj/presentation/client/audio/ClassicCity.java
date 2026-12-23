@@ -18,6 +18,7 @@ final class ClassicCity {
     city.play();
     for (int ended = 1; ended < pieces; ended++) {
       city.finishPiece();
+      city.wake();
     }
   }
 }
