@@ -32,6 +32,7 @@ import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.client.text.ManualAddress
+import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MapPreview
 import micropolisj.presentation.compose.MapPreviewRoom
 import micropolisj.presentation.compose.MapThumbnail
@@ -136,6 +137,8 @@ internal fun NewCityScreen(parts: NewCityParts) {
     )
   }
   val scope = rememberCoroutineScope()
+  val locale = LocalGuiLocale.current
+  val mapName = remember(shown, locale) { shown.name(locale) }
 
   fun refresh() {
     shown = chooser.getShownMap()
@@ -156,6 +159,7 @@ internal fun NewCityScreen(parts: NewCityParts) {
       shown.shares().let { MapShares(it.water(), it.forest(), it.land()) },
       lessonRows,
       selectedLesson,
+      mapName,
     )
   val handlers =
     NewCityHandlers(

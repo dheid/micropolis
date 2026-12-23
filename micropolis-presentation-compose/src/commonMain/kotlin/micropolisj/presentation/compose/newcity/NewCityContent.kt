@@ -97,7 +97,7 @@ public data class NewCityTexts(
  * ([busy]), the [manualAddress] shown where no browser starts, whether a cancel button is offered
  * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
  * ([selectedRecent]; none, as -1: the new map), and the [lessons] of the tutorial with the one that
- * is selected ([selectedLesson]).
+ * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map.
  */
 public data class NewCityView(
   val level: Int,
@@ -111,6 +111,7 @@ public data class NewCityView(
   val shares: MapShares? = null,
   val lessons: List<LessonRow> = emptyList(),
   val selectedLesson: Int = 0,
+  val mapName: String = "",
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -178,8 +179,8 @@ public fun NewCityContent(
 }
 
 @Composable
-internal fun Heading(text: String) {
-  Text(text, style = MicropolisTheme.type.section)
+internal fun Heading(text: String, modifier: Modifier = Modifier) {
+  Text(text, modifier, style = MicropolisTheme.type.section)
 }
 
 @Composable
@@ -193,7 +194,11 @@ private fun NewMapSide(
     verticalArrangement =
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
   ) {
-    Heading(texts.newMap)
+    // the name of another map is read out after a press on an arrow, as its number is
+    Heading(
+      view.mapName.ifEmpty { texts.newMap },
+      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
     Framed(
       caption = {
         // a new number is read out after a press on an arrow

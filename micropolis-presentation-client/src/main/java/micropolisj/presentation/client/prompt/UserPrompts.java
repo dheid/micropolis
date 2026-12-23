@@ -14,7 +14,12 @@ import org.jspecify.annotations.Nullable;
 public interface UserPrompts {
   CompletionStage<SaveChoice> askSaveChanges();
 
-  CompletionStage<Optional<File>> chooseCityToSave();
+  /**
+   * Asks where to save the city.
+   *
+   * @param proposedFile the file name filled in, which the player may change; empty for none
+   */
+  CompletionStage<Optional<File>> chooseCityToSave(String proposedFile);
 
   CompletionStage<Optional<File>> chooseCityToOpen();
 

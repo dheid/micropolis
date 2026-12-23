@@ -26,7 +26,17 @@ class NewCityCaptionTest {
 
   private fun ComposeUiTest.show() = setContent {
     NewCityContent(
-      NewCityView(0, false, false, "", false, RECENT, selected, mapNumber = 3),
+      NewCityView(
+        0,
+        false,
+        false,
+        "",
+        false,
+        RECENT,
+        selected,
+        mapNumber = 3,
+        mapName = "Lakeview",
+      ),
       TEXTS,
       NewCityHandlers({}, {}, {}, {}, {}, {}, {}, {}, {}, { true }, {}, {}, {}),
       cityPreview = { Box(Modifier.size(360.dp, 300.dp)) },
@@ -67,5 +77,12 @@ class NewCityCaptionTest {
 
     assertThat(onNodeWithText("Saved Today, 14:32 · Mar 3338").getBoundsInRoot().top)
       .isEqualTo(ofNewMap)
+  }
+
+  @Test
+  fun namesTheCityOfTheNewMap() = runComposeUiTest {
+    show()
+
+    onNodeWithText("Lakeview").assertExists()
   }
 }

@@ -22,6 +22,7 @@ import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityMemories;
+import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -73,7 +74,7 @@ final class TutorialWindow {
         new TutorialCities(
             () -> new City(new Random(2)),
             files::mayDiscard,
-            next -> files.started(next, Optional.empty()),
+            next -> files.started(next, CityOrigin.unnamed()),
             tutorial,
             new MapView(120, 100, 16),
             () -> {});

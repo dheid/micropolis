@@ -276,7 +276,7 @@ micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
 ├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
-└── strings/              ResourceBundles: CityMessages, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
+└── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-presentation-window/src/main/resources
 └── (the game icon `micropolism*.png` in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)

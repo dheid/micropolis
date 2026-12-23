@@ -511,7 +511,7 @@ Playing*, up to five recently played cities whose files still exist (`RecentCity
 name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
 ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
 side, so that a new player finds help and can set language, size and theme before the first city. A click selects an
-entry, a double click or Enter plays it. Right: the new map with its number, under round arrow
+entry, a double click or Enter plays it. Right: the new map under the name of its city (`CityNames`), with its number and round arrow
 buttons at its edges, and the difficulty as a segmented control, or the map of the chosen city with when it was saved,
 both on the same framed card with the text below the map, so that nothing moves between them. Below the number of a
 new map, a stacked bar and a legend give its shares of water, forest and land (`MapSharesLegend`): every share has a

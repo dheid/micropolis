@@ -88,6 +88,7 @@ import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
+import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.persistence.CityReader;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.photo.PhotoSaving;
@@ -422,7 +423,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new TutorialCities(
             cities,
             files::mayDiscard,
-            city -> files.started(city, Optional.empty()),
+            city -> files.started(city, CityOrigin.unnamed()),
             tutorial,
             map.getState().getView(),
             map.getState()::takeFocus);

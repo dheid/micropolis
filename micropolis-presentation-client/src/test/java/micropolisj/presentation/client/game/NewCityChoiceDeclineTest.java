@@ -32,7 +32,7 @@ class NewCityChoiceDeclineTest {
 
   @Test
   void foundingACityAtTheFirstStartDeclinesTheTutorial() {
-    window.open(/* firstStart= */ true).play(window.getCity());
+    window.open(/* firstStart= */ true).play(window.getCity(), "Lakeview");
 
     assertThat(isNew()).isFalse();
   }
@@ -55,7 +55,7 @@ class NewCityChoiceDeclineTest {
 
   @Test
   void foundingACityFromARunningGameDeclinesNothing() {
-    window.open(/* firstStart= */ false).play(window.getCity());
+    window.open(/* firstStart= */ false).play(window.getCity(), "Lakeview");
 
     assertThat(isNew()).isTrue();
   }

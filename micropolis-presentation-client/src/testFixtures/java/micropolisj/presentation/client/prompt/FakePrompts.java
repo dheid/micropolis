@@ -33,6 +33,9 @@ public class FakePrompts implements UserPrompts {
   /** Runs while the dialog of an unexpected error is open, once. */
   @Setter private Runnable whileShown = () -> {};
 
+  /** The file names filled in when the player was asked where to save. */
+  private final List<String> proposed = new ArrayList<>();
+
   private final List<String> details = new ArrayList<>();
   private final List<String> shown = new ArrayList<>();
   private final List<String> errors = new ArrayList<>();
@@ -45,7 +48,8 @@ public class FakePrompts implements UserPrompts {
   }
 
   @Override
-  public CompletionStage<Optional<File>> chooseCityToSave() {
+  public CompletionStage<Optional<File>> chooseCityToSave(String proposedFile) {
+    proposed.add(proposedFile);
     return answered.thenApply(ignored -> fileToSave);
   }
 

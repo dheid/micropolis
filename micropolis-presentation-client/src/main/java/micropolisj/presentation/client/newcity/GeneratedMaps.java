@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.newcity;
 
-import java.util.function.Consumer;
+import java.util.Locale;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
@@ -14,7 +15,9 @@ import micropolisj.gameplay.setting.GameMode;
 public final class GeneratedMaps implements Supplier<NewMap> {
   private final Supplier<City> cities;
   private final Supplier<GameMode> mode;
-  private final Consumer<City> onPlay;
+
+  /** Plays the city under its generated name. */
+  private final BiConsumer<City, String> onPlay;
 
   @Override
   public NewMap get() {
@@ -28,6 +31,6 @@ public final class GeneratedMaps implements Supplier<NewMap> {
     city.getSettings().setMode(mode.get());
     city.getSettings().setGameLevel(level);
     city.getBudget().setTotalFunds(GameLevel.getStartingFunds(level));
-    onPlay.accept(city);
+    onPlay.accept(city, CityNames.forMap(city.getCityMap(), Locale.getDefault()));
   }
 }

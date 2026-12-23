@@ -166,7 +166,11 @@ class DialogShotsTest {
   @Test
   fun drawsTheNewCityChoice() {
     val chooser =
-      NewCityChooser(GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, {}), 0, true) {}
+      NewCityChooser(
+        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }),
+        0,
+        true,
+      ) {}
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
 
