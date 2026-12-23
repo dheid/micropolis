@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.7.0](https://github.com/dheid/micropolis/compare/v3.6.0...v3.7.0) (2026-12-23)
+
+
+### Features
+
+* add the buildings of the modern mode ([#1454](https://github.com/dheid/micropolis/issues/1454)) ([f1782e9](https://github.com/dheid/micropolis/commit/f1782e9b867a034de030d9d61ea2942411fa3040))
+* give the modern mode its own pictures ([#1464](https://github.com/dheid/micropolis/issues/1464)) ([a8cfd67](https://github.com/dheid/micropolis/commit/a8cfd67eb76b27ce7c33ab3a8233b82784a57706))
+* keep ships, trains and aircraft on a steady course ([#1444](https://github.com/dheid/micropolis/issues/1444)) ([e888c8f](https://github.com/dheid/micropolis/commit/e888c8fd7a91f906500e8c5981218e7a002e957f))
+* let people walk to train stations ([#1456](https://github.com/dheid/micropolis/issues/1456)) ([cbe709e](https://github.com/dheid/micropolis/commit/cbe709eeedeedcf391a499522d79fa4fa5719e4c))
+* more believable movement of vehicles, monster and tornado ([#1437](https://github.com/dheid/micropolis/issues/1437)) ([ba9ed97](https://github.com/dheid/micropolis/commit/ba9ed97e48458a66f2060abe7b3e96c7c7ef5075))
+* present the new graphics on the start page ([#1467](https://github.com/dheid/micropolis/issues/1467)) ([f4b0ba3](https://github.com/dheid/micropolis/commit/f4b0ba3acf086003f5ca22c17e7504387f581827))
+* switch the light of the map from the status bar ([#1438](https://github.com/dheid/micropolis/issues/1438)) ([ad5c630](https://github.com/dheid/micropolis/commit/ad5c63053dafddfeb345f3af366b94c5f26f1f20))
+* zoom the map in three levels further ([#1466](https://github.com/dheid/micropolis/issues/1466)) ([1358d05](https://github.com/dheid/micropolis/commit/1358d050132f878c53d5bd936503173c5b0c4f89))
+
+
+### Bug Fixes
+
+* do not freeze the game when a problem is reported ([#1451](https://github.com/dheid/micropolis/issues/1451)) ([6bce18b](https://github.com/dheid/micropolis/commit/6bce18b0390e50ae3ec38f72501e29d9806caf09))
+* draw clear mini maps and map previews ([#1440](https://github.com/dheid/micropolis/issues/1440)) ([edda911](https://github.com/dheid/micropolis/commit/edda911f2cbf529b99a0a6c4656974b543e4472b))
+* keep the settings dialog whole and at one size ([#1465](https://github.com/dheid/micropolis/issues/1465)) ([6afc079](https://github.com/dheid/micropolis/commit/6afc079c5f9f9bb2c59d81a1aa63f826a770783f))
+* send the helicopter to the traffic jam ([#1445](https://github.com/dheid/micropolis/issues/1445)) ([07112ca](https://github.com/dheid/micropolis/commit/07112ca02a155f074eff28f05274896c38dc522e))
+* stop radar smoke and light modern buildings at night ([#1459](https://github.com/dheid/micropolis/issues/1459)) ([af379e5](https://github.com/dheid/micropolis/commit/af379e5eee6d889ac6a1676b2c2fa1bdebb2957e))
+* update vulnerable domutils of the website ([#1453](https://github.com/dheid/micropolis/issues/1453)) ([c8d1caa](https://github.com/dheid/micropolis/commit/c8d1caaee39a392743377d3ae9c01b8a0e873187))
+
+
+### Performance Improvements
+
+* draw the large map with fewer frames and less work ([#1446](https://github.com/dheid/micropolis/issues/1446)) ([ca8a426](https://github.com/dheid/micropolis/commit/ca8a426c6b944a0875fcf6e4d16e066fe2ffa6d6))
+* guide trip routes by a distance field, forecast in parallel ([#1448](https://github.com/dheid/micropolis/issues/1448)) ([7ef7015](https://github.com/dheid/micropolis/commit/7ef7015459fdcfe3105804c569b226fa0d57286e))
+* keep resting map layers as textures and merge the light passes ([#1447](https://github.com/dheid/micropolis/issues/1447)) ([88f6829](https://github.com/dheid/micropolis/commit/88f68294a3c7d70b7548c72a01e225b40b049ac7))
+* skip repeated weekly walks, sweep playtests over many seeds ([#1457](https://github.com/dheid/micropolis/issues/1457)) ([9141370](https://github.com/dheid/micropolis/commit/9141370f4368e60941579122429bf667e32b8956))
+
 ## [3.6.0](https://github.com/dheid/micropolis/compare/v3.5.0...v3.6.0) (2026-12-22)
 
 
