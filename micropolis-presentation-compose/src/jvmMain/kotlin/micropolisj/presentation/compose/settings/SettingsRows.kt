@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,6 +33,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.focus.focusRing
@@ -217,15 +220,8 @@ internal fun <T> DropdownRow(
 @Composable
 private fun LabeledRow(label: String, hint: String?, control: @Composable () -> Unit) {
   Column(Modifier.fillMaxWidth()) {
-    Row(
-      Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        label,
-        Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m),
-        style = MicropolisTheme.type.label,
-      )
+    BesideOrBelow(Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT)) {
+      Text(label, style = MicropolisTheme.type.label)
       control()
     }
     if (hint != null) {
@@ -234,6 +230,37 @@ private fun LabeledRow(label: String, hint: String?, control: @Composable () -> 
         Modifier.fillMaxWidth().padding(bottom = MicropolisTheme.spacing.xs),
         style = MicropolisTheme.type.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+/**
+ * The label and the control that [content] places in this order: side by side, or the control below
+ * the label where a wide control leaves less room than the longest word of the label needs, because
+ * the label would break within its words or vanish. The control stays at the right in both cases,
+ * so that the controls of a section line up.
+ */
+@Composable
+private fun BesideOrBelow(modifier: Modifier, content: @Composable () -> Unit) {
+  val gap = MicropolisTheme.spacing.m
+  val lineGap = MicropolisTheme.spacing.xs
+  Layout(content, modifier) { (label, control), constraints ->
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val controlBox = control.measure(loose)
+    val room = constraints.maxWidth - controlBox.width - gap.roundToPx()
+    val beside = label.minIntrinsicWidth(Constraints.Infinity) <= room
+    val labelBox = label.measure(if (beside) loose.copy(maxWidth = room) else loose)
+    val controlTop = if (beside) 0 else labelBox.height + lineGap.roundToPx()
+    val needed =
+      if (beside) maxOf(labelBox.height, controlBox.height) else controlTop + controlBox.height
+    val height = constraints.constrainHeight(needed)
+    layout(constraints.maxWidth, height) {
+      val labelTop = if (beside) (height - labelBox.height) / 2 else 0
+      labelBox.placeRelative(0, labelTop)
+      controlBox.placeRelative(
+        constraints.maxWidth - controlBox.width,
+        if (beside) (height - controlBox.height) / 2 else controlTop,
       )
     }
   }
