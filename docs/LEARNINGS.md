@@ -389,8 +389,8 @@ a general rule, and delete it once it is fixed or no longer true.
   draw small sections in several tests.
 - 2026-12-23 – `MapFilm` redraws a moved sprite only after `MapListener.spriteMoved`, and `MonsterSteps` follows one
   route for all monsters, so two test monsters cancel each other's dust – use one, and report its move.
-- 2026-12-23 – The heat haze slants everything within two tiles above a fire and the walls of the power plants, which
-  looks like a drawing error in a still picture – switch the effect off before judging the drawing.
+- 2026-12-23 – The heat haze slants everything within two tiles above a fire or a power plant, which looks like a
+  drawing error in a still picture – switch the effect off before judging the drawing.
 - 2026-12-23 – A focus ring shows in a Compose test only if `LocalShowsFocusRing` is provided inside
   `MicropolisTheme`, because the theme sets it.
 - 2026-12-23 – Compare an effect that moves pixels between picture sets of 16 and 32 pixels by the mean of 2 × 2

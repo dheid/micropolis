@@ -34,7 +34,7 @@ class HeatPictureTest {
 
   @Test
   fun `counts the hot tiles of the city at the start`() {
-    // the coal power plant of the city is a tile of 4 by 4
+    // the top row of the coal power plant of the city
     assertThat(layer.heat.hot).isEqualTo(PLANT_TILES)
   }
 
@@ -46,7 +46,7 @@ class HeatPictureTest {
   }
 
   @Test
-  fun `sets the pixel of a power plant to its heat`() {
+  fun `sets the pixel of the top row of a power plant to its heat`() {
     assertThat(heatAt(PLANT_X, PLANT_Y)).isEqualTo(HeatHaze.PLANT_HEAT)
   }
 
@@ -109,10 +109,10 @@ class HeatPictureTest {
   }
 
   private companion object {
-    const val PLANT_TILES = 16
+    const val PLANT_TILES = 4
 
-    // the plant was built with its center at 20, 24
+    // the plant was built with its center at 20, 24, a row below its top row
     const val PLANT_X = 20
-    const val PLANT_Y = 24
+    const val PLANT_Y = 23
   }
 }

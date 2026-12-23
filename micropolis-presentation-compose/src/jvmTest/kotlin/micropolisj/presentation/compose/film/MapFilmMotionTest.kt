@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.film
 
+import micropolisj.presentation.client.maplook.effect.HeatHaze
 import micropolisj.presentation.client.setting.MapEffect
 import micropolisj.presentation.compose.map.builtCity
 import org.assertj.core.api.Assertions.assertThat
@@ -11,7 +12,14 @@ private const val LAST_FRAMES = 10
 /** What moves in a film follows the time of the film, however long the computer draws a frame. */
 class MapFilmMotionTest {
   private val city = builtCity().mapSource
-  private val haze = shotOf(setOf(MapEffect.HEAT_HAZE), framesPerSecond = FEW_FRAMES_PER_SECOND)
+
+  /** The air above the roof of the power plant. */
+  private val haze =
+    shotOf(
+      setOf(MapEffect.HEAT_HAZE),
+      row = PLANT_ROW - HeatHaze.RISE_TILES,
+      framesPerSecond = FEW_FRAMES_PER_SECOND,
+    )
 
   @Test
   fun `shows the night look of a modern city`() {

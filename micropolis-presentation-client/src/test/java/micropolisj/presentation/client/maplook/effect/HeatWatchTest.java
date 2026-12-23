@@ -31,8 +31,8 @@ class HeatWatchTest {
   }
 
   @Test
-  void seesTheHazeOfAPowerPlantInView() {
-    map.set(5, 5, TileConstants.POWERPLANT);
+  void seesTheHazeOfThePowerPlantWhoseTopRowIsInView() {
+    map.set(5, 5, TileConstants.POWERPLANT - 4);
 
     assertThat(HeatWatch.isHazeInView(map, view)).isTrue();
   }

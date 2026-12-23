@@ -99,8 +99,9 @@ internal const val RADIATION_SHADER =
  * own place and at four places down to `rise` tiles below it, weakening with the distance, and
  * takes the largest. It then reads the picture from a place shifted sideways by a sine of its
  * height and of `time` (a ripple lasts `period` milliseconds, a wave is `wave` tiles high), by at
- * most `shift` of a tile `tile` pixels large at full heat. It only moves pixels and never changes a
- * color. Numbers: `HeatHaze` of the client.
+ * most `shift` of a tile `tile` pixels large at full heat. A tile that is warm but no fire is a
+ * building and stays as it is; only the air above it bends. It only moves pixels and never changes
+ * a color. Numbers: `HeatHaze` of the client.
  */
 internal const val HEAT_HAZE_EFFECT =
   """
@@ -116,6 +117,10 @@ internal const val HEAT_HAZE_EFFECT =
   const float TURN = 6.2831853;
 
   half4 main(float2 position) {
+    float own = heat.eval(position).a;
+    if (own > 0.0 && own < 1.0) {
+      return content.eval(position);
+    }
     float warmth = 0.0;
     for (int step = 0; step < 4; step++) {
       float share = float(step) / 3.0;

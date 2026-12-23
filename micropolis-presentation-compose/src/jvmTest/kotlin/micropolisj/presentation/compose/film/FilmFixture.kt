@@ -27,10 +27,11 @@ internal fun shotOf(
   effects: Set<EffectSwitch> = emptySet(),
   mode: GameMode = GameMode.MODERN,
   column: Int = PLANT_COLUMN,
+  row: Int = PLANT_ROW,
   framesPerSecond: Int = FRAMES_PER_SECOND,
 ): FilmShot =
   FilmShot(
-    MapSection(column, PLANT_ROW, TILES, TILES, TILE),
+    MapSection(column, row, TILES, TILES, TILE),
     effects,
     mode,
     framesPerSecond,

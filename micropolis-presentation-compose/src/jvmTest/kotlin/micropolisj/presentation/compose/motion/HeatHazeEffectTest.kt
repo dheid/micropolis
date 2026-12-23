@@ -31,9 +31,9 @@ private const val HALF_RIPPLE = HeatHaze.RIPPLE_MILLIS / 2
 
 /** The heat haze bends the picture over the places in the heat picture, and only above them. */
 class HeatHazeEffectTest {
-  private fun heatOf(vararg hot: Pair<Int, Int>): Image {
+  private fun heatOf(vararg hot: Pair<Int, Int>, heat: Int = HeatHaze.MAX_HEAT): Image {
     val bytes = ByteArray(TILES * TILES)
-    hot.forEach { (x, y) -> bytes[y * TILES + x] = HeatHaze.MAX_HEAT.toByte() }
+    hot.forEach { (x, y) -> bytes[y * TILES + x] = heat.toByte() }
     return Image.makeRaster(
       ImageInfo(TILES, TILES, ColorType.ALPHA_8, ColorAlphaType.PREMUL),
       bytes,
@@ -85,6 +85,23 @@ class HeatHazeEffectTest {
 
     assertThat(bent.rows(fireRows.first, fireRows.last + 1))
       .isNotEqualTo(plain.rows(fireRows.first, fireRows.last + 1))
+  }
+
+  @Test
+  fun `leaves the walls of a power plant straight`() {
+    val plant = heatOf(FIRE_X to FIRE_Y, heat = HeatHaze.PLANT_HEAT)
+    val plantRows = FIRE_Y * TILE.toInt() until (FIRE_Y + 1) * TILE.toInt()
+
+    assertThat(halves(hazeOf(plant, 0)).rows(plantRows.first, plantRows.last + 1))
+      .isEqualTo(plain.rows(plantRows.first, plantRows.last + 1))
+  }
+
+  @Test
+  fun `bends the picture one tile above a power plant`() {
+    val plant = heatOf(FIRE_X to FIRE_Y, heat = HeatHaze.PLANT_HEAT)
+
+    assertThat(halves(hazeOf(plant, 0)).rows(rowsAboveFire.first, rowsAboveFire.last + 1))
+      .isNotEqualTo(plain.rows(rowsAboveFire.first, rowsAboveFire.last + 1))
   }
 
   @Test
