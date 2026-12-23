@@ -126,6 +126,8 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 - [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
 - [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass and drums.
+- [`bending.py`](../tools/music/bending.py): players of the soundfont who bend their notes, the saxophone and the fretless
+  bass, for the pieces of the classic mode.
 - [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
   ([rule](MUSIC_DIRECTION.md#machines)).
 - [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.

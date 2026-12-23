@@ -10,6 +10,8 @@ class Message:
     velocity: int
     pitch: int
     program: int
+    control: int
+    value: int
     @property
     def is_meta(self) -> bool: ...
     def __init__(self, kind: str, /, **arguments: int) -> None: ...
