@@ -229,6 +229,9 @@ micropolisj
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
+    │   ├── hint          Hints: explains a situation the first time it happens (Hint, also the table of the lessons of the tutorial that explain it themselves), from the census and the messages of the city in play, whose parts it is given (WatchedCity)
+    │   ├── tutorial      Tutorial: the running lesson (Lesson, LessonStep: data with text keys and StepConditions), its current step (ShownStep) and why it ended (TutorialEnd); TutorialReports tells it the moves, zooms, queries, tool actions and opened evaluations of the player, without those the game makes itself (GameMoves); it watches the parts of a city (LessonCity), completes steps after tool actions and with the census, has no timer and lets the city go at the end
+    │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
     │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
     │   ├── audio         CitySounds, SoundFiles: which sound plays when; a front end plays it through SoundOutput
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText

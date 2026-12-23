@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.game;
 
+import java.util.concurrent.CompletionStage;
+
 /** The windows that menu items open or close. */
 public interface MenuWindows {
   void newCity();
@@ -15,6 +17,8 @@ public interface MenuWindows {
   void checkForUpdates();
 
   void manual();
+
+  CompletionStage<Boolean> tutorial(String lessonKey);
 
   void reportProblem();
 

@@ -37,6 +37,9 @@ const manual = (path) => manualPath(lang, path);
     Later, <kbd>Ctrl</kbd>+<kbd>N</kbd> or <em>Game → New City…</em> does the same.
   </p>
   <p>
+    New to the game? Choose <em>Tutorial</em> in the welcome window and press <em>Start Tutorial</em>; at the very first start it is already chosen. In about ten minutes you build a small town step by step, on a fresh map in the modern mode, and you keep the city afterwards. While the lesson runs the map shows all visual effects; your own settings come back when it ends, and reduced motion and battery saving still apply. Three more lessons follow, each in a town of its own: <em>Money</em>, <em>Safety</em> and <em>Pollution and Traffic</em>. Take them in any order, from the list in the welcome window or under <em>Help → Tutorial</em>, where <em>Getting Started</em> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>) starts the first one again at any time.
+  </p>
+  <p>
     The city has no name until you save it: the name of the file becomes the name in the window title.
     The difficulty is chosen under <em>Options → Difficulty</em> (and in the settings); it sets the money you start with and how
     generous the economy is.
@@ -77,7 +80,7 @@ const manual = (path) => manualPath(lang, path);
     </li>
     <li>
       <ToolIcon tool="roads" /><strong>Lay roads</strong> (10 per tile) along the zones, drag to draw a line. People and goods
-      travel on roads.
+      travel on roads. A zone that no road or rail touches does not grow, so let the roads lead from the homes to shops and industry.
     </li>
     <li>
       <strong>Let time run.</strong> The speed buttons are at the right end of the status bar. Watch the demand indicator at the top:
@@ -123,6 +126,7 @@ const manual = (path) => manualPath(lang, path);
     <em>Game → Settings…</em> (<kbd>Ctrl</kbd>+<kbd>,</kbd>) holds sound, smooth scaling, turning off shaking and blinking,
     difficulty, the color theme (light, dark or high contrast), zoom, interface size and language. The Options menu also switches <em>Auto Budget</em>, <em>Auto Bulldoze</em>, <em>Auto Goto</em> and <em>Disasters</em> on and off. The game remembers your choices.
     The interface size and the language apply after a restart.
+    In a modern city, <em>First-Time Hints</em> explain what happens for the first time, such as a zone without power. They are off at first if you have played before; <em>Show Hints Again</em> brings back the ones you have read.
   </p>
 
   <h2 id="the-goal">The goal</h2>

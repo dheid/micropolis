@@ -18,7 +18,9 @@ public final class MiniMapModel {
   /** One pixel of the small map, as the city center was marked there. */
   private static final double MAP_PIXEL = 1.0 / MiniMapScene.TILE_SIZE;
 
-  private final MiniMapViewport viewport;
+  /** The main map, which the small map frames and moves. */
+  @Getter private final MiniMapViewport viewport;
+
   private final List<Runnable> listeners = new ArrayList<>();
   private final MapListener recentering = new CityRecentering(this::centerOnCityCenter);
   @Getter private MapSource city;
@@ -96,7 +98,7 @@ public final class MiniMapModel {
   }
 
   private void centerOnCityCenter() {
-    centerOn(
+    viewport.showPlace(
         city.overlays().center().getCenterX() + MAP_PIXEL,
         city.overlays().center().getCenterY() + MAP_PIXEL);
   }

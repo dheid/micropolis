@@ -29,7 +29,9 @@ import micropolisj.presentation.compose.about.showAboutDialog
 import micropolisj.presentation.compose.budget.showBudgetDialog
 import micropolisj.presentation.compose.chooseSampleCity
 import micropolisj.presentation.compose.chooseScenario
+import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
+import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.prompt.askPrompt
 import micropolisj.presentation.compose.settings.showSettingsDialog
@@ -173,6 +175,11 @@ class DialogShotsTest {
         chooser,
         true,
         actions,
+        NewCityTutorial(
+          false,
+          listOf(NewCityLesson("tutorial.money", false, { City(Random(SEED)).mapSource }) {}),
+          0,
+        ),
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },

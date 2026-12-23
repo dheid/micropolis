@@ -25,8 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,41 @@ internal fun SwitchRow(
     Label(guiText(key), hintKey?.let { guiText(it) }, Modifier.weight(1f))
     Spacer(Modifier.width(MicropolisTheme.spacing.m))
     Switch(checked, onCheckedChange = null, enabled = enabled)
+  }
+}
+
+/**
+ * Something the player can ask for: a button at the right, and at the left what it will do once it
+ * was pressed, which a screen reader says at once. The button stays, so that it keeps the focus.
+ */
+@Composable
+internal fun ActionRow(key: String, pending: String?, onClick: () -> Unit) {
+  Row(
+    Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+      Modifier.weight(1f).padding(end = MicropolisTheme.spacing.m).semantics {
+        liveRegion = LiveRegionMode.Polite
+      }
+    ) {
+      if (pending != null) {
+        Text(
+          pending,
+          style = MicropolisTheme.type.caption,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    OutlinedButton(
+      onClick,
+      Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
+        .heightIn(min = MicropolisTheme.sizes.control)
+        .focusRing(),
+      shape = MicropolisTheme.shapes.control,
+    ) {
+      Text(guiText(key), style = MicropolisTheme.type.label)
+    }
   }
 }
 

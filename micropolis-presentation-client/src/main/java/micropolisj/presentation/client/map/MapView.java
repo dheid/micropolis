@@ -2,8 +2,8 @@ package micropolisj.presentation.client.map;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.presentation.client.chalk.ChalkPoint;
@@ -15,7 +15,8 @@ import micropolisj.presentation.client.pie.PieArea;
  * than the view is shown from its top left corner.
  */
 public final class MapView implements PieArea, ViewMover {
-  private final List<Runnable> listeners = new ArrayList<>();
+  // a listener may leave while it is told
+  private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
   @Getter private int columns;
   @Getter private int rows;
   @Getter private int tileSize;
@@ -23,6 +24,9 @@ public final class MapView implements PieArea, ViewMover {
   @Getter private int originY;
   @Getter private int width;
   @Getter private int height;
+
+  /** Which of the moves of this view are the game's own. */
+  @Getter private final GameMoves gameMoves = new GameMoves();
 
   /** A view of a map of {@code columns} by {@code rows} tiles, not yet laid out. */
   public MapView(int columns, int rows, int tileSize) {

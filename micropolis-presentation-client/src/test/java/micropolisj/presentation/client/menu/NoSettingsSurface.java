@@ -40,4 +40,9 @@ final class NoSettingsSurface implements SettingsSurface {
   public void showEffectsChosen() {
     // nothing is shown
   }
+
+  @Override
+  public void showLightChosen() {
+    // nothing is shown
+  }
 }

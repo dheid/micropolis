@@ -36,8 +36,9 @@ private val AROUND_SECTIONS = 116.dp
  * the right. It shows and edits a copy of [options]; nothing leaves it until the player chooses
  * Save, which hands the edited options to [onSave] and then calls [onCancel] to close the dialog,
  * as Cancel and Escape do. The switch of an effect works while the mode it belongs to is that of
- * the city shown now, [cityMode], or that of new cities. Reset only shows the defaults. The save
- * button has the focus, so that Enter saves.
+ * the city shown now, [cityMode], or that of new cities. Reset only shows the defaults. Save calls
+ * [onShowHintsAgain] before [onSave] if the player asked for it. The save button has the focus, so
+ * that Enter saves.
  */
 @Composable
 public fun SettingsContent(
@@ -45,11 +46,13 @@ public fun SettingsContent(
   onSave: (GameOptions) -> Unit,
   onCancel: () -> Unit,
   cityMode: GameMode = GameMode.CLASSIC,
+  onShowHintsAgain: () -> Unit = {},
 ) {
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
   var section by remember { mutableStateOf(SettingsSection.GAME) }
   val effectQuery = remember { EffectQuery() }
+  val hintsAgain = remember { HintsAgain() }
   val change = { edit: SettingsModel.() -> Unit ->
     model.edit()
     shown = model.options
@@ -80,6 +83,9 @@ public fun SettingsContent(
         DialogButtons(
           primary =
             DialogAction(save) {
+              if (hintsAgain.wanted) {
+                onShowHintsAgain()
+              }
               onSave(shown)
               onCancel()
             },
@@ -112,6 +118,7 @@ public fun SettingsContent(
                   model.isSmoothScaling,
                   modes = setOf(cityMode, shown.newCityMode()),
                   effectQuery,
+                  hintsAgain,
                   change,
                 )
               }

@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.menu;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
@@ -39,6 +38,7 @@ public final class MainMenu {
   private final ToolOutcome strokes;
   private final MenuState state;
   private final MenuCommands commands;
+  private final HelpMenu help;
 
   @SuppressWarnings("PMD.ExcessiveParameterList") // the collaborators that the items call
   public MainMenu(
@@ -60,6 +60,7 @@ public final class MainMenu {
     this.state = state;
     this.commands = commands;
     actions = new MenuActions(game, preferences, windows, recent, state);
+    help = new HelpMenu(commands, state, actions, windows);
   }
 
   /** The menus as they are now. */
@@ -73,7 +74,7 @@ public final class MainMenu {
     menus.add(new ViewMenu(commands, state, actions, zoom).build());
     menus.add(new OptionsMenu(commands, state, actions).build());
     menus.add(disastersMenu());
-    menus.add(helpMenu());
+    menus.add(help.build());
     return menus;
   }
 
@@ -102,7 +103,7 @@ public final class MainMenu {
                 "menu.game.samples", () -> files.getSamples().load(), /* enabled= */ true),
             commands.asking(
                 "menu.game.scenarios", () -> files.getScenarios().load(), /* enabled= */ true),
-            recentCitiesMenu(),
+            new RecentCitiesMenu(commands, state, actions, files).build(),
             new MenuSeparator(),
             commands.asking("menu.game.save", files::save, /* enabled= */ true),
             commands.asking("menu.game.save_as", files::saveAs, /* enabled= */ true),
@@ -118,33 +119,6 @@ public final class MainMenu {
             commands.plain("menu.game.settings", actions.get("menu.game.settings")),
             new MenuSeparator(),
             commands.plain("menu.game.quit", actions.get("menu.game.quit"))));
-  }
-
-  private MenuGroup recentCitiesMenu() {
-    List<MenuEntry> entries = new ArrayList<>();
-    List<String> recent = state.getRecentCities();
-    for (int index = 0; index < recent.size(); index++) {
-      entries.add(recentCity(index, recent.get(index)));
-    }
-    if (entries.isEmpty()) {
-      entries.add(MenuCommands.placeholder("menu.game.recent_cities_none"));
-    } else {
-      entries.add(new MenuSeparator());
-      entries.add(
-          commands.plain(
-              "menu.game.recent_cities_clear", actions.get("menu.game.recent_cities_clear")));
-    }
-    return MenuCommands.group("menu.game.recent_cities", entries);
-  }
-
-  /** Opens the city by Ctrl and its number, the tenth by Ctrl+0. */
-  private MenuEntry recentCity(int index, String path) {
-    File file = new File(path);
-    return commands.named(
-        "menu.game.recent_cities",
-        file.getName(),
-        MenuCommands.shortcut("menu.game.recent_cities." + (index + 1)),
-        () -> files.openRecent(file));
   }
 
   private MenuGroup editMenu() {
@@ -165,17 +139,5 @@ public final class MainMenu {
               /* enabled= */ true));
     }
     return MenuCommands.group("menu.disasters", entries);
-  }
-
-  private MenuGroup helpMenu() {
-    List<MenuEntry> entries = new ArrayList<>();
-    entries.add(commands.plain("menu.help.manual", actions.get("menu.help.manual")));
-    entries.add(commands.plain("menu.help.updates", actions.get("menu.help.updates")));
-    entries.add(commands.plain("menu.help.report", actions.get("menu.help.report")));
-    if (state.isSecretsOffered()) {
-      entries.add(commands.plain("menu.help.secrets", actions.get("menu.help.secrets")));
-    }
-    entries.add(commands.plain("menu.help.about", actions.get("menu.help.about")));
-    return MenuCommands.group("menu.help", entries);
   }
 }

@@ -10,7 +10,8 @@ final class PreferencesFixture {
   static SettingsActions preferencesOf(GameFixture game) {
     return new SettingsActions(
         game.getSettings(),
-        new SwingSettingsSurface(() -> game.city().getSettings(), game.getMap(), game.getZoom()),
+        new SwingSettingsSurface(
+            () -> game.city().getSettings(), game.getMap(), game.getZoom(), () -> {}),
         () -> {});
   }
 }

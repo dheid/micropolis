@@ -44,7 +44,9 @@ class NewCityChoiceContinueTest {
           files,
           prompts,
           () -> completedStage(Optional.empty()),
-          () -> closed.add("closed"));
+          TutorialWindow.noLesson(),
+          () -> closed.add("closed"),
+          /* firstStart= */ false);
 
   private CityFiles filesWithCity(City shown) {
     CityHost host = new HostShowing(shown);

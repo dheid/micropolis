@@ -5,6 +5,7 @@ import micropolisj.presentation.client.keys.MapDragKey
 import micropolisj.presentation.client.layout.FoldingPart
 import micropolisj.presentation.client.menu.MainMenu
 import micropolisj.presentation.client.photo.PhotoMode
+import micropolisj.presentation.client.tutorial.Tutorial
 import micropolisj.presentation.compose.demand.DemandGaugePanel
 import micropolisj.presentation.compose.graph.GraphPanel
 import micropolisj.presentation.compose.map.CityMapPanel
@@ -17,18 +18,20 @@ import micropolisj.presentation.compose.tools.ToolPalettePanel
  * it, the [tools] left of the [map], the [graphs] below it, folded at first, and the [side] panel
  * on the right. Each part draws in its own theme and interface size (`Appearance`). The [keys]
  * react to the keys of the window, the Space key held over the map ([drag]) drags it, the [menu] is
- * its menu bar.
+ * its menu bar. The [tutorial] shows its step on the map and marks a tool. A window may read the
+ * [map], the [menu] and the [tutorial].
  */
 public class GameWindowParts(
   internal val demand: DemandGaugePanel,
   internal val status: StatusBar,
   internal val tools: ToolPalettePanel,
-  internal val map: CityMapPanel,
+  public val map: CityMapPanel,
   internal val graphs: GraphPanel,
   internal val side: SidePanel,
   internal val keys: GameKeys,
   internal val drag: MapDragKey,
-  internal val menu: MainMenu,
+  public val menu: MainMenu,
+  public val tutorial: Tutorial,
 ) {
   internal val toolsFold: FoldingPart = side.views.tools
   internal val graphsFold: FoldingPart = side.views.graphs

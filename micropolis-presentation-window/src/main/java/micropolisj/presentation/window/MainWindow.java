@@ -16,7 +16,6 @@ import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
-import static micropolisj.presentation.compose.budget.BudgetDialogKt.showBudgetDialog;
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.rules.RulesDialogKt.showRulesDialog;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
@@ -53,6 +52,7 @@ import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
+import micropolisj.presentation.client.hint.Hints;
 import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.history.TimeTravelRestore;
 import micropolisj.presentation.client.keys.ContentKeys;
@@ -105,6 +105,7 @@ import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
+import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.LastCity;
 import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.setting.RecentCities;
@@ -120,6 +121,12 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
+import micropolisj.presentation.client.tutorial.LessonEffects;
+import micropolisj.presentation.client.tutorial.LessonRecorder;
+import micropolisj.presentation.client.tutorial.Tutorial;
+import micropolisj.presentation.client.tutorial.TutorialCities;
+import micropolisj.presentation.client.tutorial.TutorialReports;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
@@ -184,12 +191,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final MainMenu menu;
   private final WindowPlacement placement;
   private final CityViews views;
+  private final Tutorial tutorial = new Tutorial();
   private final Secrets secrets;
   private final SecretFinder secretFinder;
   private final Autosave autosave;
   private final PlayedHistory history;
   private final PlayedCity played;
   private final NewCityDialog newCity;
+  private final TutorialCities tutorials;
+  private final LessonEffects lessonEffects;
   private final TileAnimation tileAnimation = new TileAnimation();
   private final ShownSwitches switches;
   private final SessionRecord session = new SessionRecord(InstantSource.system());
@@ -253,7 +263,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             notificationBoard,
             messages,
             status,
-            tileAnimation);
+            tileAnimation,
+            tutorial,
+            Hints.watching(
+                settings, notificationBoard, messages, tutorial, CityViews.watched(first)));
     language =
         new ShownLanguage(
             application::showLanguage,
@@ -313,7 +326,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
             () -> getPlayed().getCityMap(),
-            toolFeedback(changes),
+            TutorialReports.following(toolFeedback(changes), views.tutorial()),
             session.getActions()::note,
             stroke ->
                 new DemolitionCheck(this::getPlayed)
@@ -346,10 +359,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             message -> messages.appendCityMessage(message, null),
             destructionPrompts);
     verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
+    lessonEffects = LessonEffects.follow(tutorial, settings::getOptions, this::showEffects);
     preferences =
         new SettingsActions(
             settings,
-            new SwingSettingsSurface(() -> getPlayed().getSettings(), map.getState(), zoom),
+            new SwingSettingsSurface(
+                () -> getPlayed().getSettings(), map.getState(), zoom, lessonEffects::lightChosen),
             this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
     files =
@@ -398,11 +413,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     statusBar =
         new StatusBar(
             status,
-            () -> errors.guard(() -> actions.viewBudget(this::showBudgetWindow)),
+            () -> errors.guard(() -> actions.viewBudget(budgetWindow()::view)),
             speed -> errors.guard(() -> chooseSpeed(speed)),
             light -> errors.guard(() -> preferences.chooseLight(light)),
             currentTheme(),
             interfaceZoom);
+    tutorials =
+        new TutorialCities(
+            cities,
+            files::mayDiscard,
+            city -> files.started(city, Optional.empty()),
+            tutorial,
+            map.getState().getView(),
+            map.getState()::takeFocus);
     newCity =
         new NewCityDialog(
             dialogs,
@@ -412,16 +435,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             preferences,
             interfaceZoom,
             application.getTitleScreen(),
-            saving::isActive);
+            saving::isActive,
+            tutorials);
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
-    placeWindow();
 
     // start things up
     played.start();
     views.showStatus(first);
     reloadOptions();
     simulation.start();
-    files.markSaved();
     buildLayout(errors);
   }
 
@@ -452,6 +474,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    files.markSaved();
+    placeWindow();
+    LessonRecorder.follow(tutorial, settings.getLessons(), menuState::showFinishedLessons);
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
@@ -466,9 +491,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     controls.connect(drag::isHeld, errors::guard);
     application.layOut(
         new GameWindowParts(
-            demandGauge, statusBar, palette, map, graphs, sidePanel, keys, drag, menu),
+            demandGauge,
+            statusBar,
+            palette,
+            map,
+            graphs,
+            sidePanel,
+            keys,
+            drag,
+            menu,
+            views.tutorial()),
         windowEvents(keys, drag));
     PlayerViewReport.start(map.getState().getView(), playerView);
+    TutorialReports.watch(views.tutorial(), map.getState().getView(), sidePanel.getViews());
   }
 
   private static PolledPowerSource powerSource() {
@@ -629,12 +664,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     palette.offer(getPlayed().getSettings().getOptions()::has);
     notificationBoard.modeChanged();
     messages.textsChanged();
-    map.getState()
-        .getEffects()
-        .showOptions(
-            settings.getOptions().effectsOn(),
-            settings.getOptions().reducedMotion(),
-            getPlayed().getSettings().getOptions().mode());
+    showEffects();
     showAvailableRestores();
     switches.show(settings.getOptions());
     menuState.showOptions(
@@ -654,20 +684,27 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         map);
     saving.apply();
     status.showCityClassProgress(settings.getOptions().cityClassProgress());
-    status.showLight(
-        MapLight.chosenIn(settings.getOptions()),
-        getPlayed().getSettings().getOptions().mode() == GameMode.MODERN);
     idle.update();
   }
 
-  private void showBudgetWindow() {
-    simulation.pausedUntil(() ->
-        showBudgetDialog(
-            application.getDialogs(),
+  /** Shows the effects and the light of the map, which a lesson of the tutorial may decide on. */
+  private void showEffects() {
+    GameOptions shown = lessonEffects.shownIn(settings.getOptions());
+    GameMode mode = getPlayed().getSettings().getOptions().mode();
+    map.getState().getEffects().showOptions(shown.effectsOn(), shown.reducedMotion(), mode);
+    status.showLight(MapLight.chosenIn(shown), mode == GameMode.MODERN);
+  }
+
+  private BudgetWindow budgetWindow() {
+    return new BudgetWindow(
+        simulation,
+        application.getDialogs(),
+        () ->
             BudgetForm.from(
                 getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
-            preferences.currentTheme(),
-            interfaceZoom));
+        this::currentTheme,
+        interfaceZoom,
+        views.tutorial());
   }
 
   private CompletionStage<Unit> reportProblem(String stackTrace) {
@@ -707,7 +744,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void budgetDue() {
-        tools.whenIdle(MainWindow.this::showBudgetWindow);
+        tools.whenIdle(budgetWindow()::showDue);
       }
 
       @Override
@@ -775,6 +812,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       }
 
       @Override
+      public CompletionStage<Boolean> tutorial(String lessonKey) {
+        return tutorials.load(LessonCatalog.named(lessonKey));
+      }
+
+      @Override
       public void rules() {
         simulation.pausedUntil(() ->
             showRulesDialog(
@@ -808,7 +850,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void budget() {
-        actions.viewBudget(MainWindow.this::showBudgetWindow);
+        actions.viewBudget(budgetWindow()::view);
       }
 
       @Override

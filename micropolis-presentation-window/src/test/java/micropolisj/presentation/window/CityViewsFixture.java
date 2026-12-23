@@ -5,11 +5,15 @@ import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.hint.Hints;
 import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import org.jspecify.annotations.NullMarked;
@@ -21,10 +25,17 @@ final class CityViewsFixture {
 
   /** The views of a window, showing {@code city}. */
   static CityViews viewsOf(City city) {
+    return viewsOf(city, new UserSettings(new FakePreferenceStore()));
+  }
+
+  /** The views of a window of a player with the settings, showing {@code city}. */
+  static CityViews viewsOf(City city, UserSettings settings) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
     NotificationBoard board =
         new NotificationBoard(city.getMapSource(), rule -> false, () -> GameMode.CLASSIC);
+    MessageLog messages = new MessageLog();
+    Tutorial tutorial = new Tutorial();
     CityViews views =
         new CityViews(
             map,
@@ -34,9 +45,11 @@ final class CityViewsFixture {
             new GraphBoard(
                 city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings())),
             board,
-            new MessageLog(),
+            messages,
             new StatusBarModel(),
-            new TileAnimation());
+            new TileAnimation(),
+            tutorial,
+            Hints.watching(settings, board, messages, tutorial, CityViews.watched(city)));
     views.show(city);
     return views;
   }

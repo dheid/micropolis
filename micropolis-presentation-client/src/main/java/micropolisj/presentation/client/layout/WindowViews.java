@@ -39,9 +39,7 @@ public final class WindowViews {
   public void showMap(MapState map) {
     miniMap.select(map);
     unfoldSide();
-    if (sidePanel.view().miniMapFolded()) {
-      sidePanel.toggleMiniMap();
-    }
+    sidePanel.showMiniMap();
   }
 
   /** Folds the shown evaluation, or shows one that is hidden. */

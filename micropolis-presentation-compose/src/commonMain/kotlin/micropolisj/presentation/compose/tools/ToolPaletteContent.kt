@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,9 +59,25 @@ private val BUTTON_GAP = 4.dp
 
 private val CARD_SHAPE = RoundedCornerShape(8.dp)
 
+private val BADGE_RADIUS = 10.dp
+private val BADGE_EDGE = 1.5.dp
+
+// the corners of the arrow of the badge in parts of its radius, from its tip at the lower right
+private val ARROW =
+  listOf(
+    0.6f to 0.6f,
+    -0.3f to 0.5f,
+    0.0f to 0.2f,
+    -0.6f to -0.4f,
+    -0.4f to -0.6f,
+    0.2f to 0.0f,
+    0.5f to -0.3f,
+  )
+
 /**
  * One tool button: its [name] (also what a screen reader says), the [tip] that appears on hover and
- * on focus, its picture when unchosen ([icon]) and when [selected], and what a click does.
+ * on focus, its picture when unchosen ([icon]) and when [selected], the [mark] of the tutorial if
+ * it asks for this tool, and what a click does.
  */
 public class ToolChoice(
   public val name: String,
@@ -67,8 +85,16 @@ public class ToolChoice(
   public val icon: ImageBitmap,
   public val selectedIcon: ImageBitmap,
   public val selected: Boolean,
+  public val mark: ToolMark? = null,
   public val onChoose: () -> Unit,
 )
+
+/**
+ * The mark of the tool that the tutorial asks for: what a screen reader says about it
+ * ([description]) and the number of the [step], with whose beginning the tool is scrolled into
+ * view.
+ */
+public data class ToolMark(val description: String, val step: Int)
 
 /**
  * The tool palette, in the middle of its column: the [rows] of buttons of the classic palette as a
@@ -147,6 +173,39 @@ private fun Modifier.toolRings(chosen: Boolean, focused: Boolean): Modifier {
   }
 }
 
+/**
+ * The mark of the tool that the tutorial asks for: a badge on the upper left corner with an arrow
+ * that points at the picture, so that its shape alone tells it from the rings, which run around the
+ * button. It does not move.
+ */
+@Composable
+private fun Modifier.toolMark(mark: ToolMark?): Modifier {
+  if (mark == null) {
+    return this
+  }
+  val scheme = MaterialTheme.colorScheme
+  return drawWithContent {
+    drawContent()
+    val radius = BADGE_RADIUS.toPx()
+    // inside the button, so that a narrow palette cannot cut the badge off
+    val center = Offset(radius, radius)
+    drawCircle(scheme.surface, radius + BADGE_EDGE.toPx(), center)
+    drawCircle(scheme.primary, radius, center)
+    drawPath(arrowPath(center, radius), scheme.onPrimary)
+  }
+}
+
+/** An arrow to the lower right in a badge of [radius] around [center]. */
+private fun arrowPath(center: Offset, radius: Float): Path {
+  val path = Path()
+  ARROW.forEachIndexed { index, (x, y) ->
+    val point = center + Offset(x * radius, y * radius)
+    if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+  }
+  path.close()
+  return path
+}
+
 /** A ring [width] thick whose inner edge lies [distance] outside what is drawn. */
 private fun DrawScope.ringAround(color: Color, distance: Float, width: Float) {
   val middle = distance + width / 2
@@ -166,6 +225,12 @@ private fun ToolButton(tool: ToolChoice) {
   val view = remember { BringIntoViewRequester() }
   val scope = rememberCoroutineScope()
   val room = with(LocalDensity.current) { focusRingRoom().toPx() }
+  // the step that asks for the tool begins: it may lie beyond the edge of a low palette
+  LaunchedEffect(tool.mark?.step, size) {
+    if (tool.mark != null && size != IntSize.Zero) {
+      view.bringIntoView(Rect(Offset.Zero, size.toSize()).inflate(room))
+    }
+  }
   HoverTip(tool.tip, TooltipAnchorPosition.Right) { tipFocus ->
     PixelImage(
       if (tool.selected) tool.selectedIcon else tool.icon,
@@ -174,6 +239,7 @@ private fun ToolButton(tool: ToolChoice) {
       LocalDensity.current.density.roundToInt().coerceAtLeast(1),
       tipFocus
         .toolRings(tool.selected, focused && LocalShowsFocusRing.current)
+        .toolMark(tool.mark)
         .onSizeChanged { size = it }
         .bringIntoViewRequester(view)
         .onFocusChanged { state ->
@@ -187,7 +253,7 @@ private fun ToolButton(tool: ToolChoice) {
         }
         .semantics {
           contentDescription = tool.name
-          stateDescription = tool.tip
+          stateDescription = tool.mark?.let { "${it.description} ${tool.tip}" } ?: tool.tip
         }
         .selectable(selected = tool.selected, role = Role.RadioButton, onClick = tool.onChoose),
     )

@@ -48,6 +48,7 @@ public final class SettingsActions {
   public void chooseLight(MapLight light) {
     settings.setOptions(light.appliedTo(settings.getOptions()));
     settings.store();
+    surface.showLightChosen();
     optionsChanged.run();
   }
 
@@ -59,6 +60,14 @@ public final class SettingsActions {
   /** The theme in effect now. */
   public InterfaceTheme currentTheme() {
     return settings.getOptions().theme();
+  }
+
+  /** Takes over what the player saved in the settings. */
+  public void apply(SettingsChoice choice) {
+    if (choice.showHintsAgain()) {
+      settings.forgetHints();
+    }
+    apply(choice.options());
   }
 
   public void apply(GameOptions options) {

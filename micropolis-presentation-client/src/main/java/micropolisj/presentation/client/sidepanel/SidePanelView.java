@@ -10,4 +10,5 @@ public record SidePanelView(
     boolean messagesFolded,
     boolean evaluationFolded,
     boolean chronicleFolded,
-    int evaluationCalls) {}
+    int evaluationCalls,
+    int miniMapCalls) {}

@@ -95,6 +95,10 @@ public final class SettingsModel {
     options = options.withExplanations(on);
   }
 
+  public void setHints(boolean on) {
+    options = options.withHints(on);
+  }
+
   public void setUndo(boolean on) {
     options = options.withUndo(on);
   }

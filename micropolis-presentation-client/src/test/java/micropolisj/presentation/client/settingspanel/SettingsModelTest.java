@@ -58,6 +58,15 @@ class SettingsModelTest {
   }
 
   @Test
+  void takesOverTheSwitchOfTheHints() {
+    SettingsModel model = new SettingsModel(GameOptions.defaults());
+
+    model.setHints(false);
+
+    assertThat(model.getOptions().hints()).isFalse();
+  }
+
+  @Test
   void normalizesZoomAndScaleToTheNearestChoice() {
     model.setZoom(23);
     model.setUiScale(101);

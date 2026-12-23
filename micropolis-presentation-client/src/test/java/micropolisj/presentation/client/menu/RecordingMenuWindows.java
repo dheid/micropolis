@@ -1,7 +1,10 @@
 package micropolisj.presentation.client.menu;
 
+import static java.util.concurrent.CompletableFuture.completedStage;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionStage;
 import lombok.Getter;
 import micropolisj.presentation.client.game.MenuWindows;
 
@@ -38,6 +41,12 @@ final class RecordingMenuWindows implements MenuWindows {
   @Override
   public void manual() {
     opened.add("manual");
+  }
+
+  @Override
+  public CompletionStage<Boolean> tutorial(String lessonKey) {
+    opened.add(lessonKey);
+    return completedStage(true);
   }
 
   @Override

@@ -52,9 +52,10 @@ class MainMenuTest {
   @Test
   void hidesTheSecretsBeforeTheFirstIsFound() {
     assertThat(fixture().group(HELP).entries())
-        .extracting(entry -> ((MenuCommand) entry).label())
+        .extracting(MenuLabels::label)
         .containsExactly(
             text("menu.help.manual"),
+            text("menu.help.tutorial"),
             text("menu.help.updates"),
             text("menu.help.report"),
             text("menu.help.about"));

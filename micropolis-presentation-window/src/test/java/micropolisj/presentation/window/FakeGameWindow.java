@@ -26,6 +26,7 @@ class FakeGameWindow implements GameWindow {
   @Getter private final FakeWindowArea area = new FakeWindowArea();
   @Getter private boolean closed;
   private @Nullable WindowEvents events;
+  private @Nullable GameWindowParts parts;
 
   @Override
   public DialogHost getDialogs() {
@@ -48,7 +49,8 @@ class FakeGameWindow implements GameWindow {
   }
 
   @Override
-  public void layOut(GameWindowParts parts, WindowEvents windowEvents) {
+  public void layOut(GameWindowParts windowParts, WindowEvents windowEvents) {
+    parts = windowParts;
     events = windowEvents;
   }
 
@@ -81,6 +83,14 @@ class FakeGameWindow implements GameWindow {
 
   List<String> getTitles() {
     return List.copyOf(titles);
+  }
+
+  /** The parts the game laid out. */
+  GameWindowParts getParts() {
+    if (parts == null) {
+      throw new IllegalStateException("The window was not laid out");
+    }
+    return parts;
   }
 
   /** The reactions the game gave with its parts. */

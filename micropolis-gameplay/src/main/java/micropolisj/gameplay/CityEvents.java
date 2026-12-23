@@ -11,16 +11,21 @@ import org.jspecify.annotations.Nullable;
 /** Tells the {@link CityListener}s what happens in the city. */
 public final class CityEvents implements CityEventSource {
 
-  private final List<CityListener> listeners = new ArrayList<>();
+  // replaced, not changed, so that a listener may leave while the others are told
+  private List<CityListener> listeners = List.of();
 
   @Override
   public void subscribe(CityListener listener) {
-    listeners.add(listener);
+    List<CityListener> more = new ArrayList<>(listeners);
+    more.add(listener);
+    listeners = List.copyOf(more);
   }
 
   @Override
   public void unsubscribe(CityListener listener) {
-    listeners.remove(listener);
+    List<CityListener> fewer = new ArrayList<>(listeners);
+    fewer.remove(listener);
+    listeners = List.copyOf(fewer);
   }
 
   void censusChanged() {

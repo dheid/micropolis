@@ -44,6 +44,13 @@ class CityPartsArchitectureTest {
           // creates each new city in the mode of new cities
           "micropolisj.presentation.client.newcity.NewCities",
           "micropolisj.presentation.client.newcity.RecentCityPreview",
+          // founds the city of the first lesson of the tutorial
+          "micropolisj.presentation.client.tutorial.lesson.GettingStartedCity",
+          // loads the city of a further lesson and lets it settle
+          "micropolisj.presentation.client.tutorial.lesson.LessonCityFile",
+          // the lessons there are, and starting one in a new city of its own
+          "micropolisj.presentation.client.tutorial.PreparedLesson",
+          "micropolisj.presentation.client.tutorial.TutorialCities",
           "micropolisj.presentation.client.sample.SampleCity",
           // reads the sample city behind the welcome dialog and hands out its map only
           "micropolisj.presentation.client.title.TitleCity",

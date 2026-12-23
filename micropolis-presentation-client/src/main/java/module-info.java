@@ -17,6 +17,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.evaluation;
   exports micropolisj.presentation.client.game;
   exports micropolisj.presentation.client.graph;
+  exports micropolisj.presentation.client.hint;
   exports micropolisj.presentation.client.history;
   exports micropolisj.presentation.client.keys;
   exports micropolisj.presentation.client.loop;
@@ -51,6 +52,8 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.maplook.effect;
   exports micropolisj.presentation.client.photo;
   exports micropolisj.presentation.client.title;
+  exports micropolisj.presentation.client.tutorial;
+  exports micropolisj.presentation.client.tutorial.lesson;
 
   // Jackson reads the answer of GitHub into the records of the check
   opens micropolisj.presentation.client.update to

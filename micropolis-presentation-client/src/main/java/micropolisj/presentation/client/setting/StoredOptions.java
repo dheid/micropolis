@@ -31,6 +31,7 @@ public final class StoredOptions {
   private static final String PRAISE_KEY = "praise";
 
   private static final String EXPLANATIONS_KEY = "explanations";
+  private static final String HINTS_KEY = "hints";
   private static final String ANNOUNCE_SCENARIO_KEY = "announceScenario";
 
   private static final String UNDO_KEY = "undo";
@@ -67,6 +68,8 @@ public final class StoredOptions {
         preferences.getBoolean(RESUME_KEY, defaults.resumeLastCity()),
         preferences.getBoolean(PRAISE_KEY, defaults.praise()),
         preferences.getBoolean(EXPLANATIONS_KEY, defaults.explanations()),
+        // a player who has played before knows the game, so the hints stay off until switched on
+        preferences.getBoolean(HINTS_KEY, RecentCityList.read(preferences).paths().isEmpty()),
         preferences.getBoolean(UNDO_KEY, defaults.undo()),
         preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
         preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
@@ -139,6 +142,7 @@ public final class StoredOptions {
     preferences.storeBoolean(RESUME_KEY, options.resumeLastCity());
     preferences.storeBoolean(PRAISE_KEY, options.praise());
     preferences.storeBoolean(EXPLANATIONS_KEY, options.explanations());
+    preferences.storeBoolean(HINTS_KEY, options.hints());
     preferences.storeBoolean(UNDO_KEY, options.undo());
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());

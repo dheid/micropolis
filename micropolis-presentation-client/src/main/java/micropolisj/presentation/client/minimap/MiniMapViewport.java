@@ -10,6 +10,14 @@ public interface MiniMapViewport {
   void centerOn(double tileX, double tileY);
 
   /**
+   * Like {@link #centerOn}, for a place that the game shows, such as that of a message or the
+   * middle of another city: not a move of the player.
+   */
+  default void showPlace(double tileX, double tileY) {
+    centerOn(tileX, tileY);
+  }
+
+  /**
    * Moves the view by one step in a direction ({@code -1}, {@code 0} or {@code 1} for each axis),
    * or by a whole screen.
    */

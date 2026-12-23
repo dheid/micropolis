@@ -22,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.NewCityChoice;
+import micropolisj.presentation.client.game.OfferedLesson;
 import micropolisj.presentation.client.newcity.DiskCityFileTimes;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
@@ -31,10 +32,11 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.tutorial.TutorialCities;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.newcity.NewCityParts;
 import micropolisj.presentation.compose.title.TitleScreen;
-import micropolisj.subsystem.platform.Browser;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
 /**
@@ -51,6 +53,7 @@ final class NewCityDialog {
   private final float zoom;
   private final TitleScreen title;
   private final BooleanSupplier batterySaving;
+  private final TutorialCities tutorials;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -74,6 +77,7 @@ final class NewCityDialog {
   }
 
   private NewCityParts parts(Runnable close, boolean showCancelOption) {
+    OfferedLesson suggested = tutorials.offer(LessonCatalog.ALL.getFirst());
     NewCityChoice choice =
         new NewCityChoice(
             settings,
@@ -84,14 +88,15 @@ final class NewCityDialog {
                 preferences::currentTheme,
                 zoom),
             () -> ScenarioDialog.choose(host, preferences::currentTheme, zoom),
-            close);
+            suggested,
+            close,
+            !showCancelOption);
     NewCityChooser chooser =
         new NewCityChooser(
             new GeneratedMaps(cities, () -> settings.getOptions().newCityMode(), choice::play),
             settings.getOptions().difficulty(),
             showCancelOption,
             close);
-    Browser browser = new DesktopBrowser();
     List<RecentCity> recent =
         showCancelOption
             ? List.of()
@@ -105,9 +110,11 @@ final class NewCityDialog {
             choice::startScenario,
             () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
             close),
+        NewCityLessons.listed(
+            tutorials, settings.getLessons(), lesson -> lesson.mapIn(cities), choice),
         recent,
         choice::continueCity,
-        address -> browser.open(URI.create(address)),
+        address -> new DesktopBrowser().open(URI.create(address)),
         () -> settings.getOptions().difficulty());
   }
 }

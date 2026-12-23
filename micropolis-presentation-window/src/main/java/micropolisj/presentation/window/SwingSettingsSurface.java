@@ -15,6 +15,7 @@ final class SwingSettingsSurface implements SettingsSurface {
   private final Supplier<CitySettings> choices;
   private final CityMapState map;
   private final MapZoom zoomControl;
+  private final Runnable lightChosen;
 
   @Override
   public int difficulty() {
@@ -49,5 +50,10 @@ final class SwingSettingsSurface implements SettingsSurface {
   @Override
   public void showEffectsChosen() {
     map.getEffects().showEffectsChosen();
+  }
+
+  @Override
+  public void showLightChosen() {
+    lightChosen.run();
   }
 }

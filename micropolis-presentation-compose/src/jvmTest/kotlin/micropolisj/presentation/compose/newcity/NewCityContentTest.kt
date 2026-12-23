@@ -50,6 +50,11 @@ internal val TEXTS =
     loadHint = "A city you saved",
     samplesHint = "Cities to explore",
     scenariosHint = "Cities with a goal",
+    tutorial = "Tutorial",
+    tutorialHint = "Learn the game step by step",
+    tutorialNote = "About ten minutes each",
+    lessonFinished = "Finished",
+    startTutorial = "Start Tutorial",
   )
 
 @OptIn(ExperimentalTestApi::class)

@@ -121,6 +121,14 @@ a general rule, and delete it once it is fixed or no longer true.
   forever.
 - 2026-12-22 – An abandoned city keeps clean and so dear land (a rail-only city without stations: population 0, land
   value 101 against 63 of the road city, #1305) – never judge a city by the land value alone.
+- 2026-12-23 – A `.cty` file holds neither the overlays nor the evaluation, so a prepared city shows its problems only
+  after two simulated years – ship it as a checkpoint ([TUTORIAL.md](TUTORIAL.md)); `restore` brings its seed, so a test
+  that varies seeds calls `setSeed` afterwards.
+- 2026-12-23 – `BudgetNumbers` caps the funded amounts and percents at the funds, so a city without money looks balanced –
+  read the chosen percents of `BudgetView` to judge a budget.
+- 2026-12-23 – A condition on a number that moves with who lives in a city, as crime does, may hold for a moment without
+  any help – test it over the whole time, not at the end only (`UnsolvedStepsTest`).
+- 2026-12-23 – A `City` of a test has no funds, so `ToolStroke.apply()` builds nothing – set the funds first.
 
 ## Compose and its tests
 
@@ -402,6 +410,10 @@ a general rule, and delete it once it is fixed or no longer true.
   pixels, and half transparent pictures by their alpha, or rounding makes the test red.
 - 2026-12-23 – A pixel of brightness 200 or more on a building tile shines at night (`NightTint.LIGHT_LUMINANCE`),
   white flowers and seats included – keep light details below it ([ART_DIRECTION.md](ART_DIRECTION.md)).
+- 2026-12-23 – Compose for desktop reports a pointer that only rests as a `Move` again – a hover handler that acts on a
+  move compares the position with the last one (`MapPointer`).
+- 2026-12-23 – A button that changes its meaning in place keeps the keyboard focus, so a second Enter presses the new
+  one (*Next* became *Skip Step*) – move the focus to where the player acts next.
 
 ## Coverage gates
 
@@ -511,6 +523,11 @@ a general rule, and delete it once it is fixed or no longer true.
   top-level function counts as a class – put the clock of a new effect into `compose.motion`.
 - 2026-12-22 – `OverlayScans` is at the PMD limits of coupling and methods – new state of the scans goes into a class it
   hands out (`CityCenters`), not into a method of its own.
+- 2026-12-23 – `DeterminismArchitectureTest` forbids `java.util.concurrent` in gameplay, `CopyOnWriteArrayList` too –
+  replace the listener list on every change instead (`CityEvents`).
+- 2026-12-23 – `CityPartsArchitectureTest` runs in the distribution module only and lists the classes that may know
+  `City` – give a new client or window class a record of the parts it needs (`LessonCity`, `WatchedCity`).
+- 2026-12-23 – A `ReleaseProbe` on a `City` misses a view that holds only parts of it – probe `city.getCityMap()` too.
 
 ## Performance
 
@@ -688,7 +705,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-22 – Subagents of one session share its scratchpad and overwrote each other's files – give each issue a
   subfolder.
 - 2026-12-22 – In Xvfb without a window manager the main window gets no keys after the start dialog, and
-  `xdotool windowfocus` does not help either – click into the window first, and prove
+  `xdotool windowfocus` on it does not help either (on its `FocusProxy` child window it does) – click into the window first, and prove
   keyboard paths with Compose tests. `pref-shot.sh` needs `pause_in_background=false`, or the game stays paused after a
   dialog.
 - 2026-12-22 – Issues that touch the same view merge without a conflict and then fail to compile (a new popup used the

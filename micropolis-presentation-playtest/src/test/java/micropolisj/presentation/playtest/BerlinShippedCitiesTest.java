@@ -26,22 +26,23 @@ class BerlinShippedCitiesTest {
 
   @BeforeAll
   static void buildTheCities(@TempDir Path folder) throws IOException {
-    shippedScenario = BerlinCityFiles.shipped("/scenarios/berlin.cty");
-    shippedSample = BerlinCityFiles.shipped("/cities/berlin.cty");
+    shippedScenario = ScriptedCityFiles.shipped("/scenarios/berlin.cty");
+    shippedSample = ScriptedCityFiles.shipped("/cities/berlin.cty");
     BerlinCityFiles.build(folder);
-    builtScenario = BerlinCityFiles.built(folder, BerlinCityFiles.CITY_OF_1990);
-    builtSample = BerlinCityFiles.built(folder, BerlinCityFiles.CITY_OF_2000);
+    builtScenario = ScriptedCityFiles.built(folder, BerlinCityFiles.CITY_OF_1990);
+    builtSample = ScriptedCityFiles.built(folder, BerlinCityFiles.CITY_OF_2000);
   }
 
   @Test
   void theScenarioMapIsTheOneTheScriptsBuild() {
-    assertThat(BerlinCityFiles.tiles(shippedScenario))
-        .isEqualTo(BerlinCityFiles.tiles(builtScenario));
+    assertThat(ScriptedCityFiles.tiles(shippedScenario))
+        .isEqualTo(ScriptedCityFiles.tiles(builtScenario));
   }
 
   @Test
   void theSampleMapIsTheOneTheScriptsBuild() {
-    assertThat(BerlinCityFiles.tiles(shippedSample)).isEqualTo(BerlinCityFiles.tiles(builtSample));
+    assertThat(ScriptedCityFiles.tiles(shippedSample))
+        .isEqualTo(ScriptedCityFiles.tiles(builtSample));
   }
 
   @Test

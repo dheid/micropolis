@@ -41,6 +41,26 @@ Required for every new or changed piece of UI, so that more people can play; thr
   (diegetic or spatial), city-wide numbers in panels (non-diegetic), meta screen effects only as an optional extra.
 - **Review UI changes against Hodent's usability pillars**: signs and feedback, clarity, form follows function,
   consistency, minimum workload, error prevention and recovery, flexibility.
+- **The panel of the tutorial** is a card in the bottom left corner of the map, away from the notice in the top right
+  one. It never stops the game, moves the map or blocks a tool, hides while the player draws and lets clicks beside it
+  reach the map, because a lesson is followed by playing. After *Next* the map gets the keyboard focus, because the
+  player acts there next and the button under the focus would then be *Skip Step*; a step that is done already keeps
+  it on *Next*. The tool a step asks for carries a still arrow badge at its
+  corner, which differs by its shape from the rings of the chosen and the focused tool, and a screen reader says it
+  with the tool. A new step and a finished one are announced once; a finished step shows a check mark with words and
+  stays until the player goes on. Beside a notice the card takes at most half of the height of the map; its text
+  scrolls and its buttons stay in sight. A low card puts End Tutorial beside the number of the step and drops the room
+  above and below its parts, so that two lines of the instruction show without scrolling; a low notice above the card
+  leaves its preview of the map out, and without the card keeps it.
+- **The words of a lesson** name tools and panels as the game does, say what to do before why, and how to do it with the
+  keyboard too; at the full width of the card a title takes one line and an instruction five at most
+  (`LessonTextsTest`), because the card scrolls on a small window.
+- **A choice that shows elsewhere** scrolls there: a map chosen in the View menu scrolls the side panel back to the
+  small map, as the demand meter does for the evaluation, so that the choice has a visible answer.
+- **A hint** explains a situation the first time it happens (`client.hint`): a notice and a line of the message list,
+  which pause nothing. It never replaces or covers an open notice, a month passes between a closed notice and the next
+  hint, and a situation that a notice already explains gets none, so that nothing is said twice. A running lesson keeps
+  the hints about what it explains, and a finished one counts them as read.
 - **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
   interruptions, pressure or forced effects (more in [GAME_DESIGN.md](GAME_DESIGN.md#rules)).
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their
@@ -352,6 +372,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G           |
 | Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0           |
 | Every other item           | Ctrl+Shift+letter, see the menus |
+| Lessons after the first    | Ctrl+Shift+7…9 (no letter left)  |
 | Undo, redo                 | Ctrl+Z, Ctrl+Y                   |
 | Settings                   | Ctrl+,                           |
 | Help                       | F1                               |
@@ -483,7 +504,9 @@ map does the same in the modern mode; in the classic mode it keeps the sampled p
 (`MiniMapTileImages`).
 
 **Worked example: the start dialog.** The welcome dialog is a list to choose from on the left and what is chosen on
-the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry; *Continue
+the right, set apart by a vertical line. Left, each group with a heading: *New Map*, the first entry, and *Tutorial*
+below it, which is selected, with *Start Tutorial* as the primary button, only at the very first start (no recent city,
+*Getting Started* neither finished nor declined), so that Enter starts the lesson for a new player; *Continue
 Playing*, up to five recently played cities whose files still exist (`RecentCityOffer`), each with a thumbnail, its
 name, when it was saved and its date in the game, newest first and the newest selected (only if there is one); the
 ways to open a city as equally wide buttons with icons; and at the bottom *Manual ↗* and *Settings…* as links side by
@@ -493,7 +516,8 @@ buttons at its edges, and the difficulty as a segmented control, or the map of t
 both on the same framed card with the text below the map, so that nothing moves between them. Below the number of a
 new map, a stacked bar and a legend give its shares of water, forest and land (`MapSharesLegend`): every share has a
 text and a number, so that color is never the only signal, and the legend wraps instead of widening the card.
-The footer holds one primary button, *Found City on This Map* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
+For the tutorial it lists the lessons, each with a picture of its city, its title, what it is about and, once finished, a check mark with the word; the first unfinished one is selected, and the arrow keys move within the list. The same lessons form the submenu *Help → Tutorial*, because the menu bars of all desktop systems have submenus and a lesson then starts in one step, without another window. The footer holds one primary button, *Found City
+on This Map*, *Start Tutorial* or *Continue “<name>”*, for what is chosen. Opened from the game, *Cancel* sits at the far left of the footer (maintainer decision). There
 is no *Quit* button: at the first start, Esc and closing the window found the city on the shown map, because quitting
 there would lose the choice by accident.
 The dialog is a composable (`NewCityContent`, hosted by `showNewCityDialog`); its logic is `NewCityChooser`. A map is generated off the UI thread.

@@ -31,6 +31,7 @@ import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the list of sections takes no more than this, so that the rows keep their room in every language
@@ -50,7 +51,8 @@ internal enum class SettingsSection(val key: String) {
 
   /**
    * The rows of this section for [options], which [change] edits; [modes] are those of the city
-   * shown and of new cities, [effectQuery] is what the filter of the effects holds.
+   * shown and of new cities, [effectQuery] is what the filter of the effects holds and [hintsAgain]
+   * whether the player wants to see the read hints again.
    */
   @Composable
   fun Rows(
@@ -58,12 +60,13 @@ internal enum class SettingsSection(val key: String) {
     smooth: Boolean,
     modes: Set<GameMode>,
     effectQuery: EffectQuery,
+    hintsAgain: HintsAgain,
     change: (SettingsModel.() -> Unit) -> Unit,
   ) {
     when (this) {
       GAME -> GameRows(options, change)
       DISPLAY -> DisplayRows(options, smooth, change)
-      COMFORT -> ComfortRows(options, change)
+      COMFORT -> ComfortRows(options, hintsAgain, change)
       SOUND_AND_INPUT -> SoundAndInputRows(options, change)
       EFFECTS -> EffectRows(options, modes, effectQuery, change)
     }
@@ -207,7 +210,11 @@ private fun DisplayRows(
 }
 
 @Composable
-private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+private fun ComfortRows(
+  options: GameOptions,
+  hintsAgain: HintsAgain,
+  change: (SettingsModel.() -> Unit) -> Unit,
+) {
   SwitchRow("settings.reduce_motion", options.reducedMotion()) { change { setReducedMotion(it) } }
   DropdownRow(
     "settings.battery_saver",
@@ -221,6 +228,9 @@ private fun ComfortRows(options: GameOptions, change: (SettingsModel.() -> Unit)
   SwitchRow("settings.explanations", options.explanations(), "settings.explanations_hint") {
     change { setExplanations(it) }
   }
+  SwitchRow("settings.hints", options.hints(), "settings.hints_hint") { change { setHints(it) } }
+  val pending = if (hintsAgain.wanted) guiText("settings.show_hints_again_pending") else null
+  ActionRow("settings.show_hints_again", pending) { hintsAgain.wanted = true }
   SwitchRow("settings.praise", options.praise()) { change { setPraise(it) } }
   // a safety net like the explanations, found by the player who made a large mistake
   SwitchRow("settings.checkpoint", options.checkpoint()) { change { setCheckpoint(it) } }

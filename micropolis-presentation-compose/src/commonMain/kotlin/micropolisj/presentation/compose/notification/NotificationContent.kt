@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +38,9 @@ private val EXCERPT_HEIGHT = 160.dp
 private val BADGE_EDGE = 44.dp
 private val BADGE_RING = 4.dp
 private val BADGE_ICON = 24.dp
+
+/** Whether a notice shows the preview of the map, which a notice with little room leaves out. */
+internal val LocalNoticePreview = compositionLocalOf { true }
 
 // how far the badge and the kind reach up into the excerpt
 private val BADGE_OVERLAP = 22.dp
@@ -70,6 +74,7 @@ public data class NotificationAction(val label: String, val onClick: () -> Unit)
  * [onDismiss], with the button of the [action] at its right as the main one. Without an action the
  * dismiss button is the main one. The middle part scrolls, so that nothing is cut off at a large
  * interface size. A [compact] notice is only as high as its content, instead of filling its place.
+ * The notice on the map leaves the [excerpt] out while it shares a low map with the tutorial.
  */
 @Composable
 public fun NotificationContent(
@@ -85,7 +90,7 @@ public fun NotificationContent(
   val ground = MaterialTheme.colorScheme.surfaceContainerLowest
   Column((if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).background(ground)) {
     Column(Modifier.weight(1f, fill = !compact).verticalScroll(rememberScrollState())) {
-      if (excerpt != null) {
+      if (excerpt != null && LocalNoticePreview.current) {
         Box(Modifier.fillMaxWidth().height(EXCERPT_HEIGHT).clearAndSetSemantics {}) { excerpt() }
         Header(kind, ground, title, overlapping = true)
       } else {

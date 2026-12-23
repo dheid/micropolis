@@ -9,15 +9,22 @@ import org.junit.jupiter.api.Test;
 class ChooseLightTest {
   private final FakePreferenceStore store = new FakePreferenceStore();
   private final AtomicInteger changed = new AtomicInteger();
+  private final RecordingSettingsSurface surface = new RecordingSettingsSurface(2, 32);
   private final SettingsActions actions =
-      new SettingsActions(
-          new UserSettings(store), new RecordingSettingsSurface(2, 32), changed::incrementAndGet);
+      new SettingsActions(new UserSettings(store), surface, changed::incrementAndGet);
 
   @Test
   void storesTheChosenLight() {
     actions.chooseLight(MapLight.NIGHT);
 
     assertThat(MapLight.chosenIn(new UserSettings(store).getOptions())).isEqualTo(MapLight.NIGHT);
+  }
+
+  @Test
+  void tellsTheSurfaceThatALightWasChosen() {
+    actions.chooseLight(MapLight.DAY);
+
+    assertThat(surface.getCalls()).containsExactly("light chosen");
   }
 
   @Test
