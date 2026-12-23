@@ -10,6 +10,7 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
+import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.map.CityMapState;
 import org.jspecify.annotations.NullMarked;
@@ -36,7 +37,8 @@ final class CityViewsFixture {
             board,
             new MessageLog(),
             new StatusBarModel(),
-            new TileAnimation());
+            new TileAnimation(),
+            new Tutorial());
     views.show(city);
     return views;
   }

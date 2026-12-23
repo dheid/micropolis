@@ -56,6 +56,19 @@ class CityListenersTest {
   }
 
   @Test
+  void cityListenerMayLeaveWhileTheOthersAreTold() {
+    City city = TownFixture.flatCity(6);
+    CityEvents events = city.getCityEvents();
+    CountingCityListener last = new CountingCityListener();
+    events.subscribe(new LeavingCityListener(events));
+    events.subscribe(last);
+
+    city.getToolTarget().spend(5);
+
+    assertThat(last.getFundsChanges().get()).isPositive();
+  }
+
+  @Test
   void removedEarthquakeListenerIsNoLongerNotified() {
     City city = TownFixture.town(5);
     AtomicInteger notified = new AtomicInteger();

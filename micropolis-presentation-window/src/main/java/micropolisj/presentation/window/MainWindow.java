@@ -120,6 +120,7 @@ import micropolisj.presentation.client.tool.ToolController;
 import micropolisj.presentation.client.tool.ToolFeedback;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
+import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
@@ -253,7 +254,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             notificationBoard,
             messages,
             status,
-            tileAnimation);
+            tileAnimation,
+            new Tutorial());
     language =
         new ShownLanguage(
             application::showLanguage,

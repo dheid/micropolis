@@ -12,6 +12,7 @@ import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
+import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.compose.demand.DemandGaugePanel;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapState;
@@ -27,7 +28,8 @@ record CityViews(
     NotificationBoard notification,
     MessageLog messages,
     StatusBarModel status,
-    TileAnimation animation) {
+    TileAnimation animation,
+    Tutorial tutorial) {
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
@@ -44,6 +46,7 @@ record CityViews(
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
+    tutorial.cityReplaced();
     MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
