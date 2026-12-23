@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.8.0",
+    "title": "Your first city, step by step",
+    "points": [
+      { "benefit": "Learn by playing", "text": "the new tutorial takes you from empty land to your first growing town in about ten minutes." },
+      { "benefit": "Become a better mayor", "text": "three more lessons hand you a town in trouble: short of money, unsafe, or choked by smoke and traffic." },
+      { "benefit": "Know what is wrong", "text": "a short hint explains a lightning bolt or a missing road the first time you see one." }
+    ]
+  },
+  {
     "version": "3.7.0",
     "title": "Your city in a new light",
     "points": [
