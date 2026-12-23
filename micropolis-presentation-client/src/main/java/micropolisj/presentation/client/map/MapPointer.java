@@ -5,12 +5,14 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.presentation.client.pie.PieMenu;
 import micropolisj.presentation.client.tool.PointerTools;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Hands what the mouse does on the map to the panning and to the tools: the primary button uses the
  * selected tool, the secondary one opens the pie menu or, where that is switched off, asks what is
  * at a tile, an open pie menu takes all the buttons, and the keyboard cursor carries on where the
- * mouse last acted.
+ * mouse last acted. A front end may report a pointer that only rests again, for example after it
+ * laid out its window anew; such a report leaves the cursor where the keys put it.
  */
 @RequiredArgsConstructor
 public final class MapPointer {
@@ -20,9 +22,11 @@ public final class MapPointer {
   private final DragPan pan;
   private final Runnable hideCursor;
   private final PieMenu pie;
+  private @Nullable PointerAt lastSeen;
 
   /** A button was pressed; where the view shows no map, nothing happens. */
   public void press(PointerButton button, PointerAt at) {
+    lastSeen = at;
     if (pressPie(button, at) || !onMap(at) || pan.press(button, at.x(), at.y())) {
       return;
     }
@@ -41,6 +45,7 @@ public final class MapPointer {
 
   /** The pointer moved while the buttons are held. */
   public void drag(Set<PointerButton> held, PointerAt at) {
+    lastSeen = at;
     if (pie.view().isPresent()) {
       pie.move(at.x(), at.y());
       return;
@@ -63,6 +68,7 @@ public final class MapPointer {
 
   /** A button was released; a query neither ends the stroke nor moves the cursor of the tool. */
   public void release(PointerButton button, PointerAt at) {
+    lastSeen = at;
     if (pie.view().isPresent()) {
       pie.release(at.x(), at.y());
       return;
@@ -76,8 +82,13 @@ public final class MapPointer {
 
   /** Shows where the tool would be used, or no cursor where the view shows no map. */
   public void move(PointerAt at) {
+    boolean rests = lastSeen != null && lastSeen.x() == at.x() && lastSeen.y() == at.y();
+    lastSeen = at;
     if (pie.view().isPresent()) {
       pie.move(at.x(), at.y());
+      return;
+    }
+    if (rests && cursor.isMovedByKeys()) {
       return;
     }
     if (!onMap(at)) {
