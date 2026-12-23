@@ -7,8 +7,8 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 **In one sentence**: warm, clever electronica with a melody one remembers and the quiet clockwork of a city that is being
 planned and built, which accompanies for hours beside thinking.
 
-**What was heard and what was not.** The maintainer approved *Metropolis by night*, the start music, the soundfont and the
-leitmotif with its disguises by ear, and on 2026-12-23 chose the sound of the city from three sketches. Keys, tempos,
+**What was heard and what was not.** The maintainer approved *Metropolis by night*, the start music, the village by day, the
+soundfont and the leitmotif with its disguises by ear, and on 2026-12-23 chose the sound of the city from three sketches. Keys, tempos,
 players, ideas and limits below come from measuring and from reasoning; the approval of each piece and the playtest
 ([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
 
@@ -20,8 +20,9 @@ players, ideas and limits below come from measuring and from reasoning; the appr
   and zoning. This means every guitar, as player, sample or imitation, and pastoral tunes on flute or clarinet, pizzicato
   and folk. Even the village is the beginning of a city, with roads, power lines and a power plant.
 - **The references** are [`metropolis_night.py`](../tools/music/pieces/metropolis_night.py) for the calm and
-  [`start.py`](../tools/music/pieces/start.py) for the drive. Both are approved and stay as they are; the muted guitar in
-  their background is no precedent.
+  [`start.py`](../tools/music/pieces/start.py) for the drive, whose muted guitar in the background is no precedent, and
+  [`village_day.py`](../tools/music/pieces/village_day.py) for the sound of the city. All three are approved and stay as
+  they are.
 - **Calm does not mean sleepy.** An earlier draft was rejected as too slow and too boring. A day piece has a groove, a
   melody one can hum after the second time, and something new every 8 bars.
 - The mood is that of a classic city simulation on a computer: curious, a bit technical, optimistic. Thoughtful chords

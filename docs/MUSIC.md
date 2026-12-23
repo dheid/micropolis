@@ -123,6 +123,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   file is the name of the piece.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
   - `start.py`: *Skyline*, approved by the maintainer, the start music, with a `MIX` of digital and acoustic sounds.
+  - `village_day.py`: *Blueprint*, approved by the maintainer, the reference for the sound of the city's pieces.
 - [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for
   piano, written to `out/leitmotif/` with FluidSynth alone.
 - [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
