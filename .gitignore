@@ -35,3 +35,6 @@ settings-gradle.lockfile
 
 # Previews that pxl lint and pxl serve write beside the art files
 /tools/art/out/
+
+# Rendered music, the approved pieces are committed in the client module
+/tools/music/out/
