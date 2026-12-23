@@ -54,7 +54,10 @@ before, such decisions arrived one by one and the same code was changed three ti
 - One issue per subagent, `isolation: "worktree"`, and `model` and `effort` set explicitly from the labels `model:` and
   `effort:` of the issue.
 - The prompt names the issue, the milestone branch, the answers of the maintainer that concern the issue and tells the
-  agent to read and follow `.claude/skills/work-on-milestone/subagent.md` first.
+  agent to rebase onto the milestone branch first and only then to read and follow
+  `.claude/skills/work-on-milestone/subagent.md` and the rules in AGENTS.md again, because its worktree starts at `main`
+  and shows the rules without the changes of this milestone. Name rules that changed during the run in the prompt, and send
+  them to the agents that already run.
 
 ## 5. Merge
 
