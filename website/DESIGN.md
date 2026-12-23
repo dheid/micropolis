@@ -28,7 +28,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   draw them and a player should see the real interface. Take them from the running game (`/play-check`) at twice the
   resolution (`-Dsun.java2d.uiScale=2`), in English (the language pictures of the start page in German and Japanese),
   and save them as lossless WebP after a change to the interface. The pictures of the map effects in the *modern-mode* chapter come from the real map composable drawn off screen with the GPU path forced on (the headless test setup of the `CityMap` tests: one scene per picture, Yokohama, effects switched on by `MapEffects.showOptions`), at twice the resolution, because Xvfb has no GL context for Skiko and the game then hides the GPU effects. The captions of the manual are in `src/lib/shots.mjs`
-  and `src/components/Shot.astro` shows them. The `showcase-*.webp` of the start page and the README are drawn the same way (Kobe and Kowloon, night with `NIGHT_LOOK`, `NIGHT_LIGHTS` and `WATER_MIRROR`, dusk with the day light at 19 o'clock); `settings.webp` is the real `SettingsContent` drawn off screen at twice the density with the page *Modern Mode Effects* open (`runSkikoComposeUiTest`, GPU flag on, so that no note says "Drawn More Simply Here"). The numbered markers on the main window are not in the committed
+  and `src/components/Shot.astro` shows them. The `showcase-*.webp` of the start page and the README are drawn the same way (Kobe and Kowloon, night with `NIGHT_LOOK`, `NIGHT_LIGHTS` and `WATER_MIRROR`, dusk with the day light at 19 o'clock); `settings.webp` is the real `SettingsContent` drawn off screen at twice the density with the page *Modern Mode Effects* open (`runSkikoComposeUiTest`, GPU flag on, so that no note says "Drawn More Simply Here"). The `graphics-*.webp` of the *New graphics* section are drawn the same way with `MapFilm`, but at the 32 pixels per tile of the modern pictures and then doubled in whole pixels: Boston (`harbor`), Kamakura (`modern`, `classic` and `airport`), Rio de Janeiro (`power`), Happy Isle (`homes`) and Haight (`night`, at 23 o'clock), each after a few hundred steps with paid roads and without disasters, so that ships, planes and cars are under way; the haze of the pollution is off. `classic` and `modern` show the same tiles after the same step, so retake them together. The numbered markers on the main window are not in the committed
   `window.webp`: `scripts/generate-pictures.mjs` draws them on a copy (`window-annotated.png`, shared by all languages)
   from the positions in `src/lib/windowMarkers.mjs`, and the legend per language is `LEGENDS` in `src/lib/shots.mjs`
   (English where a language has none). After retaking `window.webp`, move the markers and run `npm run pictures --
@@ -113,19 +113,23 @@ list, and the cards have text labels.
    52 rem the navigation is a `<details>` menu. The code signing policy is no menu item.
 2. **Hero**: full-width city picture (crop for narrow screens), a solid box at the lower left with the pitch, the
    primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
-3. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
-4. **Modern mode**: a near-black band with four framed pictures of the map effects (`showcase-*.webp` and two of the
+3. **New graphics**: a near-black band that shows the redrawn pictures of the modern mode: one place in the classic and in
+   the modern look side by side (stacked below 52 rem; no slider, so that both are visible without JavaScript, keyboard or
+   pointer), a wide picture of a harbor, four close views, a row of the new tool buttons and a button to the manual, which
+   says how to switch the look.
+4. **Discover the game**: four picture cards linking to the matching answer in the FAQ or the guide.
+5. **Modern mode**: a near-black band with four framed pictures of the map effects (`showcase-*.webp` and two of the
    `effect-*.webp` of the manual, drawn off screen as described under *Screenshots*), four videos of the effects and a
    button to the manual chapter. The videos in `src/clips/` are written by `node scripts/generate-clips.mjs --publish`
    (with a still picture each, and the animated WebP that the README shows); they load and play only when the visitor
    starts them.
-5. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
-6. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
+6. **Spotlight blocks**: the news for players from `src/news.json` and *Ten languages*, alternating, in a framed picture.
+7. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
-7. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
-8. **Community band** in yellow: source code, good first issues, report a problem.
-9. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
-   the game's own tiles.
+8. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
+9. **Community band** in yellow: source code, good first issues, report a problem.
+10. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
+    the game's own tiles.
 
 ## Checks
 

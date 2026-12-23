@@ -6,6 +6,7 @@ import { readmeSection } from '../lib/readme.mjs';
 import { latestNews } from '../lib/news.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import * as pictures from '../lib/pictures.mjs';
+import { MODERN_TOOL_ICONS } from '../lib/toolIcons.mjs';
 import waterStill from '../clips/water-still.webp';
 import waterVideo from '../clips/water.mp4';
 import fireStill from '../clips/fire-still.webp';
@@ -29,6 +30,8 @@ const heroSources = await Promise.all(
   })),
 );
 const heroFallback = await getImage({ src: pictures.hero, format: 'png', width: pictures.hero.width });
+// Pictures in the two columns of a showcase, one column on narrow screens.
+const HALF_WIDTH = '(min-width: 78rem) 36rem, (min-width: 52rem) 47vw, 95vw';
 const pitch = 'Build a city. Keep the lights on. Survive the monster.';
 const description =
   'A free, open source city simulation for Windows, macOS and Linux. Zone land, lay roads and power lines, balance the budget – and face fire, flood and a very large lizard.';
@@ -65,6 +68,44 @@ const cards = [
     href: sitePath('/faq/#what-do-the-overlays-show'),
     picture: pictures.cardOverlays,
     alt: 'The mini map of a city colored by population density',
+  },
+];
+
+// The new graphics: one place in both modes, and close views of the modern pictures (made as DESIGN.md says).
+const comparison = [
+  {
+    picture: pictures.graphicsClassic,
+    mode: 'Classic',
+    caption: 'the look of the original, 16 pixels per tile',
+    alt: 'A city block in the classic look: brown ground, gray buildings marked with the letters R and C, a stadium, and a police and a fire station with the letters PD and FD',
+  },
+  {
+    picture: pictures.graphicsModern,
+    mode: 'Modern',
+    caption: 'the same place with the new pictures, 32 pixels per tile',
+    alt: 'The same block in the modern look: green meadows, brick homes, shops with giant signs on their roofs, a red stadium, a police station with a star badge and a fire station with a flame',
+  },
+];
+const closeViews = [
+  {
+    picture: pictures.graphicsAirport,
+    caption: 'An airplane has just taken off over the shopping streets',
+    alt: 'An airport with a control tower, a runway and three parked planes, beside it a large airplane in the air above roads and shops',
+  },
+  {
+    picture: pictures.graphicsPower,
+    caption: 'Coal power plants at the edge of the woods',
+    alt: 'Five coal power plants with tall brick chimneys in a clearing of a dense green forest, with power lines and a railway',
+  },
+  {
+    picture: pictures.graphicsHomes,
+    caption: 'Homes with gardens, solar roofs and a view of the sea',
+    alt: 'Apartment houses and villas with gardens and pools between a railway, a winding road and the coast',
+  },
+  {
+    picture: pictures.graphicsNight,
+    caption: 'The same pictures by night, with the lights on',
+    alt: 'Downtown at night: rows of dark office towers and apartment houses with brightly lit windows around small parks',
   },
 ];
 
@@ -156,6 +197,80 @@ const structuredData = {
         </p>
         <p class="hero-meta">Version {release.version} · GPL-3.0 · No Java needed · No tracking</p>
       </div>
+    </div>
+  </section>
+
+  <section class="band band-black" id="new-graphics" aria-labelledby="new-graphics-title">
+    <div class="container">
+      <p class="eyebrow">New graphics</p>
+      <h2 id="new-graphics-title" class="display section-title">The whole city, redrawn</h2>
+      <p class="showcase-intro">
+        Woods and water, roads and rails, homes, shops and factories, ships and planes, even the tool icons: the modern mode has
+        its own picture for all of them, and the map shows twice the resolution of the original tiles. Do you prefer the look of the
+        original? The classic mode is one switch away.
+      </p>
+      <ul class="showcase">
+        {
+          comparison.map((item) => (
+            <li>
+              <figure>
+                <Picture
+                  class="framed"
+                  src={item.picture}
+                  alt={item.alt}
+                  formats={['webp']}
+                  widths={[item.picture.width / 2, item.picture.width]}
+                  sizes={HALF_WIDTH}
+                  loading="lazy"
+                  quality={90}
+                />
+                <figcaption><strong>{item.mode}:</strong> {item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <figure class="showcase-wide">
+        <Picture
+          class="framed"
+          src={pictures.graphicsHarbor}
+          alt="A city on a peninsula: a seaport with cranes and containers, an open drawbridge, a cargo ship on the blue water, a train on its track and a helicopter above the shops"
+          formats={['webp']}
+          widths={[pictures.graphicsHarbor.width / 2, pictures.graphicsHarbor.width]}
+          sizes="(min-width: 78rem) 74rem, 95vw"
+          loading="lazy"
+          quality={90}
+        />
+        <figcaption>The drawbridge is up for a cargo ship, while a train and a helicopter cross the city</figcaption>
+      </figure>
+      <ul class="showcase">
+        {
+          closeViews.map((item) => (
+            <li>
+              <figure>
+                <Picture
+                  class="framed"
+                  src={item.picture}
+                  alt={item.alt}
+                  formats={['webp']}
+                  widths={[item.picture.width / 2, item.picture.width]}
+                  sizes={HALF_WIDTH}
+                  loading="lazy"
+                  quality={90}
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <figure class="tool-row">
+        <div>
+          {MODERN_TOOL_ICONS.map((icon) => <img src={icon.src} width={icon.width * 2} height={icon.height * 2} alt="" loading="lazy" decoding="async" />)}
+        </div>
+        <figcaption>The tools match the city: some of the new buttons, enlarged</figcaption>
+      </figure>
+      <p><a class="button button-accent" href={sitePath('/manual/modern-mode/#the-modern-mode')}>How to switch the look <span aria-hidden="true">›</span></a></p>
     </div>
   </section>
 
