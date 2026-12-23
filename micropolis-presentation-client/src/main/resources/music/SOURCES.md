@@ -3,8 +3,9 @@
 Original works of this project, composed as Python scripts in `tools/music/pieces/` and rendered with
 `tools/music/render.py` (`docs/MUSIC.md`). The soundfont itself is not part of the game.
 
-|          File          |        Script         |        Title        |                      Author                      |                         Tools                         |                  Soundfont                   | Licence |
-|------------------------|-----------------------|---------------------|--------------------------------------------------|-------------------------------------------------------|----------------------------------------------|---------|
-| `village-day.mp3`      | `village_day.py`      | Village by Day      | Claude, approved by the maintainer on 2026-12-23 | Python, Ardour 9.0.0 with a-fluidsynth, ffmpeg (LAME) | FluidR3 GM (Frank Wen and contributors, MIT) | GPL-3.0 |
-| `metropolis-night.mp3` | `metropolis_night.py` | Metropolis by Night | Claude, approved by the maintainer on 2026-12-23 | Python, Ardour 9.0.0 with a-fluidsynth, ffmpeg (LAME) | FluidR3 GM (Frank Wen and contributors, MIT) | GPL-3.0 |
+|          File          |        Script         |        Title        |                      Author                      |                                 Tools                                  |                              Soundfont                              | Licence |
+|------------------------|-----------------------|---------------------|--------------------------------------------------|------------------------------------------------------------------------|---------------------------------------------------------------------|---------|
+| `village-day.mp3`      | `village_day.py`      | Village by Day      | Claude, approved by the maintainer on 2026-12-23 | Python, Ardour 9.0.0 with a-fluidsynth, ffmpeg (LAME)                  | FluidR3 GM (Frank Wen and contributors, MIT)                        | GPL-3.0 |
+| `metropolis-night.mp3` | `metropolis_night.py` | Metropolis by Night | Claude, approved by the maintainer on 2026-12-23 | Python, Ardour 9.0.0 with a-fluidsynth, ffmpeg (LAME)                  | FluidR3 GM (Frank Wen and contributors, MIT)                        | GPL-3.0 |
+| `start.mp3`            | `start.py`            | Skyline             | Claude, approved by the maintainer on 2026-12-23 | Python with numpy (`synth.py`, `studio.py`), FluidSynth, ffmpeg (LAME) | FluidR3 GM (Frank Wen and contributors, MIT) for the acoustic parts | GPL-3.0 |
 
