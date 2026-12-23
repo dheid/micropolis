@@ -37,7 +37,7 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   is the Astro file `src/manual/<language>/<chapter>.astro`; `src/pages/` only holds the routes, and `src/lib/manual.mjs` the chapter and
   language lists. English is the source and the fallback, and `npm test` fails when a language lacks a chapter or changes a heading,
   table, link or picture. The chapters are written from the engine code and reached from the *Guide* link of the header. The tool icons are the
-  flat icons of the game, imported from `micropolis-presentation-views` at build time (`src/lib/toolIcons.mjs`), so they are
+  flat icons of the game, imported from `micropolis-foundation` at build time (`src/lib/toolIcons.mjs`), so they are
   neither copied nor shipped with the game. Astro's HTML compression drops a line
   break between text and an inline element (`<a>`, `<em>`, `<kbd>`) and glues the words together, so such an element stays
   on the line of the word before it.
