@@ -44,6 +44,10 @@ and a dreamy lilt, were rejected as too funny and too playful.
 
 - **In one sentence**: an eclectic, urban soundtrack for the office and the drawing board, focused and optimistic, with
   a dry wink.
+- **The three pieces**, chosen by ear from sketches on 2026-12-23: `classic-1` is smooth jazz and fusion (D major, 100 BPM,
+  the alto saxophone in front, answered by the electric piano), `classic-2` dry funk that opens into synth pop (A minor to C
+  major, 108 BPM, an FM lead answered by the saxophone, slap bass) and `classic-3` lounge with a minimal side (G major, 88 BPM, a
+  vibraphone over a piano figure that grows note by note, the saxophone as a guest).
 - **Genres**: above all smooth jazz and fusion, light funk, synth pop as from a MIDI file, and lounge or elevator music; now
   and then an ambient or minimal moment, an excursion to electronic music or to an orchestral arrangement.
 - **Mood**: progress, planning, something grows. Jazzy chords and dry grooves keep it sober and relaxed: never solemn as for
@@ -51,6 +55,9 @@ and a dreamy lilt, were rejected as too funny and too playful.
 - **Instruments**: winds, above all the saxophone, smooth or with a cheeky accent; electric piano, FM keys, synthesizer pads,
   now and then a piano; a fretless bass or one close to slap; tight MIDI drum kits, hi-hats and light percussion,
   dry rather than massive. No guitars here either.
+- **The saxophone of the soundfont** is the alto between A♭3 and C♯5, measured as the most even one; the tenor jumps from dark to
+  bright between neighboring notes. Up to velocity 64 only its level changes, not its tone. Every struck note has the same attack, so
+  neighboring notes are slurred by pitch bend.
 - **Mix**: tidy, with the weight in the middle, little below 60 Hz and little in the highest range, so that clicks and
   messages stay clear.
 - **Groove**: mostly a medium tempo, an even, rolling motion with a slight pull forward that suits zoning and drawing roads,
@@ -60,7 +67,7 @@ and a dreamy lilt, were rejected as too funny and too playful.
 - **It stands being heard often**: nothing in it tires when the three pieces come round for hours. They still play from their
   beginning to their end, without a loop.
 
-The rules for game music, the limits and the [leitmotif](#leitmotif) hold here too; the genres, the tables and the variety rules of
+The rules for game music, those for the first and last 8 seconds, the home keys, the limits and the [leitmotif](#leitmotif) hold here too; the genres, the tables and the variety rules of
 the modern mode do not. The pieces are original: the style is a mood, and no melody, progression, arrangement or sound of the
 soundtrack of a commercial city simulation is taken over or imitated closely.
 
@@ -236,7 +243,7 @@ key), and keep the rules of [Variety](#variety); check this when a row changes.
 | `village-day-2`    | electronica: pulse electronica | E minor → C major  | 100, 112  | digital lead, glass, marimba, FM piano, pad, synth bass, electronic kit; swing 0.03       | digital lead, glass                       | marimba, 8         | 5, 1, 6  | approved: a power line is laid, a short call runs from mast to mast as its own echo                                           |
 | `village-night`    | chamber: nocturne              | A minor → F major  | 76, 84    | bassoon, celesta, cello, contrabass, choir                                                | bassoon, celesta                          | none               | 5, 2     | approved: one lamp over the crossing: the celesta is the lamp, the bassoon walks past, the contrabass hums like a transformer |
 | `village-night-2`  | minimal: mallet minimalism     | G major → C major  | 84, 96    | marimba, xylophone, fast strings                                                          | marimba, strings                          | none               | 8, 6     | the plant runs on alone: patterns that shift against each other by one eighth                                                 |
-| `town-day`         | soul: soul jazz and funk       | D major → F major  | 104, 116  | percussive organ, clavinet, brass, finger bass, drum kit; swing 0.02                      | percussive organ, brass                   | organ, 16          | 1, 4, 2  | shops open one by one: each phrase brings a player who stays                                                                  |
+| `town-day`         | soul: soul jazz and funk       | D major → F major  | 104, 116  | percussive organ, clavinet, brass, finger bass, drum kit; swing 0.02                      | percussive organ, brass                   | organ, 16          | 1, 4, 2  | approved: shops open one by one: each phrase brings a player who stays                                                        |
 | `town-night`       | jazz: late piano trio          | E minor → G major  | 68, 76    | piano, muted trumpet, acoustic bass, brushes; swing 0.16                                  | piano, muted trumpet                      | none               | 2, 6     | the last bus: the trumpet comes by three times                                                                                |
 | `city-day`         | swing: electro swing           | G major → B♭ major | 112, 124  | muted trumpet, trombone, piano, acoustic bass, drum machine; swing 0.14                   | muted trumpet, piano                      | piano, 16          | 3, 1, 5  | rush hour that runs smoothly: old riffs over a modern beat                                                                    |
 | `city-night`       | hip-hop: trip-hop              | D major → B minor  | 82, 92    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello                     | none               | 8, 2, 6  | lit windows go out one after another: each round loses a sound                                                                |
