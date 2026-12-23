@@ -131,8 +131,8 @@ The disguises, approved by the maintainer by ear on 2026-12-23.
 
 ## Keys and transitions
 
-A piece is not faded at its end, and the next one fades in over its last 8 seconds. Both are heard at once then, so all
-pieces meet in one harmony:
+A piece is not faded at its end. The next one follows after a short pause ([MUSIC.md](MUSIC.md)), but both are heard at
+once when a game begins during the start music or the player changes the music, so all pieces meet in one harmony:
 
 - **The first 8 and the last 8 seconds use only the notes G A B D E.** No two of them are a semitone or a tritone apart, so
   any ending agrees with any beginning. (*Metropolis by night* adds the ninth F# of its first chord.)

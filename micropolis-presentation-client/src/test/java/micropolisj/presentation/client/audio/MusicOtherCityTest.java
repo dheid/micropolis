@@ -36,6 +36,7 @@ class MusicOtherCityTest {
     stage.beginGame(GameMode.CLASSIC);
 
     stage.finishPiece();
+    stage.wake();
 
     assertThat(stage.played()).containsExactly(MODERN_PIECE, CLASSIC_PIECE);
   }

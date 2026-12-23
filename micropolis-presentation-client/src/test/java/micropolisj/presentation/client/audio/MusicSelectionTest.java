@@ -115,6 +115,6 @@ class MusicSelectionTest {
 
   private static MusicHistory history(String... pieces) {
     return new MusicHistory(
-        List.of(pieces).stream().map(name -> new PlayedPiece(name, Instant.EPOCH)).toList(), 0, 2);
+        List.of(pieces).stream().map(name -> new PlayedPiece(name, Instant.EPOCH)).toList());
   }
 }

@@ -159,12 +159,8 @@ final class MusicDirector {
       state = MusicState.IDLE;
       return;
     }
-    Optional<NextPiece> next = program.plan(game.situationIn(scene));
-    if (next.map(each -> each.silence().isZero()).orElse(false)) {
-      play(next.orElseThrow().name());
-    } else {
-      state = MusicState.ENDING;
-    }
+    program.plan(game.situationIn(scene));
+    state = MusicState.ENDING;
   }
 
   private void rest(Duration length) {
@@ -173,7 +169,6 @@ final class MusicDirector {
   }
 
   private void wake() {
-    program.rested();
     MusicSituation situation = game.situationIn(scenes.get());
     Optional<NextPiece> planned = program.stillFitting(situation);
     if (planned.isPresent()) {

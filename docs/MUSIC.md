@@ -83,16 +83,21 @@ the script is in `tools/music/pieces/`.
 
 The game plays the files through `MusicOutput` of the foundation. On the desktop `StreamingMusicOutput` streams MP3 of
 48 kHz with JLayer on a thread of its own, decodes 8 seconds ahead (so it knows when the end of a piece comes), mixes in
-floating point and writes 24 bits where the device takes them. A piece ends as it was made; the next one fades in under
-it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
+floating point and writes 24 bits where the device takes them. A piece ends as it was made; one that
+starts before that fades in under it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
 -1 dBTP never reaches, so their sum cannot clip.
 
 `MusicSelection` of the client chooses the next piece and `MusicDirector` asks it when a piece ends. A file is named
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
+A piece rings out, and after a pause of 8 seconds another one fades in (maintainer decision of 2026-12-24, because silences of 1
+to 5 minutes sounded as if the music had ended, and no pause at all was not wanted either). Only when the program has
+nothing but the piece that has just played does it come back after 3 to 5 minutes of silence, so that it does not sound
+like a loop. Two pieces overlap only when a game begins during the start music or when the player changes the music.
+
 `classic-1.mp3`, `classic-2.mp3` and `classic-3.mp3` are the music of the classic mode. They play in turn in this order,
-with the same transitions and silences, and follow neither the class of the city nor the time of day. What plays
+with the same transitions, and follow neither the class of the city nor the time of day. What plays
 (`Soundtrack`) depends on three settings:
 
 |            Setting             | At first |                                  Effect                                  |

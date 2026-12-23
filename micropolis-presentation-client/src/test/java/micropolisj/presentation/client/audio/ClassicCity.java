@@ -13,16 +13,12 @@ final class ClassicCity {
     return city;
   }
 
-  /** Plays until that many pieces have begun; between two of them, there may be a silence. */
+  /** Plays until that many pieces have begun. */
   static void hear(MusicStage city, int pieces) {
     city.play();
-    int longest = 2 * pieces;
-    for (int step = 0; step < longest && city.played().size() < pieces; step++) {
-      if (city.getScheduler().activeTasks() == 0) {
-        city.finishPiece();
-      } else {
-        city.wake();
-      }
+    for (int ended = 1; ended < pieces; ended++) {
+      city.finishPiece();
+      city.wake();
     }
   }
 }

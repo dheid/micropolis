@@ -15,11 +15,11 @@ class ClassicMusicSilenceTest {
   private final MusicStage stage = ClassicCity.withPieces(FIRST, "classic-2", "classic-3");
 
   @Test
-  void isSilentForAWhileAfterTwoPieces() {
-    ClassicCity.hear(stage, 2);
+  void pausesBrieflyBetweenThePieces() {
+    stage.play();
     stage.finishPiece();
 
-    assertThat(stage.wake()).isBetween(Duration.ofMinutes(1), Duration.ofMinutes(2));
+    assertThat(stage.wake()).isEqualTo(Duration.ofSeconds(8));
   }
 
   @Test
