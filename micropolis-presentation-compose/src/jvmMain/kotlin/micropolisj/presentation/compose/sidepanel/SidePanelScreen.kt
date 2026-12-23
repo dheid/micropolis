@@ -72,6 +72,7 @@ internal fun SidePanelScreen(
   val view by rememberModelState(state, read = { it.view() }, attach = ::listenTo)
   val scroll = rememberScrollState()
   val evaluationPlace = remember { BringIntoViewRequester() }
+  val miniMapPlace = remember { BringIntoViewRequester() }
   var pointedAt by remember { mutableStateOf(false) }
   // the demand gauge calls for the evaluation: the panel shows it and marks it for a moment, so
   // that the click has a visible answer even when the evaluation is open already
@@ -83,6 +84,12 @@ internal fun SidePanelScreen(
       pointedAt = false
     }
   }
+  // a map chosen in the menu shows in the small map, which may be scrolled away
+  LaunchedEffect(view.miniMapCalls) {
+    if (view.miniMapCalls > 0) {
+      miniMapPlace.bringIntoView()
+    }
+  }
   Box(Modifier.fillMaxSize()) {
     Column(
       Modifier.fillMaxSize()
@@ -91,7 +98,7 @@ internal fun SidePanelScreen(
         .padding(MicropolisTheme.spacing.s),
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     ) {
-      Card {
+      Card(Modifier.bringIntoViewRequester(miniMapPlace)) {
         SectionHeader("side.mini_map", view.miniMapFolded, state::toggleMiniMap) {
           if (!view.miniMapFolded) {
             MiniMapGroups(miniMap)
