@@ -274,6 +274,8 @@ keys.
 - No information by sound alone: every warning also appears as text or icon (XAG 103, APX *Second Channel*).
 - Separate volume controls for each kind of audio as soon as there is more than one, for example music and effects
   (XAG 105).
+- Music leaves room for the sound effects between 1 and 4 kHz; the limits are in the
+  [music direction](MUSIC_DIRECTION.md#rules-for-game-music).
 
 ## Time, difficulty and safety nets
 

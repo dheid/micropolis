@@ -9,6 +9,7 @@ import mido
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent / "pieces")]
 
+import leitmotif_sketches  # noqa: E402
 import metropolis_night  # noqa: E402
 import score  # noqa: E402
 import session  # noqa: E402
@@ -69,6 +70,32 @@ class MotifTest(unittest.TestCase):
         piece = score.Score([("A", "G")], lambda bar, bars: 90, swing=0.09, seed=1)
         piece.line("flute", 0, "G4 .5 r 3.5", 60)
         self.assertEqual(piece.written(), [("flute", 0, 0.48, 67)])
+
+    def test_names_the_notes_that_sound_between_two_times(self):
+        piece = score.Score([("A", "G|G")], lambda bar, bars: 120, swing=0, seed=1)
+        piece.line("flute", 0, "G4 1 A4 2 B4 1|D5 4", 60, jitter=0)
+        self.assertEqual(piece.sounding(0.5, 1.5), ["A4"])
+
+    def test_sorts_sounding_notes_from_low_to_high_and_leaves_parts_out(self):
+        piece = score.Score([("A", "G")], lambda bar, bars: 120, swing=0, seed=1)
+        for part, note in (("flute", "G4"), ("bass", "Bb2"), ("drums", "C2")):
+            piece.line(part, 0, f"{note} 4", 60, jitter=0)
+        self.assertEqual(piece.sounding(0, 1, without=["drums"]), ["A#2", "G4"])
+
+
+class LeitmotifSketchesTest(unittest.TestCase):
+    def test_every_file_goes_on_until_the_last_chord_has_died_away(self):
+        """FluidSynth stops at the last event, which cut the chord off."""
+
+        def ringing(sketch):
+            piece = leitmotif_sketches.compose(sketch)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "sketch.mid"
+                piece.write(path, [leitmotif_sketches.PIANO])
+                end = score.LEAD_IN + score.START + piece.seconds(len(piece.bars) * score.BEATS)
+                return round(mido.MidiFile(path).length - end, 2)
+
+        self.assertEqual({ringing(sketch) for sketch in leitmotif_sketches.SKETCHES}, {leitmotif_sketches.RINGING})
 
 
 class SessionTest(unittest.TestCase):

@@ -1,6 +1,7 @@
 # Composing and rendering the music
 
-The background music is written as Python scripts and rendered to MP3 files. The game does not play music yet; the
+The background music is written as Python scripts and rendered to MP3 files. How the music should
+sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The game does not play music yet; the
 player, the selection and the other pieces are planned in
 [milestone 13](https://github.com/dheid/micropolis/milestone/13). The scripts in [`tools/music/`](../tools/music) are the
 starting point for that work.
@@ -55,8 +56,9 @@ out in full.
 - no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz;
 - no instrument is missing or wrong (see [What Ardour needs](#what-ardour-needs)).
 
-It also reports, without a limit: the loudness of the first and last 8 seconds, the share of energy between 1 and 4 kHz
-(where the sound effects lie) and above 4 kHz of the mix, and for each part the share above 4 kHz and the level of its
+It also reports, without failing: the loudness and the notes of the first and last 8 seconds, in which another piece is
+heard too, the share of energy between 1 and 4 kHz (where the sound effects lie) and above 4 kHz of the mix and of each
+section ([limits](MUSIC_DIRECTION.md#rules-for-game-music)), and for each part the share above 4 kHz and the level of its
 loudest section. The parts are measured as FluidSynth alone plays them, without the mix, so their levels are for
 comparing them with each other.
 
@@ -76,6 +78,8 @@ script is in `tools/music/pieces/`.
   file is the name of the piece.
   - `village_day.py`: the reference of the maintainer for character, sound and mix.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
+- [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for
+  piano, written to `out/leitmotif/` with FluidSynth alone.
 - [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
   one track per part, a gentle equalizer and one reverb for all.
 - [`checks.py`](../tools/music/checks.py): the measurements and their limits.
@@ -105,7 +109,9 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
   alone in its loudest section, then set the volumes in `INSTRUMENTS`.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
   (`Harmony` in `metropolis_night.py`).
-- **Avoid piercing samples.** A muted trumpet had 61 % of its energy above 4 kHz, a soprano saxophone 0.1 %.
+- **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at
+  the velocity 64 to 20 % at 90. The measured instruments are in
+  [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#instruments).
 - **Written-out solos need rests, swing and approach notes**, or they sound like an exercise.
 
 ## What Ardour needs

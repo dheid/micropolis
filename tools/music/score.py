@@ -243,6 +243,17 @@ class Score:
     def notes(self, part):
         return self._notes[part]
 
+    def sounding(self, start, end, without=()):
+        """The names of the notes that are held between two times in seconds, from low to high, without some parts."""
+        pitches = {
+            note.pitch
+            for part, notes in self._notes.items()
+            if part not in without
+            for note in notes
+            if note.start < end and note.start + note.length > start
+        }
+        return [SHARP_NAMES[number % 12] + str(number // 12 - 1) for number in sorted(pitches)]
+
     def control(self, part, seconds, controller, value, order=1):
         """Changes a controller. Of the events at the same time, those with the lowest order come first."""
         value = max(0, min(127, round(value)))

@@ -26,6 +26,7 @@ from score import LEAD_IN, START  # noqa: E402
 SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 RATE = 48_000
 SECONDS = (240, 300)  # length of a piece; a script can name other limits as SECONDS
+EDGE = 8  # seconds at both ends of a piece, in which another one is heard too (transition.py)
 EXPORT_SECONDS, EXPORT_ATTEMPTS = 40, 3  # the export takes about 10 seconds, but sometimes blocks for good
 
 
@@ -146,14 +147,32 @@ def check(output, wav, folder, file, score, instruments, seconds):
     repeats = f", the same {checks.PASSAGE} bars heard at most {len(measured.passage)} times" if seconds else ""
     print(f"  longest silence {measured.silence:.1f} s, end {measured.end_level:.0f} dBFS{repeats}")
     if seconds:
-        first, last = loudness(output, "-t", 8)[0], loudness(output, "-sseof", -8)[0]
-        print(f"  first 8 s {first} LUFS, last 8 s {last} LUFS")
+        report_edges(output, score, instruments, measured.seconds)
+        report_sections(audio, spans)
     print(f"  energy 1-4 kHz {effects:.1%}, above 4 kHz {above:.1%}")
     print(f"  {'part':<12}{'above 4 kHz':>12}  loudest section (FluidSynth alone)")
     for instrument, (_, share, (loudest, section)) in zip(instruments, parts):
         print(f"  {instrument.part:<12}{share:>12.1%}  {loudest:6.1f} dBFS in {section}")
     print(f"  Ardour against FluidSynth alone: median {np.median(difference):.1f} dB, highest {max(difference):.1f} dB")
     return list(checks.failures(measured, seconds))
+
+
+def report_edges(output, score, instruments, seconds):
+    """What is heard while one piece fades into another; docs/MUSIC_DIRECTION.md says what it may be."""
+    drums = [instrument.part for instrument in instruments if instrument.drums]
+    first = score.sounding(0, EDGE - START, without=drums)
+    last = score.sounding(seconds - EDGE - START, seconds, without=drums)
+    print(f"  first {EDGE} s {loudness(output, '-t', EDGE)[0]} LUFS, notes {' '.join(first)}")
+    print(f"  last {EDGE} s {loudness(output, '-sseof', -EDGE)[0]} LUFS, notes {' '.join(last)}")
+
+
+def report_sections(audio, spans):
+    print(f"  {'section':<12}{'level':>12}{'1-4 kHz':>9}{'above':>7}")
+    for name, start, end in spans:
+        part = audio[int(start * RATE) : int(end * RATE)]
+        effects, above = checks.shares(part, RATE)
+        level = checks.decibels((part.astype(np.float64) ** 2).mean())
+        print(f"  {name:<12}{level:>7.1f} dBFS{effects:>9.1%}{above:>7.1%}")
 
 
 def render(name):
