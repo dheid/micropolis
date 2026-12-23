@@ -93,7 +93,7 @@ class UserSettingsTest {
   void snapsStoredZoomToASupportedSize() {
     store.storeInt("zoom", 1000);
 
-    assertThat(new UserSettings(store).getOptions().zoom()).isEqualTo(32);
+    assertThat(new UserSettings(store).getOptions().zoom()).isEqualTo(96);
   }
 
   @Test

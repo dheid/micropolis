@@ -33,6 +33,7 @@ class FilmRejectionTest {
       value = {
         "'speed':'PAUSED'; paused",
         "'zoom':10; zoom is one of",
+        "'zoom':48; the film has 5760x4800 pixels",
         "'fps':0; not within",
         "'x':1; go together",
         "'name':'../x'; name takes",
