@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.CityListener;
 import org.jspecify.annotations.Nullable;
 
@@ -27,6 +28,11 @@ public final class Tutorial {
   /** The current step, empty while no lesson runs. */
   public Optional<ShownStep> getStep() {
     return Optional.ofNullable(step);
+  }
+
+  /** The map of the city of the running lesson, empty while no lesson runs. */
+  Optional<TileView> getTiles() {
+    return Optional.ofNullable(city).map(LessonCity::tiles);
   }
 
   /** How the last lesson ended, until the next one starts or the player has read it. */

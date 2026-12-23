@@ -7,8 +7,10 @@ import java.awt.EventQueue;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.Random;
+import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.map.PointerAt;
 import micropolisj.presentation.client.map.PointerButton;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
@@ -43,11 +45,16 @@ class MainWindowTutorialTest {
   }
 
   @Test
-  void reportsAQuestionAboutATile() throws InterruptedException, InvocationTargetException {
+  void reportsAQuestionAboutAZone() throws InterruptedException, InvocationTargetException {
     GameWindowParts parts = window.getParts();
 
     EventQueue.invokeAndWait(() -> {
       startLessonAskingFor(PlayerAction.ASKED_ABOUT_ZONE);
+      city.getBudget().setTotalFunds(1000);
+      CityLocation asked = parts.getMap().getState().getView().tileAt(10, 10);
+      MicropolisTool.RESIDENTIAL
+          .beginStroke(city.getToolTarget(), asked.getX(), asked.getY())
+          .apply();
       checkNotNull(parts.getMap().getState().getInput())
           .pointer()
           .press(PointerButton.SECONDARY, new PointerAt(10, 10, /* control= */ false));

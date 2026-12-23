@@ -43,12 +43,23 @@ class TutorialToolReportTest {
   }
 
   @Test
-  void hearsOfAQuestionAboutAZone() {
+  void hearsOfAQuestionAboutAnyPartOfAZone() {
+    town.use(MicropolisTool.RESIDENTIAL, 3, 4, 3);
     startAStepThatCounts(PlayerAction.ASKED_ABOUT_ZONE);
 
-    reported.queried(3, 4);
+    reported.queried(4, 5);
 
     assertThat(town.shown().completed()).isTrue();
+  }
+
+  @Test
+  void doesNotCountAQuestionAboutBareLand() {
+    town.use(MicropolisTool.RESIDENTIAL, 3, 4, 3);
+    startAStepThatCounts(PlayerAction.ASKED_ABOUT_ZONE);
+
+    reported.queried(5, 4);
+
+    assertThat(town.shown().completed()).isFalse();
   }
 
   @Test

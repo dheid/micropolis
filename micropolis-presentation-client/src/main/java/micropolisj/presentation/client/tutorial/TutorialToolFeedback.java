@@ -12,7 +12,8 @@ import micropolisj.presentation.client.tool.ToolFeedback;
 
 /**
  * What the tools cause, passed on to the window; the tutorial looks at the city again after every
- * change, undo and redo included, and hears of the questions about zones.
+ * change, undo and redo included, and hears of the questions about zones; a question about other
+ * land does not count.
  */
 @RequiredArgsConstructor
 final class TutorialToolFeedback implements ToolFeedback {
@@ -22,7 +23,9 @@ final class TutorialToolFeedback implements ToolFeedback {
   @Override
   public void queried(int x, int y) {
     effects.queried(x, y);
-    tutorial.playerDid(PlayerAction.ASKED_ABOUT_ZONE);
+    if (tutorial.getTiles().filter(tiles -> ZonePlaces.isPartOfAZone(tiles, x, y)).isPresent()) {
+      tutorial.playerDid(PlayerAction.ASKED_ABOUT_ZONE);
+    }
   }
 
   @Override

@@ -1,46 +1,44 @@
 package micropolisj.presentation.client.tutorial;
 
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import lombok.Getter;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 
-/** A flat modern city in which a player uses tools, as in the window, and a tutorial follows. */
+/** A city in which a player uses tools, as in the window, and a tutorial follows. */
 @Getter
 final class LessonTown {
-  private static final int FUNDS = 20_000;
-
-  private final City city = new City(new Random(1));
+  private final City city;
   private final Tutorial tutorial = new Tutorial();
-  private final ToolOutcome tools =
-      new ToolOutcome(
-          city::getToolTarget,
-          city::getCityMap,
-          new ToolReactions(
-              warning -> CompletableFuture.completedFuture(true),
-              (x, y) -> tutorial.playerDid(PlayerAction.ASKED_ABOUT_ZONE),
-              tutorial::cityChanged,
-              message -> {},
-              (sound, location) -> {},
-              (tool, area) -> {},
-              () -> {}),
-          line -> {},
-          stroke -> new DemolitionWarning(0, /* undoable= */ true));
+  private final ToolOutcome tools;
 
+  /** A flat modern city with money. */
   LessonTown() {
-    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
-      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
-        city.getCityMap().setTile(x, y, (char) 0);
-      }
-    }
-    city.getSettings().setMode(GameMode.MODERN);
-    city.getBudget().setTotalFunds(FUNDS);
+    this(FlatCity.create());
+  }
+
+  LessonTown(City city) {
+    this.city = city;
+    tools =
+        new ToolOutcome(
+            city::getToolTarget,
+            city::getCityMap,
+            TutorialReports.following(
+                new ToolReactions(
+                    warning -> CompletableFuture.completedFuture(true),
+                    (x, y) -> {},
+                    () -> {},
+                    message -> {},
+                    (sound, location) -> {},
+                    (tool, area) -> {},
+                    () -> {}),
+                tutorial),
+            line -> {},
+            stroke -> new DemolitionWarning(0, /* undoable= */ true));
   }
 
   /** The parts of a city that a lesson watches. */
@@ -89,7 +87,8 @@ final class LessonTown {
     }
   }
 
-  private void use(MicropolisTool tool, int x, int y, int lastX) {
+  /** Uses the tool from the first tile along its row to {@code lastX}. */
+  void use(MicropolisTool tool, int x, int y, int lastX) {
     ToolStroke stroke = tool.beginStroke(city.getToolTarget(), x, y);
     if (lastX != x) {
       stroke.dragTo(lastX, y);

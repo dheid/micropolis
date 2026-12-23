@@ -50,6 +50,9 @@ Required for every new or changed piece of UI, so that more people can play; thr
   scrolls and its buttons stay in sight. A low card puts End Tutorial beside the number of the step and drops the room
   above and below its parts, so that two lines of the instruction show without scrolling; a low notice above the card
   leaves its preview of the map out, and without the card keeps it.
+- **The words of a lesson** name tools and panels as the game does, say what to do before why, and how to do it with the
+  keyboard too; at the full width of the card a title takes one line and an instruction five at most
+  (`LessonTextsTest`), because the card scrolls on a small window.
 - **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
   interruptions, pressure or forced effects (more in [GAME_DESIGN.md](GAME_DESIGN.md#rules)).
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their

@@ -1,10 +1,5 @@
 package micropolisj.presentation.client.tutorial;
 
-import static micropolisj.foundation.map.TileConstants.isCommercialZone;
-import static micropolisj.foundation.map.TileConstants.isIndustrialZone;
-import static micropolisj.foundation.map.TileConstants.isResidentialZoneAny;
-import static micropolisj.foundation.map.TileConstants.isZoneCenter;
-
 import java.util.List;
 import java.util.function.BiPredicate;
 import micropolisj.foundation.map.CityLocation;
@@ -27,7 +22,8 @@ public final class CityConditions {
 
   /** A zone of the type stands in the city, empty or built up. */
   public static StepCondition zone(ZoneType type) {
-    return city -> anyPlace(city.tiles(), (x, y) -> isZone(city.tiles().getTile(x, y), type));
+    return city ->
+        anyPlace(city.tiles(), (x, y) -> ZonePlaces.isCenter(city.tiles().getTile(x, y), type));
   }
 
   /** A zone of the type has power. */
@@ -48,7 +44,7 @@ public final class CityConditions {
   }
 
   private static boolean isPoweredZone(TileView tiles, int x, int y, ZoneType type) {
-    return isZone(tiles.getTile(x, y), type) && tiles.isTilePowered(x, y);
+    return ZonePlaces.isCenter(tiles.getTile(x, y), type) && tiles.isTilePowered(x, y);
   }
 
   private static boolean isPowerPlant(char tile) {
@@ -60,15 +56,6 @@ public final class CityConditions {
           true;
       default -> false;
     };
-  }
-
-  private static boolean isZone(char tile, ZoneType type) {
-    return isZoneCenter(tile)
-        && switch (type) {
-          case RESIDENTIAL -> isResidentialZoneAny(tile);
-          case COMMERCIAL -> isCommercialZone(tile);
-          case INDUSTRIAL -> isIndustrialZone(tile);
-        };
   }
 
   private static boolean anyPlace(TileView tiles, BiPredicate<Integer, Integer> wanted) {
