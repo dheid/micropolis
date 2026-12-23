@@ -48,8 +48,12 @@ public final class SpriteTrails implements ParticleSource {
   private static final float WAKE_SIZE = 3;
   private static final float TRAIL_SIZE = 2;
 
-  /** How far behind its middle the foam starts, in sprite units. */
-  private static final float STERN_UNITS = 6;
+  /*
+   * How far behind its position the stern of the ship and the tail of the airplane lie in the modern
+   * pictures; only the modern mode has these traces.
+   */
+  private static final float STERN_UNITS = 18;
+  private static final float TAIL_UNITS = 18;
 
   /** How fast the foam spreads sideways, in tiles a second. */
   private static final float SPREAD = 0.3f;
@@ -185,6 +189,8 @@ public final class SpriteTrails implements ParticleSource {
 
   private void leaveWhiteDot(float x, float y) {
     int argb = TRAIL_OPACITY << ALPHA_SHIFT | TRAIL_RGB;
-    dots.add(x / SIXTEENTHS, y / SIXTEENTHS, 0, 0, TRAIL_MILLIS, TRAIL_SIZE, argb);
+    float tileX = (x - airplaneRoute.getHeadingX() * TAIL_UNITS) / SIXTEENTHS;
+    float tileY = (y - airplaneRoute.getHeadingY() * TAIL_UNITS) / SIXTEENTHS;
+    dots.add(tileX, tileY, 0, 0, TRAIL_MILLIS, TRAIL_SIZE, argb);
   }
 }

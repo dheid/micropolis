@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.maplook.motion;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,14 @@ class MonsterStepsTest {
     world.with(DisasterWorld.monster(100, 100 + STEP)).getSteps().advance(50);
 
     assertThat(DisasterWorld.shown(world.getSteps())).hasSize(MonsterSteps.DUST_DOTS);
+  }
+
+  @Test
+  void aStepStirsTheGroundAtTheFeetBelowTheMiddleOfThePicture() {
+    world.flooded().with(DisasterWorld.monster(100, 100 + STEP)).getSteps().advance(50);
+
+    assertThat(DisasterWorld.shown(world.getSteps()).stream().mapToDouble(world::tileY).average())
+        .hasValueCloseTo((160 + 7) / 16.0, within(0.01));
   }
 
   @Test

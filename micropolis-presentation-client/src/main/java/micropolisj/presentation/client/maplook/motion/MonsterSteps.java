@@ -46,6 +46,12 @@ public final class MonsterSteps implements ParticleSource {
   /** How long a puff of dust lasts. */
   public static final int DUST_MILLIS = 900;
 
+  /**
+   * How far the feet of the monster lie below its position, which is the middle of its picture: the
+   * modern picture shows it standing, and only the modern mode has these steps.
+   */
+  private static final int FEET_UNITS = 7;
+
   private static final int FOAM_RGB = 0xEAF6FF;
   private static final int FOAM_OPACITY = 210;
   private static final float FOAM_SIZE = 2;
@@ -120,7 +126,7 @@ public final class MonsterSteps implements ParticleSource {
 
   private void stir(float x, float y) {
     float tileX = x / SIXTEENTHS;
-    float tileY = y / SIXTEENTHS;
+    float tileY = (y + FEET_UNITS) / SIXTEENTHS;
     TileView map = tiles.get();
     int column = (int) Math.floor(tileX);
     int row = (int) Math.floor(tileY);

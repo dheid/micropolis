@@ -37,9 +37,11 @@ HEADINGS.forEach((angle, i) => sprite("obj3-" + i, { w: S3, h: S3 }, (c) => soli
 // ---- obj4 the ship
 HEADINGS.forEach((angle, i) => sprite("obj4-" + i, { w: S3, h: S3 }, (c) => solid(c, 48, 56, angle, 30, freighter, { scale: 0.9 })))
 
-// ---- obj5 the monster: three steps to each diagonal, then one picture to each side
-;[45, 135, 225, 315].forEach((angle, d) => [-1, 0, 1].forEach((step, i) => sprite("obj5-" + (d * 3 + i), { w: S3, h: S3 }, (c) => solid(c, 48, 68 - Math.round(Math.cos((angle * Math.PI) / 180) * 8), angle, 54, monster(step), { reach: 46, scale: 0.94 }))))
-;[0, 90, 180, 270].forEach((angle, i) => sprite("obj5-" + (12 + i), { w: S3, h: S3 }, (c) => solid(c, 48, 68 - Math.round(Math.cos((angle * Math.PI) / 180) * 7), angle, 54, monster(1), { reach: 46, scale: 0.94 })))
+// ---- obj5 the monster: three steps to each diagonal, then one picture to each side; it stands on the same spot in every heading, as high as the
+// long tail of the heading north allows
+const FEET = 62
+;[45, 135, 225, 315].forEach((angle, d) => [-1, 0, 1].forEach((step, i) => sprite("obj5-" + (d * 3 + i), { w: S3, h: S3 }, (c) => solid(c, 48, FEET, angle, 54, monster(step), { reach: 46, scale: 0.94 }))))
+;[0, 90, 180, 270].forEach((angle, i) => sprite("obj5-" + (12 + i), { w: S3, h: S3 }, (c) => solid(c, 48, FEET, angle, 54, monster(1), { reach: 46, scale: 0.94 })))
 
 // ---- obj6 the tornado stands upright like a tower and carries off what it meets
 for (let frame = 0; frame < 3; frame++) sprite("obj6-" + frame, { w: S3, h: S3 }, (c) => {
