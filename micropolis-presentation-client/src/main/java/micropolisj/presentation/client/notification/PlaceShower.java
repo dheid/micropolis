@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.notification;
 
 import static java.util.Map.entry;
+import static micropolisj.gameplay.event.MicropolisMessage.BROWNOUTS_REPORT;
 import static micropolisj.gameplay.event.MicropolisMessage.CRIME_RISING;
 import static micropolisj.gameplay.event.MicropolisMessage.FIRE_REPORT;
 import static micropolisj.gameplay.event.MicropolisMessage.HEAVY_TRAFFIC_REPORT;
@@ -37,7 +38,8 @@ public final class PlaceShower {
           entry(HEAVY_TRAFFIC_REPORT, MapState.TRAFFIC_OVERLAY),
           entry(POPULATION_DROP_TRAFFIC, MapState.TRAFFIC_OVERLAY),
           entry(FIRE_REPORT, MapState.FIRE_OVERLAY),
-          entry(ZONES_LOST_POWER, MapState.POWER_OVERLAY));
+          entry(ZONES_LOST_POWER, MapState.POWER_OVERLAY),
+          entry(BROWNOUTS_REPORT, MapState.POWER_OVERLAY));
 
   private final MiniMapModel miniMap;
 

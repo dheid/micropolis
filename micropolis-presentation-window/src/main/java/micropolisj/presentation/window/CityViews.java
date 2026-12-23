@@ -6,6 +6,8 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.graph.GraphBoard;
+import micropolisj.presentation.client.hint.Hints;
+import micropolisj.presentation.client.hint.WatchedCity;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
@@ -29,7 +31,8 @@ record CityViews(
     MessageLog messages,
     StatusBarModel status,
     TileAnimation animation,
-    Tutorial tutorial) {
+    Tutorial tutorial,
+    Hints hints) {
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
@@ -42,6 +45,18 @@ record CityViews(
             zoom);
     panel.getBoard().setHousingWording(HousingWording.forCity(city::getSettings));
     return panel;
+  }
+
+  /** The parts of a city that the first-time hints watch. */
+  static WatchedCity watched(City city) {
+    return new WatchedCity(
+        city.getCityMap(),
+        city.getZoneQuery(),
+        () -> city.getBudget().getTotalFunds(),
+        () -> city.getSimulation().time().getCityTime(),
+        () -> city.getCensus().getTrips().getTripsWithoutDestination(),
+        () -> city.getSettings().getOptions(),
+        city.getCityEvents());
   }
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
@@ -60,6 +75,8 @@ record CityViews(
     notification.showCity(shown);
     SimulationTime time = city.getSimulation().time();
     messages.startCity(time::getCityTime);
+    // after the notice of the city before is closed, which would delay the first hint
+    hints.follow(watched(city));
     showStatus(city);
   }
 

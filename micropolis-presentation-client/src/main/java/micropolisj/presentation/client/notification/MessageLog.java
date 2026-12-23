@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -19,8 +20,6 @@ import org.jspecify.annotations.Nullable;
  * on the UI thread only, like the views that listen to it.
  */
 public final class MessageLog {
-  private static final String REPORT = "_REPORT";
-
   private final List<MessageEntry> entries = new ArrayList<>();
   private final List<Runnable> listeners = new ArrayList<>();
   private IntSupplier cityTime = () -> MessageEntry.NO_CITY_TIME;
@@ -46,13 +45,43 @@ public final class MessageLog {
   /** Adds a city message, which is shown in the language of the player at any time. */
   public void appendCityMessage(MicropolisMessage message, @Nullable CityLocation location) {
     PlacedMessage place = location == null ? null : new PlacedMessage(message, location);
-    add(new MessageEntry(message, "", 1, kindOf(message), MessageEntry.NO_CITY_TIME, place));
+    add(
+        new MessageEntry(
+            message,
+            () -> "",
+            1,
+            MessageKind.ofMessage(message),
+            MessageEntry.NO_CITY_TIME,
+            place));
   }
 
   /** Adds a line as it is, or counts a repeat of the last line. */
   public void append(String text) {
     checkNotNull(text);
-    add(new MessageEntry(null, text, 1, MessageKind.ADVICE, MessageEntry.NO_CITY_TIME, null));
+    add(new MessageEntry(null, () -> text, 1, MessageKind.ADVICE, MessageEntry.NO_CITY_TIME, null));
+  }
+
+  /**
+   * Adds the explanation of a hint, in place of the last line of the message it explains, so that
+   * the same is not said twice.
+   *
+   * @param raisedBy the message the hint explains, or null if it has none
+   * @param explanation the text, also read anew when the language changed
+   * @param place where to jump to from the line, or null if it has no place
+   */
+  public void explain(
+      @Nullable MicropolisMessage raisedBy,
+      Supplier<String> explanation,
+      @Nullable PlacedMessage place) {
+    MessageKind kind = MessageKind.ADVICE;
+    if (written && raisedBy != null) {
+      kind = MessageKind.ofMessage(raisedBy);
+      int raising = entries.stream().map(MessageEntry::message).toList().lastIndexOf(raisedBy);
+      if (raising >= 0) {
+        entries.remove(raising);
+      }
+    }
+    add(new MessageEntry(null, explanation, 1, kind, MessageEntry.NO_CITY_TIME, place));
   }
 
   private void add(MessageEntry entry) {
@@ -90,19 +119,6 @@ public final class MessageLog {
   public Runnable subscribe(Runnable listener) {
     listeners.add(listener);
     return () -> listeners.remove(listener);
-  }
-
-  // reports of disasters are alerts even where the original shows no notification for them
-  private static MessageKind kindOf(MicropolisMessage message) {
-    NoticeKind kind = NotificationModel.kindOf(message);
-    if (kind == NoticeKind.MILESTONE) {
-      return MessageKind.MILESTONE;
-    }
-    if (kind == NoticeKind.DISASTER) {
-      return MessageKind.DISASTER;
-    }
-    boolean alert = message.isUseNotificationPane() || message.name().endsWith(REPORT);
-    return alert ? MessageKind.ALERT : MessageKind.ADVICE;
   }
 
   private void notifyListeners() {

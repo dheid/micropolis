@@ -61,6 +61,14 @@ public final class SettingsActions {
     return settings.getOptions().theme();
   }
 
+  /** Takes over what the player saved in the settings. */
+  public void apply(SettingsChoice choice) {
+    if (choice.showHintsAgain()) {
+      settings.forgetHints();
+    }
+    apply(choice.options());
+  }
+
   public void apply(GameOptions options) {
     settings.setOptions(options);
     settings.store();

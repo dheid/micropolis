@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.notification;
 
 import java.util.ResourceBundle;
+import java.util.function.Supplier;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.HousingWording;
@@ -13,14 +14,14 @@ import org.jspecify.annotations.Nullable;
  * is.
  *
  * @param message the city message, or null for a text of another source
- * @param written the text of a line that is no city message
+ * @param written the text of a line that is no city message, read when the line is read
  * @param count how often the line was added in a row
  * @param kind the sort of the message
  * @param cityTime the time of the city when it was added last, or {@link #NO_CITY_TIME}
  */
 record MessageEntry(
     @Nullable MicropolisMessage message,
-    String written,
+    Supplier<String> written,
     int count,
     MessageKind kind,
     int cityTime,
@@ -32,7 +33,7 @@ record MessageEntry(
 
   String text(HousingWording housing) {
     return message == null
-        ? written
+        ? written.get()
         : CITY_MESSAGE_STRINGS.getString(housing.keyFor(message.name()));
   }
 

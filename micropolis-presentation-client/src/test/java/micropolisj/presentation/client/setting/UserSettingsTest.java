@@ -28,6 +28,7 @@ class UserSettingsTest {
           /* resumeLastCity= */ true,
           /* praise= */ false,
           /* explanations= */ false,
+          /* hints= */ false,
           /* undo= */ true,
           /* announceScenario= */ true,
           /* pieMenu= */ false,

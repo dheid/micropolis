@@ -52,6 +52,7 @@ import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
+import micropolisj.presentation.client.hint.Hints;
 import micropolisj.presentation.client.history.PlayedHistory;
 import micropolisj.presentation.client.history.TimeTravelRestore;
 import micropolisj.presentation.client.keys.ContentKeys;
@@ -185,6 +186,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final MainMenu menu;
   private final WindowPlacement placement;
   private final CityViews views;
+  private final Tutorial tutorial = new Tutorial();
   private final Secrets secrets;
   private final SecretFinder secretFinder;
   private final Autosave autosave;
@@ -255,7 +257,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             messages,
             status,
             tileAnimation,
-            new Tutorial());
+            tutorial,
+            Hints.watching(
+                settings, notificationBoard, messages, tutorial, CityViews.watched(first)));
     language =
         new ShownLanguage(
             application::showLanguage,

@@ -53,6 +53,10 @@ Required for every new or changed piece of UI, so that more people can play; thr
 - **The words of a lesson** name tools and panels as the game does, say what to do before why, and how to do it with the
   keyboard too; at the full width of the card a title takes one line and an instruction five at most
   (`LessonTextsTest`), because the card scrolls on a small window.
+- **A hint** explains a situation the first time it happens (`client.hint`): a notice and a line of the message list,
+  which pause nothing. It never replaces or covers an open notice, a month passes between a closed notice and the next
+  hint, and a situation that a notice already explains gets none, so that nothing is said twice. A running lesson keeps
+  the hints about what it explains, and a finished one counts them as read.
 - **Engagement** comes from visible goals and progress and from difficulty the player controls, not from
   interruptions, pressure or forced effects (more in [GAME_DESIGN.md](GAME_DESIGN.md#rules)).
 - **References** such as Game UI Database and Interface In Game are for studying patterns only; never copy their

@@ -5,34 +5,28 @@
 
 package micropolisj.presentation.client.setting;
 
-import com.google.common.base.Joiner;
-import com.google.common.base.Splitter;
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 /** The names of the found secrets and how they are stored. */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FoundSecretList {
   private static final String KEY = "secrets.found";
 
-  private final Set<String> found = new LinkedHashSet<>();
+  private final StoredNames found;
 
   public static FoundSecretList read(PreferenceStore preferences) {
-    FoundSecretList list = new FoundSecretList();
-    Splitter.on(',').omitEmptyStrings().split(preferences.get(KEY, "")).forEach(list.found::add);
-    return list;
+    return new FoundSecretList(StoredNames.read(preferences, KEY));
   }
 
   public void write(PreferenceStore preferences) {
-    preferences.store(KEY, Joiner.on(',').join(found));
+    found.write(preferences);
   }
 
   /** Unmodifiable. */
   public Set<String> names() {
-    return Collections.unmodifiableSet(found);
+    return found.names();
   }
 
   public boolean add(String name) {

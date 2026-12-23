@@ -30,13 +30,25 @@ public final class NotificationBoard {
 
   private final Listeners listeners = new Listeners();
   private BooleanSupplier linkOpener = () -> false;
-  private boolean opening = true;
+
+  /** Whether messages open notices. */
+  @Getter private boolean opening = true;
+
   private final AdviceMemory advice = new AdviceMemory();
 
   private final NoticeWording wording;
 
-  /** The message of the open notice, or null for a notice that is no city message. */
+  /**
+   * The message of the open notice, or the one whose layer of the small map a hint shows; null for
+   * any other notice.
+   */
   @Getter private @Nullable MicropolisMessage openMessage;
+
+  /** Words the open notice anew, or null for a notice that keeps its words. */
+  private @Nullable Supplier<Notice> rewording;
+
+  /** Whether the open notice is a hint. */
+  @Getter private boolean hintOpen;
 
   public NotificationBoard(MapSource city, Predicate<CityRule> rules, Supplier<GameMode> mode) {
     this.city = Preconditions.checkNotNull(city);
@@ -64,9 +76,31 @@ public final class NotificationBoard {
     boolean news = advice.isNews(message, cityTime);
     if (news && opening && NotificationModel.opensNotice(message, rules)) {
       openMessage = message;
+      rewording = () -> wording.noticeOf(message, place);
+      hintOpen = false;
       wording.opens(message, city.tiles());
-      open(wording.noticeOf(message, place));
+      setView(wording.noticeOf(message, place));
+      listeners.run();
     }
+  }
+
+  /**
+   * Opens a hint, unless another notice is open or notices are off.
+   *
+   * @param shownAs the message whose layer of the small map shows what the hint is about
+   * @param notice words the hint, also anew when the language changes
+   * @return whether it is open
+   */
+  public boolean openHint(@Nullable MicropolisMessage shownAs, Supplier<Notice> notice) {
+    if (!opening || view != null) {
+      return false;
+    }
+    openMessage = shownAs;
+    rewording = notice;
+    hintOpen = true;
+    setView(notice.get());
+    listeners.run();
+    return true;
   }
 
   /**
@@ -75,8 +109,10 @@ public final class NotificationBoard {
    */
   public void announceRelease(String version, String address, Predicate<URI> browser) {
     openMessage = null;
+    rewording = null;
+    hintOpen = false;
     linkOpener = () -> browser.test(URI.create(address));
-    open(
+    setView(
         new Notice(
             STRINGS.getString("update.notice_title"),
             "",
@@ -85,6 +121,7 @@ public final class NotificationBoard {
             NoticeKind.INFO,
             null,
             address));
+    listeners.run();
   }
 
   /** Opens the page the notice offers and closes it; it stays open if no browser starts. */
@@ -96,8 +133,9 @@ public final class NotificationBoard {
 
   /** Words the open notice in the new language, and tells the views. */
   public void languageChanged() {
-    if (openMessage != null && view != null) {
-      open(wording.noticeOf(openMessage, view.notice().location()));
+    if (rewording != null && view != null) {
+      setView(rewording.get());
+      listeners.run();
     } else {
       listeners.run();
     }
@@ -105,10 +143,11 @@ public final class NotificationBoard {
 
   /** Words the open notice for the mode of the city, which the player may have changed. */
   public void modeChanged() {
-    if (openMessage != null && view != null) {
-      Notice notice = wording.noticeOf(openMessage, view.notice().location());
+    if (rewording != null && view != null) {
+      Notice notice = rewording.get();
       if (!notice.equals(view.notice())) {
-        open(notice);
+        setView(notice);
+        listeners.run();
       }
     }
   }
@@ -125,6 +164,8 @@ public final class NotificationBoard {
   public void dismiss() {
     view = null;
     openMessage = null;
+    rewording = null;
+    hintOpen = false;
     listeners.run();
   }
 
@@ -133,8 +174,7 @@ public final class NotificationBoard {
     return listeners.add(listener);
   }
 
-  private void open(Notice notice) {
+  private void setView(Notice notice) {
     view = new NotificationView(notice, city);
-    listeners.run();
   }
 }

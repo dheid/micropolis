@@ -8,8 +8,8 @@ import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Persistent user settings: the {@link GameOptions}, the window bounds, the recent cities and the
- * found secrets.
+ * Persistent user settings: the {@link GameOptions}, the window bounds, the recent cities, the
+ * found secrets and the read hints.
  *
  * <p>Changes are kept in memory until {@link #store()} writes them to the {@link PreferenceStore}.
  */
@@ -17,6 +17,7 @@ public class UserSettings {
   private final PreferenceStore preferences;
   private final RecentCityList recentCities;
   private final FoundSecretList foundSecrets;
+  private final StoredNames seenHints;
 
   // the language "System" returns to, after the player chose another and the default changed
   private final Locale systemLocale = Locale.getDefault();
@@ -31,6 +32,7 @@ public class UserSettings {
     this.windowBounds = WindowBounds.loadFrom(preferences).orElse(null);
     this.recentCities = RecentCityList.read(preferences);
     this.foundSecrets = FoundSecretList.read(preferences);
+    this.seenHints = StoredNames.read(preferences, "hints.seen");
   }
 
   /**
@@ -61,6 +63,7 @@ public class UserSettings {
     StoredOptions.write(preferences, options);
     recentCities.write(preferences);
     foundSecrets.write(preferences);
+    seenHints.write(preferences);
     preferences.flush();
   }
 
@@ -91,6 +94,23 @@ public class UserSettings {
       store();
     }
     return added;
+  }
+
+  /** Names of the hints the player has read. Unmodifiable. */
+  public Set<String> getSeenHints() {
+    return seenHints.names();
+  }
+
+  /** Keeps a read hint and stores it at once, so that it does not come again. */
+  public void rememberHint(String name) {
+    if (seenHints.add(name)) {
+      store();
+    }
+  }
+
+  /** Forgets the read hints, so that they come again, from the next {@link #store()} on. */
+  public void forgetHints() {
+    seenHints.clear();
   }
 
   public void addRecentCity(String path) {

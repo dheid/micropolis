@@ -334,6 +334,12 @@ in the message list). All three are on at first and remembered between sessions.
 When a problem leaves the list of the citizens' top problems for two years, the game says so and, where it can, what
 helped. **Praise for Solved Problems** in the settings switches this off.
 
+In a modern city, the first zone without power, road sign, home whose trips reach nothing, rails without a station,
+overloaded power grid and empty treasury get a short hint that says what to do, with a button that shows the place; it
+stays in the message list. Each hint comes once, never over another notice and only where the rule it explains is on.
+**First-Time Hints** in the settings switches them off (they are off at first if you have played before), and **Show
+Hints Again** there brings the read ones back.
+
 When the population falls by a tenth or more within four weeks, the game names the most likely cause (no power, too
 few jobs, pollution, crime, traffic or taxes) and what to do about it.
 
