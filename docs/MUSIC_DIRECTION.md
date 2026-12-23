@@ -7,8 +7,8 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 **In one sentence**: warm, melodic, grown-up jazz and folk for a cheerful toy city in the sun, which accompanies for hours
 without asking for attention.
 
-**What was heard and what was not.** The maintainer approved the two pilots and the soundfont by ear. The disguises of the
-leitmotif still wait for that approval. Keys, tempos, players and limits below come from measuring the pilots and the
+**What was heard and what was not.** The maintainer approved the two pilots, the soundfont and the leitmotif with its
+disguises by ear. Keys, tempos, players and limits below come from measuring the pilots and the
 soundfont and from reasoning; the approval of each piece and the playtest
 ([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
 
@@ -64,7 +64,7 @@ without the player being able to say why.
 - The docstring of each script names the bars and the disguise of every appearance.
 - The pilots open their themes with the plain motif more often than this. They are approved and no precedent.
 
-The disguises, **waiting for the approval of the maintainer by ear**.
+The disguises, approved by the maintainer by ear on 2026-12-23.
 [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py) plays them on the piano, in this order after the plain motif:
 
 | No. |                                       Disguise                                       |               Where it belongs                |
