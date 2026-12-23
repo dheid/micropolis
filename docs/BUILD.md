@@ -150,8 +150,11 @@ why the tests run as they do.
 - `cache-warm.yml` starts with an empty Gradle home, so it downloads everything from Maven Central, and a 429 there
   fails the job, saves no new Gradle home and leaves the pull requests with a stale one that downloads what is new
   (2026-12-19: three failed runs on `main`, then a pull request failed on `jna`). `setup-java-gradle` therefore writes
-  `org.gradle.internal.repository.max.retries=6` and `initial.backoff=1000` into the Gradle home of every job (Gradle's
-  default of three retries after 125 ms did not outlast the limit). Check after a 429 that the newest run of
+  `org.gradle.internal.repository.max.tentatives=8` and `initial.backoff=1000` into the Gradle home of every job, so
+  that a download is tried for about two minutes (Gradle's default of three tries within three seconds did not outlast the
+  limit). Until 2026-12-24 it set `max.retries`, a name Gradle 9.9.4 does not know and ignores without a warning, so
+  every build gave up after three tries and 429 kept failing them; `cache-warm.yml` now checks that the installed Gradle
+  knows the names. Check after a 429 that the newest run of
   `cache-warm.yml` on `main` succeeded: `gh run list -w cache-warm.yml -b main -L 3`.
   `cache-warm.yml` deletes the older Gradle homes of `main` of its system after saving the new one, so one per system
   remains. Until 2026-12-20 that failed on Windows, because `jq` ends its lines with CR LF there: seven Gradle homes

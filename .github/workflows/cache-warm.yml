@@ -81,6 +81,26 @@ jobs:
             ./gradlew build $extra -x spotlessCheck -x pmdMain -x pmdTest -x spotbugsMain \
               -x jacocoTestReport -x jacocoTestCoverageVerification -x testCodeCoverageReport
           fi
+      - name: Check the retry settings
+        # They are internal properties of Gradle, which ignores an unknown name without a warning, so
+        # the wrong name `max.retries` left the builds without retries (docs/BUILD.md, "Gradle CI caches").
+        # A pull request that updates Gradle runs this workflow, so a renamed property fails here.
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          jars=("$GRADLE_USER_HOME"/wrapper/dists/gradle-*/*/gradle-*/lib/plugins/gradle-dependency-management-*.jar)
+          names="$(sed -n 's/^systemProp\.\(org\.gradle\.internal\.repository\.[^=]*\)=.*/\1/p' "$GRADLE_USER_HOME/gradle.properties")"
+          if [ -z "$names" ]; then
+            echo "::error::setup-java-gradle sets no org.gradle.internal.repository property."
+            exit 1
+          fi
+          while read -r name; do
+            # Without -q, because grep would then end early and unzip fail on the closed pipe.
+            if ! unzip -p "${jars[0]}" '*.class' | grep -aF "$name" > /dev/null; then
+              echo "::error::This Gradle version does not know $name, so setup-java-gradle has to use its new name."
+              exit 1
+            fi
+          done <<< "$names"
       - name: Stop the Gradle and Kotlin daemons
         # They hold lock files that Windows cannot read, and the Gradle daemon cleans up the Gradle
         # home while it stops, which made tar fail on Linux. The Kotlin daemon does not stop by
