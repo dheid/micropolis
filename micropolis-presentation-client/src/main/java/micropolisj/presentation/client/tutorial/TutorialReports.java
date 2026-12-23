@@ -18,6 +18,9 @@ public final class TutorialReports {
     EvaluationReport evaluation = new EvaluationReport(tutorial, views);
     views.getSidePanel().subscribe(evaluation);
     views.getSide().subscribe(evaluation);
+    OverlayReport overlays = new OverlayReport(tutorial, views.getMiniMap());
+    views.getMiniMap().subscribe(overlays);
+    tutorial.subscribe(overlays);
   }
 
   /** The {@code effects} of the tools, which the tutorial hears of as well. */

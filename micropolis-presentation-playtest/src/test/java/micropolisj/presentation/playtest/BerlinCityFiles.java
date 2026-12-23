@@ -1,21 +1,16 @@
 package micropolisj.presentation.playtest;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Random;
-import java.util.stream.IntStream;
-import micropolisj.gameplay.City;
 
-/** Builds the cities of Berlin from their scripts and opens city files (docs/BERLIN.md). */
+/** Builds the cities of Berlin from their scripts (docs/BERLIN.md). */
 final class BerlinCityFiles {
 
   /** The names of the city files that the scripts save. */
@@ -52,32 +47,5 @@ final class BerlinCityFiles {
     return commands
         .replace("\"build/" + CITY_OF_1990 + "\"", SessionRun.quoted(folder.resolve(CITY_OF_1990)))
         .replace("\"build/" + CITY_OF_2000 + "\"", SessionRun.quoted(folder.resolve(CITY_OF_2000)));
-  }
-
-  /** The city that the scripts saved to the folder under the name. */
-  static City built(Path folder, String name) throws IOException {
-    return open(Files.newInputStream(folder.resolve(name)));
-  }
-
-  /** The city that ships with the game at the given resource path. */
-  static City shipped(String resource) throws IOException {
-    return open(BerlinCityFiles.class.getResourceAsStream(resource));
-  }
-
-  static List<Integer> tiles(City city) {
-    return IntStream.range(0, city.getCityMap().getHeight())
-        .flatMap(y ->
-            IntStream.range(0, city.getCityMap().getWidth())
-                .map(x -> city.getCityMap().getTile(x, y)))
-        .boxed()
-        .toList();
-  }
-
-  private static City open(InputStream file) throws IOException {
-    City city = new City(new Random(1));
-    try (InputStream source = checkNotNull(file, "The city file is missing")) {
-      city.getStorage().open(source);
-    }
-    return city;
   }
 }

@@ -52,8 +52,8 @@ internal val TEXTS =
     scenariosHint = "Cities with a goal",
     tutorial = "Tutorial",
     tutorialHint = "Learn the game step by step",
-    tutorialTitle = "Getting Started",
-    tutorialDescription = "About ten minutes",
+    tutorialNote = "About ten minutes each",
+    lessonFinished = "Finished",
     startTutorial = "Start Tutorial",
   )
 

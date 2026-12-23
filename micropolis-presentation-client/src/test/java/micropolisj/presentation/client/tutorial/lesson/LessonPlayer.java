@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Map.entry;
@@ -13,6 +13,8 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.newcity.NewCities;
+import micropolisj.presentation.client.tutorial.LessonTown;
+import micropolisj.presentation.client.tutorial.PlayerAction;
 
 /**
  * A player of the first lesson in the city founded for it, who builds with tools as in the window:

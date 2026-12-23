@@ -1,10 +1,14 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tutorial.LessonStep;
+import micropolisj.presentation.client.tutorial.LessonTown;
+import micropolisj.presentation.client.tutorial.SampleLesson;
+import micropolisj.presentation.client.tutorial.StepCondition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

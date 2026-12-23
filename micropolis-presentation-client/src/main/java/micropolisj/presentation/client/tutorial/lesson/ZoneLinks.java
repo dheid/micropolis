@@ -1,10 +1,12 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import java.util.List;
 import java.util.function.Predicate;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.ZoneType;
+import micropolisj.presentation.client.tutorial.StepCondition;
+import micropolisj.presentation.client.tutorial.ZonePlaces;
 
 /**
  * Conditions about how zones stand to each other: side by side, which passes power on, or joined by

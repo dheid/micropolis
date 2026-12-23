@@ -22,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.game.NewCityChoice;
+import micropolisj.presentation.client.game.OfferedLesson;
 import micropolisj.presentation.client.newcity.DiskCityFileTimes;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
@@ -31,11 +32,10 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
-import micropolisj.presentation.client.tutorial.PreparedLesson;
 import micropolisj.presentation.client.tutorial.TutorialCities;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.newcity.NewCityParts;
-import micropolisj.presentation.compose.newcity.NewCityTutorial;
 import micropolisj.presentation.compose.title.TitleScreen;
 import micropolisj.subsystem.platform.DesktopBrowser;
 
@@ -77,7 +77,7 @@ final class NewCityDialog {
   }
 
   private NewCityParts parts(Runnable close, boolean showCancelOption) {
-    PreparedLesson lesson = PreparedLesson.ALL.getFirst();
+    OfferedLesson suggested = tutorials.offer(LessonCatalog.ALL.getFirst());
     NewCityChoice choice =
         new NewCityChoice(
             settings,
@@ -88,7 +88,7 @@ final class NewCityDialog {
                 preferences::currentTheme,
                 zoom),
             () -> ScenarioDialog.choose(host, preferences::currentTheme, zoom),
-            tutorials.offer(lesson),
+            suggested,
             close,
             !showCancelOption);
     NewCityChooser chooser =
@@ -110,8 +110,8 @@ final class NewCityDialog {
             choice::startScenario,
             () -> showSettingsDialog(host, preferences.currentOptions(), zoom, preferences::apply),
             close),
-        new NewCityTutorial(
-            choice.isTutorialSuggested(), lesson.mapIn(cities), choice::startTutorial),
+        NewCityLessons.listed(
+            tutorials, settings.getLessons(), lesson -> lesson.mapIn(cities), choice),
         recent,
         choice::continueCity,
         address -> new DesktopBrowser().open(URI.create(address)),

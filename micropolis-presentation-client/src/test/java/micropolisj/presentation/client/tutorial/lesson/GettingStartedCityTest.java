@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

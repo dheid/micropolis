@@ -29,10 +29,10 @@ import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.UserSettings;
-import micropolisj.presentation.client.tutorial.GettingStartedLesson;
-import micropolisj.presentation.client.tutorial.PreparedLesson;
 import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.client.tutorial.TutorialCities;
+import micropolisj.presentation.client.tutorial.lesson.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 
 /** A "new city" window on a game whose settings are stored in memory. */
 @Getter
@@ -79,6 +79,11 @@ final class TutorialWindow {
             () -> {});
   }
 
+  /** The lesson the window offers first. */
+  OfferedLesson lesson() {
+    return tutorials.offer(LessonCatalog.ALL.getFirst());
+  }
+
   /** A lesson for a test that starts none. */
   static OfferedLesson noLesson() {
     return new OfferedLesson(GettingStartedLesson.KEY, () -> {});
@@ -91,7 +96,7 @@ final class TutorialWindow {
         files,
         prompts,
         () -> completedStage(Optional.empty()),
-        tutorials.offer(PreparedLesson.ALL.getFirst()),
+        tutorials.offer(LessonCatalog.ALL.getFirst()),
         () -> closed.add("closed"),
         firstStart);
   }

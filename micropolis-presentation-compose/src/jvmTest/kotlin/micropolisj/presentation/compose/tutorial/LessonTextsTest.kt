@@ -18,14 +18,14 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import java.util.ResourceBundle
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.presentation.client.tutorial.GettingStartedLesson
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.ThemeValues
 import micropolisj.presentation.compose.status.LANGUAGES
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-private val STEPS = GettingStartedLesson.LESSON.steps()
+private val STEPS = LessonCatalog.ALL.flatMap { it.lesson().steps() }
 
 private val TITLES = STEPS.map { it.titleKey() }
 
@@ -53,7 +53,7 @@ private fun Card(words: String, asTitle: Boolean) {
 }
 
 /**
- * The words of the first lesson on its card at its full width, 400 dp: two short sentences at most,
+ * The words of the lessons on their card at its full width, 400 dp: two short sentences at most,
  * under a title of one line.
  */
 @OptIn(ExperimentalTestApi::class)

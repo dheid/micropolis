@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.util.Optional;
 import micropolisj.presentation.client.sample.SampleCity;
-import micropolisj.presentation.client.tutorial.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.GettingStartedLesson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

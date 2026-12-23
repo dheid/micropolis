@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;

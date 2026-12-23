@@ -5,7 +5,6 @@
 
 package micropolisj.presentation.client.tutorial;
 
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import micropolisj.foundation.map.CityLocation;
@@ -21,14 +20,6 @@ import micropolisj.gameplay.City;
  */
 public record PreparedLesson(
     Lesson lesson, Consumer<City> found, Supplier<CityLocation> startPlace) {
-  /** The lessons there are, in the order they are offered. */
-  public static final List<PreparedLesson> ALL =
-      List.of(
-          new PreparedLesson(
-              GettingStartedLesson.LESSON,
-              GettingStartedCity::found,
-              GettingStartedCity::startPlace));
-
   /** The map the lesson is played on, to show it before the lesson is chosen. */
   public MapSource mapIn(Supplier<City> empty) {
     City city = empty.get();

@@ -32,6 +32,7 @@ public final class MenuState {
   private Set<DisplaySwitch> switchedOff = Set.of();
   private boolean undoOffered;
   private boolean secretsOffered;
+  private Set<String> finishedLessons = Set.of();
   private boolean autosavesAvailable;
   private boolean timeTravelAvailable;
   private List<String> recentCities = List.of();
@@ -83,6 +84,12 @@ public final class MenuState {
   /** Offers the list of secrets only once there is one to show. */
   public void showSecrets(boolean anyFound) {
     secretsOffered = anyFound;
+    changed();
+  }
+
+  /** Marks the lessons of the tutorial the player went through. */
+  public void showFinishedLessons(Set<String> keys) {
+    finishedLessons = Set.copyOf(keys);
     changed();
   }
 

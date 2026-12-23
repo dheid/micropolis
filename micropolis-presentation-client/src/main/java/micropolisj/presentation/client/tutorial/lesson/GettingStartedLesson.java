@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static micropolisj.foundation.map.ZoneType.COMMERCIAL;
 import static micropolisj.foundation.map.ZoneType.INDUSTRIAL;
@@ -6,6 +6,11 @@ import static micropolisj.foundation.map.ZoneType.RESIDENTIAL;
 
 import java.util.List;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tutorial.Lesson;
+import micropolisj.presentation.client.tutorial.LessonStep;
+import micropolisj.presentation.client.tutorial.PlayerAction;
+import micropolisj.presentation.client.tutorial.Recovery;
+import micropolisj.presentation.client.tutorial.StepCondition;
 import org.jspecify.annotations.Nullable;
 
 /**

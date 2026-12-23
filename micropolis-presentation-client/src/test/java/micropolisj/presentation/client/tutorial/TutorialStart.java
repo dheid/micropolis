@@ -13,11 +13,12 @@ import lombok.Getter;
 import lombok.Setter;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 
 /** The window that lessons are started in, as far as they need it. */
 @Getter
 final class TutorialStart {
-  static final PreparedLesson LESSON = PreparedLesson.ALL.getFirst();
+  static final PreparedLesson LESSON = LessonCatalog.ALL.getFirst();
   private final Tutorial tutorial = new Tutorial();
   private final MapView view = new MapView(120, 100, 16);
   private final List<City> played = new ArrayList<>();

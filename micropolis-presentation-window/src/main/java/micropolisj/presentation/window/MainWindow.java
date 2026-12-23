@@ -123,10 +123,10 @@ import micropolisj.presentation.client.tool.ToolOutcome;
 import micropolisj.presentation.client.tool.ToolReactions;
 import micropolisj.presentation.client.tutorial.LessonEffects;
 import micropolisj.presentation.client.tutorial.LessonRecorder;
-import micropolisj.presentation.client.tutorial.PreparedLesson;
 import micropolisj.presentation.client.tutorial.Tutorial;
 import micropolisj.presentation.client.tutorial.TutorialCities;
 import micropolisj.presentation.client.tutorial.TutorialReports;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 import micropolisj.presentation.client.update.StartupUpdates;
 import micropolisj.presentation.client.update.UpdateCheck;
 import micropolisj.presentation.compose.Appearance;
@@ -476,7 +476,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void buildLayout(ErrorReporter errors) {
     files.markSaved();
     placeWindow();
-    LessonRecorder.follow(tutorial, settings.getLessons());
+    LessonRecorder.follow(tutorial, settings.getLessons(), menuState::showFinishedLessons);
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
@@ -812,8 +812,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       }
 
       @Override
-      public void tutorial() {
-        tutorials.load(PreparedLesson.ALL.getFirst());
+      public CompletionStage<Boolean> tutorial(String lessonKey) {
+        return tutorials.load(LessonCatalog.named(lessonKey));
       }
 
       @Override

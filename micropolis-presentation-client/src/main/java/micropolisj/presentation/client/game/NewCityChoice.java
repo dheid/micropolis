@@ -36,8 +36,9 @@ public final class NewCityChoice {
         && settings.getLessons().isNew(lesson.key());
   }
 
-  public void startTutorial() {
-    lesson.start().run();
+  /** Starts the lesson that the player chose, which need not be the suggested one. */
+  public void startTutorial(OfferedLesson chosen) {
+    chosen.start().run();
     close.run();
   }
 

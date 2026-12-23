@@ -15,15 +15,20 @@ import micropolisj.presentation.client.menu.MenuEntry;
 import micropolisj.presentation.client.menu.MenuGroup;
 import micropolisj.presentation.compose.window.GameWindowParts;
 
-/** Starts the tutorial as the player does, with Help → Tutorial. */
+/** Starts a lesson as the player does, under Help → Tutorial. */
 final class TutorialMenu {
   private TutorialMenu() {}
 
   static GameWindowParts startTheTutorial(FakeGameWindow window)
       throws InterruptedException, InvocationTargetException {
+    return startTheLesson(window, "tutorial.getting_started.title");
+  }
+
+  /** Chooses the lesson with that title in the submenu. */
+  static GameWindowParts startTheLesson(FakeGameWindow window, String titleKey)
+      throws InterruptedException, InvocationTargetException {
     GameWindowParts parts = window.getParts();
-    EventQueue.invokeAndWait(
-        () -> choose(parts.getMenu().menus(), STRINGS.getString("menu.help.tutorial")));
+    EventQueue.invokeAndWait(() -> choose(parts.getMenu().menus(), STRINGS.getString(titleKey)));
     return parts;
   }
 

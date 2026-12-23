@@ -13,7 +13,9 @@ import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
-import micropolisj.presentation.client.tutorial.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.MoneyLesson;
+import micropolisj.presentation.client.tutorial.lesson.SmogLesson;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,10 +40,13 @@ public enum Hint {
 
   /** The hints about what the lesson with the key explains itself. */
   static Set<Hint> explainedBy(String lesson) {
-    // the table of the lessons; the next lesson makes it a switch
-    return GettingStartedLesson.KEY.equals(lesson)
-        ? EnumSet.of(NO_FUNDS, UNPOWERED_ZONE, ROADLESS_ZONE, NO_DESTINATION)
-        : EnumSet.noneOf(Hint.class);
+    return switch (lesson) {
+      case GettingStartedLesson.KEY ->
+          EnumSet.of(NO_FUNDS, UNPOWERED_ZONE, ROADLESS_ZONE, NO_DESTINATION);
+      case MoneyLesson.KEY -> EnumSet.of(NO_FUNDS);
+      case SmogLesson.KEY -> EnumSet.of(RAILS_WITHOUT_STATION);
+      default -> EnumSet.noneOf(Hint.class);
+    };
   }
 
   /** Whether a city with the settings plays with what the hint explains. */

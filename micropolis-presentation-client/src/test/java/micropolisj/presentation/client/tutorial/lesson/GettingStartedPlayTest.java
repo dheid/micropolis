@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -8,6 +8,8 @@ import java.util.stream.Stream;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tutorial.LessonStep;
+import micropolisj.presentation.client.tutorial.Recovery;
 import org.junit.jupiter.api.Test;
 
 /** The first lesson, played in its city, and what its texts claim about the rules. */

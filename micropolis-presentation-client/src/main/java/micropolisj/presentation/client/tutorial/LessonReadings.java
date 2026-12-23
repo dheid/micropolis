@@ -3,6 +3,7 @@ package micropolisj.presentation.client.tutorial;
 import java.util.List;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.view.CityOverlays;
 
 /**
  * What the condition of a step reads: the city as it is now, and what the player did since the
@@ -25,4 +26,9 @@ public interface LessonReadings {
 
   /** Whether the player did this since the lesson began. */
   boolean hasDone(PlayerAction action);
+
+  /** The maps of the city, such as crime and traffic. */
+  CityOverlays overlays();
+
+  LessonAccounts accounts();
 }

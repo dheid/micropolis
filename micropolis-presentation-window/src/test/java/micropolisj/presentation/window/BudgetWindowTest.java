@@ -10,6 +10,7 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.tutorial.Lesson;
+import micropolisj.presentation.client.tutorial.LessonAccounts;
 import micropolisj.presentation.client.tutorial.LessonCity;
 import micropolisj.presentation.client.tutorial.LessonStep;
 import micropolisj.presentation.client.tutorial.PlayerAction;
@@ -52,7 +53,10 @@ class BudgetWindowTest {
             city.getBudget()::getTotalFunds,
             city.getSimulation().time()::getCityTime,
             city.getSettings()::getOptions,
-            city.getCityEvents()));
+            city.getCityEvents(),
+            city.getMapSource().overlays(),
+            new LessonAccounts(
+                city.getBudgetNumbers(), city.getBudget(), city.getBudget().getLoan())));
   }
 
   private boolean isStepDone() {

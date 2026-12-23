@@ -1,13 +1,14 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
-import static micropolisj.presentation.client.tutorial.LessonPlayer.HOMES_COLUMN;
-import static micropolisj.presentation.client.tutorial.LessonPlayer.INDUSTRY_COLUMN;
-import static micropolisj.presentation.client.tutorial.LessonPlayer.ROAD_ROW;
-import static micropolisj.presentation.client.tutorial.LessonPlayer.ROW;
-import static micropolisj.presentation.client.tutorial.LessonPlayer.SHOPS_COLUMN;
+import static micropolisj.presentation.client.tutorial.lesson.LessonPlayer.HOMES_COLUMN;
+import static micropolisj.presentation.client.tutorial.lesson.LessonPlayer.INDUSTRY_COLUMN;
+import static micropolisj.presentation.client.tutorial.lesson.LessonPlayer.ROAD_ROW;
+import static micropolisj.presentation.client.tutorial.lesson.LessonPlayer.ROW;
+import static micropolisj.presentation.client.tutorial.lesson.LessonPlayer.SHOPS_COLUMN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tutorial.LessonMove;
 import org.junit.jupiter.api.Test;
 
 /** What the first lesson says when industry, work or power is missing. */

@@ -5,6 +5,7 @@
 
 package micropolisj.presentation.client.setting;
 
+import java.util.List;
 import java.util.Set;
 
 /** The lessons the player has finished or declined, so that the tutorial is not suggested again. */
@@ -22,6 +23,20 @@ public final class LessonList {
   /** The keys of the lessons the player went through. Unmodifiable. */
   public Set<String> getFinished() {
     return finished.names();
+  }
+
+  /**
+   * The place in {@code keys} of the first lesson the player has not finished; the first place once
+   * all are finished.
+   */
+  public int firstUnfinished(List<String> keys) {
+    Set<String> done = finished.names();
+    for (int index = 0; index < keys.size(); index++) {
+      if (!done.contains(keys.get(index))) {
+        return index;
+      }
+    }
+    return 0;
   }
 
   /** Keeps a finished lesson and stores it at once. */

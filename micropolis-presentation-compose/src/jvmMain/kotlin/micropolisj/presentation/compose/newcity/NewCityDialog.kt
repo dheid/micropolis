@@ -15,9 +15,11 @@ import java.util.concurrent.CompletionStage
 import java.util.function.Function
 import java.util.function.IntSupplier
 import java.util.function.Predicate
+import java.util.function.Supplier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import micropolisj.foundation.map.TileView
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.maplook.GraphicsSet
@@ -30,7 +32,6 @@ import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.client.text.ManualAddress
-import micropolisj.presentation.client.tutorial.GettingStartedLesson
 import micropolisj.presentation.compose.MapPreview
 import micropolisj.presentation.compose.MapPreviewRoom
 import micropolisj.presentation.compose.MapThumbnail
@@ -44,11 +45,22 @@ private const val PERCENT = 100.0
 
 /**
  * The tutorial as the "new city" dialog offers it: whether it is [suggested], so that it is chosen
- * when the dialog opens, the [map] it is played on, and what starts it.
+ * when the dialog opens, its [lessons] and the place of the one that is [selected] at first.
  */
 public class NewCityTutorial(
   public val suggested: Boolean,
-  public val map: MapSource,
+  public val lessons: List<NewCityLesson>,
+  public val selected: Int,
+)
+
+/**
+ * A lesson named [key] in the bundle: whether the player [finished] it, the [map] it is played on,
+ * which may take a moment to get and is thread-safe to ask for, and what starts it.
+ */
+public class NewCityLesson(
+  public val key: String,
+  public val finished: Boolean,
+  public val map: Supplier<MapSource>,
   public val start: Runnable,
 )
 
@@ -105,7 +117,13 @@ internal fun NewCityScreen(parts: NewCityParts) {
   var selectedRecent by remember {
     mutableIntStateOf(if (parts.tutorial.suggested) TUTORIAL_ENTRY else 0)
   }
+  val lessons = parts.tutorial.lessons
+  var selectedLesson by remember { mutableIntStateOf(parts.tutorial.selected) }
+  val lessonRows = lessons.map {
+    LessonRow(guiText("${it.key}.title"), guiText("${it.key}.description"), it.finished)
+  }
   val previews = recent.map { city -> recentPreview(city.path) }
+  val lessonMaps = lessons.map { lessonMap(it) }
   val savedText = remember {
     SavedTimeText(GuiStrings.STRINGS, Locale.getDefault(), Clock.systemDefaultZone())
   }
@@ -136,6 +154,8 @@ internal fun NewCityScreen(parts: NewCityParts) {
       selectedRecent,
       mapNumber,
       shown.shares().let { MapShares(it.water(), it.forest(), it.land()) },
+      lessonRows,
+      selectedLesson,
     )
   val handlers =
     NewCityHandlers(
@@ -185,7 +205,8 @@ internal fun NewCityScreen(parts: NewCityParts) {
       onCancel = parts.actions.onLeave()::run,
       onDismiss = chooser::dismiss,
       onSelectRecent = { selectedRecent = it },
-      onStartTutorial = parts.tutorial.start::run,
+      onStartTutorial = { lessons[selectedLesson].start.run() },
+      onSelectLesson = { selectedLesson = it },
     )
   NewCityContent(
     view,
@@ -196,9 +217,8 @@ internal fun NewCityScreen(parts: NewCityParts) {
         MapThumbnail(it.tiles(), it.graphics())
       }
     },
-    tutorialPreview = {
-      val tiles = remember { parts.tutorial.map.tiles() }
-      MapPreview(tiles, GraphicsSet.modern())
+    lessonThumbnail = { index ->
+      lessonMaps[index]?.let { MapThumbnail(it, GraphicsSet.modern()) }
     },
     cityPreview = { index ->
       // the room of the map while the city is read, so that the dialog keeps its size
@@ -242,8 +262,8 @@ private fun newCityTexts(): NewCityTexts {
     scenariosHint = guiText("welcome.scenarios_hint"),
     tutorial = guiText("welcome.tutorial"),
     tutorialHint = guiText("welcome.tutorial_hint"),
-    tutorialTitle = guiText(GettingStartedLesson.LESSON.titleKey()),
-    tutorialDescription = guiText("${GettingStartedLesson.KEY}.description"),
+    tutorialNote = guiText("welcome.tutorial_note"),
+    lessonFinished = guiText("welcome.lesson_finished"),
     startTutorial = guiText("welcome.start_tutorial"),
     mapNumber = { number ->
       formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
@@ -258,6 +278,19 @@ private fun newCityTexts(): NewCityTexts {
       formatGuiText(Locale.getDefault(), "welcome.continue_city", arrayOf(name))
     },
   )
+}
+
+/**
+ * The map of the [lesson], read off the UI thread, because its city is built or read from a file;
+ * null until then.
+ */
+@Composable
+private fun lessonMap(lesson: NewCityLesson): TileView? {
+  val map by
+    produceState<TileView?>(null, lesson) {
+      value = withContext(Dispatchers.Default) { lesson.map.get().tiles() }
+    }
+  return map
 }
 
 /** The preview of the city in the file at [path], read off the UI thread; null until it is read. */

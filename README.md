@@ -256,11 +256,13 @@ On the first start the welcome dialog stands in front of a living city: Berlin i
 drifting, with the map effects you switched on. It is a still picture with reduced motion, with the Battery Saver
 active and without a GPU, and it goes when the dialog closes.
 
-**Tutorial:** at the very first start the welcome dialog has *Tutorial* selected, so that Enter starts a lesson of about
-ten minutes on a fresh map in the modern mode; *Found City on This Map* is one selection away. **Help → Tutorial**
-(Ctrl+Shift+W) starts it at any time. While it runs, the map shows all modern effects; your own settings come back when
-it ends and are never changed, and reduced motion, the Battery Saver and a missing GPU still apply. The city is yours
-afterwards.
+**Tutorial:** four lessons of about ten minutes each, in the modern mode: *Getting Started* (power, homes, shops and
+industry on a fresh map) and, each in a town of its own, *Money* (taxes, budget, funds and a loan), *Safety* (crime and
+fire) and *Pollution and Traffic*. At the very first start the welcome dialog has *Tutorial* and *Getting Started*
+selected, so that Enter starts it; *Found City on This Map* is one selection away. The dialog and **Help → Tutorial**
+offer all lessons in any order and mark the finished ones; Ctrl+Shift+W starts *Getting Started*, Ctrl+Shift+7 to 9 the
+others. While a lesson runs, the map shows all modern effects; your own settings come back when it ends and are never
+changed, and reduced motion, the Battery Saver and a missing GPU still apply. The city is yours afterwards.
 
 While you drag, the planned tiles lie over the map as gray, translucent ghosts in a black and white frame: what is
 there now shows through, and nothing is built or paid for before you let go.

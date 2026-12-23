@@ -13,14 +13,14 @@ import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.ZoneType;
 
 /** Where the residential, commercial and industrial zones stand, read from the tiles. */
-final class ZonePlaces {
+public final class ZonePlaces {
   // a zone takes three by three tiles
   private static final int SIDE = 3;
 
   private ZonePlaces() {}
 
   /** Whether the tile is the center of a zone of the type. */
-  static boolean isCenter(char tile, ZoneType type) {
+  public static boolean isCenter(char tile, ZoneType type) {
     return isZoneCenter(tile)
         && switch (type) {
           case RESIDENTIAL -> isResidentialZoneAny(tile);
@@ -30,7 +30,7 @@ final class ZonePlaces {
   }
 
   /** The centers of the zones of the type, row by row. */
-  static List<CityLocation> centersOf(TileView tiles, ZoneType type) {
+  public static List<CityLocation> centersOf(TileView tiles, ZoneType type) {
     List<CityLocation> centers = new ArrayList<>();
     for (int y = 0; y < tiles.getHeight(); y++) {
       for (int x = 0; x < tiles.getWidth(); x++) {
@@ -43,14 +43,14 @@ final class ZonePlaces {
   }
 
   /** Whether the two zones share a side, so that power passes from one to the other. */
-  static boolean areSideBySide(CityLocation one, CityLocation other) {
+  public static boolean areSideBySide(CityLocation one, CityLocation other) {
     int columns = Math.abs(one.getX() - other.getX());
     int rows = Math.abs(one.getY() - other.getY());
     return (columns == SIDE && rows < SIDE) || (rows == SIDE && columns < SIDE);
   }
 
   /** Whether the tile belongs to a zone, its houses included. */
-  static boolean isPartOfAZone(TileView tiles, int x, int y) {
+  public static boolean isPartOfAZone(TileView tiles, int x, int y) {
     return Arrays.stream(ZoneType.values())
         .flatMap(type -> centersOf(tiles, type).stream())
         .anyMatch(center -> Math.abs(center.getX() - x) <= 1 && Math.abs(center.getY() - y) <= 1);

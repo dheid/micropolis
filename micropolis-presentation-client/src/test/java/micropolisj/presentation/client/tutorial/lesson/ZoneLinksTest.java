@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import static micropolisj.foundation.map.ZoneType.COMMERCIAL;
 import static micropolisj.foundation.map.ZoneType.RESIDENTIAL;
@@ -8,6 +8,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.tutorial.LessonStep;
+import micropolisj.presentation.client.tutorial.LessonTown;
+import micropolisj.presentation.client.tutorial.SampleLesson;
+import micropolisj.presentation.client.tutorial.StepCondition;
 import org.junit.jupiter.api.Test;
 
 /** Zones that stand side by side or on one road, read from the tiles. */

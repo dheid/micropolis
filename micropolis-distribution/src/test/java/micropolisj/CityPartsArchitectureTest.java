@@ -45,7 +45,9 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.newcity.NewCities",
           "micropolisj.presentation.client.newcity.RecentCityPreview",
           // founds the city of the first lesson of the tutorial
-          "micropolisj.presentation.client.tutorial.GettingStartedCity",
+          "micropolisj.presentation.client.tutorial.lesson.GettingStartedCity",
+          // loads the city of a further lesson and lets it settle
+          "micropolisj.presentation.client.tutorial.lesson.LessonCityFile",
           // the lessons there are, and starting one in a new city of its own
           "micropolisj.presentation.client.tutorial.PreparedLesson",
           "micropolisj.presentation.client.tutorial.TutorialCities",

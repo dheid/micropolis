@@ -65,7 +65,9 @@ public final class TutorialCities {
         city.getBudget()::getTotalFunds,
         city.getSimulation().time()::getCityTime,
         city.getSettings()::getOptions,
-        city.getCityEvents());
+        city.getCityEvents(),
+        city.getMapSource().overlays(),
+        new LessonAccounts(city.getBudgetNumbers(), city.getBudget(), city.getBudget().getLoan()));
   }
 
   // a move of the game, so that it does not count as the move a step asks for

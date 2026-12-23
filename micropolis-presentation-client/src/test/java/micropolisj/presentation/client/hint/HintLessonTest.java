@@ -4,8 +4,10 @@ import static micropolisj.presentation.client.hint.HintSite.buildHomes;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.gameplay.event.MicropolisMessage;
-import micropolisj.presentation.client.tutorial.GettingStartedLesson;
 import micropolisj.presentation.client.tutorial.LessonMove;
+import micropolisj.presentation.client.tutorial.lesson.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.MoneyLesson;
+import micropolisj.presentation.client.tutorial.lesson.SmogLesson;
 import org.junit.jupiter.api.Test;
 
 /** The hints and the first lesson of the tutorial. */
@@ -52,5 +54,23 @@ class HintLessonTest {
     town.getTutorial().stop();
 
     assertThat(town.getSettings().getSeenHints()).isEmpty();
+  }
+
+  @Test
+  void countsTheHintAboutFundsAsReadAfterTheMoneyLesson() {
+    town.startLesson(MoneyLesson.KEY);
+
+    town.getTutorial().move(LessonMove.SKIP);
+
+    assertThat(town.getSettings().getSeenHints()).containsExactly("NO_FUNDS");
+  }
+
+  @Test
+  void countsTheHintAboutStationsAsReadAfterTheTrafficLesson() {
+    town.startLesson(SmogLesson.KEY);
+
+    town.getTutorial().move(LessonMove.SKIP);
+
+    assertThat(town.getSettings().getSeenHints()).containsExactly("RAILS_WITHOUT_STATION");
   }
 }

@@ -16,8 +16,8 @@ import micropolisj.gameplay.City;
 import micropolisj.presentation.client.map.MapView;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
-import micropolisj.presentation.client.tutorial.GettingStartedLesson;
-import micropolisj.presentation.client.tutorial.PreparedLesson;
+import micropolisj.presentation.client.tutorial.lesson.GettingStartedLesson;
+import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
 import micropolisj.presentation.compose.window.GameWindowParts;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +50,7 @@ class MainWindowTutorialStartTest {
 
     EventQueue.invokeAndWait(() -> view.resize(320, 240));
 
-    CityLocation start = PreparedLesson.ALL.getFirst().startPlace().get();
+    CityLocation start = LessonCatalog.ALL.getFirst().startPlace().get();
     assertThat(view.tileAt(160, 120)).isEqualTo(start);
   }
 

@@ -5,6 +5,7 @@ import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.tutorial.Lesson
+import micropolisj.presentation.client.tutorial.LessonAccounts
 import micropolisj.presentation.client.tutorial.LessonCity
 import micropolisj.presentation.client.tutorial.LessonStep
 import micropolisj.presentation.client.tutorial.StepCondition
@@ -28,6 +29,8 @@ internal class LessonFixture(private val tool: MicropolisTool? = MicropolisTool.
         { city.simulation.time().cityTime },
         { city.settings.options },
         city.cityEvents,
+        city.mapSource.overlays(),
+        LessonAccounts(city.budgetNumbers, city.budget, city.budget.loan),
       ),
     )
     return this

@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.tutorial;
+package micropolisj.presentation.client.tutorial.lesson;
 
 import java.util.List;
 import java.util.function.BiPredicate;
@@ -6,6 +6,8 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.ZoneType;
+import micropolisj.presentation.client.tutorial.StepCondition;
+import micropolisj.presentation.client.tutorial.ZonePlaces;
 
 /**
  * Conditions about what stands on the map. They read the tiles, not the census, so that they also

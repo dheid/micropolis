@@ -15,6 +15,7 @@ import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.compose.budget.showBudgetDialog
+import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
@@ -48,7 +49,11 @@ class GameDialogFitsTest {
         chooser,
         true,
         actions,
-        NewCityTutorial(false, City(Random(SEED)).mapSource) {},
+        NewCityTutorial(
+          false,
+          listOf(NewCityLesson("tutorial.money", false, { City(Random(SEED)).mapSource }) {}),
+          0,
+        ),
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },

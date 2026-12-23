@@ -5,12 +5,12 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.GameMode;
 
 /** A modern city on bare land with money enough for any lesson. */
-final class FlatCity {
+public final class FlatCity {
   private static final int FUNDS = 20_000;
 
   private FlatCity() {}
 
-  static City create() {
+  public static City create() {
     City city = new City(new Random(1));
     for (int x = 0; x < city.getCityMap().getWidth(); x++) {
       for (int y = 0; y < city.getCityMap().getHeight(); y++) {

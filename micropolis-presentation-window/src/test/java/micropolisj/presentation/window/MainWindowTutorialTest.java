@@ -16,6 +16,7 @@ import micropolisj.presentation.client.map.PointerButton;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.tutorial.Lesson;
+import micropolisj.presentation.client.tutorial.LessonAccounts;
 import micropolisj.presentation.client.tutorial.LessonCity;
 import micropolisj.presentation.client.tutorial.LessonStep;
 import micropolisj.presentation.client.tutorial.PlayerAction;
@@ -89,7 +90,10 @@ class MainWindowTutorialTest {
                 city.getBudget()::getTotalFunds,
                 city.getSimulation().time()::getCityTime,
                 city.getSettings()::getOptions,
-                city.getCityEvents()));
+                city.getCityEvents(),
+                city.getMapSource().overlays(),
+                new LessonAccounts(
+                    city.getBudgetNumbers(), city.getBudget(), city.getBudget().getLoan())));
   }
 
   private static boolean isStepDone(Tutorial tutorial) {

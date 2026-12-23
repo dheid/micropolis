@@ -47,7 +47,6 @@ class NewCityTutorialTest {
         { calls.add("select $it") },
         onStartTutorial = { calls.add("tutorial") },
       ),
-      tutorialPreview = { Text("the map of the lesson") },
     ) {
       Text("the map")
     }
@@ -81,10 +80,10 @@ class NewCityTutorialTest {
   }
 
   @Test
-  fun describesTheSelectedTutorial() = runComposeUiTest {
+  fun saysHowLongTheLessonsTake() = runComposeUiTest {
     show(TUTORIAL_ENTRY)
 
-    onNodeWithText(TEXTS.tutorialDescription).assertExists()
+    onNodeWithText(TEXTS.tutorialNote).assertExists()
   }
 
   @Test

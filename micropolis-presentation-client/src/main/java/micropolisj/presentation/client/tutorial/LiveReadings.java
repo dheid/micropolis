@@ -6,6 +6,7 @@ import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.view.CityOverlays;
 
 /** Reads the city of a running lesson and remembers what the player did meanwhile. */
 @RequiredArgsConstructor
@@ -36,6 +37,16 @@ final class LiveReadings implements LessonReadings {
   @Override
   public int cityTime() {
     return city.cityTime().getAsInt();
+  }
+
+  @Override
+  public CityOverlays overlays() {
+    return city.overlays();
+  }
+
+  @Override
+  public LessonAccounts accounts() {
+    return city.accounts();
   }
 
   @Override

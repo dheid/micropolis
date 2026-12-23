@@ -86,8 +86,8 @@ public data class NewCityTexts(
   val scenariosHint: String,
   val tutorial: String,
   val tutorialHint: String,
-  val tutorialTitle: String,
-  val tutorialDescription: String,
+  val tutorialNote: String,
+  val lessonFinished: String,
   val startTutorial: String,
 )
 
@@ -96,7 +96,8 @@ public data class NewCityTexts(
  * map [canGoPrevious], the [mapNumber] of the shown new map, whether a map is being generated
  * ([busy]), the [manualAddress] shown where no browser starts, whether a cancel button is offered
  * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
- * ([selectedRecent]; none, as -1: the new map).
+ * ([selectedRecent]; none, as -1: the new map), and the [lessons] of the tutorial with the one that
+ * is selected ([selectedLesson]).
  */
 public data class NewCityView(
   val level: Int,
@@ -108,6 +109,8 @@ public data class NewCityView(
   val selectedRecent: Int,
   val mapNumber: Int = 1,
   val shares: MapShares? = null,
+  val lessons: List<LessonRow> = emptyList(),
+  val selectedLesson: Int = 0,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -126,6 +129,7 @@ public data class NewCityHandlers(
   val onDismiss: () -> Unit,
   val onSelectRecent: (Int) -> Unit,
   val onStartTutorial: () -> Unit = {},
+  val onSelectLesson: (Int) -> Unit = {},
 )
 
 /**
@@ -133,7 +137,7 @@ public data class NewCityHandlers(
  * or a city to open), and the right side shows what is chosen: the map drawn by [preview] with its
  * difficulty, or the recent city drawn by [cityPreview] by its index. The one default button below
  * founds the city or continues the chosen one; [thumbnail] draws the small map of a recent city by
- * its index. Escape calls [NewCityHandlers.onDismiss].
+ * its index, [lessonThumbnail] that of a lesson. Escape calls [NewCityHandlers.onDismiss].
  */
 @Composable
 public fun NewCityContent(
@@ -142,7 +146,7 @@ public fun NewCityContent(
   handlers: NewCityHandlers,
   thumbnail: @Composable (Int) -> Unit = {},
   cityPreview: @Composable (Int) -> Unit = {},
-  tutorialPreview: @Composable () -> Unit = {},
+  lessonThumbnail: @Composable (Int) -> Unit = {},
   preview: @Composable () -> Unit,
 ) {
   val selected = view.recent.getOrNull(view.selectedRecent)
@@ -165,7 +169,7 @@ public fun NewCityContent(
       ChoiceColumn(view, texts, handlers, thumbnail)
       VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
       when {
-        tutorialSelected -> TutorialSide(texts, tutorialPreview)
+        tutorialSelected -> TutorialSide(view, texts, handlers, lessonThumbnail)
         selected == null -> NewMapSide(view, texts, handlers, preview)
         else -> CitySide(selected) { cityPreview(view.selectedRecent) }
       }
@@ -174,7 +178,7 @@ public fun NewCityContent(
 }
 
 @Composable
-private fun Heading(text: String) {
+internal fun Heading(text: String) {
   Text(text, style = MicropolisTheme.type.section)
 }
 
@@ -235,20 +239,6 @@ private fun NewMapSide(
   }
 }
 
-/** The tutorial that is chosen: its name, the map it is played on and what it teaches. */
-@Composable
-private fun TutorialSide(texts: NewCityTexts, preview: @Composable () -> Unit) {
-  Column(
-    verticalArrangement =
-      Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs)
-  ) {
-    Heading(texts.tutorialTitle)
-    Framed(caption = { Caption(texts.tutorialDescription) }) {
-      preview()
-    }
-  }
-}
-
 /** The recent [city] that is chosen: its name, its map drawn by [preview], when it was saved. */
 @Composable
 private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
@@ -265,7 +255,7 @@ private fun CitySide(city: RecentCityRow, preview: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Caption(text: String, modifier: Modifier = Modifier) {
+internal fun Caption(text: String, modifier: Modifier = Modifier) {
   Text(text, modifier, style = MicropolisTheme.type.caption)
 }
 
