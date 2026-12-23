@@ -120,6 +120,8 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
 - [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
+- [`fm.py`](../tools/music/fm.py): the FM voices of a sound card of the 1990s, for the pieces of the classic mode, which play
+  them next to the soundfont.
 - [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
 - [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
