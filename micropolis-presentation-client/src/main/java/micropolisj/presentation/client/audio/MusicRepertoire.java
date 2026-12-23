@@ -18,7 +18,7 @@ import micropolisj.presentation.client.maplook.light.DayPhase;
  * for once, one by one, because a JAR has no directory to list.
  */
 final class MusicRepertoire {
-  /** The start music: it greets the player and plays on when a game begins. */
+  /** The start music: it greets the player and makes room when a game begins. */
   static final String START = "start";
 
   private static final List<String> CLASSIC = List.of("classic-1", "classic-2", "classic-3");

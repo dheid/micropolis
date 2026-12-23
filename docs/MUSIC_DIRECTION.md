@@ -85,7 +85,8 @@ pieces meet in one harmony:
 
 - **The first 8 and the last 8 seconds use only the notes G A B D E.** No two of them are a semitone or a tritone apart, so
   any ending agrees with any beginning. (*Metropolis by night* adds the ninth F# of its first chord.)
-- The start music begins when nothing else plays, so only its end follows these rules.
+- The start music begins when nothing else plays, so only its end follows these rules. When a game begins earlier, it fades
+  out within 4 seconds wherever it is, while the city's piece fades in over 8.
 - In these seconds there are no drums and no note below G2, so that two basses do not blur. In a disaster piece the drums
   may begin after 4 seconds, because the playing piece has faded out by then.
 - **Home keys** are only G major, E minor, D major and A minor, because their tonic chord can be played with these notes:
@@ -212,7 +213,7 @@ curiosity, an energetic beat, and a bit digital and modern.
   arpeggio or harmony, and each 8 bars bring something new.
 - **It begins loud**: the limit for the first 8 seconds and their notes do not hold, because nothing else plays then and
   the dialog fades it in within 3 seconds. The end keeps all rules of
-  [Keys and transitions](#keys-and-transitions), because the city's music follows.
+  [Keys and transitions](#keys-and-transitions), because a game may begin in its last seconds.
 - All other limits hold, also those above 4 kHz: hats and claps are filtered instead of left out.
 
 ## Instruments

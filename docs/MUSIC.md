@@ -94,14 +94,15 @@ with the same transitions and silences, and follow neither the class of the city
 
 The Options menu has the two switches under the same names and with the same meaning, whatever the mode of the city. A
 change of a setting or of the mode of the running city fades out a piece that no longer belongs there and begins the
-right music at once; another city lets the piece finish first. The start music always plays to its end, unless the music
-is switched off. Without any of the three files, the music that needs them is a silence without a timer.
+right music at once; another city lets the piece finish first. Without any of the three files, the music that needs them
+is a silence without a timer.
 
 `start.mp3` plays while the start dialog is open, whatever mode the player prefers, with a fade-in of only 3 seconds so
-that its opening is heard, and again after 3 to 5 minutes of silence. A game that begins leaves it playing to its end;
-then the city's music follows, or silence in a classic city whose music is off. A game that begins during the silence ends it. Without the
-file the dialog is silent and the city's music begins with the game. A start that continues the last city has no start
-music.
+that its opening is heard, and again after 3 to 5 minutes of silence. When a game begins in the dialog, by founding,
+continuing or loading a city, with a sample city, a scenario or a lesson, the start music fades out within 4 seconds and
+the city's music fades in over 8 seconds at the same time; a city without fitting music is silent then. During the
+silence the city's music begins at once too. Without the file the dialog is silent and the city's music begins with the
+game, faded in over 20 seconds, as after a start that continues the last city without the dialog.
 
 While the player has paused the game, the music plays at half its level. A city that was saved paused does not count
 until it has run (`PlayerPause`), so that the music is heard in full when a game begins.

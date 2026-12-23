@@ -3,73 +3,33 @@ package micropolisj.presentation.client.audio;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
+import micropolisj.foundation.audio.MusicListener;
 import micropolisj.foundation.audio.MusicOutput;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.setting.MapLight;
 import org.junit.jupiter.api.Test;
 
-/** The music when a game begins, which replaces the city behind the start dialog. */
+/** The change to the music of the city when a game begins during the start music. */
 class MusicGameBeginTest {
   private static final String START = "start";
   private static final String CITY_PIECE = "village-day";
+  private static final String PLAY = "play";
+  private static final String START_FADE_OUT = "fadeOut PT4S";
 
-  private final MusicStage stage = MusicStage.beforeTheStart(START, CITY_PIECE);
+  private final MusicStage stage = MusicStage.beforeTheStart(START, CITY_PIECE, "classic-1");
 
   @Test
-  void leavesTheStartMusicAlone() {
+  void fadesTheStartMusicOutUnderTheMusicOfTheCity() {
     stage.openStartDialog();
 
     stage.beginGame(GameMode.MODERN);
 
-    assertThat(stage.getOutput().getCalls())
-        .containsOnlyOnce("play")
-        .noneMatch(call -> call.startsWith("fadeOut"));
+    assertThat(stage.getOutput().getCalls()).endsWith(START_FADE_OUT, PLAY);
   }
 
   @Test
-  void crossfadesToTheMusicOfTheCityAtTheEndOfTheStartMusic() {
+  void playsThePieceThatFitsTheCity() {
     stage.openStartDialog();
-    stage.beginGame(GameMode.MODERN);
-
-    stage.getOutput().getListener().endingSoon();
-
-    assertThat(stage.played()).containsExactly(START, CITY_PIECE);
-  }
-
-  @Test
-  void leavesTheStartMusicAloneWhenTheRunningCityBecomesClassic() {
-    stage.openStartDialog();
-    stage.beginGame(GameMode.MODERN);
-    stage.setMode(GameMode.CLASSIC);
-
-    stage.play();
-
-    assertThat(stage.getOutput().getCalls()).noneMatch(call -> call.startsWith("fadeOut"));
-  }
-
-  @Test
-  void followsTheStartMusicWithSilenceInAClassicCity() {
-    stage.openStartDialog();
-    stage.beginGame(GameMode.CLASSIC);
-
-    stage.finishPiece();
-
-    assertThat(stage.played()).containsExactly(START);
-  }
-
-  @Test
-  void runsNoTimerInAClassicCityAfterTheStartMusic() {
-    stage.openStartDialog();
-    stage.finishPiece();
-
-    stage.beginGame(GameMode.CLASSIC);
-
-    assertThat(stage.getScheduler().activeTasks()).isZero();
-  }
-
-  @Test
-  void endsTheSilenceOfTheDialogWithTheMusicOfTheCity() {
-    stage.openStartDialog();
-    stage.finishPiece();
 
     stage.beginGame(GameMode.MODERN);
 
@@ -77,9 +37,8 @@ class MusicGameBeginTest {
   }
 
   @Test
-  void fadesTheMusicOfTheCityInAfterTheSilenceOfTheDialog() {
+  void fadesTheMusicOfTheCityInOverTheCrossfade() {
     stage.openStartDialog();
-    stage.finishPiece();
 
     stage.beginGame(GameMode.MODERN);
 
@@ -88,31 +47,81 @@ class MusicGameBeginTest {
   }
 
   @Test
-  void playsTheMusicOfTheCityWhenTheGameBeginsInTheLastSecondsOfTheStartMusic() {
+  void playsTheClassicPiecesInAClassicCityThatHasMusic() {
+    stage.setClassicModeMusic(true);
     stage.openStartDialog();
-    stage.getOutput().getListener().endingSoon();
 
-    stage.beginGame(GameMode.MODERN);
+    stage.beginGame(GameMode.CLASSIC);
 
-    assertThat(stage.played()).containsExactly(START, CITY_PIECE);
+    assertThat(stage.played()).containsExactly(START, "classic-1");
   }
 
   @Test
-  void playsTheMusicOfTheCityAtOnceWithoutTheStartMusic() {
-    MusicStage without = MusicStage.beforeTheStart(CITY_PIECE);
-    without.openStartDialog();
+  void fadesTheStartMusicOutIntoTheSilenceOfAClassicCity() {
+    stage.openStartDialog();
 
-    without.beginGame(GameMode.MODERN);
+    stage.beginGame(GameMode.CLASSIC);
 
-    assertThat(without.played()).containsExactly(CITY_PIECE);
+    assertThat(stage.getOutput().getCalls()).endsWith(START_FADE_OUT);
   }
 
   @Test
-  void playsTheMusicOfTheCityThatIsContinuedWithoutTheDialog() {
+  void fadesTheStartMusicOutWhenNoPieceFitsTheCity() {
+    MusicStage night = MusicStage.beforeTheStart(START, CITY_PIECE);
+    night.setLight(MapLight.NIGHT);
+    night.openStartDialog();
+
+    night.beginGame(GameMode.MODERN);
+
+    assertThat(night.getOutput().getCalls()).endsWith(START_FADE_OUT);
+  }
+
+  @Test
+  void startsOnePieceWhenTheGameBeginsInTheLastSecondsOfTheStartMusic() {
+    stage.openStartDialog();
+    MusicListener start = stage.getOutput().getListener();
+    start.endingSoon();
+
+    stage.beginGame(GameMode.MODERN);
+    start.ended();
+
+    assertThat(stage.getOutput().getCalls())
+        .endsWith(START_FADE_OUT, PLAY)
+        .filteredOn(PLAY::equals)
+        .hasSize(2);
+  }
+
+  @Test
+  void ignoresLateReportsOfTheStartMusic() {
+    stage.openStartDialog();
+    MusicListener start = stage.getOutput().getListener();
     stage.beginGame(GameMode.MODERN);
 
-    stage.getMusic().begin(/* cityContinued= */ true);
+    start.endingSoon();
+    start.ended();
 
-    assertThat(stage.played()).containsExactly(CITY_PIECE);
+    assertThat(stage.getScheduler().activeTasks()).isZero();
+  }
+
+  @Test
+  void leavesTheMusicOfTheCityAloneWhenAnotherCityFollows() {
+    stage.openStartDialog();
+    stage.beginGame(GameMode.MODERN);
+
+    stage.beginGame(GameMode.MODERN);
+
+    assertThat(stage.getOutput().getCalls())
+        .containsOnlyOnce(START_FADE_OUT)
+        .filteredOn(PLAY::equals)
+        .hasSize(2);
+  }
+
+  @Test
+  void changesNothingWhileTheDialogStaysOpen() {
+    stage.openStartDialog();
+
+    stage.play();
+
+    assertThat(stage.played()).containsExactly(START);
   }
 }

@@ -13,8 +13,8 @@ import micropolisj.presentation.client.setting.GameOptions;
 /**
  * Plays one piece after the other. It looks at the city only when the next piece is chosen: when
  * the output reports the coming end of a piece, when a silence is over or when the music starts. A
- * piece that plays is left alone, except when the player gives the running city other music, by its
- * mode or by the settings, and even then the start music plays to its end.
+ * piece that plays is left alone, except when a game begins during the start music or when the
+ * player gives the running city other music, by its mode or by the settings.
  */
 final class MusicDirector {
   /** A first piece of the city comes slowly, so that nobody is startled. */
@@ -22,6 +22,9 @@ final class MusicDirector {
 
   /** The start music opens lively, so its first seconds must be heard, but without a fright. */
   static final Duration START_FADE_IN = Duration.ofSeconds(3);
+
+  /** The lively start music must not run long under a calm piece of the city. */
+  static final Duration START_FADE_OUT = Duration.ofSeconds(4);
 
   /** How long a silence lasts after which there may be a piece where there was none. */
   static final Duration EMPTY_PROGRAM_SILENCE = Duration.ofMinutes(3);
@@ -68,8 +71,8 @@ final class MusicDirector {
     }
     MusicScene scene = scenes.get();
     GameChange change = game.follow(scene, options);
-    if (change == GameChange.OTHER_MUSIC && isUnfitting(game.soundtrackOf(scene))) {
-      output.fadeOut(MusicOutput.SWITCH_OFF);
+    if (change != GameChange.NOTHING && isUnfitting(game.soundtrackOf(scene))) {
+      output.fadeOut(change == GameChange.BEGAN ? START_FADE_OUT : MusicOutput.SWITCH_OFF);
       halt();
     } else if (change != GameChange.NOTHING && state != MusicState.PLAYING) {
       // the new music does not wait for a silence of the one before
@@ -82,18 +85,15 @@ final class MusicDirector {
     }
   }
 
-  /** Whether a piece plays that belongs neither to the music wanted now nor to the start dialog. */
+  /** Whether a piece plays that does not belong to the music wanted now. */
   private boolean isUnfitting(Soundtrack now) {
     Soundtrack playing = MusicRepertoire.soundtrackOf(piece);
-    return (state == MusicState.PLAYING || state == MusicState.ENDING)
-        && playing != now
-        && playing != Soundtrack.START;
+    return (state == MusicState.PLAYING || state == MusicState.ENDING) && playing != now;
   }
 
   private void follow(MusicScene scene) {
     if (program.hasNothingFor(game.soundtrackOf(scene))) {
-      // the start music or a piece of the city before plays to its end, but no timer runs for
-      // another one
+      // a piece of the city before plays to its end, but no timer runs for another one
       if (state == MusicState.ENDING || state == MusicState.RESTING) {
         halt();
       }

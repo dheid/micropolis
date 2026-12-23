@@ -326,9 +326,9 @@ move and release. Without the mouse, the menu key or Shift+F10 opens it at the m
 Enter takes and Esc closes. With **Options → Pie Menu on Right Click** (also in the settings) switched off, a right click
 queries a tile with any tool selected, and dragging queries every tile you pass.
 
-Music greets you in the start dialog and plays on to its end when a game begins. In the modern mode music plays behind
-the city: one piece after the other that fits the size of the city and the light on the map, with a silence now and
-then. A new piece is chosen only when one ends. The classic mode has no music until you switch
+Music greets you in the start dialog and gives way to the music of the city when a game begins. In the modern mode music
+plays behind the city: one piece after the other that fits the size of the city and the light on the map, with a silence
+now and then. A new piece is chosen only when one ends. The classic mode has no music until you switch
 **Music in the Classic Mode** on (in the settings or the Options menu): then its three pieces play in turn, whatever the
 size of the city and the light. **Music Style in the Modern Mode** plays them behind modern cities too. **Music** switches
 all of it off, the start music included.
