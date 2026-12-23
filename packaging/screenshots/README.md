@@ -8,7 +8,7 @@ repository.
 To retake them, run `/play-check` in Claude Code (`.claude/skills/play-check/`): English locale, interface size 100 %,
 main window 1280 × 720 pixels, `city.png` right after opening Kowloon, `overlay.png` with the traffic density overlay
 after a simulated year, `budget.png` with the budget window over the city after a few simulated years, `disaster.png`
-with the monster in the sample city Kobe, its notices closed, and `night.png` with the harbor of Kobe and the effects
+with the monster in the sample city Kobe, its notices closed, and `night.png` with the harbor of Kobe after choosing night with the moon button of the toolbar, with the effects
 *Night Look*, *Street Lamps at Night* and *Lights Mirrored in Water* on. Keep the
 names, because the URLs in the metadata and in the stores point to them, and each picture below 1 MB
 (the Snap Store takes up to 2 MB).

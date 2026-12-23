@@ -43,16 +43,16 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 ## 🌆 The modern mode
 
 Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
-the warm light and long shadows of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
+the warm light of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
 [more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
 
-| ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks and parks in the red light of dusk, with long soft shadows and an airplane](website/src/screenshots/showcase-dusk.webp) |
-|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------:|
-|                                                    *Night: lit windows, street lamps and the harbor mirrored in the water*                                                    |                                           *Dusk: warm light, long shadows and a plane overhead*                                            |
-|                           ![A burning block beside a river with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                           |             ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)              |
-|                                                                     *A fire that glows and throws sparks*                                                                     |                                              *Zoomed far out: haze and clouds over the city*                                               |
+| ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks, houses and parks in the warm light of dusk, with cars on winding roads beside a railway](website/src/screenshots/showcase-dusk.webp) |
+|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|
+|                                                    *Night: lit windows, street lamps and the harbor mirrored in the water*                                                    |                                                 *Dusk: warm light over homes, gardens and busy streets*                                                  |
+|                       ![A burning block among homes and roads with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                        |                    ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)                     |
+|                                                                     *A fire that glows and throws sparks*                                                                     |                                                     *Zoomed far out: haze and clouds over the city*                                                      |
 
 And in motion:
 
