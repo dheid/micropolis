@@ -33,8 +33,8 @@ In memory a map cell is 16 bits: the tile number in bits 0 to 14 (`TileConstants
 15 (`PWRBIT`). In the file the classic layout has room for the numbers up to 1023 (`LOMASK`) only, because bits 10 to 14
 hold the flags of the classic game. For a cell with a higher number the classic layout holds a classic stand-in with the
 power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds the number. The stand-in is the
-attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road (1120 to 1130) stands for the normal
-road of the same shape (66 to 76), so that a classic reader sees a road.
+attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road (1120 to 1132) stands for the normal
+road of the same shape (66 to 78, the last two under a power line), so that a classic reader sees a road.
 
 The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. The ends of woods (`drawn_tiles.rc`) are not even tiles of the simulation: a file that holds such a number loads dirt there, as for every unknown number. Reserved, so that parallel work does not collide:
 

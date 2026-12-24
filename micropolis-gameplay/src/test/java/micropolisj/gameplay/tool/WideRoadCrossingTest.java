@@ -8,7 +8,7 @@ import micropolisj.gameplay.TownFixture;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.Test;
 
-/** The tool of the wide road crosses neither water, power lines nor rails (#1144). */
+/** The tool of the wide road crosses power lines, but neither water nor rails (#1144). */
 class WideRoadCrossingTest {
 
   private final City city = TownFixture.flatCity(1);
@@ -31,9 +31,15 @@ class WideRoadCrossingTest {
   }
 
   @Test
-  void refusesAPowerLine() {
+  void runsVerticallyUnderAHorizontalPowerLine() {
     assertThat(tileAndFundsAfterBuildingOn(TileConstants.LHPOWER))
-        .containsExactly(TileConstants.LHPOWER, funds);
+        .containsExactly(TileConstants.WIDE_VROADPOWER, funds - 30);
+  }
+
+  @Test
+  void runsHorizontallyUnderAVerticalPowerLine() {
+    assertThat(tileAndFundsAfterBuildingOn(TileConstants.LVPOWER))
+        .containsExactly(TileConstants.WIDE_HROADPOWER, funds - 30);
   }
 
   @Test

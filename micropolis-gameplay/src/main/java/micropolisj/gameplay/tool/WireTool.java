@@ -9,6 +9,7 @@
 package micropolisj.gameplay.tool;
 
 import static micropolisj.foundation.map.TileConstants.CHANNEL;
+import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.HPOWER;
 import static micropolisj.foundation.map.TileConstants.HROADPOWER;
 import static micropolisj.foundation.map.TileConstants.LHPOWER;
@@ -22,28 +23,45 @@ import static micropolisj.foundation.map.TileConstants.ROADS;
 import static micropolisj.foundation.map.TileConstants.ROADS2;
 import static micropolisj.foundation.map.TileConstants.VPOWER;
 import static micropolisj.foundation.map.TileConstants.VROADPOWER;
+import static micropolisj.foundation.map.TileConstants.WIDE_HROADPOWER;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS2;
+import static micropolisj.foundation.map.TileConstants.WIDE_VROADPOWER;
 import static micropolisj.foundation.map.TileConstants.isConductive;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
+import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
 /** Stroke of the power line tool. */
 class WireTool extends RoadLikeTool {
+  private static final int WIRE_COST = 5;
+  private static final int UNDERWATER_WIRE_COST = 25;
+
   WireTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
     super(target, tool, xpos, ypos, LineNetwork.WIRE);
   }
 
   @Override
   boolean lay(ToolContext eff) {
-    int wireCost = 5;
-    int underwaterWireCost = 25;
-
     char tile = neutralizeRoad(eff.getTile(0, 0));
-    return switch (tile) {
-      case RIVER, REDGE, CHANNEL -> charge(eff, layUnderwaterWire(eff), underwaterWireCost);
-      case ROADS -> build(eff, HROADPOWER, wireCost); // wire on E/W road
-      case ROADS2 -> build(eff, VROADPOWER, wireCost); // wire on N/S road
-      case LHRAIL -> build(eff, RAILHPOWERV, wireCost); // wire on E/W railroad tracks
-      case LVRAIL -> build(eff, RAILVPOWERH, wireCost); // wire on N/S railroad tracks
-      default -> buildOnGround(eff, tile, LHPOWER, wireCost);
+    if (tile == RIVER || tile == REDGE || tile == CHANNEL) {
+      return charge(eff, layUnderwaterWire(eff), UNDERWATER_WIRE_COST);
+    }
+    char crossing = crossingOver(tile);
+    return crossing == DIRT
+        ? buildOnGround(eff, tile, LHPOWER, WIRE_COST)
+        : build(eff, crossing, WIRE_COST);
+  }
+
+  /** The tile of a power line across a straight road or rail, or dirt if the line cannot cross. */
+  private static char crossingOver(char track) {
+    return switch (track) {
+      case ROADS -> HROADPOWER;
+      case ROADS2 -> VROADPOWER;
+      case WIDE_ROADS -> WIDE_HROADPOWER;
+      case WIDE_ROADS2 -> WIDE_VROADPOWER;
+      case LHRAIL -> RAILHPOWERV;
+      case LVRAIL -> RAILVPOWERH;
+      default -> DIRT;
     };
   }
 
@@ -61,12 +79,12 @@ class WireTool extends RoadLikeTool {
   }
 
   private static boolean feedsHorizontally(int tile) {
-    char bare = neutralizeRoad(tile);
+    char bare = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && bare != HROADPOWER && bare != RAILHPOWERV && bare != HPOWER;
   }
 
   private static boolean feedsVertically(int tile) {
-    char bare = neutralizeRoad(tile);
+    char bare = normalRoadOf(neutralizeRoad(tile));
     return isConductive(tile) && bare != VROADPOWER && bare != RAILVPOWERH && bare != VPOWER;
   }
 }
