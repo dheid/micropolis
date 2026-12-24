@@ -8,14 +8,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import java.text.MessageFormat
 import java.util.function.Consumer
-import java.util.function.Predicate
 import micropolisj.foundation.setting.InterfaceTheme
-import micropolisj.gameplay.setting.CityRule
+import micropolisj.gameplay.CityOptions
+import micropolisj.gameplay.setting.Tuning
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.keys.Shortcut
 import micropolisj.presentation.client.keys.ToolKeys
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.tool.ToolPaletteModel
+import micropolisj.presentation.client.tool.ToolPrice
 import micropolisj.presentation.client.tool.ToolSelection
 import micropolisj.presentation.client.tutorial.ShownStep
 import micropolisj.presentation.client.tutorial.Tutorial
@@ -63,9 +64,9 @@ private constructor(
     }
   }
 
-  /** Takes the rules of the modern mode that are on; see [ToolPaletteModel.offer]. */
-  public fun offer(hasRule: Predicate<CityRule>) {
-    model.offer(hasRule)
+  /** Takes the rules and the prices of a city; see [ToolPaletteModel.offer]. */
+  public fun offer(options: CityOptions) {
+    model.offer(options)
   }
 
   override fun setAppearance(theme: InterfaceTheme, zoom: Float) {
@@ -83,20 +84,27 @@ internal fun ToolPaletteScreen(
   val shown by
     rememberModelState(
       model,
-      { it.selected() to it.offeredRows() },
+      { Triple(it.selected(), it.offeredRows(), it.tuning) },
       { source, changed ->
         val end = source.subscribe(changed)
         end::run
       },
     )
-  val (chosen, rows) = shown
+  val (chosen, rows, tuning) = shown
   val choices = rows.map { row ->
     row.map { tool ->
       val key = "tool.${tool.name}"
       val icon = icon(graphics, guiText("$key.flat_icon"))
       val selectedIcon = icon(graphics, guiText("$key.selected_icon"))
       val mark = markOf(tool, step)
-      ToolChoice(guiText("$key.name"), tipOf(tool), icon, selectedIcon, tool == chosen, mark) {
+      ToolChoice(
+        guiText("$key.name"),
+        tipOf(tool, tuning),
+        icon,
+        selectedIcon,
+        tool == chosen,
+        mark,
+      ) {
         model.select(tool)
       }
     }
@@ -104,7 +112,7 @@ internal fun ToolPaletteScreen(
   ToolPaletteContent(
     choices,
     chosen?.let { guiText("tool.${it.name}.name") } ?: "",
-    ToolPaletteModel.costOf(chosen),
+    ToolPrice.textOf(chosen, tuning),
   )
 }
 
@@ -116,9 +124,9 @@ private fun markOf(tool: MicropolisTool, step: ShownStep?): ToolMark? {
 }
 
 @Composable
-private fun tipOf(tool: MicropolisTool): String {
+private fun tipOf(tool: MicropolisTool, tuning: Tuning): String {
   val tip = guiText("tool.${tool.name}.tip")
-  val cost = ToolPaletteModel.costOf(tool)
+  val cost = ToolPrice.textOf(tool, tuning)
   val priced = if (cost.isEmpty()) tip else "$tip ($cost)"
   val key = ToolKeys.keyOf(tool).orElse(null) ?: return priced
   val keyText = shortcutText(Shortcut.withoutModifiers(key)) ?: key

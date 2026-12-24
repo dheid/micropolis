@@ -12,6 +12,7 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.power.PowerRefresh;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.Tuning;
 
 /** The parts of a city that tools act on. */
 public final class CityToolTarget implements ToolTarget {
@@ -88,6 +89,11 @@ public final class CityToolTarget implements ToolTarget {
   @Override
   public boolean isAutoBulldoze() {
     return settings.getOptions().autoBulldoze();
+  }
+
+  @Override
+  public Tuning getTuning() {
+    return settings.getTuning();
   }
 
   @Override

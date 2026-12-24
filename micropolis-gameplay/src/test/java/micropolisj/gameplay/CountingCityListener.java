@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 @Getter(AccessLevel.PACKAGE)
 final class CountingCityListener implements CityListener {
   private final AtomicInteger fundsChanges = new AtomicInteger();
+  private final AtomicInteger optionsChanges = new AtomicInteger();
 
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
@@ -29,6 +30,6 @@ final class CountingCityListener implements CityListener {
 
   @Override
   public void optionsChanged() {
-    // nothing to do
+    optionsChanges.incrementAndGet();
   }
 }

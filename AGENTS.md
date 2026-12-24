@@ -588,7 +588,8 @@ For every interface that programs or models talk to (maintainer requirement):
   simulation placed it, and each view counts the frames itself (`AnimatedTiles`, `MapListener.tilesAnimated`), so `TileAnimation.showEvery` can draw them at a lower rate. Only a
   sequence that ends in another tile, the explosion, advances on the map.
 - **Faithfulness**: behavior of the classic game is the default; gameplay changes belong to the modern mode (6.9).
-- **Balancing values** live in named constants or data files, never scattered literals.
+- **Balancing values** live in named constants or data files, never scattered literals; one that a mod may change is a
+  `Tunable`, read through the `Tuning` of the city ([docs/MODS.md](docs/MODS.md#the-balancing-values)).
   Changes to them need a rationale (and ideally a headless simulation run showing the effect).
 - **Tool actions** follow the existing preview/apply pattern (`ToolStroke` → `ToolPreview` →
   `ToolEffect`): compute effects without side effects, show cost/preview, then apply atomically.

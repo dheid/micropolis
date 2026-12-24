@@ -18,6 +18,7 @@ import micropolisj.gameplay.persistence.ClassicHeader;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.gameplay.setting.Tuning;
 
 /** The current choices of the player for a city; tells the listeners when one changes. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -56,6 +57,16 @@ public final class CitySettings {
 
   public void setMode(GameMode newMode) {
     change(options.withMode(newMode).withRules(newMode.startingRules()));
+  }
+
+  /** Changes the balancing values; they count in the modern mode only. */
+  public void setTuning(Tuning newTuning) {
+    change(options.withTuning(newTuning));
+  }
+
+  /** The balancing values that count now; ask each time, as for {@link #has}. */
+  public Tuning getTuning() {
+    return options.tuningInForce();
   }
 
   /** Switches a single rule of the modern mode on or off. */

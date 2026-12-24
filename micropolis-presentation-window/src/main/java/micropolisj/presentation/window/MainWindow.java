@@ -692,7 +692,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void reloadOptions() {
     language.update();
     map.getState().setGraphics(ShownMode.graphicsOf(getPlayed().getSettings().getOptions()));
-    palette.offer(getPlayed().getSettings().getOptions()::has);
+    map.getState().setTuning(getPlayed().getSettings().getTuning());
+    palette.offer(getPlayed().getSettings().getOptions());
     notificationBoard.modeChanged();
     messages.textsChanged();
     showEffects();
