@@ -54,6 +54,11 @@ public final class Chronicle implements Checkpointed {
     past.add(event);
   }
 
+  /** Whether a moment of this kind is in the chronicle or happened before it was kept. */
+  public boolean hasHappened(ChronicleEvent event) {
+    return past.contains(event) || entries.stream().anyMatch(entry -> entry.event() == event);
+  }
+
   /** Records the surplus that ends a loss, from the cash flow of the last year. */
   public void noteCashFlow(int cashFlow, int cityTime) {
     if (cashFlow < 0) {

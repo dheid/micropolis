@@ -40,6 +40,7 @@ class BuildSoundsTest {
     "STAGE, build-building",
     "TRAIN_STATION, build-building",
     "CITY_HALL, build-building",
+    "LANDMARK, build-building",
     "AIRPORT, build-building",
     "PARK, build-park",
     "LARGE_PARK, build-park",

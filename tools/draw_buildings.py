@@ -22,13 +22,14 @@ Run these:
 import argparse
 import math
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 import pixel_art
 from flatten_tool_icons import shows
+from landmarks import LANDMARK_COLORS, LANDMARKS
 from pixel_art import (
     BLACK,
     BLUE,
@@ -491,13 +492,14 @@ def pixels(
     rows: Sequence[str],
     background: Color | tuple[int, int, int, int],
     mode: str = "RGB",
+    colors: Mapping[str, Color] = WIND_COLORS,
 ) -> Image.Image:
     """A picture of one tile, written as text, because every pixel counts."""
     image = Image.new(mode, (TILE, TILE), background)
     for y, row in enumerate(rows):
         for x, sign in enumerate(row):
-            if sign in WIND_COLORS:
-                image.putpixel((x, y), WIND_COLORS[sign] + (0xFF,) * (len(mode) - 3))
+            if sign in colors:
+                image.putpixel((x, y), colors[sign] + (0xFF,) * (len(mode) - 3))
     return image
 
 
@@ -532,6 +534,39 @@ def wind_symbol() -> Image.Image:
     return image
 
 
+def landmark_tiles() -> dict[str, Image.Image]:
+    """The five landmarks, one below the other."""
+    sheet = Image.new("RGB", (TILE, TILE * len(LANDMARKS)))
+    for row, landmark in enumerate(LANDMARKS):
+        sheet.paste(pixels(landmark, GRASS, colors=LANDMARK_COLORS), (0, row * TILE))
+    return {LANDMARK_SHEET: sheet}
+
+
+def landmark_symbol() -> Image.Image:
+    """The arch with a golden star over it, which stands for all five."""
+    image = Image.new("RGB", (pixel_art.ICON_PICTURE, pixel_art.ICON_PICTURE), NOTHING)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((2, 10, 21, 22), fill=BLACK)
+    draw.rectangle((1, 9, 20, 21), fill=WHITE)
+    draw.rectangle((18, 13, 20, 21), fill=LIGHT)
+    draw.rectangle((1, 12, 20, 12), fill=GRAY)
+    draw.rectangle((8, 16, 13, 21), fill=BLACK)
+    draw.rectangle((9, 15, 12, 15), fill=BLACK)
+    draw.rectangle((0, 21, 7, 22), fill=GRAY)
+    draw.rectangle((14, 21, 21, 22), fill=GRAY)
+    tips = [
+        (
+            10.5 + math.cos(angle) * reach,
+            5 + math.sin(angle) * reach,
+        )
+        for angle, reach in (
+            (math.pi * (tip / 5 - 0.5), 2 if tip % 2 else 5.5) for tip in range(10)
+        )
+    ]
+    draw.polygon(tips, fill=YELLOW, outline=ORANGE)
+    return image
+
+
 # name: (function, the two colors of the dashed border of the icon, the ground of the
 # selected icon)
 BUILDINGS = {
@@ -545,9 +580,14 @@ BUILDINGS = {
 # icons that show something else than their building
 SYMBOLS = {"station": station_symbol}
 WIND = "wind"
+LANDMARK_SHEET = "landmarks"
 # a layer that the map draws by itself lies beside the sprites, not in a sheet of tiles
 PLACES = {"wind_blades": "sprites/rotor.png"}
-NAMES = (WIND, *BUILDINGS)
+NAMES = (WIND, LANDMARK_SHEET, *BUILDINGS)
+# an icon that is not named like its tiles: the tool places one landmark
+ICONS = {LANDMARK_SHEET: "iclandmark"}
+# drawn pixel by pixel, so there are no layers to show
+TEXT_TILES = (WIND, LANDMARK_SHEET)
 
 
 def pictures(name: str) -> dict[str, Image.Image]:
@@ -558,6 +598,13 @@ def pictures(name: str) -> dict[str, Image.Image]:
             wind_symbol(),
             (YELLOW, GRAY),
             EARTH,
+        )
+    elif name == LANDMARK_SHEET:
+        tiles, symbol, border, ground = (
+            landmark_tiles(),
+            landmark_symbol(),
+            (FOREST, YELLOW),
+            GRASS,
         )
     else:
         building, border, ground = BUILDINGS[name]
@@ -572,7 +619,7 @@ def pictures(name: str) -> dict[str, Image.Image]:
         PLACES.get(tile, f"tiles/{tile}.png"): image for tile, image in tiles.items()
     }
     result |= {
-        f"icons/ic{name.replace('_', '')}{suffix}.png": image
+        f"icons/{ICONS.get(name, 'ic' + name.replace('_', ''))}{suffix}.png": image
         for suffix, image in icons.items()
     }
     return result
@@ -607,12 +654,14 @@ def preview(directory: Path, names: Sequence[str]) -> None:
     <name>-layers.png: how the building is made.
     """
     directory.mkdir(parents=True, exist_ok=True)
-    drawn = {name: BUILDINGS[name][0]() for name in names if name != WIND}
+    drawn = {name: BUILDINGS[name][0]() for name in names if name not in TEXT_TILES}
     for canvas in drawn.values():
         canvas.steps.append(canvas.framed())
     images = [canvas.image for canvas in drawn.values()]
     if WIND in names:
         images.append(wind_tiles()[WIND])
+    if LANDMARK_SHEET in names:
+        images.append(landmark_tiles()[LANDMARK_SHEET])
     rows = [
         originals(),
         images,

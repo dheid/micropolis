@@ -8,6 +8,7 @@
 
 package micropolisj.gameplay.overlay;
 
+import static micropolisj.foundation.map.LandmarkTiles.isLandmark;
 import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.LARGE_PARK;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
@@ -182,7 +183,7 @@ final class PollutionLandValueScan implements Checkpointed {
     for (int x = left; x < left + size; x++) {
       for (int y = top; y < top + size; y++) {
         int tile = map.getTile(x, y);
-        if (tile == DIRT) {
+        if (isBare(tile)) {
           continue;
         }
         if (greenFilters) {
@@ -209,6 +210,11 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     emitted.setCell(column, row, Math.min(level, MAX_POLLUTION));
     return developed;
+  }
+
+  /** Whether nothing on the tile counts; a landmark counts like the bare land below it. */
+  private static boolean isBare(int tile) {
+    return tile == DIRT || isLandmark(tile);
   }
 
   private static int filteredBy(int tile) {

@@ -37,6 +37,7 @@ final class ToolSoundFiles {
     NAMES.put(MicropolisTool.SOLAR, "wire");
     NAMES.put(MicropolisTool.MUSEUM, PARK_SOUND);
     NAMES.put(MicropolisTool.CITY_HALL, PARK_SOUND);
+    NAMES.put(MicropolisTool.LANDMARK, PARK_SOUND);
     NAMES.put(MicropolisTool.TRAIN_STATION, "rail");
     NAMES.put(MicropolisTool.STAGE, PARK_SOUND);
     NAMES.put(MicropolisTool.LARGE_PARK, PARK_SOUND);

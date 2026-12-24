@@ -91,19 +91,23 @@ public final class PromptSpecs {
 
   public PromptSpec demolition(DemolitionWarning warning) {
     return confirmation(
-        strings.getString("demolish.title"),
+        strings.getString(warning.landmark() ? "demolish.landmark.title" : "demolish.title"),
         demolitionQuestion(warning),
         strings.getString("demolish.confirm"));
   }
 
   /** The sentences that apply, joined as the language joins sentences. */
   private String demolitionQuestion(DemolitionWarning warning) {
-    List<String> sentences = new ArrayList<>(List.of(strings.getString("demolish.question")));
+    List<String> sentences = new ArrayList<>();
+    sentences.add(
+        strings.getString(warning.landmark() ? "demolish.landmark.question" : "demolish.question"));
     if (warning.zonesLosingPower() > 0) {
       sentences.add(
           MessageFormat.format(strings.getString("demolish.power"), warning.zonesLosingPower()));
     }
-    if (!warning.undoable()) {
+    if (warning.landmark()) {
+      sentences.add(strings.getString("demolish.landmark.again"));
+    } else if (!warning.undoable()) {
       sentences.add(strings.getString("demolish.final"));
     }
     String join = strings.getString("demolish.sentences");

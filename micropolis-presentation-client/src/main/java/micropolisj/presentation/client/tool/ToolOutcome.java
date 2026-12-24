@@ -34,7 +34,7 @@ public final class ToolOutcome {
   /** Gets a line for each stroke, for the report of a problem. */
   private final Consumer<String> journal;
 
-  /** What the player is told before a large building is bulldozed. */
+  /** What the player is told before a large building or a landmark is bulldozed. */
   private final Function<ToolStroke, DemolitionWarning> warnings;
 
   private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
@@ -55,9 +55,12 @@ public final class ToolOutcome {
     effects.strokeGrew(at);
   }
 
-  /** Uses the tool; a large building is bulldozed only once the player has confirmed it. */
+  /**
+   * Uses the tool; a large building or a landmark is bulldozed only once the player has confirmed
+   * it.
+   */
   public void apply(ToolStroke stroke) {
-    if (!stroke.demolishesLargeBuilding()) {
+    if (!stroke.demolishesLargeBuilding() && !stroke.demolishesLandmark()) {
       applyNow(stroke);
       return;
     }
@@ -131,6 +134,7 @@ public final class ToolOutcome {
       case RUBBLE -> MicropolisMessage.RUBBLE_IN_THE_WAY;
       case TREES -> MicropolisMessage.TREES_IN_THE_WAY;
       case RULE_OFF -> MicropolisMessage.TOOL_NOT_OFFERED;
+      case NO_LANDMARK_LEFT -> MicropolisMessage.NO_LANDMARK_LEFT;
     };
   }
 }

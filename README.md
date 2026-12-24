@@ -48,7 +48,7 @@ Switch on the modern mode and the same city comes alive: night with street lamps
 the warm light of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
 [more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
-small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
+small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation), wide roads and five free landmarks, one for each city class from town to megalopolis.
 Every tool sounds like what it builds, steel on a sleeper for rails or a small tree set into earth for a park, and new
 explosions, horns and a monster that yawns replace the old sounds. News, wishes, warnings and emergencies are variations of one
 melody, each disaster has an entrance of its own, and a till counts the coins of the closed year. All of them come from where things happen: from the left or the right, and duller and quieter from beyond the edge of

@@ -48,6 +48,7 @@ public final class BuildSounds {
             MicropolisTool.STAGE,
             MicropolisTool.TRAIN_STATION,
             MicropolisTool.CITY_HALL,
+            MicropolisTool.LANDMARK,
             MicropolisTool.AIRPORT));
   }
 

@@ -63,7 +63,7 @@ abstract class RoadLikeTool extends ToolStroke {
   @Override
   public CityRect getBounds() {
     assert getTool().getSize() == 1;
-    return lineBounds();
+    return CityRect.lineBetween(getLocation(), getDestination());
   }
 
   private boolean applySingle(ToolContext base, int x, int y) {

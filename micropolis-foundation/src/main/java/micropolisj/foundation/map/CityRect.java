@@ -35,6 +35,17 @@ public final class CityRect {
   /** The height of the rectangle. */
   @Getter @Setter private int height;
 
+  /**
+   * The straight line, horizontal or vertical, that comes closest to the way between two places.
+   */
+  public static CityRect lineBetween(CityLocation from, CityLocation dest) {
+    int width = Math.abs(dest.getX() - from.getX());
+    int height = Math.abs(dest.getY() - from.getY());
+    return width >= height
+        ? new CityRect(Math.min(from.getX(), dest.getX()), from.getY(), width + 1, 1)
+        : new CityRect(from.getX(), Math.min(from.getY(), dest.getY()), 1, height + 1);
+  }
+
   @Override
   public String toString() {
     return "[" + x + "," + y + "," + width + "x" + height + "]";

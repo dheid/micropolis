@@ -42,7 +42,7 @@ public enum MicropolisTool {
       return new RoadTool(target, this, xpos, ypos);
     }
   },
-  WIDE_ROADS(1, Tunable.WIDE_ROAD_COST) {
+  WIDE_ROADS(1, Tunable.WIDE_ROAD_COST, CityRule.WIDE_ROADS) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new WideRoadTool(target, this, xpos, ypos);
@@ -114,46 +114,53 @@ public enum MicropolisTool {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.NUCLEAR);
     }
   },
-  WIND(1, Tunable.WIND_POWER_COST) {
+  WIND(1, Tunable.WIND_POWER_COST, CityRule.WIND_POWER) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.WIND_PLANT);
     }
   },
-  SOLAR(3, Tunable.SOLAR_POWER_COST) {
+  SOLAR(3, Tunable.SOLAR_POWER_COST, CityRule.SOLAR_POWER) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.SOLAR_PLANT);
     }
   },
-  MUSEUM(3, Tunable.MUSEUM_COST) {
+  MUSEUM(3, Tunable.MUSEUM_COST, CityRule.CULTURE) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.MUSEUM);
     }
   },
-  STAGE(3, Tunable.STAGE_COST) {
+  STAGE(3, Tunable.STAGE_COST, CityRule.CULTURE) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.OPEN_AIR_STAGE);
     }
   },
-  LARGE_PARK(3, Tunable.LARGE_PARK_COST) {
+  LARGE_PARK(3, Tunable.LARGE_PARK_COST, CityRule.CULTURE) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.LARGE_PARK);
     }
   },
-  TRAIN_STATION(3, Tunable.TRAIN_STATION_COST) {
+  TRAIN_STATION(3, Tunable.TRAIN_STATION_COST, CityRule.TRAIN_STATIONS) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.TRAIN_STATION);
     }
   },
-  CITY_HALL(3, Tunable.CITY_HALL_COST) {
+  CITY_HALL(3, Tunable.CITY_HALL_COST, CityRule.CITY_HALLS) {
     @Override
     public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
       return new BuildingTool(target, this, xpos, ypos, TileConstants.CITY_HALL);
+    }
+  },
+  /** Places the next landmark that the city has earned; it costs nothing. */
+  LANDMARK(1, /* cost= */ null, CityRule.LANDMARK_REWARDS) {
+    @Override
+    public ToolStroke beginStroke(ToolTarget target, int xpos, int ypos) {
+      return new LandmarkTool(target, xpos, ypos);
     }
   },
   AIRPORT(6, Tunable.AIRPORT_COST) {
@@ -191,6 +198,12 @@ public enum MicropolisTool {
   /** The value that holds the cost of this tool, null for a tool that costs nothing. */
   private final @Nullable Tunable cost;
 
+  private final @Nullable CityRule rule;
+
+  MicropolisTool(int size, @Nullable Tunable cost) {
+    this(size, cost, /* rule= */ null);
+  }
+
   /**
    * The cost of this tool in a city with these values, as the GUI shows it when the tool is
    * selected. It does not necessarily reflect the cost charged when a tool is applied, as extra may
@@ -213,15 +226,7 @@ public enum MicropolisTool {
 
   /** The rule of the modern mode that offers this tool, empty for a tool of the original. */
   public Optional<CityRule> getRule() {
-    return switch (this) {
-      case WIND -> Optional.of(CityRule.WIND_POWER);
-      case SOLAR -> Optional.of(CityRule.SOLAR_POWER);
-      case MUSEUM, STAGE, LARGE_PARK -> Optional.of(CityRule.CULTURE);
-      case TRAIN_STATION -> Optional.of(CityRule.TRAIN_STATIONS);
-      case CITY_HALL -> Optional.of(CityRule.CITY_HALLS);
-      case WIDE_ROADS -> Optional.of(CityRule.WIDE_ROADS);
-      default -> Optional.empty();
-    };
+    return Optional.ofNullable(rule);
   }
 
   /** Starts using this tool at the given place; drag and apply the returned stroke. */

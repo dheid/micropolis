@@ -373,6 +373,12 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     those are off (pause, reduced motion, battery saving, far zoom), with cars painted on its tiles. As it takes a quarter
     of the density, the same trips pollute less, and because the decay of the traffic is that of a normal road, a wide road
     with few trips empties almost completely.
+  - Landmarks (`CityRule.LANDMARK_REWARDS`, [#265](https://github.com/dheid/micropolis/issues/265)): every city class from
+    town to megalopolis earns one decorative tile, in this order: founders' statue, grand fountain, clock tower,
+    triumphal arch, golden obelisk (`Landmark`). They cost nothing beyond clearing rubble, and a city has one of each;
+    a landmark that is bulldozed, after a question, can be placed again. A landmark changes no number: the scan of the
+    land value counts it like bare land. A class counts as reached for good, even when the city shrinks, because a reward
+    that is taken back would be a punishment.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the
   look and sound of the original: color palette, resolution, sound quality and style. That fixes what the player sees
   and hears, not how it is made: the renderer may use the GPU, shaders, layers and caches in both modes. The modern

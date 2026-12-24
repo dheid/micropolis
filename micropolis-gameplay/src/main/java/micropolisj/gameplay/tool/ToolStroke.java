@@ -8,6 +8,8 @@
 
 package micropolisj.gameplay.tool;
 
+import static micropolisj.foundation.map.LandmarkTiles.isLandmark;
+
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
@@ -50,6 +52,22 @@ public class ToolStroke {
   /** Whether applying this stroke removes a building too large to lose by a single click. */
   @SuppressWarnings("PMD.NonPrivateMethodCanBeStatic") // hook that subclasses override
   public boolean demolishesLargeBuilding() {
+    return false;
+  }
+
+  /** Whether applying this stroke removes a landmark that the city has earned. */
+  public boolean demolishesLandmark() {
+    if (tool != MicropolisTool.BULLDOZER) {
+      return false;
+    }
+    CityRect area = getBounds();
+    for (int y = area.getY(); y < area.getY() + area.getHeight(); y++) {
+      for (int x = area.getX(); x < area.getX() + area.getWidth(); x++) {
+        if (target.testBounds(x, y) && isLandmark(target.getTile(x, y))) {
+          return true;
+        }
+      }
+    }
     return false;
   }
 
@@ -127,15 +145,12 @@ public class ToolStroke {
     return r;
   }
 
-  /** The straight line, horizontal or vertical, that comes closest to what was dragged. */
-  CityRect lineBounds() {
-    if (Math.abs(xdest - xpos) >= Math.abs(ydest - ypos)) {
-      return new CityRect(Math.min(xpos, xdest), ypos, Math.abs(xdest - xpos) + 1, 1);
-    }
-    return new CityRect(xpos, Math.min(ypos, ydest), 1, Math.abs(ydest - ypos) + 1);
-  }
-
   public CityLocation getLocation() {
     return new CityLocation(xpos, ypos);
+  }
+
+  /** Where the stroke was dragged to. */
+  CityLocation getDestination() {
+    return new CityLocation(xdest, ydest);
   }
 }

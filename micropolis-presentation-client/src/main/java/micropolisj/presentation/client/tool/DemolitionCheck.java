@@ -34,7 +34,8 @@ public final class DemolitionCheck {
   /** What to tell the player before the stroke, if the player may take strokes back or not. */
   public DemolitionWarning warningFor(ToolStroke stroke, boolean undoAllowed) {
     boolean modern = played.get().getSettings().getOptions().mode() != GameMode.CLASSIC;
-    return new DemolitionWarning(zonesLosingPower(stroke), undoAllowed && modern);
+    return new DemolitionWarning(
+        zonesLosingPower(stroke), undoAllowed && modern, !stroke.demolishesLargeBuilding());
   }
 
   /** The zones that have power now and are still there, but without power, after the stroke. */

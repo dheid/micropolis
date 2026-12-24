@@ -78,6 +78,32 @@ function wind(c, blades) {
   if (blades) for (const a of [-90, 30, 150]) { const w = (a * Math.PI) / 180, x = 16 + Math.cos(w) * 13, y = 14 + Math.sin(w) * 13, nx = -Math.sin(w), ny = Math.cos(w); c.poly([16 - nx, 14 - ny, 16 + nx * 2.4 + Math.cos(w) * 3, 14 + ny * 2.4 + Math.sin(w) * 3, x, y], "W"); c.line(16, 14, x, y, "v"); c.line(16 + Math.cos(w) * 10, 14 + Math.sin(w) * 10, x, y, "D") }
   if (blades) { c.rect(14, 12, 4, 4, "u"); c.rect(15, 13, 2, 2, "K") }
 }
+// The five landmarks that a city earns with its classes, one tile each, on the lawn of a small park.
+function landmarkLot(c, seed) { c.rect(0, 0, T, T, "b"); for (const [x, y] of [[4, 5], [24, 3], [26, 13], [3, 16]]) c.hline(x, y, 3, "c"); c.rect(1, 25, 30, 6, "o"); c.hline(1, 30, 30, "n"); flowers(c, 1, 22, 6, 3, "DKZ", seed, 0.4); flowers(c, 26, 22, 5, 3, "DKZ", seed + 1, 0.4) }
+function foundersStatue(c) {
+  landmarkLot(c, 11); block(c, 9, 29, 14, 6, 8, WHITE, ROOF, { flat: true }); c.rect(12, 23, 8, 3, "K"); c.hline(12, 25, 8, "J")
+  // both hands hold the plan of the city before the chest; no arm is raised, which would look like a salute
+  standing(c, 16, 18, 4, () => { c.poly([11, 7, 21, 7, 21, 18, 11, 18], "G"); c.poly([11, 7, 14, 7, 13, 18, 11, 18], "H"); c.vline(20, 8, 10, "F"); c.hline(11, 14, 10, "F"); c.vline(16, 15, 3, "F"); c.rect(14, 6, 5, 1, "F"); c.rect(14, 1, 5, 5, "G"); c.rect(14, 1, 2, 4, "H"); c.vline(18, 2, 4, "F"); c.rect(13, 9, 6, 5, "w"); c.vline(18, 9, 5, "u"); c.hline(14, 10, 3, "u"); c.hline(14, 12, 3, "u"); c.rect(12, 11, 1, 2, "H"); c.rect(19, 11, 1, 2, "G") })
+}
+function grandFountain(c) {
+  landmarkLot(c, 13); c.shade([18, 20, 13], 1); c.circ(15.5, 17, 13.5, "u"); c.circ(15.5, 16.5, 13.5, "w"); c.circ(15.5, 17, 11.5, "!"); c.circ(15.5, 17.6, 10.6, "@"); c.ring(15.5, 17, 8.5, "Q")
+  cylinder(c, 16, 21, 5, 4, WHITE, "!@", { bare: true }); standing(c, 16, 14, 2, () => { c.rect(15, 3, 2, 11, "W"); c.rect(14, 2, 4, 2, "W") })
+  for (const s of [-1, 1]) for (const [reach, top] of [[9, 4], [5, 2]]) for (let k = 0; k < 9; k++) { const t = k / 8; if (k % 3 !== 2) c.px(Math.round(15.5 + s * (1 + t * reach)), Math.round(top + 3 - Math.sin(t * 2.5) * 4 + t * 12), "W") }
+}
+function clockTower(c) {
+  landmarkLot(c, 15); block(c, 10, 29, 12, 5, 18, BRICK, ROOF, { flat: true }); c.rect(9, 9, 14, 2, "w"); c.rect(9, 27, 14, 2, "v"); door(c, 14, 29, 4, 5, "1"); for (const x of [12, 18]) c.rect(x, 21, 2, 3, "L")
+  standing(c, 16, 10, 5, () => { c.poly([8, 10, 16, 0, 24, 10], "O"); c.poly([8, 10, 16, 0, 15, 10], "Q"); c.hline(8, 9, 16, "N"); c.vline(16, 0, 2, "K") }); clock(c, 16, 15, 5)
+}
+function triumphalArch(c) {
+  landmarkLot(c, 17); path(c, 12, 0, 8, T, "o"); block(c, 4, 29, 24, 6, 18, WHITE, ROOF, { flat: true }); c.rect(3, 12, 26, 2, "w"); c.hline(3, 14, 26, "u"); c.rect(6, 15, 20, 1, "J")
+  c.rect(12, 20, 8, 9, "t"); c.ellipse(15.5, 20, 4, 4, "t"); c.rect(13, 21, 6, 8, "x"); c.ellipse(15.5, 21, 3, 3, "x"); c.rect(13, 26, 6, 3, "n"); for (const x of [5, 9, 21, 25]) { c.vline(x, 16, 13, "w"); c.vline(x + 1, 16, 13, "u") }
+  standing(c, 16, 9, 4, () => { c.rect(8, 4, 16, 4, "J"); for (const x of [8, 12, 16, 20]) { c.rect(x, 2, 3, 5, "K"); c.px(x, 1, "K"); c.vline(x, 7, 2, "I"); c.vline(x + 2, 7, 2, "I") } c.hline(8, 7, 16, "I") })
+}
+function goldenObelisk(c) {
+  landmarkLot(c, 19); c.shade([18, 25, 29, 27, 30, 30, 18, 29], 1); block(c, 7, 30, 18, 7, 3, WHITE, ROOF, { flat: true }); block(c, 10, 26, 12, 5, 3, WHITE, ROOF, { flat: true, bare: true })
+  standing(c, 16, 23, 6, () => { c.poly([12, 23, 13.5, 5, 16, 0, 18.5, 5, 20, 23], "J"); c.poly([12, 23, 13.5, 5, 16, 0, 16, 23], "K"); c.vline(18, 6, 8, "I"); c.vline(19, 14, 9, "I"); c.hline(13, 5, 6, "I"); c.hline(12, 21, 8, "I") })
+}
+const LANDMARKS = [foundersStatue, grandFountain, clockTower, triumphalArch, goldenObelisk]
 function yard(c, n, seed) { const s = n * T, r = rnd(seed); c.rect(0, 0, s, s, "z"); for (let i = 0; i < n * 5; i++) c.hline(6 + Math.floor(r() * (s - 18)), 6 + Math.floor(r() * (s - 12)), 4, "A"); c.box(0, 0, s, s, "K"); c.box(1, 1, s - 2, s - 2, "J") }
 function transformer(c, x, yb) { block(c, x, yb, 14, 7, 8, "tuv", STONE); for (let i = 2; i < 12; i += 4) { c.vline(x + i, yb - 21, 6, "4"); c.px(x + i, yb - 22, "w"); c.hline(x + i - 1, yb - 19, 3, "2") } for (let i = 2; i < 13; i += 2) c.vline(x + i, yb - 6, 5, "t") }
 function coal(c) {

@@ -68,6 +68,7 @@ public enum RuleGroup {
           ImmutableList.of(
               CityRule.ROAD_BOUND_COVERAGE,
               CityRule.CULTURE,
+              CityRule.LANDMARK_REWARDS,
               CityRule.STEADY_SERVICES,
               CityRule.MUNICIPAL_LOAN,
               CityRule.SHARED_SHORTAGE,

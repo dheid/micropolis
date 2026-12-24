@@ -35,6 +35,10 @@ New pictures of the game and where they come from. Add a row for every picture t
 | icons/iccityhall.png                  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
 | icons/iccityhallhi.png                | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
 | icons/iccityhallflat.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
+| tiles/landmarks.png                   | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
+| icons/iclandmark.png                  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
+| icons/iclandmarkhi.png                | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
+| icons/iclandmarkflat.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set                                      |
 | tiles/wide_roads.png                  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set                                     |
 | tiles/wide_traffic.png                | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set                                     |
 | icons/icwideroad.png                  | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set                                     |
@@ -113,6 +117,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | modern/tiles/wide_traffic.png         | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/networks.px.js                        |
 | modern/tiles/airport.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js                          |
 | modern/tiles/cityhall.png             | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js                          |
+| modern/tiles/landmarks.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js                          |
 | modern/tiles/coal.png                 | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js                          |
 | modern/tiles/coal_smoke_frames.png    | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/city.px.js                            |
 | modern/tiles/com_zones.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/shops.px.js                           |
@@ -148,6 +153,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | modern/heights/wide_traffic.png       | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/networks.px.js |
 | modern/heights/airport.png            | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/public.px.js   |
 | modern/heights/cityhall.png           | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/public.px.js   |
+| modern/heights/landmarks.png          | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/public.px.js   |
 | modern/heights/coal.png               | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/public.px.js   |
 | modern/heights/coal_smoke_frames.png  | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/city.px.js     |
 | modern/heights/com_zones.png          | Micropolis contributors | GPL-3.0 | heights from tools/draw_modern.py and tools/relief.py for tools/art/shops.px.js    |
@@ -181,6 +187,9 @@ New pictures of the game and where they come from. Add a row for every picture t
 | modern/icons/iccityhall.png           | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
 | modern/icons/iccityhallflat.png       | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
 | modern/icons/iccityhallhi.png         | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
+| modern/icons/iclandmark.png           | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
+| modern/icons/iclandmarkflat.png       | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
+| modern/icons/iclandmarkhi.png         | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
 | modern/icons/iccoal.png               | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
 | modern/icons/iccoalflat.png           | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |
 | modern/icons/iccoalhi.png             | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/icons.px.js                           |

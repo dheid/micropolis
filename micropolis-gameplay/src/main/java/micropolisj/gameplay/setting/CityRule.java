@@ -272,7 +272,13 @@ public enum CityRule {
    * The wide road can be built (#1144). With cheapest routes and congestion costs, trips prefer it
    * and fill it a quarter as much as a road (#399).
    */
-  WIDE_ROADS(58);
+  WIDE_ROADS(58),
+
+  /**
+   * Each city class that the city reaches lets the player place one landmark, a decoration without
+   * any effect on the city (#265).
+   */
+  LANDMARK_REWARDS(60);
 
   @Getter private final int bit;
 }

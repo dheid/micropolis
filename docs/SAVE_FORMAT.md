@@ -37,7 +37,8 @@ attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road 
 road of the same shape (66 to 78, the last two under a power line), so that a classic reader sees a road. With cars
 (1184 to 1308, 16 numbers for each of the four images of light and then of heavy traffic) it stands for the normal road
 with the same traffic. Version 3.9.0 knows the wide road but not those tiles, so it loads the busy parts of a wide road
-as normal roads.
+as normal roads. A landmark (1152 to 1156) stands for the fountain of a park (840); which landmarks a city has earned is
+not stored on its own, because its chronicle holds the city classes it reached.
 
 The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. The ends of woods (`drawn_tiles.rc`) are not even tiles of the simulation: a file that holds such a number loads dirt there, as for every unknown number. Reserved, so that parallel work does not collide:
 
@@ -323,6 +324,7 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 57: `TRAIN_STATIONS`
 - 58: `WIDE_ROADS`
 - 59: `WALK_TO_STATIONS`
+- 60: `LANDMARK_REWARDS`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
