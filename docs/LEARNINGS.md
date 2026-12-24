@@ -616,6 +616,9 @@ a general rule, and delete it once it is fixed or no longer true.
   computer may simply lack as a warning without a stack trace. To reproduce: give the game in
   `smoke-test.sh --staged-snap` a `--tmpfs /dev/snd` and `ALSA_CONFIG_PATH=/dev/null`, and delete `build/libs/*.jar`
   first, because `package.sh` keeps an existing JAR.
+- 2026-12-24 – The first run of an installed game ends seconds later than all others, because the JVM writes the class archive
+  then (`packaging/jvm-options.sh`), so a check after a fixed 2 s failed by chance – wait for the end of a process with a
+  limit, and measure an end with the JVM options of the package, not with `java -jar` alone.
 
 ## Tools for agents
 
