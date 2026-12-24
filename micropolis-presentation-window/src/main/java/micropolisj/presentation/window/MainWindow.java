@@ -48,6 +48,7 @@ import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.BuildSounds;
 import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.audio.MessageSounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
 import micropolisj.presentation.client.audio.SoundRepeats;
@@ -187,6 +188,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final StatusBar statusBar;
   private final SimulationLoop simulation;
   private final CitySounds sounds;
+  private final MessageSounds news;
   private final BackgroundMusic music;
   private final IdlePause idle;
   private final PolledPowerSource power = powerSource();
@@ -343,6 +345,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new SoundRepeats(
                 new SoundPacing(() -> System.nanoTime() / 1_000_000),
                 new SoundVariants(SoundSet::files, new SplittableRandom())));
+    news = new MessageSounds(sounds);
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
@@ -439,8 +442,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             strokes,
             menuState,
             new MenuCommands(errors, session.getActions()::note));
-    // the displays of the status panel are shortcuts, as in the original game
-    demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
 
     palette = new ToolPalettePanel(this::useTool, currentTheme(), interfaceZoom);
     statusBar =
@@ -515,6 +516,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    // the displays of the status panel are shortcuts, as in the original game
+    demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     files.markSaved();
     placeWindow();
     showRecentCities();
@@ -659,7 +662,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     if (settings.getOptions().shows(message)) {
       messages.appendCityMessage(message, loc);
-      notificationBoard.cityMessage(message, loc, getPlayed().getSimulation().time().getCityTime());
+      int cityTime = getPlayed().getSimulation().time().getCityTime();
+      notificationBoard.cityMessage(message, loc, cityTime);
+      news.received(message, cityTime);
       controls.follow(loc);
       if (FireworkShow.celebrates(message)) {
         map.getState().celebrate();
@@ -771,6 +776,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   /** Shows a city that replaced the one played before. */
   private void showCity(City city) {
     strokes.forgetStrokes();
+    news.cityReplaced();
     views.show(city);
     reloadOptions();
   }

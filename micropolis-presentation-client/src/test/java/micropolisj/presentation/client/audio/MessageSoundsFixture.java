@@ -1,0 +1,79 @@
+package micropolisj.presentation.client.audio;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiFunction;
+import lombok.Getter;
+import micropolisj.foundation.audio.SoundCue;
+import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.map.CityRect;
+import micropolisj.gameplay.event.MicropolisMessage;
+
+/**
+ * The sounds of the news with made up files of the modern set, unless a test brings its own; a
+ * modern city unless a test says otherwise.
+ */
+@Getter
+class MessageSoundsFixture {
+  private final List<SoundCue> cues = new ArrayList<>();
+  private final AtomicReference<SoundSet> set = new AtomicReference<>(SoundSet.modern());
+  private final AtomicBoolean enabled = new AtomicBoolean(true);
+  private final AtomicLong clock = new AtomicLong();
+  private final MessageSounds news;
+
+  MessageSoundsFixture() {
+    this(MessageSoundsFixture::madeUp);
+  }
+
+  MessageSoundsFixture(BiFunction<SoundSet, String, List<URL>> files) {
+    news =
+        new MessageSounds(
+            new CitySounds(
+                new SoundOutput() {
+                  @Override
+                  public void play(SoundCue cue) {
+                    cues.add(cue);
+                  }
+
+                  @Override
+                  public void stopAll() {
+                    cues.clear();
+                  }
+                },
+                new SoundChoices(enabled::get, () -> true, () -> 80, set::get),
+                any -> true,
+                new SoundStage(() -> new CityRect(0, 0, 40, 30)),
+                new SoundRepeats(
+                    new SoundPacing(clock::get), new SoundVariants(files, new Random(0)))));
+  }
+
+  /** The message arrives, long enough after the one before that no sound is paced away. */
+  void receive(MicropolisMessage message, int cityTime) {
+    clock.addAndGet(60_000);
+    news.received(message, cityTime);
+  }
+
+  /** The files that were played, as folder and name. */
+  List<String> played() {
+    return cues.stream().map(cue -> cue.file().getPath().substring(1)).toList();
+  }
+
+  private static List<URL> madeUp(SoundSet of, String name) {
+    if (of.equals(SoundSet.classic())) {
+      return List.of();
+    }
+    try {
+      return List.of(URI.create("file:/" + of.folder() + name).toURL());
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}
