@@ -31,7 +31,7 @@ ROOT = Path(__file__).parents[2]
 MUSIC = ROOT / "micropolis-presentation-client/src/main/resources/music"
 SOURCES = MUSIC / "SOURCES.md"
 DIRECTION = ROOT / "docs/MUSIC_DIRECTION.md"
-SOURCES_COLUMNS = 7
+SOURCES_COLUMNS = 8
 DIRECTION_COLUMNS = 9
 GAME = "Micropolis"
 # a city of the modern mode, and the square of it that is the picture of the album
@@ -159,8 +159,7 @@ def _from_sources(name: str) -> dict[str, str]:
     if f"{name}.mp3" not in names:
         return {}
     place = names.index(f"{name}.mp3")
-    _, _, title, author, *_ = rows[place]
-    year = re.findall(r"\b\d{4}\b", author)[0]
+    _, _, title, _, year, *_ = rows[place]
     return {
         "TIT2": title,
         "TRCK": f"{place + 1}/{len(rows)}",
