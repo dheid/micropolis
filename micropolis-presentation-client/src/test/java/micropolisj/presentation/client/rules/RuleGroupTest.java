@@ -48,6 +48,7 @@ class RuleGroupTest {
             CityRule.WIND_DRIFTS_POLLUTION,
             CityRule.FIRE_PREVENTION,
             CityRule.FIRE_CONTAINMENT,
+            CityRule.WIND_SPREADS_FIRE,
             CityRule.RUINED_ZONES_REGROW,
             CityRule.PROTECTED_REACTORS,
             CityRule.RADIATION_CLEANUP);

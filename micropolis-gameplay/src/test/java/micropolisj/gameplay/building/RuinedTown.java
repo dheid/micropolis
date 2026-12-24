@@ -24,6 +24,7 @@ final class RuinedTown {
   static void switchRegrowth(CityParts parts, boolean on) {
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.RUINED_ZONES_REGROW, on);
+    parts.getSettings().switchRule(CityRule.WIND_SPREADS_FIRE, /* on= */ false);
   }
 
   static CityParts with(ScriptedDraws draws, char center, boolean rule) {

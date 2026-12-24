@@ -28,6 +28,7 @@ class FireContainmentTest {
     parts.getSettings().setMode(GameMode.MODERN);
     parts.getSettings().switchRule(CityRule.FIRE_CONTAINMENT, /* on= */ rule);
     parts.getSettings().switchRule(CityRule.ROAD_BOUND_COVERAGE, /* on= */ true);
+    parts.getSettings().switchRule(CityRule.WIND_SPREADS_FIRE, /* on= */ false);
     parts.getMap().setTile(X, Y, FIRE);
     parts.getMap().setTile(X, Y - 1, HOUSE);
     parts.getScans().getFireCoverage().addStation(X, Y, coverage);

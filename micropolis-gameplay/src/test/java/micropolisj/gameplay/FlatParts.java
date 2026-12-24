@@ -22,4 +22,9 @@ public final class FlatParts {
     parts.getFinances().getBudget().setTotalFunds(FUNDS);
     return parts;
   }
+
+  /** Lets the city of the parts stand at the given time in weeks. */
+  public static void atTime(CityParts parts, int cityTime) {
+    parts.getClock().setCityTime(cityTime);
+  }
 }

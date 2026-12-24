@@ -183,6 +183,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
     beside a fire stops a district from burning down. The second draw is made only then.
+  - The wind drives fires (`CityRule.WIND_SPREADS_FIRE`,
+    [#1330](https://github.com/dheid/micropolis/issues/1330)): of the eight draws of a neighbor, a burning tile ignites
+    the one downwind of the month's prevailing wind on two, the one upwind on none and the two sides on one as before. The
+    number of draws is the same as without the rule.
   - A money shortage is shared (`CityRule.SHARED_SHORTAGE`, [#1320](https://github.com/dheid/micropolis/issues/1320)):
     when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
     share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which
