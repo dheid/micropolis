@@ -12,6 +12,7 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.photo.PhotoCaption;
 import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedNumbers;
@@ -168,6 +169,11 @@ public final class StatusBarModel {
     return progressShown
         ? CityClassProgress.towardsNext(rankClass, census.population())
         : Optional.empty();
+  }
+
+  /** The name, date, population and class shown now, for the caption of a picture. */
+  public PhotoCaption getPhotoCaption() {
+    return new PhotoCaption(cityName, census.cityTime(), census.population(), rankClass);
   }
 
   /** Calls {@code subscriber} after every change; the result ends the subscription. */

@@ -18,7 +18,14 @@ class PhotoConnectionTest {
 
   private void connect() {
     PhotoSaving.connect(
-        mode, FixedSource.standard(), prompts, files, simulation, Runnable::run, Runnable::run);
+        mode,
+        FixedSource.standard(),
+        () -> Captions.CITY,
+        prompts,
+        files,
+        simulation,
+        Runnable::run,
+        Runnable::run);
   }
 
   @Test

@@ -280,8 +280,9 @@ chalk without losing it. It is not saved: a new or loaded city starts without an
 **View → Photo Mode** (F12) hides the menus, tool bar and panels and keeps the map and a small bar. Frame the view
 with the mouse wheel, the scroll bars or the arrow keys, choose the current view or the whole map, a size of 1, 2 or 4
 times the classic tile size and whether the chalk is in the picture, and press **Save Picture** for a PNG file with all
-effects that are switched on, without cursor and tool preview. The game stands still while the mode is on; Esc leaves
-it.
+effects that are switched on, without cursor and tool preview. With **Caption** the picture gets a band below the map
+that names the city, the year, the population and the city class, such as “Springfield · 1994 · 23,400 people · City”.
+The game stands still while the mode is on; Esc leaves it.
 
 On the first start the welcome dialog stands in front of a living city: Berlin in the modern look, dimmed, slowly
 drifting, with the map effects you switched on. It is a still picture with reduced motion, with the Battery Saver

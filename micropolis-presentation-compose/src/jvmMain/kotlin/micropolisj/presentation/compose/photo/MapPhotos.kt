@@ -1,9 +1,14 @@
 package micropolisj.presentation.compose.photo
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.TileFrames
 import micropolisj.presentation.client.photo.PhotoArea
 import micropolisj.presentation.client.photo.PhotoFrame
@@ -51,6 +56,9 @@ internal class MapPhotos(
     return PhotoArea(first, firstRow, end - first, endRow - firstRow)
   }
 
+  override fun bandHeight(caption: String, frame: PhotoFrame): Int =
+    captionLayout(caption, frame.pixelWidth(), frame.scale.factor).height
+
   override fun picture(frame: PhotoFrame): ByteArray {
     val tile = frame.scale.factor * PhotoFrame.TILE_PIXELS
     val city = state.city
@@ -66,7 +74,7 @@ internal class MapPhotos(
             frame.area.y * tile,
             tile,
             frame.pixelWidth(),
-            frame.pixelHeight(),
+            frame.mapHeight(),
             tiles.width,
             tiles.height,
           )
@@ -94,11 +102,26 @@ internal class MapPhotos(
           cloudShift = { state.clouds.shift },
           rotorMillis = { millis },
         )
-      return renderPng(frame.pixelWidth(), frame.pixelHeight()) {
+      val caption =
+        frame.band
+          .takeIf { it.height > 0 }
+          ?.let { captionLayout(it.text, frame.pixelWidth(), frame.scale.factor) }
+      // the haze lies over the places of the window, not of this picture
+      val effects = state.postEffects.filterNot { it === state.heatHazeEffect.effect }
+      val map: @Composable (Modifier) -> Unit = { modifier ->
         CompositionLocalProvider(LocalGpuRendering provides true) {
-          // the haze lies over the places of the window, not of this picture
-          val effects = state.postEffects.filterNot { it === state.heatHazeEffect.effect }
-          MapCanvases(Modifier.fillMaxSize(), effects, state.pictures, 1f) { scene }
+          MapCanvases(modifier, effects, state.pictures, 1f) { scene }
+        }
+      }
+      return renderPng(frame.pixelWidth(), frame.pixelHeight()) {
+        if (caption == null) {
+          map(Modifier.fillMaxSize())
+        } else {
+          // the scene has one pixel per dp
+          Column {
+            map(Modifier.fillMaxWidth().height(frame.mapHeight().dp))
+            CaptionBand(caption, Modifier.fillMaxWidth().height(frame.band.height.dp))
+          }
         }
       }
     } finally {

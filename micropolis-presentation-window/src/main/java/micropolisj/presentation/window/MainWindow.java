@@ -589,6 +589,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
         map.photos(),
+        status::getPhotoCaption,
         prompts,
         new PictureFileChooser(),
         simulation,

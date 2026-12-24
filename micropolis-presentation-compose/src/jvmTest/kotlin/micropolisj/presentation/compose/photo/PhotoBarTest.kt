@@ -101,4 +101,13 @@ class PhotoBarTest {
 
     onNodeWithText("Save Picture").assertIsEnabled()
   }
+
+  @Test
+  fun `adds the caption`() = runComposeUiTest {
+    showBar()
+
+    onNodeWithText("Caption").performClick()
+
+    assertThat(mode.choices.isWithCaption).isTrue()
+  }
 }

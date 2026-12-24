@@ -39,4 +39,16 @@ class PhotoChoicesTest {
 
     assertThat(choices.frameOf(FixedSource.standard()).withChalk()).isTrue();
   }
+
+  @Test
+  void addsNoCaptionAtFirst() {
+    assertThat(choices.isWithCaption()).isFalse();
+  }
+
+  @Test
+  void addsTheCaptionWhenChosen() {
+    choices.includeCaption(true);
+
+    assertThat(choices.isWithCaption()).isTrue();
+  }
 }

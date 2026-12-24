@@ -38,14 +38,16 @@ private data class BarState(
   val region: PhotoRegion,
   val scale: PhotoScale,
   val withChalk: Boolean,
+  val withCaption: Boolean,
   val saving: Boolean,
   val status: String,
 )
 
 /**
  * The bar of photo mode below the map: the button that saves the picture, what the picture shows
- * and how large it is, whether the chalk is in it, how the last picture went, and the button that
- * leaves the mode. Everything is reachable with the Tab key and the mouse alone; [onSave] saves.
+ * and how large it is, whether the chalk and the caption are in it, how the last picture went, and
+ * the button that leaves the mode. Everything is reachable with the Tab key and the mouse alone;
+ * [onSave] saves.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -58,6 +60,7 @@ internal fun PhotoBar(mode: PhotoMode, onSave: () -> Unit) {
           it.choices.region,
           it.choices.scale,
           it.choices.isWithChalk,
+          it.choices.isWithCaption,
           it.isSaving,
           it.status,
         )
@@ -97,7 +100,12 @@ internal fun PhotoBar(mode: PhotoMode, onSave: () -> Unit) {
     ) {
       mode.choices.chooseScale(it)
     }
-    ChalkCheckBox(shown.withChalk, mode.choices::includeChalk)
+    PhotoCheckBox(guiText("photo.chalk"), shown.withChalk, mode.choices::includeChalk)
+    PhotoCheckBox(
+      guiText("photo.caption_choice"),
+      shown.withCaption,
+      mode.choices::includeCaption,
+    )
     if (shown.status.isNotEmpty()) {
       // spoken when it appears, since the focus stays on the button
       Text(shown.status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -107,7 +115,7 @@ internal fun PhotoBar(mode: PhotoMode, onSave: () -> Unit) {
 }
 
 @Composable
-private fun ChalkCheckBox(on: Boolean, onChange: (Boolean) -> Unit) {
+private fun PhotoCheckBox(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
   Row(
     Modifier.focusRing()
       .toggleable(value = on, role = Role.Checkbox, onValueChange = toggling(onChange)),
@@ -115,6 +123,6 @@ private fun ChalkCheckBox(on: Boolean, onChange: (Boolean) -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Checkbox(on, null)
-    Text(guiText("photo.chalk"))
+    Text(label)
   }
 }

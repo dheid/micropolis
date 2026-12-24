@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 final class FixedSource implements PhotoSource {
   static final byte[] DRAWN = {1, 2, 3};
+  static final int BAND = 40;
   private final PhotoArea whole;
 
   /** A map of 120 by 100 tiles. */
@@ -21,6 +22,11 @@ final class FixedSource implements PhotoSource {
   @Override
   public PhotoArea visibleTiles() {
     return new PhotoArea(10, 20, 40, 30);
+  }
+
+  @Override
+  public int bandHeight(String caption, PhotoFrame frame) {
+    return BAND * frame.scale().getFactor();
   }
 
   @Override

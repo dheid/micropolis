@@ -55,4 +55,20 @@ class PhotoFrameTest {
 
     assertThatCode(frame::requireAllowed).doesNotThrowAnyException();
   }
+
+  @Test
+  void addsTheBandBelowTheMap() {
+    PhotoFrame frame = new PhotoFrame(WHOLE_MAP, PhotoScale.ONE, /* withChalk= */ false);
+
+    assertThat(frame.with(new PhotoBand("Town", 40)).pixelHeight()).isEqualTo(1640);
+  }
+
+  @Test
+  void countsTheBandInTheLimitOfPixels() {
+    PhotoFrame frame =
+        new PhotoFrame(new PhotoArea(0, 0, 500, 500), PhotoScale.ONE, /* withChalk= */ false);
+
+    assertThatThrownBy(frame.with(new PhotoBand("Town", 1))::requireAllowed)
+        .isInstanceOf(PhotoTooLargeException.class);
+  }
 }
