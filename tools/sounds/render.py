@@ -24,7 +24,7 @@ import numpy as np
 
 import measure
 from sounds import audition, checks, files, finish, registry, sources
-from sounds.families import Effect
+from sounds.families import AMBIENCE, Effect
 from sounds.synth import Audio
 
 HERE = Path(__file__).resolve().parent
@@ -65,11 +65,13 @@ def build(effect: Effect, variant: int, folder: Path) -> Take:
         audio = audio[third : 2 * third]
     else:
         audio = _faded(audio)
-    path = files.write(audio, folder, stem(effect, variant), loop=loop)
+    target = folder / effect.family.folder
+    path = files.write(audio, target, stem(effect, variant), loop=loop)
     channels = 2 if path.suffix == ".mp3" else audio.ndim
     heard = files.heard(path, channels, loop=loop)
     measured = checks.measure(heard, measure.momentary(path), path, loop=loop)
-    return Take(path, heard, measured, list(checks.failures(measured, effect.family)))
+    problems = checks.failures(measured, effect.family, muffled=effect.muffled)
+    return Take(path, heard, measured, list(problems))
 
 
 def _trimmed(audio: Audio) -> Audio:
@@ -118,7 +120,7 @@ def _render(effect: Effect) -> bool:
 def _report_set() -> bool:
     """The size of all files of the modern set, shipped or not yet."""
     sizes = {
-        path.name: path.stat().st_size
+        path.relative_to(folder): path.stat().st_size
         for folder in (SHIPPED, OUT)
         for path in _sound_files(folder)
         if not path.name.startswith("audition-")
@@ -135,7 +137,13 @@ def _report_set() -> bool:
 
 
 def _sound_files(folder: Path) -> list[Path]:
-    return sorted(path for path in folder.glob("*") if path.suffix in FORMATS)
+    """The files of the set, not those of a listening round in a folder of its own."""
+    return sorted(
+        path
+        for below in (folder, folder / AMBIENCE.folder)
+        for path in below.glob("*")
+        if path.suffix in FORMATS
+    )
 
 
 def check_shipped() -> bool:
@@ -149,12 +157,13 @@ def check_shipped() -> bool:
 
 
 def _check(shipped: Path) -> bool:
-    found = sources.source(SHIPPED, shipped.name, HERE)
+    name = shipped.relative_to(SHIPPED).as_posix()
+    found = sources.source(SHIPPED, name, HERE)
     problems = [found] if isinstance(found, str) else _differences(shipped, found)
     for problem in problems:
-        print(f"  FAILED: {shipped.name}: {problem}")
+        print(f"  FAILED: {name}: {problem}")
     if not problems:
-        print(f"{shipped.name}: as its script makes it")
+        print(f"{name}: as its script makes it")
     return not problems
 
 

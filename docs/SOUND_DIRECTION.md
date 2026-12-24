@@ -198,7 +198,8 @@ dialog opens with the step up and closes with the step down.
 - **Full, but not sharp**: at most 35 % of the energy above 8 kHz, and something above 11.5 kHz, where the classic sounds end.
 - **Heard on small speakers**: these play little below 200 Hz. A sound must be recognized without it; a thud alone is no
   building sound.
-- **The ambience stays out of the way** between 1 and 4 kHz (about 10 % of its energy), and holds nothing tonal in a loop.
+- **The ambience stays out of the way** between 1 and 4 kHz (about 10 % of its energy), and holds nothing tonal in a loop;
+  only birds and crickets are tones by nature, so the birds rest between their talks and each cricket is a narrow noise.
 - **One small room** (`finish.ROOM`, 0.3 s) for all sounds; much of it for disasters, a little for building and news, none for
   the interface.
 - **Variants**: 3 to 5 of what is heard often, 2 of explosions, 1 of signals. They differ in the body and the gesture (size of
@@ -207,6 +208,19 @@ dialog opens with the step up and closes with the step down.
   beyond the view what carries no news is silent.
 - **Silence is a means.** Not every event has a sound. Between two cars there may be nothing, a refused click stays with its
   one answer, and after a disaster half a second belongs to nobody.
+
+## The ambience by distance
+
+|     Place      |                                    What makes it                                     |
+|----------------|--------------------------------------------------------------------------------------|
+| far away       | one motorway behind the hill: tyres without highs, lorries that melt into each other |
+| side street    | a small car now and then, and the far streets in the gaps                            |
+| centre         | so many vehicles that the ear follows none                                           |
+| single animals | known at once, but softer and duller than the voices with which a building answers   |
+| children       | toy figures like a kazoo: no word, in major, dry, because a room makes them eerie    |
+| horns at sea   | dull, with a long answer of the land, and overtones above 200 Hz for small speakers  |
+
+A gust or a wave moves the highs far more than the lows; a noise that only gets louder sounds like a tap.
 
 ## Files
 

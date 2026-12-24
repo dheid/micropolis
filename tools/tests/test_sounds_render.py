@@ -8,7 +8,7 @@ import pytest
 import programs
 from fakes import FakePrograms
 from sounds import audition, checks, files, registry, render
-from sounds.families import AMBIENCE
+from sounds.families import AMBIENCE, SCENERY
 from sounds_fixtures import KNOCK, good
 
 
@@ -33,6 +33,21 @@ def out(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fake: FakePrograms) -> 
 
 def test_passes_a_good_sound(out: Path) -> None:
     assert (render.render([KNOCK]), (out / "knock.wav").exists()) == (True, True)
+
+
+def test_puts_the_ambience_into_its_folder(out: Path) -> None:
+    render.build(KNOCK._replace(family=SCENERY), 1, out)
+    assert (out / "ambience/knock.wav").exists()
+
+
+@pytest.mark.usefixtures("fake")
+def test_does_not_count_the_files_of_a_listening_round(
+    out: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (out / "round-1").mkdir(parents=True)
+    (out / "round-1/city.mp3").touch()
+    render.render([KNOCK])
+    assert "the modern set: 1 files" in capsys.readouterr().out
 
 
 def test_numbers_the_files_of_variants(out: Path) -> None:

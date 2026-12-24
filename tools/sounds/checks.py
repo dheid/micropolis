@@ -117,11 +117,16 @@ def _seam(loop: Audio) -> tuple[float, float]:
     return float(jump), abs(after - before)
 
 
-def failures(measured: Measured, family: Family) -> Iterator[str]:
-    """Why the sound fails."""
+def failures(
+    measured: Measured, family: Family, *, muffled: bool = False
+) -> Iterator[str]:
+    """Why the sound fails.
+
+    A muffled one comes from so far away that it may have no highs (Effect.muffled).
+    """
     yield from _length_failures(measured, family)
     yield from _level_failures(measured, family)
-    yield from _spectrum_failures(measured)
+    yield from _spectrum_failures(measured, muffled=muffled)
     yield from (
         _loop_failures(measured) if family.loop else _end_failures(measured, family)
     )
@@ -156,13 +161,13 @@ def _level_failures(measured: Measured, family: Family) -> Iterator[str]:
         yield f"the range below {shared.BASS} Hz loses {loss:.1f} dB in mono"
 
 
-def _spectrum_failures(measured: Measured) -> Iterator[str]:
+def _spectrum_failures(measured: Measured, *, muffled: bool) -> Iterator[str]:
     if measured.harsh > MOST_HARSH:
         yield (
             f"{measured.harsh:.0%} of its energy lies above {HARSH // 1000} kHz, more "
             f"than {MOST_HARSH:.0%}, which hurts"
         )
-    if measured.highs < LEAST_HIGHS:
+    if measured.highs < LEAST_HIGHS and not muffled:
         yield (
             f"its highs end below {HIGHS / 1000} kHz, as in the classic sounds "
             f"({measured.highs:.0f} dB above)"

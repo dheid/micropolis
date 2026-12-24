@@ -54,4 +54,6 @@ def _dull(highest: float) -> synth.Shade:
     return gain
 
 
-SOUNDS = (Effect("honkhonk-low", SCENERY, horn, replaces="honkhonk-low.wav"),)
+# a sound of the engine, which plays in the classic mode too: beside the others
+SHIP = SCENERY._replace(folder="")
+SOUNDS = (Effect("honkhonk-low", SHIP, horn, replaces="honkhonk-low.wav"),)

@@ -22,6 +22,7 @@ class Family(NamedTuple):
     loop: bool = False  # played over and over, without a gap
     mono: bool = False  # it comes from one place, to which the game may move it
     swells: bool = False  # it comes nearer slowly, instead of answering the hand
+    folder: str = ""  # of its files below that of the set
 
 
 BUILDING = Family("building", loudness=-20, longest=1.5, pacing=0.06, mono=True)
@@ -34,9 +35,23 @@ DISASTER = Family("disaster", loudness=-14, longest=4, pacing=0.25)
 CROWD = Family("crowd", loudness=-20, longest=3, pacing=1)
 VOICES = Family("voices", loudness=-20, longest=2, pacing=1, mono=True)
 AMBIENCE = Family(
-    "ambience", loudness=-32, longest=40, pacing=0.5, shortest=20, loop=True
+    "ambience",
+    loudness=-32,
+    longest=40,
+    pacing=0.5,
+    shortest=20,
+    loop=True,
+    folder="ambience",
 )
-SCENERY = Family("scenery", loudness=-32, longest=6, pacing=0.5, mono=True, swells=True)
+SCENERY = Family(
+    "scenery",
+    loudness=-32,
+    longest=6,
+    pacing=0.5,
+    mono=True,
+    swells=True,
+    folder="ambience",
+)
 
 
 class Effect(NamedTuple):
@@ -48,3 +63,5 @@ class Effect(NamedTuple):
     variants: int = 1  # files that take turns, made from the seeds 1, 2 ...
     replaces: str | None = None  # the classic sound, a file name of the game
     often: bool = False  # heard at work with a tool, again and again
+    # so far away that nothing above 11.5 kHz arrives; only for what is never heard near
+    muffled: bool = False

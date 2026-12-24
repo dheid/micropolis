@@ -64,7 +64,7 @@ def test_passes_a_file_that_its_script_makes(
 ) -> None:
     fake.momentary = -20.0
     monkeypatch.setattr(files, "heard", lambda _path, _channels, **_loop: good())
-    monkeypatch.setattr(checks, "failures", lambda _measured, _family: [])
+    monkeypatch.setattr(checks, "failures", lambda _measured, _family, **_muffled: [])
     monkeypatch.setattr(
         files, "write", lambda _audio, folder, stem, **_loop: _empty(folder, stem)
     )
@@ -86,6 +86,16 @@ def test_fails_a_file_that_no_script_makes(
     assert "FAILED: stray.wav: no row in SOURCES.md" in capsys.readouterr().out
 
 
+def test_checks_the_files_of_the_ambience_in_their_folder(
+    shipped: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (shipped / "knock.wav").unlink()
+    (shipped / "ambience").mkdir()
+    (shipped / "ambience/stray.wav").touch()
+    render.check_shipped()
+    assert "FAILED: ambience/stray.wav: no row" in capsys.readouterr().out
+
+
 def test_passes_when_nothing_is_shipped_yet(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -95,8 +105,10 @@ def test_passes_when_nothing_is_shipped_yet(
 
 def test_finds_the_script_of_every_shipped_sound() -> None:
     found = [
-        sources.source(render.SHIPPED, path.name, render.HERE)
-        for path in render.SHIPPED.glob("*")
+        sources.source(
+            render.SHIPPED, path.relative_to(render.SHIPPED).as_posix(), render.HERE
+        )
+        for path in render.SHIPPED.rglob("*")
         if path.suffix in render.FORMATS
     ]
     assert [problem for problem in found if isinstance(problem, str)] == []

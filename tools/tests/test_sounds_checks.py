@@ -74,6 +74,15 @@ def test_asks_a_loop_for_no_start_and_end() -> None:
     assert list(checks.failures(measured, AMBIENCE)) == []
 
 
+def test_lets_only_what_is_muffled_go_without_highs() -> None:
+    measured = GOOD._replace(highs=-75)
+    found = [
+        list(checks.failures(measured, BUILDING, muffled=muffled))
+        for muffled in (True, False)
+    ]
+    assert [len(problems) for problems in found] == [0, 1]
+
+
 def test_lets_what_passes_by_swell() -> None:
     measured = GOOD._replace(seconds=4, loudness=-32, onset=1)
     assert list(checks.failures(measured, SCENERY)) == []

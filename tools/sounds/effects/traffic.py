@@ -1,24 +1,38 @@
-"""The living city: loops of what is far away and single sounds of what is near."""
+"""The roads of the living city: loops of the traffic and single cars that pass."""
 
 from typing import NamedTuple
 
 import numpy as np
 
-from sounds import bodies, motion, synth, voices
+from sounds import bodies, circles, motion, synth, voices
 from sounds.families import AMBIENCE, SCENERY, Effect
 from sounds.motion import Way
 from sounds.synth import RATE, Audio, Layer
 from sounds.voices import Engine
 
-LOOP = 24  # seconds of a loop
-DENSE = 28  # vehicles that go by in it
-SWELL = (3.5, 7)  # seconds that one of them is heard
 # Hz of the two reeds of the horn: G and B, which fit every key of the music
 REEDS = (392, 493.88)
 BUS = Engine((1, 0.8, 0.92, 0.75, 0.96, 0.85), 140, 0.0014, 0.25, 7, 0.03)
 SCOOTER = Engine((1, 0.93), 260, 0.0009, 0.06, 5, 0.03)
 OLD = Engine((1, 0.62, 0.9, 0.7), 190, 0.0012, 0.05, 9, 0.02)
 ELECTRIC = Engine((1,), 160, 0.0015, 0, 13, 0.5)
+
+
+class Street(NamedTuple):
+    """The traffic around the corner in a loop."""
+
+    seconds: int  # of the loop
+    vehicles: int  # that go by in it
+    swell: tuple[float, float]  # seconds that one of them is heard
+    motor: float  # level of the engines beside the tyres
+    chance: float  # by which they are not evenly spread, as a share of a gap
+    glide: float  # share by which a motor falls in pitch as it goes by
+
+
+CENTRE = Street(24, 28, (3.5, 7), 0.6, 0.3, 0)
+SIDE_STREET = Street(38, 14, (4.5, 8), 0.4, 0.2, 0.05)
+FIRINGS = tuple(enumerate((41.0, 53.0, 67.0, 79.0)))  # per second
+HUM = -10  # dB of the other streets, which fill the gaps of the side street
 
 
 class Vehicle(NamedTuple):
@@ -38,7 +52,20 @@ CARS = (
     Vehicle(ELECTRIC, 47, 6, 2.6, Way(14, 4.5), 3),
     Vehicle(SCOOTER, 96, -5, 1.2, Way(11, 4), 3),
 )
-COACH = Vehicle(BUS, 62, 4, 5.5, Way(8, 5.5), 4.6)
+CITY_BUS = Engine((1, 0.7, 0.9, 0.62), 170, 0.0018, 0.35, 5, 0.05)
+
+
+class Coach(NamedTuple):
+    """A bus and when it lets off its air."""
+
+    vehicle: Vehicle
+    puffs: tuple[tuple[float, float], ...]  # seconds and dB
+
+
+COACHES = (
+    Coach(Vehicle(BUS, 62, 4, 5.5, Way(8, 5.5), 4.6), ((3.1, -23),)),
+    Coach(Vehicle(CITY_BUS, 53, 1, 6.5, Way(9.5, 5.5), 4.3), ((0.95, -25), (1.3, -27))),
+)
 
 
 def car(seed: int) -> Audio:
@@ -47,12 +74,12 @@ def car(seed: int) -> Audio:
 
 
 def bus(seed: int) -> Audio:
-    """A bus passes by and lets off its air."""
+    """A coach and an old city bus pass by and let off their air."""
+    coach = COACHES[(seed - 1) % len(COACHES)]
     hiss = synth.noise(0.35, seed, 1800, 9000)
     hiss *= synth.envelope(0.35, (0, 0), (0.02, 1), (0.12, 0.4), (0.35, 0))
-    return synth.layered(
-        Layer(_vehicle(COACH, seed)), Layer(hiss, start=3.1, level=-23)
-    )
+    puffs = [Layer(hiss, start=second, level=level) for second, level in coach.puffs]
+    return synth.layered(Layer(_vehicle(coach.vehicle, seed)), *puffs)
 
 
 def _vehicle(vehicle: Vehicle, seed: int) -> Audio:
@@ -86,20 +113,6 @@ def _tyres(seconds: float, seed: int) -> Audio:
     return 0.7 * synth.normalized(synth.shaded(white, rush))
 
 
-def brakes(seed: int) -> Audio:
-    """Soft old brakes: a short, thin squeal that slips down."""
-    seconds = 0.6
-    size = len(synth.times(seconds))
-    pitch = (1300 + 260 * seed) * synth.envelope(seconds, (0, 1.03), (0.6, 0.94))
-    shiver = 1 + 0.3 * np.sin(2 * np.pi * 31 * synth.times(seconds))
-    squeal = synth.tone(pitch) + 0.35 * synth.tone(1.52 * pitch)
-    squeal *= shiver * synth.envelope(seconds, (0, 0), (0.12, 1), (0.4, 0.6), (0.6, 0))
-    return synth.layered(
-        Layer(synth.normalized(squeal), level=0),
-        Layer(_tyres(seconds, seed)[:size], level=-6),
-    ) * synth.envelope(seconds, (0, 0), (0.1, 1), (0.6, 0))
-
-
 def horn(seed: int) -> Audio:
     """The tin horn of a toy car, twice and friendly."""
     short, long = 0.1, 0.17 + 0.03 * seed
@@ -123,35 +136,44 @@ def _honk(seconds: float, seed: int) -> Audio:
 
 
 def dense_traffic(seed: int) -> Audio:
-    """Many vehicles around the corner, none of which the ear can follow.
+    """Many vehicles around the corner, none of which the ear can follow."""
+    return synth.normalized(_around_the_corner(seed, CENTRE))
 
-    The loop is a circle: what does not end in it goes on at its start.
-    """
+
+def light_traffic(seed: int) -> Audio:
+    """Now and then a small car around the corner, and between them the far streets."""
+    found = _around_the_corner(seed, SIDE_STREET)
+    level = np.sqrt((found**2).mean()) * 10 ** (HUM / 20)
+    streets = circles.wide(SIDE_STREET.seconds, seed + 300, circles.bell(300, 1.1))
+    return synth.normalized(found + level * streets)
+
+
+def _around_the_corner(seed: int, street: Street) -> Audio:
+    """The loop is a circle: what does not end in it goes on at its start."""
     random = np.random.default_rng(seed)
-    size = LOOP * RATE
+    size = street.seconds * RATE
     found = np.zeros((size, 2))
-    motors = [
-        synth.normalized(
-            synth.shaded(
-                voices.engine(np.full(round(SWELL[1] * RATE), firing), seed + number),
-                _behind_houses,
-            )
-        )
-        for number, firing in enumerate((41.0, 53.0, 67.0, 79.0))
-    ]
+    motors = [_motor(firing, seed + number, street) for number, firing in FIRINGS]
     # evenly around the circle with some chance, so that neither gaps nor crowds return
-    for number, start in enumerate(
-        (np.arange(DENSE) + random.uniform(-0.3, 0.3, DENSE)) * size / DENSE
-    ):
-        length = round(random.uniform(*SWELL) * RATE)
+    count, chance = street.vehicles, street.chance
+    spread = random.uniform(-chance, chance, count)
+    for number, start in enumerate((np.arange(count) + spread) * size / count):
+        length = round(random.uniform(*street.swell) * RATE)
         rush = _rush(length, random.uniform(260, 620), seed + 100 + number)
         motor = motors[number % len(motors)][:length]
         side = random.uniform(-0.8, 0.8)
         ears = np.sqrt(np.array([1 - side, 1 + side]) / 2)
         swell = np.hanning(length) ** 1.5 * random.uniform(0.6, 1)
         places = np.arange(round(start), round(start) + length) % size
-        found[places] += ((rush + 0.6 * motor) * swell)[:, None] * ears
-    return np.asarray(found / np.abs(found).max())
+        found[places] += ((rush + street.motor * motor) * swell)[:, None] * ears
+    return found
+
+
+def _motor(firing: float, seed: int, street: Street) -> Audio:
+    size = round(street.swell[1] * RATE)
+    course = firing * np.linspace(1 + street.glide, 1 - street.glide, size)
+    engine = voices.engine(course, seed)
+    return synth.normalized(synth.shaded(engine, _behind_houses))
 
 
 def _behind_houses(frequencies: Audio, _seconds: Audio) -> Audio:
@@ -170,9 +192,9 @@ def _rush(size: int, middle: float, seed: int) -> Audio:
 
 
 SOUNDS = (
+    Effect("traffic-light", AMBIENCE, light_traffic),
     Effect("traffic-dense", AMBIENCE, dense_traffic),
     Effect("car-pass", SCENERY, car, variants=4),
-    Effect("bus-pass", SCENERY, bus),
-    Effect("brakes", SCENERY, brakes, variants=2),
+    Effect("bus-pass", SCENERY, bus, variants=2),
     Effect("horn", SCENERY, horn, variants=2, replaces="honkhonk-med.wav"),
 )

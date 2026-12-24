@@ -6,7 +6,7 @@ from typing import NamedTuple
 import numpy as np
 
 from sounds import bodies, finish, synth, voices
-from sounds.effects import ambience
+from sounds.effects import traffic
 from sounds.families import NEWS, Effect
 from sounds.synth import RATE, Audio, Layer
 
@@ -64,7 +64,7 @@ def over_the_radio(speaking: Speaking, seed: int) -> Audio:
         Layer(0.8 * synth.normalized(synth.shaded(speech, _radio)), SPOKEN),
         Layer(hiss, SPOKEN - 0.05, -30),
         Layer(_click(seed + 1), end + 0.03, -5),
-        Layer(synth.normalized(ambience.horn(1)), JAM, -14, 0.4),
+        Layer(synth.normalized(traffic.horn(1)), JAM, -14, 0.4),
     )
     return finish.in_room(mix[: round(SECONDS * RATE)], 0.12)
 
