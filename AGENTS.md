@@ -679,7 +679,8 @@ The ones that shape most decisions:
 - **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The one addition
   to that look are the contact shadows and the shadows of tall buildings, on by default with a switch each (maintainer
   decision of 2026-12-23): they follow the borders of the lots, which suits the classic pictures and made the modern ones
-  look like floating plates, so the modern mode never draws them (`EffectSwitch.getMode`). The renderer may
+  look like floating plates, so the modern mode never draws them (`EffectSwitch.getMode`); its own shadows follow the
+  shapes of the buildings instead (`SHAPED_LIGHT`, maintainer decision of 2026-12-24, [ART_DIRECTION.md](docs/ART_DIRECTION.md#the-height-pictures)). The renderer may
   use the GPU, shaders, layers and caches in both modes, and the modern mode may add lighting, shadows, particles,
   smooth motion and higher resolution (milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the

@@ -60,5 +60,14 @@ private constructor(private val picture: GamePicture, private val tileCount: Int
   companion object {
     /** The number of tiles in a row of the picture. */
     const val COLUMNS = 32
+
+    /**
+     * The heights of every tile, each in the cell its picture has in the atlas of the pictures, or
+     * none if the set of the [sheets] has no height picture at all.
+     */
+    fun ofHeights(frames: TileFrames, sheets: TileSheets): TileAtlas? =
+      HeightAtlasPicture(frames, sheets).drawn()?.let {
+        TileAtlas(GamePicture(it, sheets.tileSize, isAveraged = false), frames.tileCount)
+      }
   }
 }

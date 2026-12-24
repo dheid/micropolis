@@ -11,6 +11,7 @@ import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.TrafficFlow
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.light.SunLight
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
 import micropolisj.presentation.compose.map.layers.MapGroup
@@ -37,7 +38,8 @@ internal val NO_MOVING_SMOKE: (Int, Int) -> Boolean = { _, _ -> false }
  * [nightLights] the lamps and floodlights add their light, [lightLevel] of it (0 to 1). With [surf]
  * foam lies on the water of the shore tiles. The [bounces] that run scale the tiles of their area
  * once more over the map. With [buildingShadows] tall buildings throw a shadow onto their
- * neighbors, [shadowLevel] of its full strength (0 to 1). With [radiation] radioactive tiles add a
+ * neighbors, [shadowLevel] of its full strength (0 to 1). With a [sunLight] light and shadow follow
+ * the shapes that the height pictures of the set tell. With [radiation] radioactive tiles add a
  * green glow that pulses as it does [radiationMillis] milliseconds after the start. With
  * [previewGlow] the cursor of a tool glows in an outline that pulses as it does [previewMillis]
  * milliseconds after the start, and a spot the tool cannot build on is hatched. With
@@ -93,6 +95,7 @@ internal class MapScene(
   val bounces: BuildFeedback? = null,
   val buildingShadows: Boolean = false,
   val shadowLevel: Float = 0f,
+  val sunLight: SunLight? = null,
   val radiation: Boolean = false,
   private val radiationClock: () -> Int = { 0 },
   val contactShadows: Boolean = false,

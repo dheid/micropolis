@@ -131,6 +131,10 @@ internal class MapLayer(
 
   /** How high each place stands, as the picture the shadow shader reads. */
   val heights = heightPicture(city.tiles())
+
+  /** The heights of every tile in the pictures, or none if the set has no height pictures. */
+  val shapes: TileAtlas? by lazy(LazyThreadSafetyMode.NONE) { TileAtlas.ofHeights(frames, sheets) }
+
   /** Which place is radioactive, as the picture the radiation shader reads. */
   val radiation = RadiationPicture(city.tiles())
 

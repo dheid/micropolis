@@ -20,6 +20,11 @@ function bigDuck(c, cx, yb) { c.shade([cx + 5, yb - 3, 10], 1); c.ellipse(cx - 2
 function rocket(c, cx, yb) { c.poly([cx - 5, yb - 26, cx, yb - 38, cx + 5, yb - 26], "D"); c.rect(cx - 5, yb - 26, 10, 22, "w"); c.vline(cx + 3, yb - 26, 22, "u"); c.vline(cx + 4, yb - 26, 22, "t"); c.circ(cx - 0.5, yb - 20, 2.4, "O"); c.px(cx - 1, yb - 21, "Q"); c.poly([cx - 5, yb - 12, cx - 10, yb - 2, cx - 5, yb - 4], "D"); c.poly([cx + 5, yb - 12, cx + 10, yb - 2, cx + 5, yb - 4], "C"); c.rect(cx - 5, yb - 9, 10, 2, "D"); c.rect(cx - 3, yb - 4, 6, 3, "x") }
 function lamp(c, x, y, on) { c.rect(x, y, 2, 2, on ? "E" : "C") }
 
+// what of these stands up, for the height pictures
+sawHall = body(sawHall, (x, yb, w, d, h, wall, roof, bays) => ["saw_hall", [x, yb, w, d, h, bays], [x + (w >> 1), yb - 1]])
+heap = body(heap, (cx, yb, r) => ["heap", [cx, yb, r], [cx, yb - 1]])
+bigDuck = upright(bigDuck, 10); rocket = upright(rocket, 10)
+
 const OLD = [
   (c, phase = 0) => {
     sawHall(c, 28, 60, 56, 30, 16, BRICK, "FGH", 3); windows(c, 32, 48, 5, 1, { w: 5, h: 5, dx: 8, seed: 3, lit: 0.6 }); gate(c, 72, 60, 9, 10)

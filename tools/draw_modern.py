@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the pictures of the modern mode from the pxl art files.
 
-The art files are in tools/art/ (docs/ART_DIRECTION.md).
+The art files are in tools/art/ (docs/ART_DIRECTION.md). Each tile picture gets a height
+picture (relief.py) in the same run, so run this after every change of an art file.
 
 Setup, once:
 
@@ -14,7 +15,7 @@ Run these:
     uv run python tools/draw_modern.py
     # exit 1 if a committed picture differs
     uv run python tools/draw_modern.py --check
-    # beside the classic picture, in build/art/preview/
+    # beside the classic picture, in build/art/preview/, and its heights
     uv run python tools/draw_modern.py --preview roads
 
 PXL_HOME names another checkout of pxl. The pictures lie in game-images/modern/ of the
@@ -32,6 +33,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+from relief import Reliefs
+
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "tools/art"
 BUILD = ROOT / "build/art"
@@ -39,6 +42,7 @@ CLASSIC = ROOT / "micropolis-foundation/src/main/resources/game-images"
 MODERN = CLASSIC / "modern"
 PXL = Path(os.environ.get("PXL_HOME", ROOT / "build/pxl")) / "bin/pxl.js"
 KINDS = ("tiles", "sprites", "icons")
+HEIGHTS = "heights"
 
 
 def art_files() -> list[Path]:
@@ -72,7 +76,8 @@ def run_pxl(command: list[str]) -> subprocess.CompletedProcess[str]:
 def build() -> dict[str, Path]:
     """Builds every art file.
 
-    Returns the built picture of each picture of the game, as {path in the set: path}.
+    Returns the built picture of each picture of the game and its heights, as
+    {path in the set: path}.
     """
     if not PXL.exists():
         sys.exit(f"pxl is missing at {PXL}, see the setup in {Path(__file__).name}")
@@ -91,7 +96,9 @@ def build() -> dict[str, Path]:
         result = run_pxl(command)
         if result.returncode or "error" in result.stderr:
             sys.exit(result.stdout + result.stderr)
-        built.update(pictures_in(out))
+        found = pictures_in(out)
+        built.update(found)
+        built.update(heights_of(found, Reliefs(result.stdout)))
     return built
 
 
@@ -108,6 +115,25 @@ def pictures_in(out: Path) -> dict[str, Path]:
     return found
 
 
+def heights_of(found: dict[str, Path], reliefs: Reliefs) -> dict[str, Path]:
+    """Computes the heights of every tile picture among those found."""
+    heights = {}
+    for name, path in found.items():
+        if not name.startswith("tiles/"):
+            continue
+        # beside the folders of pxl, whose pictures have the same names
+        target = BUILD / HEIGHTS / path.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        reliefs.picture(path.stem, load(path)).save(target)
+        heights[f"{HEIGHTS}/{path.name}"] = target
+    return heights
+
+
+def classic_of(name: str) -> Path:
+    """The classic picture of a picture of the set; for heights that of their tiles."""
+    return CLASSIC / name.replace(f"{HEIGHTS}/", "tiles/")
+
+
 def load(path: Path) -> Image.Image:
     """The picture of a file, which is closed again."""
     with Image.open(path) as image:
@@ -122,7 +148,7 @@ def wrong_sizes(built: dict[str, Path]) -> list[str]:
     wrong = []
     for name, path in built.items():
         factor = 1 if name.startswith("icons/") else 2
-        classic, modern = load(CLASSIC / name).size, load(path).size
+        classic, modern = load(classic_of(name)).size, load(path).size
         if modern != tuple(factor * side for side in classic):
             wrong.append(
                 f"{name} has the size {modern}, but its classic picture {classic}"
@@ -168,14 +194,14 @@ def preview(built: dict[str, Path], names: Sequence[str]) -> None:
         if Path(name).stem not in names:
             continue
         modern = load(path)
-        classic = load(CLASSIC / name).resize(modern.size, Image.Resampling.NEAREST)
+        classic = load(classic_of(name)).resize(modern.size, Image.Resampling.NEAREST)
         both = Image.new(
             "RGBA", (modern.width * 2 + 8, modern.height), (255, 0, 255, 255)
         )
         both.paste(classic, (0, 0), classic)
         both.paste(modern, (modern.width + 8, 0), modern)
         both.resize((both.width * 3, both.height * 3), Image.Resampling.NEAREST).save(
-            folder / f"{Path(name).stem}.png"
+            folder / f"{name.replace('/', '-')}"
         )
 
 

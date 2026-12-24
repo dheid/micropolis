@@ -18,8 +18,16 @@ function cactus(c, cx, yb) { c.rect(cx - 2, yb - 18, 5, 18, "k"); c.vline(cx - 1
 function bag(c, cx, yb, k = "PQO") { c.rect(cx - 8, yb - 14, 16, 14, k[0]); c.vline(cx - 8, yb - 14, 14, k[1]); c.vline(cx + 7, yb - 14, 14, k[2]); c.hline(cx - 8, yb - 1, 16, k[2]); c.ring(cx - 0.5, yb - 14, 4, "w"); c.rect(cx - 5, yb - 14, 10, 5, k[0]); c.px(cx - 5, yb - 13, "w"); c.px(cx + 4, yb - 13, "w") }
 function crown(c, cx, yb) { c.poly([cx - 9, yb, cx - 10, yb - 10, cx - 4, yb - 5, cx, yb - 13, cx + 4, yb - 5, cx + 10, yb - 10, cx + 9, yb], "K"); c.rect(cx - 9, yb - 2, 18, 3, "J"); for (const [x, y, k] of [[-10, -11, "D"], [0, -14, "Z"], [10, -11, "P"], [0, -1, "D"], [-5, -1, "P"], [5, -1, "P"]]) c.rect(cx + x - 1, yb + y, 2, 2, k) }
 
+// all of them stand upright, for the height pictures
+const GIANT = 4
+donut = upright(donut, GIANT); iceCream = upright(iceCream, GIANT); coffee = upright(coffee, GIANT); pizza = upright(pizza, GIANT)
+burger = upright(burger, GIANT); popcorn = upright(popcorn, GIANT); sneaker = upright(sneaker, GIANT); book = upright(book, GIANT)
+gem = upright(gem, GIANT); gamepad = upright(gamepad, GIANT); guitar = upright(guitar, GIANT); cactus = upright(cactus, GIANT)
+bag = upright(bag, GIANT); crown = upright(crown, GIANT)
+
 // ---- parts of shops
 function stall(c, x, yb, w, k, goods) { c.shade([x + w, yb - 11, x + w + 4, yb - 7, x + w + 4, yb + 2, x + 4, yb + 2, x, yb, x + w, yb], 1); c.rect(x + 1, yb - 6, w - 2, 6, "3"); c.hline(x + 1, yb - 6, w - 2, "1"); for (let i = 2; i < w - 3; i += 3) c.rect(x + i, yb - 5, 2, 2, goods[(i / 3 | 0) % goods.length]); for (let i = 0; i < w; i++) c.vline(x + i, yb - 16, 9, Math.floor(i / 3) % 2 ? "w" : k); c.hline(x, yb - 7, w, "B"); c.hline(x, yb - 16, w, "v") }
+stall = body(stall, (x, yb, w) => boxOf(x, yb, w, 9, 7))
 function store(c, x, yb, w, d, h, wall, k, o = {}) { block(c, x, yb, w, d, h, wall, o.roof ?? DARK); const rows = Math.floor((h - 11) / 7); if (rows > 0) windows(c, x + 4, yb - h + 3, Math.floor((w - 5) / 6), rows, { w: 4, h: 4, dx: 6, seed: x + yb, lit: 0.35, sill: o.sill }); shopWindow(c, x + 2, yb, w - 4, 6); awning(c, x + 1, yb - 10, w - 2, k); door(c, x + (w >> 1) - 2, yb, 4, 6, "O") }
 function office(c, x, yb, w, d, h, frame, o = {}) { block(c, x, yb, w, d, h, o.wall ?? WHITE, o.roof ?? ROOF); glassWall(c, x + 2, yb - h + 2, w - 4, h - 9, { step: o.step ?? 6, mull: o.mull ?? 4, lit: o.lit ?? 0.3, seed: x + w, frame, glass: o.glass ?? GLASS }); c.rect(x + 2, yb - 6, w - 4, 6, "L"); for (let i = 5; i < w - 4; i += 5) c.vline(x + i, yb - 6, 6, "O") }
 function terrace(c, list) { for (const [x, y, k] of list) { parasol(c, x, y, k); c.px(x - 5, y + 1, "2"); c.px(x + 5, y + 1, "2") } }

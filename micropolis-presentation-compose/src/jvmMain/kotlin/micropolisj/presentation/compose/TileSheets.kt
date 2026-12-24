@@ -20,4 +20,11 @@ public class TileSheets(internal val set: GraphicsSet = GraphicsSet.classic()) {
    */
   internal fun sheet(name: String): GamePicture =
     sheets.computeIfAbsent(name) { loadGamePicture(set, "tiles", "$name.png") }
+
+  /**
+   * The heights of the sheet [name], of the same size (docs/ART_DIRECTION.md, "The height
+   * pictures"), or none if the [set] has no height picture for it. It is read anew each time,
+   * because only the atlas of the heights asks, once.
+   */
+  internal fun heights(name: String): GamePicture? = findGamePicture(set, "heights", "$name.png")
 }

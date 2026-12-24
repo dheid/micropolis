@@ -39,6 +39,7 @@ import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.TileTint
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.light.SunLight
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.TileSheets
@@ -166,6 +167,7 @@ internal fun sceneOf(
   bounces: BuildFeedback? = null,
   buildingShadows: Boolean = false,
   shadowLevel: Float = 0f,
+  sunLight: SunLight? = null,
   radiation: Boolean = false,
   radiationMillis: Int = 0,
   contactShadows: Boolean = false,
@@ -220,6 +222,7 @@ internal fun sceneOf(
     bounces = bounces,
     buildingShadows = buildingShadows,
     shadowLevel = shadowLevel,
+    sunLight = sunLight,
     radiation = radiation,
     radiationClock = { radiationMillis },
     contactShadows = contactShadows,
