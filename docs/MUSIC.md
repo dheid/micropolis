@@ -157,6 +157,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `capital_dawn.py`: *Sight Lines*, accepted unheard, an impressionist orchestra played by the soundfont alone.
   - `capital_day.py`: *Ribbon Cutting*, accepted unheard, a brass band on parade that plays on top of a machine.
   - `capital_dusk.py`: *Quorum*, accepted unheard, warm big band swing whose sections answer the piano.
+  - `capital_night.py`: *Alternate Side*, accepted unheard, a slow chamber tango without drums, with strings like brooms.
   - `metropolis_dawn.py`: *East Elevation*, accepted unheard, bell ambient without a beat, with digital sounds alone.
   - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
   - `metropolis_dusk.py`: *Air Rights*, accepted unheard, boom bap whose melody leaves room for a fretless bass.
