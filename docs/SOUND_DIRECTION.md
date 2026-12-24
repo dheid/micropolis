@@ -131,6 +131,10 @@ Learned from the first tornado, which was loudest in its first 100 ms and then l
 
 `test_sounds_tornado.py` measures the arc, the hole, the weight and the width.
 
+An **explosion** has no calm before it: it is the climax itself, so it begins with it (a crack, a round boom), and the rubble
+comes down after it. The small one is also heard when a building is bulldozed, so it lasts at most 1.5 s. The wink is what
+comes down last, far away: a brick, a pail or the lid of a pot that spins until it lies.
+
 ## Layers
 
 Every sound has an attack, a body, a tail and **one** small detail that gives it character.

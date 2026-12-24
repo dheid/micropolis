@@ -52,6 +52,10 @@ def test_lets_both_keys_of_a_dialog_ring(sound: Callable[[int], Audio]) -> None:
     assert found[late:].max() > 0.2 * found.max()
 
 
+def test_refuses_lower_than_it_agrees() -> None:
+    assert pitch(interface.refused(1)) < pitch(interface.click(1)) / 2
+
+
 @pytest.mark.parametrize("number", [1, 2, 3])
 def test_throws_a_switch_once(number: int) -> None:
     found = np.abs(interface.toggle(number))

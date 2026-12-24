@@ -7,8 +7,9 @@ from sounds.synth import Audio, Layer
 # a key that is held in its case cannot ring
 KEY = bodies.WOOD._replace(loss=0.1, leak=45)
 BAR = bodies.WOOD._replace(leak=14)  # the bar of a toy xylophone
+BLOCK = bodies.WOOD._replace(loss=0.08, leak=20)
 SPRING = bodies.TIN._replace(loss=0.03, leak=60)
-G5, D6 = 783.99, 1174.66  # Hz, of the leitmotif
+D4, G5, D6 = 293.66, 783.99, 1174.66  # Hz, of the leitmotif
 HARD = bodies.Beater(0.0002, 0.5)
 SOFT = bodies.Beater(0.001, 0.2)
 # seconds until the key comes back, how hard it lands and how much its tin is heard
@@ -64,9 +65,20 @@ def _step(keys: tuple[float, float], levels: tuple[float, float], seed: int) -> 
     return synth.layered(*layers)
 
 
+def refused(seed: int) -> Audio:
+    """Not here: a friendly, hollow tock on a wooden block."""
+    size = len(synth.times(0.12))
+    hollow = synth.tone(D4 * (0.72 + 0.12 * synth.fall(size, 0.02)))
+    return synth.layered(
+        Layer(bodies.struck(BLOCK, D4, 0.12, seed, SOFT)),
+        Layer(hollow * synth.fall(size, 0.016), level=-6),
+    )
+
+
 SOUNDS = (
     Effect("ui-click", INTERFACE, click, variants=3),
     Effect("ui-toggle", INTERFACE, toggle, variants=3),
     Effect("ui-dialog-open", INTERFACE, opened),
     Effect("ui-dialog-close", INTERFACE, closed),
+    Effect("bop", INTERFACE, refused, replaces="bop.wav"),
 )

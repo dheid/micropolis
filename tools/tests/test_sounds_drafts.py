@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from sounds.effects import drafts
+from sounds.effects import drafts, helicopter
 from sounds.synth import RATE, Audio
 
 
@@ -17,3 +17,7 @@ def test_lets_the_high_tones_run_ahead_on_the_wire() -> None:
     wire = drafts.taut_wire(1)
     early, late = wire[: RATE // 50], wire[RATE // 20 : RATE // 10]
     assert middle(early) > 1.5 * middle(late)
+
+
+def test_plays_the_report_in_the_time_it_takes_to_speak_it() -> None:
+    assert len(drafts.trumpet_report(1)) == len(helicopter.report(1))
