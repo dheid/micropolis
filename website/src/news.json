@@ -1,8 +1,9 @@
 [
   {
     "version": "3.9.1",
-    "title": "Wide roads come to life",
+    "title": "A soundtrack for your city, and life on wide roads",
     "points": [
+      { "benefit": "Hear your city grow", "text": "new music follows your village to a metropolis, by day and night; set its volume or turn it off." },
       { "benefit": "See the rush hour", "text": "cars now fill your wide roads too, so you spot a jam at a glance." },
       { "benefit": "Widen a road in one go", "text": "draw a wide road straight over a normal one, without bulldozing it first." }
     ]
