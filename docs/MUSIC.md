@@ -207,6 +207,7 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   - `season_autumn_night.py`: *Runoff*, accepted unheard, cello and piano alone, with the melodies of the day in autumn under a rain that gets thinner.
   - `season_winter.py`: *Frost Heave*, accepted unheard, glitch electronica for a day in winter, two quick notes, a gap and a third one over a beat that stumbles on the ice.
   - `season_winter_night.py`: *Snow Load*, accepted unheard, a choir with a few strings over the hum of a transformer, which fills the gaps of the day in winter.
+  - `disaster_fire.py`: *Response Time*, accepted unheard, a string thriller for a fire, whose small figure catches from part to part, with the fire brigade on the trombone.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
