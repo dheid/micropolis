@@ -13,7 +13,7 @@ import pytest
 import music_sources
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-MUSIC = ROOT / "micropolis-presentation-client/src/main/resources/music"
+MUSIC = ROOT / "micropolis-music/src/main/resources/music"
 PIECES = ROOT / "tools/music/pieces"
 ROW = "| `village-day.mp3` | `village_day.py` | Claude |\n"
 

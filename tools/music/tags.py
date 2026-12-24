@@ -28,7 +28,7 @@ from mutagen.id3 import (
 from PIL import Image
 
 ROOT = Path(__file__).parents[2]
-MUSIC = ROOT / "micropolis-presentation-client/src/main/resources/music"
+MUSIC = ROOT / "micropolis-music/src/main/resources/music"
 SOURCES = MUSIC / "SOURCES.md"
 DIRECTION = ROOT / "docs/MUSIC_DIRECTION.md"
 SOURCES_COLUMNS = 8

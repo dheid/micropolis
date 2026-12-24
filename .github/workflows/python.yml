@@ -32,7 +32,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RELEVANT: >-
-            \.pyi?$|^pyproject\.toml$|^uv\.lock$|^tools/tests/|^\.github/workflows/python\.yml$|^micropolis-presentation-client/src/main/resources/music/
+            \.pyi?$|^pyproject\.toml$|^uv\.lock$|^tools/tests/|^\.github/workflows/python\.yml$|^micropolis-music/src/main/resources/music/
         run: |
           # Check unless the changed files are known and none of them matters (also when the lookup
           # fails). A rename counts with its old and new name.
