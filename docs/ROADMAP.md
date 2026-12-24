@@ -26,7 +26,8 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 **Gameplay depth (classic-compatible, switchable)**
 
 - [x] The seven scenarios of the original, with their events, deadlines and win conditions as data
-  ([#278](https://github.com/dheid/micropolis/issues/278)); own scenarios in data files are still open.
+  ([#278](https://github.com/dheid/micropolis/issues/278)); own scenarios in data files come with the mods
+  ([#183](https://github.com/dheid/micropolis/issues/183)).
 - [ ] Berlin as scenario and sample city ([milestone](https://github.com/dheid/micropolis/milestone/28), design in
   [BERLIN.md](BERLIN.md)).
 - [ ] Advisors that explain the top city problems with concrete, clickable suggestions
@@ -34,6 +35,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] Query card explaining why a zone does not grow or a place is polluted (power, demand, traffic,
   pollution, crime, land value), each cause with what to do about it.
 - [ ] Additional overlays and graph ranges; exportable statistics (CSV).
+- [ ] Mods: pictures, sounds, texts, balancing values, scenarios, buildings and Lua scripts from a folder or a file,
+  offline and without a restart ([milestone](https://github.com/dheid/micropolis/milestone/18), design in
+  [MODS.md](MODS.md)), because players then extend the game themselves.
 - [ ] Optional larger map sizes (without breaking the classic 120 × 100 save format).
 
 **Technical foundations**
@@ -75,9 +79,9 @@ land, and add new ideas with a short rationale. Planned work is tracked in the G
 - [x] A test that verifies every locale translates every text (`BundleCompletenessTest`; keys that need no translation
   are listed there).
 - [ ] Own tile sets for the modern mode or as mods
-  ([#181](https://github.com/dheid/micropolis/issues/181)) with the themes ancient Asia, medieval, wild west, future
-  and moon colony, because a new setting keeps the same simulation fresh. Draw them from scratch; the sets of
-  MicropolisCore are not free ([LIBRARIES.md](LIBRARIES.md#assets-of-other-projects)).
+  ([#181](https://github.com/dheid/micropolis/issues/181), [MODS.md](MODS.md)) with the themes
+  ancient Asia, medieval, wild west, future and moon colony, because a new setting keeps the same simulation fresh.
+  Draw them from scratch; the sets of MicropolisCore are not free ([LIBRARIES.md](LIBRARIES.md#assets-of-other-projects)).
 - [ ] More translations.
 
 **Website**

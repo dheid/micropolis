@@ -35,6 +35,8 @@ coverageGate { minimumLineCoverage = "0.975".toBigDecimal() }
 
 // simulating cities for years is hot code, which C2 pays off for
 tasks.test {
+  // TunableListTest compares the list of the balancing values with the enum
+  inputs.file("../docs/MODS.md").withPathSensitivity(PathSensitivity.RELATIVE)
   jvmArgs(C2_FOR_HOT_CODE)
   jvmArgs(WITHOUT_CLASS_DATA_SHARING)
 }

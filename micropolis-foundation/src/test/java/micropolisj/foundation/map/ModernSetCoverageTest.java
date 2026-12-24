@@ -28,9 +28,12 @@ class ModernSetCoverageTest {
   private static final Path MODERN = IMAGES.resolve("modern");
   private static final Path MISSING_LIST = Path.of("src/test/resources/modern-set-missing.txt");
   private static final String ICONS = "icons/";
+  private static final String TILES = "tiles/";
+  private static final String HEIGHTS = "heights/";
 
   @Test
-  void listsEveryClassicPictureWithoutAModernOne() throws IOException {
+  void listsEveryClassicPictureWithoutAModernOneAndEveryModernTileWithoutHeights()
+      throws IOException {
     Set<String> missing = missingPictures().collect(ImmutableSet.toImmutableSet());
     List<String> listed = Files.readAllLines(MISSING_LIST);
     Set<String> lines = ImmutableSet.copyOf(listed);
@@ -43,7 +46,7 @@ class ModernSetCoverageTest {
   }
 
   @Test
-  void drawsTilesAndSpritesTwiceAsLargeAsTheClassicOnesAndIconsAsLarge() {
+  void drawsTilesHeightsAndSpritesTwiceAsLargeAsTheClassicOnesAndIconsAsLarge() {
     assertThat(picturesBelow(MODERN).stream().filter(name -> !hasUsableSize(name)))
         .as("modern pictures of a wrong size or without a classic picture")
         .isEmpty();
@@ -66,16 +69,20 @@ class ModernSetCoverageTest {
   }
 
   private static Stream<String> missingPictures() {
-    return Stream.of("tiles", "sprites", "icons")
-        .flatMap(
-            kind -> picturesBelow(IMAGES.resolve(kind)).stream().map(name -> kind + "/" + name))
-        .filter(name -> !name.startsWith(ICONS) || name.startsWith(ICONS + "ic"))
+    Stream<String> drawn =
+        Stream.of("tiles", "sprites", "icons")
+            .flatMap(
+                kind -> picturesBelow(IMAGES.resolve(kind)).stream().map(name -> kind + "/" + name))
+            .filter(name -> !name.startsWith(ICONS) || name.startsWith(ICONS + "ic"));
+    // the light of the shapes takes the height of the tile where a sheet has no height picture
+    Stream<String> heights = picturesBelow(MODERN.resolve("tiles")).stream().map(HEIGHTS::concat);
+    return Stream.concat(drawn, heights)
         .filter(name -> Files.notExists(MODERN.resolve(name)))
         .sorted();
   }
 
   private static boolean hasUsableSize(String name) {
-    Path classic = IMAGES.resolve(name);
+    Path classic = IMAGES.resolve(name.replace(HEIGHTS, TILES));
     if (Files.notExists(classic)) {
       return false;
     }

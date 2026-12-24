@@ -93,12 +93,13 @@ public class ToolEffect implements ToolContext {
       target.citySound(si.getSound(), si.getLocation());
     }
 
-    if (anyFound && preview.getCost() != 0) {
-      target.spend(preview.getCost());
-      return ToolResult.SUCCESS;
-    } else {
+    if (!anyFound) {
       return preview.getToolResult();
     }
+    if (preview.getCost() != 0) {
+      target.spend(preview.getCost());
+    }
+    return ToolResult.SUCCESS;
   }
 
   private boolean exceedsCity() {

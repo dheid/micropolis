@@ -4,6 +4,7 @@ import java.util.List;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
  * What the condition of a step reads: the city as it is now, and what the player did since the
@@ -20,6 +21,9 @@ public interface LessonReadings {
   int population();
 
   int funds();
+
+  /** What the city charges for the tool on free land. */
+  int costOf(MicropolisTool tool);
 
   /** The time of the city in weeks. */
   int cityTime();

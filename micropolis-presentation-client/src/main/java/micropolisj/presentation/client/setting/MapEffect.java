@@ -65,6 +65,12 @@ public enum MapEffect implements EffectSwitch {
    * as the {@link #CONTACT_SHADOWS}.
    */
   BUILDING_SHADOWS("building_shadows", GpuUse.REQUIRED, /* animates= */ false),
+  /**
+   * Light and shadow follow the shapes of the buildings, which the height pictures of the modern
+   * set tell (#1234): the shadows fall from the foot of a chimney over the roofs beside it, and the
+   * low sun lights the sides that look to it.
+   */
+  SHAPED_LIGHT("shaped_light", GpuUse.REQUIRED, /* animates= */ false),
   /** The tornado whirls debris, the monster stirs the ground and radioactive tiles glow (#1222). */
   DISASTER_EFFECTS("disaster_effects", GpuUse.REQUIRED, /* animates= */ true),
   /**

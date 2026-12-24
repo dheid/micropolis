@@ -3,6 +3,7 @@ package micropolisj.presentation.client.tool;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.setting.Tunable;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.chalk.ChalkBoard;
 import micropolisj.presentation.client.chalk.ChalkPen;
@@ -64,7 +65,7 @@ class ToolControllerGrowthTest {
 
   @Test
   void aStrokeThatCannotBePaidForIsSilent() {
-    fixture.getCity().getBudget().setTotalFunds(MicropolisTool.ROADS.getCost());
+    fixture.getCity().getBudget().setTotalFunds(Tunable.ROAD_COST.getDefaultValue());
     press(MicropolisTool.ROADS);
 
     tools.drawTo(X + 1, Y);

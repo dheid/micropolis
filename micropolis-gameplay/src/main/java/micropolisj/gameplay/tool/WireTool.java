@@ -31,11 +31,10 @@ import static micropolisj.foundation.map.TileConstants.isConductive;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
+import micropolisj.gameplay.setting.Tunable;
+
 /** Stroke of the power line tool. */
 class WireTool extends RoadLikeTool {
-  private static final int WIRE_COST = 5;
-  private static final int UNDERWATER_WIRE_COST = 25;
-
   WireTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
     super(target, tool, xpos, ypos, LineNetwork.WIRE);
   }
@@ -44,12 +43,13 @@ class WireTool extends RoadLikeTool {
   boolean lay(ToolContext eff) {
     char tile = neutralizeRoad(eff.getTile(0, 0));
     if (tile == RIVER || tile == REDGE || tile == CHANNEL) {
-      return charge(eff, layUnderwaterWire(eff), UNDERWATER_WIRE_COST);
+      return charge(eff, layUnderwaterWire(eff), getTarget().costOf(Tunable.UNDERWATER_WIRE_COST));
     }
+    int wireCost = getTarget().costOf(Tunable.WIRE_COST);
     char crossing = crossingOver(tile);
     return crossing == DIRT
-        ? buildOnGround(eff, tile, LHPOWER, WIRE_COST)
-        : build(eff, crossing, WIRE_COST);
+        ? buildOnGround(eff, tile, LHPOWER, wireCost)
+        : build(eff, crossing, wireCost);
   }
 
   /** The tile of a power line across a straight road or rail, or dirt if the line cannot cross. */

@@ -55,7 +55,7 @@ const ENDS = {
 function forest(c, trees) {
   for (const [x, y, , , floor = [10, 6]] of trees) c.ellipse(x, y - 2, ...floor, "a")
   trees.sort((p, q) => p[1] - q[1])
-  for (const [x, y, r, kind = "round"] of trees) tree(c, x, y, kind, r)
+  flat(c, () => { for (const [x, y, r, kind = "round"] of trees) tree(c, x, y, kind, r) })
 }
 const onSides = (sides) => [...sides].map((s) => [...ON_SIDE[s], "round"])
 function woods(c, side, variant) {
@@ -66,7 +66,7 @@ function woods(c, side, variant) {
   const wooded = (s) => sides.includes(s)
   for (const [y, n] of [[0, "N"], [T / 2, "S"]]) for (const [x, w] of [[0, "W"], [T / 2, "E"]]) if (wooded(n) && wooded(w)) c.rect(x, y, T / 2, T / 2, "a")
   forest(c, [...onSides(sides), ...places.split(" ").map((place) => [...INSIDE[place], place === conifer ? "conifer" : "round"])])
-  for (const place of places.split(" ")) if (BUSHES[place]) tree(c, ...BUSHES[place], "bush")
+  for (const place of places.split(" ")) if (BUSHES[place]) flat(c, () => tree(c, ...BUSHES[place], "bush"))
 }
 function woodEnd(c, side, variant) {
   land(c)

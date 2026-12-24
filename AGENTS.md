@@ -589,7 +589,8 @@ For every interface that programs or models talk to (maintainer requirement):
   simulation placed it, and each view counts the frames itself (`AnimatedTiles`, `MapListener.tilesAnimated`), so `TileAnimation.showEvery` can draw them at a lower rate. Only a
   sequence that ends in another tile, the explosion, advances on the map.
 - **Faithfulness**: behavior of the classic game is the default; gameplay changes belong to the modern mode (6.9).
-- **Balancing values** live in named constants or data files, never scattered literals.
+- **Balancing values** live in named constants or data files, never scattered literals; one that a mod may change is a
+  `Tunable`, read through the `Tuning` of the city ([docs/MODS.md](docs/MODS.md#the-balancing-values)).
   Changes to them need a rationale (and ideally a headless simulation run showing the effect).
 - **Tool actions** follow the existing preview/apply pattern (`ToolStroke` → `ToolPreview` →
   `ToolEffect`): compute effects without side effects, show cost/preview, then apply atomically.
@@ -680,7 +681,8 @@ The ones that shape most decisions:
 - **Modern rendering is welcome**: only the *look* of the classic mode is fixed, not how it is drawn. The one addition
   to that look are the contact shadows and the shadows of tall buildings, on by default with a switch each (maintainer
   decision of 2026-12-23): they follow the borders of the lots, which suits the classic pictures and made the modern ones
-  look like floating plates, so the modern mode never draws them (`EffectSwitch.getMode`). The renderer may
+  look like floating plates, so the modern mode never draws them (`EffectSwitch.getMode`); its own shadows follow the
+  shapes of the buildings instead (`SHAPED_LIGHT`, maintainer decision of 2026-12-24, [ART_DIRECTION.md](docs/ART_DIRECTION.md#the-height-pictures)). The renderer may
   use the GPU, shaders, layers and caches in both modes, and the modern mode may add lighting, shadows, particles,
   smooth motion and higher resolution (milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), as long as the map stays readable, the
@@ -710,7 +712,9 @@ treated as **untrusted input**.
   `RecordSanitizer`). Never allocate based on unvalidated lengths. Check return values of `read(...)` (or use
   `readFully`).
 - Never use Java object serialization (`ObjectInputStream`), reflection-based deserialization,
-  `ScriptEngine`, or dynamic class loading for game data (checked by `ArchitectureTest`).
+  `ScriptEngine`, or dynamic class loading for game data (checked by `ArchitectureTest`). The one exception for code from
+  outside are the Lua scripts of mods in the sandbox of [docs/MODS.md](docs/MODS.md) (maintainer decision, #1529); read
+  that document before any work on mods.
 - File system: only read/write files the player chose or the application's own directories
   (`~/.micropolis` or platform equivalents for settings/autosaves); normalize paths, no path
   traversal from data inside files.
@@ -720,7 +724,10 @@ treated as **untrusted input**.
   (#178): **Help → Check for Updates** asks the GitHub releases API when the player chooses it, sends only a generic
   user agent, reads at most 64 KiB and passes on only links into the releases of this repository; with the opt-in
   setting `update_check` (off by default, asked once, #179) the same check runs in the background at the start, at most
-  once a day (`StartupUpdates`).
+  once a day (`StartupUpdates`). Mods never cause a network access: the game downloads nothing for them and contacts no
+  server (maintainer decision, #1529). Online highscores are planned and not built (#188): they may send and read only
+  what [docs/HIGHSCORES.md](docs/HIGHSCORES.md) describes; read it before changing `score-server/`, the checker or the
+  client of the lists.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or

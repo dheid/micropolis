@@ -409,7 +409,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
         QueryOverlay(state.query, view, pixelScale)
         if (pie != null) {
-          InterfaceScale(zoom) { PieMenuOverlay(pie, openPie, pixelScale, state.graphics) }
+          InterfaceScale(zoom) {
+            PieMenuOverlay(pie, openPie, pixelScale, state.graphics, state.tuning)
+          }
         }
       }
       // the scroll bars take the thin style of the theme (LocalScrollbarStyle)
@@ -908,6 +910,7 @@ internal fun sceneOf(
     bounces = state.bouncesToShow(gpu),
     buildingShadows = state.buildingShadows && gpu,
     shadowLevel = state.shadowLevel(gpu),
+    sunLight = state.sunLight(gpu),
     radiation = state.disasterEffects && gpu,
     radiationClock = radiationMillis,
     contactShadows = state.contactShadows && gpu,

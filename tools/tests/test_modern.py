@@ -35,17 +35,50 @@ def pxl(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return tmp_path
 
 
+# a sprite whose pixels all belong to a slab 7 pixels high
+RELIEF = (
+    'relief {"sprite": "homes", "w": 32, "h": 32, "owner": [1, 1024],'
+    ' "shade": [0, 1024], "bodies": [{"shape": "slab", "numbers": [7],'
+    ' "foot": [0, 0], "on": 0}]}'
+)
+
+
 def draw_tile(command: list[str]) -> subprocess.CompletedProcess[str]:
     out = Path(command[command.index("--out") + 1])
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     Image.new("RGBA", (32, 32), "red").save(out / "homes.png")
     Image.new("RGBA", (1, 1)).save(out / "unknown.png")
-    return subprocess.CompletedProcess(command, 0, "", "")
+    return subprocess.CompletedProcess(command, 0, RELIEF, "")
 
 
 def test_writes_the_pictures_of_the_game(pxl: Path) -> None:
     draw_modern.main()
     assert [path.name for path in (pxl / "modern/tiles").iterdir()] == ["homes.png"]
+
+
+def test_writes_the_heights_of_a_tile_picture(pxl: Path) -> None:
+    draw_modern.main()
+    with Image.open(pxl / "modern/heights/homes.png") as heights:
+        assert heights.getpixel((3, 3)) == (7, 7, 0, 255)
+
+
+def test_keeps_the_heights_of_an_earlier_run_apart_from_the_tiles(pxl: Path) -> None:
+    draw_modern.main()
+    draw_modern.main()
+    with Image.open(pxl / "modern/tiles/homes.png") as tiles:
+        assert tiles.getpixel((3, 3)) == (255, 0, 0, 255)
+
+
+@pytest.mark.usefixtures("pxl")
+def test_reports_heights_that_are_stale(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    draw_modern.main()
+    monkeypatch.setattr(draw_modern, "BUILD", draw_modern.BUILD / "again")
+    monkeypatch.setattr("sys.argv", ["draw_modern.py", "--check"])
+    Image.new("RGBA", (32, 32)).save(draw_modern.MODERN / "heights/homes.png")
+    draw_modern.main()
+    assert "heights/homes.png is not" in capsys.readouterr().out
 
 
 @pytest.mark.usefixtures("pxl")
@@ -67,7 +100,7 @@ def test_puts_a_preview_beside_the_classic_picture(
 ) -> None:
     monkeypatch.setattr("sys.argv", ["draw_modern.py", "--preview", "homes"])
     draw_modern.main()
-    with Image.open(pxl / "build/preview/homes.png") as preview:
+    with Image.open(pxl / "build/preview/tiles-homes.png") as preview:
         assert preview.size == ((32 * 2 + 8) * 3, 32 * 3)
 
 

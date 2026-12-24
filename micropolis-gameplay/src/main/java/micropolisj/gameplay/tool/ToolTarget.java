@@ -5,6 +5,8 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.Tunable;
+import micropolisj.gameplay.setting.Tuning;
 
 /** What a tool may do to a city: change tiles, pay for it and report it. */
 public interface ToolTarget extends TileView {
@@ -29,6 +31,16 @@ public interface ToolTarget extends TileView {
    */
   default void gridChanged() {
     // a target without a city has no power to switch
+  }
+
+  /** The values that say what a tool costs; a target without settings has the defaults. */
+  default Tuning getTuning() {
+    return Tuning.DEFAULT;
+  }
+
+  /** What the city charges for {@code cost}. */
+  default int costOf(Tunable cost) {
+    return getTuning().get(cost);
   }
 
   /** Whether a rule of the modern mode is on; a target without settings has none on. */

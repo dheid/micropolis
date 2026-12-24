@@ -100,6 +100,7 @@ const PLAIN = [
   },
 ]
 function waterTank(c, x, yb) { c.vline(x - 4, yb - 5, 6, "x"); c.vline(x + 3, yb - 5, 6, "x"); c.vline(x, yb - 4, 5, "x"); c.rect(x - 5, yb - 14, 10, 9, "3"); c.vline(x - 5, yb - 14, 9, "4"); c.vline(x + 4, yb - 14, 9, "2"); c.hline(x - 5, yb - 11, 10, "2"); c.poly([x - 6, yb - 14, x, yb - 19, x + 6, yb - 14], "2"); c.poly([x - 6, yb - 14, x, yb - 19, x, yb - 14], "3") }
+waterTank = upright(waterTank, 10)
 
 // ---- value 2: new wood, plaster, gardens on the roof
 const FINE = [
@@ -174,7 +175,7 @@ function church(c) {
   lot(c, 3, "green"); path(c, 41, 76, 12, 16)
   gableFront(c, 30, 78, 34, 38, 22, CREAM, "NOP", { rise: 13 })
   for (const x of [34, 54]) { c.rect(x, 62, 6, 10, "V"); c.rect(x + 1, 61, 4, 1, "V"); c.rect(x + 1, 63, 2, 4, "K"); c.rect(x + 3, 67, 2, 4, "Z") }
-  block(c, 39, 80, 16, 14, 36, CREAM, CREAM, { flat: true }); c.poly([37, 38, 47, 8, 57, 38], "O"); c.poly([37, 38, 47, 8, 47, 38], "P"); c.vline(46, 1, 9, "K"); c.vline(47, 1, 9, "J"); c.rect(43, 3, 8, 2, "K")
+  block(c, 39, 80, 16, 14, 36, CREAM, CREAM, { flat: true }); standing(c, 47, 38, 10, () => { c.poly([37, 38, 47, 8, 57, 38], "O"); c.poly([37, 38, 47, 8, 47, 38], "P"); c.vline(46, 1, 9, "K"); c.vline(47, 1, 9, "J"); c.rect(43, 3, 8, 2, "K") })
   c.circ(46.5, 49, 4, "w"); c.vline(46, 46, 4, "B"); c.hline(46, 49, 3, "B"); c.rect(43, 57, 8, 6, "1"); c.rect(45, 58, 4, 4, "K"); door(c, 43, 80, 8, 11, "2")
   tree(c, 14, 48, "poplar"); tree(c, 82, 48, "poplar"); tree(c, 16, 88, "blossom", 7); tree(c, 80, 88, "blossom", 7); flowers(c, 28, 84, 10, 6, "wZK", 2); flowers(c, 58, 84, 10, 6, "wZK", 3)
 }

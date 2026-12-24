@@ -19,6 +19,13 @@ internal val QUARTERS =
  */
 internal val lineSet = GraphicsSet("test-lines", FINE_TILE)
 
+/**
+ * Gray houses with height pictures: the left half of house 0 is a roof 10 pixels high, house 1 is
+ * flat, and on house 2 a chimney 22 pixels high stands in the columns 10 to 15 with its foot at row
+ * 30. The other houses are flat too, and no other sheet has heights.
+ */
+internal val shapeSet = GraphicsSet("test-shapes", FINE_TILE)
+
 /** A fine set without a picture of its own, so that every classic one stands in. */
 internal val emptyFineSet = GraphicsSet("no-such-set", FINE_TILE)
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -21,6 +22,30 @@ import micropolisj.presentation.compose.map.tile.TileAtlas.Companion.COLUMNS
 
 private const val COLOR_MASK = 0x00FFFFFF
 
+/**
+ * A picture with [count] cells of [edge] pixels, as a [TileAtlas] places them, each drawn by
+ * [drawCell] from its number, its column and its row.
+ */
+internal fun drawnCells(
+  count: Int,
+  edge: Int,
+  drawCell: DrawScope.(Int, Int, Int) -> Unit,
+): ImageBitmap {
+  val rows = (count + COLUMNS - 1) / COLUMNS
+  val bitmap = ImageBitmap(COLUMNS * edge, rows * edge)
+  CanvasDrawScope().draw(
+    Density(1f),
+    LayoutDirection.Ltr,
+    Canvas(bitmap),
+    Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
+  ) {
+    for (number in 0 until count) {
+      drawCell(number, number % COLUMNS, number / COLUMNS)
+    }
+  }
+  return bitmap
+}
+
 /** Draws the picture of a [TileAtlas] from the [sheets], with or without the cars on the roads. */
 internal class AtlasPicture(
   private val frames: TileFrames,
@@ -31,19 +56,10 @@ internal class AtlasPicture(
 
   /** The unchangeable picture of every tile in its cell, recolored by [tint]. */
   fun drawn(tint: TileTint): ImageBitmap {
-    val rows = (frames.tileCount + COLUMNS - 1) / COLUMNS
-    val bitmap = ImageBitmap(COLUMNS * edge, rows * edge)
-    CanvasDrawScope().draw(
-      Density(1f),
-      LayoutDirection.Ltr,
-      Canvas(bitmap),
-      Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
-    ) {
-      for (number in 0 until frames.tileCount) {
-        val column = number % COLUMNS
-        drawTile(pictureOf(number), frames, sheets, edge, column, number / COLUMNS)
+    val bitmap =
+      drawnCells(frames.tileCount, edge) { number, column, row ->
+        drawTile(pictureOf(number), frames, sheets, edge, column, row)
       }
-    }
     if (tint !== TileTints.none()) {
       recolor(bitmap, tint)
     }

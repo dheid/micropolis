@@ -19,6 +19,7 @@ import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.ROADS;
 import static micropolisj.foundation.map.TileConstants.RUBBLE;
 import static micropolisj.foundation.map.TileConstants.TINYEXP;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static micropolisj.foundation.map.TileConstants.WOODS;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -77,6 +78,7 @@ class TileClassificationTest {
         rejection("clear residential zone", TileConstants::isResidentialClear, HOUSE),
         classification("any zone", TileConstants::isZoneAny, RESCLR),
         rejection("any zone", TileConstants::isZoneAny, HRAILROAD),
+        rejection("any zone", TileConstants::isZoneAny, WIDE_ROADS),
         classification("zone center", TileConstants::isZoneCenter, INDCLR),
         rejection("zone center", TileConstants::isZoneCenter, HOUSE),
         rejection("zone center", TileConstants::isZoneCenter, UNKNOWN_TILE));

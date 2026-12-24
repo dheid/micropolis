@@ -9,6 +9,8 @@ import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static micropolisj.foundation.map.TileConstants.WIDE_VROADPOWER;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 
+import micropolisj.gameplay.setting.Tunable;
+
 /**
  * Stroke of the wide road tool of the modern mode. It builds on ground and under power lines and
  * replaces normal roads: no bridge and no crossing with a rail.
@@ -20,7 +22,7 @@ class WideRoadTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    int cost = getTool().getCost();
+    int cost = getTarget().costOf(Tunable.WIDE_ROAD_COST);
     char tile = neutralizeRoad(eff.getTile(0, 0));
     if (isNormalRoad(tile)) {
       return build(eff, tile - ROADS + WIDE_ROADS, cost);

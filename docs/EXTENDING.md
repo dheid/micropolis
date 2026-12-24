@@ -2,9 +2,12 @@
 
 Where to change the code to add a tool, a building type, a disaster or an overlay. The guide lists the places that exist
 today and adds no extension point: an event bus, service loading or plugin interface waits for a feature that needs it
-(AGENTS.md 5.6, KISS and YAGNI). Data-driven definitions are tracked in
-[#182](https://github.com/dheid/micropolis/issues/182). Work test first (AGENTS.md 5.4) and check the change as
-described in AGENTS.md section 3; the rules for strings, architecture and suppressions apply as everywhere.
+(AGENTS.md 5.6, KISS and YAGNI). Work test first (AGENTS.md 5.4) and check the change as described in AGENTS.md
+section 3; the rules for strings, architecture and suppressions apply as everywhere.
+
+Mods are the planned way to change the game without touching its code: pictures, sounds, texts, balancing values,
+scenarios, buildings and Lua scripts. [MODS.md](MODS.md) holds their design; until its issues land, everything goes
+through the places below.
 
 A place that is unreasonably hard to extend gets an issue of its own (labels and milestone: CONTRIBUTING.md, section 1),
 named in the pull request; see [Known friction](#known-friction).
@@ -21,8 +24,10 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
    expectation changes with the new tool; explain that in the PR.
 2. **The stroke**: a class `TreesTool extends ToolStroke` in `micropolisj.gameplay.tool`. Compute the effect in
    `apply1(ToolContext)` with `eff.spend`, `eff.setTile` and `eff.block`, never on the map directly, so that preview
-   and apply stay the same (AGENTS.md 6.1). Randomness only through `getTarget().getRandom()`.
-3. **The constant**: add `TREES(size, cost)` to
+   and apply stay the same (AGENTS.md 6.1). Randomness only through `getTarget().getRandom()`. A tool that draws a line
+   also belongs into `BuildFeedback.isLine` (client), or a short stroke bounces like a building.
+3. **The constant**: add the cost as a constant of `Tunable` and as a row of [MODS.md](MODS.md#the-balancing-values), so that
+   a city can change it, and `TREES(size, Tunable.TREES_COST)` to
    [`MicropolisTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/MicropolisTool.java) with a
    `beginStroke` that returns the stroke. Tools of size 3 and more build around the pointed tile.
 4. **The tool bar**: a row entry in `ToolPaletteModel.TOOL_ROWS` (`micropolis-presentation-client`) and the key order in
@@ -119,7 +124,7 @@ Front end (`micropolis-presentation-client` unless named):
 13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
     `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
     locales.
-14. `TileHeights` (shadows) and, if it glows or smokes, `HeatHaze`. `WindowTiles` finds the building by its `zone` and `building`
+14. `TileHeights` (shadows of the classic mode; those of the modern one come from the height pictures) and, if it glows or smokes, `HeatHaze`. `WindowTiles` finds the building by its `zone` and `building`
     attributes and leaves its bright pixels lit at night, so exclude a building without windows there; `ChimneyTiles` lists the
     buildings whose chimneys smoke, and the chimneys without a smoke loop.
 15. Playtest: the name of the description in `Words.BUILDINGS` (its index is the number, so fill the numbers in between with `UNKNOWN`), the tool list in [PLAYTESTING.md](PLAYTESTING.md). The `help` answer is at its limit of 2500 characters and lists
@@ -139,7 +144,9 @@ because the set is complete. For each new picture:
 2. Put the picture into `game-images/modern/<tiles|sprites|icons>/` under the name of the classic file: tile sheets and
    sprites twice as wide and high, icons as large as the classic one.
 3. Remove its line from `micropolis-foundation/src/test/resources/modern-set-missing.txt`.
-4. Add a row for `modern/<folder>/<file>` to
+4. A tile sheet also gets its height picture `modern/heights/<file>`: tell its bodies in the art file
+   ([the height pictures](ART_DIRECTION.md#the-height-pictures)) and run `tools/draw_modern.py`.
+5. Add a row for `modern/<folder>/<file>` (and the height picture) to
    [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md) that names the art file.
 
 A new classic picture gets a line in the list until its modern picture exists.
@@ -297,7 +304,8 @@ is measured, and no loop or timer of its own runs for it.
 Places that cost the most work for a new feature, in the order a contributor meets them:
 
 - A new tool touches five modules (gameplay, views, client, strings, sounds) with its name repeated in lists. The
-  tool bar, key order and sounds could come from one definition of the tool ([#182](https://github.com/dheid/micropolis/issues/182)).
+  tool bar, key order and sounds could come from one definition of the tool. The buildings of mods get one tool
+  for all of them instead ([#1555](https://github.com/dheid/micropolis/issues/1555)).
 - A new building type needs a behavior name in `tiles.rc` that `MapScan` resolves by string, so a typo fails when
   a city is made, not at compile time.
 - The `MapScan` behavior table and the `RandomDisasters` outcomes are lists to edit, not registrations.

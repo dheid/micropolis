@@ -297,8 +297,9 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 Troubleshooting:
 
 - *Release still a draft?* A job failed. Open the **Release** run and use *Re-run failed jobs*; never publish the
-  draft or upload files by hand. If the workflow itself needed a fix: Actions → **Package** → *Run workflow* → enter
-  the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
+  draft or upload files by hand. If `Package (macos-latest)` found no runner of GitHub and the MacBook is online now,
+  re-run the job **Pick runner** instead ([own runner](docs/BUILD.md#own-runner)). If the workflow itself
+  needed a fix: Actions → **Package** → *Run workflow* → enter the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
 - *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
   personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
 
@@ -439,6 +440,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
+- How mods work, their limits and rules: [docs/MODS.md](docs/MODS.md).
 - Drawing tiles, buildings and icons in the style of the game: [docs/DRAWING.md](docs/DRAWING.md).
 - The Python scripts, their checks and tests: [docs/PYTHON.md](docs/PYTHON.md).
 - Composing and rendering music with Python scripts: [docs/MUSIC.md](docs/MUSIC.md); how it should
@@ -449,6 +451,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - Pitfalls of the code, the build and the tools, by topic: [docs/LEARNINGS.md](docs/LEARNINGS.md).
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
+- Privacy and security of the planned online highscores: [docs/HIGHSCORES.md](docs/HIGHSCORES.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
   (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change
   makes outdated, don't only add new text. Each fact lives in one place; link to it instead of repeating it.

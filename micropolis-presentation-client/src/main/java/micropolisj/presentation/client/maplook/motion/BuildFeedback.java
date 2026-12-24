@@ -127,6 +127,7 @@ public final class BuildFeedback implements ParticleSource {
 
   private static boolean isLine(MicropolisTool tool) {
     return tool == MicropolisTool.ROADS
+        || tool == MicropolisTool.WIDE_ROADS
         || tool == MicropolisTool.RAIL
         || tool == MicropolisTool.WIRE;
   }

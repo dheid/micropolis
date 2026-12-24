@@ -414,6 +414,11 @@ a general rule, and delete it once it is fixed or no longer true.
   move compares the position with the last one (`MapPointer`).
 - 2026-12-23 – A button that changes its meaning in place keeps the keyboard focus, so a second Enter presses the new
   one (*Next* became *Skip Step*) – move the focus to where the player acts next.
+- 2026-12-24 – A shader that walks a ray in steps (`SHAPED_LIGHT_SHADER`, 3 pixels) steps over whatever is thinner than a
+  step, so a chimney 4 pixels deep had no shadow and a beam 3 pixels high one of single dots – make the hit window half
+  a step wider than the body is deep, and leave thin beams and ropes out of the heights (`flat` in `relief.px.js`).
+- 2026-12-24 – Heights are whole pixels, so a slope falls by 0 and 1 in turn and a normal from the direct neighbors draws
+  stripes on it – take the mean over two pixels where the fall is small, and the direct neighbor at an edge.
 
 ## Coverage gates
 
@@ -528,6 +533,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-23 – `CityPartsArchitectureTest` runs in the distribution module only and lists the classes that may know
   `City` – give a new client or window class a record of the parts it needs (`LessonCity`, `WatchedCity`).
 - 2026-12-23 – A `ReleaseProbe` on a `City` misses a view that holds only parts of it – probe `city.getCityMap()` too.
+- 2026-12-24 – Jackson buffers the unknown properties of a record, so a `DeserializationProblemHandler` sees them without
+  their line – collect them with a `@JsonAnySetter` map whose value type reads the line (`UnknownMember`). A custom
+  deserializer extends `StdDeserializer`, because `Nulls.FAIL` fails on one without `handledType()`.
 
 ## Performance
 

@@ -15,6 +15,7 @@ import static micropolisj.foundation.map.TileConstants.WOODS2;
 import static micropolisj.foundation.map.TileConstants.isRubble;
 
 import micropolisj.foundation.map.CityRect;
+import micropolisj.gameplay.setting.Tunable;
 
 /** Stroke of the park tool, which plants trees or a fountain. */
 class ParkTool extends ToolStroke {
@@ -29,7 +30,7 @@ class ParkTool extends ToolStroke {
 
   @Override
   void apply1(ToolContext eff) {
-    int cost = getTool().getCost();
+    int cost = getTarget().costOf(Tunable.PARK_COST);
 
     if (eff.getTile(0, 0) != DIRT) {
       // some sort of bulldozing is necessary
@@ -39,7 +40,7 @@ class ParkTool extends ToolStroke {
         eff.setToolResult(ToolResult.UH_OH);
         return;
       }
-      cost++;
+      cost += getTarget().costOf(Tunable.BULLDOZER_COST);
     }
 
     int z = isInPreview() ? 0 : getTarget().getRandom().nextInt(5);

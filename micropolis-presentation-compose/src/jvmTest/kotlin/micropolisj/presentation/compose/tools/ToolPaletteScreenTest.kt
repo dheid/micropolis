@@ -10,6 +10,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
+import java.util.Random
+import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.GameMode
+import micropolisj.gameplay.setting.Tunable
+import micropolisj.gameplay.setting.Tuning
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.tool.ToolPaletteModel
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -69,6 +74,30 @@ class ToolPaletteScreenTest {
         SemanticsMatcher.expectValue(
           SemanticsProperties.StateDescription,
           "Zone Residential ($100)",
+        )
+      )
+  }
+
+  @Test
+  fun showsAChangedPriceOfTheCityAtOnce() = runComposeUiTest {
+    setContent {
+      CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) { ToolPaletteScreen(model) }
+    }
+
+    model.offer(
+      City(Random(1))
+        .settings
+        .options
+        .withMode(GameMode.MODERN)
+        .withTuning(Tuning(mapOf(Tunable.ROAD_COST to 1500)))
+    )
+    waitForIdle()
+
+    onNodeWithContentDescription("Roads")
+      .assert(
+        SemanticsMatcher.expectValue(
+          SemanticsProperties.StateDescription,
+          "Build Roads ($1,500) · Hold R",
         )
       )
   }
