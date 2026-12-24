@@ -27,6 +27,7 @@ import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.client.query.ZoneAnswers
 import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.client.query.ZoneLevel
+import micropolisj.presentation.client.query.ZoneMeasure
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.client.tool.ReachKind
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -51,7 +52,7 @@ class MapSemanticsTest {
         x,
         y,
         "Park",
-        java.util.List.of(ZoneLevel("Crime", "Safe", 1, true)),
+        java.util.List.of(ZoneLevel(ZoneMeasure.CRIME, "Crime", "Safe", 1)),
         java.util.List.of(),
         java.util.List.of(),
         java.util.List.of(),

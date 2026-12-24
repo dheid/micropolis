@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.map.BuildingCenters;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.foundation.view.CityOverlays;

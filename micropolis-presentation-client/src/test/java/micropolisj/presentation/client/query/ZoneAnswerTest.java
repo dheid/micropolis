@@ -49,7 +49,7 @@ class ZoneAnswerTest {
   @Test
   void saysWhichLevelsAreBadWhenHigh() {
     assertThat(answerFor(industrialSlum()).levels())
-        .extracting(ZoneLevel::worseWhenHigher)
+        .extracting(level -> level.measure().worseWhenHigher())
         .containsExactly(false, false, true, true, false);
   }
 

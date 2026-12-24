@@ -1,4 +1,4 @@
-package micropolisj.gameplay;
+package micropolisj.foundation.map;
 
 import static micropolisj.foundation.map.TileConstants.HHTHR;
 import static micropolisj.foundation.map.TileConstants.LHTHR;
@@ -7,19 +7,16 @@ import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.map.CityLocation;
-import micropolisj.foundation.map.TileSpec;
-import micropolisj.foundation.map.Tiles;
 import org.jspecify.annotations.Nullable;
 
 /** Finds the zone or building that a tile of the map belongs to. */
 @RequiredArgsConstructor
-final class BuildingCenters {
+public final class BuildingCenters {
 
-  private final CityMap map;
+  private final TileView map;
 
   /** The center of the zone or building at {@code x}, {@code y}; empty for any other tile. */
-  Optional<CityLocation> centerOf(int x, int y) {
+  public Optional<CityLocation> centerOf(int x, int y) {
     int tile = map.getTile(x, y);
     if (isZoneCenter(tile)) {
       return Optional.of(new CityLocation(x, y));

@@ -1,7 +1,6 @@
 package micropolisj.presentation.client.query;
 
-import static micropolisj.presentation.client.query.ZoneLevel.bad;
-import static micropolisj.presentation.client.query.ZoneLevel.good;
+import static micropolisj.presentation.client.query.ZoneLevel.rated;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -81,11 +80,11 @@ public record ZoneAnswer(
     List<ZoneLevel> levels =
         new ArrayList<>(
             List.of(
-                good("query.density", zone.getPopDensity()),
-                good("query.value", zone.getLandValue()),
-                bad("query.crime", zone.getCrimeLevel()),
-                bad("query.pollution", zone.getPollution()),
-                good("query.growth", zone.getGrowthRate())));
+                rated(ZoneMeasure.DENSITY, zone.getPopDensity()),
+                rated(ZoneMeasure.VALUE, zone.getLandValue()),
+                rated(ZoneMeasure.CRIME, zone.getCrimeLevel()),
+                rated(ZoneMeasure.POLLUTION, zone.getPollution()),
+                rated(ZoneMeasure.GROWTH, zone.getGrowthRate())));
     if (zone.getVisits() > 0) {
       levels.add(visits(zone.getVisits()));
     }
@@ -158,7 +157,7 @@ public record ZoneAnswer(
   /** The visits are numbered from 1, apart from the levels of the classic query. */
   private static ZoneLevel visits(int level) {
     return new ZoneLevel(
-        label("query.visits"), label("query.visits." + level), level, /* worseWhenHigher= */ false);
+        ZoneMeasure.VISITS, ZoneMeasure.VISITS.label(), label("query.visits." + level), level);
   }
 
   /**
@@ -171,7 +170,7 @@ public record ZoneAnswer(
     if (course != TrafficCourse.STEADY) {
       words = MessageFormat.format(label("query.traffic." + course.name()), words);
     }
-    return new ZoneLevel(label("query.traffic"), words, level, /* worseWhenHigher= */ true);
+    return new ZoneLevel(ZoneMeasure.TRAFFIC, ZoneMeasure.TRAFFIC.label(), words, level);
   }
 
   private static String label(String key) {

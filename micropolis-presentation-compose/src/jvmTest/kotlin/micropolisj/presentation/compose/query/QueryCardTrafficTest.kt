@@ -1,4 +1,4 @@
-package micropolisj.presentation.compose.map
+package micropolisj.presentation.compose.query
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
@@ -41,7 +41,7 @@ class QueryCardTrafficTest {
 
   private fun render(traffic: Int, course: TrafficCourse = TrafficCourse.STEADY): ByteArray {
     val scene =
-      ImageComposeScene(width = 460, height = 260, density = Density(1f)) {
+      ImageComposeScene(width = 540, height = 260, density = Density(1f)) {
         CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
           MicropolisTheme(InterfaceTheme.LIGHT) { QueryCard(answer(traffic, course), {}) }
         }

@@ -1,10 +1,10 @@
 package micropolisj.presentation.client.query;
 
-import static micropolisj.presentation.client.query.ZoneLevel.bad;
-import static micropolisj.presentation.client.query.ZoneLevel.good;
+import static micropolisj.presentation.client.query.ZoneLevel.rated;
 
 import java.text.MessageFormat;
 import java.util.List;
+import java.util.Optional;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneRatings;
@@ -45,10 +45,16 @@ public record ZoneDistrict(String heading, List<ZoneLevel> levels) {
     return new ZoneDistrict(
         MessageFormat.format(GuiStrings.STRINGS.getString("query.district"), averages.district()),
         List.of(
-            good("query.density", ZoneRatings.ofPopulationDensity(averages.populationDensity())),
-            good("query.value", ZoneRatings.ofLandValue(averages.landValue())),
-            bad("query.crime", ZoneRatings.ofCrime(averages.crime())),
-            bad("query.pollution", ZoneRatings.ofPollution(averages.pollution()))));
+            rated(
+                ZoneMeasure.DENSITY, ZoneRatings.ofPopulationDensity(averages.populationDensity())),
+            rated(ZoneMeasure.VALUE, ZoneRatings.ofLandValue(averages.landValue())),
+            rated(ZoneMeasure.CRIME, ZoneRatings.ofCrime(averages.crime())),
+            rated(ZoneMeasure.POLLUTION, ZoneRatings.ofPollution(averages.pollution()))));
+  }
+
+  /** What the district is like in this measure, empty where it has no average of it. */
+  public Optional<ZoneLevel> levelOf(ZoneMeasure measure) {
+    return levels.stream().filter(level -> level.measure() == measure).findFirst();
   }
 
   /** The district as a sentence of its own for a screen reader; empty where there is none. */

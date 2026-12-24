@@ -28,6 +28,7 @@ import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.client.query.ZoneLevel
+import micropolisj.presentation.client.query.ZoneMeasure
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
@@ -42,7 +43,7 @@ class QueryCardOnMapTest {
       4,
       3,
       "Industrial",
-      java.util.List.of(ZoneLevel("Crime", "Dangerous", 4, true)),
+      java.util.List.of(ZoneLevel(ZoneMeasure.CRIME, "Crime", "Dangerous", 4)),
       java.util.List.of(),
       java.util.List.of(),
       java.util.List.of(),
@@ -102,6 +103,13 @@ class QueryCardOnMapTest {
 
     val card = onNodeWithTag("query.card").fetchSemanticsNode().boundsInRoot
     assertThat(card.left).isGreaterThan(5f * TILE * density.density)
+  }
+
+  @Test
+  fun showsAPictureOfThePlace() = runComposeUiTest {
+    show()
+    runOnIdle { state.query.show(answer) }
+    onNodeWithTag("query.picture").assertExists()
   }
 
   @Test

@@ -34,7 +34,7 @@ class ZoneAnswerVisitsTest {
   void writesTheVisitsInWords(int visits, String words) {
     assertThat(answer(visits).levels())
         .last()
-        .isEqualTo(new ZoneLevel("Visits", words, visits, /* worseWhenHigher= */ false));
+        .isEqualTo(new ZoneLevel(ZoneMeasure.VISITS, "Visits", words, visits));
   }
 
   @Test

@@ -50,6 +50,7 @@ import micropolisj.presentation.compose.map.ViewSnapshot
 import micropolisj.presentation.compose.map.drawMap
 import micropolisj.presentation.compose.messages.MessageText
 import micropolisj.presentation.compose.minimap.MiniMapPicture
+import micropolisj.presentation.compose.query.PlacePicture
 
 private const val MARK_WIDTH = 2f
 private val MARK = Color.Magenta
@@ -60,8 +61,9 @@ private const val EVALUATION_WIDTH = 280
 private const val GRAPHS_WIDTH = 480
 private const val GRAPHS_HEIGHT = 300
 private const val ZONE_TILE = 16
-private const val ZONE_COLUMNS = 40
-private const val ZONE_ROWS = 18
+// the card fits beside the place in the middle
+private const val ZONE_COLUMNS = 72
+private const val ZONE_ROWS = 36
 private const val MESSAGES_WIDTH = 400
 private const val MESSAGES_HEIGHT = 32
 
@@ -192,7 +194,9 @@ public object PlaytestPictures {
       val pictures = remember { picturesOf(graphics) }
       Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
-        QueryOverlay(board, mutableStateOf(view), 1f)
+        QueryOverlay(board, mutableStateOf(view), 1f) {
+          PlacePicture(it, city.tiles(), pictures.ghosts.sheets)
+        }
       }
     }
   }

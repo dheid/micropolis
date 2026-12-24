@@ -119,6 +119,7 @@ import micropolisj.presentation.compose.motion.rememberRotorClock
 import micropolisj.presentation.compose.motion.rememberStageLightClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
+import micropolisj.presentation.compose.query.PlacePicture
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.roadsign.RoadlessZones
 import micropolisj.presentation.compose.route.RoutePath
@@ -410,7 +411,9 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           disasterShown,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
-        QueryOverlay(state.query, view, pixelScale)
+        QueryOverlay(state.query, view, pixelScale) {
+          PlacePicture(it, state.city.tiles(), state.sheets)
+        }
         if (pie != null) {
           InterfaceScale(zoom) {
             PieMenuOverlay(pie, openPie, pixelScale, state.graphics, state.tuning)

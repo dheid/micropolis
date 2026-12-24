@@ -10,8 +10,7 @@ import org.junit.jupiter.api.Test;
 /** The answer of a query with the district of its place. */
 class ZoneAnswerDistrictTest {
   private static final ZoneDistrict DISTRICT =
-      new ZoneDistrict(
-          "District 2", List.of(new ZoneLevel("Crime", "Safe", 1, /* worseWhenHigher= */ true)));
+      new ZoneDistrict("District 2", List.of(new ZoneLevel(ZoneMeasure.CRIME, "Crime", "Safe", 1)));
 
   @BeforeAll
   static void english() {
@@ -23,7 +22,7 @@ class ZoneAnswerDistrictTest {
             1,
             2,
             "Park",
-            List.of(new ZoneLevel("Crime", "Light", 2, /* worseWhenHigher= */ true)),
+            List.of(new ZoneLevel(ZoneMeasure.CRIME, "Crime", "Light", 2)),
             List.of(),
             List.of(),
             List.of(),

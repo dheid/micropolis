@@ -64,10 +64,10 @@ class ZoneDistrictTest {
   void ratesTheAveragesOfTheDistrictAsTheQueryRatesATile() {
     assertThat(districtOf(15, GameMode.MODERN).levels())
         .containsExactly(
-            new ZoneLevel("Density", "Medium", 2, /* worseWhenHigher= */ false),
-            new ZoneLevel("Value", "Middle Class", 3, /* worseWhenHigher= */ false),
-            new ZoneLevel("Crime", "Dangerous", 4, /* worseWhenHigher= */ true),
-            new ZoneLevel("Pollution", "Very Heavy", 4, /* worseWhenHigher= */ true));
+            new ZoneLevel(ZoneMeasure.DENSITY, "Density", "Medium", 2),
+            new ZoneLevel(ZoneMeasure.VALUE, "Value", "Middle Class", 3),
+            new ZoneLevel(ZoneMeasure.CRIME, "Crime", "Dangerous", 4),
+            new ZoneLevel(ZoneMeasure.POLLUTION, "Pollution", "Very Heavy", 4));
   }
 
   @Test
@@ -78,5 +78,16 @@ class ZoneDistrictTest {
   @Test
   void givesTheClassicModeNone() {
     assertThat(districtOf(15, GameMode.CLASSIC)).isEqualTo(ZoneDistrict.NONE);
+  }
+
+  @Test
+  void knowsItsAverageOfAMeasure() {
+    assertThat(districtOf(15, GameMode.MODERN).levelOf(ZoneMeasure.CRIME))
+        .contains(new ZoneLevel(ZoneMeasure.CRIME, "Crime", "Dangerous", 4));
+  }
+
+  @Test
+  void hasNoAverageOfTheGrowth() {
+    assertThat(districtOf(15, GameMode.MODERN).levelOf(ZoneMeasure.GROWTH)).isEmpty();
   }
 }
