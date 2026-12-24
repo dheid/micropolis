@@ -2,7 +2,8 @@
 
 docs/SOUND_DIRECTION.md decides the values and gives the reasons; a test compares the
 two. The loudness is that of the loudest 400 ms in the file, beside music at -17 LUFS.
-The pacing is that of SoundFamily of the game.
+The pacing is that of SoundFamily of the game, except for the musical signals, which
+the game spaces by their length (MusicalSignals).
 """
 
 from collections.abc import Callable

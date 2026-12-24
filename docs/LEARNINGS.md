@@ -776,6 +776,8 @@ a general rule, and delete it once it is fixed or no longer true.
   change it – judge and compare levels as heard over the music ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
 - 2026-12-24 – Findings of the sound effects: a low sound needs overtones above 200 Hz for small speakers, MP3 smears a hard start of
   noise (use WAV), the limiter of pedalboard adds gain, and saturation folds back without four times the sample rate.
+- 2026-12-24 – Held synthesizer chords measure as one flat block, so a short piece made of them has no arc – give it a level
+  course of its own (`course` in `tools/sounds/effects/signals.py`).
 - 2026-12-24 – The maintainer turned down sounds of work that were small scenes, although each was plausible alone: played in a row they
   irritate – one sound is one event, and the listening file repeats it as a player does.
 - 2026-12-24 – numpy starts a thread per core in every process, so several agents drove the machine to a load of 40 – set
