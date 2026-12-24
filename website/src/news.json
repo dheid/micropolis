@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.11.0",
+    "title": "Listen to your city",
+    "points": [
+      { "benefit": "Hear where you are", "text": "birds sing at the edge of town, traffic hums in the center, and close up you hear single cars pass." },
+      { "benefit": "Feel what you decide", "text": "citizens cheer or boo, buildings answer when you ask about them, and growth earns a bright ding." },
+      { "benefit": "See your skyline", "text": "shadows follow the shape of every building, and the low sun warms its walls at dawn and dusk." }
+    ]
+  },
+  {
     "version": "3.10.0",
     "title": "A soundtrack for your city, and room on its roads",
     "points": [
