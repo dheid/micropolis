@@ -173,7 +173,7 @@ internal fun StatusBarScreen(
           .copy(winds = WindDirection.entries.map { guiText("status.wind.${it.name}") }),
       batterySaving = if (reading.batterySaving) guiText("main.battery_saver") else "",
       progress = reading.progress,
-      wind = reading.wind?.let { WindTexts(it, guiText("status.wind.${it.name}")) },
+      wind = reading.wind?.let { windTexts(it) },
     )
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
@@ -187,6 +187,19 @@ internal fun StatusBarScreen(
     onOpenBudget,
   )
 }
+
+@Composable
+internal fun windTexts(direction: WindDirection): WindTexts =
+  WindTexts(quarterTurns(direction), guiText("status.wind.${direction.name}"))
+
+/** How far [direction] is turned to the right from north. */
+internal fun quarterTurns(direction: WindDirection): Int =
+  when (direction) {
+    WindDirection.NORTH -> 0
+    WindDirection.EAST -> 1
+    WindDirection.SOUTH -> 2
+    WindDirection.WEST -> 3
+  }
 
 // the order of the day, which starts with following the clock
 private val LIGHTS =

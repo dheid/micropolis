@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import micropolisj.foundation.timing.WindDirection
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
@@ -33,8 +32,11 @@ private val ARROW_STROKE = 2.5.dp
 private const val HEAD_SHARE = 0.4f
 private const val QUARTER_TURN = 90f
 
-/** The way the wind blows to and the words for it, which screen readers and the tooltip say. */
-public data class WindTexts(val direction: WindDirection, val text: String)
+/**
+ * The way the wind blows to, as [quarterTurns] to the right from north, and the words for it, which
+ * screen readers and the tooltip say.
+ */
+public data class WindTexts(val quarterTurns: Int, val text: String)
 
 // focusable, so that the keyboard reaches the tooltip of the arrow alone too
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,9 +56,9 @@ internal fun WindIndicator(wind: WindTexts, longest: List<String>, words: Boolea
           TextAlign.Start,
           style = MicropolisTheme.type.caption,
         )
-        ValueLine { Arrow(wind.direction) }
+        ValueLine { Arrow(wind.quarterTurns) }
       } else {
-        Arrow(wind.direction)
+        Arrow(wind.quarterTurns)
       }
     }
   }
@@ -73,18 +75,11 @@ private fun ValueLine(content: @Composable () -> Unit) {
 
 // drawn, as no glyph of an arrow is certain to be in the fonts of every system
 @Composable
-private fun Arrow(direction: WindDirection) {
+private fun Arrow(quarterTurns: Int) {
   val color = MaterialTheme.colorScheme.onSurface
   Canvas(Modifier.size(ARROW_SIZE)) {
     // drawn pointing north, then turned
-    rotate(
-      when (direction) {
-        WindDirection.NORTH -> 0f
-        WindDirection.EAST -> QUARTER_TURN
-        WindDirection.SOUTH -> 2 * QUARTER_TURN
-        WindDirection.WEST -> 3 * QUARTER_TURN
-      }
-    ) {
+    rotate(quarterTurns * QUARTER_TURN) {
       val head = size.width * HEAD_SHARE
       val middle = size.width / 2
       drawLine(color, Offset(middle, size.height), Offset(middle, head), ARROW_STROKE.toPx())

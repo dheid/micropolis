@@ -92,7 +92,7 @@ internal fun widths(languages: List<String>, bar: Bar): List<Widths> {
                 progress = bar.progress,
                 wind =
                   if (bar.wind) {
-                    WindTexts(WindDirection.EAST, guiText("status.wind.EAST"))
+                    windTexts(WindDirection.EAST)
                   } else {
                     null
                   },
