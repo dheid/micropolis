@@ -18,6 +18,7 @@ import micropolisj.gameplay.census.ChronicleRecorder;
 import micropolisj.gameplay.census.CityReadings;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.overlay.OverlayScans;
+import micropolisj.gameplay.run.CityRun;
 import micropolisj.gameplay.sprite.SpriteSpawner;
 import micropolisj.gameplay.sprite.Sprites;
 import micropolisj.gameplay.statistics.History;
@@ -50,6 +51,7 @@ public final class CityParts {
   private final HistoryRecorder recorder;
   private final SpriteSpawner spawner;
   private final Disasters disasters;
+  private final CityRun run;
 
   /** Answers what the query tool tells about a tile. */
   @Getter private final ZoneStatusQuery zoneStatus;
@@ -57,6 +59,7 @@ public final class CityParts {
   /** Creates the parts of a city that takes its chance from the given generator. */
   CityParts(RandomGenerator random) {
     this.random = checkNotNull(random, "random");
+    run = new CityRun(random);
     zones = new Zones(map, powerGrid);
     scans = new OverlayScans(map, mapEvents, zones, zones.getGrowthRate(), random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);

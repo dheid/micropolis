@@ -136,6 +136,7 @@ final class SimulationSchedule implements SimulationStep {
       }
       parts.getCensus().getTrips().closeYear();
       evaluation.cityEvaluation();
+      parts.getRun().yearClosed(cityTime, evaluation.getCityPop(), evaluation.getCityScore());
     }
   }
 

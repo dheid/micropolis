@@ -19,6 +19,7 @@ import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.evaluation.CityEval;
 import micropolisj.gameplay.evaluation.CityReadings;
 import micropolisj.gameplay.evaluation.ScenarioRun;
+import micropolisj.gameplay.run.CityRun;
 import micropolisj.gameplay.simulation.Simulation;
 import micropolisj.gameplay.statistics.History;
 import micropolisj.gameplay.tool.CityToolTarget;
@@ -72,6 +73,9 @@ public final class City {
 
   private final History history;
 
+  /** How the city started and what it had reached after each year, if it is a run. */
+  private final CityRun run;
+
   /** The current choices of the player. */
   private final CitySettings settings;
 
@@ -106,6 +110,7 @@ public final class City {
     census = new ReadOnlyCensus(parts.getCensus(), parts.getPowerGrid());
     demand = parts.getDemand();
     history = parts.getHistory();
+    run = parts.getRun();
     settings = parts.getSettings();
     disasters = parts.getDisasters();
     fundCheat = new FundCheat(parts.getFinances(), disasters)::use;
