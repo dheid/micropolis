@@ -170,18 +170,21 @@ Every sound has an attack, a body, a tail and **one** small detail that gives it
 - **The signature** is the clockwork of the town hall: *three short notes, a wooden tock where the fourth would come, and the
   long note after it.* The gap with the tock is what makes it ours, so its rhythm never changes.
 
-|      Message      |                        Notes                        |       Below the last note       |            Pace            |
-|-------------------|-----------------------------------------------------|---------------------------------|----------------------------|
-| good news         | G5 A5 B5 – tock – D6                                | G and B: G major                | 0.105 s a step             |
-| warning           | D5 B4 A4 – tock – G4                                | E: the same notes turn to minor | 0.14 s a step              |
-| wish (#1267)      | B4, tock, D5, soft                                  | none, it is a question          | 0.14 s a step              |
-| emergency (#1267) | the warning twice, the second time an octave lower  | E                               | 0.105 s a step, not shrill |
-| milestone (#1267) | good news, then its last note as a chord that opens | G B D                           | up to 3 s                  |
+|      Message      |                                  Notes                                  |       Below the last note       |            Pace            |
+|-------------------|-------------------------------------------------------------------------|---------------------------------|----------------------------|
+| good news         | G5 A5 B5 – tock – D6                                                    | G and B: G major                | 0.105 s a step             |
+| warning           | D5 B4 A4 – tock – G4                                                    | E: the same notes turn to minor | 0.14 s a step              |
+| wish (#1267)      | B4, tock, D5, soft                                                      | none, it is a question          | 0.14 s a step              |
+| emergency (#1267) | the warning twice, the second time an octave lower, on wood and bassoon | E                               | 0.105 s a step, not shrill |
+| milestone (#1267) | good news, then its last note as a chord that opens                     | G B D                           | up to 3 s                  |
 
 **The reward** (`zone-grown`) has the notes D5 G5 B5 D6 as its variants 1 to 4. The game should not let them take turns by
 chance: a building that rises within 2 s of the last reward takes the next higher note and stays on the highest one; after
 2 s of rest it starts at D5 again. So several buildings climb one chord instead of repeating a note. At most one sounds in
 150 ms, and the further ones are dropped, because a crowd of them is no reward any more.
+
+The first half of the signature may go, the tock before the last note may not: the wish is only its end. An emergency is low,
+so its overtones are brought forward (`news.urgent`), because small speakers play little of notes around 200 Hz.
 
 A signal has **no variants**, because it is recognized by being the same. The interface borrows G and D for its keys: a
 dialog opens with the step up and closes with the step down.
