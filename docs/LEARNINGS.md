@@ -454,6 +454,9 @@ a general rule, and delete it once it is fixed or no longer true.
   (`ScenarioCardReleaseTest`) – break the undo once to see it fail.
 - 2026-12-24 – The Compose module has no `junit-jupiter-params`, and a test that measures text needs `registerGraphics()`.
 - 2026-12-24 – The playtest `screenshot` knows neither legend, theme nor scale – render the composable for such pictures.
+- 2026-12-24 – `commonMain` of the Compose module sees foundation, gameplay and client only on the desktop, and `build`
+  does not compile its Android target – after a change there run `:micropolis-presentation-compose:compileAndroidMain`
+  and pass plain values from `jvmMain` (`WindTexts`).
 
 ## Coverage gates
 
