@@ -29,14 +29,16 @@ class CitySoundsTest {
   }
 
   private CitySounds sounds(boolean enabled, boolean onScreen) {
-    return new CitySounds(output(), () -> enabled, () -> true, any -> onScreen);
+    return new CitySounds(
+        output(), new SoundChoices(() -> enabled, () -> true, SoundSet::classic), any -> onScreen);
   }
 
   @Test
   void playsTheFileOfTheSound() {
     sounds(/* enabled= */ true, /* onScreen= */ true).play(Sound.BUILD, location);
 
-    assertThat(played).containsExactly(SoundFiles.find(Sound.BUILD).orElseThrow());
+    assertThat(played)
+        .containsExactly(SoundFiles.find(Sound.BUILD, SoundSet.classic()).orElseThrow());
   }
 
   @Test

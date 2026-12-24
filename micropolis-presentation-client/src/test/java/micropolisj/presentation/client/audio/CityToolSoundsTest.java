@@ -27,14 +27,17 @@ class CityToolSoundsTest {
             played.clear();
           }
         };
-    return new CitySounds(output, () -> enabled, () -> toolSounds, any -> true);
+    return new CitySounds(
+        output, new SoundChoices(() -> enabled, () -> toolSounds, SoundSet::classic), any -> true);
   }
 
   @Test
   void playsTheSoundOfTheSelectedTool() {
     sounds(/* enabled= */ true, /* toolSounds= */ true).playTool(MicropolisTool.FIRE);
 
-    assertThat(played).containsExactly(ToolSoundFiles.find(MicropolisTool.FIRE).orElseThrow());
+    assertThat(played)
+        .containsExactly(
+            ToolSoundFiles.find(MicropolisTool.FIRE, SoundSet.classic()).orElseThrow());
   }
 
   @Test

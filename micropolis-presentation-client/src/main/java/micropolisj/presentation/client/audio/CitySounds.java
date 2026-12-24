@@ -1,6 +1,5 @@
 package micropolisj.presentation.client.audio;
 
-import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundOutput;
@@ -13,19 +12,18 @@ import org.jspecify.annotations.Nullable;
 @RequiredArgsConstructor
 public final class CitySounds {
   private final SoundOutput output;
-  private final BooleanSupplier enabled;
-  private final BooleanSupplier toolSoundsEnabled;
+  private final SoundChoices choices;
   private final Predicate<CityLocation> onScreen;
 
   public void play(Sound sound, CityLocation location) {
-    if (!enabled.getAsBoolean()) {
+    if (!choices.enabled().getAsBoolean()) {
       return;
     }
     // the fog horn of ships would be annoying if it came from everywhere
     if (sound == Sound.HONKHONK_LOW && !onScreen.test(location)) {
       return;
     }
-    SoundFiles.find(sound).ifPresent(output::play);
+    SoundFiles.find(sound, choices.set().get()).ifPresent(output::play);
   }
 
   /**
@@ -33,8 +31,10 @@ public final class CitySounds {
    * switch these off without silencing the other sounds.
    */
   public void playTool(@Nullable MicropolisTool tool) {
-    if (tool != null && enabled.getAsBoolean() && toolSoundsEnabled.getAsBoolean()) {
-      ToolSoundFiles.find(tool).ifPresent(output::play);
+    if (tool != null
+        && choices.enabled().getAsBoolean()
+        && choices.toolSoundsEnabled().getAsBoolean()) {
+      ToolSoundFiles.find(tool, choices.set().get()).ifPresent(output::play);
     }
   }
 

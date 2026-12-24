@@ -1,7 +1,5 @@
 package micropolisj.presentation.client.audio;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
@@ -29,11 +27,7 @@ final class SoundFiles {
   private SoundFiles() {}
 
   /** The file of the sound, or empty if the sound is silent. */
-  static Optional<URL> find(Sound sound) {
-    return Optional.ofNullable(NAMES.get(sound))
-        .map(name -> {
-          String resource = "/sounds/" + name + ".wav";
-          return checkNotNull(SoundFiles.class.getResource(resource), resource);
-        });
+  static Optional<URL> find(Sound sound, SoundSet set) {
+    return Optional.ofNullable(NAMES.get(sound)).flatMap(set::find);
   }
 }

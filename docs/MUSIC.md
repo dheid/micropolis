@@ -83,7 +83,7 @@ without the silence before the first note, and have no limits of length or repet
 
 ## The music in the game
 
-Each file under `/music/` of the module `micropolis-music` ([why it has its own](BUILD.md#the-music-module)) has a row in the `SOURCES.md` of that folder, with the file in the first
+Each file under `/music/` of the module `micropolis-music` ([why it has its own](BUILD.md#the-music-and-sounds-modules)) has a row in the `SOURCES.md` of that folder, with the file in the first
 cell and the name of its script (such as `metropolis_night.py`) in another one. `test_music_sources.py` checks this, and that
 the script is in `tools/music/pieces/`.
 

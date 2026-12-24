@@ -45,10 +45,9 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.presentation.client.audio.BackgroundMusic;
-import micropolisj.presentation.client.audio.CityDanger;
 import micropolisj.presentation.client.audio.CitySounds;
-import micropolisj.presentation.client.audio.MusicScene;
+import micropolisj.presentation.client.audio.SoundChoices;
+import micropolisj.presentation.client.audio.SoundSet;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -82,6 +81,9 @@ import micropolisj.presentation.client.menu.MainMenu;
 import micropolisj.presentation.client.menu.MenuCommands;
 import micropolisj.presentation.client.menu.MenuState;
 import micropolisj.presentation.client.menu.Restores;
+import micropolisj.presentation.client.music.BackgroundMusic;
+import micropolisj.presentation.client.music.CityDanger;
+import micropolisj.presentation.client.music.MusicScene;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.notification.ShownSwitches;
@@ -325,8 +327,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sounds =
         new CitySounds(
             new ClipSoundOutput(),
-            () -> settings.getOptions().sound(),
-            () -> settings.getOptions().toolSounds(),
+            new SoundChoices(
+                () -> settings.getOptions().sound(),
+                () -> settings.getOptions().toolSounds(),
+                () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
             this::isOnScreen);
     strokes =
         new ToolOutcome(

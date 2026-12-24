@@ -1,0 +1,60 @@
+package micropolisj.presentation.client.audio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.map.CityLocation;
+import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
+import org.junit.jupiter.api.Test;
+
+/** The set of the played city decides which file a sound plays. */
+class CitySoundSetTest {
+  private final List<URL> played = new ArrayList<>();
+  private final AtomicReference<SoundSet> set = new AtomicReference<>(SoundSet.classic());
+  private final CitySounds sounds =
+      new CitySounds(
+          new SoundOutput() {
+            @Override
+            public void play(URL audioFile) {
+              played.add(audioFile);
+            }
+
+            @Override
+            public void stopAll() {
+              played.clear();
+            }
+          },
+          new SoundChoices(() -> true, () -> true, set::get),
+          any -> true);
+
+  @Test
+  void switchesTheSetOfTheSoundsWithoutARestart() {
+    sounds.play(Sound.BUILD, new CityLocation(1, 1));
+    set.set(SoundSet.modern());
+    sounds.play(Sound.BUILD, new CityLocation(1, 1));
+
+    assertThat(played)
+        .extracting(URL::getPath)
+        .satisfiesExactly(
+            classic -> assertThat(classic).endsWith("/sounds/layzone.wav"),
+            modern -> assertThat(modern).endsWith("/sounds/modern/layzone.wav"));
+  }
+
+  @Test
+  void speaksTheToolWithTheFileOfTheSet() {
+    set.set(SoundSet.modern());
+
+    sounds.playTool(MicropolisTool.FIRE);
+
+    assertThat(played)
+        .singleElement()
+        .extracting(URL::getPath)
+        .asString()
+        .endsWith("/sounds/modern/tool-fire.wav");
+  }
+}

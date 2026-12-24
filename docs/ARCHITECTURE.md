@@ -85,7 +85,8 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the power state           | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
-| `micropolis-music`                 | the music (MP3 files), no code; only the player JAR contains it ([BUILD.md](BUILD.md#the-music-module))                                                                       | –                                     | –                                     |
+| `micropolis-music`                 | the music (MP3 files), no code; only the player JAR contains it ([BUILD.md](BUILD.md#the-music-and-sounds-modules))                                                           | –                                     | –                                     |
+| `micropolis-sounds`                | the sound effects of the modern mode (WAV and MP3 files), no code; only the player JAR contains it ([BUILD.md](BUILD.md#the-music-and-sounds-modules))                        | –                                     | –                                     |
 | `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` and `FilmStudio` ports                                                                                         | client, gameplay                      | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures and films with the composables (class path, no `module-info.java`)                                                                                | compose, client, playtest             | Guava                                 |
@@ -106,8 +107,9 @@ in the test sources of the module that uses them. Fakes that the tests of anothe
 the production class path never holds them: the foundation (`FakeScheduler`) and the client (`FakePrompts`,
 `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
-that loads it, because on the module path `Class.getResource` finds only the resources of its own module. The exception is the music in
-`micropolis-music`: the client looks it up on the class path, where the game and the tests run, and leaves out what is missing.
+that loads it, because on the module path `Class.getResource` finds only the resources of its own module. The exceptions are the music in
+`micropolis-music` and the modern sounds in `micropolis-sounds`: the client looks them up on the class path, where the game and the tests
+run, and leaves out what is missing.
 
 The window module has no `module-info.java`: it is on the class path, because the Compose libraries split packages
 ([MIGRATION.md](MIGRATION.md), #806); the Compose versions that disagree are pinned in the `compose-conflicts` bundle of
@@ -235,7 +237,8 @@ micropolisj
     │   ├── tutorial      Tutorial: the running lesson (Lesson, LessonStep: data with text keys and StepConditions), its current step (ShownStep) and why it ended (TutorialEnd); TutorialReports tells it the moves, zooms, queries, tool actions and opened evaluations of the player, without those the game makes itself (GameMoves); it watches the parts of a city (LessonCity), completes steps after tool actions and with the census, has no timer and lets the city go at the end
     │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
     │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
-    │   ├── audio         CitySounds, SoundFiles: which sound plays when; BackgroundMusic: which piece of music follows; DisasterMusic: the pieces of the disasters; a front end plays them
+    │   ├── audio         CitySounds, SoundSet, SoundFiles: which sound of which set plays when; a front end plays them
+    │   ├── music         BackgroundMusic: which piece of music follows; DisasterMusic: the pieces of the disasters; a front end plays them
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
@@ -276,10 +279,12 @@ micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/scenario/scenarios/   the scenarios of the playtest (`Scenario`)
 micropolis-music/src/main/resources
 └── music/                the pieces `MusicRepertoire` of the client looks up (SOURCES.md there)
+micropolis-sounds/src/main/resources
+└── sounds/modern/        the sounds of the modern mode that `SoundSet` of the client looks up (SOURCES.md there)
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
-├── sounds/               sound effects (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
+├── sounds/               sound effects of the classic mode, which the modern mode plays where it has none of its own (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
 └── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-presentation-window/src/main/resources
 └── (the game icon `micropolism*.png` in the root)

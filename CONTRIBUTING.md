@@ -130,7 +130,7 @@ Good to know (details and the reasons behind them: [AGENTS.md section 3](AGENTS.
   a module, which has its own gate, to `<module>/build/reports/jacoco/test/`; `build` only checks the gates.
 - Modules: `micropolis-foundation` (tile data, geometry and the contracts the simulation and drawing share),
   `micropolis-gameplay` (the simulation, no UI), `micropolis-presentation-client` (the presentation without a UI toolkit),
-  `micropolis-music` (the music files, no code),
+  `micropolis-music` (the music files, no code), `micropolis-sounds` (the sound files of the modern mode, no code),
   `micropolis-presentation-playtest` (the headless playtest session),
   `micropolis-presentation-window` (the Java code of the desktop front end), `micropolis-presentation-compose` (its Kotlin and Compose part),
   `micropolis-presentation-painter` (the pictures of the playtest), `micropolis-distribution` (the player JAR and the

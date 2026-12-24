@@ -1,7 +1,5 @@
 package micropolisj.presentation.client.audio;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
@@ -49,11 +47,7 @@ final class ToolSoundFiles {
   private ToolSoundFiles() {}
 
   /** The file of the tool, or empty if selecting it is silent. */
-  static Optional<URL> find(MicropolisTool tool) {
-    return Optional.ofNullable(NAMES.get(tool))
-        .map(name -> {
-          String resource = "/sounds/tool-" + name + ".wav";
-          return checkNotNull(ToolSoundFiles.class.getResource(resource), resource);
-        });
+  static Optional<URL> find(MicropolisTool tool, SoundSet set) {
+    return Optional.ofNullable(NAMES.get(tool)).flatMap(name -> set.find("tool-" + name));
   }
 }

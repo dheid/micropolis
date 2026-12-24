@@ -34,7 +34,8 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
    back to `/game-images/icons/trees.png`, which must exist then. Icons follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md).
 6. **The sound** (optional): a line in `ToolSoundFiles` (`micropolis-presentation-client`) and the file
-   `sounds/tool-<name>.wav`; a tool without an entry is silent.
+   `sounds/tool-<name>.wav`; a tool without an entry is silent. A sound of the modern mode goes through
+   [Add a sound](#add-a-sound).
 7. **The playtest**: `Help` lists `MicropolisTool.values()` by itself; add the name to the list in
    [docs/PLAYTESTING.md](PLAYTESTING.md) and use the tool in a playtest to see it drawn (`/play-check` in Claude Code).
 8. **Docs**: `rg -w SEAPORT docs README.md` finds the places that list all tools; add the new one there.
@@ -142,6 +143,20 @@ because the set is complete. For each new picture:
    [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md) that names the art file.
 
 A new classic picture gets a line in the list until its modern picture exists.
+
+## Add a sound
+
+`SoundSet` (`micropolisj.presentation.client.audio`) looks up a sound by its name: in the classic mode
+`/sounds/<name>.wav` of the client, in the modern mode first `/sounds/modern/<name>.wav`, then
+`/sounds/modern/<name>.mp3` and then the classic file. A sound that only the modern set has is silent in the classic mode.
+
+1. Make the file with a script in `tools/sounds/`, so that it can be generated again: a short sound as WAV, a long one as
+   MP3 with 48 kHz, encoded with `-write_xing 0`, because `ClipSoundOutput` cuts off exactly the 1105 samples of delay
+   that such a file begins with.
+2. Put it into `micropolis-sounds/src/main/resources/sounds/modern/` under the name of the classic sound it replaces.
+3. Add its row to the `SOURCES.md` there: the file, the script relative to `tools/sounds/`, the function, the author and
+   the licence. `ModernSoundsSourcesTest` fails without it.
+4. For a new sound, map it to its name in `SoundFiles` (a `Sound` of the engine) or `ToolSoundFiles` (a tool).
 
 ## Add a disaster
 
