@@ -8,7 +8,10 @@ import static micropolisj.foundation.map.TileConstants.RESCLR;
 import java.util.Arrays;
 import micropolisj.foundation.map.TileView;
 
-/** A map of power lines, residential zones and coal power plants, made by hand. */
+/**
+ * A map of lines such as power lines and roads, residential zones and coal power plants, made by
+ * hand.
+ */
 final class PowerMap implements TileView {
   private static final int ZONE_SIZE = 3;
   private static final int PLANT_SIZE = 4;
@@ -24,8 +27,13 @@ final class PowerMap implements TileView {
 
   /** Lays a power line over all tiles between two places, both included. */
   PowerMap wire(int fromX, int fromY, int toX, int toY) {
+    return lay(LHPOWER, fromX, fromY, toX, toY);
+  }
+
+  /** Lays the line tile over all tiles between two places, both included. */
+  PowerMap lay(char line, int fromX, int fromY, int toX, int toY) {
     for (int ypos = fromY; ypos <= toY; ypos++) {
-      Arrays.fill(tiles[ypos], fromX, toX + 1, LHPOWER);
+      Arrays.fill(tiles[ypos], fromX, toX + 1, line);
     }
     return this;
   }

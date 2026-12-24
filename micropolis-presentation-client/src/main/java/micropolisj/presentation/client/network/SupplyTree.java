@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Queue;
-import java.util.function.IntPredicate;
 import org.jgrapht.Graph;
 import org.jgrapht.graph.DefaultEdge;
 
@@ -30,6 +29,13 @@ final class SupplyTree {
   private final int[] parents;
 
   /**
+   * The number of the block through which each vertex is reached, and its steps from the source.
+   */
+  private final int[] blocks;
+
+  private final int[] depths;
+
+  /**
    * @param graph vertices from 0 to the number of the source
    * @param source the vertex with the highest number
    */
@@ -37,15 +43,21 @@ final class SupplyTree {
     parents = new int[source + 1];
     Arrays.fill(parents, NONE);
     parents[source] = source;
+    blocks = new int[source + 1];
+    depths = new int[source + 1];
     Multimap<Integer, List<Integer>> blocksOf = blocksOf(graph);
     Queue<Integer> waiting = new ArrayDeque<>();
     waiting.add(source);
+    int number = 0;
     while (!waiting.isEmpty()) {
       int entry = waiting.remove();
       for (List<Integer> block : blocksOf.get(entry)) {
+        number++;
         for (int vertex : block) {
           if (parents[vertex] == NONE) {
             parents[vertex] = entry;
+            blocks[vertex] = number;
+            depths[vertex] = depths[entry] + 1;
             order.add(vertex);
             waiting.add(vertex);
           }
@@ -66,13 +78,49 @@ final class SupplyTree {
     return parents[vertex];
   }
 
-  /** How many of the counted vertices each vertex cuts off from the source, itself included. */
-  int[] countCutOff(IntPredicate isCounted) {
-    int[] cutOff = new int[parents.length];
-    for (int vertex : order.reversed()) {
-      if (isCounted.test(vertex)) {
-        cutOff[vertex]++;
+  /** A number that vertices share which the one they depend on reaches through the same block. */
+  int blockOf(int vertex) {
+    return blocks[vertex];
+  }
+
+  /**
+   * The last vertex that every path from the source to any of the given ones passes, which may be
+   * one of them; the source if there is none. Vertices without a path to the source are left out.
+   */
+  int lastOnAllWaysTo(List<Integer> vertices) {
+    int source = parents.length - 1;
+    int shared = NONE;
+    for (int vertex : vertices) {
+      if (parents[vertex] != NONE) {
+        shared = shared == NONE ? vertex : meet(shared, vertex);
       }
+    }
+    return shared == NONE ? source : shared;
+  }
+
+  private int meet(int one, int other) {
+    int first = one;
+    int second = other;
+    while (first != second) {
+      if (depths[first] >= depths[second]) {
+        first = parents[first];
+      } else {
+        second = parents[second];
+      }
+    }
+    return first;
+  }
+
+  /**
+   * How many of the counted vertices each vertex cuts off from the source, itself included. A
+   * vertex may be counted several times.
+   */
+  int[] countCutOff(List<Integer> counted) {
+    int[] cutOff = new int[parents.length];
+    for (int vertex : counted) {
+      cutOff[vertex]++;
+    }
+    for (int vertex : order.reversed()) {
       cutOff[parents[vertex]] += cutOff[vertex];
     }
     return cutOff;
