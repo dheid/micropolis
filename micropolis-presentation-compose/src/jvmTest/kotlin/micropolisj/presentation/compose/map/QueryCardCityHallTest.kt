@@ -7,6 +7,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
 import org.junit.jupiter.api.Test
@@ -17,7 +18,7 @@ class QueryCardCityHallTest {
   @Test
   fun saysThatTheEvaluationWasOpened() = runComposeUiTest {
     val answer =
-      ZoneAnswer(4, 3, "City Hall", listOf(), listOf(), listOf(), listOf(), "")
+      ZoneAnswer(4, 3, "City Hall", listOf(), listOf(), listOf(), listOf(), "", ZoneDistrict.NONE)
         .withEvaluationOpened()
     setContent {
       CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {

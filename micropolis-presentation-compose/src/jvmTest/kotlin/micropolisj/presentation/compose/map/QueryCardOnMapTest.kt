@@ -25,6 +25,7 @@ import micropolisj.presentation.client.map.MapPointer
 import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.setting.WheelMode
@@ -46,6 +47,7 @@ class QueryCardOnMapTest {
       java.util.List.of(),
       java.util.List.of(),
       "",
+      ZoneDistrict.NONE,
     )
 
   init {
@@ -85,6 +87,7 @@ class QueryCardOnMapTest {
           java.util.List.of(),
           java.util.List.of(),
           "",
+          ZoneDistrict.NONE,
         )
       )
     }

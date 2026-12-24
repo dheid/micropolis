@@ -13,6 +13,7 @@ import static micropolisj.presentation.client.game.UpdateAnnouncement.announce;
 import static micropolisj.presentation.client.game.UpdateAnnouncement.check;
 import static micropolisj.presentation.client.game.UpdateAtStart.run;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
+import static micropolisj.presentation.client.query.ZoneDistrict.atTile;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
@@ -873,7 +874,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private ZoneAnswer zoneAnswerAt(int x, int y) {
-    return forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y), settings.getOptions());
+    City city = getPlayed();
+    return forZone(x, y, city.getZoneQuery().statusAt(x, y), settings.getOptions())
+        .withDistrict(atTile(city.getMapSource(), city.getSettings().getOptions().mode(), x, y));
   }
 
   private ToolFeedback toolFeedback() {

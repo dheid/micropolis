@@ -5,17 +5,17 @@ import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileView;
 
 /** A map of bare land on which a test lays other tiles. */
-final class DistrictMap implements TileView {
+public final class DistrictMap implements TileView {
   private final char[][] tiles;
 
-  DistrictMap(int width, int height) {
+  public DistrictMap(int width, int height) {
     tiles = new char[height][width];
     for (char[] row : tiles) {
       Arrays.fill(row, TileConstants.DIRT);
     }
   }
 
-  DistrictMap column(int xpos, char tile) {
+  public DistrictMap column(int xpos, char tile) {
     for (char[] row : tiles) {
       row[xpos] = tile;
     }

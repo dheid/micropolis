@@ -25,6 +25,7 @@ import micropolisj.presentation.client.map.MapWheel
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.client.query.ZoneAnswers
+import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.setting.WheelMode
 import micropolisj.presentation.client.tool.ReachKind
@@ -55,6 +56,7 @@ class MapSemanticsTest {
         java.util.List.of(),
         java.util.List.of(),
         "",
+        ZoneDistrict.NONE,
       )
     }
   }

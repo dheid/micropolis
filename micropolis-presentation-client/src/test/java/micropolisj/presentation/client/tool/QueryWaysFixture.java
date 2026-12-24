@@ -11,6 +11,7 @@ import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.query.QueryTarget;
 import micropolisj.presentation.client.query.ZoneAnswer;
+import micropolisj.presentation.client.query.ZoneDistrict;
 import micropolisj.presentation.client.query.ZoneQueryBoard;
 
 /** The tools on a city with a city hall tile at {@link #HALL}, wired to show its query cards. */
@@ -28,7 +29,9 @@ class QueryWaysFixture {
       new QueryTarget(
           city::getCityMap,
           () -> ruleOn,
-          (x, y) -> new ZoneAnswer(x, y, "Hall", List.of(), List.of(), List.of(), List.of(), ""),
+          (x, y) ->
+              new ZoneAnswer(
+                  x, y, "Hall", List.of(), List.of(), List.of(), List.of(), "", ZoneDistrict.NONE),
           board,
           () -> shown++);
 

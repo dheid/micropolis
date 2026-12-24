@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 class ZoneQueryBoardTest {
   private final ZoneQueryBoard board = new ZoneQueryBoard();
   private final ZoneAnswer answer =
-      new ZoneAnswer(1, 2, "Park", List.of(), List.of(), List.of(), List.of(), "");
+      new ZoneAnswer(
+          1, 2, "Park", List.of(), List.of(), List.of(), List.of(), "", ZoneDistrict.NONE);
 
   @Test
   void startsWithoutAnAnswer() {

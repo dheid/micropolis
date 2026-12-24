@@ -5,13 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.client.query.ZoneLevel
 import micropolisj.presentation.client.query.ZoneQueryBoard
@@ -101,7 +106,8 @@ internal fun QueryOverlay(board: ZoneQueryBoard, view: State<ViewSnapshot>, pixe
 
 /**
  * The card of [answer]: the building as its title, then its levels, each with a meter, and below
- * them the causes of what is wrong with what to do about them and what is good about the place.
+ * them the averages of its district, the causes of what is wrong with what to do about them and
+ * what is good about the place.
  */
 @Composable
 internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -113,7 +119,8 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
     shadowElevation = CARD_SHADOW,
   ) {
     Column(
-      Modifier.padding(start = spacing.m, end = spacing.s, top = spacing.s, bottom = spacing.m),
+      Modifier.verticalScroll(rememberScrollState())
+        .padding(start = spacing.m, end = spacing.s, top = spacing.s, bottom = spacing.m),
       verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -130,6 +137,9 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
         }
       }
       answer.levels().forEach { LevelRow(it) }
+      if (answer.district().levels().isNotEmpty()) {
+        District(answer.district())
+      }
       if (answer.explanations().isNotEmpty()) {
         Explanations(answer.explanations())
       }
@@ -138,6 +148,29 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
       }
       if (answer.note().isNotEmpty()) {
         Note(answer.note())
+      }
+    }
+  }
+}
+
+/**
+ * The averages of the district of the place in words, without meters, so that they stay apart from
+ * the levels of the tile and take few lines.
+ */
+@Composable
+private fun District(district: ZoneDistrict) {
+  val spacing = MicropolisTheme.spacing
+  Column(Modifier.padding(end = spacing.s, top = spacing.xs).testTag("query.district")) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Text(
+      district.heading(),
+      Modifier.padding(top = spacing.xs),
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      style = MicropolisTheme.type.caption,
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
+      district.levels().forEach {
+        Text("${it.label()}: ${it.value()}", style = MicropolisTheme.type.caption)
       }
     }
   }

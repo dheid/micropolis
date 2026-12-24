@@ -1,5 +1,8 @@
 package micropolisj.presentation.client.query;
 
+import static micropolisj.presentation.client.query.ZoneLevel.bad;
+import static micropolisj.presentation.client.query.ZoneLevel.good;
+
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +33,8 @@ import micropolisj.presentation.client.text.LocalizedBundle;
  *     where it did nothing else
  * @param route the tiles the trips of a zone drive now, from the road beside the zone to the one
  *     beside the destination; empty where the zone has none
+ * @param district the averages of the district of the place, {@link ZoneDistrict#NONE} where it has
+ *     none
  */
 public record ZoneAnswer(
     int x,
@@ -39,7 +44,8 @@ public record ZoneAnswer(
     List<ZoneExplanation> explanations,
     List<String> strengths,
     List<CityLocation> route,
-    String note) {
+    String note,
+    ZoneDistrict district) {
   private static final ResourceBundle STATUS_STRINGS =
       new LocalizedBundle("strings.StatusMessages");
 
@@ -67,7 +73,8 @@ public record ZoneAnswer(
         options.explanations() ? explanationsOf(zone) : List.of(),
         options.explanations() ? strengthsOf(zone) : List.of(),
         zone.getRoute(),
-        "");
+        "",
+        ZoneDistrict.NONE);
   }
 
   private static List<ZoneLevel> levelsOf(ZoneStatus zone) {
@@ -91,7 +98,20 @@ public record ZoneAnswer(
   /** This answer with the note that the query opened the evaluation. */
   public ZoneAnswer withEvaluationOpened() {
     return new ZoneAnswer(
-        x, y, title, levels, explanations, strengths, route, label("query.evaluation_opened"));
+        x,
+        y,
+        title,
+        levels,
+        explanations,
+        strengths,
+        route,
+        label("query.evaluation_opened"),
+        district);
+  }
+
+  /** This answer with the averages of the district of the place. */
+  public ZoneAnswer withDistrict(ZoneDistrict found) {
+    return new ZoneAnswer(x, y, title, levels, explanations, strengths, route, note, found);
   }
 
   /**
@@ -99,15 +119,11 @@ public record ZoneAnswer(
    * the causes with what to do about them and what is good about the place.
    */
   public String spoken() {
-    String spokenLevels =
-        levels.stream()
-            .map(level -> level.label() + ": " + level.value())
-            .collect(Collectors.joining(", "));
     String spokenCauses =
         explanations.stream()
             .map(explanation -> explanation.cause() + " " + explanation.action())
             .collect(Collectors.joining(" "));
-    String withLevels = title + ". " + spokenLevels + spokenRoute();
+    String withLevels = title + ". " + ZoneLevel.spoken(levels) + spokenRoute() + district.spoken();
     String remarks =
         Stream.concat(Stream.of(spokenCauses), strengths.stream())
             .filter(remark -> !remark.isEmpty())
@@ -139,17 +155,6 @@ public record ZoneAnswer(
         .toList();
   }
 
-  /** A measure whose higher levels are welcome, as density and growth are. */
-  private static ZoneLevel good(String labelKey, int status) {
-    return new ZoneLevel(
-        label(labelKey), words(status), step(status), /* worseWhenHigher= */ false);
-  }
-
-  /** A measure whose higher levels are bad news, as crime and pollution are. */
-  private static ZoneLevel bad(String labelKey, int status) {
-    return new ZoneLevel(label(labelKey), words(status), step(status), /* worseWhenHigher= */ true);
-  }
-
   /** The visits are numbered from 1, apart from the levels of the classic query. */
   private static ZoneLevel visits(int level) {
     return new ZoneLevel(
@@ -171,14 +176,5 @@ public record ZoneAnswer(
 
   private static String label(String key) {
     return GuiStrings.STRINGS.getString(key);
-  }
-
-  private static String words(int status) {
-    return STATUS_STRINGS.getString("status." + status);
-  }
-
-  // the levels of all measures are numbered on, four for each: 1-4 density, 5-8 value and so on
-  private static int step(int status) {
-    return (status - 1) % ZoneLevel.STEPS + 1;
   }
 }

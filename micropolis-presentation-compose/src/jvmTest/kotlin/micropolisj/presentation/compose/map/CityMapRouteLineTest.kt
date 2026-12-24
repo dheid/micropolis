@@ -15,6 +15,7 @@ import java.util.Random
 import micropolisj.foundation.map.CityLocation
 import micropolisj.gameplay.City
 import micropolisj.presentation.client.query.ZoneAnswer
+import micropolisj.presentation.client.query.ZoneDistrict
 import micropolisj.presentation.compose.LocalGuiLocale
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -28,7 +29,7 @@ private const val ROUTE_LAST = 24
 @OptIn(ExperimentalTestApi::class)
 class CityMapRouteLineTest {
   private fun answerWith(route: List<CityLocation>) =
-    ZoneAnswer(1, 1, "Residential", listOf(), listOf(), listOf(), route, "")
+    ZoneAnswer(1, 1, "Residential", listOf(), listOf(), listOf(), route, "", ZoneDistrict.NONE)
 
   private fun row(): List<CityLocation> =
     (ROUTE_FIRST..ROUTE_LAST).map { CityLocation(it, ROUTE_ROW) }

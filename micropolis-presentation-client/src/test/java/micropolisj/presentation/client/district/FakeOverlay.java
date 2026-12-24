@@ -4,9 +4,9 @@ import java.util.function.IntBinaryOperator;
 import micropolisj.foundation.view.OverlayView;
 
 /** An overlay with one section for every tile, whose values a test gives as a function. */
-record FakeOverlay(IntBinaryOperator values) implements OverlayView {
+public record FakeOverlay(IntBinaryOperator values) implements OverlayView {
 
-  static FakeOverlay constant(int value) {
+  public static FakeOverlay constant(int value) {
     return new FakeOverlay((xpos, ypos) -> value);
   }
 
