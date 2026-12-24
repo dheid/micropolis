@@ -111,6 +111,14 @@ test('links the changelog for a version whose release was never published', () =
   );
 });
 
+test('links the changelog for 3.9.0, whose release stayed a draft', () => {
+  const changelog = '## [3.9.0](https://github.com/o/r/compare/v3.8.0...v3.9.0) (2026-12-24)';
+  assert.equal(
+    newsArchive('3.9.1', changelog, [{ version: '3.9.0', title: 'Draft', points: [POINT] }])[0].notes.href,
+    'https://github.com/dheid/micropolis/blob/main/CHANGELOG.md#390-2026-12-24',
+  );
+});
+
 test('links nothing for an unpublished release that the changelog does not name', () => {
   assert.equal(newsArchive('3.2.0', '', [{ version: '3.2.0', title: 'Draft', points: [POINT] }])[0].notes, undefined);
 });
