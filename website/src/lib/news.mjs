@@ -13,8 +13,8 @@ export function latestNews(releasedVersion, news = NEWS) {
   return news.find((entry) => entry.points.length > 0 && isAtMost(entry.version, releasedVersion));
 }
 
-/** The releases that stayed a draft on GitHub, which have no page there. */
-const UNPUBLISHED = ['3.2.0'];
+/** The releases that stayed a draft on GitHub, whose page there shows only the tag, without notes. */
+const UNPUBLISHED = ['3.2.0', '3.9.0'];
 
 /** The day of each release as the changelog names it, by version. */
 function releaseDates(changelog) {
