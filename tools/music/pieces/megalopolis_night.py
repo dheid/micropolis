@@ -1,277 +1,253 @@
-"""The megalopolis at night "Dark Fiber": D major and B minor, 88 BPM, 100 bars.
+"""The megalopolis at night "Last Mile": D major and F major, 76 BPM, 84 bars.
 
-Calm IDM electronica. Dark fiber is a cable in the ground that carries no light yet.
-Tonight it does: a message of seventeen notes is the slow song of a voice, and at the
-same time it runs through two lines of glass, one note every eighth in one of them and
-every dotted eighth in the other, so that the two drift apart and meet again. Bars
-from 1:
+A quiet storm, the slow and warm soul that late radio plays. The last mile is the way
+from the big line to one's own door, and the hardest one to build. The lines of the alto
+saxophone are the way home: each of them begins high and sinks, and the electric piano
+answers from a window. Bars from 1:
 
-- 1-8 opening: the hum of a transformer, the first notes of the message on the glass
-- 9-16 the message as a song of the voice, the line of dotted eighths starts above it
-- 17-24 the song goes on, a soft beat gets in
-- 25-32 both lines alone over a bass that stays on A
-- 33-40 the glass sings the message over other chords, the voice below it
-- 41-48 the voice goes on, the lines are slower than before
-- 49-56 B minor: a new melody of the voice, the beat at half speed
-- 57-64 the glass takes it over, no line runs
-- 65-76 in the cable duct: the hum again, single notes, no beat and no bass
-- 77-92 the message for the last time, in two voices, with both lines
-- 93-100 end: the lines stop one after the other, the message is delivered
+- 1-8 opening: the electric piano alone, from bar 5 the fretless bass
+- 9-16 the theme on the saxophone, the brushes begin to stir
+- 17-24 the theme with another end, the strings below it
+- 25-32 a second melody of the electric piano
+- 33-40 F major: chords go down step by step, the strings sing, the saxophone answers
+- 41-48 no drums and no bass: the electric piano alone at a red light
+- 49-56 the theme on the electric piano over other chords, the saxophone in its rests
+- 57-64 the way down in F major again, now on the saxophone
+- 65-72 the last theme, saxophone and electric piano in two voices over the strings
+- 73-84 end: two last calls, the players go in one after another, the lamp stays on
 
-The leitmotif, in D major D E F# A, hidden: divided in bars 71-72, two notes low on the
-voice and two high on the glass (disguise 8), and backwards and slowly, A F# E D, on
-the voice in bars 93-94 (6).
+The leitmotif, in D major D E F# A, hidden: divided in bars 43-44, two notes low and two
+high on the electric piano (disguise 8), one note in each bar of the strings in bars
+65-68 (2) and backwards, A F# E D, in the strings in bars 73-76 (6).
 """
 
-from typing import NamedTuple
-
-from arrange import Band, Fills, Hit, Patterns, drums
-from palette import BASS, GLASS, HUM, VOICE, echo
-from score import BEATS, Instrument, Score, Stroke, Touch, melody, pitch
+from arrange import LEADING, Band, Fills, Hit, Patterns, drums
+from bending import Saxophone, slide_bass
+from fm import Envelope, FmVoice, Operator
+from palette import echo, sampled
+from score import BEATS, Instrument, Score, Stroke, Touch, pitch
 from studio import Mix, Track
 
-TITLE = "Dark Fiber"
-TEMPO = 88
-SLOWEST = 66  # beats per minute at the very end
+TITLE = "Last Mile"
+TEMPO = 76
+SLOWEST = 58  # beats per minute at the very end
 SLOWING = 4  # bars at the end, in which the tempo falls
-DRUM_MACHINE = 25
-KEYS = {"kick": 36, "rim": 37, "snare": 38, "hat": 42}
+SWING = 0.06
+ELECTRIC_PIANO, FRETLESS_BASS, SLOW_STRINGS, ALTO, BRUSHES = 4, 35, 49, 65, 40
+KEYS = {"kick": 36, "rim": 37, "tap": 38, "swirl": 40}
 
 FORM = [
-    ("opening", "Gadd6|Gadd6|Em7|Gadd6|Gmaj9|Em9|Gmaj9|A9sus"),
-    ("theme", "Dadd6|Dadd6/F#|Gmaj9|F#m7|Gmaj9|Bm7|Em9|Dadd6"),
-    ("theme goes on", "Bm7|Cmaj9|Gmaj9/B|F#m7|Em9|Gm6|Dmaj9/F#|A9sus"),
-    ("lines", "Dadd6/A|Bm7/A|Gmaj9/A|Em9/A|Dadd6/A|Cmaj9/A|Gmaj9/A|A9sus"),
-    ("glass", "Bm7|Gmaj9|Em7|D9/F#|Gmaj9|Dadd6/F#|Bm7|Bbmaj9"),
-    ("voice", "Gmaj9|Cmaj9/E|Em7|Bm7|A9sus|Gm6/Bb|Dmaj9/A|A9sus"),
-    ("middle", "Bm9|Gmaj9/B|Em9/B|F#m7|Dmaj9|C#m7b5|Bm7 Em7|F#7"),
-    ("middle goes on", "Gmaj9|F#m7|Em9|Dmaj9|Cmaj9|Bm7|Em9|A9sus"),
-    (
-        "duct",
-        "Gadd6|Gadd6|Em7|Em7|Cmaj9/G|Cmaj9/G|Gmaj9|Gmaj9|Em9|Gm6|Dadd6/A|A9sus",
-    ),
-    ("last", "Dadd6|Dadd6/F#|Gadd6|F#m7|Gadd6|Bm7|Em7|Dadd6"),
-    ("last goes on", "Bm7|Cadd6|Gmaj9/B|F#m7|Em7|Gm6|Dmaj9/F#|A9sus"),
-    ("end", "Dadd6/F#|Gmaj9|Em9|Gm6|Gadd6|Em7|A9sus|Dsus"),
+    ("opening", "Em7|A9sus|Em7|A9sus|Gmaj9|F#m7|Em7|A9sus"),
+    ("theme", "Dmaj9|Bm7|Gmaj9|A9sus|F#m7|Bm7|Em7|A9sus"),
+    ("theme again", "Dmaj9|Bm7|Gmaj9|C9|F#m7|B7b9|Em9|A9sus"),
+    ("strain", "Gmaj9|F#m7|Em7|A9sus|Gmaj9|F#m7 B7b9|Em9|A9sus"),
+    ("way down", "Fmaj9|Em7|Dm9|Cmaj9|Bbmaj9|Am7|Gm9|A9sus"),
+    ("red light", "Bm9|Bm9|Gmaj9|Gmaj9|Em9|Em9|A9sus|A9sus"),
+    ("window", "Gmaj9|Em9|Bm9|Cadd6|Dmaj9|Bm7|Em7|A9sus"),
+    ("way down again", "Fmaj9|Em7|Dm7|Cmaj9|Bbmaj9|Am7|Gm9|A9sus"),
+    ("last", "Dadd6|Em7|Gmaj9|A9sus|F#m7|B7b9|Em9|A9sus"),
+    ("end", "Gmaj9|F#m7|Em7|A9sus|Gmaj9|F#m7|Em7|A9sus|Gadd6|Em7|A9sus|Dsus"),
 ]
 
 # Melodies, one bar between two |, see score.melody()
-MESSAGE = """\
-D4 1 A4 3|F#4 2 E4 2|B3 1 F#4 2 E4 1|A3 3 r 1
-D4 1 B4 2 A4 1|F#4 3 D4 1|E4 2 F#4 1 B3 1|D4 3 r 1"""
-GOES_ON = """\
-F#4 1 B4 2 A4 1|E4 3 D4 1|G4 1 B4 1 A4 2|F#4 3 r 1
-E4 1 A4 2 G4 1|D4 3 E4 1|F#4 2 E4 1 C#4 1|B3 3 r 1"""
 OPENING = """\
-D5 1 A4 3|r 4|r 2 D5 1 B4 1|r 4
-D5 1 A5 3|F#5 2 E5 2|r 4|r 4"""
-GLASS_SINGS = """\
-D5 1 A5 3|F#5 2 E5 2|B4 1 F#5 2 E5 1|A4 3 r 1
-D5 1 B5 2 A5 1|F#5 3 D5 1|E5 2 F#5 1 B4 1|D5 3 r 1"""
-VOICE_BELOW = """\
-F#4 3 r 1|D4 2 B3 2|G4 3 r 1|F#4 2 C4 2
-B3 3 r 1|A3 2 D4 2|F#4 3 r 1|F4 3 r 1"""
-GLASS_ANSWERS = """\
-r 4|r 2 G5 1 E5 1|r 4|r 1 D5 1 F#5 2
-r 4|r 2 D5 1 Bb4 1|r 4|r 1 D5 1 G5 2"""
-MIDDLE = """\
-B3 1 D4 1 F#4 2|G4 1.5 F#4 .5 D4 2|E4 1 G4 1 B4 2|A4 1 F#4 1 C#4 2
-D4 1 F#4 1 A4 2|G4 1.5 E4 .5 C#4 2|F#4 1 D4 1 B3 1 G3 1|A#3 3 r 1"""
-MIDDLE_GLASS = """\
-D5 2 B4 1 A4 1|C#5 3 A4 1|G4 1 B4 1 F#5 2|E5 3 r 1
-D5 1 B4 1 G4 1 E4 1|F#4 3 A4 1|B4 1 D5 1 G5 2|E5 3 r 1"""
-MIDDLE_BELOW = """\
-r 4|E4 2 C#4 2|r 4|r 2 A3 1 C#4 1
-r 4|D4 2 B3 2|r 4|r 2 E4 1 D4 1"""
-DUCT = """\
-r 4|r 1 B3 1 D4 2|r 4|r 1 G3 1 B3 2
-r 4|r 1 E4 1 D4 2|D3 1 E3 3|r 4
-r 4|r 1 D4 1 Bb3 2|A3 3 r 1|r 4"""
-DUCT_GLASS = """\
-D5 3 r 1|r 4|B4 3 r 1|r 4
-E5 3 r 1|r 4|r 4|F#5 1 A5 3
-r 1 G5 1 E5 2|r 4|r 1 F#5 1 E5 2|r 4"""
+r 1 E5 2 A4 .5 r .5|B4 1.5 G4 .5 D4 1 r 1
+r 1 D5 2 G4 .5 r .5|A4 1.5 E4 .5 D4 1 r 1
+r 1 D5 .5 F#5 .5 A5 1.5 r .5|r .5 E5 .5 C#5 .5 A4 2 r .5
+r 1 G4 .5 B4 .5 D5 1 F#5 .5 r .5|E5 1.5 D5 .5 B4 1 r 1"""
+THEME = """\
+C#5 2 A4 .5 F#4 .5 r 1|r 1 D4 .5 E4 .5 A4 1.5 r .5
+B4 2 F#4 .5 D4 .5 r 1|r 1 B3 .5 D4 .5 G4 1 E4 .5 r .5
+A4 1.5 C#5 .5 E4 1 r 1|r 1 F#4 .5 A4 .5 D4 1.5 r .5
+G4 1 F#4 .5 E4 .5 B4 1.5 r .5|A4 .5 G4 .5 E4 .5 D4 1.5 r 1"""
+ANSWERS = """\
+r 3 F#5 .5 E5 .5|D5 .5 r 3.5|r 3 D5 .5 B4 .5|A4 .5 r 3.5
+r 3 E5 .5 C#5 .5|A4 .5 r 3.5|r 4|r 3 B4 .25 D5 .25 E5 .5"""
+THEME_AGAIN = """\
+C#5 1.5 B4 .5 A4 .5 F#4 .5 r 1|r 1 D4 .5 E4 .5 F#4 .5 A4 1 r .5
+B4 2 A4 .5 D4 .5 r 1|r 1 Bb4 .5 G4 .5 E4 1.5 r .5
+A4 1 C#5 1 B4 .5 A4 .5 r 1|r 1 F#4 .5 A4 .5 C5 1 B4 .5 r .5
+G4 1.5 F#4 .5 E4 .5 D4 .5 r 1|r .5 B3 .5 E4 .5 G4 .5 A4 1 r 1"""
+ANSWERS_AGAIN = """\
+r 3 A4 .5 C#5 .5|E5 .5 r 3.5|r 3 F#5 .5 D5 .5|C5 .5 r 3.5
+r 3 E5 .5 A5 .5|F#5 .5 r 3.5|r 3 G5 .5 F#5 .5|D5 .5 r 2.5 G4 .25 A4 .25 B4 .5"""
+STRAIN = """\
+B4 .5 D5 .5 F#5 1.5 A5 .5 F#5 .5 r .5|E5 1 C#5 .5 A4 1.5 r 1
+G4 .5 B4 .5 D5 1 F#5 .5 E5 .5 D5 .5 r .5|B4 1.5 A4 .5 G4 1 r 1
+r .5 D5 .5 F#5 .5 A5 .5 B5 1 A5 .5 r .5
+F#5 .75 E5 .25 C#5 .5 r .5 D#5 .75 C5 .25 A4 .5 r .5
+B4 .5 D5 .5 G5 1 F#5 .5 E5 .5 r 1|D5 .5 E5 .5 B4 2 r 1"""
+DOWN = """\
+A4 3 C5 1|B4 3 r 1|F4 2 A4 2|G4 3 r 1
+D5 3 C5 1|E4 2 G4 1 r 1|Bb4 2 A4 1 F4 1|G4 3 r 1"""
+DOWN_ANSWERS = """\
+r 4|r 1.5 G4 .5 E4 .5 D4 .5 r 1|r 4|r 1.5 E4 .5 D4 .5 B3 .5 r 1
+r 4|r 1.5 C4 .5 E4 .5 A3 .5 r 1|r 4|r 1 A3 .5 B3 .5 E4 1 r 1"""
+RED_LIGHT = """\
+r 1 F#5 1 D5 .5 C#5 .5 r 1|B4 2 r 2|D3 1 E3 1 r 2|r 1 F#5 1 A5 1 r 1
+r 1 G5 1 F#5 .5 D5 .5 r 1|B4 2 r 2|r 1 E5 .5 D5 .5 B4 1 r 1|A4 1 G4 .5 E4 1.5 r 1"""
+OBBLIGATO = """\
+r 4|r 2.5 B3 .5 D4 .5 E4 .5|F#4 1 r 3|r 3 C5 .5 B4 .5
+A4 .5 r 3.5|r 3 D4 .5 F#4 .5|r 4|r 2.5 E4 .5 G4 .5 A4 .5"""
+DOWN_AGAIN = """\
+C5 1.5 A4 .5 G4 1 r 1|B4 1 G4 .5 E4 1.5 r 1
+A4 1.5 F4 .5 E4 1 r 1|G4 1 E4 .5 D4 1.5 r 1
+r .5 D4 .5 F4 .5 A4 .5 C5 1 r 1|C5 .5 B4 .5 G4 1 E4 1 r 1
+Bb4 1 A4 .5 F4 .5 D4 1 r 1|r .5 B3 .5 D4 .5 E4 .5 G4 1 r 1"""
+LAST = """\
+C#5 1.5 B4 .5 A4 .5 F#4 .5 r 1|r 1 D4 .5 E4 .5 G4 .5 B4 1 r .5
+B4 1.5 A4 .5 F#4 .5 D4 .5 r 1|r .5 B3 .5 D4 .5 E4 .5 G4 1.5 r .5
+A4 1 C#5 1.5 A4 .5 r 1|C5 1 B4 .5 A4 .5 F#4 1 r 1
+G4 1 B4 1 A4 .5 G4 .5 r 1|E4 .5 G4 .5 D4 2 r 1"""
 SECOND_VOICE = """\
-B3 1 F#4 3|D4 2 B3 2|G3 1 D4 2 B3 1|F#3 3 r 1
-B3 1 G4 2 F#4 1|D4 3 B3 1|G3 2 D4 1 G3 1|A3 3 r 1"""
-SECOND_GOES_ON = """\
-D4 1 F#4 2 F#4 1|C4 3 G3 1|D4 1 G4 1 F#4 2|C#4 3 r 1
-B3 1 E4 2 D4 1|Bb3 3 Bb3 1|A3 3 r 1|G3 3 r 1"""
+r 2.5 D5 .5 F#5 .5 E5 .5|D5 .5 r 2.5 D5 .5 G5 .5|F#5 .5 r 2 A5 .5 F#5 .5 D5 .5
+E5 1 r 3|r 2.5 E5 .5 A5 .5 F#5 .5|D#5 .5 r 2.5 C5 .5 D#5 .5
+E5 .5 r 2 F#5 .5 G5 .5 F#5 .5|D5 .5 r 2 B4 .5 E5 .5 r .5"""
 END = """\
-A4 2 F#4 2|E4 2 D4 2|r 4|r 1 E4 1 D4 1 Bb3 1
-B3 3 r 1|r 4|r 4|r 4"""
-END_GLASS = """\
-r 4|r 4|r 1 D5 1 A5 2|r 4
-r 4|r 1 D5 1 A4 2|r 4|r 4"""
+B4 2 A4 .5 F#4 .5 r 1|r 4|G4 2 F#4 .5 D4 .5 r 1|r 4
+r 4|r 4|r 1 B3 .5 D4 .5 G4 1 E4 .5 r .5|D4 2.5 r 1.5|r 4|r 4|r 4|r 4"""
+END_PIANO = """\
+r 3 F#5 .5 E5 .5|C#5 1.5 A4 .5 r 2|r 3 D5 .5 B4 .5|A4 1.5 E4 .5 r 2
+r 1 D5 .5 F#5 .5 A5 1 r 1|r .5 E5 .5 C#5 .5 A4 1.5 r 1|r 4|r 1.5 B4 .5 D5 .5 E5 .5 r 1
+r 1 E5 2 A4 .5 r .5|B4 1.5 G4 .5 D4 1 r 1|r 1 D5 2 G4 .5 r .5|r 4"""
+# The long notes that the chords make way for
 LEADS = {
     "opening": OPENING,
-    "theme": MESSAGE,
-    "theme goes on": GOES_ON,
-    "glass": GLASS_SINGS,
-    "voice": GOES_ON,
-    "middle": MIDDLE,
-    "middle goes on": MIDDLE_GLASS,
-    "duct": DUCT,
-    "last": MESSAGE,
-    "last goes on": GOES_ON,
-    "end": END,
+    "theme": THEME,
+    "theme again": THEME_AGAIN,
+    "strain": STRAIN,
+    "way down": DOWN,
+    "red light": RED_LIGHT,
+    "window": THEME,
+    "way down again": DOWN_AGAIN,
+    "last": LAST,
+    "end": END_PIANO,
 }
 
-SUNG = Touch(1, 2, 0, 0.01)
-RINGING = Touch(1.3, 2, 0, 0.008)
-# Who plays what: part, section, melody, velocity, touch
-PLAYED = [
-    ("glass", "opening", OPENING, 66, RINGING),
-    ("voice", "theme", MESSAGE, 66, SUNG),
-    ("voice", "theme goes on", GOES_ON, 71, SUNG),
-    ("glass", "glass", GLASS_SINGS, 78, RINGING),
-    ("second voice", "glass", VOICE_BELOW, 66, SUNG),
-    ("voice", "voice", GOES_ON, 74, SUNG),
-    ("glass", "voice", GLASS_ANSWERS, 64, RINGING),
-    ("voice", "middle", MIDDLE, 74, SUNG),
-    ("glass", "middle goes on", MIDDLE_GLASS, 78, RINGING),
-    ("second voice", "middle goes on", MIDDLE_BELOW, 66, SUNG),
-    ("voice", "duct", DUCT, 68, SUNG),
-    ("glass", "duct", DUCT_GLASS, 62, RINGING),
-    ("voice", "last", MESSAGE, 82, SUNG),
-    ("second voice", "last", SECOND_VOICE, 72, SUNG),
-    ("voice", "last goes on", GOES_ON, 84, SUNG),
-    ("second voice", "last goes on", SECOND_GOES_ON, 74, SUNG),
-    ("voice", "end", END, 72, SUNG),
-    ("glass", "end", END_GLASS, 58, RINGING),
+# The saxophone: section, melody, velocity, phrases that fall
+SUNG: list[tuple[str, str, float, tuple[int, ...]]] = [
+    ("theme", THEME, 54, ()),
+    ("theme again", THEME_AGAIN, 55, (3,)),
+    ("way down", DOWN_ANSWERS, 51, ()),
+    ("window", OBBLIGATO, 51, ()),
+    ("way down again", DOWN_AGAIN, 56, ()),
+    ("last", LAST, 57, ()),
+    ("end", END, 50, ()),
 ]
+# The electric piano: section, melody, velocity
+STRUCK = [
+    ("opening", OPENING, 58),
+    ("theme", ANSWERS, 54),
+    ("theme again", ANSWERS_AGAIN, 55),
+    ("strain", STRAIN, 63),
+    ("red light", RED_LIGHT, 58),
+    ("window", THEME, 64),
+    ("last", SECOND_VOICE, 57),
+    ("end", END_PIANO, 55),
+]
+BOWED = Touch(1.02, 2, -0.15, 0.01)
+GENTLE = Touch(1.05, 2, 0, 0.008)
+SHADOW = Touch(1, 2, 0.02)  # struck with the saxophone, whose tone it carries
 
-
-class Line(NamedTuple):
-    """A data line: it sends a message again and again at a speed of its own."""
-
-    part: str
-    message: str
-    step: float  # beats between two notes
-    velocity: float
-    first: int = 0  # the bars of the section in which it runs
-    end: int = 99
-
-
-FAST, SLOW, SLOWER = 0.5, 0.75, 1.25  # beats
-LINES: dict[str, list[Line]] = {
-    "opening": [Line("slow line", MESSAGE, SLOWER, 48, first=6)],
-    "theme": [Line("slow line", MESSAGE, SLOW, 58)],
-    "theme goes on": [Line("slow line", MESSAGE, SLOW, 60)],
-    "lines": [
-        Line("slow line", MESSAGE, SLOW, 74),
-        Line("fast line", MESSAGE, FAST, 72, first=2),
-    ],
-    "glass": [Line("slow line", MESSAGE, SLOWER, 54)],
-    "voice": [
-        Line("slow line", MESSAGE, SLOWER, 58),
-        Line("fast line", MESSAGE, SLOW, 52, first=4),
-    ],
-    "middle": [Line("slow line", MIDDLE, SLOW, 54, first=4)],
-    "last": [
-        Line("slow line", MESSAGE, SLOW, 62),
-        Line("fast line", MESSAGE, FAST, 54, first=4),
-    ],
-    "last goes on": [
-        Line("slow line", MESSAGE, SLOW, 64),
-        Line("fast line", MESSAGE, FAST, 58),
-    ],
-    "end": [Line("slow line", MESSAGE, SLOWER, 50, end=3)],
+Rhythm = list[Hit]
+FLOATING: list[Rhythm] = [
+    [Hit(0, 1.3, 58), Hit(1.5, 2.3, 54)],
+    [Hit(0, 2.3, 58), Hit(2.5, 1.3, 53)],
+]
+OFF: list[Rhythm] = [
+    [Hit(0, 0.7, 58), Hit(1.5, 0.9, 54), Hit(3.5, 0.45, 50)],
+    [Hit(0.5, 0.9, 54), Hit(2, 1.7, 56)],
+]
+HELD: list[Rhythm] = [[Hit(0, 1.95, 54), Hit(2, 1.9, 51)]]
+CHORDS: dict[str, list[Rhythm]] = {
+    "opening": HELD,
+    "theme": FLOATING,
+    "theme again": OFF,
+    "strain": FLOATING[::-1],
+    "way down": OFF,
+    "red light": [[Hit(0, 3.9, 50)]],
+    "window": OFF[::-1],
+    "way down again": FLOATING,
+    "last": OFF,
+    "end": [*FLOATING * 2, *HELD * 7, []],
 }
-START_OF_MESSAGE = 10  # how much louder its first note is
-OCTAVE = 12
-SEMITONE = (1, 11)  # up or down, within an octave
-
-# How loud the voices hold the chords
-HELD = {
-    "theme": 52,
-    "theme goes on": 56,
-    "lines": 56,
-    "glass": 58,
-    "voice": 58,
-    "middle": 60,
-    "middle goes on": 62,
-    "duct": 50,
-    "last": 66,
-    "last goes on": 70,
-    "end": 54,
-}
-HELD_AT_FIRST = 4  # bar of the opening in which the chords begin
-LOWEST_CHORD, LOWEST_BASS = 52, 33
-HUMMING = (("opening", 0, 5), ("duct", 0, 4), ("duct", 6, 2), ("end", 4, 1))
+LAYERS = {"theme again", "strain", "window", "way down again"}  # with held strings
+CHORDS_LOWEST, STRINGS_LOWEST = 52, 55
+# The leitmotif in the strings: section, the note of each bar
+HIDDEN = {"last": ("D4", "E4", "F#4", "A4"), "end": ("A4", "F#4", "E4", "D4")}
 
 # The bass: a rhythm and, for each stroke, the semitones above the root
-Figure = tuple[list[Hit], list[int]]
-LONG: Figure = ([Hit(0, 3.6, 84)], [0])
-SPOKEN: Figure = ([Hit(0, 1.6, 86), Hit(2.75, 1, 70)], [0, 0])
-MOVING: Figure = ([Hit(0, 1.1, 86), Hit(1.75, 0.4, 66), Hit(2.5, 1.2, 74)], [0, 12, 7])
+Figure = tuple[Rhythm, list[int]]
+LAZY: list[Figure] = [
+    ([Hit(0, 1.4, 80), Hit(1.5, 0.45, 66), Hit(2.5, 1.3, 74)], [0, 0, 7]),
+    ([Hit(0, 1.9, 80), Hit(2.5, 0.9, 72), Hit(3.5, 0.45, 68)], [0, 7, LEADING]),
+]
+WALK: list[Figure] = [
+    (
+        [Hit(0, 1.4, 82), Hit(1.5, 0.45, 66), Hit(2, 0.9, 74), Hit(3.5, 0.45, 68)],
+        [0, 7, 12, LEADING],
+    ),
+    (
+        [Hit(0, 0.9, 82), Hit(1.5, 0.9, 70), Hit(2.5, 0.9, 74), Hit(3.5, 0.45, 68)],
+        [0, 7, 0, LEADING],
+    ),
+]
+LONG: Figure = ([Hit(0, 3.7, 72)], [0])
+NONE: Figure = ([], [])
+TWO: Figure = ([Hit(0, 1.8, 80), Hit(2, 1.4, 76), Hit(3.5, 0.45, 66)], [0, 0, LEADING])
 BASSES: dict[str, list[Figure]] = {
-    "theme": [LONG],
-    "theme goes on": [SPOKEN, MOVING],
-    "lines": [MOVING, SPOKEN],
-    "glass": [SPOKEN, MOVING],
-    "voice": [MOVING, SPOKEN],
-    "middle": [LONG],
-    "middle goes on": [LONG, SPOKEN],
-    "last": [SPOKEN, MOVING],
-    "last goes on": [MOVING],
-    "end": [LONG, LONG, LONG, LONG, *[([], [])] * 4],
+    "opening": [NONE, NONE, NONE, NONE, LONG, LONG, LONG, LAZY[1]],
+    "theme": LAZY,
+    "theme again": WALK,
+    "strain": [LAZY[0], LAZY[1], LAZY[0], LAZY[1], WALK[0], TWO, *LAZY],
+    "way down": LAZY[::-1],
+    "window": [LAZY[0], WALK[0]],
+    "way down again": WALK[::-1],
+    "last": WALK,
+    "end": [*LAZY * 2, LONG, LONG, LONG, LONG, *[NONE] * 4],
 }
+LOWEST_BASS = 31
+SLIDES = 2  # every second long note of the bass slides
 
-# Drums in sixteenths, see score.steps(): no two bars in a row are the same
+# Drums in sixteenths, see score.steps()
+STIRRING = {
+    "swirl": ["o.......o......."],
+    "kick": ["o.........g.....", "o.....g...o....."],
+    "tap": ["....g.......g..."],
+}
+SLOW_BEAT = {
+    "swirl": ["o.......o......."],
+    "kick": ["x.........o.....", "x.....g...o....."],
+    "tap": ["....o..g....o...", "....o.......o..g"],
+    "rim": ["..............g.", "......g........."],
+}
 DRUMS: Patterns = {
-    "theme goes on": {
-        "kick": ["x.........o.....", "x......o........"],
-        "rim": ["........o.......", "........o....g.."],
-        "hat": ["..o...g...o.....", "..o...o...ggg..."],
-    },
-    "lines": {
-        "kick": ["x.....o.........", "x.........o..o.."],
-        "rim": ["....g...o.......", "........o.....gg"],
-        "hat": ["..o..g..o..g..o.", "..g.o...g.ggo..."],
-    },
-    "glass": {
-        "kick": ["x......o..o.....", "x.........o....."],
-        "snare": ["........o.......", "........o..g...."],
-        "hat": ["..o...o.g.o...o.", "..o..g..o.o.ggg."],
-    },
-    "voice": {
-        "kick": ["x......o..o.....", "x..o......o....."],
-        "snare": ["........o.....g.", "........o..g...."],
-        "hat": ["..o.g.o...o.g.o.", "..o...ggg.o...o."],
-    },
-    "middle": {
-        "kick": ["x...............", "x.........o....."],
-        "rim": ["........o......."],
-    },
-    "middle goes on": {
-        "kick": ["x.........o.....", "x..............."],
-        "rim": ["........o.......", "........o....g.."],
-        "hat": ["......o.......o."],
-    },
-    "last": {
-        "kick": ["x......o..o.....", "x.........o..o.."],
-        "snare": ["........o.......", "........o....g.."],
-        "hat": ["..o...o.g.o...o.", "..o..g..o.o.ggg."],
-    },
-    "last goes on": {
-        "kick": ["x......o..o.....", "x..o......o....."],
-        "snare": ["........o..g....", "........o.....g."],
-        "hat": ["..o.g.o...o.g.o.", "..ogg.o.g.o...o."],
-    },
+    "theme": STIRRING,
+    "theme again": SLOW_BEAT,
+    "strain": SLOW_BEAT | {"rim": ["....g.....g.....", "..g...........g."]},
+    "way down": STIRRING,
+    "window": STIRRING | {"rim": ["......g.......g."]},
+    "way down again": SLOW_BEAT,
+    "last": SLOW_BEAT | {"kick": ["x..g......o.....", "x.....g...o..g.."]},
 }
 FILLS: Fills = {
-    ("theme", 7): {"hat": "........g.g.ggg."},
-    ("theme goes on", 7): {"kick": "x...............", "hat": "..o...o........."},
-    ("lines", 7): {"kick": "x...............", "rim": "........o..g.gg."},
-    ("voice", 7): {"kick": "x...............", "hat": "", "snare": ""},
-    ("middle goes on", 6): {"kick": "o...............", "hat": ""},
-    ("middle goes on", 7): {"kick": "", "rim": "", "hat": ""},
-    ("last goes on", 7): {"kick": "x...............", "hat": "..o.g..........."},
-    ("end", 0): {"kick": "o...............", "hat": "..o.....g......."},
-    ("end", 1): {"kick": "o..............."},
+    ("theme", 7): {"tap": "....g.......g.go"},
+    ("theme again", 7): {"tap": "....o..g....o.go"},
+    ("strain", 7): {"tap": "....o.......g...", "rim": ""},
+    ("way down", 7): {
+        "tap": "....g...........",
+        "kick": "o...............",
+        "swirl": "o...............",
+    },
+    ("window", 7): {"tap": "....g.......g.go"},
+    ("way down again", 7): {"tap": "....o..g....o.go"},
+    ("last", 7): {"tap": "....o.......g...", "rim": ""},
+    **{
+        ("end", bar): {"swirl": "o.......o.......", "kick": "o..............."}
+        for bar in range(4)
+    },
+    ("end", 4): {"swirl": "o..............."},
 }
-LAST_CHORD = ("A2", "D3", "A3", "E4", "B4")
 
 
 def tempo(bar: float, bars: int) -> float:
@@ -282,123 +258,94 @@ def tempo(bar: float, bars: int) -> float:
 
 def compose() -> Score:
     """The notes of the piece."""
-    score = Score(FORM, tempo, 0, seed=17)
-    for part, section, text, velocity, touch in PLAYED:
-        score.line(part, score.sections[section], text, velocity, touch)
-    for section, lines in LINES.items():
-        for line in lines:
-            send(score, section, line)
-    for section, bar, bars in HUMMING:
-        beat = (score.sections[section] + bar) * BEATS
-        score.note("hum", Stroke(beat, bars * BEATS - 0.5, pitch("G2"), 80), 0)
+    score = Score(FORM, tempo, SWING, seed=2)
+    saxophone = Saxophone(score, "sax")
+    for section, text, velocity, falls in SUNG:
+        saxophone.play(score.sections[section], text, velocity, falls)
+        score.line("shadow", score.sections[section], text, velocity - 6, SHADOW)
+    for section, text, strength in STRUCK:
+        score.line("piano", score.sections[section], text, strength, GENTLE)
+        score.line("tines", score.sections[section], text, strength, GENTLE)
+    score.line("strings", score.sections["way down"], DOWN, 72, BOWED)
+    for section, names in HIDDEN.items():
+        for number, name in enumerate(names):
+            beat = (score.sections[section] + number) * BEATS
+            score.note("strings", Stroke(beat, 3.95, pitch(name), 66), 0.01)
     accompany(score)
-    last = (len(score.bars) - 1) * BEATS
-    for name in LAST_CHORD:
-        score.note("voices", Stroke(last, 3.6, pitch(name), 56), 0.01)
-    score.note("glass", Stroke(last, 4, pitch("D5"), 58), 0.01)
+    for name in ("D3", "A3", "B3", "E4"):
+        stroke = Stroke((len(score.bars) - 1) * BEATS, 4.5, pitch(name), 52)
+        score.note("chords", stroke, 0.012)
+    slide_bass(score, "bass", SLIDES)
     drums(score, DRUMS, FILLS, KEYS)
     return score
 
 
-def send(score: Score, section: str, line: Line) -> None:
-    """The notes of a message at the speed of a line, an octave above the song.
-
-    A note that would rub against the chord gets lost on the way.
-    """
-    notes = [
-        pitch(name) + OCTAVE for _, _, name, _ in melody(line.message) if name != "r"
-    ]
-    first = score.sections[section]
-    bars = sum(score.section(bar) == section for bar in range(len(score.bars)))
-    beats = (min(bars, line.end) - line.first) * BEATS
-    for number in range(round(beats / line.step)):
-        place = number % len(notes)
-        at = line.first * BEATS + number * line.step
-        if _rubs(score, first * BEATS + at, notes[place]):
-            continue
-        velocity = line.velocity + (0 if place else START_OF_MESSAGE)
-        stroke = Stroke(first * BEATS + at, line.step * 0.9, notes[place], velocity)
-        score.note(line.part, stroke, 0.003)
-
-
-def _rubs(score: Score, beat: float, note: int) -> bool:
-    """Whether a note is a semitone away from a tone of its chord and not in it."""
-    bar, at = divmod(beat, BEATS)
-    tones = [tones for _, tones, start, _ in score.chords(int(bar)) if start <= at][-1]
-    return note % 12 not in tones and any(
-        (note - tone) % 12 in SEMITONE for tone in tones
-    )
-
-
 def accompany(score: Score) -> None:
-    """The held chords of the voices and the bass."""
+    """The chords of the electric piano, the held strings and the bass."""
     band = Band(score, LEADS)
-    for bar in range(len(score.bars) - 1):
+    for bar in range(len(score.bars)):
         section = score.section(bar)
         number = bar - score.sections[section]
-        velocity = HELD.get(section, 44 if number >= HELD_AT_FIRST else 0)
-        if velocity:
-            hold = [Hit(at, 3.9, velocity) for _, _, at, _ in score.chords(bar)]
-            band.chords("voices", bar, hold, LOWEST_CHORD, 0.02)
+        rhythm = CHORDS[section][number % len(CHORDS[section])]
+        band.chords("chords", bar, rhythm, CHORDS_LOWEST, 0.02)
+        if section in LAYERS:
+            hold = [Hit(at, held - 0.05, 60) for *_, at, held in score.chords(bar)]
+            band.chords("layer", bar, hold, STRINGS_LOWEST, 0)
         if section in BASSES:
-            rhythm, above = BASSES[section][number % len(BASSES[section])]
-            band.bass(bar, rhythm, above, LOWEST_BASS)
+            line, above = BASSES[section][number % len(BASSES[section])]
+            band.bass(bar, line, above, LOWEST_BASS)
 
 
-def glass(level: float, pan: float, highest: float) -> Track:
-    """A line of glass and its echoes."""
-    ringing = echo(TEMPO, 0.45, 0.35)
+def brush(part: str, level: float, pan: float) -> Track:
+    """A drum of the kit that is played with brushes."""
+    sound = Instrument(part, BRUSHES, 110, 64, drums=True)
+    return Track(sound, level, room=0.2, low=40, high=6000, pan=pan)
+
+
+def electric(part: str, level: float, pan: float, room: float) -> Track:
+    """The electric piano, a track for each thing it does."""
+    sound = sampled(part, ELECTRIC_PIANO)
+    return Track(sound, level, room=room, low=100, pan=pan, chorus=0.003)
+
+
+def strings(part: str, level: float, high: float) -> Track:
+    """The strings behind everybody."""
     return Track(
-        SOFT_GLASS, level, room=0.4, low=250, high=highest, pan=pan, echo=ringing
+        sampled(part, SLOW_STRINGS), level, room=0.4, low=160, high=high, width=1.1
     )
 
 
-def drum(part: str, level: float, low: float, high: float) -> Track:
-    """A drum of the drum machine of the soundfont, far behind the others."""
-    sound = Instrument(part, DRUM_MACHINE, 110, 64, drums=True)
-    return Track(sound, level, room=0.3, low=low, high=high)
-
-
-SOFT_GLASS = GLASS._replace(bright=1.6, glow=0.45, decay=0.45)
-SONG = VOICE._replace(cutoff=1500)
+TINES = FmVoice(
+    Operator(1, 1, Envelope(0.003, 0.5, 0.2, 0.12)),
+    Operator(3, 1.4, Envelope(0.002, 0.3, 0.3, 0.12)),
+)
 MIX = Mix(
     tracks={
-        "voice": Track(SONG, -18.5, room=0.4, low=110, width=0.7),
-        "second voice": Track(VOICE, -22.5, room=0.4, low=110, pan=-0.12, width=0.8),
-        "glass": glass(-20, 0.08, 6000),
-        "slow line": glass(-26.5, -0.3, 4500),
-        "fast line": glass(-25.5, 0.3, 4500),
-        "voices": Track(
-            VOICE._replace(attack=0.5, release=0.7, spread=0.9),
-            -26,
-            room=0.5,
-            duck=0.15,
-            low=130,
+        "sax": Track(
+            sampled("sax", ALTO),
+            -18.5,
+            room=0.4,
+            low=120,
+            high=3200,
+            pan=0.06,
+            width=0.5,
+            echo=echo(TEMPO, 0.25, 0.14),
         ),
-        "hum": Track(HUM, -29, room=0.1, low=60),
-        "bass": Track(
-            BASS._replace(cutoff=300, sweep=1.2, attack=0.015, release=0.15),
-            -22,
-            duck=0.2,
-            low=35,
-            width=0.2,
+        "shadow": electric("shadow", -29, 0.06, 0.3),
+        "piano": electric("piano", -20.5, -0.12, 0.3)._replace(
+            echo=echo(TEMPO, 0.3, 0.18)
         ),
-        "kick": drum("kick", -24.5, 35, 2500),
-        "snare": drum("snare", -29, 150, 4000),
-        "rim": drum("rim", -30.5, 200, 3500),
-        "hat": drum("hat", -37.5, 1500, 6500)._replace(pan=0.18),
+        "tines": Track(TINES, -26, room=0.3, low=300, high=4500, pan=-0.12),
+        "chords": electric("chords", -24.5, -0.2, 0.25),
+        "strings": strings("strings", -22, 3000),
+        "layer": strings("layer", -28.5, 2400),
+        "bass": Track(sampled("bass", FRETLESS_BASS), -21.5, low=40, width=0.2),
+        "kick": brush("kick", -26, 0),
+        "tap": brush("tap", -32, 0.08),
+        "rim": brush("rim", -36, -0.15),
+        "swirl": brush("swirl", -34, 0.15),
     },
-    gains=(
-        (0, 3),
-        (7, 3),
-        (10, 0),
-        (64, 0),
-        (66, 1.5),
-        (75, 1.5),
-        (77, 0),
-        (96, 0),
-        (100, 0.5),
-    ),
-    room=2.6,
+    gains=((0, -0.5), (4, 0), (40, 0), (41, 1), (48, 0), (76, 0), (84, -2)),
+    room=2,
     ring=3.2,
 )

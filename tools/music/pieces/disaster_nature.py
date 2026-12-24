@@ -1,315 +1,371 @@
-"""The music for flood, tornado and quake "Return Period": A minor, 88 BPM, 56 bars.
+"""The music for flood, tornado and quake "Return Period": A minor, 144 BPM, 84 bars.
 
-A tone poem for low brass, which ends in G major. The return period is the number of
-years after which a flood comes again, and everything here comes in waves: the strings
-roll up and down in every bar, the sound swells and sinks with them, and nobody beats
-time. The tuba has the tune first: a long note, a climb, a fall. Bars from 1:
+A storm for orchestra. The return period is the number of years after which a flood
+comes again; here it is over in two minutes and never lets go. Everything gallops in
+triplets: the drums and the low piano run, the strings whirl up and down by semitones as
+the wind does, and over them the low brass has a tune in long, heavy notes that falls
+where one hopes that it rises. Bars from 1:
 
-- 1-4 opening: E and B alone, the call of a horn, thunder far away
-- 5-12 the theme on the tuba, with the cellos an octave above it
-- 13-20 the horn takes it into darker chords, the tuba goes against it
-- 21-28 the great wave: the bass falls by semitones while the horn climbs
-- 29-36 the eye of the storm: the waves stand still, the horn alone
-- 37-44 the last theme: horn, tuba and strings with a tune each, turning to G major
-- 45-52 relief: the strings sing the theme in G major, the waves are light
-- 53-56 end: the horn, and the water lies still
+- 1-4 the first gust: A and E alone, already in triplets, the drums roll in
+- 5-20 the storm: the theme of trombones and tuba, then with the horns above it
+- 21-28 the water rises: a semitone in each bar, the trumpets call
+- 29-44 the theme a fourth higher, the wind in contrary motion
+- 45-52 the eye: the wind holds its breath, far strokes, the triplets go on underneath
+- 53-60 the wall of the storm comes back, step by step, each stroke nearer
+- 61-76 the last theme, all brass, trumpets that answer, the fullest passage
+- 77-84 out: the last lightning, the wind falls, and the water stands still
 
-The leitmotif, in A minor A B C E: low and short on the tuba in bar 29 (disguise 7), and
-bright in G major, G A B D, on the horn in bars 53-54.
+The leitmotif, in A minor A B C E: low and short on the tuba in bar 47 (disguise 7), and
+bright in G major, G A B D, on the horn in bars 81-82.
 """
 
-from arrange import Band, Drum, Hit, beat, swell
+from arrange import Fills, Motor, Patterns, motors, swell
 from palette import sampled
-from score import BEATS, Score, Stroke, Touch, pitch
+from score import BEATS, Score, Stroke, Touch, octaves, pitch
 from studio import Mix, Track
+from synth import Boom, Crash, Riser, Snare, Sound, Timbre
 
 TITLE = "Return Period"
 SECONDS = (120, 180)
-TEMPO = 88
-SLOWEST = 66  # beats per minute at the very end
-SLOWING = 4  # bars at the end, in which the tempo falls
-TIMPANI, SLOW_STRINGS, TUBA, HORN = 47, 49, 58, 60  # programs
+TEMPO = 144
+SLOWEST = 96  # beats per minute at the very end
+PIANO, TREMOLO, FAST_STRINGS, TROMBONE, TUBA, HORN, BRASS = 0, 44, 48, 57, 58, 60, 61
+TIMPANI, TAIKO = 47, 116
 
+THEME_ROOTS = "Am|Am|G#m|G|F#|F|E|E"
+HIGHER_ROOTS = "Dm|Dm|C#m|C|B|Bb|A|A"
 FORM = [
-    ("opening", "A9sus|A9sus|A9sus|A9sus"),
-    ("tuba", "Am|Am/C|F|G#dim/E|C|G7|Am/E G#dim/E|Am"),
-    ("horn", "Am|Fmaj7|Dm|Bb|Gm|Dm/F|G#dim/E|Am"),
-    ("great wave", "Am|Fm/Ab|C/G|F#m7b5|F|Dm/F|G#dim/E|G#dim/E"),
-    ("eye", "Am|Am|Fmaj7|C/E|Dm7|Bb|E9sus|G#dim/E"),
-    ("last", "Am|Am/C|F|G#dim/E|C|G7|Am7|D7"),
-    ("relief", "G|G/B|Cadd6|D/F#|Em7|C|G/D D7|G"),
-    ("end", "Gadd6|Em7|Gadd6|Gadd6"),
+    ("gust", "Am|Am|Am|Am"),
+    ("storm", f"{THEME_ROOTS}|{THEME_ROOTS}"),
+    ("rising", "Am|Bbm|Bm|Cm|C#m|Dm|D#m|E"),
+    ("higher", f"{HIGHER_ROOTS}|{HIGHER_ROOTS}"),
+    ("eye", "Am|Am|Am|Am|Bbm|Bbm|Am|Am"),
+    ("wall", "Am|Am|Bbm|Bbm|Cm|C#m|D#m|E"),
+    ("last", f"{THEME_ROOTS}|{THEME_ROOTS}"),
+    ("out", "Am|G#m|Am|Am|Am|Gadd6|Em7|Gadd6"),
 ]
 
-# Melodies, one bar between two |, see score.melody()
-TUBA_THEME = """\
-A2 3 C3 1|E3 2 D3 1 C3 1|F3 3 E3 1|B2 3 r 1
-C3 3 E3 1|G3 2 F3 1 D3 1|E3 2 C3 1 G#2 1|A2 3 r 1"""
-CELLOS = """\
-A3 3 C4 1|E4 2 D4 1 C4 1|F4 3 E4 1|B3 3 r 1
-C4 3 E4 1|G4 2 F4 1 D4 1|E4 2 C4 1 G#3 1|A3 3 r 1"""
-HORN_ANSWERS = """\
-r 4|r 4|r 4|r 1 E4 1 G#4 1 B4 1
-r 4|r 4|r 4|r 1 E4 1 A4 1 B4 1"""
-HORN_THEME = """\
-A3 3 C4 1|E4 2 D4 1 C4 1|F4 3 A4 1|D4 3 r 1
-G4 3 F4 1|A4 2 F4 1 D4 1|E4 2 D4 1 B3 1|C4 3 r 1"""
-TUBA_AGAINST = """\
-r 4|r 2 A2 1 C3 1|D3 4|r 1 D3 1 F3 1 D3 1
-G2 4|r 1 F2 1 A2 1 D3 1|E3 3 D3 1|A2 3 r 1"""
-GREAT_WAVE = """\
-E4 1 A4 3|F4 1 Ab4 3|E4 1 G4 2 C5 1|A4 3 r 1
-A4 1 C5 3|A4 2 F4 1 D4 1|E4 1 G#4 3|B4 3 r 1"""
-TUBA_FALLS = """\
-A2 4|Ab2 4|G2 3 E3 1|F#2 1 A2 1 C3 1 E3 1
-F3 3 E3 1|F2 4|E2 4|r 1 B2 1 D3 1 E3 1"""
-SHORT_MOTIF = "A2 .5 r .5 B2 .5 r .5 C3 .5 r .5 E3 .5 r .5"
-EYE = """\
-r 4|r 2 E4 1 G4 1|E4 2 C4 1 A3 1|G3 3 r 1
-A3 1 C4 1 F4 2|D4 3 r 1|E4 2 D4 1 A3 1|B3 3 r 1"""
-LAST_HORN = """\
-A3 3 C4 1|E4 2 D4 1 C4 1|F4 3 E4 1|G#4 3 B4 1
-C5 3 G4 1|B4 2 A4 1 F4 1|E4 2 G4 1 A4 1|F#4 2 A4 2"""
-LAST_TUBA = """\
-A2 3 E3 1|C3 2 E3 1 A2 1|F2 3 A2 1|E3 3 D3 1
-C3 3 B2 1|G2 2 A2 1 B2 1|C3 2 A2 1 C3 1|D3 2 C3 2"""
-LAST_STRINGS = """\
-C5 4|C5 2 E5 2|A4 3 C5 1|D5 3 B4 1
-E5 4|D5 4|C5 2 E5 2|D5 2 F#5 2"""
-RELIEF = """\
-G4 3 B4 1|D5 2 C5 1 B4 1|E5 3 D5 1|A4 3 r 1
-B4 3 D5 1|E5 2 D5 1 C5 1|B4 2 A4 1 F#4 1|G4 3 r 1"""
-RELIEF_HORN = """\
-D4 4|G4 3 r 1|C4 2 E4 2|D4 1 F#4 1 A4 2
-G4 4|E4 2 G4 2|D4 2 C4 2|B3 3 r 1"""
-LEADS = {
-    "tuba": CELLOS,
-    "horn": HORN_THEME,
-    "great wave": GREAT_WAVE,
-    "eye": EYE,
-    "last": LAST_HORN,
-    "relief": RELIEF,
-}
+# Melodies, one bar between two |, see score.melody(): heavy notes that fall
+THEME = """\
+A3 2 E4 1 F4 1|E4 2 C4 1 A3 1|G#3 2 D#4 1 E4 1|D4 2 B3 1 Bb3 1
+A#3 2 C#4 1 E4 1|F4 2 C4 1 A3 1|G#3 2 B3 1 D4 1|F4 2 E4 2"""
+HORNS = """\
+C5 2 B4 1 A4 1|C5 3 r 1|B4 2 G#4 1 D#4 1|F4 3 r 1
+E5 2 C#5 1 A#4 1|C5 3 r 1|B4 1 D5 1 F5 2|D5 1 B4 1 G#4 2"""
+HIGHER = """\
+D4 2 A4 1 Bb4 1|A4 2 F4 1 D4 1|C#4 2 G#4 1 A4 1|G4 2 E4 1 Eb4 1
+D#4 2 F#4 1 A4 1|Bb4 2 F4 1 D4 1|C#4 2 E4 1 G4 1|Bb4 2 A4 2"""
+HIGHER_AGAIN = """\
+D4 1 A4 1 D5 1 C#5 1|D5 2 A4 1 F4 1|G#4 1 C#5 1 E5 1 D#5 1|E5 2 C5 1 G4 1
+F#4 1 A4 1 D#5 1 C5 1|D5 2 Bb4 1 F4 1|E4 1 G4 1 Bb4 1 C#5 1|E5 2 C#5 2"""
+LAST_WORDS = "A3 1 r 3|G#3 1 r 3|A3 1 r 1 A3 1 r 1|A3 1 r 3"
+MOTIF = "A2 .5 B2 .5 C3 .5 E3 .5 r 2"
+BRIGHT = "G3 1 A3 1 B3 2|D4 3.5 r .5"
 
-BLOWN = Touch(1, 4, -0.15, 0.012)
-HEAVY = Touch(1, 4, -0.1, 0.012)
-BRIEF = Touch(0.9, 4, -0.05, 0.008)
-BOWED = Touch(1.03, 3, -0.2, 0.012)
-# Who plays what: part, section, melody, velocity, touch
+HEAVY = Touch(0.96, 6, -0.04, 0.005)
+SUNG = Touch(1, 3, -0.1, 0.01)
+# Who plays what: part, section, bar of the section, melody, velocity, touch
 PLAYED = [
-    ("horn", "opening", "r 4|r 1 E4 2 D4 1|B3 3 r 1|r 1 B3 1 D4 2", 62, BLOWN),
-    ("tuba", "tuba", TUBA_THEME, 84, HEAVY),
-    ("cellos", "tuba", CELLOS, 70, BOWED),
-    ("horn", "tuba", HORN_ANSWERS, 58, BLOWN),
-    ("horn", "horn", HORN_THEME, 76, BLOWN),
-    ("tuba", "horn", TUBA_AGAINST, 74, HEAVY),
-    ("horn", "great wave", GREAT_WAVE, 84, BLOWN),
-    ("tuba", "great wave", TUBA_FALLS, 86, HEAVY),
-    ("tuba", "eye", SHORT_MOTIF, 78, BRIEF),
-    ("horn", "eye", EYE, 60, BLOWN),
-    ("horn", "last", LAST_HORN, 90, BLOWN),
-    ("tuba", "last", LAST_TUBA, 90, HEAVY),
-    ("violins", "last", LAST_STRINGS, 74, BOWED),
-    ("violins", "relief", RELIEF, 78, BOWED),
-    ("horn", "relief", RELIEF_HORN, 58, BLOWN),
-    ("horn", "end", "G3 1 A3 1 B3 2|D4 3 r 1|r 4|r 4", 62, BLOWN),
+    ("trombone", "storm", 0, THEME, 108, HEAVY),
+    ("tuba", "storm", 0, octaves(THEME, -1), 110, HEAVY),
+    ("trombone", "storm", 8, THEME, 110, HEAVY),
+    ("tuba", "storm", 8, octaves(THEME, -1), 112, HEAVY),
+    ("horn", "storm", 8, HORNS, 104, HEAVY),
+    ("trombone", "higher", 0, HIGHER, 110, HEAVY),
+    ("tuba", "higher", 0, octaves(HIGHER, -1), 112, HEAVY),
+    ("brass", "higher", 0, HIGHER, 100, HEAVY),
+    ("trombone", "higher", 8, octaves(HIGHER_AGAIN, -1), 110, HEAVY),
+    ("tuba", "higher", 8, octaves(HIGHER, -1), 112, HEAVY),
+    ("brass", "higher", 8, HIGHER_AGAIN, 106, HEAVY),
+    ("horn", "higher", 8, HIGHER_AGAIN, 104, HEAVY),
+    ("tuba", "eye", 2, MOTIF, 104, HEAVY),
+    ("trombone", "last", 0, THEME, 112, HEAVY),
+    ("tuba", "last", 0, octaves(THEME, -1), 112, HEAVY),
+    ("brass", "last", 0, octaves(THEME, 1), 106, HEAVY),
+    ("horn", "last", 0, HORNS, 106, HEAVY),
+    ("trombone", "last", 8, THEME, 114, HEAVY),
+    ("tuba", "last", 8, octaves(THEME, -1), 114, HEAVY),
+    ("brass", "last", 8, HORNS, 110, HEAVY),
+    ("horn", "last", 8, HORNS, 108, HEAVY),
+    ("trombone", "out", 0, LAST_WORDS, 112, HEAVY),
+    ("tuba", "out", 0, octaves(LAST_WORDS, -1), 112, HEAVY),
+    ("horn", "out", 4, BRIGHT, 72, SUNG),
 ]
 
-# The waves, see Band.gears(): up and down again in every bar
-ROLLING = ["0-1-2-3-4-3-2-1-"]
-HIGHER = ["0-1-2-3-4-5-4-2-", "1-2-3-4-5-4-3-1-"]
-AGAINST = ["5-4-2-1-0-1-2-4-"]
-LIGHT = ["0-1-2-3-4-3-2-1-", "0-2-1-3-2-4-3-1-"]
-WAVES = {
-    "tuba": ROLLING,
-    "horn": HIGHER,
-    "great wave": HIGHER[::-1],
-    "last": ["0-1-3-4-5-4-3-1-", "0-1-2-4-5-4-2-1-"],
-    "relief": LIGHT,
-    "end": ["0-1-2-3-2---1---", "0---1---2-------"],
+PLAYERS = {
+    "gallop": Motor(33, (0, 12), soft=80, hard=116, held=0.75),
+    "bass": Motor(33, soft=86, hard=112, held=0.8),
+    "wind": Motor(57, soft=78, hard=104, held=0.95),
+    "gusts": Motor(62, soft=78, hard=104, held=0.95),
+    "scream": Motor(69, (0, 1, 6), soft=94, hard=106, held=1),
+    "calls": Motor(64, (0, 6), soft=88, hard=110, held=0.7),
+    "timpani": Motor(40, soft=84, hard=118, held=1.5),
+    "taiko": Motor(38, soft=78, hard=120, drum=True),
+    "boom": Motor(60, soft=88, hard=112, drum=True),
+    "snare": Motor(60, soft=46, hard=104, drum=True),
+    "crash": Motor(60, soft=72, hard=102, drum=True),
+    "riser": Motor(60, soft=80, hard=104, held=1, drum=True),
 }
-CROSSING = {"great wave": AGAINST, "last": AGAINST}
-RINGING = 1.1  # beats that a note of the waves lasts, into the next one
-LOWEST_WAVE, LOWEST_CROSSING = 48, 55
-LAST_WAVE = 2  # bar of the end from which the water lies still
 
-# How loud the strings hold the chords and their basses
-HELD = {
-    "tuba": 50,
-    "horn": 56,
-    "great wave": 66,
-    "eye": 52,
-    "last": 72,
-    "relief": 54,
-    "end": 46,
-}
-BASSES = {"horn": 60, "great wave": 70, "last": 72, "relief": 60}
-LOWEST_CHORD, LOWEST_BASS = 52, 33
-
-# Each swell lasts two bars: (bar, share of the way from the ebb to the flood)
-TIDE = ((0, 0), (1.1, 1), (1.4, 0.95), (1.95, 0.05))
-LEVELS = {  # of the ebb and the flood, by section
-    "opening": (34, 88),
-    "tuba": (66, 100),
-    "horn": (70, 108),
-    "great wave": (72, 124),
-    "eye": (66, 90),
-    "last": (86, 126),
-    "relief": (76, 104),
-    "end": (64, 86),
-}
-SWELLING = ("strings", "waves", "crossing", "bass")
-
-DRUMS = [
-    Drum("opening", 2, 0, "B2", 40, 3.9),
-    Drum("opening", 3, 0, "A2", 66, 3.9),
-    Drum("tuba", 0, 0, "A2", 84),
-    Drum("tuba", 2, 0, "A2", 62),
-    Drum("tuba", 3, 1, "E2", 52, 2.9),
-    Drum("tuba", 4, 0, "G2", 74),
-    Drum("tuba", 6, 0, "E2", 62),
-    Drum("tuba", 7, 1, "A2", 58, 2.9),
-    Drum("horn", 0, 0, "A2", 80),
-    Drum("horn", 2, 0, "D3", 70),
-    Drum("horn", 3, 1, "D3", 50, 2.9),
-    Drum("horn", 4, 0, "G2", 80),
-    Drum("horn", 6, 0, "E2", 66),
-    Drum("horn", 6, 2, "E2", 52),
-    Drum("horn", 7, 1, "A2", 74, 2.9),
-    Drum("great wave", 0, 1, "A2", 92),
-    Drum("great wave", 1, 1, "Ab2", 80),
-    Drum("great wave", 2, 1, "G2", 84),
-    Drum("great wave", 3, 0, "F#2", 58, 3.9),
-    Drum("great wave", 4, 1, "F2", 90),
-    Drum("great wave", 5, 0, "D3", 66),
-    Drum("great wave", 6, 1, "E2", 88),
-    Drum("great wave", 7, 0, "E2", 84, 2.4),
-    Drum("eye", 7, 0, "E2", 62, 3.9),
-    Drum("last", 0, 0, "A2", 96),
-    Drum("last", 1, 2, "C3", 70),
-    Drum("last", 2, 0, "F2", 80),
-    Drum("last", 3, 0, "E2", 62, 3.9),
-    Drum("last", 4, 0, "C3", 92),
-    Drum("last", 5, 0, "G2", 80),
-    Drum("last", 6, 0, "A2", 76),
-    Drum("last", 7, 0, "D3", 80, 3.9),
-    Drum("relief", 0, 0, "G2", 80),
-    Drum("relief", 4, 0, "E2", 50),
+# Twelve cells are triplets, twenty-four the notes of the wind, two in each of them
+GALLOP = ["0! . 0 0 . 0 0! . 0 0 0 0", "0! . 0 0 . 0 0! . 0 1! 0 1"]
+FIFTHS = ["0! . 0 7 . 7 0! . 0 7 . 7", "0! . 0 7 . 7 0! . 7 0! 7 0"]
+STUMBLING = ["0! . 0 0 . 0 6! . 6 6 . 6", "0! . 0 0 . 0 1! . 1 6! 1 0"]
+UP_AND_DOWN = [
+    "0! 1 2 3 4 5 6! 7 8 9 10 11 12! 11 10 9 8 7 6! 5 4 3 2 1",
+    "0! 1 3 4 6 7 9! 10 12 13 15 16 18! 16 15 13 12 10 9! 7 6 4 3 1",
 ]
-OPENING = (("E3", 0), ("B3", 0), ("E4", 4), ("G3", 8), ("D4", 12))  # and its beat
-LAST_CHORD = {
-    "strings": ("G3", "D4", "G4", "B4"),
-    "tuba": ("G2",),
-    "horn": ("B3",),
+DOWN_AND_UP = [
+    "12! 11 10 9 8 7 6! 5 4 3 2 1 0! 1 2 3 4 5 6! 7 8 9 10 11",
+    "18! 16 15 13 12 10 9! 7 6 4 3 1 0! 1 3 4 6 7 9! 10 12 13 15 16",
+]
+TURNING = ["0! 1 2 3 2 1 0! 1 2 3 2 1 3! 4 5 6 5 4 6! 7 8 9 8 7"]
+SOFT_TURNING = ["0 1 2 1 0 1 2 3 2 1 2 1 0 1 2 1 0 1 3 2 1 2 1 0"]
+TAIKO_RUN = [
+    "0! . 0 5 . 0 0! . 0 5! 0 5",
+    "0! . 0 5 . 0 0! 5 0 7! 5 0",
+]
+SNARE = [". . . 0! . 0 . . . 0! . 0", ". . . 0! . 0 . . 0 0! 0 0!"]
+TIMPANI_RUN = ["0! . . . . . 0! . 0 0! . .", "0! . . . . . 0! . . 7! . 7"]
+ROLL = " ".join(["0"] * 12 + ["0!"] * 12)
+HOLD = "0:12" + " ." * 11
+CUT = "0!" + " ." * 11
+CALLS = ["", ". . . . . . . . . 0! 0 0!", "", "0! . . . . . . . . 0! 0 0!"]
+FULL = {
+    "bass": GALLOP,
+    "timpani": TIMPANI_RUN,
+    "taiko": TAIKO_RUN,
+    "snare": SNARE,
 }
+PATTERNS: Patterns = {
+    "gust": {"gallop": FIFTHS, "wind": ["", "", "", ""]},
+    "storm": FULL | {"gallop": GALLOP, "wind": UP_AND_DOWN},
+    "rising": FULL
+    | {
+        "gallop": STUMBLING,
+        "wind": TURNING,
+        "gusts": UP_AND_DOWN[1:],
+        "calls": ["0! . . 0! 0 0 0! . . 3! . 6", "0! . . 0! 0 0 6! . . 3! . 0"],
+    },
+    "higher": FULL | {"gallop": GALLOP, "wind": UP_AND_DOWN, "gusts": DOWN_AND_UP},
+    "eye": {
+        "gallop": ["0 . . 0 . . 0 . . 0 . .", "0 . . 0 . . 0 . . 0 . 1"],
+        "wind": SOFT_TURNING,
+        "scream": [HOLD],
+        "boom": ["0!", "", ". . 0! .", ""],
+        "timpani": ["", ". . . . . . . . . 0 0 0"],
+    },
+    "wall": {
+        "gallop": STUMBLING,
+        "bass": GALLOP,
+        "wind": TURNING,
+        "gusts": ["", "", *DOWN_AND_UP * 3],
+        "timpani": TIMPANI_RUN,
+        "taiko": [
+            "0! . . . . . 0! . . . . .",
+            "0! . . 0! . . 0! . . 0! . .",
+            *TAIKO_RUN * 3,
+        ],
+        "boom": ["0!", "0! . 0! .", "0! . 0! .", "0! . 0! ."],
+        "calls": ["", "", "0! . . . . . 0! . . . . .", "0! . . . . . 0! . . 0! . ."],
+    },
+    "last": FULL
+    | {
+        "gallop": STUMBLING,
+        "wind": UP_AND_DOWN,
+        "gusts": DOWN_AND_UP,
+        "calls": CALLS,
+        "boom": ["0!", ""],
+    },
+    "out": {
+        "gallop": [GALLOP[0], GALLOP[0], FIFTHS[0], FIFTHS[0], *[""] * 4],
+        "wind": [
+            DOWN_AND_UP[0],
+            DOWN_AND_UP[0],
+            "12! 11 10 9 8 7 6! 5 4 3 2 1 0! 1 2 1 0 1 0 1 2 1 0 1",
+            "0 1 2 1 0 1 0 1 2 1 0 1 0 . . . . . . . . . . .",
+            *[""] * 4,
+        ],
+        "taiko": [
+            "0! . . . . . 0 0 0 0! 0 0",
+            "0! . . . . . 0 0 0 0! 0 0",
+            "0! . . . . . 0! . . . . .",
+            "0! . . . . . . . . . . .",
+            *[""] * 4,
+        ],
+        "boom": ["0!", "0!", "0! . 0! .", "0!", *[""] * 4],
+    },
+}
+STRIKE = {"crash": "0!", "boom": "0!"}
+FILLS: Fills = {
+    ("gust", 0): {"riser": "0:16" + " ." * 15},
+    ("gust", 2): {"taiko": ". . . . . . 0 . . 0 . 0", "wind": SOFT_TURNING[0]},
+    ("gust", 3): {
+        "taiko": "0 . 0 0 . 0 0! 0 0 0! 0! 0!",
+        "snare": ROLL,
+        "wind": UP_AND_DOWN[0],
+        "riser": "0!:16" + " ." * 15,
+    },
+    ("storm", 0): STRIKE,
+    ("storm", 4): STRIKE,
+    ("storm", 7): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("storm", 8): STRIKE,
+    ("storm", 12): STRIKE,
+    ("storm", 15): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("rising", 0): STRIKE,
+    ("rising", 4): STRIKE,
+    ("rising", 6): {"snare": ROLL},
+    ("rising", 7): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("higher", 0): STRIKE,
+    ("higher", 4): STRIKE,
+    ("higher", 8): STRIKE,
+    ("higher", 12): STRIKE,
+    # everything is blown away at once before the eye
+    ("higher", 15): {
+        "gallop": GALLOP[1],
+        "snare": ROLL,
+        "taiko": "0! 0 0 0! 0 0 0! 0 0 0! 0! 0!",
+    },
+    ("eye", 0): STRIKE,
+    ("eye", 6): {"timpani": "0 0 0 0 0 0 0 0 0 0 0 0", "riser": "0:4 . . ."},
+    ("eye", 7): {"timpani": "0! 0 0 0! 0 0 0! 0 0 0! 0 0", "riser": "0!:4 . . ."},
+    ("wall", 0): STRIKE,
+    ("wall", 4): STRIKE,
+    ("wall", 6): {"snare": ROLL, "calls": "0! . . 0! . . 0! . . 0! . 0!"},
+    ("wall", 7): {
+        "snare": ROLL,
+        "taiko": "0! 0 0 0! 0 0 0! 0! 0! 0! 0! 0!",
+        "calls": "0! . 0! 0! . 0! 0! . 0! 0! 0! 0!",
+        "riser": "0!:4 . . .",
+    },
+    ("last", 0): STRIKE,
+    ("last", 4): STRIKE,
+    ("last", 7): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("last", 8): STRIKE,
+    ("last", 12): STRIKE,
+    ("last", 15): {"snare": ROLL, "calls": "0! . 0! 0! . 0! 0! 0! 0! 0! 0! 0!"},
+    ("out", 0): {"crash": "0!"},
+    ("out", 2): {"crash": "0"},
+}
+HOWLING = {  # the lowest and the highest expression of the wind, by section
+    "gust": (50, 100),
+    "storm": (76, 118),
+    "rising": (90, 124),
+    "higher": (84, 122),
+    "eye": (56, 84),
+    "wall": (76, 124),
+    "last": (92, 126),
+    "out": (30, 96),
+}
+LAST_CHORD = ("G2", "D3", "G3", "B3", "D4")
 
 
 def tempo(bar: float, bars: int) -> float:
     """Beats per minute at a bar: steady until the last bars."""
-    slowed = max(0, min(1, (bar - bars + SLOWING) / SLOWING))
-    return TEMPO - (TEMPO - SLOWEST) * slowed
+    return TEMPO - (TEMPO - SLOWEST) * max(0, min(1, (bar - bars + 5) / 4))
 
 
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, 0, seed=100)
-    for part, section, text, velocity, touch in PLAYED:
-        score.line(part, score.sections[section], text, velocity, touch)
-    accompany(score)
-    for drum in DRUMS:
-        beat(score, "timpani", drum)
-    _hold_ends(score)
-    for part in SWELLING:
-        swell(score, part, _tides(score))
+    for part, section, bar, text, velocity, touch in PLAYED:
+        score.line(part, score.sections[section] + bar, text, velocity, touch)
+    motors(score, PLAYERS, PATTERNS, FILLS)
+    for name in LAST_CHORD:
+        start = (len(score.bars) - 3) * BEATS
+        score.note("held", Stroke(start, 12.5, pitch(name), 70), 0.01)
+    eye = score.sections["eye"]
+    swell(score, "scream", ((eye, 36), (eye + 4, 84), (eye + 4.2, 50), (eye + 8, 124)))
     return score
 
 
-def accompany(score: Score) -> None:
-    """The strings: held chords, their basses and the waves."""
-    band = Band(score, LEADS)
-    for bar in range(len(score.bars) - 1):
-        section = score.section(bar)
-        number = bar - score.sections[section]
-        chords = score.chords(bar)
-        if section in HELD:
-            hold = [Hit(at, 3.95, HELD[section]) for *_, at, _ in chords]
-            band.chords("strings", bar, hold, LOWEST_CHORD, 0)
-        if section in BASSES:
-            bows = [Hit(at, held - 0.05, BASSES[section]) for *_, at, held in chords]
-            band.bass(bar, bows, [0] * len(bows), LOWEST_BASS)
-        if section == "end" and number >= LAST_WAVE:
-            continue
-        for part, waves, bottom in (
-            ("waves", WAVES, LOWEST_WAVE),
-            ("crossing", CROSSING, LOWEST_CROSSING),
-        ):
-            if section in waves:
-                pattern = waves[section][number % len(waves[section])]
-                band.gears(part, bar, pattern, bottom, RINGING)
-
-
-def _hold_ends(score: Score) -> None:
-    """The held notes of the opening and the last chord."""
-    end = score.sections["tuba"] * BEATS
-    for name, start in OPENING:
-        stroke = Stroke(start, end - start - 0.1, pitch(name), 58)
-        score.note("strings", stroke, 0.015)
-    for part, names in LAST_CHORD.items():
-        for name in names:
-            stroke = Stroke((len(score.bars) - 1) * BEATS, 4.5, pitch(name), 52)
-            score.note(part, stroke, 0.015)
-
-
-def _tides(score: Score) -> list[tuple[float, float]]:
-    """The loudness of the strings, which comes and goes every two bars."""
+def howl() -> tuple[tuple[float, float], ...]:
+    """The filter of the wind: it opens and closes with every two bars."""
     points = []
-    for bar in range(0, len(score.bars), 2):
-        ebb, flood = LEVELS[score.section(bar)]
-        points += [(bar + at, ebb + (flood - ebb) * share) for at, share in TIDE]
-    return points
+    bar = 0
+    for section, chords in FORM:
+        low, high = HOWLING[section]
+        for first in range(bar, bar + len(chords.split("|")), 2):
+            points += [(float(first), low / 90), (first + 1.3, high / 70)]
+        bar += len(chords.split("|"))
+    return tuple(points)
 
 
-def brass(part: str, program: int, level: float, pan: float, high: float) -> Track:
-    """A player of the brass."""
+WIND = Timbre(  # strings that slur so fast that no single note is heard
+    voices=(-14, -5, 5, 14),
+    spread=1,
+    cutoff=2100,
+    sweep=1.2,
+    fall=0.04,
+    resonance=0.7,
+    attack=0.003,
+    decay=0.06,
+    sustain=0.6,
+    release=0.05,
+)
+GROWL = Timbre(
+    voices=(-8, 0, 8),
+    cutoff=360,
+    sweep=3,
+    fall=0.08,
+    resonance=0.5,
+    attack=0.003,
+    decay=0.16,
+    sustain=0.5,
+    release=0.05,
+    body=0.9,
+)
+
+
+def winds(part: str, program: int, level: float, pan: float, high: float) -> Track:
+    """A section of the brass."""
     sound = sampled(part, program)
-    return Track(sound, level, room=0.42, low=40, high=high, pan=pan, width=0.5)
+    return Track(sound, level, room=0.3, low=40, high=high, pan=pan, width=0.6)
 
 
-def strings(part: str, level: float, pan: float, low: float, high: float) -> Track:
-    """A section of the strings."""
-    sound = sampled(part, SLOW_STRINGS)
-    return Track(sound, level, room=0.4, low=low, high=high, pan=pan, width=0.45)
+def drum(part: str, sound: Sound | None, level: float, program: int = 0) -> Track:
+    """A drum in the middle, one of the soundfont if it has no sound."""
+    found = sound or sampled(part, program)
+    return Track(found, level, room=0.2, low=32, high=7500, width=0.5)
 
 
 MIX = Mix(
     tracks={
-        "horn": brass("horn", HORN, -18, 0.1, 5000),
-        "tuba": brass("tuba", TUBA, -18.5, -0.05, 4000),
-        "cellos": strings("cellos", -25.5, -0.1, 120, 2600),
-        "violins": strings("violins", -20.5, -0.1, 150, 2600),
-        "strings": strings("strings", -26, 0, 130, 2400),
-        "waves": strings("waves", -23, -0.25, 110, 2600),
-        "crossing": strings("crossing", -25, 0.3, 130, 2400),
-        "bass": strings("bass", -25, 0, 38, 1500)._replace(width=0.2, room=0.2),
-        "timpani": Track(
-            sampled("timpani", TIMPANI), -21.5, room=0.45, low=40, high=2500, width=0.5
+        "trombone": winds("trombone", TROMBONE, -18.5, 0.05, 6000),
+        "tuba": winds("tuba", TUBA, -20, -0.05, 4000),
+        "horn": winds("horn", HORN, -20, 0.12, 6000),
+        "brass": winds("brass", BRASS, -20.5, -0.1, 6000),
+        "calls": winds("calls", BRASS, -23, 0.25, 6000),
+        "wind": Track(
+            WIND, -19.5, room=0.25, low=150, high=6000, pan=-0.22, opening=howl()
         ),
+        "gusts": Track(
+            WIND, -21.5, room=0.3, low=250, high=6000, pan=0.28, opening=howl()
+        ),
+        "scream": Track(sampled("scream", TREMOLO), -23, room=0.35, low=250, high=5500),
+        "held": Track(sampled("held", FAST_STRINGS), -26, room=0.3, low=90, high=3000),
+        "gallop": Track(
+            sampled("gallop", PIANO), -19.5, room=0.12, low=35, high=6000, width=0.4
+        ),
+        "bass": Track(GROWL, -21.5, low=32, high=4000, width=0.2),
+        "timpani": drum("timpani", None, -21, TIMPANI),
+        "taiko": drum("taiko", None, -20, TAIKO),
+        "boom": drum("boom", Boom(), -20.5),
+        "snare": drum("snare", Snare(1.2, 7500), -24.5),
+        "crash": Track(Crash(3, 8000), -32, room=0.4, low=300, high=8000),
+        "riser": Track(Riser(6000), -29, room=0.3, low=200, high=6000),
     },
     gains=(
-        (0, 5.5),
-        (3, 4.5),
+        (0, 1),
         (4, 0),
-        (28, 0),
-        (28.5, 2.5),
-        (35, 2.5),
-        (36, -1.5),
-        (43.5, -1.5),
-        (44.5, 0),
+        (44, 0),
+        (44.5, 3),
+        (51.5, 2),
         (52, 0),
-        (53, 1.5),
-        (54, 3),
-        (56, 3),
+        (76, 0),
+        (80, 2),
+        (84, 2),
     ),
-    room=2.8,
-    ring=3.5,
+    room=2,
+    ring=3,
 )

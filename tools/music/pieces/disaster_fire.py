@@ -1,442 +1,394 @@
-"""The music for a fire "Response Time": E minor, G major at the end, 120 BPM, 72 bars.
+"""The music for a fire "Response Time": E minor, 156 BPM and faster, 84 bars.
 
-A string thriller. A small figure, a note that flickers to its neighbor and back,
-catches from part to part and a little higher each time, over a pulse that never waits.
-The brave fire brigade is the trombone: it takes the figure and makes a tune of it. The
-warm song it has for itself in the middle comes back bright when the fire is out. Bars
-from 1:
+An action thriller. A figure of sixteenths never stops, its accents fall three, three
+and two eighths apart, and its harsh semitones and tritones do not resolve until the
+fire is out. The brass calls over it, drums drive it, and whatever is there climbs. Most
+fires are heard for less than a minute, so the full force is there after six seconds.
+Bars from 1:
 
-- 1-4 opening: E and B alone, a soft pulse; from bar 3 the timpani far away
-- 5-12 the theme on the trombone over a pulse that counts to three
-- 13-20 the figure catches: from the contrabass to the piano, the trombone, the strings
-- 21-28 the strings take the theme a fourth higher, the trombone in long notes below
-- 29-36 both in canon, the first high point, cut off at once
-- 37-44 embers: the trombone sings, no drums, a slow piano
-- 45-52 it flares up again: the bass climbs from E to B, sparks above it
-- 53-60 the last theme in two voices, the fullest passage, turning to G major
-- 61-68 relief: the song of bar 37 in G major, trombone, then strings
-- 69-72 end: the piano, a last word of the trombone, G major
+- 1-4 the fuse: E and B alone, already in sixteenths, the drums run in
+- 5-20 the chase: the theme of the brass twice, the second time over a denser figure
+- 21-28 it spreads: everything climbs by a semitone in each bar
+- 29-44 the theme a fourth higher, with screaming strings above it
+- 45-52 smoke: no melody, a heartbeat, the figure muffled, strings that creep upwards
+- 53-60 flashover: strokes that come closer and closer, faster and faster
+- 61-76 the last theme in canon, the fullest and fastest passage
+- 77-84 out: four last blows, then the figure burns down to one held chord
 
-The leitmotif, in E minor E F# G B: low and short on trombone and contrabass in bar 45
-(disguise 7), and bright in G major, G A B D, on the piano in bars 69-70.
+The leitmotif, in E minor E F# G B: low and short on the trombone in bar 47 (disguise
+7), and bright in G major, G A B D, on the horn in bars 81-82.
 """
 
-from arrange import LEADING, Band, Drum, Hit, beat, swell
+from arrange import Fills, Motor, Patterns, motors, swell
 from palette import sampled
-from score import BEATS, Score, SoftKeys, Stroke, Touch, lowest, pitch
+from score import BEATS, Instrument, Score, Stroke, Touch, octaves, pitch
 from studio import Mix, Track
+from synth import Boom, Crash, Hat, Kick, Riser, Snare, Sound, Timbre
 
 TITLE = "Response Time"
 SECONDS = (120, 180)
-TEMPO = 120
-SLOWEST = 88  # beats per minute at the very end
-SLOWING = 4  # bars at the end, in which the tempo falls
-PIANO, CONTRABASS, TREMOLO, TIMPANI, TROMBONE = 0, 43, 44, 47, 57  # programs
+TEMPO = 156
+FASTEST = 166  # beats per minute of the last theme
+FASTER_FROM = 52  # bars before it hurries
+SLOWEST = 104  # at the very end
+PIANO, TREMOLO, FAST_STRINGS, TROMBONE, HORN, BRASS = 0, 44, 48, 57, 60, 61  # programs
+TAIKO = 116
 
+THEME_ROOTS = "Em|Em|F|B|G|F#|F|B"
+HIGHER_ROOTS = "Am|Am|Bb|E|C|B|Bb|E"
 FORM = [
-    ("opening", "Em7|Em7|Em7|Em7"),
-    ("theme", "Em|C|G|Am7|D#dim/B|Em/G|Am7 D#dim/B|Em"),
-    ("catching", "Em|Am|D7|G|C|F#m7b5|D#dim/B|D#dim/B"),
-    ("strings", "Am|F|C|Fm|Em|C#m7b5|D#dim/B|Em D#dim/B"),
-    ("canon", "Em|C|G/B|Am7|D#dim/B|Em/G|Am7 D#dim/B|Em"),
-    ("embers", "C|G/B|Am7|Em|F|C/E|Am7|F#m7b5 D#dim/B"),
-    ("flaring up", "Em|Em|F|F#m7b5|G|Am|A#dim|D#dim/B"),
-    ("last", "Em|C|G/B|Am7|D#dim/B|Em/G|Am7 D7|D7"),
-    ("relief", "G|D/F#|Em7|Bm7|Cadd6|G/B|Am7|D9sus"),
-    ("end", "Gadd6|Em7|Gadd6|Gadd6"),
+    ("fuse", "Em|Em|Em|Em"),
+    ("chase", f"{THEME_ROOTS}|{THEME_ROOTS}"),
+    ("spreading", "Em|Fm|F#m|Gm|G#m|Am|A#m|Bm"),
+    ("higher", f"{HIGHER_ROOTS}|{HIGHER_ROOTS}"),
+    ("smoke", "Em|Em|Em|Em|Fm|Fm|F#m|F#m"),
+    ("flashover", "Gm|Gm|G#m|G#m|Am|A#m|Bm|Bm"),
+    ("last", f"{THEME_ROOTS}|Em|Em|F|B|G|F#|F|B"),
+    ("out", "Em|F|Em|Em|Em|Gadd6|Em7|Gadd6"),
 ]
 
 # Melodies, one bar between two |, see score.melody()
 THEME = """\
-B3 1.5 C4 .5 B3 .5 G3 .5 B3 1|E4 3 r 1|D4 1.5 E4 .5 D4 .5 B3 .5 D4 1|G4 3 r 1
-F#4 1.5 G4 .5 F#4 .5 D#4 .5 F#4 1|B4 3 r 1|A4 1 G4 1 F#4 1 D#4 1|E4 3 r 1"""
-CAUGHT = {
-    "bass": """\
-B1 .5 C2 .5 B1 .5 G1 .5 E1 1.5 r .5|r 4
-A1 .5 B1 .5 A1 .5 F#1 .5 D2 1.5 r .5|r 4
-G1 .5 A1 .5 G1 .5 E1 .5 C2 1.5 r .5|r 4
-F#1 .5 G1 .5 F#1 .5 D#1 .5 B1 1.5 r .5|r 4""",
-    "low piano": """\
-B2 .5 C3 .5 B2 .5 G2 .5 E2 1.5 r .5|r 4
-A2 .5 B2 .5 A2 .5 F#2 .5 D3 1.5 r .5|r 4
-G2 .5 A2 .5 G2 .5 E2 .5 C3 1.5 r .5|r 4
-F#2 .5 G2 .5 F#2 .5 D#2 .5 B2 1.5 r .5|r 4""",
-    "sparks": """\
-r 2 E4 .5 F#4 .5 E4 .5 B3 .5|C4 1.5 r 2.5
-r 2 F#4 .5 G4 .5 F#4 .5 D4 .5|B4 1.5 r 2.5
-r 2 G4 .5 A4 .5 G4 .5 E4 .5|C5 1.5 r 2.5
-r 2 A4 .5 B4 .5 A4 .5 F#4 .5|D#5 1.5 r 2.5""",
-    "trombone": """\
-r 4|C4 .5 D4 .5 C4 .5 A3 .5 E4 1.5 r .5
-r 4|D4 .5 E4 .5 D4 .5 B3 .5 G4 1.5 r .5
-r 4|E4 .5 F#4 .5 E4 .5 C4 .5 A4 1.5 r .5
-r 4|F#4 .5 G4 .5 F#4 .5 D#4 .5 B4 1.5 r .5""",
-    "strings": """\
-r 4|r 2 A4 2|A4 1 r 3|r 2 B4 2
-r 4|r 2 C5 2|B4 1 r 3|r 2 D#5 1 F#5 1""",
-}
-STRINGS = """\
-E4 1.5 F4 .5 E4 .5 C4 .5 E4 1|A4 3 r 1|G4 1.5 A4 .5 G4 .5 E4 .5 G4 1|C5 3 r 1
-B4 1.5 C5 .5 B4 .5 G4 .5 B4 1|E5 3 r 1|D#5 1 C5 1 A4 1 F#4 1|G4 2 F#4 1 r 1"""
-BELOW_STRINGS = """\
-A3 3 r 1|r 1 C4 1 F4 1 C4 1|E4 3 r 1|r 1 F3 1 Ab3 1 C4 1
-G3 3 r 1|r 1 C#4 1 G4 1 E4 1|F#4 2 D#4 2|B3 2 D#4 1 r 1"""
+E4 .75 E4 .25 F4 1 E4 .5 r .5 B4 1|Bb4 1.5 A4 .25 G4 .25 F4 .5 E4 .5 r 1
+F4 .75 F4 .25 G4 1 F4 .5 r .5 C5 1|B4 1.5 A4 .25 F#4 .25 D#4 1 r 1
+G4 .75 G4 .25 Bb4 1 G4 .5 r .5 C#5 1|C5 1.5 Bb4 .25 A4 .25 F#4 .5 A4 .5 r 1
+F4 .5 A4 .5 C5 .5 B4 .5 C5 .5 B4 .5 A4 .5 F4 .5|D#4 .5 F#4 .5 A4 .5 C5 .5 B4 1 r 1"""
+THEME_AGAIN = """\
+E4 .75 E4 .25 F4 1 E4 .5 r .5 B4 1|Bb4 .5 B4 .5 Bb4 .5 G4 .5 E4 1 r 1
+F4 .75 F4 .25 G4 1 F4 .5 r .5 C5 1|D#5 1.5 C5 .25 B4 .25 A4 .5 F#4 .5 r 1
+G4 .75 G4 .25 Bb4 1 G4 .5 r .5 D5 1|C#5 1.5 C5 .25 Bb4 .25 A4 .5 F#4 .5 r 1
+C5 .5 r .25 C5 .25 B4 .5 r .25 B4 .25 A4 .5 r .25 A4 .25 G#4 .5 A4 .5|B4 2.5 r 1.5"""
+HIGHER = """\
+A4 .75 A4 .25 Bb4 1 A4 .5 r .5 E5 1|Eb5 1.5 D5 .25 C5 .25 Bb4 .5 A4 .5 r 1
+Bb4 .75 Bb4 .25 C5 1 Bb4 .5 r .5 F5 1|E5 1.5 D5 .25 B4 .25 G#4 1 r 1
+C5 .75 C5 .25 Eb5 1 C5 .5 r .5 F#5 1|F5 1.5 Eb5 .25 D5 .25 B4 .5 D5 .5 r 1
+Bb4 .5 D5 .5 F5 .5 E5 .5 F5 .5 E5 .5 D5 .5 Bb4 .5|G#4 .5 B4 .5 D5 .5 F5 .5 E5 1 r 1"""
+HIGHER_AGAIN = """\
+A4 .75 A4 .25 Bb4 1 A4 .5 r .5 E5 1|Eb5 .5 E5 .5 Eb5 .5 C5 .5 A4 1 r 1
+Bb4 .75 Bb4 .25 C5 1 Bb4 .5 r .5 F5 1|G#5 1.5 F5 .25 E5 .25 D5 .5 B4 .5 r 1
+C5 .75 C5 .25 Eb5 1 C5 .5 r .5 G5 1|F#5 1.5 F5 .25 Eb5 .25 D5 .5 B4 .5 r 1
+F5 .5 r .25 F5 .25 E5 .5 r .25 E5 .25 D5 .5 r .25 D5 .25 C#5 .5 D5 .5|E5 2.5 r 1.5"""
+# the second voice of the last theme, half a bar later
 CANON = """\
-B3 1.5 C4 .5 B3 .5 G3 .5 B3 1|E4 3 r 1|D4 1.5 E4 .5 D4 .5 B3 .5 D4 1|G4 3 r 1
-F#4 1.5 G4 .5 F#4 .5 D#4 .5 F#4 1|B4 3 r 1|A4 1 G4 1 F#4 1 D#4 1|E4 .5 r 3.5"""
-CANON_STRINGS = """\
-G4 3 r 1|G4 1.5 A4 .5 G4 .5 E4 .5 G4 1|B4 3 r 1|C5 1.5 D5 .5 C5 .5 A4 .5 C5 1
-D#5 3 r 1|E5 1.5 F#5 .5 E5 .5 B4 .5 E5 1|C5 2 A4 1 F#4 1|G4 .5 r 3.5"""
-SONG = """\
-E4 1.5 G4 .5 C4 2|D4 3 r 1|C4 1.5 E4 .5 A3 2|B3 3 r 1
-A3 1.5 C4 .5 F4 2|E4 3 r 1|E4 1 D4 1 C4 1 A4 1|F#4 2 D#4 1 r 1"""
-FLARES = """\
-r 4|r 2 B3 .5 C4 .5 B3 .5 G3 .5|r 2 C4 .5 D4 .5 C4 .5 A3 .5
-E4 .5 F#4 .5 E4 .5 C4 .5 r 2|r 2 D4 .5 E4 .5 D4 .5 B3 .5
-E4 .5 F#4 .5 E4 .5 C4 .5 E4 .5 F#4 .5 E4 .5 C4 .5
-G4 .5 A4 .5 G4 .5 E4 .5 G4 .5 A4 .5 G4 .5 E4 .5
-A4 .5 B4 .5 A4 .5 F#4 .5 D#5 1 r 1"""
-FLARING_UP = """\
-E3 .5 r .5 F#3 .5 r .5 G3 .5 r .5 B3 .5 r .5|r 4|r 4|A3 2 C4 2
-D4 3 r 1|E4 3 r 1|E4 1 C#4 1 E4 2|F#4 2 A4 1 r 1"""
-LAST = """\
-B3 1.5 C4 .5 B3 .5 G3 .5 B3 1|E4 3 r 1|D4 1.5 E4 .5 D4 .5 B3 .5 D4 1|G4 3 r 1
-F#4 1.5 G4 .5 F#4 .5 D#4 .5 F#4 1|B4 3 r 1|A4 1 G4 1 F#4 1 D4 1|F#4 1 A4 1 C5 2"""
-LAST_STRINGS = """\
-G4 1.5 A4 .5 G4 .5 E4 .5 G4 1|C5 3 r 1|B4 1.5 C5 .5 B4 .5 G4 .5 B4 1|E5 3 r 1
-D#5 1.5 E5 .5 D#5 .5 B4 .5 D#5 1|E5 3 r 1|C5 1 B4 1 A4 1 F#4 1|A4 1 C5 1 F#5 2"""
-# the piano answers the long notes of the last theme
-LAST_SPARKS = """\
-r 4|r 1 G5 .5 A5 .5 G5 .5 E5 .5 r 1|r 4|r 1 A5 .5 B5 .5 A5 .5 E5 .5 r 1
-r 4|r 1 B5 .5 C6 .5 B5 .5 G5 .5 r 1|r 4|r 4"""
-RELIEF = """\
-B4 1.5 D5 .5 G4 2|A4 3 r 1|G4 1.5 B4 .5 E4 2|F#4 3 r 1
-r 4|r 1 G3 1 B3 1 D4 1|E4 3 C4 1|D4 3 r 1"""
-RELIEF_STRINGS = """\
-r 4|r 4|r 4|r 4
-E4 1.5 G4 .5 C5 2|B4 3 r 1|A4 1.5 B4 .5 E5 2|D5 2 A4 1 r 1"""
-RELIEVED = "|".join(
-    RELIEF.replace("\n", "|").split("|")[:4]
-    + RELIEF_STRINGS.replace("\n", "|").split("|")[4:]
-)
-LOUDNESS = (84, 84, 84, 68, 84)  # of these parts
-LEADS = {
-    "theme": THEME,
-    "strings": STRINGS,
-    "canon": CANON,
-    "embers": SONG,
-    "flaring up": FLARING_UP,
-    "last": LAST,
-    "relief": RELIEVED,
-}
+r 2 E5 .75 E5 .25 F5 1|E5 .5 r .5 B5 1 Bb5 1 G5 1
+r 2 F5 .75 F5 .25 G5 1|F5 .5 r .5 C6 1 B5 1 F#5 1
+r 2 G5 .75 G5 .25 Bb5 1|G5 .5 r .5 C#6 1 C6 1 A5 1
+C6 .5 r .5 B5 .5 r .5 A5 .5 r .5 F5 .5 r .5|F#5 1 A5 1 B5 1 r 1"""
+CANON_AGAIN = """\
+r 2 E5 .75 E5 .25 F5 1|E5 .5 G5 .5 Bb5 1 B5 1 E5 1
+r 2 F5 .75 F5 .25 G5 1|A5 .5 B5 .5 C6 1 B5 1 A5 1
+r 2 G5 .75 G5 .25 Bb5 1|A5 .5 Bb5 .5 C#6 1 C6 1 A5 1
+A5 .5 r .5 B5 .5 r .5 C6 .5 r .5 A5 .5 r .5|B5 2.5 r 1.5"""
+LAST_WORDS = "E4 .5 r 3.5|F4 .5 r 3.5|E4 .5 r .5 E4 .5 r 2.5|E4 .5 r 3.5"
+MOTIF = "E3 .5 F#3 .5 G3 .5 B3 .5 r 2"
+BRIGHT = "G3 1 A3 1 B3 2|D4 3.5 r .5"
 
-BLOWN = Touch(0.94, 4, -0.08, 0.007)
-SUNG = Touch(1, 3, -0.12, 0.01)
-BOWED = Touch(1, 3, -0.1, 0.008)
-STRUCK = Touch(0.8, 5, 0, 0.004)
-RINGING = Touch(1.2, 3, 0, 0.008)
-# Who plays what: part, section, melody, velocity, touch
+HIT = Touch(0.85, 6, 0, 0.004)
+SCREAMED = Touch(1, 5, -0.05, 0.006)
+SUNG = Touch(1, 3, -0.1, 0.01)
+# Who plays what: part, section, bar of the section, melody, velocity, touch
 PLAYED = [
-    (
-        "low piano",
-        "opening",
-        (
-            "E3 .5 r 1 E3 .5 r 1 E3 .5 r .5|E3 .5 r 1 E3 .5 r .5 B3 .5 E3 .5 r .5|"
-            "E3 .5 B3 .5 r .5 E3 .5 B3 .5 r .5 E3 .5 G3 .5|"
-            "E3 .5 B3 .5 D4 .5 E3 .5 B3 .5 D4 .5 E3 .5 G3 .5"
-        ),
-        56,
-        STRUCK,
-    ),
-    ("trombone", "opening", "r 4|r 4|r 2 B3 .5 G3 .5 B3 1|E4 3 r 1", 58, BLOWN),
-    ("trombone", "theme", THEME, 67, BLOWN),
-    *(
-        (part, "catching", text, velocity, BOWED if part == "strings" else BLOWN)
-        for (part, text), velocity in zip(CAUGHT.items(), LOUDNESS, strict=True)
-    ),
-    ("strings", "strings", STRINGS, 84, BOWED),
-    ("trombone", "strings", BELOW_STRINGS, 51, BLOWN),
-    ("trombone", "canon", CANON, 71, BLOWN),
-    ("strings", "canon", CANON_STRINGS, 86, BOWED),
-    ("trombone", "embers", SONG, 60, SUNG),
-    ("trombone", "flaring up", FLARING_UP, 67, BLOWN),
-    ("sparks", "flaring up", FLARES, 78, STRUCK),
-    ("trombone", "last", LAST, 74, BLOWN),
-    ("strings", "last", LAST_STRINGS, 90, BOWED),
-    ("sparks", "last", LAST_SPARKS, 62, STRUCK),
-    ("trombone", "relief", RELIEF, 62, SUNG),
-    ("strings", "relief", RELIEF_STRINGS, 74, BOWED),
-    ("sparks", "end", "G4 1.5 A4 .5 B4 2|D5 3 r 1|r 4|r 4", 70, RINGING),
-    ("trombone", "end", "r 4|r 4|D4 1.5 B3 .5 G3 2|r 4", 54, SUNG),
+    ("brass", "chase", 0, THEME, 98, HIT),
+    ("trombone", "chase", 0, octaves(THEME, -1), 100, HIT),
+    ("brass", "chase", 8, THEME_AGAIN, 102, HIT),
+    ("trombone", "chase", 8, octaves(THEME_AGAIN, -1), 104, HIT),
+    ("brass", "higher", 0, HIGHER, 104, HIT),
+    ("trombone", "higher", 0, octaves(HIGHER, -1), 106, HIT),
+    ("brass", "higher", 8, HIGHER_AGAIN, 106, HIT),
+    ("trombone", "higher", 8, octaves(HIGHER_AGAIN, -1), 108, HIT),
+    ("trombone", "smoke", 2, MOTIF, 96, HIT),
+    ("brass", "last", 0, THEME, 106, HIT),
+    ("trombone", "last", 0, octaves(THEME, -1), 108, HIT),
+    ("strings", "last", 0, CANON, 108, SCREAMED),
+    ("brass", "last", 8, THEME_AGAIN, 108, HIT),
+    ("trombone", "last", 8, octaves(THEME_AGAIN, -1), 110, HIT),
+    ("strings", "last", 8, CANON_AGAIN, 110, SCREAMED),
+    ("brass", "out", 0, LAST_WORDS, 108, HIT),
+    ("trombone", "out", 0, octaves(LAST_WORDS, -1), 110, HIT),
+    ("horn", "out", 4, BRIGHT, 72, SUNG),
 ]
-EVEN = {
-    "trombone": (SoftKeys(59, 60, 0.88),),
-    "sparks": (SoftKeys(63, 66, 1.25), SoftKeys(74, 84, 1.25)),
-    "piano": (SoftKeys(63, 66, 1.25),),
+
+PLAYERS = {
+    "figure": Motor(40, soft=76, hard=112, held=0.7),
+    "piano": Motor(28, (0, 12), soft=78, hard=116, held=0.7),
+    "bass": Motor(28, soft=88, hard=112, held=0.75),
+    "stabs": Motor(52, (0, 1, 6), soft=88, hard=112, held=0.6),
+    "climb": Motor(64, (0, 6), soft=88, hard=108, held=0.9),
+    "scream": Motor(76, (0, 1), soft=92, hard=104, held=1),
+    "see-saw": Motor(64, soft=84, hard=110, held=0.8),
+    "taiko": Motor(40, soft=78, hard=118, drum=True),
+    "kick": Motor(60, soft=80, hard=104, drum=True),
+    "boom": Motor(60, soft=90, hard=108, drum=True),
+    "snare": Motor(60, soft=44, hard=104, drum=True),
+    "hat": Motor(60, soft=64, hard=100, drum=True),
+    "crash": Motor(60, soft=70, hard=100, drum=True),
+    "riser": Motor(60, soft=84, hard=104, held=1, drum=True),
 }
 
-# The pulse of the piano, see Band.gears(): three eighths against the four beats
-PULSE = ["2-1-0-2-1-0-2-1-", "0-2-1-0-2-1-0-1-"]
-CRACKLE = ["2-1-0-201-0-2-1-", "0-2-1-021-2-1-0-"]
-FULL = ["2-102-102-102-10", "2-102-102-120-12"]
-FLOWING = ["0-2-1-3-2-4-3-1-", "0-1-3-2-4-2-3-1-"]
-GEARS = {
-    "theme": PULSE,
-    "strings": CRACKLE,
-    "canon": [*FULL * 3, FULL[0], "2---------------"],
-    "embers": ["0---1---2---1---", "0---1-------2---"],
-    "flaring up": [
-        "0-----0-----0---",
-        "0-----0-----0-0-",
-        *["0-0-0-0-0-0-0-0-"] * 2,
-        *PULSE,
-        *FULL,
-    ],
-    "last": FULL[::-1],
-    "relief": FLOWING,
-}
-SLOW = {"embers": 1.8, "relief": 1.4}  # beats that a note rings, elsewhere it is short
-LOWEST_GEARS = {"strings": 50, "embers": 60, "relief": 55}
-LOWEST_GEAR = 47
-
-# How loud the tremolo holds the chords, and the swell in each half of the section
-HELD = {
-    "theme": 56,
-    "catching": 60,
-    "strings": 58,
-    "canon": 66,
-    "embers": 48,
-    "flaring up": 66,
-    "last": 70,
-    "relief": 56,
-    "end": 50,
-}
-SWELLS = {
-    "theme": (60, 100),
-    "catching": (64, 116),
-    "strings": (70, 104),
-    "canon": (84, 120),
-    "embers": (70, 86),
-    "flaring up": (50, 122),
-    "last": (92, 122),
-    "relief": (80, 96),
-}
-WHOLE = {"flaring up"}  # one long swell
-LOWEST_CHORD = 52
-
-# The contrabass: a rhythm and, for each stroke, the semitones above the root
-RUNNING = [
-    Hit(number / 2, 0.42, 92 if number % 3 == 0 else 74) for number in range(BEATS * 2)
+# The figure in sixteenths, whose accents fall 3, 3 and 2 eighths apart
+FUSE = "0! 0 0 7 0 0 0! 0 7 0 0 0 0! 0 7 0"
+BURNING = [
+    "0! 0 1 0 0 0 0! 0 3 0 1 0 0! 0 1 0",
+    "0! 0 1 0 0 0 0! 0 6 0 5 0 3! 0 1 0",
 ]
-STEADY = (RUNNING, [0, 0, 7, 0, 0, 7, 0, LEADING])
-WALKING = ([Hit(at, 0.45, 86) for at in (0, 1.5, 3)], [0, 0, LEADING])
-HOLDING = ([Hit(0, 3.8, 74)], [0])
-SPARSE = ([Hit(0, 1.8, 76), Hit(2, 1.7, 68)], [0, 7])
-CUT_OFF = ([Hit(0, 0.45, 96)], [0])
-NO_BASS: tuple[list[Hit], list[int]] = ([], [])
-BASSES = {
-    "theme": [WALKING] * 4 + [STEADY] * 4,
-    "catching": [NO_BASS, WALKING],
-    "strings": [STEADY],
-    "canon": [STEADY] * 7 + [CUT_OFF],
-    "embers": [HOLDING],
-    "flaring up": [NO_BASS, WALKING, WALKING, WALKING, *[STEADY] * 4],
-    "last": [STEADY],
-    "relief": [SPARSE],
-}
-LOWEST_BASS = 33
-ACCENTED = (0, 1.5, 3)  # beats on which the low piano doubles the contrabass
-DOUBLED = {"theme", "strings", "canon", "last"}
-
-# The timpani on the root of the chord in eighths: loud, soft or nothing
-MARCHING = {
-    "theme": ["", "", "", "", "x..o..o.", "x..o..o.", "x..ox.o.", "x..o.oo."],
-    "catching": ["x...x...", "x..o..x."],
-    "strings": ["x..o..o.", "x..o..oo"],
-    "canon": ["x.ox.ox.", "x.ox.oxo"] * 3 + ["x..xx.xx", "x......."],
-    "flaring up": ["", "o..o....", "o..o..o.", "o..o..o.", "x..o..o."],
-    "last": ["x.ox.ox.", "x.ox.oxo"] * 3 + ["x..ox.oo", "x......."],
-}
-LOUD, SOFT = 84, 60
-DRUMS = [pitch(name) for name in ("E2", "G2", "A2", "B2", "C3", "D3")]
-ROLLS = [
-    Drum("opening", 2, 0, "B2", 34),
-    Drum("opening", 2, 1.5, "B2", 28),
-    Drum("opening", 3, 0, "B2", 58, 3.9),
-    Drum("catching", 7, 2, "B2", 74, 1.9),
-    Drum("flaring up", 5, 2, "A2", 60, 1.9),
-    Drum("flaring up", 6, 0, "Bb2", 66, 3.9),
-    Drum("flaring up", 7, 0, "B2", 92, 3.9),
-    Drum("last", 7, 2, "D3", 74, 1.9),
-    Drum("relief", 0, 0, "G2", 74),
-    Drum("relief", 1, 0, "D3", 48),
+DENSER = [
+    "0! 12 0 1 0 12 0! 12 1 0 12 0 0! 13 0 1",
+    "0! 12 0 1 0 12 0! 12 6 0 12 5 3! 12 1 0",
 ]
-OPENING = (("B3", 0), ("E4", 0), ("G4", 8), ("D4", 12))  # and the beat it enters
-LAST_CHORD = {
-    "tremolo": ("G2", "D3", "B3"),
-    "sparks": ("G3", "D4", "G4", "B4"),
+CLIMBING = [
+    "0! 1 3 6 7 6 0! 1 3 6 7 9 0! 3 6 9",
+    "0! 3 6 9 12 9 0! 3 6 9 12 9 0! 6 9 12",
+]
+MUFFLED = ["0 0 0 1 0 0 0 0 3 0 0 0 0 0 1 0", "0 0 0 1 0 0 0 0 6 0 0 0 5 0 1 0"]
+BASS = ["0! . 0 . 0 . 0! . 0 . 0 . 0! . 0 0", "0! . 0 . 0 . 0! . 0 . 0 . 1! . 0 ."]
+DOUBLED = ["0! . . . . . 0! . . . . . 0! . . ."]
+RUNNING_TAIKO = [
+    "0! . 0 5 . 0 0! . 5 0 . 0 0! . 5 5",
+    "0! . 0 5 . 0 0! . 5 0 0 0 0! 5 7! 5",
+]
+KICKS = ["0! . . . 0! . . . 0! . . . 0! . . ."]
+SNARE = [". . 0 . 0! . . 0 . 0 . . 0! . 0 0", ". . 0 . 0! . . 0 . 0 . 0 0! . 0! 0!"]
+ROLL = "0 0 0 0 0 0 0 0 0! 0 0 0 0! 0 0! 0!"
+FAST = "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0! 0 0 0 0! 0 0 0 0! 0 0! 0 0! 0! 0! 0!"
+HATS = ["0! 0 0 0 0 0 0! 0 0 0 0 0 0! 0 0 0"]
+# a semitone up and down over the second half of a theme, as insistent as an alarm
+SEE_SAW = ["12! . 13 12 . 13 12! . 13 12 . 13 12! . 13 ."]
+NOTHING = [""] * 8
+AFTER = ["", ". . . . . . . . . . . . 0! . 0! ."]  # the stabs in the rest of the theme
+LONG = "0:16 . . . . . . . . . . . . . . ."
+FULL = {
+    "bass": BASS,
+    "taiko": RUNNING_TAIKO,
+    "kick": KICKS,
+    "snare": SNARE,
+    "stabs": AFTER,
+    "hat": HATS,
 }
+PATTERNS: Patterns = {
+    "fuse": {"figure": [FUSE], "piano": ["", "", *DOUBLED * 2]},
+    "chase": FULL
+    | {"figure": BURNING, "piano": DOUBLED, "see-saw": NOTHING + SEE_SAW * 8},
+    "spreading": FULL
+    | {
+        "figure": CLIMBING,
+        "piano": DOUBLED,
+        "stabs": ["0! . . . . . 0! . . . . . 0! . . ."],
+        "climb": ["0! . 3 . 6 . 9! . 12 . 9 . 6! . 9 ."],
+    },
+    "higher": FULL
+    | {"figure": DENSER, "piano": DOUBLED, "scream": ["0:16", "-1:16", "0:16", ""]},
+    "smoke": {
+        "figure": MUFFLED,
+        "boom": ["0 . . 0! . . . . . . . . . . . ."],
+        "scream": ["0:16", "0:16", "1:16", "1:16", "1:16", "2:16", "2:16", "3:16"],
+        "piano": ["", "", "", "", *DOUBLED * 4],
+    },
+    "flashover": {
+        "figure": CLIMBING[::-1],
+        "piano": DOUBLED,
+        "stabs": [
+            "0! . . . . . . . . . . . . . . .",
+            "0! . . . . . . . 0! . . . . . . .",
+            "0! . . . . . 0! . . . . . 0! . . .",
+            "0! . . . 0! . . . 0! . . . 0! . . .",
+            "0! . . 0! . . 0! . . 0! . . 0! . 0! .",
+            "0! . 0! . 0! . 0! . 0! . 0! . 0! . 0! .",
+            "0! . 0! . 0! . 0! . 0! . 0! . 0! . 0! .",
+            "0! . . . . . . . . . . . . . . .",
+        ],
+        "bass": BASS,
+        "kick": KICKS,
+        "taiko": RUNNING_TAIKO,
+        "climb": ["0:8 . . . . . . . 1:8 . . . . . . ."],
+        "snare": ["", "", "", ROLL, ROLL, FAST, FAST, ""],
+    },
+    "last": FULL
+    | {"figure": DENSER, "piano": DOUBLED, "see-saw": NOTHING + SEE_SAW * 8},
+    "out": {
+        "figure": [
+            FUSE,
+            FUSE,
+            FUSE,
+            FUSE.replace("!", ""),
+            "12 12 12 19 12 12 12 12 19 12 12 12 12 . . .",
+        ],
+        "piano": ["0! " + ". " * 15] * 4 + [""] * 4,
+        "boom": ["0!", "0!", "0! . . . 0! . . .", "0!", "", "", "", ""],
+        "taiko": [
+            "0! . . . . . 0 0 0! . . . 0 0 0! .",
+            "0! . . . . . 0 0 0! . . . 0 0 0! .",
+            "0! . . . 0! . . .",
+            "0! . . . . . . .",
+            *[""] * 4,
+        ],
+    },
+}
+CUT = "0! . . . . . . . . . . . . . . ."
+FILLS: Fills = {
+    ("fuse", 1): {"riser": "0:12 . . . . . . . . . . ."},
+    ("fuse", 2): {"taiko": ". . . . . . . . 0 . 0 . 0! . 0 0", "riser": ""},
+    ("fuse", 3): {"taiko": ROLL, "snare": ROLL, "riser": "0!:16" + " ." * 15},
+    ("chase", 0): {"crash": "0!", "boom": "0!"},
+    ("chase", 7): {"snare": ROLL},
+    ("chase", 8): {"crash": "0!", "boom": "0!"},
+    ("chase", 15): {"snare": ROLL, "taiko": ROLL, "stabs": "", "riser": "0!:4 . . ."},
+    ("spreading", 0): {"crash": "0!", "boom": "0!"},
+    ("spreading", 4): {"crash": "0", "boom": "0!"},
+    ("spreading", 7): {"snare": FAST, "riser": "0!:4 . . ."},
+    ("higher", 0): {"crash": "0!", "boom": "0!"},
+    ("higher", 7): {"snare": ROLL},
+    ("higher", 8): {"crash": "0!", "boom": "0!"},
+    ("higher", 15): {
+        "snare": CUT,
+        "taiko": CUT,
+        "kick": CUT,
+        "bass": CUT,
+        "stabs": CUT,
+    },
+    ("smoke", 0): {"crash": "0!", "boom": "0!"},
+    ("smoke", 6): {"boom": "0! . . 0! . . . . 0! . . 0! . . . ."},
+    ("smoke", 7): {
+        "boom": "0! . . 0! . . 0! . . 0! . . 0! . 0! .",
+        "riser": "0!:4 . . .",
+    },
+    ("flashover", 0): {"crash": "0!", "boom": "0!"},
+    ("flashover", 6): {"riser": "0!:4 . . ."},
+    # everything stops for a moment before the last theme
+    ("flashover", 7): {
+        "figure": CUT,
+        "piano": CUT,
+        "bass": CUT,
+        "kick": CUT,
+        "climb": "",
+        "boom": "0!",
+        "taiko": "0! . . . . . . . 0! . 0! . 0! 0! 0! 0!",
+        "snare": ". . . . . . . . 0! . 0! . 0! 0! 0! 0!",
+    },
+    ("last", 0): {"crash": "0!", "boom": "0!"},
+    ("last", 4): {"crash": "0", "boom": "0!"},
+    ("last", 7): {"snare": ROLL},
+    ("last", 8): {"crash": "0!", "boom": "0!"},
+    ("last", 12): {"crash": "0", "boom": "0!"},
+    ("last", 15): {"snare": FAST, "taiko": ROLL, "stabs": ""},
+    ("out", 0): {"crash": "0!"},
+}
+SWELLS = {  # expression at the start and the end of each two bars
+    "higher": (96, 122),
+    "flashover": (80, 124),
+    "last": (118, 124),
+}
+CREEPING = (40, 118)  # the same for the whole of the smoke
+LAST_CHORD = ("G2", "D3", "G3", "B3", "D4")
 
 
 def tempo(bar: float, bars: int) -> float:
-    """Beats per minute at a bar: steady until the last bars."""
-    slowed = max(0, min(1, (bar - bars + SLOWING) / SLOWING))
-    return TEMPO - (TEMPO - SLOWEST) * slowed
+    """Beats per minute at a bar: it hurries before the last theme."""
+    if bar < FASTER_FROM:
+        return TEMPO
+    if bar < bars - 5:
+        return min(FASTEST, TEMPO + (FASTEST - TEMPO) * (bar - FASTER_FROM) / 8)
+    return FASTEST - (FASTEST - SLOWEST) * min(1, (bar - bars + 5) / 4)
 
 
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, 0, seed=112)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
-    for part, section, text, velocity, touch in PLAYED:
-        score.line(part, score.sections[section], text, velocity, touch)
-    low_motif = Stroke(score.sections["flaring up"] * BEATS, 0.5, 0, 88)
-    for number, name in enumerate(("E2", "F#2", "G2", "B2")):
-        stroke = low_motif._replace(beat=low_motif.beat + number, pitch=pitch(name))
-        score.note("bass", stroke, 0.004)
-    accompany(score)
-    drum(score)
-    _hold_ends(score)
-    _swell(score)
+    for part, section, bar, text, velocity, touch in PLAYED:
+        score.line(part, score.sections[section] + bar, text, velocity, touch)
+    motors(score, PLAYERS, PATTERNS, FILLS)
+    for name in LAST_CHORD:
+        start = (len(score.bars) - 3) * BEATS
+        score.note("held", Stroke(start, 12.5, pitch(name), 70), 0.01)
+    for section, (low, high) in SWELLS.items():
+        first = score.sections[section]
+        for bar in range(first, first + 8 * (1 + (section != "flashover")), 2):
+            swell(score, "scream", ((bar, low), (bar + 1.9, high)))
+            swell(score, "climb", ((bar, low), (bar + 1.9, high)))
+    smoke = score.sections["smoke"]
+    swell(score, "scream", ((smoke, CREEPING[0]), (smoke + 7.9, CREEPING[1])))
     return score
 
 
-def accompany(score: Score) -> None:
-    """The pulse of the piano, the tremolo of the strings and the contrabass."""
-    band = Band(score, LEADS)
-    for bar in range(len(score.bars) - 1):
-        section = score.section(bar)
-        number = bar - score.sections[section]
-        if section in GEARS:
-            pattern = GEARS[section][number % len(GEARS[section])]
-            bottom = LOWEST_GEARS.get(section, LOWEST_GEAR)
-            band.gears("piano", bar, pattern, bottom, SLOW.get(section, 0.3))
-        if section in HELD and bar != score.sections["flaring up"]:
-            hold = [Hit(at, 3.95, HELD[section]) for *_, at, _ in score.chords(bar)]
-            band.chords("tremolo", bar, hold, LOWEST_CHORD, 0)
-        if section in BASSES:
-            rhythm, above = BASSES[section][number % len(BASSES[section])]
-            band.bass(bar, rhythm, above, LOWEST_BASS)
-        if section in DOUBLED:
-            for low, _, start, length in score.chords(bar):
-                for at in ACCENTED:
-                    if start <= at < start + length:
-                        note = lowest(low, LOWEST_BASS + 12)
-                        stroke = Stroke(bar * BEATS + at, 0.4, note, 72)
-                        score.note("low piano", stroke, 0.004)
+STRINGS = Timbre(  # a section that bows hard, with the attack the sampled one lacks
+    voices=(-11, -4, 4, 11),
+    spread=0.7,
+    cutoff=2000,
+    sweep=2.2,
+    fall=0.05,
+    resonance=0.3,
+    attack=0.003,
+    decay=0.09,
+    sustain=0.35,
+    release=0.05,
+)
+GROWL = Timbre(
+    voices=(-8, 0, 8),
+    cutoff=420,
+    sweep=3.5,
+    fall=0.07,
+    resonance=0.6,
+    attack=0.003,
+    decay=0.16,
+    sustain=0.5,
+    release=0.05,
+    body=0.9,
+)
+MUFFLE = (  # the filter of the figure: open, closed by the smoke, torn open again
+    (0, 0.5),
+    (4, 1),
+    (20, 1.1),
+    (28, 1.5),
+    (44, 1.4),
+    (44.1, 0.3),
+    (52, 0.7),
+    (60, 1.6),
+    (76, 1.5),
+    (81, 0.3),
+)
 
 
-def drum(score: Score) -> None:
-    """The timpani: on the roots of the chords, and their rolls."""
-    for section, patterns in MARCHING.items():
-        for bar in range(score.sections[section], len(score.bars)):
-            if score.section(bar) != section:
-                break
-            pattern = patterns[(bar - score.sections[section]) % len(patterns)]
-            for eighth, sign in enumerate(pattern):
-                if sign == ".":
-                    continue
-                at = eighth / 2
-                low, tones = next(
-                    (low, tones)
-                    for low, tones, start, held in score.chords(bar)
-                    if at < start + held
-                )
-                note = _tuned(low, tones)
-                velocity = LOUD if sign == "x" else SOFT
-                score.note(
-                    "timpani", Stroke(bar * BEATS + at, 0.45, note, velocity), 0.004
-                )
-    for roll in ROLLS:
-        beat(score, "timpani", roll)
-
-
-def _tuned(low: int, tones: list[int]) -> int:
-    """The drum for the bass of a chord, or else for another tone of it."""
-    return next(note for tone in (low, *tones) for note in DRUMS if note % 12 == tone)
-
-
-def _hold_ends(score: Score) -> None:
-    """The held notes of the opening and the last chord."""
-    opening = score.sections["theme"] * BEATS
-    for name, start in OPENING:
-        stroke = Stroke(start, opening - start - 0.1, pitch(name), 58)
-        score.note("tremolo", stroke, 0.01)
-    for part, names in LAST_CHORD.items():
-        for name in names:
-            stroke = Stroke((len(score.bars) - 1) * BEATS, 5, pitch(name), 56)
-            score.note(part, stroke, 0.008)
-
-
-def _swell(score: Score) -> None:
-    swell(score, "tremolo", ((0, 30), (2, 70), (4, 104)))
-    starts = [*score.sections.values(), len(score.bars)]
-    for section, end in zip(score.sections, starts[1:], strict=True):
-        if section not in SWELLS:
-            continue
-        first, (low, high) = score.sections[section], SWELLS[section]
-        half = (end - first) / 2
-        points = [(first, low), (first + half, (low + high) / 2 + 8), (end - 0.3, high)]
-        if section not in WHOLE:
-            points = [
-                (first, low),
-                (first + half - 0.3, high),
-                (first + half, low),
-                (end - 0.3, high),
-            ]
-        swell(score, "tremolo", points)
-    swell(score, "tremolo", ((68, 90), (71, 80), (72, 70)))
-
-
-def bowed(part: str, program: int, level: float, high: float) -> Track:
-    """A section of the strings."""
+def winds(part: str, program: int, level: float, pan: float, high: float) -> Track:
+    """A section of the brass."""
     sound = sampled(part, program)
-    return Track(sound, level, room=0.3, low=120, high=high, pan=-0.12, width=0.7)
+    return Track(sound, level, room=0.2, low=80, high=high, pan=pan, width=0.6)
 
 
-def keys(part: str, level: float, pan: float, high: float) -> Track:
-    """The piano, a track for each thing it does."""
-    sound = sampled(part, PIANO)
-    return Track(sound, level, room=0.18, low=60, high=high, pan=pan, width=0.5)
+def drum(sound: Instrument | Sound, level: float, high: float) -> Track:
+    """A drum in the middle."""
+    return Track(sound, level, room=0.16, low=32, high=high, width=0.5)
 
 
 MIX = Mix(
     tracks={
-        "trombone": Track(
-            sampled("trombone", TROMBONE),
-            -18,
-            room=0.28,
-            low=90,
-            high=1800,
-            pan=0.06,
-            width=0.5,
+        "brass": winds("brass", BRASS, -18, 0.08, 6500),
+        "trombone": winds("trombone", TROMBONE, -19.5, -0.08, 5000),
+        "horn": winds("horn", HORN, -21, 0, 4000),
+        "strings": Track(
+            sampled("strings", FAST_STRINGS), -21.5, room=0.25, low=200, high=6000
         ),
-        "strings": bowed("strings", TREMOLO, -20, 2300),
-        "tremolo": bowed("tremolo", TREMOLO, -25.5, 2200),
-        "piano": keys("piano", -22.5, 0.25, 2600),
-        "sparks": keys("sparks", -20.5, 0.2, 3500),
-        "low piano": keys("low piano", -22.5, 0.1, 2200),
-        "bass": Track(
-            sampled("bass", CONTRABASS), -21.5, room=0.1, low=35, high=2000, width=0.2
+        "scream": Track(
+            sampled("scream", TREMOLO), -24.5, room=0.3, low=250, high=6000
         ),
-        "timpani": Track(
-            sampled("timpani", TIMPANI), -21.5, room=0.3, low=45, high=2500, width=0.4
+        "climb": Track(sampled("climb", TREMOLO), -23, room=0.25, low=200, high=6000),
+        "held": Track(sampled("held", FAST_STRINGS), -26, room=0.3, low=90, high=3000),
+        "stabs": winds("stabs", BRASS, -22, 0.22, 5000),
+        "figure": Track(
+            STRINGS, -18.5, room=0.1, low=70, pan=-0.1, high=8000, opening=MUFFLE
         ),
+        "see-saw": Track(STRINGS, -23, room=0.2, low=300, high=7000, pan=0.25),
+        "piano": Track(
+            sampled("piano", PIANO), -22.5, room=0.1, low=35, high=6000, width=0.4
+        ),
+        "bass": Track(GROWL, -21.5, duck=0.35, low=32, high=4000, width=0.2),
+        "taiko": drum(sampled("taiko", TAIKO), -20.5, 6000),
+        "kick": drum(Kick(0.8, 0.14), -23, 7000),
+        "boom": drum(Boom(), -21, 4000),
+        "snare": drum(Snare(1.3, 8000), -24.5, 8000),
+        "hat": Track(Hat(0.02, 10_000), -35, low=3000, high=10_000, pan=0.15),
+        "crash": Track(Crash(2.4, 8000), -33, room=0.3, low=400, high=8000),
+        "riser": Track(Riser(6000), -31, room=0.2, low=300, high=6000),
     },
-    gains=(
-        (0, 4),
-        (3.5, 3),
-        (4, 0),
-        (51, 0),
-        (52, -0.8),
-        (60, -0.5),
-        (62, 0),
-        (68, 0),
-        (69, 1.5),
-        (70, 2.5),
-        (72, 2.5),
-    ),
-    room=1.8,
-    ring=3,
+    gains=((0, 1), (4, 0), (44, 0), (44.5, 2.5), (52, 0), (76, 0), (80, 2), (84, 2)),
+    room=1.4,
+    return_after=0.2,
 )

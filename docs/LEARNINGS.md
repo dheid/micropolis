@@ -738,5 +738,8 @@ a general rule, and delete it once it is fixed or no longer true.
   under a melody whose chord is a plain triad, and the hum on G2 against a bass on A2 or F2 – look there first.
 - 2026-12-24 – `Band.chords` of `tools/music/arrange.py` fails with "min() iterable argument is empty" when a triad loses a tone to
   the melody – leave a section that is only briefly accompanied out of `LEADS`.
+- 2026-12-24 – Three disaster pieces kept every rule for game music and were rejected as slow and not alarming at all, because the
+  rules for calm pieces (soft beginning, closed filters, long relief) took the tension out – ask first what a piece has to do to
+  the player, and measure that: attacks a second, brightness, dissonance and the seconds until it is at full force.
 - 2026-12-24 – Different composers fell into the same opening (B4 D5 E5 D5 B4 A4 G4), although each piece alone was checked – compare
   the first theme of a new piece with those of all others, not only with the approved ones.

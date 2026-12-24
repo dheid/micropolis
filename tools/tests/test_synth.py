@@ -51,6 +51,7 @@ SOUNDS: dict[str, tuple[Sound, list[float]]] = {
     "clap": (synth.Clap(), [-23.0, 2.3, 13.5, 12.6]),
     "hat": (synth.Hat(), [-40.4, -35.3, -10.5, 6.9]),
     "crash": (synth.Crash(), [-23.8, -5.2, 20.0, 28.2]),
+    "boom": (synth.Boom(), [38.8, 16.4, 5.5, -3.0]),
     "tom": (synth.Tom(), [-2.3, 27.2, -2.7, -10.6]),
     "relay": (synth.Relay(), [-23.2, -7.5, 7.5, -5.9]),
     "steam": (synth.Steam(), [-22.2, 2.7, 11.4, 7.9]),

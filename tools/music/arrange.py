@@ -62,6 +62,17 @@ class Drum(NamedTuple):
     roll: float = 0  # beats
 
 
+class Motor(NamedTuple):
+    """A part that runs through a piece in figures of semitones, see motors()."""
+
+    bottom: int  # the lowest note a root may have, or the key of a drum
+    stack: tuple[int, ...] = (0,)  # semitones of the notes struck together
+    soft: float = 78  # velocities
+    hard: float = 108
+    held: float = 0.8  # of its length a stroke is held
+    drum: bool = False  # does not follow the root
+
+
 class Chord(NamedTuple):
     """A chord and where it sounds in its bar."""
 
@@ -220,6 +231,45 @@ def drums(
         }
         for part, pattern in (played | dict(fills.get((section, number), {}))).items():
             steps(score, part, bar, pattern, (keys or {}).get(part, DRUM))
+
+
+def motors(
+    score: Score, players: Mapping[str, Motor], patterns: Patterns, fills: Fills
+) -> None:
+    """Every bar of the parts that repeat a figure on the root of the bar.
+
+    The cells of a pattern divide its bar evenly, so 16 are sixteenths and 12 triplets.
+    A cell is a rest or the semitones above the root, with ! for an accent and with :3
+    for a stroke as long as three cells: "0! . 6:3 . ."
+    """
+    for bar in range(len(score.bars)):
+        section = score.section(bar)
+        number = bar - score.sections[section]
+        played = {
+            part: bars[number % len(bars)]
+            for part, bars in patterns.get(section, {}).items()
+        }
+        played |= fills.get((section, number), {})
+        for part, pattern in played.items():
+            _run(score, part, players[part], bar, pattern.split())
+
+
+def _run(score: Score, part: str, motor: Motor, bar: int, cells: Sequence[str]) -> None:
+    """One bar of a motor."""
+    root = motor.bottom
+    if not motor.drum:
+        root = lowest(score.chords(bar)[0][0], motor.bottom)
+    for number, cell in enumerate(cells):
+        if cell == ".":
+            continue
+        figure, _, length = cell.partition(":")
+        width = BEATS / len(cells)
+        held = int(length or 1) * width * motor.held
+        velocity = motor.hard if figure.endswith("!") else motor.soft
+        for above in motor.stack:
+            note = root + int(figure.rstrip("!")) + above
+            stroke = Stroke(bar * BEATS + number * width, held, note, velocity)
+            score.note(part, stroke, 0.002)
 
 
 def beat(score: Score, part: str, drum: Drum) -> None:

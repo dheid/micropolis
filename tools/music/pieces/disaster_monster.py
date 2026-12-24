@@ -1,396 +1,407 @@
-"""The music for the monster "Nonconforming Use": G minor, G major at the end, 112 BPM.
+"""The music for the monster "Nonconforming Use": G minor, 150 BPM and faster, 76 bars.
 
-A mambo march of 64 bars, a wink at old monster films. Something very large walks
-through the city and has one step too many: tuba and bass drum go in fives, five, five
-and six beats in every four bars, while drums and hand drums keep dancing in four. The
-baritone saxophone has the tune. When it is all over, the tune is in G major, and at
-last the steps come out even. Bars from 1:
+A monster film without the wink. Something very large tramples through the city: one
+harsh chord is struck again and again in eighths, and its accents never fall where one
+waits for them, because the steps go in fives, five, five and six beats in every four
+bars. Tuba, trombone and baritone saxophone snarl a tune of tritones and semitones that
+slides down at its ends, and the strings run away above it. Bars from 1:
 
-- 1-4 opening: G and D alone, steps far away; from bar 3 the shaker and the hand drums
-- 5-12 the theme on the saxophone, a tune that always comes in one beat later
-- 13-20 mambo: a riff of the brass, short answers of the saxophone
-- 21-28 the brass takes the theme, the saxophone creeps behind it by semitones
-- 29-36 five steps down the stairs, and the brass laughs about each flight
-- 37-44 on tiptoe: the saxophone nearly alone, it only looks into the windows
-- 45-52 the last theme with everybody, the fullest passage, ending in G major
-- 53-60 relief: the tune in major and in step, saxophone and brass in turn
-- 61-64 end: the steps go away, a last wink, G major
+- 1-4 it comes: G and D alone, four steps, each one nearer, the ground trembles
+- 5-20 the trampling: the tune twice, the second time with the trumpets
+- 21-28 everybody runs: strings in sixteenths that climb, short cries of the brass
+- 29-44 the tune a third higher, against a second voice that goes the other way
+- 45-52 hiding: it stands still and breathes, a heartbeat, a sniff, a creeping line
+- 53-68 it has found you: the last tune, the fullest passage, steps on every second beat
+- 69-76 out: three last steps, then they go away
 
-The leitmotif, in G minor G A Bb D: low and short on the tuba in bar 37 (disguise 7),
-and bright in G major, G A B D, on the brass in bar 61.
+The leitmotif, in G minor G A Bb D: low and short on the tuba in bar 48 (disguise 7),
+and bright in G major, G A B D, on the horn in bars 73-74.
 """
 
-from arrange import LEADING, Band, Fills, Hit, Patterns, close_voice, drums, swell
-from bending import Saxophone
+from arrange import Fills, Motor, Patterns, motors, swell
 from palette import sampled
-from score import (
-    BEATS,
-    Instrument,
-    Score,
-    SoftKeys,
-    Stroke,
-    Touch,
-    lowest,
-    octaves,
-    pitch,
-)
+from score import BEATS, SHARP_NAMES, Score, Stroke, Touch, melody, octaves, pitch
 from studio import Mix, Track
+from synth import Boom, Crash, Hat, Riser, Snare, Sound, Timbre
 
 TITLE = "Nonconforming Use"
 SECONDS = (120, 180)
-TEMPO = 112
-SLOWEST = 84  # beats per minute at the very end
-SLOWING = 4  # bars at the end, in which the tempo falls
-SWING = 0.1
-TUBA, BRASS, BARITONE = 58, 61, 67  # programs
-STANDARD_KIT, ROOM_KIT = 0, 8
-KEYS = {
-    "bass drum": 35,
-    "snare": 38,
-    "cymbal": 57,
-    "slap": 62,
-    "conga": 63,
-    "low conga": 64,
-    "shaker": 82,
-}
+TEMPO = 150
+FASTEST = 160  # beats per minute of the last tune
+FASTER_FROM = 52  # bars before it does
+SLOWEST = 96  # at the very end
+PIANO, TREMOLO, FAST_STRINGS, TROMBONE, TUBA, HORN, BRASS = 0, 44, 48, 57, 58, 60, 61
+TAIKO, BARITONE = 116, 67
 
-THEME_CHORDS = "Gm|Gm Cm|Cm6 F#dim/D|F#dim/D Gm|Gm|Gm Cm6|Gm/Bb F#dim/D|F#dim/D {last}"
+TUNE_ROOTS = "Gm|Gm|Gm|Ab|Gm|Gm|C#|D"
+HIGHER_ROOTS = "Bbm|Bbm|Bbm|B|Bbm|Bbm|E|F"
 FORM = [
-    ("opening", "Gadd6|Gadd6|Gadd6|Gadd6"),
-    ("theme", THEME_CHORDS.format(last="Gm")),
-    ("mambo", "Gm7|C9|Gm7|F#dim/D|Gm7|Eb7|F#dim/D|Gm"),
-    ("brass theme", THEME_CHORDS.format(last="Gm")),
-    ("stairs", "Cm|Ab7|Gm|Eb7|F#dim/D|D7b9|Gm|F#dim/D"),
-    ("tiptoe", "Gm|Gm7|Ebmaj7|Bb/D|Cm7|F7|C#dim/A|F#dim/D"),
-    ("last", THEME_CHORDS.format(last="G")),
-    ("relief", "G|G/B|Cadd6|G/B|Em7|Am7|D7|Gadd6"),
-    ("end", "Gadd6|Em7|Gadd6|Gadd6"),
+    ("coming", "Gm|Gm|Gm|Gm"),
+    ("trampling", f"{TUNE_ROOTS}|{TUNE_ROOTS}"),
+    ("running", "Gm|G#m|Am|A#m|Bm|Cm|C#m|D"),
+    ("higher", f"{HIGHER_ROOTS}|{HIGHER_ROOTS}"),
+    ("hiding", "Gm|Gm|Gm|Gm|G#m|G#m|Am|D"),
+    ("found", f"{TUNE_ROOTS}|{TUNE_ROOTS}"),
+    ("out", "Gm|Ab|Gm|Gm|Gadd6|Gadd6|Em7|Gadd6"),
 ]
 
 # Melodies, one bar between two |, see score.melody()
-THEME = """\
-G2 .5 G2 .5 Bb2 1 C#3 1 D3 1|r 1 C3 .5 C3 .5 Eb3 1 F#3 1
-G3 1 r 1 Bb3 1 A3 .5 F#3 .5|D3 1 Eb3 .5 C#3 .5 D3 1 r 1
-G2 .5 G2 .5 Bb2 1 C#3 1 D3 1|r 1 Eb3 .5 Eb3 .5 G3 1 A3 1
-Bb3 1 r 1 D4 1 C4 .5 A3 .5|F#3 .5 A3 .5 G3 1 r 2"""
-MAMBO = """\
-r .5 G4 .5 r .5 G4 .5 Bb4 1 A4 .5 G4 .5|r .5 E4 .5 G4 1 r 2
-r .5 G4 .5 r .5 G4 .5 D5 1 C5 .5 A4 .5|F#4 1 r 3
-r .5 Bb4 .5 r .5 Bb4 .5 D5 1 C5 .5 Bb4 .5|r .5 G4 .5 Bb4 1 r 2
-r .5 A4 .5 r .5 A4 .5 C5 1 Bb4 .5 A4 .5|G4 1 r 3"""
-MAMBO_ANSWERS = """\
-r 4|r 2.5 Bb3 .5 G3 .5 E3 .5|r 4|r 1.5 A3 .5 C4 .5 A3 .5 F#3 .5 D3 .5
-r 4|r 2.5 Db4 .5 Bb3 .5 G3 .5|r 4|r 1.5 D3 .5 F3 .5 F#3 .5 G3 1"""
-CREEPING = """\
-r 4|G3 .5 F#3 .5 r 3|r 1 Eb3 .5 E3 .5 r 2|r 3 C#3 .5 D3 .5
-r 4|Bb3 .5 A3 .5 r 3|r 1 F#3 .5 G3 .5 r 2|r 2 D3 .5 C#3 .5 D3 1"""
-STAIRS = """\
-C4 1 B3 1 Bb3 1 A3 1|Ab3 1 r 3|G3 1 F#3 1 F3 1 E3 1|Eb3 1 r 3
-D3 1 Eb3 1 E3 1 F3 1|F#3 1 r 3|G3 .5 A3 .5 Bb3 1 C#4 1 D4 1|r 4"""
-LAUGHING = """\
-r 4|r 1.5 C5 .5 Bb4 .5 C5 .5 Ab4 .5 F#4 .5|r 4|r 1.5 Bb4 .5 A4 .5 Bb4 .5 G4 .5 Eb4 .5
-r 4|r 1.5 A4 .5 G#4 .5 A4 .5 C5 .5 Eb5 .5|r 4|r .5 D5 .5 r .5 A4 .5 F#4 1 r 1"""
-SHORT_MOTIF = "G2 .5 r .5 A2 .5 r .5 Bb2 .5 r .5 D3 .5 r .5"
-TIPTOE = """\
-r 4|r 1.5 D3 .5 r .5 F3 .5 G3 1|Bb3 2 G3 1 Eb3 1|F3 2.5 r 1.5
-Eb3 1 G3 1 C4 2|A3 2.5 r 1.5|Bb3 1.5 G3 .5 E3 1 C#3 1|D3 2 r 2"""
-LAST = octaves(THEME, 1)
-RELIEF = """\
-G3 .5 G3 .5 B3 1 D4 1 E4 1|D4 2 B3 1 r 1|r 4|r 4
-E3 .5 E3 .5 G3 1 B3 1 D4 1|C4 1 G3 1 A3 1.5 r .5|D3 .5 D3 .5 F#3 1 A3 1 C4 1|B3 3 r 1"""
-RELIEF_BRASS = """\
-r 4|r 4|C4 .5 C4 .5 E4 1 G4 1 A4 1|G4 2 D4 1 r 1
-r 4|r 4|r 4|r 1 G4 .5 B4 .5 A4 .5 G4 1 r .5"""
-# the brass behind the theme strikes so briefly that nothing can rub
-LEADS = {"mambo": MAMBO, "tiptoe": TIPTOE, "relief": RELIEF}
-
-STRUCK = Touch(0.82, 4, 0, 0.006)
-SUNG = Touch(0.95, 3, -0.06, 0.008)
-STOMPED = Touch(0.7, 3, 0, 0.005)
-# Who plays what: part, section, melody, velocity, touch
-PLAYED = [
-    ("brass", "mambo", MAMBO, 54, STRUCK),
-    ("brass", "brass theme", LAST, 53, STRUCK),
-    ("brass", "stairs", LAUGHING, 51, STRUCK),
-    ("bass", "stairs", octaves(STAIRS, -1), 96, STOMPED),
-    ("bass", "tiptoe", SHORT_MOTIF, 76, STOMPED),
-    ("brass", "last", LAST, 55, STRUCK),
-    ("brass", "relief", RELIEF_BRASS, 46, SUNG),
-    ("bass", "end", "G2 1 r 1 D3 1 r 1|G2 1 r 1 D3 1 r 1|G2 1 r 3|r 4", 62, SUNG),
-    ("brass", "end", "G4 1 A4 1 B4 1 D5 1|r 4|r 4|r 4", 40, SUNG),
-]
-# Lines that are breathed and slide from note to note, with the phrases that fall off:
-# part, section, melody, velocity, falls
-BREATHED = [
-    (
-        "saxophone",
-        "opening",
-        ("r 4|r 1 D3 .5 D3 .5 G3 1 r 1|r 2 G2 .5 G2 .5 D3 1|r 1 G3 .5 E3 .5 D3 1 r 1"),
-        48,
-        (),
-    ),
-    ("saxophone", "theme", THEME, 62, (2, 5)),
-    ("saxophone", "mambo", MAMBO_ANSWERS, 60, (1, 3)),
-    ("saxophone", "brass theme", CREEPING, 54, ()),
-    ("saxophone", "stairs", STAIRS, 63, (0, 1, 2)),
-    ("saxophone", "tiptoe", TIPTOE, 50, (4,)),
-    ("saxophone", "last", THEME, 63, (2,)),
-    ("saxophone", "relief", RELIEF, 54, ()),
-    ("saxophone", "end", "r 4|r 4|r 1 E4 .5 D4 .5 B3 1 r 1|r 4", 48, ()),
-]
-EVEN = {
-    "bass": (SoftKeys(45, 49, 0.85), SoftKeys(33, 34, 1.12)),
-    "saxophone": (SoftKeys(43, 49, 1.1), SoftKeys(53, 56, 0.93)),
-}
-
-# The steps in four bars, five, five and six beats: (beat, semitones above the root)
-STEPS = (
-    ((0, 0), (2, 7), (4, 0)),
-    ((5, 0), (7, 7), (9, 0)),
-    ((10, 0), (12, 7), (14, 0), (15, 7)),
+TUNE = """\
+G2 1 C#3 1.5 D3 .5 Ab2 1|G2 1.5 r .5 G2 .5 Ab2 .5 Bb2 .5 C#3 .5
+D3 1 G3 1.5 F#3 .5 C#3 1|Eb3 2 D3 .5 C3 .5 Ab2 1
+G2 1 C#3 1.5 D3 .5 Ab2 1|G2 1.5 r .5 Bb2 .5 C#3 .5 E3 .5 G3 .5
+G#3 1 F3 .5 G#3 .5 B3 2|A3 1 F#3 .5 Eb3 .5 D3 1 r 1"""
+TUNE_AGAIN = """\
+G2 1 C#3 1.5 D3 .5 Ab2 1|G2 1 G2 .5 Ab2 .5 Bb2 .5 C#3 .5 D3 .5 E3 .5
+G3 1 C#4 1.5 C4 .5 F#3 1|Ab3 2 Eb3 .5 D3 .5 C3 1
+G2 1 C#3 1.5 D3 .5 Ab2 1|G2 1 Bb2 .5 C#3 .5 E3 .5 G3 .5 Bb3 .5 C#4 .5
+B3 1 G#3 .5 B3 .5 D4 2|C4 1 A3 .5 F#3 .5 D3 1 r 1"""
+# the second voice goes up where the tune goes down
+AGAINST = """\
+F4 2 E4 2|C#4 1 r 1 F4 1 E4 1|C#4 2 E4 1 G4 1|F#4 2 B4 2
+F4 2 E4 2|G4 1 r 1 E4 1 C#4 1|E4 1 G#4 1 B4 2|A4 1 C5 1 Eb5 1 r 1"""
+AGAINST_LAST = octaves(
+    """\
+D3 2 C#3 2|Bb2 1 r 1 D3 1 C#3 1|Bb2 2 C#3 1 E3 1|Eb3 2 Ab3 2
+D3 2 C#3 2|E3 1 r 1 C#3 1 Bb2 1|C#3 1 F3 1 G#3 2|F#3 1 A3 1 C4 1 r 1""",
+    2,
 )
-LIMPING = {"opening", "theme", "brass theme", "last"}
-FAR = {"opening"}
-STEP_BARS = 4
-FAR_STEP, NEAR_STEP = 62, 92  # velocities; the first step of each group is harder
-HARDER = 8
-LOWEST_TUBA, LOWEST_FAR = 33, 43
+HIGHER_BY = 3  # semitones
+LAST_WORDS = "G2 1 r 3|Ab2 1 r 3|G2 1 r 3|r 4"
+CREEP = "r 4|r 1 D3 .5 C#3 .5 C3 .5 B2 .5 r 1|r 4|r 4|r 1 Eb3 .5 D3 .5 C#3 .5 C3 .5 r 1"
+MOTIF = "G2 .5 A2 .5 Bb2 .5 D3 .5 r 2"
+BRIGHT = "G3 1 A3 1 B3 2|D4 3.5 r .5"
 
-Rhythm = list[Hit]
-Figure = tuple[Rhythm, list[int]]
-TUMBAO: list[Figure] = [
-    ([Hit(0, 0.5, 88), Hit(1.5, 0.45, 80), Hit(3, 0.8, 88)], [0, 7, 0]),
-    ([Hit(1.5, 0.45, 80), Hit(3, 0.8, 88)], [7, LEADING]),
+STAMPED = Touch(0.92, 7, 0, 0.005)
+SUNG = Touch(1, 3, -0.1, 0.01)
+
+
+def raised(text: str, by: int) -> str:
+    """The melody that many semitones higher."""
+    bars: dict[int, list[str]] = {}
+    for bar, _, name, length in melody(text):
+        moved = name
+        if name != "r":
+            number = pitch(name) + by
+            moved = SHARP_NAMES[number % 12] + str(number // 12 - 1)
+        bars.setdefault(bar, []).append(f"{moved} {length:g}")
+    return "|".join(" ".join(bar) for bar in bars.values())
+
+
+HIGHER = raised(TUNE, HIGHER_BY)
+HIGHER_AGAIN = raised(TUNE_AGAIN, HIGHER_BY)
+# Who plays what: part, section, bar of the section, melody, velocity, touch
+PLAYED = [
+    ("snarl", "trampling", 0, TUNE, 112, STAMPED),
+    ("trombone", "trampling", 0, octaves(TUNE, 1), 110, STAMPED),
+    ("snarl", "trampling", 8, TUNE_AGAIN, 114, STAMPED),
+    ("trombone", "trampling", 8, octaves(TUNE_AGAIN, 1), 112, STAMPED),
+    ("brass", "trampling", 8, octaves(TUNE_AGAIN, 1), 104, STAMPED),
+    ("snarl", "higher", 0, HIGHER, 114, STAMPED),
+    ("trombone", "higher", 0, octaves(HIGHER, 1), 112, STAMPED),
+    ("brass", "higher", 0, AGAINST, 106, STAMPED),
+    ("snarl", "higher", 8, HIGHER_AGAIN, 114, STAMPED),
+    ("trombone", "higher", 8, octaves(HIGHER_AGAIN, 1), 114, STAMPED),
+    ("brass", "higher", 8, octaves(HIGHER_AGAIN, 1), 108, STAMPED),
+    ("snarl", "hiding", 0, CREEP, 92, STAMPED),
+    ("tuba", "hiding", 3, MOTIF, 104, STAMPED),
+    ("snarl", "found", 0, TUNE, 116, STAMPED),
+    ("trombone", "found", 0, octaves(TUNE, 1), 114, STAMPED),
+    ("brass", "found", 0, AGAINST_LAST, 110, STAMPED),
+    ("snarl", "found", 8, TUNE_AGAIN, 116, STAMPED),
+    ("trombone", "found", 8, octaves(TUNE_AGAIN, 1), 116, STAMPED),
+    ("brass", "found", 8, octaves(TUNE_AGAIN, 1), 112, STAMPED),
+    ("snarl", "out", 0, LAST_WORDS, 114, STAMPED),
+    ("trombone", "out", 0, octaves(LAST_WORDS, 1), 112, STAMPED),
+    ("horn", "out", 4, BRIGHT, 72, SUNG),
 ]
-IN_STEP: list[Figure] = [
-    ([Hit(0, 0.8, 76), Hit(2, 0.8, 68)], [0, 7]),
-    ([Hit(0, 0.8, 76), Hit(2, 0.5, 68), Hit(3, 0.5, 64)], [0, 7, LEADING]),
+# Long notes that slide down at their end, as if it growled: part, section, bars
+SLIDING = (
+    ("trombone", "trampling", (3, 11)),
+    ("trombone", "higher", (3, 11)),
+    ("trombone", "found", (3, 11)),
+    ("snarl", "trampling", (3, 11)),
+    ("snarl", "higher", (3, 11)),
+    ("snarl", "found", (3, 11)),
+)
+DEEPEST = -8191  # of the pitch wheel, two semitones
+SLIDE = 1.9  # beats after the start of the bar, where such a note ends
+SLIDE_STEPS = 12
+
+PLAYERS = {
+    # the harsh chord: a minor triad with a tritone and a semitone in it
+    "chord": Motor(43, (0, 6, 11, 13), soft=74, hard=118, held=0.6),
+    "piano": Motor(31, (0, 1, 12), soft=78, hard=120, held=0.6),
+    "bass": Motor(31, soft=84, hard=114, held=0.75),
+    "tuba": Motor(31, soft=100, hard=118, held=0.9),
+    "chase": Motor(55, soft=78, hard=106, held=0.8),
+    "cries": Motor(62, (0, 1, 6), soft=94, hard=114, held=0.7),
+    "scream": Motor(74, (0, 1), soft=94, hard=106, held=1),
+    "step": Motor(60, soft=96, hard=118, drum=True),
+    "taiko": Motor(36, soft=78, hard=120, drum=True),
+    "snare": Motor(60, soft=46, hard=104, drum=True),
+    "hat": Motor(60, soft=64, hard=100, drum=True),
+    "crash": Motor(60, soft=72, hard=102, drum=True),
+    "riser": Motor(60, soft=80, hard=104, held=1, drum=True),
+}
+
+# The chord in eighths, whose accents come after 3, 2, 3, 4, 2, 3, 3, 2 ... eighths
+STRUCK = [
+    "0! 0 0 0! 0 0! 0 0",
+    "0! 0 0 0 0! 0 0! 0",
+    "0 0! 0 0 0! 0 0! 0",
+    "0! 0 0! 0 0 0! 0! 0",
 ]
-NO_BASS: Figure = ([], [])
-BASSES: dict[str, list[Figure]] = {
-    "mambo": TUMBAO,
-    "tiptoe": [
-        NO_BASS,
-        NO_BASS,
-        *[([Hit(0, 0.5, 60)], [0])] * 5,
-        ([Hit(0, 0.5, 64), Hit(2, 0.4, 70), Hit(3, 0.4, 76)], [0, 7, 0]),
-    ],
-    "relief": IN_STEP,
-}
-
-# The strokes of the brass, by section, for bars that come in turn
-STROKES: dict[str, list[Rhythm]] = {
-    "theme": [
-        [Hit(1.5, 0.25, 56), Hit(3.5, 0.25, 52)],
-        [Hit(0.5, 0.25, 56), Hit(2.5, 0.25, 52)],
-    ],
-    "last": [
-        [Hit(1.5, 0.25, 60), Hit(3.5, 0.25, 58)],
-        [Hit(0.5, 0.25, 60), Hit(2.5, 0.25, 58), Hit(3.5, 0.25, 56)],
-    ],
-    "relief": [[Hit(1.5, 0.25, 50)], [Hit(1.5, 0.25, 50), Hit(3.5, 0.25, 46)]],
-}
-HELD = {"tiptoe": 48, "relief": 44, "end": 62}
-LOWEST_STROKE, LOWEST_HELD = 55, 55
-
-# The riff of a second saxophone below the brass, see Band.gears()
-RIFFS = {
-    "mambo": ["0--01---2-0-1---", "0--01-2---1-0---"],
-    "brass theme": ["--0---1---0---2-", "--0---1-0---2---"],
-}
-LOWEST_RIFF, HELD_RIFF = 45, 0.35
-
-# Drums in sixteenths, see score.steps(); the bass drum goes with the steps
-DANCING = {
-    "shaker": ["x.oxx.oxx.oxx.ox"],
-    "conga": ["......x.....x.x.", "......x.....x.x."],
-    "low conga": ["............o...", "...x..........oo"],
-    "slap": ["....x.......o...", "....x..o....o..."],
-}
-ROLLING = {"snare": ["x.ggo.ggx.gxo.gg", "x.ggo.ggx.x.oggg"]}
-DRUMS: Patterns = {
-    "theme": DANCING | {"snare": ["....o..g....o.g.", "....o..g....o.gg"]},
-    "mambo": DANCING
+STRUCK_AGAIN = [
+    "0! 0 0! 0 0 0! 0 0",
+    "0! 0 0 0! 0 0 0! 0!",
+    "0 0! 0 0! 0 0 0! 0",
+    "0! 0! 0 0 0! 0 0! 0!",
+]
+# Five, five and six beats in four bars
+STEPS = ["0! . . .", ". 0! . .", ". . 0! .", ". . . ."]
+STEPS_NEARER = ["0! . 0 .", ". 0! . 0", ". 0 0! .", "0! . 0! 0"]
+STEPS_ON_EVERY_SECOND = ["0! . 0! ."]
+TREMBLING = [
+    "0! . . 0 0 . 0! . . 0 0! . 0 0 5 5",
+    "0! . . 0 0 . 0 . 0! . . 0 0! . 5 5",
+    "0 . 0! . . 0 0 . 0! . . 0 0! . 5 7",
+    "0! . . 0 0! . 0 . 0 5 0! . 0! 5 7! 7",
+]
+MOTOR = ["0! . 0 0 0 . 0 0 0! . 0 0 0 . 1! 0", "0! . 0 0 0 . 0 0 1! . 0 0 6! . 1 0"]
+FLEEING = [
+    "0! 1 3 4 6 4 3 1 3! 4 6 7 9 7 6 4",
+    "0! 1 3 4 6 7 9 10 12! 10 9 7 6 4 3 1",
+]
+HURRYING = ["0! 1 0 1 3 1 0 1 6! 4 3 1 3 1 0 1", "0! 1 0 1 3 1 0 1 6! 7 6 4 3 4 3 1"]
+SNARE = [". . 0 . 0! . . 0 . 0 . . 0! . . 0", ". . 0 . 0! . . 0 . 0 . . 0! . 0! 0"]
+ROLL = "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0! 0 0 0 0! 0 0 0 0! 0 0! 0 0! 0! 0! 0!"
+HATS = ["0! 0 0 0! 0 0 0! 0 0! 0 0 0! 0 0 0! 0"]
+HOLD = "0:8 . . . . . . ."
+CUT = "0! . . . . . . ."
+FULL = {"bass": MOTOR, "taiko": TREMBLING, "snare": SNARE, "hat": HATS}
+PATTERNS: Patterns = {
+    "coming": {
+        "bass": ["7 . 7 0 7 . 7 0 7 . 7 0 7 . 7 0"],
+        "step": ["0", "0 . 0 .", "0! . 0! .", "0! 0! 0! 0!"],
+    },
+    "trampling": FULL | {"chord": STRUCK, "piano": STRUCK, "step": STEPS},
+    "running": FULL
     | {
-        "bass drum": ["x.....o.....x...", "......o.....x..."],
-        "snare": ["..g.x..g..g.x.g.", "..g.x..g..g.x.gg"],
-        "cymbal": ["o...............", "", "", ""],
+        "piano": STRUCK_AGAIN,
+        "chase": FLEEING,
+        "cries": [
+            "0! . . . . . . .",
+            ". . 0! . . . . .",
+            ". . . . 0! . . 0!",
+            "0! . 0! . . 0! . .",
+        ],
+        "step": STEPS_NEARER,
     },
-    "brass theme": DANCING | ROLLING,
-    "stairs": {
-        "bass drum": ["x...x...x...x...", "x..............."],
-        "shaker": ["", "x.oxx.oxx.oxx.ox"],
-        "conga": ["", "......x...x.x.x."],
-        "slap": ["", "....x.......x..."],
+    "higher": FULL
+    | {
+        "chord": STRUCK_AGAIN,
+        "piano": STRUCK_AGAIN,
+        "chase": HURRYING,
+        "step": STEPS_NEARER,
     },
-    "last": DANCING | ROLLING,
-    "relief": {
-        "shaker": ["o.g.o.g.o.g.o.g."],
-        "conga": ["......o.....o.o."],
-        "low conga": ["", "............o..."],
-        "bass drum": ["o.......o......."],
-        "snare": ["....g.......g..."],
+    "hiding": {
+        "scream": [HOLD],
+        "bass": ["0 . . . 0 . . . 0 . . . 0 . . .", "0 . . . 0 . . . 0 . . . 0 . 1 0"],
+        "step": ["0 . . 0! . . . . . . . . . . . ."],
+        "chase": ["", "", "", "", "0 . 0 . 1 . 0 . 0 . 0 . 1 . 0 ."],
+    },
+    "found": FULL
+    | {
+        "chord": STRUCK,
+        "piano": STRUCK,
+        "chase": FLEEING,
+        "step": STEPS_ON_EVERY_SECOND,
+        "cries": ["", "", "", ". . . . 0! . 0! 0!"],
+    },
+    "out": {
+        "chord": [CUT, CUT, CUT, *[""] * 5],
+        "piano": [CUT, CUT, CUT, *[""] * 5],
+        "step": ["0!", "0!", "0!", "0 . . .", *[""] * 4],
+        "taiko": [
+            "0! . . . . . . . 0 . 0 . 0! . 0 0",
+            "0! . . . . . . . 0 . 0 . 0! . 0 0",
+            "0! . . . . . . . . . . . . . . .",
+            "",
+            *[""] * 4,
+        ],
+        "bass": [
+            *["7 . 7 0 7 . 7 0 7 . 7 0 7 . 7 0"] * 3,
+            "7 . 0 . 7 . . . 0 . . . . . . .",
+            *[""] * 4,
+        ],
     },
 }
+STRIKE = {"crash": "0!"}
 FILLS: Fills = {
-    ("opening", 2): {"shaker": "o.g.o.g.o.g.o.g.", "conga": "......o.....o.o."},
-    ("opening", 3): {
-        "shaker": "o.goo.goo.goo.go",
-        "conga": "......o...o.o.oo",
-        "snare": "........ggggoooo",
+    ("coming", 0): {"riser": "0:16" + " ." * 15},
+    ("coming", 2): {"taiko": ". . . . 0 . 0 0 0! . 0 0 0! . 0 0"},
+    ("coming", 3): {"taiko": TREMBLING[3], "snare": ROLL, "riser": "0!:4 . . ."},
+    ("trampling", 0): STRIKE,
+    ("trampling", 7): {"snare": ROLL},
+    ("trampling", 8): STRIKE,
+    ("trampling", 15): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("running", 0): STRIKE,
+    ("running", 4): STRIKE,
+    ("running", 7): {
+        "snare": ROLL,
+        "cries": "0! . 0! . 0! . 0! 0!",
+        "riser": "0!:4 . . .",
     },
-    ("theme", 0): {"cymbal": "o..............."},
-    ("theme", 7): {"snare": "....o...x.xx.xxx"},
-    ("mambo", 7): {"snare": "x...x..x..x.x.xx", "bass drum": "x...x..........."},
-    ("brass theme", 0): {"cymbal": "o..............."},
-    ("brass theme", 7): {"snare": "x.ggo.ggx......."},
-    ("stairs", 6): {"snare": "o.o.o...o...o..."},
-    ("stairs", 7): {
-        "bass drum": "",
-        "shaker": "",
-        "conga": "x.x..x..x.......",
-        "slap": "",
-        "snare": "..x...x.........",
+    ("higher", 0): STRIKE,
+    ("higher", 7): {"snare": ROLL},
+    ("higher", 8): STRIKE,
+    # it stops in the middle of a step
+    ("higher", 15): {
+        "chord": "0! 0! . . . . . .",
+        "piano": "0! 0! . . . . . .",
+        "chase": "0! 1 3 4 6 7 9 10 12! . . . . . . .",
+        "bass": "0! . 0! . . . . . . . . . . . . .",
+        "taiko": "0! . 0! . . . . . . . . . . . . .",
+        "snare": "0! . 0! . . . . . . . . . . . . .",
+        "hat": "0! . 0! . . . . . . . . . . . . .",
+        "step": "0! . . .",
     },
-    ("tiptoe", 7): {"snare": "........ggggooxx", "low conga": "........x...x.x."},
-    ("last", 0): {"cymbal": "x..............."},
-    ("last", 4): {"cymbal": "o..............."},
-    ("last", 7): {"snare": "x.x.x...x.......", "conga": "", "low conga": ""},
+    ("hiding", 6): {"step": "0! . . 0! . . . . 0! . . 0! . . . ."},
+    ("hiding", 7): {
+        "step": "0! . . 0! . . 0! . . 0! . . 0! . 0! .",
+        "snare": ROLL,
+        "taiko": "0 0 0 0 0 0 0 0 0! 0 0! 0 0! 0! 0! 0!",
+        "riser": "0!:4 . . .",
+    },
+    ("found", 0): STRIKE,
+    ("found", 4): STRIKE,
+    ("found", 7): {"snare": ROLL, "riser": "0!:4 . . ."},
+    ("found", 8): STRIKE,
+    ("found", 12): STRIKE,
+    ("found", 15): {
+        "snare": ROLL,
+        "step": "0! 0! 0! 0!",
+        "cries": "0! . 0! . 0! 0! 0! 0!",
+    },
+    ("out", 0): STRIKE,
+    ("out", 1): STRIKE,
 }
-DYING = ((63.2, 110), (64.1, 40))  # bar and expression of the last chord
-LAST_CHORD = {
-    "bass": ("G2",),
-    "held": ("D3", "G3", "B3", "D4", "G4"),
-}
+LAST_CHORD = ("G2", "D3", "G3", "B3", "D4")
 
 
 def tempo(bar: float, bars: int) -> float:
-    """Beats per minute at a bar: steady until the last bars."""
-    slowed = max(0, min(1, (bar - bars + SLOWING) / SLOWING))
-    return TEMPO - (TEMPO - SLOWEST) * slowed
+    """Beats per minute at a bar: it gets faster once it has found you."""
+    if bar < FASTER_FROM:
+        return TEMPO
+    if bar < bars - 5:
+        return min(FASTEST, TEMPO + (FASTEST - TEMPO) * (bar - FASTER_FROM) / 8)
+    return FASTEST - (FASTEST - SLOWEST) * min(1, (bar - bars + 5) / 4)
 
 
 def compose() -> Score:
     """The notes of the piece."""
-    score = Score(FORM, tempo, SWING, seed=1954)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
-    for part, section, text, velocity, touch in PLAYED:
-        score.line(part, score.sections[section], text, velocity, touch)
-    first = score.sections["last"]
-    score.line("low brass", first, close_voice(score, first, LAST, 1), 50, STRUCK)
-    for part, section, text, velocity, falls in BREATHED:
-        player = Saxophone(score, part)
-        player.play(score.sections[section], text, velocity, falls)
-    accompany(score)
-    walk(score)
-    drums(score, DRUMS, FILLS, KEYS)
-    for part, names in LAST_CHORD.items():
-        for name in names:
-            stroke = Stroke((len(score.bars) - 1) * BEATS, 4.5, pitch(name), 56)
-            score.note(part, stroke, 0.01)
-        swell(score, part, DYING)
+    score = Score(FORM, tempo, 0, seed=1954)
+    for part, section, bar, text, velocity, touch in PLAYED:
+        score.line(part, score.sections[section] + bar, text, velocity, touch)
+    motors(score, PLAYERS, PATTERNS, FILLS)
+    for part, section, bars in SLIDING:
+        for bar in bars:
+            _slide(score, part, (score.sections[section] + bar) * BEATS)
+    for name in LAST_CHORD:
+        start = (len(score.bars) - 3) * BEATS
+        score.note("held", Stroke(start, 12.5, pitch(name), 70), 0.01)
+    hiding = score.sections["hiding"]
+    breath = [(hiding + at, level) for at, level in BREATHING]
+    swell(score, "scream", breath)
     return score
 
 
-def accompany(score: Score) -> None:
-    """The brass behind the leads, the riff and the tuba where it does not walk."""
-    band = Band(score, LEADS)
-    for bar in range(len(score.bars) - 1):
-        section = score.section(bar)
-        number = bar - score.sections[section]
-        if section in STROKES:
-            rhythm = STROKES[section][number % len(STROKES[section])]
-            band.chords("strokes", bar, rhythm, LOWEST_STROKE)
-        if section in HELD:
-            hold = [Hit(at, 3.9, HELD[section]) for *_, at, _ in score.chords(bar)]
-            band.chords("held", bar, hold, LOWEST_HELD)
-        if section in RIFFS:
-            pattern = RIFFS[section][number % len(RIFFS[section])]
-            band.gears("riff", bar, pattern, LOWEST_RIFF, HELD_RIFF)
-        if section in BASSES:
-            rhythm, above = BASSES[section][number % len(BASSES[section])]
-            band.bass(bar, rhythm, above, LOWEST_TUBA)
+BREATHING = (  # bar and expression of the strings, while it stands still
+    (0, 40),
+    (1, 84),
+    (2, 46),
+    (3, 92),
+    (4, 50),
+    (5, 100),
+    (6, 60),
+    (7.9, 126),
+)
 
 
-def walk(score: Score) -> None:
-    """The steps of tuba and bass drum, which have one beat too many."""
-    for bar in range(0, len(score.bars), STEP_BARS):
-        section = score.section(bar)
-        if section not in LIMPING:
-            continue
-        bottom = LOWEST_FAR if section in FAR else LOWEST_TUBA
-        velocity = FAR_STEP if section in FAR else NEAR_STEP
-        for group in STEPS:
-            for number, (at, above) in enumerate(group):
-                low, tones = _chord(score, bar * BEATS + at)
-                tone = (low + above) % 12
-                note = lowest(tone if tone in tones else low, bottom)
-                loud = velocity + (0 if number else HARDER)
-                score.note("bass", Stroke(bar * BEATS + at, 0.75, note, loud), 0.005)
-                if section not in FAR:
-                    drum = Stroke(bar * BEATS + at, 0.2, KEYS["bass drum"], loud)
-                    score.note("bass drum", drum, 0.003)
+def _slide(score: Score, part: str, beat: float) -> None:
+    """The first note of a bar falls at its end and the next one is in tune again."""
+    for number in range(SLIDE_STEPS + 1):
+        way = number / SLIDE_STEPS
+        at = score.seconds(beat + SLIDE * (0.55 + 0.45 * way))
+        score.bend(part, at, DEEPEST * way**2)
+    score.bend(part, score.seconds(beat + SLIDE + 0.06), 0)
 
 
-def _chord(score: Score, at: int) -> tuple[int, list[int]]:
-    """The bass and the tones of the chord at a beat of the piece."""
-    bar, inside = divmod(at, BEATS)
-    return next(
-        (low, tones)
-        for low, tones, start, held in score.chords(bar)
-        if inside < start + held
-    )
+STRINGS = Timbre(  # a section that bows hard, with the attack the sampled one lacks
+    voices=(-11, -4, 4, 11),
+    spread=0.8,
+    cutoff=1700,
+    sweep=2.2,
+    fall=0.05,
+    resonance=0.3,
+    attack=0.003,
+    decay=0.09,
+    sustain=0.4,
+    release=0.05,
+)
+CHOPPED = STRINGS._replace(cutoff=1700, decay=0.11, sustain=0.25)
+GROWL = Timbre(
+    voices=(-10, 0, 10),
+    cutoff=340,
+    sweep=4,
+    fall=0.09,
+    resonance=0.8,
+    attack=0.003,
+    decay=0.16,
+    sustain=0.5,
+    release=0.05,
+    body=0.9,
+)
 
 
 def winds(part: str, program: int, level: float, pan: float, high: float) -> Track:
-    """A player or a section of the band."""
+    """A section of the winds."""
     sound = sampled(part, program)
-    return Track(sound, level, room=0.22, low=70, high=high, pan=pan, width=0.5)
+    return Track(sound, level, room=0.22, low=40, high=high, pan=pan, width=0.6)
 
 
-def hand(part: str, level: float, pan: float, low: float, high: float) -> Track:
-    """A drum of the soundfont."""
-    sound = Instrument(part, STANDARD_KIT, 110, 64, drums=True)
-    return Track(sound, level, room=0.18, low=low, high=high, pan=pan)
+def drum(sound: Sound, level: float, high: float) -> Track:
+    """A drum in the middle."""
+    return Track(sound, level, room=0.2, low=30, high=high, width=0.5)
 
 
 MIX = Mix(
     tracks={
-        "saxophone": winds("saxophone", BARITONE, -17.5, 0, 1000),
-        "brass": winds("brass", BRASS, -18.5, 0.1, 1100),
-        "low brass": winds("low brass", BRASS, -23, -0.12, 1100),
-        "strokes": winds("strokes", BRASS, -26, 0.28, 1300),
-        "held": winds("held", BRASS, -31, 0.15, 1200),
-        "riff": winds("riff", BARITONE, -23.5, -0.28, 1000),
-        "bass": Track(
-            sampled("bass", TUBA), -20, room=0.12, low=35, high=2500, width=0.2
+        "snarl": winds("snarl", BARITONE, -18.5, -0.05, 6000),
+        "trombone": winds("trombone", TROMBONE, -18.5, 0.08, 6000),
+        "brass": winds("brass", BRASS, -20, 0, 6000),
+        "tuba": winds("tuba", TUBA, -21, 0, 4000),
+        "horn": winds("horn", HORN, -21, 0, 4000),
+        "cries": winds("cries", BRASS, -22, 0.2, 6000),
+        "chord": Track(CHOPPED, -18.5, room=0.12, low=90, high=6000, pan=-0.15),
+        "chase": Track(STRINGS, -20, room=0.15, low=200, high=7000, pan=0.2),
+        "scream": Track(sampled("scream", TREMOLO), -23, room=0.3, low=250, high=6000),
+        "held": Track(sampled("held", FAST_STRINGS), -26, room=0.3, low=90, high=3000),
+        "piano": Track(
+            sampled("piano", PIANO), -20, room=0.1, low=30, high=6000, width=0.4
         ),
-        "bass drum": Track(
-            Instrument("bass drum", ROOM_KIT, 110, 64, drums=True),
-            -22,
-            room=0.14,
-            low=36,
-            high=2500,
+        "bass": Track(GROWL, -22, low=32, high=4000, width=0.2),
+        "step": drum(Boom(40, 0.24, 0.15, 0.3), -18.5, 5000),
+        "taiko": Track(
+            sampled("taiko", TAIKO), -21, room=0.2, low=32, high=6000, width=0.5
         ),
-        "snare": hand("snare", -29, 0.08, 150, 5500),
-        "cymbal": hand("cymbal", -38, -0.2, 500, 6000),
-        "conga": hand("conga", -24.5, 0.2, 120, 3500),
-        "low conga": hand("low conga", -24.5, 0.12, 80, 3000),
-        "slap": hand("slap", -29, 0.25, 150, 4000),
-        "shaker": hand("shaker", -36, -0.2, 1500, 8000),
+        "snare": drum(Snare(1.2, 7500), -24.5, 7500),
+        "hat": Track(Hat(0.025, 9000), -35.5, low=2500, high=9000, pan=-0.15),
+        "crash": Track(Crash(2.6, 8000), -33, room=0.3, low=400, high=8000),
+        "riser": Track(Riser(6000), -31, room=0.2, low=300, high=6000),
     },
-    gains=(
-        (0, 2),
-        (3, 2),
-        (4, 0),
-        (43.5, 0),
-        (44, -0.7),
-        (52, -0.7),
-        (53, 0),
-        (60, 0),
-        (62, 0.3),
-        (64, 0.3),
-    ),
-    room=1.3,
+    gains=((0, 0), (4, 0), (44, 0), (44.5, 1), (52, 0), (68, 0), (72, 2), (76, 2)),
+    room=1.6,
+    ring=3,
 )
