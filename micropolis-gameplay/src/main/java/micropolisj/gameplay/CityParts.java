@@ -17,7 +17,6 @@ import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.census.ChronicleRecorder;
 import micropolisj.gameplay.census.CityReadings;
 import micropolisj.gameplay.census.Demand;
-import micropolisj.gameplay.overlay.GrowthRateMap;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.sprite.SpriteSpawner;
 import micropolisj.gameplay.sprite.Sprites;
@@ -58,9 +57,8 @@ public final class CityParts {
   /** Creates the parts of a city that takes its chance from the given generator. */
   CityParts(RandomGenerator random) {
     this.random = checkNotNull(random, "random");
-    GrowthRateMap growthRate = new GrowthRateMap(map.getWidth(), map.getHeight());
-    zones = new Zones(map, powerGrid, growthRate);
-    scans = new OverlayScans(map, mapEvents, zones, growthRate, random, settings);
+    zones = new Zones(map, powerGrid);
+    scans = new OverlayScans(map, mapEvents, zones, zones.getGrowthRate(), random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);
     advisor =
         new Advisor(

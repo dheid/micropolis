@@ -79,7 +79,7 @@ public final class City {
   private final Disasters disasters;
 
   /** The key word of the original that pays out money. */
-  private final FundCheat fundCheat;
+  private final Runnable fundCheat;
 
   /** Tells the city listeners what happens in the city. */
   private final CityEvents cityEvents;
@@ -108,7 +108,7 @@ public final class City {
     history = parts.getHistory();
     settings = parts.getSettings();
     disasters = parts.getDisasters();
-    fundCheat = new FundCheat(parts.getFinances(), disasters);
+    fundCheat = new FundCheat(parts.getFinances(), disasters)::use;
     cityEvents = parts.getCityEvents();
     mapEvents = parts.getMapEvents();
     cityMap = parts.getMap();
