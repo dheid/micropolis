@@ -11,6 +11,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 import org.jspecify.annotations.Nullable;
 
 /**

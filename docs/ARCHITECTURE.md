@@ -209,7 +209,8 @@ micropolisj
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
-│   ├── audio             MixedSoundOutput: sound effects added up (EffectMixer), at most 12 at once, the least important one making room; StreamingMusicOutput: MP3 decoded (Mp3PcmSource, JLayer) and mixed (MusicMixer: fades, layers, levels) on a thread of its own (MusicThread)
+│   ├── audio             MixedSoundOutput: sound effects added up (EffectMixer), at most 12 at once, the least important one making room; StreamingMusicOutput: MP3 decoded and mixed (MusicMixer: fades, layers, levels) on a thread of its own (MusicThread)
+│   │   └── sample        the samples: read from files (Mp3PcmSource with JLayer, WaveEffect) and computed with (Ramp, StereoGain, LowPass, SoftKnee)
 │   └── platform          Browser, DisplayScaling, icon, ScreenPresence (screen lock), PowerProbes (battery and power saver)
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;

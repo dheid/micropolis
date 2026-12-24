@@ -1,4 +1,4 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import java.io.IOException;
 import java.net.URL;
@@ -11,7 +11,7 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
 /** A sound effect in a WAV file, which the JDK converts to the format of the mixer. */
-final class WaveEffect {
+public final class WaveEffect {
   private static final int BITS = 16;
   private static final float FULL_SCALE = 1 << (BITS - 1);
 
@@ -22,7 +22,7 @@ final class WaveEffect {
    *
    * @throws IOException if the file cannot be read, or is no sound that the JDK can convert
    */
-  static float[] decode(URL file) throws IOException {
+  public static float[] decode(URL file) throws IOException {
     try (AudioInputStream source = AudioSystem.getAudioInputStream(file);
         // compressed sounds first have to become plain numbers before their rate can change
         AudioInputStream plain =

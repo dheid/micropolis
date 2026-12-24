@@ -1,4 +1,4 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import javazoom.jl.decoder.Obuffer;
 

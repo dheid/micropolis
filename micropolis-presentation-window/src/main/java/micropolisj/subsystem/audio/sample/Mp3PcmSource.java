@@ -1,4 +1,4 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
@@ -12,7 +12,7 @@ import javazoom.jl.decoder.Header;
 import javazoom.jl.decoder.JavaLayerException;
 
 /** An MP3 file of 48 kHz, decoded frame by frame with JLayer while it is read. */
-final class Mp3PcmSource implements PcmSource {
+public final class Mp3PcmSource implements PcmSource {
   private static final Logger LOG = System.getLogger(Mp3PcmSource.class.getName());
 
   private final URL file;
@@ -35,7 +35,7 @@ final class Mp3PcmSource implements PcmSource {
    * @throws IOException if the file cannot be read, or is no MP3 file of 48 kHz
    */
   @SuppressWarnings("PMD.CloseResource") // the source closes the stream
-  static Mp3PcmSource open(URL file) throws IOException {
+  public static Mp3PcmSource open(URL file) throws IOException {
     InputStream stream = new BufferedInputStream(file.openStream());
     Mp3PcmSource source = new Mp3PcmSource(file, stream);
     try {

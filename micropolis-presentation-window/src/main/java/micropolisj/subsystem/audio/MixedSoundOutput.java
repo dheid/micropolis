@@ -15,6 +15,10 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.audio.SoundPlacement;
+import micropolisj.subsystem.audio.sample.LowPass;
+import micropolisj.subsystem.audio.sample.Mp3Effect;
+import micropolisj.subsystem.audio.sample.StereoAudio;
+import micropolisj.subsystem.audio.sample.WaveEffect;
 
 /**
  * Plays sounds, WAV and MP3 files, on the audio device of the computer. They are mixed here rather

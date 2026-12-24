@@ -7,6 +7,7 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import lombok.Getter;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /** The audio device of the computer, at 24 bit where it takes them and at 16 bit otherwise. */
 final class JavaSoundMusicDevice implements MusicDevice {

@@ -1,4 +1,4 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.assertj.core.api.Assertions.assertThat;

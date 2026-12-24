@@ -1,7 +1,7 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 /** The decoded samples of one audio file, read from its beginning to its end. */
-interface PcmSource extends AutoCloseable {
+public interface PcmSource extends AutoCloseable {
 
   /**
    * Reads the next frames into the target, the left and the right sample of each frame one after

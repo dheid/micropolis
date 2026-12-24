@@ -2,6 +2,8 @@ package micropolisj.subsystem.audio;
 
 import java.time.Duration;
 import lombok.Getter;
+import micropolisj.subsystem.audio.sample.PcmSource;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /**
  * Decodes a source ahead of what is played, so that the end of a piece is known before it is heard,

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.util.List;
+import micropolisj.subsystem.audio.sample.Tones;
 import org.junit.jupiter.api.Test;
 
 class StreamingMusicOutputTest {

@@ -1,12 +1,12 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import java.time.Duration;
 
 /** The sound that the player mixes: 48 kHz stereo, as the pieces are made. */
-final class StereoAudio {
+public final class StereoAudio {
 
-  static final int SAMPLE_RATE = 48_000;
-  static final int CHANNELS = 2;
+  public static final int SAMPLE_RATE = 48_000;
+  public static final int CHANNELS = 2;
 
   /** The shortest fade: long enough that no change of the sound clicks. */
   private static final Duration DECLICK = Duration.ofMillis(10);
@@ -14,12 +14,12 @@ final class StereoAudio {
   private StereoAudio() {}
 
   /** How many frames, one sample for each channel, the time lasts. */
-  static int frames(Duration time) {
+  public static int frames(Duration time) {
     return Math.toIntExact(time.toNanos() * SAMPLE_RATE / 1_000_000_000L);
   }
 
   /** How many frames a fade of the asked length takes, never so few that it clicks. */
-  static int fadeFrames(Duration fade) {
+  public static int fadeFrames(Duration fade) {
     return Math.max(frames(fade), frames(DECLICK));
   }
 }

@@ -1,11 +1,11 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.Arrays;
 
 /** A sound effect in an MP3 file, which is short enough to be decoded as a whole into a clip. */
-final class Mp3Effect {
+public final class Mp3Effect {
   /**
    * The silence before the sound in a file without a Xing header: 576 samples of the LAME encoder
    * and 529 of the decoder, left out so that the sound begins at once.
@@ -19,7 +19,7 @@ final class Mp3Effect {
    *
    * @throws IOException if the file cannot be read, or is no MP3 file of 48 kHz
    */
-  static float[] decode(URL file) throws IOException {
+  public static float[] decode(URL file) throws IOException {
     try (Mp3PcmSource source = Mp3PcmSource.open(file)) {
       float[] samples = new float[StereoAudio.SAMPLE_RATE * StereoAudio.CHANNELS];
       int frames = 0;

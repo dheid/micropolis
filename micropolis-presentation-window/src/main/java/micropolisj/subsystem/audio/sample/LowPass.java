@@ -1,10 +1,10 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 /**
  * Takes the high frequencies from a sound, as distance does: a one-pole low-pass, the plainest
  * filter there is, is enough for a sound that is only meant to seem far away.
  */
-final class LowPass {
+public final class LowPass {
   private static final float UNTOUCHED = 1;
   private static final double CUTOFF_HERTZ = 1000;
   private static final float SMOOTHING =
@@ -16,7 +16,7 @@ final class LowPass {
    * Keeps of what lies above the cutoff the share {@code highs}, from 0 to 1, in the samples of a
    * stereo sound, which are changed in place.
    */
-  static void dull(float highs, float... samples) {
+  public static void dull(float highs, float... samples) {
     // a near sound is not touched
     if (highs >= UNTOUCHED) {
       return;

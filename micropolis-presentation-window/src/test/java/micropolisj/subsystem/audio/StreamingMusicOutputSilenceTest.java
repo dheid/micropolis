@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import micropolisj.subsystem.audio.sample.Tones;
 import org.junit.jupiter.api.Test;
 
 /** When the player has to stay silent, and how it ends. */

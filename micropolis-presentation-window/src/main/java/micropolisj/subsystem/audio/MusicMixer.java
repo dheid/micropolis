@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.function.Predicate;
 import lombok.Getter;
 import micropolisj.foundation.audio.MusicListener;
+import micropolisj.subsystem.audio.sample.PcmSource;
+import micropolisj.subsystem.audio.sample.Ramp;
+import micropolisj.subsystem.audio.sample.SoftKnee;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /**
  * Mixes the pieces that play into the samples of the audio line, with their fades and levels. It

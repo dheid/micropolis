@@ -4,6 +4,8 @@ import java.time.Duration;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundFamily;
+import micropolisj.subsystem.audio.sample.StereoAudio;
+import micropolisj.subsystem.audio.sample.StereoGain;
 
 /** A sound effect that is being mixed: its samples, how far it has got and whether it fades out. */
 @RequiredArgsConstructor

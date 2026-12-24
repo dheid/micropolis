@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import micropolisj.foundation.audio.SoundFamily;
+import micropolisj.subsystem.audio.sample.SoftKnee;
+import micropolisj.subsystem.audio.sample.StereoGain;
 
 /** Adds up the sound effects that play at once. Not safe for use by several threads at once. */
 final class EffectMixer {

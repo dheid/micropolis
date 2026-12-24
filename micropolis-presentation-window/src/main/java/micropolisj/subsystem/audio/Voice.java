@@ -4,6 +4,9 @@ import java.util.Arrays;
 import java.util.List;
 import micropolisj.foundation.audio.MusicListener;
 import micropolisj.foundation.audio.MusicOutput;
+import micropolisj.subsystem.audio.sample.PcmSource;
+import micropolisj.subsystem.audio.sample.Ramp;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /** A piece that plays: its layers, which run in step, and its fade. */
 final class Voice implements AutoCloseable {

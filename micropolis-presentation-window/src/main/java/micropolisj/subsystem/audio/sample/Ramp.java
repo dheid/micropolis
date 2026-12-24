@@ -1,4 +1,4 @@
-package micropolisj.subsystem.audio;
+package micropolisj.subsystem.audio.sample;
 
 import lombok.Getter;
 
@@ -6,19 +6,19 @@ import lombok.Getter;
  * A level that moves to its target by equal steps, one a frame, so that no change of it clicks. A
  * new target starts from the level reached.
  */
-final class Ramp {
+public final class Ramp {
 
   @Getter private double target;
   @Getter private int framesLeft;
   private double value;
   private double step;
 
-  Ramp(double value) {
+  public Ramp(double value) {
     this.value = value;
     this.target = value;
   }
 
-  void moveTo(double level, int frames) {
+  public void moveTo(double level, int frames) {
     target = level;
     framesLeft = frames;
     step = frames > 0 ? (level - value) / frames : 0;
@@ -28,7 +28,7 @@ final class Ramp {
   }
 
   /** The level of the next frame. */
-  double next() {
+  public double next() {
     if (framesLeft > 0) {
       framesLeft--;
       value = framesLeft == 0 ? target : value + step;
@@ -36,7 +36,7 @@ final class Ramp {
     return value;
   }
 
-  void settle() {
+  public void settle() {
     moveTo(target, 0);
   }
 }
