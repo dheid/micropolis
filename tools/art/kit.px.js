@@ -4,6 +4,7 @@
 // front wall (south) is seen below it. `yb` is always the line on the ground where the front wall stands.
 // Light: from the upper left; roofs are lit, front walls are one tone darker, shadows fall to the lower right.
 include("palette.px.js")
+include("relief.px.js")
 
 const T = 32
 function rnd(seed) {
@@ -191,6 +192,27 @@ function pipeDown(c, x, y, h, k = STONE) { c.rect(x, y, 3, h, k[1]); c.vline(x, 
 
 /** A sign on two posts that shows the kind of a zone as a picture, without a letter. */
 function board(c, x, yb, ramp, icon) { shadow(c, x, yb, 34, 3, 24); c.rect(x + 4, yb - 8, 3, 8, "2"); c.rect(x + 27, yb - 8, 3, 8, "2"); c.rect(x, yb - 36, 34, 30, mid(ramp)); c.box(x, yb - 36, 34, 30, hi(ramp)); c.hline(x, yb - 6, 34, lo(ramp)); icon(c, x + 17, yb - 21) }
+
+// ---- what of these stands up, for the height pictures
+const boxOf = (x, yb, w, d, h) => ["block", [x, yb, w, d, h], [x + (w >> 1), yb - 1]]
+block = body(block, boxOf)
+gable = body(gable, (x, yb, w, d, h, wall, roof, o = {}) => ["gable", [x, yb, w, d, h, o.rise ?? Math.round(d / 4)], [x + (w >> 1), yb - 1]])
+gableFront = body(gableFront, (x, yb, w, d, h, wall, roof, o = {}) => ["gable_front", [x, yb, w, d, h, o.rise ?? Math.round(w / 3)], [x + (w >> 1), yb - 1]])
+cylinder = body(cylinder, (cx, yb, r, h, wall, cap, o = {}) => ["cylinder", [cx, yb, r, h, Math.max(1, Math.round(r * (o.squash ?? 0.8)))], [cx, yb - 1]])
+dome = body(dome, (cx, cy, r) => ["ball", [cx, cy, r, 0], [cx, cy]])
+tree = body(tree, (x, yb, kind = "round", r = 6) => {
+  const foot = [x, yb - 1]
+  if (kind === "bush") return ["ball", [x, yb - 3, 3, 3], foot]
+  if (kind === "conifer" || kind === "poplar" || kind === "palm") return ["upright", [yb, 6], foot]
+  return ["ball", [x, yb - r - 2, r, r + 2], foot]
+})
+container = body(container, (x, yb, w, k, h = 6, d = 6) => boxOf(x, yb, w, d, h))
+crate = body(crate, (x, yb, k, w = 6) => boxOf(x, yb, w, 3, 4))
+drum = body(drum, (x, yb) => boxOf(x, yb, 4, 1, 5))
+ac = body(ac, (x, y) => boxOf(x, y + 5, 5, 4, 1))
+parasol = body(parasol, (x, y) => ["slab", [5], [x, y]])
+board = body(board, (x, yb) => ["upright", [yb, 3], [x + 17, yb - 1]])
+flag = upright(flag, 1)
 
 // ---- the ground and edge of a lot
 

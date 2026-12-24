@@ -24,6 +24,7 @@ class EffectPresetsTest {
           MapEffect.SURF,
           MapEffect.BUILD_FEEDBACK,
           MapEffect.BUILDING_SHADOWS,
+          MapEffect.SHAPED_LIGHT,
           MapEffect.CONTACT_SHADOWS,
           MapEffect.PREVIEW_GLOW,
           MapEffect.VIEW_GLIDE,

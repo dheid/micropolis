@@ -55,12 +55,40 @@ in the wrong place. The last three rules are about places instead:
 - **The sun stands at the upper left**: roofs are light with a lit edge at the top and left, front walls are one tone
   darker.
 - **The picture holds only the short shadow on its own lot**, to the lower right and at most 9 pixels long.
+- **The painted light stays** (maintainer decision of 2026-12-24): the effect `SHAPED_LIGHT` adds only what differs from
+  it, so that no light is there twice: long shadows that follow the shapes, and at dusk and dawn the warm light of the
+  low sun. It reads both from [the height pictures](#the-height-pictures).
 - **The effects add the rest**, and a picture must not paint it: smoke, the shadow below sprites, foam,
   swaying trees, night and glow. All effects can be off, so a picture is complete without them.
 - **Night is prepared by day**: a part of the windows is painted in lamp light (`L`). By day it is a pane in the sun, at
   night a lit window. There is no picture for the night.
 
 ![The city at night: the same pictures with the night tint](images/art-direction-night.png)
+
+### The height pictures
+
+Beside each tile sheet `tiles/<sheet>.png` lies a picture of the same size, `heights/<sheet>.png`, that tells how high
+each pixel stands. It is no picture to look at:
+
+| Channel |                                                   Meaning                                                   |
+|---------|-------------------------------------------------------------------------------------------------------------|
+| Red     | The height of the shown point above the ground, in pixels of the sheet. A front wall falls to 0 at its foot |
+| Green   | How far the body goes on behind that point as the player looks, so that a sign throws a thin shadow         |
+| Blue    | 255 where the picture has a painted shadow, which the effect does not darken again                          |
+| Alpha   | 255 where the tile is drawn, else 0, so that a layer over another one keeps the height below                |
+
+A place at the height z is drawn z pixels higher than its ground, so the pixel (x, y) stands on the ground at (x, y + z).
+Water, land, woods (they sway) and networks are flat. A sheet without a height picture has the height of its tile
+(`TileHeights`, scaled by `ShapedLight.pixelsOf`) everywhere; a set without any draws no shaped light at all.
+
+**Nobody draws a height picture by hand.** The art files say which body stands where (`raised`, `standing`, `flat` in
+[`relief.px.js`](../tools/art/relief.px.js)), and [`tools/relief.py`](../tools/relief.py) computes the heights from it.
+`tools/draw_modern.py` writes pictures and heights in one run, so run it after every change of an art file; `--check`
+covers both. The blocks, roofs, chimneys, trees and signs of `kit.px.js` tell their body themselves. A new shape of its
+own is wrapped in `raised` with one of the `SHAPES` of `relief.py`; parts thinner than 4 pixels (ropes, beams) are
+wrapped in `flat`, because the light walks in steps of 3 pixels and their shadow would be single dots.
+
+![Without the effect, by day and at dusk](images/art-direction-shapes.png)
 
 ## Shores and woods
 
@@ -142,7 +170,7 @@ dependency of the build, not run by CI. It needs Node 22.18 or newer; the setup 
 [`tools/draw_modern.py`](../tools/draw_modern.py).
 
 ```bash
-uv run python tools/draw_modern.py                    # draws every picture
+uv run python tools/draw_modern.py                    # draws every picture and computes its heights
 uv run python tools/draw_modern.py --check            # whether the committed pictures are those of the art files
 uv run python tools/draw_modern.py --preview coal     # beside the classic picture, in build/art/preview/
 uv run python tools/modern_city.py                    # an example city by day, at night, small, in gray: build/art/city-*.png
@@ -151,6 +179,7 @@ uv run python tools/modern_city.py                    # an example city by day, 
 |            File in `tools/art/`             |                               What it draws                                |
 |---------------------------------------------|----------------------------------------------------------------------------|
 | `palette.px.js`, `kit.px.js`, `solid.px.js` | nothing by themselves: colors, blocks, roofs, windows, trees, solid models |
+| `relief.px.js`                              | nothing: tells `tools/relief.py` which body stands where                   |
 | `terrain.px.js`, `networks.px.js`           | land, water, shores, woods, disasters; roads, rails, wires, cars           |
 | `homes.px.js`, `shops.px.js`, `works.px.js` | the three zones and the single houses                                      |
 | `public.px.js`, `city.px.js`                | public buildings and power plants; their sheets and the animations         |

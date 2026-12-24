@@ -48,6 +48,7 @@ class CityMapEffectSwitchTest {
       MapEffect.BUILD_FEEDBACK -> state.buildFeedback
       MapEffect.GROWTH_SPARKLES -> state.growthSparkles
       MapEffect.BUILDING_SHADOWS -> state.buildingShadows
+      MapEffect.SHAPED_LIGHT -> state.shapedLight
       MapEffect.DISASTER_EFFECTS -> state.disasterEffects
       MapEffect.CONTACT_SHADOWS -> state.contactShadows
       MapEffect.PREVIEW_GLOW -> state.glowingPreview

@@ -34,6 +34,8 @@ import micropolisj.presentation.client.maplook.light.BuildingShadow
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
 import micropolisj.presentation.client.maplook.light.LightMix
+import micropolisj.presentation.client.maplook.light.ShapedLight
+import micropolisj.presentation.client.maplook.light.SunLight
 import micropolisj.presentation.client.maplook.motion.BuildFeedback
 import micropolisj.presentation.client.maplook.motion.ChimneySmoke
 import micropolisj.presentation.client.maplook.motion.FireSparks
@@ -571,6 +573,24 @@ constructor(
   }
 
   /**
+   * Whether light and shadow follow the shapes of the buildings; it needs a GPU and a set with
+   * height pictures, follows the tiles and the light of the day, so it draws no frame of its own,
+   * and is gone at night.
+   */
+  public var shapedLight: Boolean by mutableStateOf(false)
+
+  /** How the sun lights the shapes now, or null while there is nothing to draw. */
+  internal fun sunLight(gpu: Boolean): SunLight? {
+    val mix = dayLightMix
+    return when {
+      !gpu || !shapedLight -> null
+      mix != null -> ShapedLight.forMix(mix)
+      tint === NightTint.night() -> null
+      else -> ShapedLight.byDay()
+    }?.takeUnless { it.isDark }
+  }
+
+  /**
    * Whether a narrow soft shade darkens the foot of everything that stands up and the land along
    * the water, from the heights of the tiles; it needs a GPU, shows by night too and follows the
    * tiles, so it draws no frame of its own.
@@ -672,6 +692,7 @@ constructor(
       MapEffect.BUILD_FEEDBACK -> buildFeedback = shown
       MapEffect.GROWTH_SPARKLES -> growthSparkles = shown
       MapEffect.BUILDING_SHADOWS -> buildingShadows = shown
+      MapEffect.SHAPED_LIGHT -> shapedLight = shown
       MapEffect.DISASTER_EFFECTS -> disasterEffects = shown
       MapEffect.CONTACT_SHADOWS -> contactShadows = shown
       MapEffect.PREVIEW_GLOW -> glowingPreview = shown

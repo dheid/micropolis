@@ -910,6 +910,7 @@ internal fun sceneOf(
     bounces = state.bouncesToShow(gpu),
     buildingShadows = state.buildingShadows && gpu,
     shadowLevel = state.shadowLevel(gpu),
+    sunLight = state.sunLight(gpu),
     radiation = state.disasterEffects && gpu,
     radiationClock = radiationMillis,
     contactShadows = state.contactShadows && gpu,

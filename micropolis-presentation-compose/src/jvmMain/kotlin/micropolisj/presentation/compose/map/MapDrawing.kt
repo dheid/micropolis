@@ -47,6 +47,7 @@ import micropolisj.presentation.compose.light.drawBuildingShadows
 import micropolisj.presentation.compose.light.drawCloudShadows
 import micropolisj.presentation.compose.light.drawContactShadows
 import micropolisj.presentation.compose.light.drawHighClouds
+import micropolisj.presentation.compose.light.drawShapedLight
 import micropolisj.presentation.compose.map.layers.MapGroup
 import micropolisj.presentation.compose.motion.PlantPicture
 import micropolisj.presentation.compose.motion.RotorImages
@@ -122,6 +123,7 @@ internal fun DrawScope.drawGroup(
       MapGroup.GROUND -> {
         drawWaterDepth(scene)
         drawBuildingShadows(scene)
+        drawShapedLight(scene)
       }
       MapGroup.SHADE -> {
         drawCloudShadows(scene)
@@ -301,6 +303,15 @@ private fun DrawScope.drawBuildingShadows(scene: MapScene) {
     )
   } else if (shadows) {
     drawBuildingShadows(scene.layer.heights, scene.tileSize, scene.shadowLevel)
+  }
+}
+
+// a set without height pictures and a map without a raised tile cost nothing
+private fun DrawScope.drawShapedLight(scene: MapScene) {
+  val sun = scene.sunLight ?: return
+  // an earthquake moves each row on its own, which the shapes do not follow
+  if (scene.layer.heights.raised > 0 && !scene.isShaken) {
+    drawShapedLight(scene.layer, scene.tileSize, sun)
   }
 }
 

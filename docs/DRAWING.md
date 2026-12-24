@@ -59,7 +59,8 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
 - **Light comes from the left**: the left wall is the lighter one, the front wall the darker one or full of dark
   windows. The roof has a light edge above, left and below and a black one on the right.
 - **The shadow falls to the lower right**, about 3 pixels wide for a building of 10 pixels height: `TAN` on earth,
-  `FOREST` on grass. It is part of the picture; the modern mode adds the long shadows of dusk itself (`TileHeights`).
+  `FOREST` on grass. It is part of the picture; the modern mode adds the long shadows itself,
+  from [the height pictures](ART_DIRECTION.md#the-height-pictures).
 - Heights that look right on 48 pixels: a shed 3 to 5, a normal building 8 to 11, a tower 13 and more. The height has to
   fit below and left of the roof, so a tall building has its roof at the upper right.
 - Seen from above, lines keep to one direction: rows of windows follow the wall, so they are slanted at 45 degrees too.

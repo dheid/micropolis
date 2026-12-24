@@ -43,18 +43,28 @@ public fun DrawScope.drawTile(
   column: Int,
   row: Int,
 ) {
-  val target = IntSize(tileSize, tileSize)
   for (layer in frames.layersOf(tile)) {
     val sheet = sheets.sheet(layer.image()).shownAt(tileSize.toDouble())
-    drawImage(
-      sheet.image,
-      srcOffset = sheet.cellAt(layer),
-      srcSize = IntSize(sheet.tileSize, sheet.tileSize),
-      dstOffset = IntOffset(column * tileSize, row * tileSize),
-      dstSize = target,
-      filterQuality = FilterQuality.None,
-    )
+    drawCell(sheet, layer, tileSize, column, row)
   }
+}
+
+/** Draws the cell of [layer] in [sheet] at [column] and [row] of tiles [tileSize] pixels large. */
+internal fun DrawScope.drawCell(
+  sheet: GamePicture,
+  layer: TileFrame,
+  tileSize: Int,
+  column: Int,
+  row: Int,
+) {
+  drawImage(
+    sheet.image,
+    srcOffset = sheet.cellAt(layer),
+    srcSize = IntSize(sheet.tileSize, sheet.tileSize),
+    dstOffset = IntOffset(column * tileSize, row * tileSize),
+    dstSize = IntSize(tileSize, tileSize),
+    filterQuality = FilterQuality.None,
+  )
 }
 
 /** Where the cell of [layer], which the recipe counts in classic pixels, starts in this sheet. */
