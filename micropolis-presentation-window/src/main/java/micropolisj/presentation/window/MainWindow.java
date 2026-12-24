@@ -46,6 +46,7 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.audio.BudgetSounds;
 import micropolisj.presentation.client.audio.BuildSounds;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.MessageSounds;
@@ -69,6 +70,7 @@ import micropolisj.presentation.client.keys.GameKeys;
 import micropolisj.presentation.client.keys.MapDragKey;
 import micropolisj.presentation.client.keys.ToolKeys;
 import micropolisj.presentation.client.layout.WindowViews;
+import micropolisj.presentation.client.loop.BudgetSoundListener;
 import micropolisj.presentation.client.loop.FrameLimit;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.loop.MotionTickListener;
@@ -306,6 +308,19 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             () -> getPlayed().getSettings().getOptions().simSpeed(),
             status::showSpeed,
             map.getState().getEffects()::showWatching);
+    sounds =
+        new CitySounds(
+            new MixedSoundOutput(),
+            new SoundChoices(
+                () -> settings.getOptions().sound(),
+                () -> settings.getOptions().toolSounds(),
+                () -> settings.getOptions().effectsVolume(),
+                () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
+            this::isOnScreen,
+            new SoundStage(map.getState().getView()::getVisibleTiles),
+            new SoundRepeats(
+                new SoundPacing(() -> System.nanoTime() / 1_000_000),
+                new SoundVariants(SoundSet::files, new SplittableRandom())));
     simulation =
         new SimulationLoop(
             timers,
@@ -314,7 +329,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new PowerTickListener(
                 power::askIfDue,
                 idle::isWatched,
-                new MotionTickListener(map.getState().getMotion(), loopListener(changes))));
+                new MotionTickListener(
+                    map.getState().getMotion(),
+                    new BudgetSoundListener(
+                        new BudgetSounds(sounds, () -> getPlayed().getBudget()),
+                        loopListener(changes)))));
     saving =
         BatterySaving.following(
             power,
@@ -332,19 +351,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
-    sounds =
-        new CitySounds(
-            new MixedSoundOutput(),
-            new SoundChoices(
-                () -> settings.getOptions().sound(),
-                () -> settings.getOptions().toolSounds(),
-                () -> settings.getOptions().effectsVolume(),
-                () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
-            this::isOnScreen,
-            new SoundStage(map.getState().getView()::getVisibleTiles),
-            new SoundRepeats(
-                new SoundPacing(() -> System.nanoTime() / 1_000_000),
-                new SoundVariants(SoundSet::files, new SplittableRandom())));
     news = new MessageSounds(sounds, EventQueue::invokeLater);
     strokes =
         new ToolOutcome(
