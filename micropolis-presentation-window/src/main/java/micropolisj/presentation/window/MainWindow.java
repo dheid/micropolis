@@ -26,6 +26,7 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.SplittableRandom;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -48,8 +49,10 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
+import micropolisj.presentation.client.audio.SoundRepeats;
 import micropolisj.presentation.client.audio.SoundSet;
 import micropolisj.presentation.client.audio.SoundStage;
+import micropolisj.presentation.client.audio.SoundVariants;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -336,7 +339,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
             this::isOnScreen,
             new SoundStage(map.getState().getView()::getVisibleTiles),
-            new SoundPacing(() -> System.nanoTime() / 1_000_000));
+            new SoundRepeats(
+                new SoundPacing(() -> System.nanoTime() / 1_000_000),
+                new SoundVariants(SoundSet::files, new SplittableRandom())));
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),

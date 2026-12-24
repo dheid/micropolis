@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import micropolisj.foundation.audio.SoundCue;
@@ -36,7 +37,8 @@ class CitySoundSetTest {
           new SoundChoices(() -> true, () -> true, () -> 80, set::get),
           any -> true,
           new SoundStage(CityRect::new),
-          new SoundPacing(clock::get));
+          new SoundRepeats(
+              new SoundPacing(clock::get), new SoundVariants(SoundSet::files, new Random(0))));
 
   @Test
   void switchesTheSetOfTheSoundsWithoutARestart() {

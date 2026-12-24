@@ -3,6 +3,8 @@ package micropolisj.presentation.client.audio;
 import java.net.URL;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.setting.GameMode;
 
@@ -13,6 +15,7 @@ import micropolisj.gameplay.setting.GameMode;
  */
 public record SoundSet(String folder) {
   private static final String ROOT = "/sounds/";
+  private static final int MAX_VARIANTS = 5;
   private static final SoundSet CLASSIC = new SoundSet("");
   private static final SoundSet MODERN = new SoundSet("modern/");
 
@@ -32,22 +35,39 @@ public record SoundSet(String folder) {
   }
 
   /**
-   * The file of the sound {@code name}, or empty if neither this set nor the classic one holds it,
-   * as for a sound that only the modern set has.
+   * The first of the {@link #files} of the sound {@code name}, or empty if neither this set nor the
+   * classic one holds it, as for a sound that only the modern set has.
    */
   public Optional<URL> find(String name) {
-    return candidates(name).stream()
-        .flatMap(path -> Optional.ofNullable(SoundSet.class.getResource(path)).stream())
-        .findFirst();
+    return files(name).stream().findFirst();
   }
 
-  /** The resources that may hold the sound, the preferred one first. */
-  private List<String> candidates(String name) {
-    String classic = ROOT + name + ".wav";
-    if (folder.isEmpty()) {
-      return List.of(classic);
+  /**
+   * The files that the sound {@code name} may be played with. A set of its own may hold numbered
+   * variants {@code <name>-1} to {@code <name>-5} next to or instead of {@code <name>}; without any
+   * file of its own the classic one stands in.
+   */
+  public List<URL> files(String name) {
+    if (!folder.isEmpty()) {
+      List<URL> own =
+          Stream.concat(
+                  Stream.of(name),
+                  IntStream.rangeClosed(1, MAX_VARIANTS).mapToObj(number -> name + "-" + number))
+              .flatMap(file -> own(file).stream())
+              .toList();
+      if (!own.isEmpty()) {
+        return own;
+      }
     }
-    String own = ROOT + folder + name;
-    return List.of(own + ".wav", own + ".mp3", classic);
+    return resource(ROOT + name + ".wav").stream().toList();
+  }
+
+  private Optional<URL> own(String file) {
+    String path = ROOT + folder + file;
+    return resource(path + ".wav").or(() -> resource(path + ".mp3"));
+  }
+
+  private static Optional<URL> resource(String path) {
+    return Optional.ofNullable(SoundSet.class.getResource(path));
   }
 }

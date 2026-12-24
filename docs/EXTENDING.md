@@ -148,7 +148,14 @@ A new classic picture gets a line in the list until its modern picture exists.
 
 `SoundSet` (`micropolisj.presentation.client.audio`) looks up a sound by its name: in the classic mode
 `/sounds/<name>.wav` of the client, in the modern mode first `/sounds/modern/<name>.wav`, then
-`/sounds/modern/<name>.mp3` and then the classic file. A sound that only the modern set has is silent in the classic mode.
+`/sounds/modern/<name>.mp3` and then the classic file. A sound that only the modern set has is silent in the classic mode. A name may hold a folder (`ambience/<name>`).
+
+In the modern mode a sound may have variants that take turns, so that a repeated action does not sound identical: the
+files `<name>-1` to `<name>-5` (WAV or MP3), next to or instead of `<name>`. `SoundVariants` never plays the same file
+twice in a row, and `SoundPacing` counts all of them as one sound. Give 3 to 5 to what is heard often (building, clicks
+of tools, single sounds of the ambience), 2 to explosions and 1 to signals, because a player recognizes a signal by
+hearing the same one. Variants differ audibly, in the grains, the pitch of the body or the detail at the end, but not in
+loudness or length. Every variant needs its own row in `SOURCES.md`.
 
 1. Make the file with a script in `tools/sounds/`, so that it can be generated again: a short sound as WAV, a long one as
    MP3 with 48 kHz, encoded with `-write_xing 0`, because `MixedSoundOutput` cuts off exactly the 1105 samples of delay

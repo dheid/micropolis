@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
@@ -34,7 +35,8 @@ class CityToolSoundsTest {
         new SoundChoices(() -> enabled, () -> toolSounds, () -> 80, SoundSet::classic),
         any -> true,
         new SoundStage(CityRect::new),
-        new SoundPacing(() -> 0));
+        new SoundRepeats(
+            new SoundPacing(() -> 0), new SoundVariants(SoundSet::files, new Random(0))));
   }
 
   @Test

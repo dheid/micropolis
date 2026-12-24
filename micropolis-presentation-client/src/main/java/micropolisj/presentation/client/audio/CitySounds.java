@@ -1,7 +1,6 @@
 package micropolisj.presentation.client.audio;
 
 import java.net.URL;
-import java.util.Optional;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
@@ -20,7 +19,7 @@ public final class CitySounds {
   private final SoundChoices choices;
   private final Predicate<CityLocation> onScreen;
   private final SoundStage stage;
-  private final SoundPacing pacing;
+  private final SoundRepeats repeats;
 
   public void play(Sound sound, CityLocation location) {
     if (!choices.enabled().getAsBoolean()) {
@@ -52,16 +51,9 @@ public final class CitySounds {
     if (placement.level() <= 0) {
       return;
     }
-    fileOf(sound)
-        .ifPresent(file -> {
-          if (pacing.letsThrough(sound)) {
-            output.play(cue(file, sound, choices.volume().getAsInt(), placement));
-          }
-        });
-  }
-
-  private Optional<URL> fileOf(NamedSound sound) {
-    return choices.set().get().find(sound.name());
+    repeats
+        .fileToPlay(sound, choices.set().get())
+        .ifPresent(file -> output.play(cue(file, sound, choices.volume().getAsInt(), placement)));
   }
 
   private static SoundCue cue(URL file, NamedSound sound, int volume, SoundPlacement placement) {
@@ -74,7 +66,8 @@ public final class CitySounds {
     // neither the switch nor the pacing: the player asks for it while choosing, before saving
     SoundFiles.named(Sound.BUILD)
         .ifPresent(sound ->
-            fileOf(sound)
+            repeats
+                .sample(sound, choices.set().get())
                 .ifPresent(file -> output.play(cue(file, sound, volume, SoundPlacement.CENTRED))));
   }
 

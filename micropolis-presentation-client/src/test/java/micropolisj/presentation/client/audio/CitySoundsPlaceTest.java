@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.audio.SoundPlacement;
@@ -33,7 +34,8 @@ class CitySoundsPlaceTest {
           new SoundChoices(() -> true, () -> true, () -> 80, SoundSet::modern),
           any -> true,
           new SoundStage(() -> view),
-          new SoundPacing(() -> 0));
+          new SoundRepeats(
+              new SoundPacing(() -> 0), new SoundVariants(SoundSet::files, new Random(0))));
 
   @Test
   void playsASoundFromItsPlace() {
