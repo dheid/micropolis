@@ -18,7 +18,8 @@ import static micropolisj.foundation.map.TileConstants.isIndestructible2;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.function.Function;
-import lombok.RequiredArgsConstructor;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.foundation.map.BuildingInfo;
 import micropolisj.foundation.map.CityDimension;
 import micropolisj.foundation.map.TileSpec;
@@ -29,7 +30,6 @@ import micropolisj.gameplay.power.PlantCount;
 import org.jspecify.annotations.Nullable;
 
 /** Operations on the zones of a city, which cover several tiles around their center. */
-@RequiredArgsConstructor
 public final class Zones {
 
   public static final int STADIUM_SIZE = 4;
@@ -41,7 +41,17 @@ public final class Zones {
 
   private final CityMap map;
   private final PowerGrid powerGrid;
+
+  /** How fast each part of the city grew lately; destroyed zones lower it. */
+  @Getter(AccessLevel.PACKAGE)
   private final GrowthRateMap growthRate;
+
+  /** Creates the zones of a city that has not grown yet. */
+  Zones(CityMap map, PowerGrid powerGrid) {
+    this.map = map;
+    this.powerGrid = powerGrid;
+    growthRate = new GrowthRateMap(map.getWidth(), map.getHeight());
+  }
 
   /**
    * Makes all component tiles of a zone bulldozable. Should be called whenever the key zone tile of

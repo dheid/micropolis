@@ -135,6 +135,8 @@ a general rule, and delete it once it is fixed or no longer true.
   without the automatic budget – look for the sender before a sound or text waits for an event.
 - 2026-12-24 – Zones of a settled city go up and down between the same steps all the time (up to 8 in 10 s of a view at the fast speed)
   – reward only a step higher than all before (`GrowthWatch`).
+- 2026-12-24 – `SimulationSchedule.collectStatistics` also collects taxes and evaluates in week 0, because 0 is a
+  multiple of 48 – whatever counts years skips the week a city starts in (`CityRun.yearClosed`).
 
 ## Compose and its tests
 

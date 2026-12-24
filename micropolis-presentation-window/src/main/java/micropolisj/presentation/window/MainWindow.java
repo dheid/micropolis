@@ -363,7 +363,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                                 settings.getOptions().interpolation(), on))));
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
-    secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
+    secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().run());
     news = new MessageSounds(sounds, EventQueue::invokeLater);
     crowd =
         new CrowdReactions(
