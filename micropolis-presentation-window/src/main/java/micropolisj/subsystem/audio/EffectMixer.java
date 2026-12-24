@@ -11,6 +11,13 @@ final class EffectMixer {
   /** How many sounds play at once, those that fade out not counted. */
   static final int LIMIT = 12;
 
+  /**
+   * Leaves the music its room, which plays on a line of its own, so that nothing limits the two
+   * together: a piece at full level is heard at up to a third of full scale at the volume the game
+   * starts with. A single building sound stays below the knee.
+   */
+  private static final SoftKnee KNEE = new SoftKnee(0.5f, 0.66f);
+
   private final List<Effect> playing = new ArrayList<>();
 
   /**
@@ -46,7 +53,7 @@ final class EffectMixer {
     playing.forEach(effect -> effect.addTo(block));
     playing.removeIf(Effect::isOver);
     for (int i = 0; i < block.length; i++) {
-      block[i] = SoftKnee.limit(block[i]);
+      block[i] = KNEE.limit(block[i]);
     }
   }
 }

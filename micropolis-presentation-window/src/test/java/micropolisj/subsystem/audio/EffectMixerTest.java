@@ -44,9 +44,9 @@ class EffectMixerTest {
   @Test
   void playsAWarningInPlaceOfABuildingSound() {
     fill(SoundFamily.BUILDING);
-    add(SoundFamily.WARNING, 0.5f);
+    add(SoundFamily.WARNING, 0.3f);
 
-    assertThat(level()).isCloseTo(11 * QUIET + 0.5, within(1e-6));
+    assertThat(level()).isCloseTo(11 * QUIET + 0.3, within(1e-6));
   }
 
   @Test
@@ -63,9 +63,9 @@ class EffectMixerTest {
   @Test
   void neverDropsAWarningEvenAmongDisasters() {
     fill(SoundFamily.DISASTER);
-    add(SoundFamily.WARNING, 0.5f);
+    add(SoundFamily.WARNING, 0.3f);
 
-    assertThat(level()).isCloseTo(11 * QUIET + 0.5, within(1e-6));
+    assertThat(level()).isCloseTo(11 * QUIET + 0.3, within(1e-6));
   }
 
   @Test
@@ -96,6 +96,6 @@ class EffectMixerTest {
     add(SoundFamily.BUILDING, 0.9f);
     add(SoundFamily.BUILDING, 0.9f);
 
-    assertThat(level()).isBetween(0.95, 1.0);
+    assertThat(level()).isBetween(0.65, 0.66);
   }
 }
