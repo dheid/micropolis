@@ -10,9 +10,10 @@ clever, with a wink, a melody one remembers and nothing that disturbs hours of t
 
 **What was heard and what was not.** The maintainer approved every piece that the tables call approved, the soundfont and the
 leitmotif with its disguises by ear, and chose the genres of these pieces from sketches, after three pieces in a row had the same
-genre and nearly the same instruments. The genres of the other pieces are plans. Keys, tempos, players, ideas and limits come
-from measuring and from reasoning; the approval of each piece and the playtest
-([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
+genre and nearly the same instruments. The pieces marked `accepted unheard` were accepted by the maintainer on 2026-12-24
+before hearing them, and nobody has judged them by ear: their notes were reviewed and their sound was only measured.
+Keys, tempos, players, ideas and limits come from measuring and from reasoning too. The playtest
+([#1485](https://github.com/dheid/micropolis/issues/1485)) decides about these pieces and corrects the rest.
 
 ## Character
 
@@ -251,7 +252,7 @@ key), and keep the rules of [Variety](#variety); check this when a row changes.
 | `city-night`       | hip-hop: trip-hop              | D major → B minor  | 78, 88    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello              | none               | 8, 2, 6  | approved: lit windows go out one after another: each round loses a sound                                                      |
 | `metropolis-day`   | motorik: orchestral motorik    | A minor → F major  | 116, 128  | horn, digital lead, brass, piano, finger bass, electronic kit; swing 0                    | horn, digital lead                 | digital lead, 16   | 3, 1, 2  | approved: an elevator between high floors: one phrase returns a third higher on every floor, over a beat that never stops     |
 
-**After the playtest**:
+**After the first release**, composed before the playtest that decides about them:
 
 |         Piece         |                Genre                |             Key              | BPM, bars |                                      Players                                       |               Leads               |        Solo        |  Motif  |                                    Idea                                     |
 |-----------------------|-------------------------------------|------------------------------|-----------|------------------------------------------------------------------------------------|-----------------------------------|--------------------|---------|-----------------------------------------------------------------------------|
@@ -344,17 +345,17 @@ at the velocity 64 and the volume 100, the digital one with the same phrase. The
 | Fretless bass      | 35      | E2–E3    | +7.5       | 0 %     | 0.0 %       | metropolis at dusk, megalopolis                                                         |
 | Cello              | 42      | E3–E4    | +4.1       | 16 %    | 0.2 %       | autumn                                                                                  |
 | Timpani            | 47      | E2–E3    | −3.6       | 1 %     | 0.0 %       | disasters                                                                               |
-| Fast strings       | 48      | E4–E5    | +4.8       | 28 %    | 0.3 %       | city, capital, megalopolis, seasons, disasters; chords below C5                         |
+| Fast strings       | 48      | E4–E5    | +4.8       | 28 %    | 0.3 %       | city, capital, megalopolis, seasons; chords below C5                                    |
 | Choir (oohs)       | 53      | E4–E5    | +5.6       | 5 %     | 0.1 %       | megalopolis                                                                             |
 | Trumpet            | 56      | E3–E4    | +0.9       | 46 %    | 0.0 %       | capital; below E5                                                                       |
 | Trombone           | 57      | E3–E4    | +8.1       | 10 %    | 0.0 %       | capital, disasters; the warm brass lead                                                 |
-| Tuba               | 58      | E2–E3    | +6.9       | 0 %     | 0.0 %       | disasters                                                                               |
+| Tuba               | 58      | E2–E3    | +6.9       | 0 %     | 0.0 %       | capital, disasters                                                                      |
 | Muted trumpet      | 59      | E4–E5    | +2.9       | 19 %    | 0.8 %       | metropolis at dusk; never above the velocity 64                                         |
 | French horn        | 60      | E3–E4    | +5.8       | 1 %     | 0.0 %       | capital, megalopolis, disasters                                                         |
 | Brass              | 61      | E4–E5    | +3.7       | 43 %    | 0.1 %       | short, soft answers                                                                     |
 | Soprano saxophone  | 64      | E4–E5    | +5.5       | 47 %    | 0.0 %       | megalopolis, solo only                                                                  |
 | Alto saxophone     | 65      | E4–E5    | +6.4       | 26 %    | 0.0 %       | metropolis                                                                              |
-| Tenor saxophone    | 66      | E3–E4    | +5.5       | 24 %    | 0.0 %       | capital, disasters; an octave higher it has 61 % at 1–4 kHz                             |
+| Tenor saxophone    | 66      | E3–E4    | +5.5       | 24 %    | 0.0 %       | capital, autumn; an octave higher it has 61 % at 1–4 kHz                                |
 
 - **The vibraphone, trumpets, brass and saxophones turn sharper when struck harder than 64**: the muted trumpet goes from
   0.8 % above 4 kHz at 64 to 3 % at 72 and 20 % at 90. Write their lines with a velocity of about 55, because `Score.line()`

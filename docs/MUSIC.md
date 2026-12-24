@@ -1,9 +1,9 @@
 # Composing and rendering the music
 
 The background music is written as Python scripts and rendered to MP3 files. How the music should
-sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). The other pieces are planned in
-[milestone 13](https://github.com/dheid/micropolis/milestone/13). The scripts in [`tools/music/`](../tools/music) are the
-starting point for that work.
+sound is decided in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md). All planned
+pieces are composed; what is left to do is in [milestone 13](https://github.com/dheid/micropolis/milestone/13). The
+scripts in [`tools/music/`](../tools/music) are the starting point for another piece.
 
 ```text
                          ┌→  Ardour with FluidR3 GM (INSTRUMENTS)  ─┐
@@ -164,7 +164,8 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
 - [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
 - [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
-- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass and drums.
+- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass, drums, timpani and
+  swells.
 - [`bending.py`](../tools/music/bending.py): players of the soundfont who bend their notes, the saxophone and the fretless
   bass, for the pieces of the classic mode.
 - [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
