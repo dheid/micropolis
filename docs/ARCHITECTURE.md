@@ -303,6 +303,12 @@ end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issu
   colors, a badge shape and a name ([#602](https://github.com/dheid/micropolis/issues/602)). `NoticeCard` lays it over the map, and `PlaceShower` takes the
   player to the place and overlay of a message ([#572](https://github.com/dheid/micropolis/issues/572)).
 
+### Mods
+
+The code of the mod support will live in `micropolisj.presentation.client.mod` and packages below it. The engine gets only
+values and small interfaces from it and never learns of a mod folder, JSON or Lua. The design, the limits and the rules
+are in [MODS.md](MODS.md); read it before adding a class there.
+
 ## The simulation of the original
 
 The engine follows the C simulation of the GPL release. Chaim Gingold's
