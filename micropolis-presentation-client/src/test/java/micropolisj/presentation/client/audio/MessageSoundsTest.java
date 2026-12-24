@@ -26,9 +26,7 @@ class MessageSoundsTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-      mode = EnumSource.Mode.MATCH_ANY,
-      names = {".*_SOLVED.*", "SCENARIO_WON"})
+  @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = ".*_SOLVED.*")
   void soundsFriendlyAtGoodNews(MicropolisMessage message) {
     receive(message);
 
@@ -53,8 +51,7 @@ class MessageSoundsTest {
         "POPULATION_DROP.*",
         "BROWNOUTS_REPORT",
         "POWER_RESERVE_LOW",
-        "FUNDS_RUNNING_LOW",
-        "SCENARIO_LOST"
+        "FUNDS_RUNNING_LOW"
       })
   void warnsThatSomethingGetsWorse(MicropolisMessage message) {
     receive(message);
@@ -71,13 +68,23 @@ class MessageSoundsTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-      mode = EnumSource.Mode.MATCH_ANY,
-      names = {"POP_.*_REACHED", "GOAL_REACHED"})
+  @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = "POP_.*_REACHED")
   void celebratesAMilestoneOfTheCity(MicropolisMessage message) {
     receive(message);
 
-    assertThat(fixture.played()).containsExactly("modern/news-milestone");
+    assertThat(fixture.played()).containsExactly("modern/milestone");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "GOAL_REACHED, news-milestone",
+    "SCENARIO_WON, scenario-won",
+    "SCENARIO_LOST, scenario-lost"
+  })
+  void marksTheEndOfWhatTheMayorWorkedFor(MicropolisMessage message, String file) {
+    receive(message);
+
+    assertThat(fixture.played()).containsExactly("modern/" + file);
   }
 
   @ParameterizedTest

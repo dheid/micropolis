@@ -87,11 +87,13 @@ holds for what is heard, not for the files, and the music plays much quieter tha
 
 ## Priority and room
 
-- **Order**: disaster, warning, news, musical signals and crowd, building and voices, interface, ambience (`SoundFamily`). In the game the crowd
-  and the musical signals belong to `NEWS`; the voices, the jokes, the reward and the new map belong to `BUILDING`. When too many
-  play, the least important one goes; disasters and warnings are never dropped.
-- **Ducking**: the ambience gives way to what matters more. It goes down by 8 dB under a warning or a disaster and by 4 dB while a dialog is
-  open, within 0.2 s, and comes back within 1.5 s. Building, interface and news duck nothing, or every click would pump.
+- **Order**: musical signal, disaster, warning, news and crowd, building and voices, interface, ambience (`SoundFamily`).
+  In the game the crowd belongs to `NEWS`; the voices, the jokes, the reward and the new map belong to `BUILDING`. When too
+  many play, the least important one goes; musical signals, disasters and warnings are never dropped. The musical signals
+  (`SIGNAL`) come first, so that nothing cuts one off while the music is down for it, and take only one place, because
+  they play one at a time.
+- **Ducking**: the ambience gives way to what matters more. It goes down by 8 dB under a warning, a disaster or a
+  musical signal and by 4 dB while a dialog is open, within 0.2 s, and comes back within 1.5 s. Building, interface and news duck nothing, or every click would pump.
 - **The music gives way only to a [musical signal](#the-musical-signals)**, because two melodies at once are none: it goes
   down by 8 dB within 0.5 s, stays there for the musical part and comes back within 0.5 s, beneath the reverb of the signal.
   It never stops. For everything else it stays as it is, because the music of a disaster takes over by itself.
@@ -267,7 +269,13 @@ are accepted unheard.
 - **The lengths are a contract with the game**, which holds the music down for the musical part. Then the players let go
   within 0.15 s, and only the reverb is left. This is that of the music (1.2 s), not the small room of the other sounds.
 - **Room for the crowd**: the victory strikes nothing new in its last 1.2 s and gets quieter; its cymbal is only a breath.
-- One alone stays below the knee of the effects, with the crowd too, and is never played again while it is heard.
+- **One at a time** (`MusicalSignals`): while one is heard, in real time and to the end of its reverb, a second one and the
+  sound of a reached goal are left out, because two melodies at once are none, and the goal of a big city takes the same
+  population as a milestone. What is left out does not count as heard, and its text appears all the same. All other
+  sounds go on.
+- The family **musical** is `SIGNAL` of `SoundFamily` in the game. The real lengths of the files are in `MessageSignal`;
+  change them there with a clip, or the next signal is held back too long or meets the reverb.
+- One alone stays below the knee of the effects, with the crowd too.
 
 `test_sounds_signals.py` checks the notes, the lengths, the first half second and the end.
 

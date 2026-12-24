@@ -41,10 +41,12 @@ public final class CitySounds {
    * Plays the sound of that name, heard from that place on the map, or from the middle without one.
    * It is silent while the sounds are off, if neither sound set has a file of it, out of earshot
    * and right after itself.
+   *
+   * @return whether the player hears it, which also takes a volume above zero
    */
-  void play(NamedSound sound, @Nullable CityLocation location) {
+  boolean play(NamedSound sound, @Nullable CityLocation location) {
     SoundSet set = choices.set().get();
-    emit(sound, set, location, () -> repeats.fileToPlay(sound, set));
+    return emit(sound, set, location, () -> repeats.fileToPlay(sound, set));
   }
 
   /** The same for one step of a sound whose variants are steps, which do not take turns. */
@@ -60,13 +62,13 @@ public final class CitySounds {
   }
 
   // the file is chosen last, so that only a sound that is heard takes a turn
-  private void emit(
+  private boolean emit(
       NamedSound sound,
       SoundSet set,
       @Nullable CityLocation location,
       Supplier<Optional<URL>> fileToPlay) {
     if (!choices.enabled().getAsBoolean()) {
-      return;
+      return false;
     }
     SoundPlacement placement =
         location == null
@@ -74,14 +76,15 @@ public final class CitySounds {
             : stage.placementOf(location, sound.family(), set);
     // a sound out of earshot must not keep the same one nearby from being heard
     if (placement.level() <= 0) {
-      return;
+      return false;
     }
-    fileToPlay
-        .get()
-        .ifPresent(file -> {
-          playedCount++;
-          output.play(cue(file, sound, choices.volume().getAsInt(), placement));
-        });
+    int volume = choices.volume().getAsInt();
+    Optional<URL> chosen = fileToPlay.get();
+    chosen.ifPresent(file -> {
+      playedCount++;
+      output.play(cue(file, sound, volume, placement));
+    });
+    return chosen.isPresent() && volume > 0;
   }
 
   /** Whether the set of the played city, or the classic one in its place, has a file of it. */

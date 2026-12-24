@@ -4,6 +4,7 @@ import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import lombok.Getter;
 import micropolisj.foundation.audio.MusicListener;
 import micropolisj.foundation.audio.MusicOutput;
@@ -57,7 +58,7 @@ final class RecordingMusicOutput implements MusicOutput {
 
   @Override
   public void dip(double level, Duration fade, Duration hold) {
-    calls.add("dip");
+    calls.add(String.format(Locale.ROOT, "dip %.3f %s %s", level, fade, hold));
   }
 
   @Override

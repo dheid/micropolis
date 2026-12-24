@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URL;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
@@ -31,7 +34,12 @@ class MessageSoundsFixture {
   private final List<SoundCue> cues = new ArrayList<>();
   private final AtomicReference<SoundSet> set = new AtomicReference<>(SoundSet.modern());
   private final AtomicBoolean enabled = new AtomicBoolean(true);
+  private final AtomicInteger volume = new AtomicInteger(80);
   private final AtomicLong clock = new AtomicLong();
+
+  /** How long the music was lowered each time. */
+  private final List<Duration> musicLowered = new ArrayList<>();
+
   private final MessageSounds news;
 
   /** What waits for the event loop to turn. */
@@ -56,12 +64,13 @@ class MessageSoundsFixture {
                     cues.clear();
                   }
                 },
-                new SoundChoices(enabled::get, () -> true, () -> 80, set::get),
+                new SoundChoices(enabled::get, () -> true, volume::get, set::get),
                 any -> true,
                 new SoundStage(() -> new CityRect(0, 0, 40, 30)),
                 new SoundRepeats(
                     new SoundPacing(clock::get), new SoundVariants(files, new Random(0)))),
-            waiting::add);
+            waiting::add,
+            new MusicalSignals(musicLowered::add, () -> Instant.ofEpochMilli(clock.get())));
   }
 
   /** The message arrives, long enough after the one before that no sound is paced away. */

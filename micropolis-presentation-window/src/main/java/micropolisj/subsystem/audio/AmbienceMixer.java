@@ -17,7 +17,10 @@ import micropolisj.subsystem.audio.sample.StereoGain;
  * loop at level 1. Not safe for use by several threads at once.
  */
 final class AmbienceMixer {
-  /** The level under a warning or a disaster, 8 dB down (sound direction, "Priority and room"). */
+  /**
+   * The level under a sound that is never dropped, 8 dB down (sound direction, "Priority and
+   * room").
+   */
   static final double UNDER_A_WARNING = 0.398;
 
   /** The power that single sounds take at most, so that the loops step back by at most 6 dB. */
@@ -89,7 +92,10 @@ final class AmbienceMixer {
     return loops.isEmpty() && singles.isEmpty();
   }
 
-  /** Adds the next samples to the block, stepping back if a warning or a disaster is heard. */
+  /**
+   * Adds the next samples to the block, stepping back if a warning, a disaster or a musical signal
+   * is heard.
+   */
   void addTo(boolean warningHeard, float... block) {
     if (isEmpty()) {
       return;

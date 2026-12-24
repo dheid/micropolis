@@ -24,6 +24,13 @@ public final class BackgroundMusic implements AutoCloseable {
 
   private static final Duration SOFTEN_FADE = Duration.ofSeconds(1);
 
+  private static final double DECIBELS_BELOW_SIGNAL = -8;
+
+  /** The share of its level at which the music plays below a musical signal. */
+  private static final double BELOW_SIGNAL = Math.pow(10, DECIBELS_BELOW_SIGNAL / 20);
+
+  private static final Duration SIGNAL_FADE = Duration.ofMillis(500);
+
   private final MusicOutput output;
   private final MusicDirector director;
   private final DisasterMusic disasters;
@@ -118,6 +125,15 @@ public final class BackgroundMusic implements AutoCloseable {
   /** Hears what happens in the city, because a disaster has music of its own. */
   public void received(MicropolisMessage message) {
     disasters.received(message);
+  }
+
+  /**
+   * Goes down for a musical signal that is heard above the music, and comes back by itself.
+   *
+   * @param signal how long the music stays low, between going down and coming back
+   */
+  public void makeRoomFor(Duration signal) {
+    output.dip(BELOW_SIGNAL, SIGNAL_FADE, signal);
   }
 
   /** Follows whether the simulation is halted: then no disaster comes to its end. */

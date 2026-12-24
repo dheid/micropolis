@@ -11,6 +11,7 @@ class SoundFamilyTest {
   void orderTheFamiliesFromTheMostImportantOne() {
     assertThat(SoundFamily.values())
         .containsExactly(
+            SoundFamily.SIGNAL,
             SoundFamily.DISASTER,
             SoundFamily.WARNING,
             SoundFamily.NEWS,
@@ -20,8 +21,8 @@ class SoundFamilyTest {
   }
 
   @Test
-  void neverDropsDisastersAndWarnings() {
+  void neverDropsSignalsDisastersAndWarnings() {
     assertThat(Arrays.stream(SoundFamily.values()).filter(SoundFamily::neverDropped))
-        .containsExactly(SoundFamily.DISASTER, SoundFamily.WARNING);
+        .containsExactly(SoundFamily.SIGNAL, SoundFamily.DISASTER, SoundFamily.WARNING);
   }
 }
