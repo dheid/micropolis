@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.scenario.Scenario;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.playtest.answer.CityOption;
 import micropolisj.presentation.playtest.answer.Difficulty;
 import micropolisj.presentation.playtest.answer.StopReason;
 import micropolisj.presentation.playtest.answer.budget.Department;
 import micropolisj.presentation.playtest.command.loan.BorrowCommand;
+import micropolisj.presentation.playtest.command.rule.RuleCommand;
 import micropolisj.presentation.playtest.picture.PictureView;
 import micropolisj.presentation.playtest.protocol.Protocol;
 
@@ -24,13 +26,12 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             "One command object per line, or an array of them; an error skips the rest.",
             "Defaults may be omitted."),
         List.of(
-            new HelpEntry(new NewCommand(42, Difficulty.EASY), "new city; EASY MEDIUM HARD"),
-            new HelpEntry(new LoadCommand(1, "my.cty"), "load"),
+            new HelpEntry(new NewCommand(42, Difficulty.EASY), "EASY MEDIUM HARD"),
+            new HelpEntry(new LoadCommand(1, "my.cty")),
             new HelpEntry(new TerrainCommand(1, "terrain.txt"), "empty city on sketch"),
             new HelpEntry(new FundsCommand(100_000), "after terrain"),
-            new HelpEntry(
-                new GameScenarioCommand(1, Scenario.BERN), "scenario: " + names(Scenario.values())),
-            new HelpEntry(new SaveCommand("my.cty"), "save"),
+            new HelpEntry(new GameScenarioCommand(1, Scenario.BERN), names(Scenario.values())),
+            new HelpEntry(new SaveCommand("my.cty")),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
                 "768 = 1 year; stops "
@@ -55,9 +56,12 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(
                 new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
                 names(CityOption.values())),
-            new HelpEntry(new DifficultyCommand(Difficulty.HARD), "difficulty"),
+            new HelpEntry(
+                new RuleCommand(CityRule.STEADY_ZONES, /* enabled= */ false),
+                "one CityRule, modern"),
+            new HelpEntry(new DifficultyCommand(Difficulty.HARD)),
             new HelpEntry(new StatusCommand(/* full= */ false), "changes; full: all"),
-            new HelpEntry(new BudgetCommand(), "budget"),
+            new HelpEntry(new BudgetCommand()),
             new HelpEntry(new EvalCommand(), "score, problems"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
             new HelpEntry(new MapCommand(0, 0, 40, 20), "max 1600; none: all"),
@@ -71,7 +75,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 new FilmCommand(
                     240, null, null, null, null, null, null, null, null, null, null, null),
                 "MP4, 4 = 1 s"),
-            new HelpEntry(new QuitCommand(), "end")));
+            new HelpEntry(new QuitCommand())));
   }
 
   private static String names(Enum<?>... values) {
