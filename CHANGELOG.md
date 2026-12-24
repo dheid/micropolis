@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.10.0](https://github.com/dheid/micropolis/compare/v3.9.1...v3.10.0) (2026-12-24)
+
+
+### Features
+
+* let wide roads carry four times the traffic ([#1525](https://github.com/dheid/micropolis/issues/1525)) ([8eee1be](https://github.com/dheid/micropolis/commit/8eee1be55c792159ea69966bda7a06037722e942))
+
+
+### Bug Fixes
+
+* treat wide roads as roads on maps, in fires and dust ([#1527](https://github.com/dheid/micropolis/issues/1527)) ([2ed7902](https://github.com/dheid/micropolis/commit/2ed79022edb58ad4fd19d987c0a6e3d71a2cf8b2))
+
 ## [3.9.1](https://github.com/dheid/micropolis/compare/v3.9.0...v3.9.1) (2026-12-24)
 
 
