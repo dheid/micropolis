@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.minimap;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -20,6 +21,9 @@ import micropolisj.presentation.client.network.WeakSection;
 public record WeakPointMap(
     MapState state, String legendKey, Function<TileView, List<CityLocation>> marks) {
 
+  /** How many weak points a map marks at most, the ones that cut off the most zones. */
+  static final int MARKED_WEAK_POINTS = 20;
+
   private static final WeakPointMap POWER =
       new WeakPointMap(MapState.POWER_OVERLAY, "legend.weak_power", WeakPointMap::powerLines);
 
@@ -29,6 +33,20 @@ public record WeakPointMap(
   }
 
   private static List<CityLocation> powerLines(TileView map) {
-    return NetworkWeakPoints.ofPower().find(map).stream().map(WeakSection::middle).toList();
+    return marksOf(NetworkWeakPoints.ofPower().find(map));
+  }
+
+  /**
+   * The places to mark of the sections: the middles of the {@link #MARKED_WEAK_POINTS} sections
+   * that cut off the most zones, in the search order for equal numbers. A large city has about a
+   * hundred weak points, and a player sees where a second line pays off only if the largest ones
+   * are marked.
+   */
+  static List<CityLocation> marksOf(List<WeakSection> sections) {
+    return sections.stream()
+        .sorted(Comparator.comparingInt(WeakSection::zonesCutOff).reversed())
+        .limit(MARKED_WEAK_POINTS)
+        .map(WeakSection::middle)
+        .toList();
   }
 }
