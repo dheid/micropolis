@@ -13,7 +13,7 @@ class FundCheatTest {
 
   private void cheat(int times) {
     city.getMapEvents().addEarthquakeListener(earthquakes::incrementAndGet);
-    IntStream.range(0, times).forEach(i -> city.getFundCheat().use());
+    IntStream.range(0, times).forEach(i -> city.getFundCheat().run());
   }
 
   @Test

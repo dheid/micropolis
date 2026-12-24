@@ -129,6 +129,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-23 – A condition on a number that moves with who lives in a city, as crime does, may hold for a moment without
   any help – test it over the whole time, not at the end only (`UnsolvedStepsTest`).
 - 2026-12-23 – A `City` of a test has no funds, so `ToolStroke.apply()` builds nothing – set the funds first.
+- 2026-12-24 – `SimulationSchedule.collectStatistics` also collects taxes and evaluates in week 0, because 0 is a
+  multiple of 48 – whatever counts years skips the week a city starts in (`CityRun.yearClosed`).
 
 ## Compose and its tests
 
