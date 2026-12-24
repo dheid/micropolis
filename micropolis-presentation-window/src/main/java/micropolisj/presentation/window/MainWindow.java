@@ -51,7 +51,9 @@ import micropolisj.presentation.client.ambience.Ambience;
 import micropolisj.presentation.client.ambience.AmbienceScene;
 import micropolisj.presentation.client.audio.BudgetSounds;
 import micropolisj.presentation.client.audio.BuildSounds;
+import micropolisj.presentation.client.audio.CityMood;
 import micropolisj.presentation.client.audio.CitySounds;
+import micropolisj.presentation.client.audio.CrowdReactions;
 import micropolisj.presentation.client.audio.MessageSounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
@@ -82,7 +84,6 @@ import micropolisj.presentation.client.loop.PowerTickListener;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.loop.WindowReactions;
-import micropolisj.presentation.client.map.MapCursor;
 import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
@@ -196,6 +197,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final MixedSoundOutput effects = new MixedSoundOutput();
   private final CitySounds sounds;
   private final MessageSounds news;
+  private final CrowdReactions crowd;
   private final BackgroundMusic music;
 
   /** Lets the music and the ambience follow the settings, heard at once. */
@@ -206,7 +208,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final BatterySaving saving;
   private final ToolController tools;
   private final ToolOutcome strokes;
-  private final MapCursor cursor;
   private final MapControls controls;
   private final MapZoom zoom;
   private final PlayerViewState playerView = new PlayerViewState();
@@ -359,6 +360,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
     news = new MessageSounds(sounds, EventQueue::invokeLater);
+    crowd =
+        new CrowdReactions(
+            sounds,
+            () ->
+                CityMood.reading(
+                    getPlayed().getEvaluation(),
+                    getPlayed().getSimulation().time().getCityTime(),
+                    getPlayed().getBudget().getCityTax()));
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
@@ -384,7 +393,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             tool -> tool.getRule().map(getPlayed().getSettings().getOptions()::has).orElse(true),
             this::choosePieTool);
     controls.showOptions();
-    cursor = controls.getCursor();
     zoom = controls.getZoom();
     actions =
         new GameActions(
@@ -649,7 +657,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sounds.playTool(tool);
     playerView.selectTool(tool);
     // the cursor takes the shape and the color of the new tool at once
-    cursor.show();
+    controls.getCursor().show();
   }
 
   /** Shows the dialog to start a new city or load a saved one. */
@@ -694,6 +702,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       int cityTime = getPlayed().getSimulation().time().getCityTime();
       notificationBoard.cityMessage(message, loc, cityTime);
       news.received(message, loc, cityTime);
+      crowd.received(message);
       controls.follow(loc);
       if (FireworkShow.celebrates(message)) {
         map.getState().celebrate();
@@ -785,7 +794,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
         this::currentTheme,
         interfaceZoom,
-        views.tutorial());
+        views.tutorial(),
+        crowd);
   }
 
   private CompletionStage<Unit> reportProblem(String stackTrace) {
@@ -806,6 +816,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void showCity(City city) {
     strokes.forgetStrokes();
     news.cityReplaced();
+    crowd.cityReplaced();
     views.show(city);
     reloadOptions();
   }
@@ -835,6 +846,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         changes.simulationStepped();
         autosave.cityChanged();
         history.stepped();
+        crowd.stepped();
       }
 
       @Override
