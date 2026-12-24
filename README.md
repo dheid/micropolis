@@ -47,7 +47,8 @@ the warm light of dusk, shimmering water and surf, fires that glow, smoke, firew
 [more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
-Its sounds come from where things happen: from the left or the right, and duller and quieter from beyond the edge of
+Every tool sounds like what it builds, steel on a sleeper for rails or a small tree set into earth for a park, and new
+explosions, horns and a monster that yawns replace the old sounds. All of them come from where things happen: from the left or the right, and duller and quieter from beyond the edge of
 the view.
 
 | ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks, houses and parks in the warm light of dusk, with cars on winding roads beside a railway](website/src/screenshots/showcase-dusk.webp) |
