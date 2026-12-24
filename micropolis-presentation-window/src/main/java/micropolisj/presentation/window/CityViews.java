@@ -20,6 +20,7 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.scenario.ScenarioCardBoard;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
@@ -82,8 +83,8 @@ record CityViews(
   }
 
   /**
-   * Shows the evaluation, the chronicle and the goals of the city in the side panel and lets its
-   * small map remember how each year of the city starts and tell its months apart.
+   * Shows the evaluation, the chronicle, the scenario and the goals of the city in the side panel
+   * and lets its small map remember how each year of the city starts and tell its months apart.
    */
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
     IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
@@ -97,7 +98,17 @@ record CityViews(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
         city.getHistory().getChronicle(),
-        goals(city));
+        goals(city),
+        scenarioCard(panel, city));
+  }
+
+  /** The card of the scenario of a city, for the side panel, shown as that panel shows it. */
+  static ScenarioCardBoard scenarioCard(SidePanel panel, City city) {
+    return ScenarioCardBoard.forCity(
+        city.getEvaluation(),
+        city.getCityEvents(),
+        () -> city.getSettings().getOptions().mode(),
+        panel.getScenarioCard());
   }
 
   /** The goals of a city, for the side panel and the dialog. */

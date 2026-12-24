@@ -176,12 +176,14 @@ map included, while `InterfaceScale` enlarges only text and controls (it multipl
   window does.
 - The side panel right of the map is 340 dp wide (`SIDE_PANEL_WIDTH`), enlarged with the interface, so that the map
   keeps most of the window and the whole panel fits a window of 1920 × 1080 without scrolling. Its parts (mini map,
-  messages, evaluation) sit on cards one below the other (`SidePanelScreen`, folding state in `SidePanelState`), and
+  messages, evaluation, the card of a running scenario) sit on cards one below the other (`SidePanelScreen`, folding state in `SidePanelState`), and
   the panel scrolls as a whole where the window is lower; the messages are a list of their own, at most 150 dp high
   with their own scroll bar (`MESSAGES_MAX_HEIGHT`). Each card starts with the same `SectionHeader`, which names it,
   is a heading for screen readers and folds it, and may hold controls or values at its end (the map groups of the
   mini map, the score of the evaluation). Whatever shows in it fits that width in every language: tables keep a label
-  and a value column, and longer texts wrap.
+  and a value column, and longer texts wrap. A bar towards a target draws the target as a mark and brackets the side of
+  it on which the bar has to end, so that a full bar does not pass for success where less is wanted
+  (`ScenarioGoalContent`).
 - Parts beside the map fold away on a divider of their own (`FoldingSplit` in the compose module, `FoldingPart` in
   the client), whose arrow folds, instead of a close button, so that the player gets the room back and finds the part
   where it was. The tools keep their width (`FoldingPart.fixedSize`), because their icons are drawn for it; dragging

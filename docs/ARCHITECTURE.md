@@ -217,7 +217,7 @@ micropolisj
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;
     │   │                 the `package-info.java` of each package says what it holds
     │   ├── persistence   city files of the player: Autosave, CityFiles, UnsavedChanges, the shipped cities (SampleCities, ScenarioCities)
-    │   ├── sample, scenario   the shipped cities and scenarios and what a verdict does
+    │   ├── sample, scenario   the shipped cities and scenarios, the card of a running scenario and what a verdict does
     │   ├── setting       stored settings: PreferenceStore, UserSettings, GameOptions, the recent cities and where the main window was
     │   ├── prompt        UserPrompts, DestructionPrompts, ErrorReporter: the questions to the player and their choices
     │   ├── loop          SimulationLoop, IdlePause, PlayedCity, WindowEvents, WindowReactions: the running simulation, its pauses and what window events do

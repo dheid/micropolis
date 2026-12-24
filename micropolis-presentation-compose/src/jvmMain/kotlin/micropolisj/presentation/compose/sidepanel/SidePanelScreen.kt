@@ -36,6 +36,7 @@ import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.PlaceShower
+import micropolisj.presentation.client.scenario.ScenarioCardBoard
 import micropolisj.presentation.client.sidepanel.SidePanelState
 import micropolisj.presentation.compose.chronicle.ChronicleCount
 import micropolisj.presentation.compose.chronicle.ChronicleScreen
@@ -56,10 +57,10 @@ private const val POINTED_AT_MILLIS = 1_500L
 
 /**
  * The side panel: cards on the panel color with the mini map on top, below it the messages, the
- * evaluation under them, then the goals the player chose, if any, and the chronicle of the city at
- * the bottom. A message that happened somewhere leads there through [shower]. Each card folds away
- * with its [SectionHeader]; [state] keeps which are folded. The panel scrolls as a whole when the
- * window has no room for all of it, so that nothing is cut.
+ * evaluation under them, then the goal of a running scenario or the goals the player chose, if any,
+ * and the chronicle of the city at the bottom. A message that happened somewhere leads there
+ * through [shower]. Each card folds away with its [SectionHeader]; [state] keeps which are folded.
+ * The panel scrolls as a whole when the window has no room for all of it, so that nothing is cut.
  */
 @Composable
 internal fun SidePanelScreen(
@@ -125,6 +126,7 @@ internal fun SidePanelScreen(
           evaluation?.let { EvaluationScreen(it.model, it.events) }
         }
       }
+      evaluation?.scenario?.let { ScenarioGoalCard(it) }
       evaluation?.goals?.let { GoalsCard(it, view.goalsFolded, state::toggleGoals) }
       evaluation?.chronicle?.let { chronicle ->
         Card {
@@ -141,6 +143,26 @@ internal fun SidePanelScreen(
       rememberScrollbarAdapter(scroll),
       Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
     )
+  }
+}
+
+/** The goal of the running scenario; free play has no card. */
+@Composable
+private fun ScenarioGoalCard(board: ScenarioCardBoard) {
+  val shown by
+    rememberModelState(
+      board,
+      read = { it.row().orElse(null) to it.display.isFolded },
+      attach = ::listenTo,
+    )
+  val (row, folded) = shown
+  if (row != null) {
+    Card {
+      SectionHeader("side.scenario", folded, board.display::toggleFold)
+      if (!folded) {
+        ScenarioGoalContent(row)
+      }
+    }
   }
 }
 
@@ -178,6 +200,11 @@ private fun Card(
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     content = content,
   )
+}
+
+private fun listenTo(board: ScenarioCardBoard, changed: () -> Unit): () -> Unit {
+  val detach = board.subscribe { changed() }
+  return { detach.run() }
 }
 
 private fun listenTo(state: SidePanelState, changed: () -> Unit): () -> Unit {

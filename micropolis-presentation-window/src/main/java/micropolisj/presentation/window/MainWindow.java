@@ -278,11 +278,16 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             rule -> getPlayed().getSettings().has(rule),
             () -> getPlayed().getSettings().getOptions().mode());
     WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
-    switches =
-        new ShownSwitches(tileAnimation, messages, notificationBoard, windowViews.getMiniMap());
     sidePanel =
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
+    switches =
+        new ShownSwitches(
+            tileAnimation,
+            messages,
+            notificationBoard,
+            windowViews.getMiniMap(),
+            sidePanel.getScenarioCard());
     CityViews.showBeside(sidePanel, windowViews.getMiniMap(), first);
     views =
         new CityViews(

@@ -158,7 +158,7 @@ secrets; once you have found one, the Help menu counts how many are still hidden
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
-tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation, the goals you chose (in the modern mode) and the chronicle on cards, one below the other, and
+tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation, the goal of a running scenario or the goals you chose (in the modern mode) and the chronicle on cards, one below the other, and
 scrolls as a whole when the window is too low for them. A notification appears as a card over the top right corner of the map
 until it is closed; its **Show** button leads to the place or the overlay it is about, as does a click or Enter on a message with a pin. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
@@ -203,7 +203,7 @@ it is.
 **Scenarios…** in the Game menu and in the start window starts one of eight scenarios, seven of the original plus Berlin: a city in
 trouble, often a disaster on its way, and a deadline by which you have to have solved the problem. At the deadline the
 city is judged by the rule of the original and you win or are voted out of office; a scenario can be saved and
-continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal.
+continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal. A card in the side panel shows the goal, the value of today against the target and the time left until the verdict: in the modern mode always, in the classic mode only while **Show Scenario Goal** is on.
 
 |     Scenario      | Year |                   Problem                    | Deadline |
 |-------------------|------|----------------------------------------------|----------|
