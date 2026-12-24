@@ -11,12 +11,24 @@ class AmbienceOptionTest {
   private final FakePreferenceStore store = new FakePreferenceStore();
 
   @Test
-  void isOnForPlayersWithSettingsOfAnEarlierVersion() {
-    store.storeBoolean("sound", false);
+  void isOnForNewPlayers() {
+    assertThat(StoredOptions.read(store).ambience()).isTrue();
+  }
 
-    assertThat(StoredOptions.read(store))
-        .extracting(GameOptions::sound, GameOptions::ambience, GameOptions::ambienceVolume)
-        .containsExactly(false, true, 80);
+  @ParameterizedTest
+  @CsvSource({"sound, false", "sound, true", "enable_sounds, false"})
+  void followsTheSoundSettingOfAnEarlierVersion(String key, boolean sound) {
+    store.storeBoolean(key, sound);
+
+    assertThat(StoredOptions.read(store).ambience()).isEqualTo(sound);
+  }
+
+  @Test
+  void keepsItsOwnStoredValueWhateverTheSoundIs() {
+    store.storeBoolean("sound", false);
+    store.storeBoolean("ambience", true);
+
+    assertThat(StoredOptions.read(store).ambience()).isTrue();
   }
 
   @Test

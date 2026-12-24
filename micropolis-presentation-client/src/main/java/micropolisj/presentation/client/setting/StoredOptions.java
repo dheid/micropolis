@@ -56,12 +56,15 @@ public final class StoredOptions {
 
   public static GameOptions read(PreferenceStore preferences) {
     GameOptions defaults = GameOptions.defaults();
-    return new GameOptions(
+    boolean sound =
         preferences.getBoolean(
-            SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound())),
+            SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound()));
+    return new GameOptions(
+        sound,
         preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
         preferences.getInt(EFFECTS_VOLUME_KEY, defaults.effectsVolume()),
-        preferences.getBoolean(AMBIENCE_KEY, defaults.ambience()),
+        // came later than "Sound": a player who switched that off does not suddenly hear it
+        preferences.getBoolean(AMBIENCE_KEY, sound && defaults.ambience()),
         preferences.getInt(AMBIENCE_VOLUME_KEY, defaults.ambienceVolume()),
         preferences.getBoolean(MUSIC_KEY, defaults.music()),
         preferences.getInt(MUSIC_VOLUME_KEY, defaults.musicVolume()),
