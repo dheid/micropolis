@@ -5,7 +5,19 @@ import itertools
 from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
-from score import BEATS, DRUM, Harmony, Score, Stroke, closest, lowest, steps
+from score import (
+    BEATS,
+    DRUM,
+    SHARP_NAMES,
+    Harmony,
+    Score,
+    Stroke,
+    closest,
+    lowest,
+    melody,
+    pitch,
+    steps,
+)
 
 LEADING = -1  # instead of a step of the bass: the note that leads to the next chord
 FOUR_TONES = 4
@@ -14,6 +26,8 @@ WIDEST_VOICING = 15  # semitones
 RUBS = (1, 13)  # semitones between two voices of a chord
 ROLL = 0.006  # beats between the notes of a struck chord
 SHORT = 0.24  # beats that a note of the gears is held
+CLOSEST = 3  # semitones from a melody to the voice below it at least
+APART = 2  # semitones between two lower voices at least
 ACCENTS = (80, 60, 68, 64)  # velocities of the sixteenths of a beat
 
 # section: part: patterns as in score.steps() for bars that come in turn
@@ -140,6 +154,33 @@ def voicing(
     needed = set(tones[1:] if len(tones) >= FOUR_TONES else tones)
     chosen = itertools.combinations(choices, 3)
     return closest(chosen, needed, last, bottom + RANGE // 2, penalty)
+
+
+def close_voice(score: Score, first: int, text: str, voice: int) -> str:
+    """A lower voice of a section: tones of the chord right below the melody.
+
+    The first voice is the one next to the melody.
+    """
+    bars: list[list[str]] = [[] for _ in text.replace("\n", "|").split("|")]
+    for number, at, name, length in melody(text):
+        sung = name
+        if name != "r":
+            tones = _tones(score, first + number, at)
+            below = pitch(name) - CLOSEST
+            for _ in range(voice):
+                while below % 12 not in tones:
+                    below -= 1
+                found = below
+                below -= APART
+            sung = SHARP_NAMES[found % 12] + str(found // 12 - 1)
+        bars[number].append(f"{sung} {length:g}")
+    return "|".join(" ".join(bar) for bar in bars)
+
+
+def _tones(score: Score, bar: int, beat: float) -> list[int]:
+    """The chord that sounds at a beat of a bar."""
+    chords = score.chords(bar)
+    return next(tones for _, tones, start, held in chords if beat < start + held)
 
 
 def drums(

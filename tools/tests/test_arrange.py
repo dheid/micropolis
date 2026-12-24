@@ -87,3 +87,13 @@ def test_rolls_a_chord_as_slowly_as_asked() -> None:
     Band(score, {}).chords("piano", 0, [Hit(1, 1, 60)], roll=0.1)
     starts = [round(beat, 2) for _, beat, _, _ in score.written()]
     assert starts == [1, 1.1, 1.2]
+
+
+def test_puts_a_lower_voice_on_a_tone_of_the_chord_below_the_melody() -> None:
+    score = song("C|G Am7")
+    text = "r 1 G4 3|D5 2 E5 2"
+    assert arrange.close_voice(score, 0, text, 1) == "r 1 E4 3|B4 2 C5 2"
+
+
+def test_puts_the_second_voice_below_the_first_one() -> None:
+    assert arrange.close_voice(song("C"), 0, "G4 4", 2) == "D4 4"

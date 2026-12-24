@@ -23,17 +23,14 @@ The leitmotif G A B D, hidden: one note in each bar of the low saxophone below t
 in bars 57-60 (disguise 2) and backwards in the saxophone in bars 121-124 (6).
 """
 
-from arrange import LEADING, Band, Fills, Hit, Patterns, drums
+from arrange import LEADING, Band, Fills, Hit, Patterns, close_voice, drums
 from palette import sampled
 from score import (
     BEATS,
-    SHARP_NAMES,
     Instrument,
     Score,
     SoftKeys,
     Touch,
-    melody,
-    pitch,
 )
 from studio import Mix, Track
 
@@ -408,8 +405,6 @@ FILLS: Fills = {
 }
 
 SOFTER = 8  # how much less the lower voices of a section are struck
-CLOSEST = 3  # semitones from the melody to the next voice at least
-APART = 2  # semitones between two lower voices at least
 
 
 def tempo(bar: float, bars: int) -> float:
@@ -432,33 +427,6 @@ def compose() -> Score:
     accompany(score)
     drums(score, DRUMS, FILLS, KEYS)
     return score
-
-
-def close_voice(score: Score, first: int, text: str, voice: int) -> str:
-    """A lower voice of a section: tones of the chord right below the melody.
-
-    The first voice is the one next to the melody.
-    """
-    bars: list[list[str]] = [[] for _ in text.replace("\n", "|").split("|")]
-    for number, at, name, length in melody(text):
-        sung = name
-        if name != "r":
-            tones = _tones(score, first + number, at)
-            below = pitch(name) - CLOSEST
-            for _ in range(voice):
-                while below % 12 not in tones:
-                    below -= 1
-                found = below
-                below -= APART
-            sung = SHARP_NAMES[found % 12] + str(found // 12 - 1)
-        bars[number].append(f"{sung} {length:g}")
-    return "|".join(" ".join(bar) for bar in bars)
-
-
-def _tones(score: Score, bar: int, beat: float) -> list[int]:
-    """The chord that sounds at a beat of a bar."""
-    chords = score.chords(bar)
-    return next(tones for _, tones, start, held in chords if beat < start + held)
 
 
 def accompany(score: Score) -> None:
