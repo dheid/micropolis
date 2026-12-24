@@ -161,6 +161,27 @@ Every sound has an attack, a body, a tail and **one** small detail that gives it
 | crowd, voices | up to 50 ms               | up to 2 s            | up to 0.5 s    | one voice that is late                 |
 | scenery       | swells                    | as long as it passes | goes away      | the joint of the road under both axles |
 
+## Voices of the buildings
+
+A queried place answers with one short gesture of what happens there, at most 1.5 s long, in two variants. About one answer
+in twenty is a joke of at most 2 s, which needs no variant. Many places have a bell, so each has a register, a material and a
+rhythm of its own (`test_sounds_bells.py`), and `test_sounds_answers.py` measures that no two voices are alike:
+
+|     Bell      |                   Notes                   |                          Material and rhythm                          |
+|---------------|-------------------------------------------|-----------------------------------------------------------------------|
+| church        | G4 or D4 with its hum an octave below     | bronze, one slow stroke that rings longest, or a second one behind it |
+| airport       | G4 D5 or A4 E5, upwards                   | two soft electric tones in a wide hall                                |
+| train station | A4 E5 D5 or D5 A4 E5                      | three plates through a tinny loudspeaker                              |
+| fire station  | D5, deeper than the hand bell of the fire | a gong, always in pairs                                               |
+| home          | B5 G5, downwards                          | two bars over a wooden box                                            |
+| hospital      | B5 or A5                                  | two or three soft beeps, nearly pure                                  |
+| town hall     | B6                                        | the bell on the desk, one stroke; its other variant is a rubber stamp |
+| shop          | E7 or D7                                  | a tiny bell on a spring, uneven                                       |
+
+**A joke lives from its timing**: it begins as the place always sounds or with a short expectation, and then turns, most of
+them after a held breath (`test_sounds_jokes.py`). One turn is enough. The toy trumpet of the town hall climbs the notes of the
+leitmotif and misses the last one; it has neither the tock nor the players of the signature, so that it is no news.
+
 ## Tonal language and signature
 
 - **Notes**: G A B D, the [leitmotif](MUSIC_DIRECTION.md#leitmotif) of the music, and E below it. These five fit every home
