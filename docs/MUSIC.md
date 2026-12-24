@@ -142,6 +142,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `start.py`: *Skyline*, approved by the maintainer, the start music, with a `MIX` of digital and acoustic sounds.
   - `village_day.py`: *Blueprint*, approved by the maintainer, the reference for the sound of the city's pieces.
   - `village_day_2.py`: *Mast to Mast*, approved by the maintainer.
+  - `village_dawn.py`: *Cold Start*, accepted unheard, an organ prelude without a beat.
   - `village_night.py`: *Low Voltage*, approved by the maintainer, a nocturne played by the soundfont alone.
   - `village_night_2.py`: *Standing Order*, approved by the maintainer, calm mallet minimalism played by the soundfont alone.
   - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by the soundfont alone.
