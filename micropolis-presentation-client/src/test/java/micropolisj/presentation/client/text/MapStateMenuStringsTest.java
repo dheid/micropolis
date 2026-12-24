@@ -26,7 +26,7 @@ class MapStateMenuStringsTest {
   }
 
   @Test
-  void mapStateListsAllEighteenMaps() {
-    assertThat(MapState.values()).hasSize(18);
+  void mapStateListsAllNineteenMaps() {
+    assertThat(MapState.values()).hasSize(19);
   }
 }

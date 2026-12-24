@@ -134,6 +134,12 @@ internal fun MapChoice(
         LegendWord(guiText("legend.unknown_year"), maxLines = 2)
       }
     }
+  } else if (chosen == MapState.DISTRICT_OVERLAY) {
+    // districts are areas without an order, so there is no scale from low to high
+    Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
+      MapChip(chosen, mode, choose)
+      LegendWord(guiText("legend.districts"), maxLines = 3)
+    }
   } else {
     Row(Modifier.fillMaxWidth(), gap, Alignment.CenterVertically) {
       Box(Modifier.weight(1f, fill = false)) { MapChip(chosen, mode, choose) }

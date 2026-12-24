@@ -32,6 +32,7 @@ class MapStateTest {
             "POWER_OVERLAY",
             "FIRE_OVERLAY",
             "POLICE_OVERLAY",
+            "DISTRICT_OVERLAY",
             "FILTER_OVERLAY");
   }
 }

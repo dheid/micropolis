@@ -25,6 +25,9 @@ public final class MiniMapModel {
   /** The overlays of the start of the year, for maps that show what rose and fell. */
   @Getter private final YearStartOverlays yearStart = new YearStartOverlays();
 
+  /** The districts, for the map that shows them. */
+  @Getter private final ShownDistricts districts = new ShownDistricts();
+
   private final List<Runnable> listeners = new ArrayList<>();
   private final MapListener recentering = new WholeMapListener(this::centerOnCityCenter);
   @Getter private MapSource city;
@@ -44,6 +47,7 @@ public final class MiniMapModel {
     this.viewport = checkNotNull(viewport);
     city.events().subscribe(recentering);
     yearStart.setListener(this::changed);
+    districts.setListener(this::changed);
     viewport.subscribe(this::changed);
     centerOnCityCenter();
   }
@@ -54,6 +58,7 @@ public final class MiniMapModel {
     if (mode != newMode) {
       mode = newMode;
       state = MapGroup.offeredIn(state, newMode);
+      districts.show(city, state);
       changed();
     }
   }
@@ -64,6 +69,7 @@ public final class MiniMapModel {
     city.events().unsubscribe(recentering);
     city = newCity;
     city.events().subscribe(recentering);
+    districts.show(city, state);
     centerOnCityCenter();
     changed();
   }
@@ -72,6 +78,7 @@ public final class MiniMapModel {
     MapState offered = MapGroup.offeredIn(checkNotNull(newState), mode);
     if (state != offered) {
       state = offered;
+      districts.show(city, state);
       changed();
     }
   }

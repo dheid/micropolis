@@ -44,6 +44,15 @@ class MiniMapModelModeTest {
   }
 
   @Test
+  void showsThePlainMapWhenTheDistrictsAreChosenInTheClassicMode() {
+    model.setMode(GameMode.CLASSIC);
+
+    model.select(MapState.DISTRICT_OVERLAY);
+
+    assertThat(model.getState()).isEqualTo(MapState.ALL);
+  }
+
+  @Test
   void tellsItsListenersWhenTheStartOfTheYearIsKnown() {
     city.follow(model.getYearStart());
     List<Boolean> known = new ArrayList<>();

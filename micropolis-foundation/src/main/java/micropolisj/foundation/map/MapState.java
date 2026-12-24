@@ -29,5 +29,6 @@ public enum MapState {
   POWER_OVERLAY, // PRMAP
   FIRE_OVERLAY, // FIMAP
   POLICE_OVERLAY, // POMAP
+  DISTRICT_OVERLAY, // the districts that water and rails divide, modern mode only
   FILTER_OVERLAY // the dynamic zone filter of the Unix version
 }

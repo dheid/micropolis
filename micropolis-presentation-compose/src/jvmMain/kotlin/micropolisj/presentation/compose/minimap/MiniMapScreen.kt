@@ -36,6 +36,7 @@ import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
+import micropolisj.presentation.client.minimap.MiniMapShade
 import micropolisj.presentation.client.minimap.ViewFrame
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.guiText
@@ -54,6 +55,7 @@ private data class Shown(
   val vehicles: Boolean,
   val mode: GameMode,
   val yearKnown: Boolean,
+  val districts: List<MiniMapShade>,
 )
 
 /**
@@ -82,6 +84,7 @@ public fun MiniMapScreen(
           it.isShowingVehicles,
           it.mode,
           it.yearStart.isKnown,
+          it.districts.shades,
         )
       },
       attach = { source, changed ->
@@ -138,6 +141,7 @@ private fun MiniMapView(
     look = look,
     yearStart = model.yearStart,
     yearKnown = shown.yearKnown,
+    districts = shown.districts,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)

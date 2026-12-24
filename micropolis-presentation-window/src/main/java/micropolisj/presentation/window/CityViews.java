@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import java.util.function.IntSupplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
@@ -50,15 +51,12 @@ record CityViews(
 
   /**
    * Shows the evaluation, the chronicle and the goals of the city in the side panel and lets its
-   * small map remember how each year of the city starts.
+   * small map remember how each year of the city starts and tell its months apart.
    */
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
-    miniMap
-        .getYearStart()
-        .follow(
-            city.getMapSource(),
-            city.getCityEvents(),
-            () -> city.getSimulation().time().getCityTime());
+    IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
+    miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
+    miniMap.getDistricts().setCityTime(cityTime);
     panel.setCity(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),

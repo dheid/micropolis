@@ -22,12 +22,14 @@ import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.budget.BudgetForm
+import micropolisj.presentation.client.district.Districts
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.minimap.DistrictShades
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -117,6 +119,10 @@ public object PlaytestPictures {
         frame = null,
         modifier = Modifier.fillMaxSize(),
         graphics = graphics,
+        districts =
+          if (state == MapState.DISTRICT_OVERLAY)
+            DistrictShades.shadesOf(Districts.divide(city.tiles()))
+          else emptyList(),
       )
     }
 
