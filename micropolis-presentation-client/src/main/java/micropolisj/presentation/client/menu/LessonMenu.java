@@ -6,7 +6,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.game.HelpWindows;
 import micropolisj.presentation.client.tutorial.Lesson;
 import micropolisj.presentation.client.tutorial.PreparedLesson;
 import micropolisj.presentation.client.tutorial.lesson.LessonCatalog;
@@ -21,7 +21,7 @@ final class LessonMenu {
 
   private final MenuCommands commands;
   private final MenuState state;
-  private final MenuWindows windows;
+  private final HelpWindows windows;
 
   MenuGroup build() {
     List<MenuEntry> entries = new ArrayList<>();

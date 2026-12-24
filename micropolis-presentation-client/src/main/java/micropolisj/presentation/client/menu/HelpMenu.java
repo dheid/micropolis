@@ -3,7 +3,7 @@ package micropolisj.presentation.client.menu;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import micropolisj.presentation.client.game.MenuWindows;
+import micropolisj.presentation.client.game.HelpWindows;
 
 /** The Help menu: the manual, the lessons of the tutorial and what concerns the program. */
 @RequiredArgsConstructor
@@ -11,7 +11,7 @@ final class HelpMenu {
   private final MenuCommands commands;
   private final MenuState state;
   private final MenuActions actions;
-  private final MenuWindows windows;
+  private final HelpWindows windows;
 
   MenuGroup build() {
     List<MenuEntry> entries = new ArrayList<>();

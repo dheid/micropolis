@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import micropolisj.presentation.client.goal.GoalBoard
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
@@ -40,6 +41,8 @@ import micropolisj.presentation.compose.chronicle.ChronicleCount
 import micropolisj.presentation.compose.chronicle.ChronicleScreen
 import micropolisj.presentation.compose.evaluation.EvaluationScore
 import micropolisj.presentation.compose.evaluation.EvaluationScreen
+import micropolisj.presentation.compose.goal.GoalList
+import micropolisj.presentation.compose.goal.rememberGoalRows
 import micropolisj.presentation.compose.messages.MessagesScreen
 import micropolisj.presentation.compose.minimap.MiniMapGroups
 import micropolisj.presentation.compose.minimap.MiniMapScreen
@@ -53,10 +56,10 @@ private const val POINTED_AT_MILLIS = 1_500L
 
 /**
  * The side panel: cards on the panel color with the mini map on top, below it the messages, the
- * evaluation under them and the chronicle of the city at the bottom. A message that happened
- * somewhere leads there through [shower]. Each card folds away with its [SectionHeader]; [state]
- * keeps which are folded. The panel scrolls as a whole when the window has no room for all of it,
- * so that nothing is cut.
+ * evaluation under them, then the goals the player chose, if any, and the chronicle of the city at
+ * the bottom. A message that happened somewhere leads there through [shower]. Each card folds away
+ * with its [SectionHeader]; [state] keeps which are folded. The panel scrolls as a whole when the
+ * window has no room for all of it, so that nothing is cut.
  */
 @Composable
 internal fun SidePanelScreen(
@@ -122,6 +125,7 @@ internal fun SidePanelScreen(
           evaluation?.let { EvaluationScreen(it.model, it.events) }
         }
       }
+      evaluation?.goals?.let { GoalsCard(it, view.goalsFolded, state::toggleGoals) }
       evaluation?.chronicle?.let { chronicle ->
         Card {
           SectionHeader("side.chronicle", view.chronicleFolded, state::toggleChronicle) {
@@ -137,6 +141,20 @@ internal fun SidePanelScreen(
       rememberScrollbarAdapter(scroll),
       Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
     )
+  }
+}
+
+/** The goals of the city; a city without any has no card, so that nothing asks for one. */
+@Composable
+private fun GoalsCard(goals: GoalBoard, folded: Boolean, onFold: () -> Unit) {
+  val rows by rememberGoalRows(goals)
+  if (rows.isNotEmpty()) {
+    Card {
+      SectionHeader("side.goals", folded, onFold)
+      if (!folded) {
+        GoalList(rows)
+      }
+    }
   }
 }
 

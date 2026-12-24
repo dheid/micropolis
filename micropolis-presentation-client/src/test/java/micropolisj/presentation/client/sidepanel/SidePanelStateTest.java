@@ -16,6 +16,7 @@ class SidePanelStateTest {
                 /* miniMapFolded= */ false,
                 /* messagesFolded= */ false,
                 /* evaluationFolded= */ false,
+                /* goalsFolded= */ false,
                 /* chronicleFolded= */ false,
                 /* evaluationCalls= */ 0,
                 /* miniMapCalls= */ 0));
@@ -41,6 +42,13 @@ class SidePanelStateTest {
     state.toggleEvaluation();
 
     assertThat(state.view().evaluationFolded()).isTrue();
+  }
+
+  @Test
+  void foldsTheGoals() {
+    state.toggleGoals();
+
+    assertThat(state.view().goalsFolded()).isTrue();
   }
 
   @Test

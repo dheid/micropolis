@@ -3,6 +3,7 @@ package micropolisj.presentation.compose.dialog
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import java.time.Instant
+import java.util.Optional
 import java.util.Random
 import java.util.concurrent.CompletableFuture
 import micropolisj.foundation.setting.InterfaceTheme
@@ -10,11 +11,13 @@ import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.CityRule
 import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.budget.BudgetForm
+import micropolisj.presentation.client.goal.GoalBoard
 import micropolisj.presentation.client.newcity.GeneratedMaps
 import micropolisj.presentation.client.newcity.NewCityActions
 import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.compose.budget.showBudgetDialog
+import micropolisj.presentation.compose.goal.showGoalsDialog
 import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
@@ -73,6 +76,16 @@ class GameDialogFitsTest {
   @Test
   fun theRulesFit() = runComposeUiTest {
     showRulesDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, CityRule.entries.toSet()) {}
+    showOnASmallScreen(host)
+
+    assertThat(showsThePrimaryButton()).isTrue()
+  }
+
+  @Test
+  fun theGoalsFit() = runComposeUiTest {
+    val city = City(Random(SEED))
+    val board = GoalBoard(city.settings, { Optional.empty() }, city.cityEvents)
+    showGoalsDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, board) { _, _ -> }
     showOnASmallScreen(host)
 
     assertThat(showsThePrimaryButton()).isTrue()
