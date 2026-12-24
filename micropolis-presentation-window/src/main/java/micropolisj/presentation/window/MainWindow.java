@@ -282,7 +282,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sidePanel =
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
-    CityViews.showBeside(sidePanel, first);
+    CityViews.showBeside(sidePanel, windowViews.getMiniMap(), first);
     views =
         new CityViews(
             map.getState(),

@@ -21,8 +21,11 @@ public final class MiniMapModel {
   /** The main map, which the small map frames and moves. */
   @Getter private final MiniMapViewport viewport;
 
+  /** The overlays of the start of the year, for maps that show what rose and fell. */
+  @Getter private final YearStartOverlays yearStart = new YearStartOverlays();
+
   private final List<Runnable> listeners = new ArrayList<>();
-  private final MapListener recentering = new CityRecentering(this::centerOnCityCenter);
+  private final MapListener recentering = new WholeMapListener(this::centerOnCityCenter);
   @Getter private MapSource city;
   @Getter private MapState state = MapState.ALL;
 

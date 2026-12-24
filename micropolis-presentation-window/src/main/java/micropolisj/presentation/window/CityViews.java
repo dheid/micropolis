@@ -48,8 +48,17 @@ record CityViews(
     return panel;
   }
 
-  /** Shows the evaluation, the chronicle and the goals of the city in the side panel. */
-  static void showBeside(SidePanel panel, City city) {
+  /**
+   * Shows the evaluation, the chronicle and the goals of the city in the side panel and lets its
+   * small map remember how each year of the city starts.
+   */
+  static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
+    miniMap
+        .getYearStart()
+        .follow(
+            city.getMapSource(),
+            city.getCityEvents(),
+            () -> city.getSimulation().time().getCityTime());
     panel.setCity(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
@@ -81,7 +90,7 @@ record CityViews(
     MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
-    showBeside(sidePanel, city);
+    showBeside(sidePanel, miniMap, city);
     demand.setCity(city.getDemand(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));

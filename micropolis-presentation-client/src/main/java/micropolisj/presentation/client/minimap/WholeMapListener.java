@@ -4,14 +4,14 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.SpriteView;
 
-/** Moves the view to the center of a city that replaced its whole map. */
+/** Runs an action when the city replaced its whole map, as after loading or a jump in time. */
 @RequiredArgsConstructor
-final class CityRecentering implements MapListener {
-  private final Runnable recenter;
+final class WholeMapListener implements MapListener {
+  private final Runnable onReplaced;
 
   @Override
   public void wholeMapChanged() {
-    recenter.run();
+    onReplaced.run();
   }
 
   @Override
