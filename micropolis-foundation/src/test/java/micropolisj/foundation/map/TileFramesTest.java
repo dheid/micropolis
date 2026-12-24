@@ -42,7 +42,7 @@ class TileFramesTest {
 
   @Test
   void knowsEveryTileOfTheRecipeAndThoseThatOnlyMapsDraw() {
-    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WOOD_END + 1);
+    assertThat(frames.getTileCount()).isEqualTo(TileConstants.LAST_WIDE_TRAFFIC + 1);
   }
 
   @Test

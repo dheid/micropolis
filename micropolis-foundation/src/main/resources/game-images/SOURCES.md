@@ -36,6 +36,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | icons/iccityhallhi.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set               |
 | icons/iccityhallflat.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_buildings.py, classic set               |
 | tiles/wide_roads.png                | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set              |
+| tiles/wide_traffic.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set              |
 | icons/icwideroad.png                | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set              |
 | icons/icwideroadhi.png              | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set              |
 | icons/icwideroadflat.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_wide_roads.py, classic set              |
@@ -109,6 +110,7 @@ New pictures of the game and where they come from. Add a row for every picture t
 | modern/tiles/wood_ends.png          | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/terrain.px.js  |
 | modern/tiles/roadwire.png           | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/networks.px.js |
 | modern/tiles/traffic.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/networks.px.js |
+| modern/tiles/wide_traffic.png       | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/networks.px.js |
 | modern/tiles/airport.png            | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js   |
 | modern/tiles/cityhall.png           | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js   |
 | modern/tiles/coal.png               | Micropolis contributors | GPL-3.0 | drawn by tools/draw_modern.py from tools/art/public.px.js   |

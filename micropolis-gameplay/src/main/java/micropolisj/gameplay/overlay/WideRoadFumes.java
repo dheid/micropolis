@@ -9,8 +9,8 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.view.OverlayView;
 
 /**
- * The pollution of a busy wide road. The traffic of a normal road shows as tiles, which pollute;
- * the wide road has no tiles with traffic yet, so its pollution follows the density itself.
+ * The pollution of a busy wide road. The tiles of a normal road with traffic pollute; those of the
+ * wide road only show the traffic, and its pollution follows the density itself.
  */
 @RequiredArgsConstructor
 public final class WideRoadFumes {
