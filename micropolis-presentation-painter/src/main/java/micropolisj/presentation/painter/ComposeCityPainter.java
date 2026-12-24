@@ -47,7 +47,11 @@ public final class ComposeCityPainter implements CityPainter {
     return switch (request.view()) {
       case MAP -> map(city, request);
       case MINIMAP ->
-          PlaytestPictures.miniMap(city.getMapSource(), request.overlay(), graphicsOf(city));
+          PlaytestPictures.miniMap(
+              city.getMapSource(),
+              request.overlay(),
+              graphicsOf(city),
+              city.getSettings().getOptions().mode());
       case BUDGET -> budget(city, locale);
       case EVALUATION -> evaluation(city, locale);
       case GRAPHS -> graphs(city, locale);

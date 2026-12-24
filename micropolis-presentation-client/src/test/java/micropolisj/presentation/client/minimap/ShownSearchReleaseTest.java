@@ -3,11 +3,12 @@ package micropolisj.presentation.client.minimap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.MapState;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.testing.ReleaseProbe;
 import org.junit.jupiter.api.Test;
 
-class ShownDistrictsReleaseTest {
-  private final ShownDistricts districts = new ShownDistricts();
+class ShownSearchReleaseTest {
+  private final MiniMapSearches searches = new MiniMapSearches();
 
   @Test
   void letsGoOfTheDiscardedCity() {
@@ -18,8 +19,8 @@ class ShownDistrictsReleaseTest {
 
   private ReleaseProbe showCityThenAnother() {
     DistrictCity discarded = new DistrictCity();
-    districts.show(discarded.source(), MapState.DISTRICT_OVERLAY);
-    districts.show(new DistrictCity().source(), MapState.DISTRICT_OVERLAY);
+    searches.follow(discarded.source(), MapState.DISTRICT_OVERLAY, GameMode.MODERN);
+    searches.follow(new DistrictCity().source(), MapState.DISTRICT_OVERLAY, GameMode.MODERN);
     return new ReleaseProbe(discarded);
   }
 }

@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.SpriteView;
 
-/** Tells apart the changes of a map that matter to its districts. */
+/** Tells apart the changes of a map that matter to what is searched in its tiles. */
 @RequiredArgsConstructor
-final class DistrictChangeListener implements MapListener {
+final class MapChangeListener implements MapListener {
   private final Runnable onTile;
   private final Runnable onReport;
   private final Runnable onReplaced;
@@ -28,11 +28,11 @@ final class DistrictChangeListener implements MapListener {
 
   @Override
   public void spriteMoved(SpriteView sprite) {
-    // districts have no sprites
+    // sprites are no tiles
   }
 
   @Override
   public void tilesAnimated() {
-    // a loop of pictures moves no border
+    // a loop of pictures changes nothing on the map
   }
 }

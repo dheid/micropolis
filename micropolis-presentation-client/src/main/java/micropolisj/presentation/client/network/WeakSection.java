@@ -14,4 +14,9 @@ public record WeakSection(int zonesCutOff, List<CityLocation> tiles) {
   public WeakSection {
     tiles = List.copyOf(tiles);
   }
+
+  /** The tile in the middle of the section, where the small map marks it. */
+  public CityLocation middle() {
+    return tiles.get(tiles.size() / 2);
+  }
 }

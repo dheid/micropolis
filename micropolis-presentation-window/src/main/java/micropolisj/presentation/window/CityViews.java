@@ -56,7 +56,7 @@ record CityViews(
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
     IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
     miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
-    miniMap.getDistricts().setCityTime(cityTime);
+    miniMap.getSearches().setCityTime(cityTime);
     panel.setCity(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),

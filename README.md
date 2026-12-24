@@ -252,6 +252,10 @@ other way round: where they fell is blue, and where they rose is orange with dia
 there. The game does not save the start of the year, so after a city is started or loaded the maps are known from the
 next new year on.
 
+In the modern mode the overlay **Power Grid** of the mini map puts a white cross in a dark outline on each power line
+whose loss would cut three or more zones off from the power plants, so that you can lay a second line in time. It
+follows what you build at most once a month of the city, so it stands still while the game is paused.
+
 The map **Districts** of the modern mode shows the areas that water and rail lines divide the city into, each in a shade
 of its own with a dark border. It follows what you build at most once a month of the city, so it stands still while the
 game is paused.

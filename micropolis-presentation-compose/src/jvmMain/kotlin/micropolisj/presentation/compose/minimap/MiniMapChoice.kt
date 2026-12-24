@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.minimap
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,6 +47,7 @@ import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.minimap.MapGroup
 import micropolisj.presentation.client.minimap.MiniMapLegend
 import micropolisj.presentation.client.minimap.MiniMapModel
+import micropolisj.presentation.client.minimap.WeakPointMap
 import micropolisj.presentation.compose.choice.invertedChoiceGap
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
@@ -120,6 +122,7 @@ internal fun MapChoice(
   choose: (MapState) -> Unit,
 ) {
   val legend = MiniMapLegend.forMap(chosen).getOrNull()
+  val weakPoints = WeakPointMap.forMap(chosen, mode).getOrNull()
   val gap = Arrangement.spacedBy(MicropolisTheme.spacing.s)
   if (legend != null && legend.comparesYears()) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
@@ -133,6 +136,11 @@ internal fun MapChoice(
       } else {
         LegendWord(guiText("legend.unknown_year"), maxLines = 2)
       }
+    }
+  } else if (weakPoints != null) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
+      MapChip(chosen, mode, choose)
+      WeakPointLegend(guiText(weakPoints.legendKey()))
     }
   } else if (chosen == MapState.DISTRICT_OVERLAY) {
     // districts are areas without an order, so there is no scale from low to high
@@ -239,6 +247,19 @@ private fun Legend(legend: MiniMapLegend, description: String) {
     }
     Spacer(Modifier.width(SWATCH_GAP))
     LegendWord(guiText(legend.endKey()))
+  }
+}
+
+// the cross of the weak points and what it stands for
+@Composable
+private fun WeakPointLegend(text: String) {
+  Row(
+    Modifier.testTag("minimap.legend"),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Canvas(Modifier.size(WEAK_POINT_REACH * 2)) { weakPointCross(center) }
+    LegendWord(text, maxLines = 3)
   }
 }
 

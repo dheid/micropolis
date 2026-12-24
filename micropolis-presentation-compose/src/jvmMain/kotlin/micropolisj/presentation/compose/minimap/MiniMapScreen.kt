@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.ZoneFilter
@@ -56,6 +57,7 @@ private data class Shown(
   val mode: GameMode,
   val yearKnown: Boolean,
   val districts: List<MiniMapShade>,
+  val weakPoints: List<CityLocation>,
 )
 
 /**
@@ -84,7 +86,8 @@ public fun MiniMapScreen(
           it.isShowingVehicles,
           it.mode,
           it.yearStart.isKnown,
-          it.districts.shades,
+          it.searches.districts.found,
+          it.searches.weakPoints.found,
         )
       },
       attach = { source, changed ->
@@ -142,6 +145,7 @@ private fun MiniMapView(
     yearStart = model.yearStart,
     yearKnown = shown.yearKnown,
     districts = shown.districts,
+    weakPoints = shown.weakPoints,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)

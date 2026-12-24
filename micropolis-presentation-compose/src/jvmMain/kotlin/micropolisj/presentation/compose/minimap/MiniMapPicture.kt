@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
 import kotlinx.coroutines.channels.Channel
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
@@ -61,6 +62,8 @@ private val FOLLOWING_OVERLAYS =
  * of the districts shows the [districts] shades, always as hard squares, so that the borders stay
  * sharp.
  *
+ * The [weakPoints] of a network are crossed out, on top of everything.
+ *
  * With a [look] and a GPU a shader draws the picture sharply at every scale, lit by the look on the
  * map of the zones (the overlays keep their colors), with shimmering water and a glowing frame that
  * glides to its new place; all of it stands still while the look does not move.
@@ -79,6 +82,7 @@ internal fun MiniMapPicture(
   // a parameter of its own, so that the picture follows when the start of the year becomes known
   yearKnown: Boolean = yearStart.isKnown,
   districts: List<MiniMapShade> = emptyList(),
+  weakPoints: List<CityLocation> = emptyList(),
 ) {
   // the look needs a GPU; without one the picture stays as it was
   val shaded = look != null && LocalGpuRendering.current
@@ -198,6 +202,9 @@ internal fun MiniMapPicture(
     }
     hatch(lines, scale)
     shownFrame?.let { outline(it, scale, glow = shaded) }
+    for (place in weakPoints) {
+      weakPointCross(Offset((place.x + 0.5f) * TILE * scale, (place.y + 0.5f) * TILE * scale))
+    }
   }
 }
 

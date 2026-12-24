@@ -6,15 +6,17 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /** When the districts of the small map are computed. */
-class ShownDistrictsTest {
+class ShownSearchTest {
   private static final int MONTH = 4;
 
   private final DistrictCity city = new DistrictCity();
-  private final ShownDistricts districts = new ShownDistricts();
+  private final MiniMapSearches searches = new MiniMapSearches();
+  private final ShownSearch<MiniMapShade> districts = searches.getDistricts();
   private final AtomicInteger week = new AtomicInteger();
   private final AtomicInteger redraws = new AtomicInteger();
   private List<MiniMapShade> first = List.of();
@@ -23,8 +25,8 @@ class ShownDistrictsTest {
   void choose() {
     districts.setCityTime(week::get);
     districts.setListener(redraws::incrementAndGet);
-    districts.show(city.source(), MapState.DISTRICT_OVERLAY);
-    first = districts.getShades();
+    searches.follow(city.source(), MapState.DISTRICT_OVERLAY, GameMode.MODERN);
+    first = districts.getFound();
   }
 
   private void buildRail() {
@@ -38,9 +40,9 @@ class ShownDistrictsTest {
 
   @Test
   void keepsNoneWhileAnotherMapIsShown() {
-    districts.show(city.source(), MapState.ALL);
+    searches.follow(city.source(), MapState.ALL, GameMode.MODERN);
 
-    assertThat(districts.getShades()).isEmpty();
+    assertThat(districts.getFound()).isEmpty();
   }
 
   @Test
@@ -49,7 +51,7 @@ class ShownDistrictsTest {
 
     city.report();
 
-    assertThat(districts.getShades()).isNotEmpty().isSameAs(first);
+    assertThat(districts.getFound()).isNotEmpty().isSameAs(first);
   }
 
   @Test
@@ -59,7 +61,7 @@ class ShownDistrictsTest {
 
     city.report();
 
-    assertThat(districts.getShades()).isNotEqualTo(first);
+    assertThat(districts.getFound()).isNotEqualTo(first);
   }
 
   @Test
@@ -78,7 +80,7 @@ class ShownDistrictsTest {
 
     buildRail();
 
-    assertThat(districts.getShades()).isNotEmpty().isSameAs(first);
+    assertThat(districts.getFound()).isNotEmpty().isSameAs(first);
   }
 
   @Test
@@ -87,7 +89,7 @@ class ShownDistrictsTest {
 
     city.report();
 
-    assertThat(List.of(redraws.get(), districts.getShades().size()))
+    assertThat(List.of(redraws.get(), districts.getFound().size()))
         .containsExactly(0, DistrictCity.HEIGHT * (DistrictCity.WIDTH - 1));
   }
 
@@ -97,6 +99,6 @@ class ShownDistrictsTest {
 
     city.replaceMap();
 
-    assertThat(districts.getShades()).isNotEqualTo(first);
+    assertThat(districts.getFound()).isNotEqualTo(first);
   }
 }

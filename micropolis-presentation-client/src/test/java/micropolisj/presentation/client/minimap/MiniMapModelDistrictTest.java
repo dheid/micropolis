@@ -17,7 +17,7 @@ class MiniMapModelDistrictTest {
 
   @BeforeEach
   void choose() {
-    model.getDistricts().setCityTime(week::get);
+    model.getSearches().setCityTime(week::get);
     model.setMode(GameMode.MODERN);
     model.select(MapState.DISTRICT_OVERLAY);
   }
@@ -41,7 +41,7 @@ class MiniMapModelDistrictTest {
 
     model.showCity(other.source());
 
-    assertThat(model.getDistricts().getShades())
+    assertThat(model.getSearches().getDistricts().getFound())
         .hasSize(DistrictCity.HEIGHT * (DistrictCity.WIDTH - 1) - 1);
   }
 }

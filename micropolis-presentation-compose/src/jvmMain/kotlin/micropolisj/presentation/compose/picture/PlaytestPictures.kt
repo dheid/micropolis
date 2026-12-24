@@ -20,6 +20,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.budget.BudgetForm
 import micropolisj.presentation.client.district.Districts
@@ -30,6 +31,7 @@ import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TileTints
 import micropolisj.presentation.client.minimap.DistrictShades
+import micropolisj.presentation.client.minimap.WeakPointMap
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -111,6 +113,7 @@ public object PlaytestPictures {
     city: MapSource,
     state: MapState,
     graphics: GraphicsSet = GraphicsSet.classic(),
+    mode: GameMode = GameMode.CLASSIC,
   ): ByteArray =
     renderPng(city.tiles().width * MINI_MAP_TILE, city.tiles().height * MINI_MAP_TILE) {
       MiniMapPicture(
@@ -123,6 +126,10 @@ public object PlaytestPictures {
           if (state == MapState.DISTRICT_OVERLAY)
             DistrictShades.shadesOf(Districts.divide(city.tiles()))
           else emptyList(),
+        weakPoints =
+          WeakPointMap.forMap(state, mode)
+            .map { it.marks().apply(city.tiles()) }
+            .orElse(emptyList()),
       )
     }
 
