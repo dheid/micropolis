@@ -38,10 +38,10 @@ def test_fits_every_key_of_the_music() -> None:
 
 EACH = [
     (each.make, number)
-    for each in (building.ROAD, building.BULLDOZER)
+    for each in building.BUILT
     for number in range(1, each.variants + 1)
 ]
-BUILT = [each.make for each in (building.ROAD, building.BULLDOZER)]
+BUILT = [each.make for each in building.BUILT]
 
 
 def course(audio: Audio) -> Audio:

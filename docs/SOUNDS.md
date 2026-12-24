@@ -56,6 +56,9 @@ SOUNDS = (Effect("knock", BUILDING, knock, variants=3, often=True),)
 - Loudness, trimming the silent end, the fades of 1 ms and 5 ms, the sample rate of 48 kHz and the file format are the
   work of `render.py`, not of the function.
 
+A second concept of a sound for a listening round goes into `effects/drafts.py`, with a letter behind the name
+(`build-wire-b`). Once one of the two is chosen, the other one is deleted.
+
 ### Building blocks
 
 |                       Module                       |                                                                                                 Content                                                                                                 |
