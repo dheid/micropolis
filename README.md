@@ -324,7 +324,10 @@ reward, a goal you uncheck forgets its progress, and while a scenario runs the c
 **Options → Preview Before Building** (Alt+Shift+F), only in the modern mode and off at first, lets you try a spot before you
 pay: a click with a police or fire station, a park, a power plant or another building builds nothing, but forecasts what
 it would change within a year, while the city lives on. Zones, roads, rails, power lines, landmarks and the bulldozer build as
-usual. The forecast ends when you choose another tool or load another city.
+usual. A card beside the place says that nothing is built yet and then shows what would change near the place and in the
+city, with a check mark for good and a warning triangle for bad news, and “No Clear Change” where it may be chance. **Build
+Here** (Enter) builds, **Close** (Esc) does not; the card of a query and this card close each other. The forecast ends when
+you choose another tool or load another city.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth

@@ -65,7 +65,7 @@ final class CityViewsFixture {
             new TileAnimation(),
             tutorial,
             Hints.watching(settings, board, messages, tutorial, CityViews.watched(city)),
-            CityViews.previews(played, settings, messages, background, Runnable::run));
+            CityViews.previews(played, settings, map, background, Runnable::run));
     views.show(city);
     return views;
   }

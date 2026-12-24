@@ -16,6 +16,7 @@ import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.setting.Tuning
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkBoard
+import micropolisj.presentation.client.forecast.PreviewMode
 import micropolisj.presentation.client.map.MapInput
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.map.MapToolLayer
@@ -96,6 +97,9 @@ constructor(
 
   /** The answer of the last query, shown on the map beside its place. */
   public val query: ZoneQueryBoard = ZoneQueryBoard()
+
+  /** The forecast of a building, which a card on the map offers to build. */
+  public var previews: PreviewMode? by mutableStateOf(null)
 
   /**
    * Where the map asks what lies under the keyboard cursor, so that it can tell a screen reader.

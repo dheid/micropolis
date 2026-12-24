@@ -1,13 +1,9 @@
 package micropolisj.presentation.compose.query
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.FilterQuality
@@ -17,17 +13,14 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.map.TileView
 import micropolisj.presentation.client.maplook.terrain.WoodEdges
 import micropolisj.presentation.client.query.PlaceArea
 import micropolisj.presentation.client.query.ZoneAnswer
 import micropolisj.presentation.compose.TileSheets
+import micropolisj.presentation.compose.card.cardPicture
 import micropolisj.presentation.compose.drawTiles
-import micropolisj.presentation.compose.theme.MicropolisTheme
-
-private val EDGE = 40.dp
 
 /**
  * What stood at the place of [answer] in [city] when it was queried, drawn from [sheets]: the
@@ -37,14 +30,10 @@ private val EDGE = 40.dp
 @Composable
 internal fun PlacePicture(answer: ZoneAnswer, city: TileView, sheets: TileSheets) {
   val picture = remember(answer, sheets) { draw(answer, city, sheets) }
-  val shape = MicropolisTheme.shapes.button
   Image(
     picture,
     contentDescription = null,
-    Modifier.size(EDGE)
-      .clip(shape)
-      .border(MicropolisTheme.sizes.divider, MaterialTheme.colorScheme.outlineVariant, shape)
-      .testTag("query.picture"),
+    Modifier.cardPicture().testTag("query.picture"),
     filterQuality = FilterQuality.High,
   )
 }

@@ -299,7 +299,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             Hints.watching(
                 settings, notificationBoard, messages, tutorial, CityViews.watched(first)),
             CityViews.previews(
-                this::getPlayed, settings, messages, backgroundThread(), EventQueue::invokeLater));
+                this::getPlayed,
+                settings,
+                map.getState(),
+                backgroundThread(),
+                EventQueue::invokeLater));
     language =
         new ShownLanguage(
             application::showLanguage,

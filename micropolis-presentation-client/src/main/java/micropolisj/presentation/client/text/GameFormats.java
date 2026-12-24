@@ -35,6 +35,12 @@ public final class GameFormats {
     return sign + funds(Math.abs(change), locale);
   }
 
+  /** A change of a number as [locale] writes it, with a sign. */
+  public static String change(int change, Locale locale) {
+    String sign = change < 0 ? "\u2212" : sign(change);
+    return sign + LocalizedNumbers.number(Math.abs((long) change), locale);
+  }
+
   /** A change of a number in a year, with a sign. */
   public static String perYear(int change) {
     return yearly(sign(change) + LocalizedNumbers.number(Math.abs(change)));

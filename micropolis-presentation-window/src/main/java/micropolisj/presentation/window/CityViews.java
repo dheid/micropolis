@@ -9,8 +9,8 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.forecast.OneCard;
 import micropolisj.presentation.client.forecast.PreviewMode;
-import micropolisj.presentation.client.forecast.PreviewNotices;
 import micropolisj.presentation.client.forecast.ToolForecast;
 import micropolisj.presentation.client.goal.GoalBoard;
 import micropolisj.presentation.client.graph.GraphBoard;
@@ -45,7 +45,8 @@ record CityViews(
     PreviewMode previews) {
 
   /**
-   * Forecasts buildings before they are built, if the player wants that, and tells the player so.
+   * Forecasts buildings before they are built, if the player wants that, and shows the forecast on
+   * a card of the map.
    *
    * @param background computes the forecasts
    * @param ui the thread that changes the city, which gets the results
@@ -53,7 +54,7 @@ record CityViews(
   static PreviewMode previews(
       Supplier<City> played,
       UserSettings settings,
-      MessageLog messages,
+      CityMapState map,
       Executor background,
       Executor ui) {
     PreviewMode previews =
@@ -62,7 +63,8 @@ record CityViews(
             () -> played.get().getStorage().getCheckpoints().capture(),
             new ToolForecast(background),
             ui);
-    PreviewNotices.follow(previews, messages::append);
+    OneCard.between(previews, map.getQuery());
+    map.setPreviews(previews);
     return previews;
   }
 

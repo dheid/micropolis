@@ -58,6 +58,7 @@ import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
+import micropolisj.presentation.client.forecast.NoPreview
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
@@ -96,6 +97,7 @@ import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.flow.flowPicture
+import micropolisj.presentation.compose.forecast.ForecastOverlay
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.PrepareLightAtlases
@@ -414,6 +416,16 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
         QueryOverlay(state.query, view, pixelScale) {
           PlacePicture(it, state.city.tiles(), state.sheets)
         }
+        state.previews?.let {
+          ForecastOverlay(
+            it,
+            view,
+            pixelScale,
+            state.graphics,
+            state.isMotionReduced,
+            state::takeFocus,
+          )
+        }
         if (pie != null) {
           InterfaceScale(zoom) {
             PieMenuOverlay(pie, openPie, pixelScale, state.graphics, state.tuning)
@@ -585,7 +597,8 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     }
     // the key handler and the focus observer wrap the focusable node, so they see its events
     .onKeyEvent { event ->
-      if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && state.query.escape()) {
+      val escapes = event.key == Key.Escape && event.type == KeyEventType.KeyDown
+      if (escapes && (state.query.escape() || closesPreview(state))) {
         return@onKeyEvent true
       }
       var used = false
@@ -608,6 +621,13 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
       role = Role.Image
       contentDescription = describedMap(name, locale, state, tools.value, focused)
     }
+}
+
+/** Closes the card of a previewed building, if one is open, for the Escape key. */
+private fun closesPreview(state: CityMapState): Boolean {
+  val previews = state.previews?.takeIf { it.state !is NoPreview } ?: return false
+  previews.dismiss()
+  return true
 }
 
 /**

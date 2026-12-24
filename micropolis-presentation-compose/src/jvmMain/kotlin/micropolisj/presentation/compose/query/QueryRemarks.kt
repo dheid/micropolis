@@ -18,6 +18,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.client.query.ZoneExplanation
 import micropolisj.presentation.compose.LocalWarningColor
+import micropolisj.presentation.compose.card.CHECK_ICON
+import micropolisj.presentation.compose.card.LineIcon
+import micropolisj.presentation.compose.card.WARNING_ICON
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
