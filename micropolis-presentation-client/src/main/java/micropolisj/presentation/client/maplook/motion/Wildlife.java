@@ -48,11 +48,10 @@ public final class Wildlife implements ParticleSource {
   private static final float SIXTEENTHS = 16f;
   private static final float FULL_TURN = (float) (2 * Math.PI);
 
-  /** How far each pair of birds trails behind the one in front, in tiles. */
-  private static final float TRAIL_TILES = 0.7f;
+  private static final float HALF = 0.5f;
 
-  /** How far each pair of birds lies beside the one in front, in tiles. */
-  private static final float SPREAD_TILES = 0.5f;
+  /** How far from a bird a tile still counts as under it, in tiles: the dots are tiny. */
+  private static final float REACH_TILES = 1;
 
   /** The tiles of the city at the time, and the part of them that the view shows. */
   private final Supplier<? extends TileView> tiles;
@@ -63,10 +62,7 @@ public final class Wildlife implements ParticleSource {
   private int waitMillis = Integer.MIN_VALUE;
   private boolean isFlying;
   private int ageMillis;
-  private float startX;
-  private float startY;
-  private float directionX;
-  private float directionY;
+  private FlockFlight flight = new FlockFlight(0, 0, 0, 0);
 
   @Override
   public void advance(int millis) {
@@ -112,16 +108,26 @@ public final class Wildlife implements ParticleSource {
     return OptionalLong.of(waitMillis);
   }
 
+  /** Whether a bird of the flying flock is over that tile, or right beside it. */
+  public boolean isBirdAt(int column, int row) {
+    if (!isFlying) {
+      return false;
+    }
+    float progress = ageMillis / (float) FLOCK_MILLIS;
+    for (int bird = 0; bird < FLOCK_SIZE; bird++) {
+      if (Math.abs(flight.getTileX(bird, progress) - column - HALF) <= REACH_TILES
+          && Math.abs(flight.getTileY(bird, progress) - row - HALF) <= REACH_TILES) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void show(int bird, float progress, int alpha, ParticleSink sink) {
-    int rank = (bird + 1) / 2;
-    float side = bird % 2 == 0 ? 1 : -1;
-    float along = FLOCK_TILES * progress - rank * TRAIL_TILES;
-    float beside = side * rank * SPREAD_TILES;
-    float tileX = startX + directionX * along - directionY * beside;
-    float tileY = startY + directionY * along + directionX * beside;
     float edge = BIRD_SIZE * view.getTileSize() / SIXTEENTHS;
-    float left = tileX * view.getTileSize() - view.getOriginX() - edge / 2;
-    float top = tileY * view.getTileSize() - view.getOriginY() - edge / 2;
+    float left =
+        flight.getTileX(bird, progress) * view.getTileSize() - view.getOriginX() - edge / 2;
+    float top = flight.getTileY(bird, progress) * view.getTileSize() - view.getOriginY() - edge / 2;
     if (left + edge < 0 || top + edge < 0 || left > view.getWidth() || top > view.getHeight()) {
       return;
     }
@@ -151,11 +157,13 @@ public final class Wildlife implements ParticleSource {
       return;
     }
     sites.pick(map, (int) (random.nextFloat() * places));
-    startX = sites.getTileX() + 0.5f;
-    startY = sites.getTileY() + 0.5f;
     float angle = random.nextFloat() * FULL_TURN;
-    directionX = (float) Math.cos(angle);
-    directionY = (float) Math.sin(angle);
+    flight =
+        new FlockFlight(
+            sites.getTileX() + HALF,
+            sites.getTileY() + HALF,
+            (float) Math.cos(angle),
+            (float) Math.sin(angle));
     isFlying = true;
     ageMillis = overshootMillis;
     endFlockWhenDone();

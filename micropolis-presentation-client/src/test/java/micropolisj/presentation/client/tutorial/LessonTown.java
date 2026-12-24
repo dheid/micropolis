@@ -34,6 +34,8 @@ public final class LessonTown {
                     () -> {},
                     message -> {},
                     (sound, location) -> {},
+                    (tool, location) -> {},
+                    at -> {},
                     (tool, area) -> {},
                     () -> {}),
                 tutorial),

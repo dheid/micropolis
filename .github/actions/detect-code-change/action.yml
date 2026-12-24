@@ -40,7 +40,7 @@ runs:
             return 1
           fi
         }
-        # The probes tools/*.java are code. The music files are in the player JAR, so they are too.
+        # The probes tools/*.java are code. The music and sound files are in the player JAR, so they are too.
         no_code='^(docs/|website/|\.claude/|tools/tests/|\.github/(ISSUE_TEMPLATE/|CODEOWNERS$|workflows/(website|python)\.yml$)|LICENSE$|pyproject\.toml$|uv\.lock$)|\.(md|pyi?)$'
         code=true
         if files=$(changed_files) && [ -n "$files" ] && ! grep -qvE "$no_code" <<< "$files"; then

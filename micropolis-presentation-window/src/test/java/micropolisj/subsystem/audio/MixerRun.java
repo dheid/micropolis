@@ -3,6 +3,7 @@ package micropolisj.subsystem.audio;
 import java.time.Duration;
 import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /** Lets a mixer play into memory and keeps what it wrote. */
 @RequiredArgsConstructor

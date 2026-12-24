@@ -2,7 +2,7 @@ package micropolisj.subsystem.audio;
 
 import java.io.IOException;
 
-/** The audio device that the music plays on. */
+/** The audio device that the music and the sounds play on. */
 @FunctionalInterface
 interface MusicDevice {
 

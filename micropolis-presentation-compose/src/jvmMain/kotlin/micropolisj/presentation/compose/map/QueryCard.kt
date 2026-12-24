@@ -38,6 +38,7 @@ import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the room between the queried place and its card
@@ -119,7 +120,7 @@ internal fun QueryCard(answer: ZoneAnswer, onClose: () -> Unit, modifier: Modifi
         Text(answer.title(), Modifier.weight(1f), style = MicropolisTheme.type.section)
         val close = guiText("query.close")
         IconButton(
-          onClick = onClose,
+          onClick = clicking(onClose),
           modifier =
             Modifier.size(MicropolisTheme.sizes.control)
               .focusRing(MicropolisTheme.shapes.button)

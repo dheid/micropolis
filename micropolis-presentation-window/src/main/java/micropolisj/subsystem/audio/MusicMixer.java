@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.function.Predicate;
 import lombok.Getter;
 import micropolisj.foundation.audio.MusicListener;
+import micropolisj.subsystem.audio.sample.PcmSource;
+import micropolisj.subsystem.audio.sample.Ramp;
+import micropolisj.subsystem.audio.sample.SoftKnee;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /**
  * Mixes the pieces that play into the samples of the audio line, with their fades and levels. It
@@ -17,6 +21,12 @@ final class MusicMixer implements AutoCloseable {
 
   /** How fast the oldest piece leaves when a third one starts. */
   private static final Duration HURRIED = Duration.ofMillis(100);
+
+  /**
+   * Keeps two pieces that cross below full scale. A single one, mastered to a true peak of at most
+   * -1 dBTP, stays below the knee.
+   */
+  private static final SoftKnee KNEE = new SoftKnee(0.9f, 1);
 
   private final List<Voice> voices = new ArrayList<>();
   private final Ramp transport = new Ramp(1);
@@ -75,8 +85,8 @@ final class MusicMixer implements AutoCloseable {
     voices.forEach(voice -> voice.addTo(out, playing));
     for (int i = 0; i < playing; i++) {
       float gain = (float) (transport.next() * levels.next());
-      out[2 * i] = SoftKnee.limit(out[2 * i] * gain);
-      out[2 * i + 1] = SoftKnee.limit(out[2 * i + 1] * gain);
+      out[2 * i] = KNEE.limit(out[2 * i] * gain);
+      out[2 * i + 1] = KNEE.limit(out[2 * i + 1] * gain);
     }
     voices.forEach(Voice::report);
     discard(Voice::isOver);

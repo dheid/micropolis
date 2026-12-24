@@ -66,6 +66,8 @@ import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.keyName
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.shortcutText
+import micropolisj.presentation.compose.sound.InterfaceAudio
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /**
@@ -211,7 +213,12 @@ private fun MenuTitle(
       .height(MicropolisTheme.sizes.control)
       .background(fill)
       .focusRing()
-      .clickable(interactions, indication = null, role = Role.Button, onClick = onOpen)
+      .clickable(
+        interactions,
+        indication = null,
+        role = Role.Button,
+        onClick = clicking(onOpen),
+      )
       .padding(horizontal = MicropolisTheme.spacing.s),
     contentAlignment = Alignment.Center,
   ) {
@@ -255,7 +262,11 @@ internal fun Modifier.opensBy(key: Key, action: () -> Unit): Modifier = onPrevie
  * Runs the command of a shortcut, or opens a menu by Alt and its mnemonic, or the first by F10, as
  * menu bars do; whether it used the key. Keys with the Meta key held down belong to the system.
  */
-internal fun MenuBarState.handle(event: KeyEvent, menus: List<MenuGroup>): Boolean {
+internal fun MenuBarState.handle(
+  event: KeyEvent,
+  menus: List<MenuGroup>,
+  audio: InterfaceAudio = InterfaceAudio.Silent,
+): Boolean {
   if (event.type != KeyEventType.KeyDown || event.isMetaPressed) {
     return false
   }
@@ -276,7 +287,8 @@ internal fun MenuBarState.handle(event: KeyEvent, menus: List<MenuGroup>): Boole
   if (menu < 0 || menus.isEmpty()) {
     return false
   }
-  open(menu)
+  // as a press on the title of the menu
+  audio.click { open(menu) }
   return true
 }
 
@@ -355,7 +367,12 @@ private fun MenuItem(
   Row(
     modifier
       .widthIn(min = ITEM_MIN_WIDTH)
-      .clickable(interactions, LocalIndication.current, enabled = enabled, onClick = onClick)
+      .clickable(
+        interactions,
+        LocalIndication.current,
+        enabled = enabled,
+        onClick = clicking(onClick),
+      )
       .fillMaxWidth()
       .height(MicropolisTheme.sizes.control)
       .padding(horizontal = MicropolisTheme.spacing.m),

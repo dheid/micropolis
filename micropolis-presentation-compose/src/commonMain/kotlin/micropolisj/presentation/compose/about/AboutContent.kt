@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.buttonFocusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ICON_SIZE = 64.dp
@@ -78,10 +79,11 @@ private fun AboutHeader(
     }
     Column(horizontalAlignment = Alignment.End) {
       OutlinedButton(
-        onClick = {
-          onCopy(report)
-          copied = true
-        },
+        onClick =
+          clicking {
+            onCopy(report)
+            copied = true
+          },
         modifier = Modifier.buttonFocusRing(),
         shape = MicropolisTheme.shapes.button,
       ) {

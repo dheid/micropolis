@@ -16,6 +16,7 @@ import micropolisj.foundation.view.ZoneFilter
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.slider.ValueSlider
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val ALL_POSITIONS = 0
@@ -34,7 +35,7 @@ internal fun ZoneFilterPanel(filter: ZoneFilter, change: (ZoneFilter) -> Unit) {
       RangeSliders(value, filter.range(value)) { change(filter.with(value, it)) }
     }
     OutlinedButton(
-      onClick = { change(ZoneFilter.open()) },
+      onClick = clicking { change(ZoneFilter.open()) },
       modifier = Modifier.buttonFocusRing(),
       enabled = filter != ZoneFilter.open(),
     ) {

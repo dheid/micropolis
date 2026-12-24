@@ -52,7 +52,7 @@ measure it, what was measured, and the settings that look removable but are not.
   tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
 - A build cache entry is found by its inputs, without the checkout path; the entries are in `~/.gradle/caches/build-cache-1`.
 
-### The music module
+### The music and sounds modules
 
 `micropolis-music` holds only the MP3 files (about 260 MB, most of the download of the game). Inside the client, each edit of a client class packed all
 of them again into its JAR as soon as another module was tested, each edit of a text copied them again, and each new
@@ -65,6 +65,12 @@ piece made the test results of the client and all modules above it useless. So:
   `micropolis-distribution` or from the player JAR it does.
 - Its JAR is stored without compression, because MP3 files do not get smaller.
 - It applies none of the conventions but `micropolis.formatting`, because it has no code.
+
+`micropolis-sounds` holds the sound effects of the modern mode (`sounds/modern/`) for the same reasons and follows the same
+rules: only distribution depends on it, a missing file is silent (or plays the classic sound of the same name), and a test
+brings its own files, as the client does. `ShadedJarSoundsTest` checks that the player JAR has the folder, and
+`ModernSoundsSourcesTest` that every file has its row in `SOURCES.md`. Unlike the music it is stored compressed, because
+it holds WAV files.
 
 ### How to add a module
 

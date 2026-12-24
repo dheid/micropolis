@@ -181,11 +181,11 @@ def loud(audio: Audio) -> float:
     return float(10 * np.log10(playing.mean() + 1e-20))
 
 
-def echoes(audio: Audio, echo: Echo) -> Audio:
+def echoes(audio: Audio, echo: Echo, rate: int = RATE) -> Audio:
     """The track with its echoes."""
     result = audio.copy()
-    repeat = synth.band(audio, 350, 4500)
-    step = round(echo.seconds * RATE)
+    repeat = synth.band(audio, 350, 4500, rate)
+    step = round(echo.seconds * rate)
     for number in range(1, 7):
         repeat = repeat[:, ::-1] * echo.feedback
         first, second = (1.25, 0.6) if number % 2 else (0.6, 1.25)
@@ -194,39 +194,41 @@ def echoes(audio: Audio, echo: Echo) -> Audio:
     return result
 
 
-def chorus(audio: Audio, depth: float) -> Audio:
+def chorus(audio: Audio, depth: float, rate: int = RATE) -> Audio:
     """The track with a wandering copy of itself, another one on each side."""
     index = np.arange(len(audio))
     result = audio * 0.75
     for side in (0, 1):
-        turn = 2 * np.pi * 0.6 * index / RATE + side * np.pi / 2
-        delay = (0.011 + depth * np.sin(turn)) * RATE
+        turn = 2 * np.pi * 0.6 * index / rate + side * np.pi / 2
+        delay = (0.011 + depth * np.sin(turn)) * rate
         result[:, side] += 0.55 * np.interp(index - delay, index, audio[:, side])
     return np.asarray(result)
 
 
-def room(audio: Audio, seconds: float) -> Audio:
+def room(audio: Audio, seconds: float, rate: int = RATE) -> Audio:
     """The reverb alone: noise that dies away, the high tones first."""
-    size = round(seconds * RATE)
+    size = round(seconds * rate)
     random = np.random.default_rng(14)
     answer = np.zeros((size, 2))
-    fall = np.arange(size) / RATE / seconds * 6.9  # 60 dB in that time
+    fall = np.arange(size) / rate / seconds * 6.9  # 60 dB in that time
     for low, high, share in ((220, 900, 1.0), (900, 3000, 0.7), (3000, 8000, 0.4)):
-        part = synth.band(random.standard_normal((size, 2)), low, high)
+        part = synth.band(random.standard_normal((size, 2)), low, high, rate)
         answer += part * np.exp(-fall / share)[:, None]
-    answer = np.concatenate([np.zeros((round(0.018 * RATE), 2)), answer])
+    answer = np.concatenate([np.zeros((round(0.018 * rate), 2)), answer])
     answer /= np.sqrt((answer**2).sum(0))
     length = 1 << int(np.ceil(np.log2(len(audio) + len(answer))))
     wet = np.fft.rfft(audio, length, axis=0) * np.fft.rfft(answer, length, axis=0)
     return np.asarray(np.fft.irfft(wet, length, axis=0)[: len(audio)])
 
 
-def ducking(size: int, hits: Sequence[float], depth: float, seconds: float) -> Audio:
+def ducking(
+    size: int, hits: Sequence[float], depth: float, seconds: float, rate: int = RATE
+) -> Audio:
     """The gain of a track that makes way for the kick and comes back."""
     gain = np.ones(size)
     for hit in hits:
-        start = round(hit * RATE)
-        t = np.arange(min(round(seconds * RATE), size - start)) / RATE
+        start = round(hit * rate)
+        t = np.arange(min(round(seconds * rate), size - start)) / rate
         down = np.minimum(1, t / 0.004)
         dip = 1 - depth * down * (0.5 + 0.5 * np.cos(np.pi * t / seconds))
         gain[start : start + len(t)] = np.minimum(gain[start : start + len(t)], dip)

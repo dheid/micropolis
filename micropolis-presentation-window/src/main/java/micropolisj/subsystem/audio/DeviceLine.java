@@ -24,7 +24,7 @@ final class DeviceLine implements AutoCloseable {
       try {
         line = device.open();
       } catch (IOException e) {
-        LOG.log(Level.WARNING, "Cannot play music: " + e.getMessage());
+        LOG.log(Level.WARNING, "Cannot play audio: " + e.getMessage());
       }
     }
     return line != null;

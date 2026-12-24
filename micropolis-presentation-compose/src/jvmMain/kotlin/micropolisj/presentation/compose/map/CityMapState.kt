@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.time.Clock
 import java.util.Random
+import java.util.function.Consumer
 import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.CityRect
 import micropolisj.foundation.map.TileFrames
@@ -47,6 +48,8 @@ import micropolisj.presentation.client.maplook.motion.TornadoDebris
 import micropolisj.presentation.client.maplook.motion.Wildlife
 import micropolisj.presentation.client.maplook.motion.curve.SpriteMotion
 import micropolisj.presentation.client.maplook.motion.curve.SpritePoses
+import micropolisj.presentation.client.maplook.zone.GrowthWatch
+import micropolisj.presentation.client.maplook.zone.ZoneStep
 import micropolisj.presentation.client.particle.ParticleMix
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.query.ZoneAnswers
@@ -277,7 +280,7 @@ constructor(
     motion.setReducedMotion(reduced)
     isMotionReduced = reduced
     if (!reduced) {
-      tilesReplaced()
+      dropSparkles()
     }
     if (reduced) {
       particlesRunning = false
@@ -718,7 +721,7 @@ constructor(
   override fun showMotion(moving: Boolean) {
     particlesRunning = moving
     if (moving) {
-      tilesReplaced()
+      dropSparkles()
     }
   }
 
@@ -770,12 +773,27 @@ constructor(
     isFeedbackOn && gpu && particlesRunning && !isMotionReduced
   }
 
+  private val growthWatch = GrowthWatch({ this.city.tiles() }, view)
+
+  /**
+   * Hears of each zone in view that grew higher than it has been since the city was opened, whether
+   * the sparkles show or not. Setting it remembers the tiles as they are.
+   */
+  public var growthListener: Consumer<CityLocation>? = null
+    set(value) {
+      growthWatch.restart()
+      field = value
+    }
+
+  /** Whether a bird of a flock that shows is over that tile. */
+  public fun hasBirdAt(x: Int, y: Int): Boolean = wildlife && birds.isBirdAt(x, y)
+
   private var isGrowthOn by mutableStateOf(false)
 
   /** The seed of the random scatter of the sparkles, so that it looks the same every time. */
   private val growthSeed = 1217L
 
-  private val growth by lazy { GrowthSparkles({ this.city.tiles() }, view, Random(growthSeed)) }
+  private val growth by lazy { GrowthSparkles(view, Random(growthSeed)) }
 
   /** How often a rested source of sparkles got new ones, which wakes the particle layer. */
   internal var growthCalls: Int by mutableIntStateOf(0)
@@ -783,8 +801,7 @@ constructor(
 
   /**
    * Whether little sparkles rise over a zone that grows to a higher density and a gray puff sinks
-   * over one that declines; it needs a GPU and draws frames only while they live. Switching it on
-   * remembers the tiles as they are, so that what stands then is no growth.
+   * over one that declines; it needs a GPU and draws frames only while they live.
    */
   public var growthSparkles: Boolean
     get() = isGrowthOn
@@ -796,14 +813,19 @@ constructor(
     }
 
   /**
-   * The layer of the map reports a changed tile, which a zone that grew or declined answers with
-   * sparkles, unless the effect is off, motion is reduced or the game does not run. It compares the
-   * tile with the one it remembers and never asks the engine.
+   * The layer of the map reports a changed tile. A zone in view that grew higher than ever is told
+   * to [growthListener]. A zone that grew or declined is answered with sparkles, unless the effect
+   * is off, motion is reduced or the game does not run. The tile is compared with the one
+   * remembered, and the engine is never asked.
    */
   internal fun tileChanged(x: Int, y: Int) {
+    val step = growthWatch.tileChanged(x, y)
+    if (step == ZoneStep.GREW_HIGHER) {
+      growthListener?.accept(CityLocation(x, y))
+    }
     if (isGrowthOn && particlesRunning && !isMotionReduced) {
       val wasResting = growth.isSettled
-      growth.tileChanged(x, y)
+      growth.zoneChanged(x, y, step)
       if (wasResting && !growth.isSettled) {
         growthCalls++
       }
@@ -812,6 +834,11 @@ constructor(
 
   /** The tiles of the layer were replaced as a whole, which is no growth. */
   internal fun tilesReplaced() {
+    growthWatch.restart()
+    dropSparkles()
+  }
+
+  private fun dropSparkles() {
     if (isGrowthOn) {
       growth.restart()
     }

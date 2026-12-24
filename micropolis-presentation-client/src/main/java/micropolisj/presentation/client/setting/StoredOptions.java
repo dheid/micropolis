@@ -15,6 +15,10 @@ public final class StoredOptions {
   // written by versions up to 2.x, still read so that muted players stay muted
   private static final String LEGACY_SOUND_KEY = "enable_sounds";
   private static final String TOOL_SOUNDS_KEY = "tool_sounds";
+  private static final String INTERFACE_SOUNDS_KEY = "interface_sounds";
+  private static final String EFFECTS_VOLUME_KEY = "effects_volume";
+  private static final String AMBIENCE_KEY = "ambience";
+  private static final String AMBIENCE_VOLUME_KEY = "ambience_volume";
   private static final String MUSIC_KEY = "music";
   private static final String MUSIC_VOLUME_KEY = "music_volume";
   private static final String CLASSIC_MODE_MUSIC_KEY = "classic_mode_music";
@@ -53,10 +57,17 @@ public final class StoredOptions {
 
   public static GameOptions read(PreferenceStore preferences) {
     GameOptions defaults = GameOptions.defaults();
-    return new GameOptions(
+    boolean sound =
         preferences.getBoolean(
-            SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound())),
+            SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound()));
+    return new GameOptions(
+        sound,
         preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
+        preferences.getBoolean(INTERFACE_SOUNDS_KEY, defaults.interfaceSounds()),
+        preferences.getInt(EFFECTS_VOLUME_KEY, defaults.effectsVolume()),
+        // came later than "Sound": a player who switched that off does not suddenly hear it
+        preferences.getBoolean(AMBIENCE_KEY, sound && defaults.ambience()),
+        preferences.getInt(AMBIENCE_VOLUME_KEY, defaults.ambienceVolume()),
         preferences.getBoolean(MUSIC_KEY, defaults.music()),
         preferences.getInt(MUSIC_VOLUME_KEY, defaults.musicVolume()),
         preferences.getBoolean(CLASSIC_MODE_MUSIC_KEY, defaults.classicModeMusic()),
@@ -136,6 +147,10 @@ public final class StoredOptions {
   public static void write(PreferenceStore preferences, GameOptions options) {
     preferences.storeBoolean(SOUND_KEY, options.sound());
     preferences.storeBoolean(TOOL_SOUNDS_KEY, options.toolSounds());
+    preferences.storeBoolean(INTERFACE_SOUNDS_KEY, options.interfaceSounds());
+    preferences.storeInt(EFFECTS_VOLUME_KEY, options.effectsVolume());
+    preferences.storeBoolean(AMBIENCE_KEY, options.ambience());
+    preferences.storeInt(AMBIENCE_VOLUME_KEY, options.ambienceVolume());
     preferences.storeBoolean(MUSIC_KEY, options.music());
     preferences.storeInt(MUSIC_VOLUME_KEY, options.musicVolume());
     preferences.storeBoolean(CLASSIC_MODE_MUSIC_KEY, options.classicModeMusic());

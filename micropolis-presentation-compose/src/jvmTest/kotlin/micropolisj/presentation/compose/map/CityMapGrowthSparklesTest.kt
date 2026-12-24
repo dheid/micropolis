@@ -18,6 +18,7 @@ class CityMapGrowthSparklesTest {
   init {
     registerGraphics()
     city.cityMap.setTile(ZONE_X, ZONE_Y, TileConstants.RZB)
+    state.tilesReplaced()
     state.view.resize(VIEW_PIXELS, VIEW_PIXELS)
     state.showMotion(true)
   }

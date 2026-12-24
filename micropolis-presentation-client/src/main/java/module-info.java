@@ -9,6 +9,7 @@ module micropolis.presentation.client {
   requires static lombok;
   requires static org.jspecify;
 
+  exports micropolisj.presentation.client.ambience;
   exports micropolisj.presentation.client.audio;
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.chalk;
@@ -27,6 +28,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.menu;
   exports micropolisj.presentation.client.minimap;
   exports micropolisj.presentation.client.mod;
+  exports micropolisj.presentation.client.music;
   exports micropolisj.presentation.client.sidepanel;
   exports micropolisj.presentation.client.newcity;
   exports micropolisj.presentation.client.pie;
@@ -50,6 +52,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.maplook.terrain;
   exports micropolisj.presentation.client.maplook.motion;
   exports micropolisj.presentation.client.maplook.motion.curve;
+  exports micropolisj.presentation.client.maplook.zone;
   exports micropolisj.presentation.client.maplook.effect;
   exports micropolisj.presentation.client.photo;
   exports micropolisj.presentation.client.title;

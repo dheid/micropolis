@@ -43,6 +43,9 @@ public final class IdlePause {
    */
   @Setter private Consumer<Boolean> haltListener = halted -> {};
 
+  /** Is told with every update whether the game runs and whether the window is in sight. */
+  @Setter private BiConsumer<Boolean, Boolean> watchListener = (running, visible) -> {};
+
   public void setMinimized(boolean minimized) {
     this.minimized = minimized;
     update();
@@ -92,8 +95,10 @@ public final class IdlePause {
     shown.accept(speed.get(), suspended);
     pauseListener.accept(speed.get() == Speed.PAUSED, suspended && outOfSight);
     haltListener.accept(suspended || speed.get() == Speed.PAUSED);
-    watching.accept(!suspended && speed.get() != Speed.PAUSED, !outOfSight);
-    blinking.accept(!suspended && !outOfSight && !savingBattery && speed.get() != Speed.PAUSED);
+    boolean running = !suspended && speed.get() != Speed.PAUSED;
+    watching.accept(running, !outOfSight);
+    watchListener.accept(running, !outOfSight);
+    blinking.accept(running && !outOfSight && !savingBattery);
   }
 
   private boolean isSuspended() {

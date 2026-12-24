@@ -23,7 +23,7 @@ class BuildingToolTest {
     fixture.getTools().setTool(MicropolisTool.ROADS);
     fixture.click(PointerButton.PRIMARY);
 
-    assertThat(fixture.getFeedback().getEvents()).containsExactly("BUILD", "built");
+    assertThat(fixture.getFeedback().getEvents()).containsExactly("built with ROADS", "built");
   }
 
   @Test
@@ -48,6 +48,7 @@ class BuildingToolTest {
     fixture.getFeedback().setDemolitionConfirmed(true);
     bulldozePowerPlant();
 
-    assertThat(fixture.getFeedback().getEvents()).containsExactly("demolish?", "BULLDOZE", "built");
+    assertThat(fixture.getFeedback().getEvents())
+        .containsExactly("demolish?", "built with BULLDOZER", "built");
   }
 }

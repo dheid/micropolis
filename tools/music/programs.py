@@ -5,7 +5,9 @@ The tests put fakes there.
 
 import shutil
 import subprocess
+from pathlib import Path
 
+SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 SHOWN = 2000  # characters of each output of a failed program
 
 

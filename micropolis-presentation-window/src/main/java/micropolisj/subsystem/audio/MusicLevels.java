@@ -3,6 +3,8 @@ package micropolisj.subsystem.audio;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import java.time.Duration;
+import micropolisj.subsystem.audio.sample.Ramp;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 
 /** The levels that the whole music is played at: the volume, the softening and the dip. */
 final class MusicLevels {

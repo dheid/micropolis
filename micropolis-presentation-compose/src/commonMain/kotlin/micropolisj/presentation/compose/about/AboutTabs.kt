@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // of one height for every tab, so that the dialog keeps its size when another one is chosen,
@@ -88,7 +89,7 @@ private fun UnderlineTab(title: String, selected: Boolean, onSelect: () -> Unit)
         interactionSource = null,
         indication = null,
         role = Role.Tab,
-        onClick = onSelect,
+        onClick = clicking(onSelect),
       ),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -140,7 +141,7 @@ private fun Link(link: AboutLinkItem, onClick: () -> Unit) {
     link.label + LINK_ARROW,
     Modifier.defaultMinSize(minHeight = MicropolisTheme.sizes.target)
       .focusRing()
-      .clickable(role = Role.Button, onClick = onClick)
+      .clickable(role = Role.Button, onClick = clicking(onClick))
       .semantics { contentDescription = link.description }
       .padding(vertical = MicropolisTheme.spacing.xs),
     color = MaterialTheme.colorScheme.primary,

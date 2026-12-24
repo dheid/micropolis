@@ -27,7 +27,7 @@ public final class StreamingMusicOutput implements MusicOutput {
    *     object, on the desktop the event thread
    */
   public StreamingMusicOutput(Executor listenerThread) {
-    this(listenerThread, new JavaSoundMusicDevice());
+    this(listenerThread, JavaSoundMusicDevice.forMusic());
   }
 
   StreamingMusicOutput(Executor listenerThread, MusicDevice device) {

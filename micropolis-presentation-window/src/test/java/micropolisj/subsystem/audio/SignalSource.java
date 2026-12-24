@@ -3,6 +3,7 @@ package micropolisj.subsystem.audio;
 import java.util.function.IntToDoubleFunction;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.subsystem.audio.sample.PcmSource;
 
 /** A signal made in the test: each channel is a function of the frame. */
 @RequiredArgsConstructor

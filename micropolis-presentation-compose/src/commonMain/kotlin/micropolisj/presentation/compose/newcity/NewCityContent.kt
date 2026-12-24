@@ -40,6 +40,7 @@ import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // wide enough for the name and the time a recent city was saved beside its thumbnail
@@ -342,7 +343,7 @@ private fun ChoiceColumn(
 @Composable
 private fun OpenButton(icon: OpenIcon, text: String, hint: String, onClick: () -> Unit) {
   OutlinedButton(
-    onClick,
+    clicking(onClick),
     // a ring on the edge, as the rows of the list have it, so that the buttons line up with them
     Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
     shape = MicropolisTheme.shapes.button,
@@ -373,7 +374,7 @@ private fun OpenButton(icon: OpenIcon, text: String, hint: String, onClick: () -
 @Composable
 private fun LinkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
   TextButton(
-    onClick,
+    clicking(onClick),
     modifier.focusRing(),
     contentPadding = PaddingValues(horizontal = MicropolisTheme.spacing.xs),
   ) {

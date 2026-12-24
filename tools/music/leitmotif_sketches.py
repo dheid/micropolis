@@ -12,9 +12,10 @@ from typing import NamedTuple
 
 import numpy as np
 
+import measure
 import programs
 import render
-from checks import Audio
+from measure import Audio
 from score import BEATS, LEAD_IN, PEDAL, START, Instrument, Score, Touch, melody
 
 MOTIF = "G4 .5 A4 .5 B4 1 D5 2"
@@ -299,19 +300,19 @@ def play(sketch: Sketch, folder: Path) -> Audio:
         "-g",
         0.5,
         "-r",
-        render.RATE,
+        measure.RATE,
         "-O",
         "float",
         "-F",
         wav,
-        render.SOUNDFONT,
+        programs.SOUNDFONT,
         midi,
     )
     length = score.seconds(len(score.bars) * BEATS) + RINGING
-    audio = render.samples(wav, "-ss", LEAD_IN + START, "-t", length).copy()
+    audio = measure.samples(wav, "-ss", LEAD_IN + START, "-t", length).copy()
     midi.unlink()
     wav.unlink()
-    fade = int(RINGING * render.RATE)
+    fade = int(RINGING * measure.RATE)
     audio[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None] ** 2
     sounding = np.flatnonzero(np.abs(audio).max(1) > SILENCE * np.abs(audio).max())
     return audio[: sounding[-1] + 1]
@@ -326,13 +327,13 @@ def main() -> None:
         audio = play(sketch, folder)
         print(
             f"{number}  {at // 60:.0f}:{at % 60:04.1f}  "
-            f"{len(audio) / render.RATE:4.1f} s  {sketch.disguise}"
+            f"{len(audio) / measure.RATE:4.1f} s  {sketch.disguise}"
         )
-        parts += [audio, np.zeros((PAUSE * render.RATE, 2), np.float32)]
-        at += len(audio) / render.RATE + PAUSE
+        parts += [audio, np.zeros((PAUSE * measure.RATE, 2), np.float32)]
+        at += len(audio) / measure.RATE + PAUSE
     raw, target = folder / "sketches.f32", folder / "leitmotif-sketches.mp3"
     np.concatenate(parts[:-1]).tofile(raw)
-    source = ("-f", "f32le", "-ac", 2, "-ar", render.RATE)
+    source = ("-f", "f32le", "-ac", 2, "-ar", measure.RATE)
     wav = folder / "sketches.wav"
     programs.run(
         "ffmpeg", "-v", "error", "-y", *source, "-i", raw, "-c:a", "pcm_f32le", wav
@@ -359,7 +360,7 @@ def main() -> None:
     )
     raw.unlink()
     wav.unlink()
-    level, peak = render.loudness(target)
+    level, peak = measure.loudness(target)
     print(f"{target}\n  {level} LUFS, true peak {peak} dBTP")
 
 

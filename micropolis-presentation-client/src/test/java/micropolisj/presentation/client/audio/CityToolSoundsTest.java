@@ -5,8 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
 import org.junit.jupiter.api.Test;
@@ -18,8 +21,8 @@ class CityToolSoundsTest {
     SoundOutput output =
         new SoundOutput() {
           @Override
-          public void play(URL audioFile) {
-            played.add(audioFile);
+          public void play(SoundCue cue) {
+            played.add(cue.file());
           }
 
           @Override
@@ -27,14 +30,22 @@ class CityToolSoundsTest {
             played.clear();
           }
         };
-    return new CitySounds(output, () -> enabled, () -> toolSounds, any -> true);
+    return new CitySounds(
+        output,
+        new SoundChoices(() -> enabled, () -> toolSounds, () -> 80, SoundSet::classic),
+        any -> true,
+        new SoundStage(CityRect::new),
+        new SoundRepeats(
+            new SoundPacing(() -> 0), new SoundVariants(SoundSet::files, new Random(0))));
   }
 
   @Test
   void playsTheSoundOfTheSelectedTool() {
     sounds(/* enabled= */ true, /* toolSounds= */ true).playTool(MicropolisTool.FIRE);
 
-    assertThat(played).containsExactly(ToolSoundFiles.find(MicropolisTool.FIRE).orElseThrow());
+    assertThat(played)
+        .containsExactly(
+            ToolSoundFiles.find(MicropolisTool.FIRE, SoundSet.classic()).orElseThrow());
   }
 
   @Test

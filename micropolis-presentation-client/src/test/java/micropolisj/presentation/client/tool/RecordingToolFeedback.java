@@ -26,6 +26,9 @@ class RecordingToolFeedback implements ToolFeedback {
   /** The tools that were reported as used, each with its area, apart from the other events. */
   @Getter private final List<String> applications = new ArrayList<>();
 
+  /** Where the pointer was each time the stroke grew, apart from the other events. */
+  @Getter private final List<String> growths = new ArrayList<>();
+
   /** What the player was told before the last demolition question. */
   @Getter private DemolitionWarning warning = new DemolitionWarning(0, /* undoable= */ false);
 
@@ -57,6 +60,16 @@ class RecordingToolFeedback implements ToolFeedback {
   @Override
   public void sound(Sound sound, CityLocation location) {
     events.add(sound.name());
+  }
+
+  @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    events.add("built with " + tool.name());
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
+    growths.add(at.getX() + "," + at.getY());
   }
 
   @Override

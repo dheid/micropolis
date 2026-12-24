@@ -22,7 +22,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/** Saves the "Sound and Input" section of the settings as pictures for the play check. */
+/** Saves the "Audio" section of the settings as pictures for the play check. */
 @OptIn(ExperimentalTestApi::class)
 class SettingsShotTest {
   private lateinit var previous: Locale
@@ -65,14 +65,14 @@ class SettingsShotTest {
   }
 
   @Test
-  fun drawsTheSoundAndInputSection() {
+  fun drawsTheAudioSection() {
     val shots =
       listOf(InterfaceTheme.LIGHT, InterfaceTheme.DARK).flatMap { theme ->
         listOf(
-          shoot(theme, "Sound and Input", Locale.ENGLISH, music = true),
-          shoot(theme, "Sound and Input", Locale.ENGLISH, music = false),
-          shoot(theme, "Ton und Eingabe", Locale.GERMAN, music = true),
-          shoot(theme, "Ton und Eingabe", Locale.GERMAN, music = false),
+          shoot(theme, "Audio", Locale.ENGLISH, music = true),
+          shoot(theme, "Audio", Locale.ENGLISH, music = false),
+          shoot(theme, "Audio", Locale.GERMAN, music = true),
+          shoot(theme, "Audio", Locale.GERMAN, music = false),
         )
       }
 

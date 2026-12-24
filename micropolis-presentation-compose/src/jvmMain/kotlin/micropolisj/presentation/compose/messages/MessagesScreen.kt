@@ -36,6 +36,7 @@ import micropolisj.presentation.client.notification.PlacedMessage
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** How high the list of messages grows, about seven lines, before it scrolls. */
@@ -101,9 +102,8 @@ private fun MessageEntry(line: MessageLine, onShow: (PlacedMessage) -> Unit) {
   val leadsThere =
     if (place == null) Modifier
     else
-      Modifier.buttonFocusRing().clickable(onClickLabel = show, role = Role.Button) {
-        onShow(place)
-      }
+      Modifier.buttonFocusRing()
+        .clickable(onClickLabel = show, role = Role.Button, onClick = clicking { onShow(place) })
   Row(
     Modifier.fillMaxWidth().then(leadsThere).padding(end = MicropolisTheme.spacing.s),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),

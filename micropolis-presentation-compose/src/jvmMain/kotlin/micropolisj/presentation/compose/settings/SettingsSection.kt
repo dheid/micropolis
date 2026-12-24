@@ -33,6 +33,7 @@ import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the list of sections takes no more than this, so that the rows keep their room in every language
@@ -47,13 +48,15 @@ internal enum class SettingsSection(val key: String) {
   GAME("settings.section.game"),
   DISPLAY("settings.section.display"),
   COMFORT("settings.section.comfort"),
-  SOUND_AND_INPUT("settings.section.sound_input"),
+  AUDIO("settings.section.audio"),
+  INPUT("settings.section.input"),
   EFFECTS("settings.section.effects");
 
   /**
    * The rows of this section for [options], which [change] edits; [modes] are those of the city
-   * shown and of new cities, [effectQuery] is what the filter of the effects holds and [hintsAgain]
-   * whether the player wants to see the read hints again.
+   * shown and of new cities, [effectQuery] is what the filter of the effects holds, [hintsAgain]
+   * whether the player wants to see the read hints again and [onEffectsSample] plays a sample of
+   * the effects at their volume.
    */
   @Composable
   fun Rows(
@@ -63,12 +66,14 @@ internal enum class SettingsSection(val key: String) {
     effectQuery: EffectQuery,
     hintsAgain: HintsAgain,
     change: (SettingsModel.() -> Unit) -> Unit,
+    onEffectsSample: () -> Unit,
   ) {
     when (this) {
       GAME -> GameRows(options, change)
       DISPLAY -> DisplayRows(options, smooth, change)
       COMFORT -> ComfortRows(options, hintsAgain, change)
-      SOUND_AND_INPUT -> SoundAndInputRows(options, change)
+      AUDIO -> AudioRows(options, change, onEffectsSample)
+      INPUT -> InputRows(options, change)
       EFFECTS -> EffectRows(options, modes, effectQuery, change)
     }
   }
@@ -107,7 +112,7 @@ private fun SectionItem(text: String, chosen: Boolean, onChoose: () -> Unit) {
         if (chosen) scheme.primary.copy(alpha = CHOSEN_TINT) else Color.Transparent,
         ITEM_SHAPE,
       )
-      .selectable(chosen, role = Role.Tab, onClick = onChoose)
+      .selectable(chosen, role = Role.Tab, onClick = clicking(onChoose))
       .padding(horizontal = MicropolisTheme.spacing.s),
     contentAlignment = Alignment.CenterStart,
   ) {
@@ -145,6 +150,7 @@ private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) ->
   SwitchRow("settings.pause_in_background", options.pauseInBackground()) {
     change { setPauseInBackground(it) }
   }
+  SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
 }
 
 @Composable
@@ -238,11 +244,40 @@ private fun ComfortRows(
 }
 
 @Composable
-private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
-  SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
-  SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
-  SwitchRow("settings.music", options.music()) { change { setMusic(it) } }
+private fun AudioRows(
+  options: GameOptions,
+  change: (SettingsModel.() -> Unit) -> Unit,
+  onEffectsSample: () -> Unit,
+) {
   val locale = Locale.getDefault(Locale.Category.FORMAT)
+  SwitchRow("settings.sound", options.sound()) { change { setSound(it) } }
+  SliderRow(
+    "settings.effects_volume",
+    options.effectsVolume(),
+    0..GameOptions.MAX_EFFECTS_VOLUME,
+    { LocalizedNumbers.percent(it.toDouble() / GameOptions.MAX_EFFECTS_VOLUME, locale) },
+    enabled = options.sound(),
+    onRelease = onEffectsSample,
+  ) {
+    change { setEffectsVolume(it) }
+  }
+  SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
+  SwitchRow("settings.interface_sounds", options.interfaceSounds()) {
+    change { setInterfaceSounds(it) }
+  }
+  SwitchRow("settings.ambience", options.ambience(), "settings.ambience_hint") {
+    change { setAmbience(it) }
+  }
+  SliderRow(
+    "settings.ambience_volume",
+    options.ambienceVolume(),
+    0..GameOptions.MAX_AMBIENCE_VOLUME,
+    { LocalizedNumbers.percent(it.toDouble() / GameOptions.MAX_AMBIENCE_VOLUME, locale) },
+    enabled = options.ambience(),
+  ) {
+    change { setAmbienceVolume(it) }
+  }
+  SwitchRow("settings.music", options.music()) { change { setMusic(it) } }
   SliderRow(
     "settings.music_volume",
     options.musicVolume(),
@@ -269,7 +304,10 @@ private fun SoundAndInputRows(options: GameOptions, change: (SettingsModel.() ->
   ) {
     change { setMusicStyle(it) }
   }
-  SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
+}
+
+@Composable
+private fun InputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(
     "settings.wheel",

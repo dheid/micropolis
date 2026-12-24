@@ -37,6 +37,7 @@ import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.FoldedPart
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val PICTURE_HEIGHT = 120.dp
@@ -150,7 +151,7 @@ private fun ProblemField(
 private fun Choice(label: String, chosen: Boolean, onChange: (Boolean) -> Unit) {
   Row(
     Modifier.focusRing()
-      .toggleable(value = chosen, role = Role.Checkbox, onValueChange = onChange)
+      .toggleable(value = chosen, role = Role.Checkbox, onValueChange = toggling(onChange))
       .heightIn(min = MicropolisTheme.sizes.control),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,

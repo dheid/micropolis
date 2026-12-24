@@ -39,7 +39,8 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
    back to `/game-images/icons/trees.png`, which must exist then. Icons follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md).
 6. **The sound** (optional): a line in `ToolSoundFiles` (`micropolis-presentation-client`) and the file
-   `sounds/tool-<name>.wav`; a tool without an entry is silent.
+   `sounds/tool-<name>.wav`; a tool without an entry is silent. A sound of the modern mode goes through
+   [Add a sound](#add-a-sound).
 7. **The playtest**: `Help` lists `MicropolisTool.values()` by itself; add the name to the list in
    [docs/PLAYTESTING.md](PLAYTESTING.md) and use the tool in a playtest to see it drawn (`/play-check` in Claude Code).
 8. **Docs**: `rg -w SEAPORT docs README.md` finds the places that list all tools; add the new one there.
@@ -149,6 +150,50 @@ because the set is complete. For each new picture:
    [`SOURCES.md`](../micropolis-foundation/src/main/resources/game-images/SOURCES.md) that names the art file.
 
 A new classic picture gets a line in the list until its modern picture exists.
+
+## Add a sound
+
+`SoundSet` (`micropolisj.presentation.client.audio`) looks up a sound by its name: in the classic mode
+`/sounds/<name>.wav` of the client, in the modern mode first `/sounds/modern/<name>.wav`, then
+`/sounds/modern/<name>.mp3` and then the classic file. A sound that only the modern set has is silent in the classic mode. A name may hold a folder (`ambience/<name>`).
+
+In the modern mode a sound may have variants that take turns, so that a repeated action does not sound identical: the
+files `<name>-1` to `<name>-5` (WAV or MP3), next to or instead of `<name>`. `SoundVariants` never plays the same file
+twice in a row, and `SoundPacing` counts all of them as one sound. Give 3 to 5 to what is heard often (building, clicks
+of tools, single sounds of the ambience), 2 to explosions and 1 to signals, because a player recognizes a signal by
+hearing the same one. Variants differ audibly, in the grains, the pitch of the body or the detail at the end, but not in
+loudness or length. Every variant needs its own row in `SOURCES.md`.
+
+1. Make the file with a script in `tools/sounds/`, so that it can be generated again: a short sound as WAV, a long one as
+   MP3 with 48 kHz, encoded with `-write_xing 0`, because `MixedSoundOutput` cuts off exactly the 1105 samples of delay
+   that such a file begins with.
+2. Put it into `micropolis-sounds/src/main/resources/sounds/modern/` under the name of the classic sound it replaces.
+3. Add its row to the `SOURCES.md` there: the file, the script relative to `tools/sounds/`, the function, the author and
+   the licence. `ModernSoundsSourcesTest` fails without it.
+4. For a new sound, map it to its name and its `SoundFamily` (how important it is, and how soon it may sound again)
+   in `SoundFiles` (a `Sound` of the engine) or `ToolSoundFiles` (a tool).
+
+## Add a sound to the ambience
+
+The ambience of the modern mode (`micropolisj.presentation.client.ambience`) looks at the visible part of the map and
+asks its sources (`AmbienceSource`) what could be heard. A file is `ambience/<name>` of the modern set; one that does
+not exist yet is silent and takes no place from another.
+
+1. **A layer or a sound of tiles**: a line in the `LOOPS` (`LoopRule`: from which part of the view on it is at its
+   loudest, by day and by night) or the `SINGLES` (`SingleRule`) of `Districts` or `Nature`. A new kind of tile is a
+   constant of `TileGroup`.
+2. **Something else**, such as the weather: a class of its own that implements `AmbienceSource`, in the list in
+   `Ambience`. `AmbienceMix.loop` adds up the power of all sources that name the same loop.
+3. **Zoom and density choose what is heard**, not only how loud it is: far away nothing but the hum of the city and the
+   wind, in between up to five loops of the districts and the single sounds that carry (`SingleSound.carrying`), close
+   up at most three loops and the small sounds of single places (`SingleSound.closeUp`). `AmbienceMoment.density` tips
+   the mix from birds at the edge of a city to the traffic in its centre.
+4. **Traffic has three distances** (`Traffic`): close up `CarPasses` lets single cars and buses pass on the roads around
+   the middle of the view, at most three at once and beside the other single sounds; the rest of the view is a loop; where
+   it is busier just beyond the view, `city-hum` is heard. `AmbienceMix.pass` offers a car, `AmbienceOutput.playPassing`
+   moves it from one ear to the other.
+5. Never set a loudness against the other layers in the code beyond the levels of the rules, because the files have one
+   loudness and `LoudnessBudget` shares it: all of them together are never louder than one loop.
 
 ## Add a disaster
 

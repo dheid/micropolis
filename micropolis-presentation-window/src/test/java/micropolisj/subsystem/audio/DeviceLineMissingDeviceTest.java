@@ -45,6 +45,6 @@ class DeviceLineMissingDeviceTest {
 
     assertThat(records)
         .extracting(LogRecord::getLevel, LogRecord::getMessage, LogRecord::getThrown)
-        .containsExactly(tuple(Level.WARNING, "Cannot play music: no device", null));
+        .containsExactly(tuple(Level.WARNING, "Cannot play audio: no device", null));
   }
 }

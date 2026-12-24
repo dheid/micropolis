@@ -22,20 +22,20 @@ Audio = npt.NDArray[np.floating[Any]]
 Gain = Callable[[Audio], Audio]  # of each frequency in Hz
 
 
-def shaped(audio: Audio, gain: Gain) -> Audio:
+def shaped(audio: Audio, gain: Gain, rate: int = RATE) -> Audio:
     """The sound with a gain for each frequency, which delays nothing."""
     size = 1 << int(np.ceil(np.log2(len(audio) + PADDING)))
     channels = np.atleast_2d(audio.T)
     if size <= BLOCK:
-        found = _transformed(channels, _gains(gain, size))[:, : len(audio)]
+        found = _transformed(channels, _gains(gain, size, rate))[:, : len(audio)]
     else:
-        found = _in_blocks(channels, _gains(gain, BLOCK))
+        found = _in_blocks(channels, _gains(gain, BLOCK, rate))
     return np.asarray(found[0] if audio.ndim == 1 else found.T)
 
 
-def _gains(gain: Gain, size: int) -> Audio:
+def _gains(gain: Gain, size: int, rate: int) -> Audio:
     # nothing divides by zero at the lowest frequency
-    return gain(np.fft.rfftfreq(size, 1 / RATE) + 1e-9)
+    return gain(np.fft.rfftfreq(size, 1 / rate) + 1e-9)
 
 
 def _transformed(channels: Audio, gains: Audio) -> Audio:

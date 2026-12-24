@@ -50,6 +50,16 @@ final class TutorialToolFeedback implements ToolFeedback {
   }
 
   @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    effects.builtWith(tool, location);
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
+    effects.strokeGrew(at);
+  }
+
+  @Override
   public void applied(MicropolisTool tool, CityRect area) {
     effects.applied(tool, area);
   }

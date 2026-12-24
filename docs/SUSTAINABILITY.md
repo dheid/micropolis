@@ -72,6 +72,9 @@ once per tick; at Slow and Super Slow the loop ticks less often than the bolt bl
 its own timer there and the blink rate stays the same. The loop can also tick less often with more steps per tick
 (`SimulationLoop.minimumTickMillis`, `LoopTick`): the simulation keeps its speed and results, but every view draws
 fewer frames, which is the largest saving left at Fast and Super Fast; the [battery saver](#battery-saver) sets it.
+The ambience of the modern mode looks at the visible tiles every 500 ms and mixes a few loops, but only while it is heard:
+it has no timer, and gives the audio device back, while it is switched off or at volume 0 and while the game is in the
+classic mode, paused, out of sight or saving battery (`Ambience`).
 The light of the day of the map follows the local time of the computer in 24 steps and draws no frame of its own: one
 wake-up per hour (`DayLightClock`, through the `Scheduler`) changes the light at the next step, and none is scheduled
 while the game is paused or the window is out of sight, after which the light catches up at once.

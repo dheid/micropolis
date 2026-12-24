@@ -17,6 +17,7 @@ dependencies {
   api(project(":micropolis-presentation-playtest"))
   // only here, so that a new piece of music makes no test result of another module useless
   runtimeOnly(project(":micropolis-music"))
+  runtimeOnly(project(":micropolis-sounds"))
   // the player JAR logs through java.util.logging: the client uses SLF4J, because Android has no
   // System.Logger
   runtimeOnly(libs.slf4j.jdk14)
@@ -33,7 +34,16 @@ coverageGate { minimumLineCoverage = "0.90".toBigDecimal() }
 
 // every test here checks the architecture and each JVM reads all classes of the game first, which
 // takes longer than the checks themselves, so four forks would only do the same work four times
-tasks.named<Test>("test") { maxParallelForks = 1 }
+tasks.named<Test>("test") {
+  maxParallelForks = 1
+  // ModernSoundsSourcesTest reads the sounds and the scripts that make them
+  inputs
+    .files(
+      fileTree("../micropolis-sounds/src/main/resources/sounds"),
+      fileTree("../tools/sounds") { include("**/*.py") },
+    )
+    .withPathSensitivity(PathSensitivity.RELATIVE)
+}
 
 // coverage of all modules together, from the tests of each module
 // the report that jacoco-report-aggregation creates for the test suite

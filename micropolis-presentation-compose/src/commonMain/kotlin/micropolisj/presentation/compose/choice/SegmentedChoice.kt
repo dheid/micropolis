@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val TRACK_PADDING = 3.dp
@@ -73,6 +74,7 @@ public fun <T> SegmentedChoice(
     if (movedByKey) requesters[chosenIndex].requestFocus()
     movedByKey = false
   }
+  val choose = toggling(onChoose)
   SegmentRow(
     modifier
       .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -87,7 +89,7 @@ public fun <T> SegmentedChoice(
           val next = (chosenIndex + step).coerceIn(choices.indices)
           if (next != chosenIndex) {
             movedByKey = true
-            onChoose(choices[next])
+            choose(choices[next])
           }
         }
         step != 0
@@ -102,7 +104,7 @@ public fun <T> SegmentedChoice(
           canFocus = index == chosenIndex
         },
       ) {
-        onChoose(choice)
+        choose(choice)
       }
     }
   }

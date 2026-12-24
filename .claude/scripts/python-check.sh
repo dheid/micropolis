@@ -9,7 +9,10 @@ uv sync --locked --quiet || exit 1
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 
-checks=("ruff check" "ruff format --check" "mypy" "pytest -q")
+# Several processes, each with one thread for numpy: without that limit every process starts a thread
+# per core, and a few agents at once drove the machine to a load of 40.
+export OPENBLAS_NUM_THREADS=1
+checks=("ruff check" "ruff format --check" "mypy" "pytest -q -n auto --maxprocesses 6 --dist worksteal")
 pids=()
 for number in "${!checks[@]}"; do
   # shellcheck disable=SC2086 # the words of a check are its arguments

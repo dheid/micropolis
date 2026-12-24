@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
@@ -59,7 +60,7 @@ internal fun BarControl(
           interactionSource = interaction,
           indication = null,
           role = Role.Button,
-          onClick = onClick,
+          onClick = clicking(onClick),
         )
         .background(fill, shape)
         .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.xs),

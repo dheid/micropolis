@@ -40,6 +40,8 @@ import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.slider.ValueSlider
+import micropolisj.presentation.compose.sound.clicking
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the smallest width of every control, so that the controls of a section line up in one column
@@ -65,7 +67,12 @@ internal fun SwitchRow(
     Modifier.fillMaxWidth()
       .defaultMinSize(minHeight = ROW_MIN_HEIGHT)
       .focusRing()
-      .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+      .toggleable(
+        checked,
+        enabled = enabled,
+        role = Role.Switch,
+        onValueChange = toggling(onChange),
+      ),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Label(guiText(key), hintKey?.let { guiText(it) }, Modifier.weight(1f))
@@ -76,7 +83,7 @@ internal fun SwitchRow(
 
 /**
  * A number out of [range]: its label at the left, a slider and the value as [valueText] writes it
- * at the right. The arrow keys move it by one.
+ * at the right. The arrow keys move it by one. [onRelease] is called once the player lets go.
  */
 @Composable
 internal fun SliderRow(
@@ -85,13 +92,24 @@ internal fun SliderRow(
   range: IntRange,
   valueText: (Int) -> String,
   enabled: Boolean = true,
+  onRelease: () -> Unit = {},
   onChange: (Int) -> Unit,
 ) {
   val label = guiText(key)
   val text = valueText(value)
   LabeledRow(label, hint = null) {
     Row(Modifier.width(CONTROL_WIDTH), verticalAlignment = Alignment.CenterVertically) {
-      ValueSlider(label, value, range, text, steps = 0, onChange, Modifier.weight(1f), enabled)
+      ValueSlider(
+        label,
+        value,
+        range,
+        text,
+        steps = 0,
+        onChange,
+        Modifier.weight(1f),
+        enabled,
+        onRelease,
+      )
       Text(
         text,
         Modifier.width(VALUE_WIDTH).clearAndSetSemantics {},
@@ -126,7 +144,7 @@ internal fun ActionRow(key: String, pending: String?, onClick: () -> Unit) {
       }
     }
     OutlinedButton(
-      onClick,
+      clicking(onClick),
       Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
         .heightIn(min = MicropolisTheme.sizes.control)
         .focusRing(),
@@ -183,7 +201,7 @@ internal fun <T> DropdownRow(
   LabeledRow(label, hint) {
     Box {
       OutlinedButton(
-        onClick = { expanded = true },
+        onClick = clicking { expanded = true },
         Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
           .heightIn(min = MicropolisTheme.sizes.control)
           .focusRing()
@@ -202,10 +220,11 @@ internal fun <T> DropdownRow(
         choices.forEach { choice ->
           DropdownMenuItem(
             text = { Text(name(choice)) },
-            onClick = {
-              expanded = false
-              onChoose(choice)
-            },
+            onClick =
+              clicking {
+                expanded = false
+                onChoose(choice)
+              },
           )
         }
       }

@@ -54,6 +54,7 @@ final class NewCityDialog {
   private final TitleScreen title;
   private final BooleanSupplier batterySaving;
   private final TutorialCities tutorials;
+  private final Runnable mapMade;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -97,6 +98,7 @@ final class NewCityDialog {
             settings.getOptions().difficulty(),
             showCancelOption,
             close);
+    chooser.announceMaps(mapMade);
     List<RecentCity> recent =
         showCancelOption
             ? List.of()

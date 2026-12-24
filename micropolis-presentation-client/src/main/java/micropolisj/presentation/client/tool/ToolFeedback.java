@@ -23,6 +23,12 @@ public interface ToolFeedback {
 
   void sound(Sound sound, CityLocation location);
 
+  /** A stroke of this tool that began at {@code location} has been built. */
+  void builtWith(MicropolisTool tool, CityLocation location);
+
+  /** The stroke being drawn has taken in more tiles; the pointer is at {@code at}. */
+  void strokeGrew(CityLocation at);
+
   /**
    * A tool was used successfully on these tiles, so that the map can answer the click; never called
    * for a tool that failed, a stroke taken back or applied again.

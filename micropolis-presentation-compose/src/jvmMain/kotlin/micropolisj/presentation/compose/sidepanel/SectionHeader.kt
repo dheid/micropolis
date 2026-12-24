@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the room between the fold button and the controls at the end of the header
@@ -66,7 +67,7 @@ private fun FoldBar(key: String, folded: Boolean, onClick: () -> Unit) {
         // the desktop hands no state description to screen readers
         contentDescription = "$name, $state"
       }
-      .clickable(onClick = onClick)
+      .clickable(onClick = clicking(onClick))
       .padding(horizontal = MicropolisTheme.spacing.xs),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
     verticalAlignment = Alignment.CenterVertically,

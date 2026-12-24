@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRingRoom
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the footer of the mockups is 14 dp high above and below its buttons, which are inset by the room
@@ -67,6 +68,9 @@ public fun DialogButtons(
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val focus = remember { FocusRequester() }
+  // the keys sound as the buttons they press
+  val press = clicking(primary.onClick)
+  val leave = clicking(onEscape)
   // the primary action can change while the dialog is open, so it is focused again
   LaunchedEffect(primary.label) { focus.requestFocus() }
   DialogBody(
@@ -79,14 +83,14 @@ public fun DialogButtons(
       modifier
         .onPreviewKeyEvent { event ->
           val escape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-          if (escape) onEscape()
+          if (escape) leave()
           escape
         }
         .onKeyEvent { event ->
           val enter =
             event.type == KeyEventType.KeyUp &&
               (event.key == Key.Enter || event.key == Key.NumPadEnter)
-          if (enter) primary.onClick()
+          if (enter) press()
           enter
         },
   )
@@ -140,7 +144,7 @@ private fun Footer(
       }
       // the button is filled with the color of the ring, which therefore stands apart from it
       Button(
-        primary.onClick,
+        clicking(primary.onClick),
         Modifier.buttonFocusRing().focusRequester(focus),
         shape = MicropolisTheme.shapes.button,
         colors =
@@ -166,7 +170,7 @@ private fun SecondaryButton(action: DialogAction) {
   val error = MaterialTheme.colorScheme.error
   val card = MaterialTheme.colorScheme.surfaceContainerLowest
   OutlinedButton(
-    action.onClick,
+    clicking(action.onClick),
     Modifier.buttonFocusRing(),
     shape = MicropolisTheme.shapes.button,
     colors =

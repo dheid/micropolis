@@ -83,7 +83,7 @@ without the silence before the first note, and have no limits of length or repet
 
 ## The music in the game
 
-Each file under `/music/` of the module `micropolis-music` ([why it has its own](BUILD.md#the-music-module)) has a row in the `SOURCES.md` of that folder, with the file in the first
+Each file under `/music/` of the module `micropolis-music` ([why it has its own](BUILD.md#the-music-and-sounds-modules)) has a row in the `SOURCES.md` of that folder, with the file in the first
 cell and the name of its script (such as `metropolis_night.py`) in another one. `test_music_sources.py` checks this, and that
 the script is in `tools/music/pieces/`.
 
@@ -242,6 +242,8 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   one track per part, a gentle equalizer and one reverb for all.
 - [`checks.py`](../tools/music/checks.py): the measurements and their limits.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
+- [`measure.py`](../tools/music/measure.py): loudness, peak, mono loss and spectrum of a file, which the
+  [sound effects](SOUNDS.md) measure too.
 - [`transition.py`](../tools/music/transition.py): the preview of a transition.
 
 ## Motifs

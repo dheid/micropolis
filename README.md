@@ -47,6 +47,10 @@ the warm light of dusk, shimmering water and surf, fires that glow, smoke, firew
 [more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
 mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation) and wide roads.
+Every tool sounds like what it builds, steel on a sleeper for rails or a small tree set into earth for a park, and new
+explosions, horns and a monster that yawns replace the old sounds. News, wishes, warnings and emergencies are variations of one
+melody, each disaster has an entrance of its own, and a till counts the coins of the closed year. All of them come from where things happen: from the left or the right, and duller and quieter from beyond the edge of
+the view.
 
 | ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks, houses and parks in the warm light of dusk, with cars on winding roads beside a railway](website/src/screenshots/showcase-dusk.webp) |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|
@@ -334,7 +338,21 @@ a tornado, an earthquake and the monster have music of their own until the dange
 size of the city and the light. **Music Style in the Modern Mode** plays them behind modern cities too. **Music** switches
 all of it off, the start music included.
 
-**Game → Settings** holds the mode of new cities (Classic or Modern), sound, music with its volume and style, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+The modern mode also lets you hear the city itself, quietly: birds at its edge, a carpet of traffic in its centre, the
+crowd of the shops and the machines of the industry, whatever the map shows and with crickets instead of birds at night.
+Far away all of it melts into one hum; close up you hear single places, such as children in a park, and cars and buses
+that pass one by one, now and then a horn in a jam; a train or a siren comes from where it is in the picture. **Ambient Sounds** in the settings switches it off and has a volume of its
+own. It is silent while the game is paused, minimized or saves battery.
+
+Buttons, menu entries, switches and dialogs of the modern mode answer with a quiet sound of their own, at the volume of
+the effects; **Interface Sounds** in the settings switches them off, and **Sound** silences them too.
+
+A building in view that rises higher than it has been since you opened the city answers with a bright ding, and several of
+them climb one chord. Ask a building with the query tool and it answers with a sound of what goes on inside, now and then
+with a small joke; a bird over the place answers for itself. A machine rattles while a new map is made. All of this belongs
+to the modern mode and follows **Sound** and its volume.
+
+**Game → Settings** holds the mode of new cities (Classic or Modern), sound, ambient sounds and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at

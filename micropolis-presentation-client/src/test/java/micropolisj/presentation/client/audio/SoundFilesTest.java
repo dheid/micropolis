@@ -12,11 +12,11 @@ class SoundFilesTest {
   @ParameterizedTest
   @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "BULLDOZE")
   void shipsAFileForEveryAudibleSound(Sound sound) {
-    assertThat(SoundFiles.find(sound)).isPresent();
+    assertThat(SoundFiles.find(sound, SoundSet.classic())).isPresent();
   }
 
   @Test
   void hasNoFileForTheSilentBulldozer() {
-    assertThat(SoundFiles.find(Sound.BULLDOZE)).isEmpty();
+    assertThat(SoundFiles.find(Sound.BULLDOZE, SoundSet.classic())).isEmpty();
   }
 }

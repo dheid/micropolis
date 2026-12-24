@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+import measure
 import palette
-import render
 from score import DRUM, Instrument
 from synth import RATE, Audio
 
@@ -57,7 +57,9 @@ def sounds() -> dict[str, Audio]:
 
 def main() -> int:
     """Prints the closest effect for each sound and returns the exit status."""
-    effects = {path.stem: render.samples(path) for path in sorted(SOUNDS.glob("*.wav"))}
+    effects = {
+        path.stem: measure.samples(path) for path in sorted(SOUNDS.glob("*.wav"))
+    }
     failed = False
     for part, audio in sounds().items():
         alike, name = max((likeness(audio, e), name) for name, e in effects.items())

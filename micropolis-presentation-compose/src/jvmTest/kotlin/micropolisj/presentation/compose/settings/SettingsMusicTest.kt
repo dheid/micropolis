@@ -50,7 +50,7 @@ class SettingsMusicTest {
         onPreview = { heard.add(it.music() to it.musicVolume()) },
       )
     }
-    onNode(hasText("Sound and Input") and isSelectable()).performClick()
+    onNode(hasText("Audio") and isSelectable()).performClick()
   }
 
   private fun ComposeUiTest.slider() = onNode(hasContentDescription("Music Volume"))

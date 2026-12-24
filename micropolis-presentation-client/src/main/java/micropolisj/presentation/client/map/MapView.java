@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.presentation.client.chalk.ChalkPoint;
 import micropolisj.presentation.client.pie.PieArea;
 
@@ -96,6 +97,15 @@ public final class MapView implements PieArea, ViewMover {
   /** The place of chalk at that pixel of the view, on the map even if the pointer left it. */
   public ChalkPoint chalkPointAt(int x, int y) {
     return ChalkPoint.atPixel(originX + x, originY + y, tileSize).within(columns, rows);
+  }
+
+  /** The tiles of the map that are in view, partly shown ones included. */
+  public CityRect getVisibleTiles() {
+    return new CityRect(
+        originX / tileSize,
+        originY / tileSize,
+        ViewAxis.tilesShown(originX, width, tileSize, columns),
+        ViewAxis.tilesShown(originY, height, tileSize, rows));
   }
 
   /** Whether the whole tile is in view. */

@@ -34,7 +34,8 @@ class BudgetWindowTest {
           () -> BudgetForm.from(city.getBudget(), city.getBudgetNumbers(), city.getSettings()),
           () -> InterfaceTheme.LIGHT,
           1,
-          tutorial);
+          tutorial,
+          new RecordedCrowd(city).getReactions());
   private final AtomicInteger looks = new AtomicInteger();
 
   private void startAStepAboutTheBudget() {

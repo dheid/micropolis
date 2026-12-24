@@ -277,13 +277,15 @@ class Relay(NamedTuple):
     tone: float = 1100  # Hz
     highest: float = 5500
 
-    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+    def sound(
+        self, _pitch: float, _seconds: float, _opening: float, rate: int = RATE, /
+    ) -> Audio:
         """One stroke."""
-        size = round(0.09 * RATE)
-        t = np.arange(size) / RATE
-        wave = noise(0.09, 21, 900, self.highest) * _fall(size, 0.004)
-        wave += 0.7 * np.sin(2 * np.pi * self.tone * t) * _fall(size, 0.012)
-        bounce = round(0.014 * RATE)
+        size = round(0.09 * rate)
+        t = np.arange(size) / rate
+        wave = noise(0.09, 21, 900, self.highest, rate) * _fall(size, 0.004, rate)
+        wave += 0.7 * np.sin(2 * np.pi * self.tone * t) * _fall(size, 0.012, rate)
+        bounce = round(0.014 * rate)
         wave[bounce:] += 0.4 * wave[:-bounce].copy()
         return _stereo(wave * np.minimum(1, t / 0.0006))
 
@@ -294,12 +296,17 @@ class Steam(NamedTuple):
     length: float = 0.06
     highest: float = 4200  # Hz
 
-    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+    def sound(
+        self, _pitch: float, _seconds: float, _opening: float, rate: int = RATE, /
+    ) -> Audio:
         """One puff."""
-        size = round(self.length * 6 * RATE)
-        shape = np.minimum(1, np.arange(size) / RATE / 0.018) * _fall(size, self.length)
+        size = round(self.length * 6 * rate)
+        shape = np.minimum(1, np.arange(size) / rate / 0.018) * _fall(
+            size, self.length, rate
+        )
         left, right = (
-            noise(size / RATE, seed, 600, self.highest) * shape for seed in (22, 23)
+            noise(size / rate, seed, 600, self.highest, rate) * shape
+            for seed in (22, 23)
         )
         return _stereo(left, right)
 
@@ -310,13 +317,17 @@ class Press(NamedTuple):
     tone: float = 104  # Hz, two octaves below the effect bop.wav
     length: float = 0.1
 
-    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+    def sound(
+        self, _pitch: float, _seconds: float, _opening: float, rate: int = RATE, /
+    ) -> Audio:
         """One stroke."""
-        size = round(0.45 * RATE)
-        t = np.arange(size) / RATE
+        size = round(0.45 * rate)
+        t = np.arange(size) / rate
         glide = self.tone * (1 + 0.25 * np.exp(-t / 0.02))
-        wave = np.sin(2 * np.pi * np.cumsum(glide) / RATE) * _fall(size, self.length)
-        wave += 0.35 * noise(0.45, 24, 250, 1400) * _fall(size, 0.018)
+        wave = np.sin(2 * np.pi * np.cumsum(glide) / rate) * _fall(
+            size, self.length, rate
+        )
+        wave += 0.35 * noise(0.45, 24, 250, 1400, rate) * _fall(size, 0.018, rate)
         return _stereo(wave * np.minimum(1, t / 0.002))
 
 
@@ -328,17 +339,26 @@ class Boom(NamedTuple):
     rumble: float = 0.15  # level of the noise that rolls on
     crack: float = 0.3
 
-    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+    def sound(
+        self, _pitch: float, _seconds: float, _opening: float, rate: int = RATE, /
+    ) -> Audio:
         """One stroke."""
         seconds = self.length * 6
-        size = round(seconds * RATE)
-        t = np.arange(size) / RATE
+        size = round(seconds * rate)
+        t = np.arange(size) / rate
         glide = self.tone * (1 + 1.6 * np.exp(-t / 0.045))
-        wave = np.sin(2 * np.pi * np.cumsum(glide) / RATE) * _fall(size, self.length)
+        wave = np.sin(2 * np.pi * np.cumsum(glide) / rate) * _fall(
+            size, self.length, rate
+        )
         wave = np.tanh(2 * wave)
-        wave += self.crack * noise(seconds, 31, 300, 2600) * _fall(size, 0.03)
+        wave += (
+            self.crack * noise(seconds, 31, 300, 2600, rate) * _fall(size, 0.03, rate)
+        )
         ears = [
-            wave + self.rumble * noise(seconds, seed, 50, 320) * _fall(size, 0.45)
+            wave
+            + self.rumble
+            * noise(seconds, seed, 50, 320, rate)
+            * _fall(size, 0.45, rate)
             for seed in (32, 33)
         ]
         return _stereo(*(ear * np.minimum(1, t / 0.001) for ear in ears))
@@ -350,10 +370,12 @@ class Transformer(NamedTuple):
     overtones: tuple[float, ...] = (1, 0.7, 0.16, 0.3, 0.05, 0.1)
     fade: float = 0.6  # seconds in and out
 
-    def sound(self, pitch: float, seconds: float, _opening: float, /) -> Audio:
+    def sound(
+        self, pitch: float, seconds: float, _opening: float, rate: int = RATE, /
+    ) -> Audio:
         """The hum for the length of the note."""
-        size = round((seconds + self.fade) * RATE)
-        t = np.arange(size) / RATE
+        size = round((seconds + self.fade) * rate)
+        t = np.arange(size) / rate
         shape = np.minimum(1, t / self.fade)
         shape *= (1 - np.clip((t - seconds) / self.fade, 0, 1)) ** 2
         shape *= 0.85 + 0.15 * np.sin(2 * np.pi * 0.35 * t)
@@ -417,25 +439,27 @@ def sides(side: float) -> Audio:
     return np.asarray(np.array([np.cos(angle), np.sin(angle)]) * np.sqrt(2))
 
 
-def band(audio: Audio, low: float, high: float) -> Audio:
+def band(audio: Audio, low: float, high: float, rate: int = RATE) -> Audio:
     """Only the frequencies between two edges, which fall off by 12 dB in an octave."""
 
     def gain(frequencies: Audio) -> Audio:
         below = np.sqrt(1 + (low / frequencies) ** SLOPE)
         return np.asarray(1 / below / np.sqrt(1 + (frequencies / high) ** SLOPE))
 
-    return filters.shaped(audio, gain)
+    return filters.shaped(audio, gain, rate)
 
 
-def noise(seconds: float, seed: int, low: float, high: float) -> Audio:
+def noise(
+    seconds: float, seed: int, low: float, high: float, rate: int = RATE
+) -> Audio:
     """Noise between two frequencies, one channel."""
-    raw = np.random.default_rng(seed).standard_normal(round(seconds * RATE))
-    found = band(raw, low, high)
+    raw = np.random.default_rng(seed).standard_normal(round(seconds * rate))
+    found = band(raw, low, high, rate)
     return np.asarray(found / np.abs(found).max())
 
 
-def _fall(size: int, seconds: float) -> Audio:
-    return np.asarray(np.exp(-np.arange(size) / RATE / seconds))
+def _fall(size: int, seconds: float, rate: int = RATE) -> Audio:
+    return np.asarray(np.exp(-np.arange(size) / rate / seconds))
 
 
 def _stereo(left: Audio, right: Audio | None = None) -> Audio:

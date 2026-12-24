@@ -28,6 +28,8 @@ import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.slider.ValueSlider
+import micropolisj.presentation.compose.sound.clicking
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 internal val NAME_WIDTH = 168.dp
@@ -168,7 +170,7 @@ private fun LoanSection(loan: LoanItems, onBorrow: () -> Unit, onRepay: () -> Un
 @Composable
 private fun LoanButton(text: String, enabled: Boolean, onClick: () -> Unit) {
   OutlinedButton(
-    onClick,
+    clicking(onClick),
     Modifier.buttonFocusRing(),
     enabled = enabled,
     shape = MicropolisTheme.shapes.button,
@@ -227,7 +229,7 @@ private fun RowScope.LevelSlider(
 private fun CheckOption(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
   Row(
     Modifier.focusRing()
-      .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+      .toggleable(value = checked, role = Role.Checkbox, onValueChange = toggling(onChange)),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {

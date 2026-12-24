@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import micropolisj.foundation.audio.MusicListener;
+import micropolisj.subsystem.audio.sample.Mp3PcmSource;
+import micropolisj.subsystem.audio.sample.PcmSource;
 
 /**
  * A piece that is to start: its files are opened on the thread that mixes, so that the caller reads

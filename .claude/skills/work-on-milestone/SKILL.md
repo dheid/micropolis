@@ -51,6 +51,8 @@ before, such decisions arrived one by one and the same code was changed three ti
 
 - **At most two subagents at a time** (maintainer decision): eight parallel builds drove the machine to a load of 30,
   with test timeouts, repeated builds and a wrong merge. Do not wait for the load to drop; just never start a third.
+- **Split an issue that spans several layers** (output, logic, settings) into parts that are merged one after another: in
+  milestone 40 a single agent changed 164 files in 45 minutes, while most others needed 5 to 15.
 - One issue per subagent, `isolation: "worktree"`, and `model` and `effort` set explicitly from the labels `model:` and
   `effort:` of the issue.
 - The prompt names the issue, the milestone branch, the answers of the maintainer that concern the issue and tells the

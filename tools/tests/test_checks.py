@@ -94,16 +94,6 @@ def test_a_passage_given_to_another_instrument_is_another() -> None:
     assert len(checks.repeated_bars(first + second)) == 1
 
 
-def test_bass_that_cancels_in_mono_loses_although_the_mix_does_not() -> None:
-    bass = tone(2, 60, 0.1)
-    bass[:, 1] *= -1
-    assert checks.bass_mono_loss(tone(2, 1000) + bass, RATE) > 3
-
-
-def test_equal_channels_lose_nothing_below_200_hz() -> None:
-    assert checks.bass_mono_loss(tone(2, 60), RATE) == pytest.approx(0, abs=0.01)
-
-
 def test_shares_the_energy_of_the_effects_and_above() -> None:
     audio = sum(tone(2, hertz, 0.2) for hertz in (500, 2000, 6000, 8000))
     found = checks.shares(np.asarray(audio), RATE)
@@ -118,12 +108,6 @@ def test_finds_the_loudest_section() -> None:
 
 def test_compares_a_signal_shorter_than_a_window() -> None:
     assert len(checks.deviation(tone(1), tone(1), RATE)) == 1
-
-
-def test_measures_the_loss_in_mono() -> None:
-    audio = tone(1)
-    audio[:, 1] = 0
-    assert checks.mono_loss(audio) == pytest.approx(3.0, abs=0.1)
 
 
 def test_measures_the_melody_range_of_each_section() -> None:

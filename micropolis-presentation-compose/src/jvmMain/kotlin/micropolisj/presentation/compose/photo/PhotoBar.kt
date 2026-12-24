@@ -29,6 +29,8 @@ import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.sound.clicking
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** What the bar shows of the mode, read again after each change. */
@@ -78,7 +80,7 @@ internal fun PhotoBar(mode: PhotoMode, onSave: () -> Unit) {
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
-    Button(onClick = onSave, enabled = !shown.saving) { Text(guiText("photo.save")) }
+    Button(onClick = clicking(onSave), enabled = !shown.saving) { Text(guiText("photo.save")) }
     SegmentedChoice(
       PhotoRegion.entries,
       shown.region,
@@ -100,14 +102,15 @@ internal fun PhotoBar(mode: PhotoMode, onSave: () -> Unit) {
       // spoken when it appears, since the focus stays on the button
       Text(shown.status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
-    OutlinedButton(onClick = mode::leave) { Text(guiText("photo.close")) }
+    OutlinedButton(onClick = clicking(mode::leave)) { Text(guiText("photo.close")) }
   }
 }
 
 @Composable
 private fun ChalkCheckBox(on: Boolean, onChange: (Boolean) -> Unit) {
   Row(
-    Modifier.focusRing().toggleable(value = on, role = Role.Checkbox, onValueChange = onChange),
+    Modifier.focusRing()
+      .toggleable(value = on, role = Role.Checkbox, onValueChange = toggling(onChange)),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {

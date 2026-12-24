@@ -26,4 +26,13 @@ final class ViewAxis {
     }
     return position;
   }
+
+  /**
+   * How many tiles of {@code tiles} are in view from the pixel {@code origin} on, partly shown ones
+   * included.
+   */
+  static int tilesShown(int origin, int viewLength, int tileSize, int tiles) {
+    int end = Math.min(tiles, Math.ceilDiv(origin + viewLength, tileSize));
+    return end - origin / tileSize;
+  }
 }

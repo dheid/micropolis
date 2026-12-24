@@ -34,6 +34,7 @@ class FakePrograms:
         self.commands: list[list[str]] = []
         self.audio = tone(5)
         self.blocked_exports = 0
+        self.momentary = -17.0
 
     def __call__(
         self, *command: object, timeout: float = 120
@@ -48,8 +49,11 @@ class FakePrograms:
             self._export(words, timeout)
         elif words[0] == "fluidsynth":
             Path(words[words.index("-F") + 1]).touch()
-        elif "ebur128=peak=true" in words:
-            stdout = b"Summary:\n  I:   -17.0 LUFS\n  Peak:   -2.0 dBFS\n"
+        elif any("ebur128=peak=true" in word for word in words):
+            stdout = (
+                f"t: 0.4 M: {self.momentary}\n"
+                "Summary:\n  I:   -17.0 LUFS\n  Peak:   -2.0 dBFS\n"
+            ).encode()
         elif words[-1] == "-":
             stdout = self.audio.tobytes()
         else:

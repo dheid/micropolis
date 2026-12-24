@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.time.Duration;
+import micropolisj.subsystem.audio.sample.StereoAudio;
 import org.junit.jupiter.api.Test;
 
 class MusicLevelsTest {

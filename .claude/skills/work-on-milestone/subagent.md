@@ -33,6 +33,7 @@ which also replace the sync with `origin/main` of [CLAUDE.md](../../../CLAUDE.md
   **If you write Python**, read [docs/PYTHON.md](../../../docs/PYTHON.md#write-it-right-at-once) first, so that the checks are green at the first run.
   **If you changed only Python scripts** (with or without Markdown), run no Java build: `.claude/scripts/python-check.sh` and the
   scripts you changed are the check, and `spotlessApply` only for Markdown (AGENTS.md, section 3, "No Java build for Python work").
+  Run it once at the end and again only after a fix; until then only the test files of what you change, with `--no-cov`.
 
 - **Report** in at most ten lines: branch and commit, changed files, the red line of each new test, the build command and
   its exit code, pictures, learnings, and what is open or was not checked.

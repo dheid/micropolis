@@ -12,18 +12,22 @@ class ToolSoundFilesTest {
   @ParameterizedTest
   @EnumSource(MicropolisTool.class)
   void shipsAFileForEveryTool(MicropolisTool tool) {
-    assertThat(ToolSoundFiles.find(tool)).isPresent();
+    assertThat(ToolSoundFiles.find(tool, SoundSet.classic())).isPresent();
   }
 
   @Test
   void playsTheSoundOfTheOriginalForTheCoalPowerPlant() {
-    assertThat(ToolSoundFiles.find(MicropolisTool.POWERPLANT).orElseThrow().getPath())
+    assertThat(
+            ToolSoundFiles.find(MicropolisTool.POWERPLANT, SoundSet.classic())
+                .orElseThrow()
+                .getPath())
         .endsWith("/sounds/tool-coal.wav");
   }
 
   @Test
   void playsTheSoundOfTheOriginalForRoads() {
-    assertThat(ToolSoundFiles.find(MicropolisTool.ROADS).orElseThrow().getPath())
+    assertThat(
+            ToolSoundFiles.find(MicropolisTool.ROADS, SoundSet.classic()).orElseThrow().getPath())
         .endsWith("/sounds/tool-road.wav");
   }
 }

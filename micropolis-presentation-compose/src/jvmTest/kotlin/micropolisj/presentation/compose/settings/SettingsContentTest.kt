@@ -60,7 +60,7 @@ class SettingsContentTest {
   @Test
   fun showsAnOptionThatIsOn() = runComposeUiTest {
     show(GameOptions.defaults().withSound(true))
-    section("Sound and Input")
+    section("Audio")
 
     onNodeWithText("Sound").assertIsOn()
   }
@@ -82,7 +82,7 @@ class SettingsContentTest {
   @Test
   fun switchesSoundOff() = runComposeUiTest {
     show()
-    section("Sound and Input")
+    section("Audio")
 
     onNodeWithText("Sound").performClick()
 
@@ -92,7 +92,6 @@ class SettingsContentTest {
   @Test
   fun showsTheUpdateCheckOffUntilTheOptIn() = runComposeUiTest {
     show()
-    section("Sound and Input")
 
     onNodeWithText("Check for Updates at Start").assertIsOff()
   }
@@ -100,7 +99,6 @@ class SettingsContentTest {
   @Test
   fun switchesTheUpdateCheckOn() = runComposeUiTest {
     show()
-    section("Sound and Input")
 
     onNodeWithText("Check for Updates at Start").performClick()
 
@@ -227,7 +225,7 @@ class SettingsContentTest {
   @Test
   fun choosesTheWheelMode() = runComposeUiTest {
     show()
-    section("Sound and Input")
+    section("Input")
 
     onNode(hasContentDescription("Scroll Wheel and Two Fingers", substring = true)).performClick()
     onNode(hasText("Zoom") and hasClickAction()).performClick()
@@ -270,7 +268,7 @@ class SettingsContentTest {
   fun resetShowsTheDefaults() = runComposeUiTest {
     show(GameOptions.defaults().withSound(false))
 
-    section("Sound and Input")
+    section("Audio")
     onNodeWithText("Reset to Defaults").performClick()
 
     onNodeWithText("Sound").assertIsOn()

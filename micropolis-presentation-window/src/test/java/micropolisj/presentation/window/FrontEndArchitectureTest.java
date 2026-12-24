@@ -65,7 +65,7 @@ class FrontEndArchitectureTest {
       onlyAdaptersUse(
           "the sound system",
           resideInAPackage("javax.sound.."),
-          "micropolisj.subsystem.audio.ClipSoundOutput",
+          "micropolisj.subsystem.audio.sample.WaveEffect",
           "micropolisj.subsystem.audio.JavaSoundMusicDevice",
           "micropolisj.subsystem.audio.SourceDataMusicLine");
 

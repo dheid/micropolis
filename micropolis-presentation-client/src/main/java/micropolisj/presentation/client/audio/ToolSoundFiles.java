@@ -1,11 +1,10 @@
 package micropolisj.presentation.client.audio;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import micropolisj.foundation.audio.SoundFamily;
 import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
@@ -48,12 +47,14 @@ final class ToolSoundFiles {
 
   private ToolSoundFiles() {}
 
-  /** The file of the tool, or empty if selecting it is silent. */
-  static Optional<URL> find(MicropolisTool tool) {
+  /** The sound that selecting the tool plays, or empty if that is silent. */
+  static Optional<NamedSound> named(MicropolisTool tool) {
     return Optional.ofNullable(NAMES.get(tool))
-        .map(name -> {
-          String resource = "/sounds/tool-" + name + ".wav";
-          return checkNotNull(ToolSoundFiles.class.getResource(resource), resource);
-        });
+        .map(name -> new NamedSound("tool-" + name, SoundFamily.INTERFACE));
+  }
+
+  /** The file of the tool, or empty if selecting it is silent. */
+  static Optional<URL> find(MicropolisTool tool, SoundSet set) {
+    return named(tool).flatMap(named -> set.find(named.name()));
   }
 }

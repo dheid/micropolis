@@ -10,7 +10,6 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
-import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.PlacementProblem;
 import micropolisj.gameplay.tool.ToolHistory;
 import micropolisj.gameplay.tool.ToolPreview;
@@ -51,6 +50,11 @@ public final class ToolOutcome {
     effects.playerActed();
   }
 
+  /** Tells the front end that the stroke being drawn has taken in more tiles. */
+  public void strokeGrew(CityLocation at) {
+    effects.strokeGrew(at);
+  }
+
   /** Uses the tool; a large building is bulldozed only once the player has confirmed it. */
   public void apply(ToolStroke stroke) {
     if (!stroke.demolishesLargeBuilding()) {
@@ -74,8 +78,7 @@ public final class ToolOutcome {
         stroke.getTool() + " at " + location.getX() + "," + location.getY() + ": " + result);
     switch (result) {
       case SUCCESS -> {
-        effects.sound(
-            stroke.getTool() == MicropolisTool.BULLDOZER ? Sound.BULLDOZE : Sound.BUILD, location);
+        effects.builtWith(stroke.getTool(), location);
         effects.built();
         effects.applied(stroke.getTool(), stroke.getBounds());
       }

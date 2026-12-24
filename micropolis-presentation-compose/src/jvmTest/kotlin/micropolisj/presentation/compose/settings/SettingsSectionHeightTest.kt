@@ -20,7 +20,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private val SECTIONS =
-  listOf("Display", "Comfort and Access", "Sound and Input", "Modern Mode Effects", "Game")
+  listOf("Display", "Comfort and Access", "Audio", "Input", "Modern Mode Effects", "Game")
 
 /** The settings dialog keeps its size, whatever section the player looks at. */
 @OptIn(ExperimentalTestApi::class)
