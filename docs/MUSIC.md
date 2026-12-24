@@ -154,6 +154,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
   - `city_dusk.py`: *Outbound*, accepted unheard, warm deep house over a bass that hardly ever stops.
   - `city_night.py`: *One Window Left*, approved by the maintainer, calm trip-hop.
+  - `metropolis_dawn.py`: *East Elevation*, accepted unheard, bell ambient without a beat, with digital sounds alone.
   - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
