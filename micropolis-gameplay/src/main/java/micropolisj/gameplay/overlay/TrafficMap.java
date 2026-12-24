@@ -24,8 +24,11 @@ public final class TrafficMap implements Checkpointed {
 
   private static final int TRIP = 50;
 
-  /** What a trip adds on a wide road: half, so that it jams at twice the traffic (#399). */
-  private static final int WIDE_TRIP = TRIP / 2;
+  /**
+   * What a trip adds on a wide road: a quarter, rounded down, as on a rail. With half, the main
+   * roads of a busy city stayed as jammed as normal ones (#399).
+   */
+  private static final int WIDE_TRIP = TRIP / 4;
 
   /**
    * What a train adds to a cell: a quarter of a car trip, rounded down, because a rail carries
@@ -64,7 +67,7 @@ public final class TrafficMap implements Checkpointed {
     return addCars(xpos, ypos, TRIP, random);
   }
 
-  /** The same for a trip over a wide road, which fills half as much. */
+  /** The same for a trip over a wide road, which fills a quarter as much. */
   public boolean addWideTrip(int xpos, int ypos, RandomGenerator random) {
     return addCars(xpos, ypos, WIDE_TRIP, random);
   }

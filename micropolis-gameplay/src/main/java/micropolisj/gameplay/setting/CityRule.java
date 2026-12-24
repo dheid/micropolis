@@ -270,7 +270,7 @@ public enum CityRule {
 
   /**
    * The wide road can be built (#1144). With cheapest routes and congestion costs, trips prefer it
-   * and fill it half as much as a road (#399).
+   * and fill it a quarter as much as a road (#399).
    */
   WIDE_ROADS(58);
 
