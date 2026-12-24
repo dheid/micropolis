@@ -51,7 +51,8 @@ class MessageSoundsTest {
         "POPULATION_DROP.*",
         "BROWNOUTS_REPORT",
         "POWER_RESERVE_LOW",
-        "FUNDS_RUNNING_LOW"
+        "FUNDS_RUNNING_LOW",
+        "LAND_VALUE_DECLINING"
       })
   void warnsThatSomethingGetsWorse(MicropolisMessage message) {
     receive(message);

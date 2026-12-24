@@ -29,7 +29,7 @@ class PowerReserveAdviceTest {
     events.subscribe(recorder);
     Advisor advisor =
         new Advisor(
-            new CityReadings(census, power, new History()),
+            new CityReadings(census, power, new History(), new CountGrid(0, 0)),
             new Demand(),
             new CityBudget(),
             events,

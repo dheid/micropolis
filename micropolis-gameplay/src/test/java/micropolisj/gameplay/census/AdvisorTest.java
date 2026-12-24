@@ -23,7 +23,7 @@ class AdvisorTest {
   private final CityEvents events = new CityEvents();
   private final Advisor advisor =
       new Advisor(
-          new CityReadings(census, new PowerTally(), new History()),
+          new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
           demand,
           budget,
           events,

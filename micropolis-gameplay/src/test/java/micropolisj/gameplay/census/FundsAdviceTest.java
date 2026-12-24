@@ -30,7 +30,7 @@ class FundsAdviceTest {
     events.subscribe(recorder);
     Advisor advisor =
         new Advisor(
-            new CityReadings(new Census(), new PowerTally(), new History()),
+            new CityReadings(new Census(), new PowerTally(), new History(), new CountGrid(0, 0)),
             new Demand(),
             budget,
             events,

@@ -12,11 +12,15 @@ import org.jspecify.annotations.Nullable;
 @Getter
 public final class MessageRecorder implements CityListener {
   private final List<MicropolisMessage> messages = new ArrayList<>();
+  private final List<CityLocation> messageLocations = new ArrayList<>();
   private final List<CityLocation> soundLocations = new ArrayList<>();
 
   @Override
   public void cityMessage(MicropolisMessage message, @Nullable CityLocation loc) {
     messages.add(message);
+    if (loc != null) {
+      messageLocations.add(loc);
+    }
   }
 
   @Override

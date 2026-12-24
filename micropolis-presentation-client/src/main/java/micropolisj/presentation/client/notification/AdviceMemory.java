@@ -9,7 +9,8 @@ import micropolisj.gameplay.event.MicropolisMessage;
 /**
  * Remembers the recurring advice about problems, which opens a notice only when the problem first
  * appears. The advisor repeats it every {@value #ADVICE_CYCLE_WEEKS} weeks while the problem lasts,
- * so a longer silence means that the problem had gone in between.
+ * (a falling land value every year, which is sooner), so a longer silence means that the problem
+ * had gone in between.
  */
 final class AdviceMemory {
   static final int ADVICE_CYCLE_WEEKS = 64;
@@ -21,6 +22,7 @@ final class AdviceMemory {
           MicropolisMessage.CRIME_RISING,
           MicropolisMessage.POLLUTION_RISING,
           MicropolisMessage.FUNDS_RUNNING_LOW,
+          MicropolisMessage.LAND_VALUE_DECLINING,
           MicropolisMessage.HIGH_TRAFFIC);
 
   private final Map<MicropolisMessage, Integer> lastSaid = new EnumMap<>(MicropolisMessage.class);

@@ -16,6 +16,7 @@ import micropolisj.gameplay.CensusCounter;
 import micropolisj.gameplay.CityCondition;
 import micropolisj.gameplay.CityEvents;
 import micropolisj.gameplay.economy.CityBudget;
+import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.route.TripRoads;
 import micropolisj.gameplay.setting.CityRule;
@@ -33,6 +34,12 @@ public final class Advisor implements Checkpointed {
   private final CityEvents events;
   private final Predicate<CityRule> rules;
   private final Supplier<GameMode> mode;
+
+  /**
+   * The week of each year in which the fallen land values are surveyed. The count is closed late in
+   * the week in which the year turns, so it is fresh only from the next week on.
+   */
+  private static final int DECLINE_SURVEY_WEEK = 1;
 
   /** The population as of the last check for a milestone. */
   @Getter private int cityPopulation;
@@ -57,6 +64,9 @@ public final class Advisor implements Checkpointed {
             TripRoads.usesStations(rules));
     if (city.cityTime() % 4 == 0) {
       checkGrowth(situation);
+    }
+    if (situation.isModern() && city.cityTime() % TaxCollector.TAXFREQ == DECLINE_SURVEY_WEEK) {
+      warnOfDecline();
     }
 
     GrowthCaps caps = new GrowthCaps(readings.census(), demand, rules);
@@ -116,6 +126,11 @@ public final class Advisor implements Checkpointed {
 
   private static boolean passed(int threshold, int before, int now) {
     return before < threshold && now >= threshold;
+  }
+
+  private void warnOfDecline() {
+    DeclineSurvey.centerOfLargestDistrict(readings.landValueDecline())
+        .ifPresent(place -> events.cityMessage(MicropolisMessage.LAND_VALUE_DECLINING, place));
   }
 
   private void report(MicropolisMessage message) {

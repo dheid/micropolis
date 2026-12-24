@@ -30,7 +30,7 @@ final class ShrinkingCity {
     events.subscribe(recorder);
     advisor =
         new Advisor(
-            new CityReadings(census, new PowerTally(), new History()),
+            new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
             new Demand(),
             budget,
             events,

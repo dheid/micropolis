@@ -65,7 +65,7 @@ public final class CityParts {
     finances = new CityFinances(census, settings, scans, cityEvents);
     advisor =
         new Advisor(
-            new CityReadings(census, powerGrid, history),
+            new CityReadings(census, powerGrid, history, scans.getLandValueDecline()),
             demand,
             finances.getBudget(),
             cityEvents,

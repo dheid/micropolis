@@ -16,7 +16,7 @@ import micropolisj.gameplay.state.StateCursor;
 
 /**
  * Counts for each cell of the land value how many years in a row its value fell. It only observes:
- * it draws no chance and nothing of the simulation reads it. A city file does not keep it.
+ * it draws no chance and only the warning of the advisor reads it. A city file does not keep it.
  */
 final class LandValueDecline implements Checkpointed {
 

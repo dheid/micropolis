@@ -139,7 +139,10 @@ public enum MicropolisMessage {
   GOAL_REACHED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
 
   // answers a click with the landmark tool while every earned landmark stands
-  NO_LANDMARK_LEFT(/* useNotificationPane= */ false);
+  NO_LANDMARK_LEFT(/* useNotificationPane= */ false),
+
+  // the land value of a district fell for three years, which the modern mode says and shows
+  LAND_VALUE_DECLINING(/* useNotificationPane= */ true);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

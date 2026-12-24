@@ -26,7 +26,7 @@ class LandmarksLiftAtOnceTest {
     Set<CityRule> rules = EnumSet.noneOf(CityRule.class);
     rules.addAll(Set.of(on));
     new Advisor(
-            new CityReadings(census, new PowerTally(), new History()),
+            new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
             demand,
             new CityBudget(),
             new CityEvents(),

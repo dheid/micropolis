@@ -31,7 +31,7 @@ class RailAdviceTest {
     Predicate<CityRule> active = rules::contains;
     Advisor advisor =
         new Advisor(
-            new CityReadings(census, new PowerTally(), new History()),
+            new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
             new Demand(),
             new CityBudget(),
             events,

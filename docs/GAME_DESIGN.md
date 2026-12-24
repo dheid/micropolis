@@ -122,6 +122,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1291](https://github.com/dheid/micropolis/issues/1291)): when the funds are above 0 but below the loss of the last
     tax year, the advisor says so in week 52 of its cycle and names taxes, department funding and roads and rails as
     levers. The notice opens when the warning first appears.
+  - A declining district is announced (modern mode, an aid and no rule,
+    [#1337](https://github.com/dheid/micropolis/issues/1337)): in the first week after the year turned, the advisor looks
+    for the largest group of blocks, joined by their edges, whose land value has fallen for three years in a row. From 8
+    blocks on it names the block nearest to the center of the group (`DeclineSurvey`), at most once a year. The notice
+    opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it
     (`NO_ROAD_OR_STATION` where people walk to train stations and none with power is in reach either) and

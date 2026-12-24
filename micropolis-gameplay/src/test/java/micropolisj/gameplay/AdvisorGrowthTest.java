@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.gameplay.census.Advisor;
 import micropolisj.gameplay.census.Census;
 import micropolisj.gameplay.census.CityReadings;
+import micropolisj.gameplay.census.CountGrid;
 import micropolisj.gameplay.census.Demand;
 import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -20,7 +21,7 @@ class AdvisorGrowthTest {
   private final CityEvents events = new CityEvents();
   private final Advisor advisor =
       new Advisor(
-          new CityReadings(census, new PowerTally(), new History()),
+          new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
           new Demand(),
           new CityBudget(),
           events,
