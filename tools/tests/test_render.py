@@ -68,6 +68,13 @@ def test_tags_the_mp3_with_the_title_of_the_script(out: Path) -> None:
     assert str(ID3(out / "tiny" / "tiny.mp3")["TIT2"]) == "Tiny"
 
 
+@pytest.mark.usefixtures("out", "digital")
+def test_encodes_the_mp3_with_192_kbit(fake: FakePrograms) -> None:
+    render.render("tiny")
+    command = next(words for words in fake.commands if "libmp3lame" in words)
+    assert command[command.index("-b:a") + 1] == "192k"
+
+
 @pytest.mark.usefixtures("fake", "out", "digital")
 def test_checks_a_piece_with_a_mix(capsys: pytest.CaptureFixture[str]) -> None:
     render.render("tiny")

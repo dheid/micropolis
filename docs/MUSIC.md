@@ -38,7 +38,7 @@ uv run python tools/music/effects.py                          # no stroke may so
 uv run pytest                                                 # docs/PYTHON.md
 ```
 
-`render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (320 kbit/s, 48 kHz) to
+`render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (192 kbit/s, 48 kHz) to
 `tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
 
 **Do not play a piece a second time to measure it**, because this doubles the time. The report of `render.py` already
@@ -52,6 +52,12 @@ the first, and the second one fading in with equal power over its last 8 seconds
 ([#157](https://github.com/dheid/micropolis/issues/157)). The first is not faded, so that its ending and its reverb ring
 out in full. With `--at 60` a game begins after 60 seconds of the first piece, which is the start music then: it fades out
 within 4 seconds while the second one fades in.
+
+**192 kbit/s** is a maintainer decision (2026-12-24), because the music is most of the download: at 320 kbit/s it had 430 MB.
+`test_music_sources.py` fails for a shipped file with another bit rate. To change it, change `BIT_RATE` in `render.py` and
+render the pieces again; an MP3 file made from another one loses quality twice. A piece with a `MIX` comes out the same, but
+Ardour plays `metropolis-night` differently each time, so encode the WAV file of the approved render instead, if it still
+exists.
 
 ## The checks
 

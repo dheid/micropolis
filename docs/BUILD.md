@@ -54,7 +54,7 @@ measure it, what was measured, and the settings that look removable but are not.
 
 ### The music module
 
-`micropolis-music` holds only the MP3 files (more than 400 MB). Inside the client, each edit of a client class packed all
+`micropolis-music` holds only the MP3 files (about 260 MB, most of the download of the game). Inside the client, each edit of a client class packed all
 of them again into its JAR as soon as another module was tested, each edit of a text copied them again, and each new
 piece made the test results of the client and all modules above it useless. So:
 

@@ -9,8 +9,10 @@ Without the script nobody can make the piece again (AGENTS.md, section 8).
 from pathlib import Path
 
 import pytest
+from mutagen.mp3 import MP3
 
 import music_sources
+import render
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 MUSIC = ROOT / "micropolis-music/src/main/resources/music"
@@ -57,6 +59,16 @@ def test_names_a_script_that_is_missing(folders: tuple[Path, Path]) -> None:
 
 def test_every_shipped_piece_has_its_source() -> None:
     assert music_sources.unexplained(MUSIC, PIECES) == []
+
+
+def test_every_shipped_piece_has_the_bit_rate_of_a_render() -> None:
+    """A higher one makes every download larger without a difference that is heard."""
+    others = [
+        file.name
+        for file in sorted(MUSIC.glob("*.mp3"))
+        if MP3(file).info.bitrate != render.BIT_RATE * 1000
+    ]
+    assert others == []
 
 
 def test_accepts_a_missing_folder(tmp_path: Path) -> None:
