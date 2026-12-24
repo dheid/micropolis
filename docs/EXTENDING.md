@@ -2,9 +2,12 @@
 
 Where to change the code to add a tool, a building type, a disaster or an overlay. The guide lists the places that exist
 today and adds no extension point: an event bus, service loading or plugin interface waits for a feature that needs it
-(AGENTS.md 5.6, KISS and YAGNI). Data-driven definitions are tracked in
-[#182](https://github.com/dheid/micropolis/issues/182). Work test first (AGENTS.md 5.4) and check the change as
-described in AGENTS.md section 3; the rules for strings, architecture and suppressions apply as everywhere.
+(AGENTS.md 5.6, KISS and YAGNI). Work test first (AGENTS.md 5.4) and check the change as described in AGENTS.md
+section 3; the rules for strings, architecture and suppressions apply as everywhere.
+
+Mods are the planned way to change the game without touching its code: pictures, sounds, texts, balancing values,
+scenarios, buildings and Lua scripts. [MODS.md](MODS.md) holds their design; until its issues land, everything goes
+through the places below.
 
 A place that is unreasonably hard to extend gets an issue of its own (labels and milestone: CONTRIBUTING.md, section 1),
 named in the pull request; see [Known friction](#known-friction).
@@ -253,7 +256,8 @@ is measured, and no loop or timer of its own runs for it.
 Places that cost the most work for a new feature, in the order a contributor meets them:
 
 - A new tool touches five modules (gameplay, views, client, strings, sounds) with its name repeated in lists. The
-  tool bar, key order and sounds could come from one definition of the tool ([#182](https://github.com/dheid/micropolis/issues/182)).
+  tool bar, key order and sounds could come from one definition of the tool. The buildings of mods get one tool
+  for all of them instead ([#1555](https://github.com/dheid/micropolis/issues/1555)).
 - A new building type needs a behavior name in `tiles.rc` that `MapScan` resolves by string, so a typo fails when
   a city is made, not at compile time.
 - The `MapScan` behavior table and the `RandomDisasters` outcomes are lists to edit, not registrations.

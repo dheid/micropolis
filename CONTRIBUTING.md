@@ -440,6 +440,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - Energy use and sustainability: [docs/SUSTAINABILITY.md](docs/SUSTAINABILITY.md).
 - Modules, packages and architecture tests: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Adding a tool, building type, disaster or overlay: [docs/EXTENDING.md](docs/EXTENDING.md).
+- How mods work, their limits and rules: [docs/MODS.md](docs/MODS.md).
 - Drawing tiles, buildings and icons in the style of the game: [docs/DRAWING.md](docs/DRAWING.md).
 - The Python scripts, their checks and tests: [docs/PYTHON.md](docs/PYTHON.md).
 - Composing and rendering music with Python scripts: [docs/MUSIC.md](docs/MUSIC.md); how it should
