@@ -40,7 +40,7 @@ class QueryCardTripCausesTest {
 
   private fun render(cause: ZoneCause): ByteArray {
     val scene =
-      ImageComposeScene(width = 300, height = 300, density = Density(1f)) {
+      ImageComposeScene(width = 460, height = 300, density = Density(1f)) {
         CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
           MicropolisTheme(InterfaceTheme.LIGHT) { QueryCard(answer(cause), {}) }
         }

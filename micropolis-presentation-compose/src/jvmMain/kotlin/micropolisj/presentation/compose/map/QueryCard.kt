@@ -48,11 +48,12 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the room between the queried place and its card
 private val CARD_GAP = 12.dp
-private val CARD_WIDTH = 280.dp
+// wide enough for each level on one line in every language, so that the card stays low
+private val CARD_WIDTH = 440.dp
 private val CARD_SHADOW = 6.dp
 private val METER_STEP = 14.dp
 private val METER_HEIGHT = 6.dp
-private val LABEL_WIDTH = 88.dp
+private val LABEL_WIDTH = 144.dp
 
 /**
  * The answer of the last query of [board], as a card on the map beside its place, which keeps an
@@ -236,7 +237,11 @@ private fun LevelRow(level: ZoneLevel) {
     Modifier.padding(end = MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(level.label(), Modifier.width(LABEL_WIDTH), style = MicropolisTheme.type.caption)
+    Text(
+      level.label(),
+      Modifier.width(LABEL_WIDTH).padding(end = MicropolisTheme.spacing.s),
+      style = MicropolisTheme.type.caption,
+    )
     Text(level.value(), Modifier.weight(1f), style = MicropolisTheme.type.body)
     Meter(level)
   }

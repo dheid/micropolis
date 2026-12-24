@@ -53,7 +53,7 @@ class QueryCardStrengthsTest {
 
   private fun render(name: String, theme: InterfaceTheme, answer: ZoneAnswer): ByteArray {
     val scene =
-      ImageComposeScene(width = 300, height = 680, density = Density(1f)) {
+      ImageComposeScene(width = 460, height = 680, density = Density(1f)) {
         Card(answer, theme)
       }
     val png = checkNotNull(scene.render().encodeToData(EncodedImageFormat.PNG)).bytes

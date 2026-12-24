@@ -41,7 +41,7 @@ class QueryCardTrafficTest {
 
   private fun render(traffic: Int, course: TrafficCourse = TrafficCourse.STEADY): ByteArray {
     val scene =
-      ImageComposeScene(width = 300, height = 260, density = Density(1f)) {
+      ImageComposeScene(width = 460, height = 260, density = Density(1f)) {
         CompositionLocalProvider(LocalGuiLocale provides Locale.ENGLISH) {
           MicropolisTheme(InterfaceTheme.LIGHT) { QueryCard(answer(traffic, course), {}) }
         }
