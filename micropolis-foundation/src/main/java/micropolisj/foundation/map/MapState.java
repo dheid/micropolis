@@ -19,6 +19,10 @@ public enum MapState {
   GROWTHRATE_OVERLAY, // RGMAP
   LANDVALUE_OVERLAY, // LVMAP
   LANDVALUE_CHANGE_OVERLAY, // the rise and fall since the year turned, modern mode only
+  CRIME_CHANGE_OVERLAY, // the rise and fall of the crime rate since the year turned, modern mode
+  // only
+  POLLUTION_CHANGE_OVERLAY, // the rise and fall of the pollution since the year turned, modern mode
+  // only
   CRIME_OVERLAY, // CRMAP
   POLLUTE_OVERLAY, // PLMAP
   TRAFFIC_OVERLAY, // TDMAP

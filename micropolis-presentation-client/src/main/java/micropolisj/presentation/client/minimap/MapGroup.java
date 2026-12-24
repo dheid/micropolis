@@ -37,16 +37,21 @@ public enum MapGroup {
           MapState.LANDVALUE_OVERLAY,
           MapState.LANDVALUE_CHANGE_OVERLAY,
           MapState.CRIME_OVERLAY,
+          MapState.CRIME_CHANGE_OVERLAY,
           MapState.POLICE_OVERLAY,
           MapState.FIRE_OVERLAY,
           MapState.POLLUTE_OVERLAY,
+          MapState.POLLUTION_CHANGE_OVERLAY,
           MapState.TRAFFIC_OVERLAY,
           MapState.POWER_OVERLAY,
           MapState.FILTER_OVERLAY);
 
   // the maps of the modern mode only, each with the map the classic mode shows instead
   private static final Map<MapState, MapState> CLASSIC_STAND_INS =
-      Map.of(MapState.LANDVALUE_CHANGE_OVERLAY, MapState.LANDVALUE_OVERLAY);
+      Map.of(
+          MapState.LANDVALUE_CHANGE_OVERLAY, MapState.LANDVALUE_OVERLAY,
+          MapState.CRIME_CHANGE_OVERLAY, MapState.CRIME_OVERLAY,
+          MapState.POLLUTION_CHANGE_OVERLAY, MapState.POLLUTE_OVERLAY);
 
   /** The bundle key of the group. */
   @Getter private final String key;

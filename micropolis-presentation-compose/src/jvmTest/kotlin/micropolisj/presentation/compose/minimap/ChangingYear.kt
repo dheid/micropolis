@@ -10,8 +10,9 @@ private const val YEAR = 48
 private const val CELL = 2
 private const val START = 100
 
-/** A land value that is the same everywhere until [rise] changes it by a pattern. */
-internal class ChangingLandValue : OverlayView {
+/** An overlay that is the same everywhere until [rise] changes it by a pattern of its own steps. */
+internal class ChangingOverlay(private val columnStep: Int, private val rowStep: Int) :
+  OverlayView {
   private var changed = false
 
   fun rise() {
@@ -26,17 +27,19 @@ internal class ChangingLandValue : OverlayView {
 
   // the changes run from a fall of 50 to a rise of 50, small ones among them
   override fun cellAt(column: Int, row: Int): Int =
-    if (changed) START + Math.floorMod(column * 29 + row * 43, 101) - 50 else START
+    if (changed) START + Math.floorMod(column * columnStep + row * rowStep, 101) - 50 else START
 
   override fun valueAt(xpos: Int, ypos: Int): Int = cellAt(xpos / CELL, ypos / CELL)
 }
 
 /** A city whose year can be turned by hand, for what the maps of change remember. */
 internal class ChangingYear {
-  private val landValue = ChangingLandValue()
+  private val landValue = ChangingOverlay(columnStep = 29, rowStep = 43)
+  private val crime = ChangingOverlay(columnStep = 17, rowStep = 41)
+  private val pollution = ChangingOverlay(columnStep = 23, rowStep = 47)
   private val listeners = mutableListOf<CityListener>()
   private var week = 0
-  val city: MapSource = goldenMap(landValue = landValue)
+  val city: MapSource = goldenMap(pollution = pollution, crime = crime, landValue = landValue)
 
   fun follow(yearStart: YearStartOverlays) {
     val events =
@@ -59,5 +62,7 @@ internal class ChangingYear {
 
   fun change() {
     landValue.rise()
+    crime.rise()
+    pollution.rise()
   }
 }

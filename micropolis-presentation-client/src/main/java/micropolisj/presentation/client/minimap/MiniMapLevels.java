@@ -32,6 +32,9 @@ final class MiniMapLevels {
   // from the largest fall to the largest rise since the year turned
   static final List<Integer> CHANGES = List.of(MUCH_WORSE, WORSE, BETTER, MUCH_BETTER);
 
+  // where a rise is bad, as crime and pollution: the falls are blue, the rises orange
+  static final List<Integer> CHANGES_RISE_BAD = List.of(MUCH_BETTER, BETTER, WORSE, MUCH_WORSE);
+
   // changes of the year up to this size are noise, larger ones than the second are strong
   private static final int LARGEST_UNSHOWN_CHANGE = 5;
   private static final int LARGEST_WEAK_CHANGE = 24;

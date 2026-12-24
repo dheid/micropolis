@@ -125,7 +125,11 @@ internal fun MapChoice(
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
       MapChip(chosen, mode, choose)
       if (yearKnown) {
-        Legend(legend, "legend_text.year_change")
+        Legend(
+          legend,
+          if (chosen == MapState.LANDVALUE_CHANGE_OVERLAY) "legend_text.year_change"
+          else "legend_text.year_change_rise_bad",
+        )
       } else {
         LegendWord(guiText("legend.unknown_year"), maxLines = 2)
       }
@@ -220,7 +224,10 @@ private fun Legend(legend: MiniMapLegend, description: String) {
       Box(
         Modifier.size(SWATCH_WIDTH, SWATCH_HEIGHT)
           .background(Color(color), SWATCH_SHAPE)
-          .then(if (level < legend.hatched()) Modifier.hatched() else Modifier)
+          .then(
+            if (legend.hatching().covers(level, legend.colors().size)) Modifier.hatched()
+            else Modifier
+          )
           .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, SWATCH_SHAPE)
       )
     }

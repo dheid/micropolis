@@ -10,7 +10,8 @@ import micropolisj.foundation.map.MapState;
  * The legend of a map of values: the words for its two ends, as text keys, and the colors of its
  * levels between them, as ARGB, in the order of the words.
  */
-public record MiniMapLegend(String startKey, String endKey, List<Integer> colors, int hatched) {
+public record MiniMapLegend(
+    String startKey, String endKey, List<Integer> colors, MiniMapHatching hatching) {
   private static final Map<MapState, MiniMapLegend> LEGENDS = legends();
 
   /** Copies the colors, so that the legend cannot change. */
@@ -20,12 +21,12 @@ public record MiniMapLegend(String startKey, String endKey, List<Integer> colors
 
   /** A legend without hatched levels. */
   public MiniMapLegend(String startKey, String endKey, List<Integer> colors) {
-    this(startKey, endKey, colors, 0);
+    this(startKey, endKey, colors, MiniMapHatching.NONE);
   }
 
   /** Whether the map shows what rose and fell since the year turned, its falls hatched. */
   public boolean comparesYears() {
-    return hatched > 0;
+    return hatching != MiniMapHatching.NONE;
   }
 
   /** The legend of the map {@code state}, empty for the maps without levels. */
@@ -49,8 +50,19 @@ public record MiniMapLegend(String startKey, String endKey, List<Integer> colors
         new MiniMapLegend("legend.falling", "legend.rising", MiniMapLevels.GROWTHS));
     legends.put(
         MapState.LANDVALUE_CHANGE_OVERLAY,
-        new MiniMapLegend("legend.falling", "legend.rising", MiniMapLevels.CHANGES, 2));
+        new MiniMapLegend(
+            "legend.falling", "legend.rising", MiniMapLevels.CHANGES, MiniMapHatching.FIRST_HALF));
+    legends.put(MapState.CRIME_CHANGE_OVERLAY, riseIsBad());
+    legends.put(MapState.POLLUTION_CHANGE_OVERLAY, riseIsBad());
     return Map.copyOf(legends);
+  }
+
+  private static MiniMapLegend riseIsBad() {
+    return new MiniMapLegend(
+        "legend.falling",
+        "legend.rising",
+        MiniMapLevels.CHANGES_RISE_BAD,
+        MiniMapHatching.SECOND_HALF);
   }
 
   private static MiniMapLegend levels(String startKey, String endKey) {

@@ -219,7 +219,7 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays, and in the modern mode Alt+Shift+V for the change of the land value), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+Shift+F9 for the music, Ctrl+Shift+F8 for the music in the classic mode, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays, and in the modern mode Alt+Shift+V for the change of the land value, Alt+Shift+I for the change of the crime rate and Alt+Shift+P for the change of the pollution), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+Shift+F9 for the music, Ctrl+Shift+F8 for the music in the classic mode, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
@@ -242,8 +242,11 @@ or always night. They are the same switches as in **Settings → Modern Mode Eff
 are left out in a narrow window.
 
 In the modern mode the overlay **Land Value Change** of the mini map shows where the land value rose (blue) and where
-it fell (orange with diagonal lines) since the start of the year, in a stronger color for a larger change. The game
-does not save the start of the year, so after a city is started or loaded the map is known from the next new year on.
+it fell (orange with diagonal lines) since the start of the year, in a stronger color for a larger change. The maps
+**Crime Change** and **Pollution Change** show the same for the crime rate and the pollution, with the colors the
+other way round: where they fell is blue, and where they rose is orange with diagonal lines, because a rise is bad
+there. The game does not save the start of the year, so after a city is started or loaded the maps are known from the
+next new year on.
 
 **Settings → Display → Vehicles on the Mini Map** (on by default) marks trains,
 ships, airplanes, helicopters, the monster and tornadoes on the mini map, each with a shape of its own; disasters are

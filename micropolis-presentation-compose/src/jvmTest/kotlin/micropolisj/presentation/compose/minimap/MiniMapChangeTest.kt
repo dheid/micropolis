@@ -34,6 +34,28 @@ class MiniMapChangeTest {
   }
 
   @Test
+  fun drawsTheChangeOfCrimeWithTheRiseHatched() {
+    year.follow(yearStart)
+    year.turn()
+    year.change()
+
+    val drawn = render(MapState.CRIME_CHANGE_OVERLAY)
+
+    assertThat(GoldenImage.blended("minimap-crime_change_overlay").mismatch(drawn)).isEmpty()
+  }
+
+  @Test
+  fun drawsTheChangeOfPollutionWithTheRiseHatched() {
+    year.follow(yearStart)
+    year.turn()
+    year.change()
+
+    val drawn = render(MapState.POLLUTION_CHANGE_OVERLAY)
+
+    assertThat(GoldenImage.blended("minimap-pollution_change_overlay").mismatch(drawn)).isEmpty()
+  }
+
+  @Test
   fun drawsThePlainMapWhileTheChangeIsUnknown() {
     year.follow(yearStart)
     year.change()

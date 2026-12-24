@@ -63,6 +63,7 @@ internal class Listeners : MapEventSource {
 internal fun goldenMap(
   events: MapEventSource = Listeners(),
   pollution: OverlayView = GoldenOverlay(),
+  crime: OverlayView = GoldenOverlay(),
   landValue: OverlayView = GoldenOverlay(),
   sprites: () -> Array<SpriteView> = { emptyArray() },
 ): MapSource {
@@ -77,7 +78,7 @@ internal fun goldenMap(
     GoldenTiles(),
     CityOverlays(
       pollution,
-      overlay,
+      crime,
       overlay,
       overlay,
       overlay,

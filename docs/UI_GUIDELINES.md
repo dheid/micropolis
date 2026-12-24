@@ -373,23 +373,23 @@ them.
 
 Never give one of these keys another meaning. Shortcuts are defined in the resource bundles.
 
-|          Command           |               Key                |
-|----------------------------|----------------------------------|
-| New, open, save            | Ctrl+N, Ctrl+O, Ctrl+S           |
-| Save as                    | Ctrl+Shift+S                     |
-| Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G           |
-| Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0 and V     |
-| Music                      | Ctrl+Shift+F9                    |
-| Music in the classic mode  | Ctrl+Shift+F8                    |
-| Every other item           | Ctrl+Shift+letter, see the menus |
-| Lessons after the first    | Ctrl+Shift+7…9 (no letter left)  |
-| Undo, redo                 | Ctrl+Z, Ctrl+Y                   |
-| Settings                   | Ctrl+,                           |
-| Help                       | F1                               |
-| Pause, resume              | 0, Pause                         |
-| Quit                       | Ctrl+Q                           |
-| Cancel a dialog            | Esc                              |
-| Close side pane            | Esc                              |
+|          Command           |                Key                 |
+|----------------------------|------------------------------------|
+| New, open, save            | Ctrl+N, Ctrl+O, Ctrl+S             |
+| Save as                    | Ctrl+Shift+S                       |
+| Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G             |
+| Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0, V, I and P |
+| Music                      | Ctrl+Shift+F9                      |
+| Music in the classic mode  | Ctrl+Shift+F8                      |
+| Every other item           | Ctrl+Shift+letter, see the menus   |
+| Lessons after the first    | Ctrl+Shift+7…9 (no letter left)    |
+| Undo, redo                 | Ctrl+Z, Ctrl+Y                     |
+| Settings                   | Ctrl+,                             |
+| Help                       | F1                                 |
+| Pause, resume              | 0, Pause                           |
+| Quit                       | Ctrl+Q                             |
+| Cancel a dialog            | Esc                                |
+| Close side pane            | Esc                                |
 
 Buttons of a dialog have no shortcuts of their own (decision of #426): Tab reaches each, Enter presses the primary one and
 Esc cancels, as desktop users expect.
