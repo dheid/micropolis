@@ -2,6 +2,8 @@ package micropolisj.presentation.client.audio;
 
 import java.net.URL;
 import java.util.function.Predicate;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
@@ -20,6 +22,10 @@ public final class CitySounds {
   private final Predicate<CityLocation> onScreen;
   private final SoundStage stage;
   private final SoundRepeats repeats;
+
+  // tells whether an action of the player was heard by itself (InterfaceSounds)
+  @Getter(AccessLevel.PACKAGE)
+  private int playedCount;
 
   public void play(Sound sound, CityLocation location) {
     // the fog horn of ships would be annoying if it came from everywhere
@@ -49,7 +55,10 @@ public final class CitySounds {
     }
     repeats
         .fileToPlay(sound, set)
-        .ifPresent(file -> output.play(cue(file, sound, choices.volume().getAsInt(), placement)));
+        .ifPresent(file -> {
+          playedCount++;
+          output.play(cue(file, sound, choices.volume().getAsInt(), placement));
+        });
   }
 
   /** Whether the set of the played city, or the classic one in its place, has a file of it. */

@@ -58,6 +58,7 @@ import kotlin.math.roundToInt
 import micropolisj.presentation.client.layout.FoldingPart
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 /** The thickness of the divider between a folding part and the main one at 100 %. */
@@ -257,7 +258,7 @@ private fun FoldArrow(
         .focusRing()
         .onKeyEvent(onResize)
         .semantics { contentDescription = look.name }
-        .clickable(role = Role.Button, onClick = onToggle),
+        .clickable(role = Role.Button, onClick = clicking(onToggle)),
       contentAlignment = Alignment.Center,
     ) {
       // the arrow stays on the divider, though its target does not

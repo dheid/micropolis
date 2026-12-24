@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.buttonFocusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val EXCERPT_HEIGHT = 160.dp
@@ -220,7 +221,7 @@ private fun Buttons(dismiss: String, onDismiss: () -> Unit, action: Notification
       MainButton(dismiss, onDismiss)
     } else {
       OutlinedButton(
-        onDismiss,
+        clicking(onDismiss),
         Modifier.buttonFocusRing(),
         shape = MicropolisTheme.shapes.button,
       ) {
@@ -233,7 +234,7 @@ private fun Buttons(dismiss: String, onDismiss: () -> Unit, action: Notification
 
 @Composable
 private fun MainButton(label: String, onClick: () -> Unit) {
-  Button(onClick, Modifier.buttonFocusRing(), shape = MicropolisTheme.shapes.button) {
+  Button(clicking(onClick), Modifier.buttonFocusRing(), shape = MicropolisTheme.shapes.button) {
     Text(label)
   }
 }

@@ -46,6 +46,7 @@ import micropolisj.presentation.compose.choice.invertedChoiceGap
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the track of the segmented control is a shade of the card, the chosen segment the card itself
@@ -85,11 +86,16 @@ private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
           )
           .focusRing()
           .invertedChoiceGap(selected, SEGMENT_SHAPE)
-          .selectable(selected, role = Role.Tab) {
-            if (!selected) {
-              choose(group.states.first())
-            }
-          }
+          .selectable(
+            selected,
+            role = Role.Tab,
+            onClick =
+              clicking {
+                if (!selected) {
+                  choose(group.states.first())
+                }
+              },
+          )
           .heightIn(min = MicropolisTheme.sizes.target)
           .padding(horizontal = MicropolisTheme.spacing.s),
         color = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
@@ -133,7 +139,7 @@ private fun Chip(name: String, onClick: () -> Unit) {
       .background(fill)
       .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, CHIP_SHAPE)
       .focusRing()
-      .clickable(role = Role.DropdownList, onClick = onClick)
+      .clickable(role = Role.DropdownList, onClick = clicking(onClick))
       .heightIn(min = MicropolisTheme.sizes.control)
       .padding(horizontal = MicropolisTheme.spacing.s),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
@@ -153,7 +159,7 @@ private fun ChoiceItem(name: String, selected: Boolean, onClick: () -> Unit) {
         Text(name, Modifier.padding(start = MicropolisTheme.spacing.xs))
       }
     },
-    onClick = onClick,
+    onClick = clicking(onClick),
     modifier =
       Modifier.semantics {
         role = Role.RadioButton

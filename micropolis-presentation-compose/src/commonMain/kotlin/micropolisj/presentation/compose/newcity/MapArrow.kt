@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
@@ -80,6 +81,7 @@ private fun ArrowCircle(
 ) {
   val enabled = disabledReason == null
   val scheme = MaterialTheme.colorScheme
+  val press = clicking(onClick)
   val chevron = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = DISABLED_ALPHA)
   Box(
     modifier
@@ -94,7 +96,7 @@ private fun ArrowCircle(
         interactionSource = null,
         indication = LocalIndication.current.takeIf { enabled },
         role = Role.Button,
-        onClick = { if (enabled) onClick() },
+        onClick = { if (enabled) press() },
       )
       .semantics {
         contentDescription = name

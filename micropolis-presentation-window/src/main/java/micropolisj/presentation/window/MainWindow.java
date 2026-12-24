@@ -54,6 +54,7 @@ import micropolisj.presentation.client.audio.BuildSounds;
 import micropolisj.presentation.client.audio.CityMood;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.CrowdReactions;
+import micropolisj.presentation.client.audio.InterfaceSounds;
 import micropolisj.presentation.client.audio.MessageSounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
@@ -155,6 +156,7 @@ import micropolisj.presentation.compose.file.PictureFileChooser;
 import micropolisj.presentation.compose.graph.GraphPanel;
 import micropolisj.presentation.compose.map.CityMapPanel;
 import micropolisj.presentation.compose.sidepanel.SidePanel;
+import micropolisj.presentation.compose.sound.PlayedInterfaceAudio;
 import micropolisj.presentation.compose.status.StatusBar;
 import micropolisj.presentation.compose.timing.EventThreadScheduler;
 import micropolisj.presentation.compose.tools.ToolPalettePanel;
@@ -553,6 +555,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   /** Lays out the parts in the window, which then shows. */
   private void buildLayout(ErrorReporter errors) {
+    application
+        .getDialogs()
+        .setAudio(
+            new PlayedInterfaceAudio(
+                new InterfaceSounds(
+                    sounds,
+                    () -> settings.getOptions().interfaceSounds(),
+                    () -> System.nanoTime() / 1_000_000)));
     // the displays of the status panel are shortcuts, as in the original game
     demandGauge.onActivate(() -> errors.guard(sidePanel::showEvaluation));
     files.markSaved();

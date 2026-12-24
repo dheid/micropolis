@@ -20,6 +20,7 @@ import micropolisj.presentation.client.menu.MenuGroup
 import micropolisj.presentation.client.menu.MenuRole
 import micropolisj.presentation.client.menu.MenuSeparator
 import micropolisj.presentation.compose.composeKey
+import micropolisj.presentation.compose.sound.clicking
 
 /**
  * The menus of [menu] in the menu bar of macOS at the top of the screen, as every Mac program shows
@@ -79,9 +80,10 @@ private fun MenuScope.NativeEntries(entries: List<MenuEntry>) {
 @Composable
 private fun MenuScope.NativeCommand(command: MenuCommand) {
   val shortcut = command.shortcut?.let(::nativeShortcut)
+  val run = clicking { command.action.run() }
   when (command.kind) {
     CommandKind.PLAIN ->
-      Item(command.label, enabled = command.enabled, shortcut = shortcut) { command.action.run() }
+      Item(command.label, enabled = command.enabled, shortcut = shortcut, onClick = run)
     CommandKind.CHECK ->
       CheckboxItem(
         command.label,
@@ -89,7 +91,7 @@ private fun MenuScope.NativeCommand(command: MenuCommand) {
         enabled = command.enabled,
         shortcut = shortcut,
       ) {
-        command.action.run()
+        run()
       }
     CommandKind.RADIO ->
       RadioButtonItem(
@@ -98,7 +100,7 @@ private fun MenuScope.NativeCommand(command: MenuCommand) {
         enabled = command.enabled,
         shortcut = shortcut,
       ) {
-        command.action.run()
+        run()
       }
   }
 }

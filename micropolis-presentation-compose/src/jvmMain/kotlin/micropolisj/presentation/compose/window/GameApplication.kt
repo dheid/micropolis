@@ -41,6 +41,7 @@ import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.dialog.Dialogs
 import micropolisj.presentation.compose.loadGameImage
 import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.sound.LocalInterfaceAudio
 import micropolisj.presentation.compose.title.TitleScreen
 
 private const val APP_ICON = "/micropolism-128.png"
@@ -155,7 +156,9 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         shown.drag.handle(it)
       },
       onKeyEvent = {
-        shown.photo.handle(it) || shown.keys.handle(it) || menuBar.handle(it, shown.menu.menus())
+        shown.photo.handle(it) ||
+          shown.keys.handle(it) ||
+          menuBar.handle(it, shown.menu.menus(), dialogs.audio)
       },
     ) {
       Focus(this@GameApplication)
@@ -177,10 +180,15 @@ public class GameApplication private constructor(theme: InterfaceTheme, zoom: Fl
         )
       }
       if (systemMenuBar) {
-        NativeMenuBar(shown.menu)
+        CompositionLocalProvider(LocalInterfaceAudio provides dialogs.audio) {
+          NativeMenuBar(shown.menu)
+        }
       }
       GuiLanguage(language.value) {
-        CompositionLocalProvider(LocalGpuRendering provides gpuDraws.value) {
+        CompositionLocalProvider(
+          LocalGpuRendering provides gpuDraws.value,
+          LocalInterfaceAudio provides dialogs.audio,
+        ) {
           GameWindowContent(
             shown,
             { if (!systemMenuBar) GameMenuBar(shown.menu, menuBar) },

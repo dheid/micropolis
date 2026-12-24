@@ -18,6 +18,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ false,
                 /* toolSounds= */ false,
+                /* interfaceSounds= */ true,
                 /* effectsVolume= */ 80,
                 /* ambience= */ true,
                 /* ambienceVolume= */ 80,
@@ -60,6 +61,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* interfaceSounds= */ true,
                 /* effectsVolume= */ 80,
                 /* ambience= */ true,
                 /* ambienceVolume= */ 80,
@@ -102,6 +104,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* interfaceSounds= */ true,
                 /* effectsVolume= */ 80,
                 /* ambience= */ true,
                 /* ambienceVolume= */ 80,

@@ -342,6 +342,9 @@ Far away all of it melts into one hum; close up you hear single places, such as 
 siren comes from where it is in the picture. **Ambient Sounds** in the settings switches it off and has a volume of its
 own. It is silent while the game is paused, minimized or saves battery.
 
+Buttons, menu entries, switches and dialogs of the modern mode answer with a quiet sound of their own, at the volume of
+the effects; **Interface Sounds** in the settings switches them off, and **Sound** silences them too.
+
 **Game → Settings** holds the mode of new cities (Classic or Modern), sound, ambient sounds and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),

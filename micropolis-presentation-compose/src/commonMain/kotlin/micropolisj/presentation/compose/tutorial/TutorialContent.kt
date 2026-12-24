@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.FormScrollbar
 import micropolisj.presentation.compose.focus.buttonFocusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // a card lower than this saves room above and below its text, so that two lines of it show
@@ -155,7 +156,7 @@ private fun ProgressAndEnd(step: TutorialStep, onEnd: () -> Unit, endFocus: Kept
 
 @Composable
 private fun EndButton(label: String, onEnd: () -> Unit, focus: KeptFocus) {
-  TextButton(onEnd, Modifier.keeping(focus).buttonFocusRing(), shape = buttonShape()) {
+  TextButton(clicking(onEnd), Modifier.keeping(focus).buttonFocusRing(), shape = buttonShape()) {
     Text(label)
   }
 }
@@ -173,7 +174,7 @@ public fun TutorialEndContent(title: String, sentence: String, close: String, on
     header = { Title(title) },
     footer = {
       Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
-        Button(onClose, Modifier.buttonFocusRing(), shape = buttonShape()) { Text(close) }
+        Button(clicking(onClose), Modifier.buttonFocusRing(), shape = buttonShape()) { Text(close) }
       }
     },
   ) {
@@ -243,7 +244,7 @@ private fun StepButtons(
       EndButton(step.end, actions.onEnd, endFocus)
     }
     OutlinedButton(
-      {
+      clicking {
         // the button for the way back may be gone after it, and the focus would be lost with it
         forwardFocus.requestFocus()
         actions.onBack?.invoke()
@@ -269,7 +270,7 @@ private fun buttonPadding() =
 private fun ForwardButton(step: TutorialStep, onClick: () -> Unit, modifier: Modifier) {
   val done = step.done != null
   Button(
-    onClick,
+    clicking(onClick),
     modifier.buttonFocusRing(),
     shape = buttonShape(),
     contentPadding = buttonPadding(),

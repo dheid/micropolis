@@ -32,6 +32,7 @@ import micropolisj.presentation.compose.focus.insideFocusRing
 import micropolisj.presentation.compose.selection.SELECTION_BAR_GAP
 import micropolisj.presentation.compose.selection.SELECTION_BAR_SPACE
 import micropolisj.presentation.compose.selection.SelectionBar
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
@@ -78,6 +79,7 @@ internal fun BarSegment(
   unavailable: String = "",
   picture: @Composable (Color) -> Unit,
 ) {
+  val choose = toggling<Unit> { onClick() }
   val scheme = MaterialTheme.colorScheme
   val enabled = unavailable.isEmpty()
   val fill = if (enabled && selected) scheme.primary else Color.Transparent
@@ -101,7 +103,7 @@ internal fun BarSegment(
             selected = selected,
             enabled = enabled,
             role = Role.RadioButton,
-            onClick = onClick,
+            onClick = { choose(Unit) },
           )
           // a disabled segment takes the focus too, so that the keyboard reaches the reason
           .then(if (enabled) Modifier else Modifier.focusable())

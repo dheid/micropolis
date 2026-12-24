@@ -34,6 +34,7 @@ import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.window.closedByEscape
 
@@ -58,7 +59,7 @@ internal fun MomentButton(view: GraphView, modifier: Modifier = Modifier) {
   // one box, which the popup takes as its anchor
   Box(modifier) {
     OutlinedButton(
-      onClick = { open = !open },
+      onClick = clicking { open = !open },
       Modifier.focusRequester(button)
         .focusRing()
         .heightIn(min = MicropolisTheme.sizes.control)

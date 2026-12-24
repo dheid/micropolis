@@ -51,6 +51,7 @@ import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.dialog.ScrollingForm
 import micropolisj.presentation.compose.focus.LocalShowsFocusRing
 import micropolisj.presentation.compose.focus.focusRingRoom
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
@@ -255,7 +256,11 @@ private fun ToolButton(tool: ToolChoice) {
           contentDescription = tool.name
           stateDescription = tool.mark?.let { "${it.description} ${tool.tip}" } ?: tool.tip
         }
-        .selectable(selected = tool.selected, role = Role.RadioButton, onClick = tool.onChoose),
+        .selectable(
+          selected = tool.selected,
+          role = Role.RadioButton,
+          onClick = clicking(tool.onChoose),
+        ),
     )
   }
 }

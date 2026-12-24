@@ -49,7 +49,7 @@ class ReportEvidenceTest {
   void listsTheSettings() {
     assertThat(evidence("", List.of()).details())
         .contains(
-            "Settings: sound=true, toolSounds=false, effectsVolume=80, ambience=true, ambienceVolume=80, music=true, ");
+            "Settings: sound=true, toolSounds=false, interfaceSounds=true, effectsVolume=80, ambience=true, ambienceVolume=80, music=true, ");
   }
 
   @Test

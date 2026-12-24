@@ -22,6 +22,7 @@ import micropolisj.gameplay.setting.GameMode;
 public record GameOptions(
     @With boolean sound,
     @With boolean toolSounds,
+    @With boolean interfaceSounds,
     @With int effectsVolume,
     @With boolean ambience,
     @With int ambienceVolume,
@@ -102,6 +103,7 @@ public record GameOptions(
     return new GameOptions(
         /* sound= */ true,
         /* toolSounds= */ false,
+        /* interfaceSounds= */ true,
         DEFAULT_EFFECTS_VOLUME,
         /* ambience= */ true,
         DEFAULT_AMBIENCE_VOLUME,
@@ -141,6 +143,7 @@ public record GameOptions(
     return new GameOptions(
         sound,
         toolSounds,
+        interfaceSounds,
         effectsVolume,
         ambience,
         ambienceVolume,

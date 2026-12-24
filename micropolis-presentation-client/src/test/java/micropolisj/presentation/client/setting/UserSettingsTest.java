@@ -13,6 +13,7 @@ class UserSettingsTest {
       new GameOptions(
           /* sound= */ false,
           /* toolSounds= */ false,
+          /* interfaceSounds= */ true,
           /* effectsVolume= */ 35,
           /* ambience= */ false,
           /* ambienceVolume= */ 45,

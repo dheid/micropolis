@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the height of a field with a label, which is what Material gives a field of one line, so that
@@ -50,7 +51,11 @@ internal fun FilterField(
           Box(
             Modifier.size(MicropolisTheme.sizes.target)
               .focusRing(MicropolisTheme.shapes.control)
-              .clickable(role = Role.Button, onClickLabel = clear) { onChange("") }
+              .clickable(
+                role = Role.Button,
+                onClickLabel = clear,
+                onClick = clicking { onChange("") },
+              )
               .semantics { contentDescription = clear },
             contentAlignment = Alignment.Center,
           ) {

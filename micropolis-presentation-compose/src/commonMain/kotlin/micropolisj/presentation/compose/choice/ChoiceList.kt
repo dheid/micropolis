@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clickingWith
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ITEM_SHAPE = RoundedCornerShape(6.dp)
@@ -60,6 +61,7 @@ public fun ChoiceList(
   onActivate: (Int) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val choose = clickingWith(onChoose)
   Column(modifier, verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
     Text(label, style = MicropolisTheme.type.section)
     Column(
@@ -72,7 +74,7 @@ public fun ChoiceList(
       verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs / 2),
     ) {
       titles.forEachIndexed { index, title ->
-        ChoiceItem(title, index == chosen, { onChoose(index) }, { onActivate(index) })
+        ChoiceItem(title, index == chosen, { choose(index) }, { onActivate(index) })
       }
     }
   }

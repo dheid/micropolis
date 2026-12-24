@@ -33,6 +33,7 @@ import micropolisj.presentation.client.settingspanel.SettingsModel
 import micropolisj.presentation.client.text.LocalizedNumbers
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the list of sections takes no more than this, so that the rows keep their room in every language
@@ -111,7 +112,7 @@ private fun SectionItem(text: String, chosen: Boolean, onChoose: () -> Unit) {
         if (chosen) scheme.primary.copy(alpha = CHOSEN_TINT) else Color.Transparent,
         ITEM_SHAPE,
       )
-      .selectable(chosen, role = Role.Tab, onClick = onChoose)
+      .selectable(chosen, role = Role.Tab, onClick = clicking(onChoose))
       .padding(horizontal = MicropolisTheme.spacing.s),
     contentAlignment = Alignment.CenterStart,
   ) {
@@ -261,6 +262,9 @@ private fun AudioRows(
     change { setEffectsVolume(it) }
   }
   SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
+  SwitchRow("settings.interface_sounds", options.interfaceSounds()) {
+    change { setInterfaceSounds(it) }
+  }
   SwitchRow("settings.ambience", options.ambience(), "settings.ambience_hint") {
     change { setAmbience(it) }
   }

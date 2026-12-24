@@ -34,6 +34,7 @@ class SettingsModelSwitchesTest {
     model.setPauseInBackground(false);
     model.setMiniMapVehicles(false);
     model.setPieMenu(false);
+    model.setInterfaceSounds(false);
     model.setUpdateCheck(true);
     model.setZoom(32);
 
@@ -45,6 +46,7 @@ class SettingsModelSwitchesTest {
                 .withCheckpoint(false)
                 .withPauseInBackground(false)
                 .withPieMenu(false)
+                .withInterfaceSounds(false)
                 .withMiniMapVehicles(false)
                 .withZoom(32));
   }

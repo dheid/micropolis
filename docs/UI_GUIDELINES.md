@@ -275,6 +275,9 @@ keys.
 - Separate volume controls for each kind of audio as soon as there is more than one, for example music and effects
   (XAG 105).
 - The effects of the modern mode, their loudness and their signals follow the [sound direction](SOUND_DIRECTION.md).
+- Whatever is pressed in the interface runs through `clicking` or `toggling` (`InterfaceAudio`), so that it sounds with
+  mouse and keyboard alike and one action makes one sound; hovering, the focus, typing, scrolling and sliders are
+  silent.
 - Music leaves room for the sound effects between 1 and 4 kHz; the limits are in the
   [music direction](MUSIC_DIRECTION.md#rules-for-game-music).
 - The ambience tells nothing that is not on the map, steps back 8 dB under a warning or a disaster and 4 dB while a

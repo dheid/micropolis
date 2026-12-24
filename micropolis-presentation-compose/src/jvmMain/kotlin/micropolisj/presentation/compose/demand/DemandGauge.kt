@@ -43,6 +43,7 @@ import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 import micropolisj.presentation.compose.tooltip.HoverTip
 
@@ -129,10 +130,14 @@ internal fun DemandGauge(shown: ShownDemand, colors: DemandColors, onClick: () -
           .then(if (explains) panel.modifier() else Modifier)
           .pointerHoverIcon(PointerIcon.Hand)
           .focusRing()
-          .clickable(role = Role.Button) {
-            if (explains) panel.open()
-            onClick()
-          }
+          .clickable(
+            role = Role.Button,
+            onClick =
+              clicking {
+                if (explains) panel.open()
+                onClick()
+              },
+          )
           .semantics {
             // the desktop hands no state description to screen readers
             contentDescription = "$name. $levels"

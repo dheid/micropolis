@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
+import micropolisj.presentation.compose.sound.clickingWith
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private val ROW_SHAPE = RoundedCornerShape(6.dp)
@@ -60,6 +62,7 @@ internal fun SelectableList(
     if (movedByKey) requesters.getOrNull(selected)?.requestFocus()
     movedByKey = false
   }
+  val choose = clickingWith(onSelect)
   Column(
     Modifier.selectableGroup().onPreviewKeyEvent { event ->
       val step =
@@ -72,7 +75,7 @@ internal fun SelectableList(
         val next = (selected + step).coerceIn(0, size - 1)
         if (next != selected) {
           movedByKey = true
-          onSelect(next)
+          choose(next)
         }
       }
       step != 0
@@ -97,6 +100,8 @@ internal fun SelectableRow(
   content: @Composable RowScope.() -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val select = clicking(onSelect)
+  val activate = clicking(onActivate)
   Row(
     modifier
       .fillMaxWidth()
@@ -112,11 +117,11 @@ internal fun SelectableRow(
       )
       .onPreviewKeyEvent { event ->
         val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
-        if (enter && event.type == KeyEventType.KeyUp) onActivate()
+        if (enter && event.type == KeyEventType.KeyUp) activate()
         enter
       }
       .semantics { this.selected = selected }
-      .combinedClickable(role = Role.Button, onDoubleClick = onActivate, onClick = onSelect)
+      .combinedClickable(role = Role.Button, onDoubleClick = activate, onClick = select)
       .padding(horizontal = MicropolisTheme.spacing.s, vertical = MicropolisTheme.spacing.s),
     horizontalArrangement =
       Arrangement.spacedBy(MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),

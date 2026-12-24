@@ -15,6 +15,7 @@ public final class StoredOptions {
   // written by versions up to 2.x, still read so that muted players stay muted
   private static final String LEGACY_SOUND_KEY = "enable_sounds";
   private static final String TOOL_SOUNDS_KEY = "tool_sounds";
+  private static final String INTERFACE_SOUNDS_KEY = "interface_sounds";
   private static final String EFFECTS_VOLUME_KEY = "effects_volume";
   private static final String AMBIENCE_KEY = "ambience";
   private static final String AMBIENCE_VOLUME_KEY = "ambience_volume";
@@ -62,6 +63,7 @@ public final class StoredOptions {
     return new GameOptions(
         sound,
         preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
+        preferences.getBoolean(INTERFACE_SOUNDS_KEY, defaults.interfaceSounds()),
         preferences.getInt(EFFECTS_VOLUME_KEY, defaults.effectsVolume()),
         // came later than "Sound": a player who switched that off does not suddenly hear it
         preferences.getBoolean(AMBIENCE_KEY, sound && defaults.ambience()),
@@ -145,6 +147,7 @@ public final class StoredOptions {
   public static void write(PreferenceStore preferences, GameOptions options) {
     preferences.storeBoolean(SOUND_KEY, options.sound());
     preferences.storeBoolean(TOOL_SOUNDS_KEY, options.toolSounds());
+    preferences.storeBoolean(INTERFACE_SOUNDS_KEY, options.interfaceSounds());
     preferences.storeInt(EFFECTS_VOLUME_KEY, options.effectsVolume());
     preferences.storeBoolean(AMBIENCE_KEY, options.ambience());
     preferences.storeInt(AMBIENCE_VOLUME_KEY, options.ambienceVolume());

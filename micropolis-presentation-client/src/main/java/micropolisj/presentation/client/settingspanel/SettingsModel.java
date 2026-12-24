@@ -93,6 +93,10 @@ public final class SettingsModel {
     options = options.withToolSounds(on);
   }
 
+  public void setInterfaceSounds(boolean on) {
+    options = options.withInterfaceSounds(on);
+  }
+
   public void setReducedMotion(boolean on) {
     options = options.withReducedMotion(on);
   }

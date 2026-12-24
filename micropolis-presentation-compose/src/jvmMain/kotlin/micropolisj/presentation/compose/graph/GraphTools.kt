@@ -24,6 +24,7 @@ import micropolisj.presentation.client.graph.GraphView
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadGameImage
+import micropolisj.presentation.compose.sound.toggling
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the zones in the first column, the measures of the city in the second, what only the modern mode
@@ -111,7 +112,7 @@ private fun CurveCheckBox(data: GraphData, on: Boolean, colors: GraphColors, onT
   Row(
     Modifier.width(IntrinsicSize.Max)
       .focusRing()
-      .toggleable(value = on, role = Role.Checkbox, onValueChange = { onToggle() }),
+      .toggleable(value = on, role = Role.Checkbox, onValueChange = toggling { _ -> onToggle() }),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalAlignment = Alignment.CenterVertically,
   ) {

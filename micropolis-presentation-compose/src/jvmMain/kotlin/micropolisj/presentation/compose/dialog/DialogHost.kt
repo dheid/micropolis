@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import micropolisj.presentation.compose.map.LocalGpuRendering
+import micropolisj.presentation.compose.sound.InterfaceAudio
+import micropolisj.presentation.compose.sound.LocalInterfaceAudio
 
 /**
  * An open dialog: its title, what it shows and what its close button does; its window takes the
@@ -42,7 +44,12 @@ internal constructor(
   /** The content of the dialog. */
   @Composable
   public fun Content() {
-    CompositionLocalProvider(LocalGpuRendering provides host.gpuRendering) { show(::answer) }
+    CompositionLocalProvider(
+      LocalGpuRendering provides host.gpuRendering,
+      LocalInterfaceAudio provides host.audio,
+    ) {
+      show(::answer)
+    }
   }
 }
 
@@ -60,6 +67,9 @@ public class DialogHost {
    * Opens a dialog titled [title] that shows [content], which gets the function that answers it.
    * Its close button answers [closed].
    */
+  /** How the dialogs and what they show sound. */
+  public var audio: InterfaceAudio by mutableStateOf(InterfaceAudio.Silent)
+
   public fun <T> ask(
     title: String,
     closed: T,
@@ -77,11 +87,16 @@ public class DialogHost {
   ): OpenDialog<T> {
     val dialog = OpenDialog(title, this, closing, content)
     open.add(dialog)
+    audio.dialogOpened()
     return dialog
   }
 
   /** The open dialogs, the newest last. */
   public fun dialogs(): List<OpenDialog<*>> = open
 
-  internal fun close(dialog: OpenDialog<*>): Boolean = open.remove(dialog)
+  internal fun close(dialog: OpenDialog<*>): Boolean {
+    val removed = open.remove(dialog)
+    if (removed) audio.dialogClosed()
+    return removed
+  }
 }

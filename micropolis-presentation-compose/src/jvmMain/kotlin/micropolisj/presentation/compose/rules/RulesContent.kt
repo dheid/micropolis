@@ -45,6 +45,7 @@ import micropolisj.presentation.compose.settings.ScrollingList
 import micropolisj.presentation.compose.settings.SectionList
 import micropolisj.presentation.compose.settings.SwitchRow
 import micropolisj.presentation.compose.settings.startDivider
+import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // the dialog keeps one size whatever group is chosen or searched: the search over the whole width,
@@ -192,7 +193,7 @@ private fun Section(
 @Composable
 private fun SmallButton(label: String, onClick: () -> Unit) {
   OutlinedButton(
-    onClick,
+    clicking(onClick),
     Modifier.buttonFocusRing().height(BUTTON_HEIGHT),
     shape = MicropolisTheme.shapes.button,
     colors =

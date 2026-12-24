@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import micropolisj.presentation.compose.focus.focusRing
+import micropolisj.presentation.compose.sound.clicking
 
 private const val EXPANDED = "  ▾"
 private const val COLLAPSED = "  ▸"
@@ -30,7 +31,7 @@ internal fun FoldedPart(
 ) {
   var shown by remember { mutableStateOf(false) }
   TextButton(
-    onClick = { shown = !shown },
+    onClick = clicking { shown = !shown },
     // the desktop hands no state description to screen readers
     Modifier.focusRing().semantics {
       contentDescription = "$label, ${if (shown) expandedState else collapsedState}"
