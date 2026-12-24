@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapEventSource
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -23,4 +24,4 @@ internal class RecordedEvents : MapEventSource {
 
 /** This map with the [events] of a test. */
 internal fun MapSource.hearing(events: MapEventSource): MapSource =
-  MapSource(tiles(), overlays(), sprites(), events)
+  MapSource(tiles(), overlays(), sprites(), events, { WindDirection.EAST })

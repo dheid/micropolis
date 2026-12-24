@@ -9,6 +9,7 @@ import micropolisj.presentation.client.photo.PhotoArea
 import micropolisj.presentation.client.photo.PhotoFrame
 import micropolisj.presentation.client.photo.PhotoSource
 import micropolisj.presentation.compose.effect.smogPicture
+import micropolisj.presentation.compose.light.shift
 import micropolisj.presentation.compose.map.CityMapState
 import micropolisj.presentation.compose.map.LocalGpuRendering
 import micropolisj.presentation.compose.map.MapCanvases
@@ -90,7 +91,7 @@ internal class MapPhotos(
           radiationMillis = { millis },
           previewMillis = { millis },
           glitterMillis = { millis },
-          cloudMillis = { millis },
+          cloudShift = { state.clouds.shift },
           rotorMillis = { millis },
         )
       return renderPng(frame.pixelWidth(), frame.pixelHeight()) {

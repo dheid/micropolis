@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.light
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import java.awt.image.BufferedImage
 import micropolisj.presentation.client.maplook.light.CloudDrift
@@ -16,7 +17,7 @@ private const val VIEW_WIDTH = 640
 private const val VIEW_HEIGHT = 480
 private const val SCROLL_COLUMNS = 4
 private const val SCROLL_ROWS = 2
-private const val MINUTE = 60_000
+private const val SIX_TILES = 6f
 private const val GREEN = 8
 private const val ALL_BITS = 0xff
 private const val ROUNDING = 2
@@ -27,7 +28,7 @@ class CloudShadowRenderingTest {
 
   private fun view(
     clouds: Boolean = true,
-    millis: Int = 0,
+    shift: Offset = Offset.Zero,
     level: Float = 1f,
     origin: IntOffset = IntOffset.Zero,
   ): BufferedImage =
@@ -37,7 +38,7 @@ class CloudShadowRenderingTest {
         origin = origin,
         sprites = emptyArray(),
         cloudShadows = clouds,
-        cloudMillis = millis,
+        cloudShift = shift,
         shadowLevel = level,
       ),
       VIEW_WIDTH,
@@ -102,12 +103,13 @@ class CloudShadowRenderingTest {
 
   @Test
   fun `moves the shadows with the wind`() {
-    assertThat(greens(view(millis = MINUTE))).isNotEqualTo(greens(view()))
+    assertThat(greens(view(shift = Offset(SIX_TILES, 0f)))).isNotEqualTo(greens(view()))
   }
 
   @Test
-  fun `shows the same shadows when the clock has come round`() {
-    assertThat(greens(view(millis = CloudDrift.PERIOD_MILLIS))).isEqualTo(greens(view()))
+  fun `shows the same shadows a whole pattern further`() {
+    assertThat(greens(view(shift = Offset(CloudDrift.PATTERN_TILES.toFloat(), 0f))))
+      .isEqualTo(greens(view()))
   }
 
   @Test

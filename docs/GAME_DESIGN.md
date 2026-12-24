@@ -187,6 +187,9 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1330](https://github.com/dheid/micropolis/issues/1330)): of the eight draws of a neighbor, a burning tile ignites
     the one downwind of the month's prevailing wind on two, the one upwind on none and the two sides on one as before. The
     number of draws is the same as without the rule.
+  - The wind shows in the look of the modern mode ([#1332](https://github.com/dheid/micropolis/issues/1332)): the
+    clouds and their shadows drift where the wind of the month blows, and the crowns of the woods lean east or west with
+    it (they swing to both sides in a wind to the north or south), also with the two wind rules switched off.
   - A money shortage is shared (`CityRule.SHARED_SHORTAGE`, [#1320](https://github.com/dheid/micropolis/issues/1320)):
     when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
     share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which

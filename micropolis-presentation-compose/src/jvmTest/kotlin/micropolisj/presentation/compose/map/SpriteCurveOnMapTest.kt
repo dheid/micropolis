@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import micropolisj.presentation.client.maplook.TileTints
@@ -38,7 +39,14 @@ class SpriteCurveOnMapTest {
       val events = RecordedEvents()
       val sprite = TurningSprite()
       val city = builtCity().mapSource
-      val source = MapSource(city.tiles(), city.overlays(), { arrayOf<SpriteView>(sprite) }, events)
+      val source =
+        MapSource(
+          city.tiles(),
+          city.overlays(),
+          { arrayOf<SpriteView>(sprite) },
+          events,
+          { WindDirection.EAST },
+        )
       val state = CityMapState(source, TILE, StoppedTimer)
       state.prepare()
       mainClock.autoAdvance = false

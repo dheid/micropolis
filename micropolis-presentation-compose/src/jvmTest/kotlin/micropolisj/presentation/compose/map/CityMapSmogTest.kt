@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapListener
 import micropolisj.foundation.view.MapSource
@@ -42,6 +43,7 @@ class CityMapSmogTest {
       ),
       city.sprites(),
       events,
+      { WindDirection.EAST },
     )
   }
 

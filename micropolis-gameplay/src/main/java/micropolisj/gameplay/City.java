@@ -12,6 +12,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import lombok.Getter;
+import micropolisj.foundation.timing.Wind;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.census.ReadOnlyCensus;
 import micropolisj.gameplay.economy.BudgetNumbers;
@@ -120,7 +121,12 @@ public final class City {
     random = parts.getRandom();
     zoneQuery = parts.getZoneStatus();
     mapSource =
-        new MapSource(cityMap, parts.getScans().getViews(), parts.getSprites()::toArray, mapEvents);
+        new MapSource(
+            cityMap,
+            parts.getScans().getViews(),
+            parts.getSprites()::toArray,
+            mapEvents,
+            () -> Wind.blowingAt(parts.getClock().getCityTime()));
     toolTarget = new CityToolTarget(parts);
     evaluation =
         new CityEval(

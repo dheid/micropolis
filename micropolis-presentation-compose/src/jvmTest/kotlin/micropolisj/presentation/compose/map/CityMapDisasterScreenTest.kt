@@ -6,6 +6,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import micropolisj.foundation.map.TileConstants.RADTILE
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
@@ -27,7 +28,13 @@ class CityMapDisasterScreenTest {
       built.cityMap.setTile(WASTE_COLUMN, WASTE_ROW, RADTILE)
     }
     val city = built.mapSource
-    return MapSource(city.tiles(), city.overlays(), { shown }, RecordedEvents())
+    return MapSource(
+      city.tiles(),
+      city.overlays(),
+      { shown },
+      RecordedEvents(),
+      { WindDirection.EAST },
+    )
   }
 
   /** The pixels of the map [millis] after it was shown, with these settings. */

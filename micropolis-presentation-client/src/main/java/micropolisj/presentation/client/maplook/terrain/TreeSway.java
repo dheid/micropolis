@@ -1,13 +1,14 @@
 package micropolisj.presentation.client.maplook.terrain;
 
 import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.presentation.client.maplook.WaterShimmer;
 
 /**
  * Which tiles of the map sway in the wind in the modern mode (woods), and how much. The tile shader
- * shifts the crowns sideways, moved by the same phase as the shimmer of the water (one cycle of
- * {@link WaterShimmer#CYCLE_LOOPS} steps of the tile loops), so that no timer is added; this class
- * holds the decisions and numbers.
+ * shifts the crowns sideways, leaning with the wind ({@link #leanOf}), moved by the same phase as
+ * the shimmer of the water (one cycle of {@link WaterShimmer#CYCLE_LOOPS} steps of the tile loops),
+ * so that no timer is added; this class holds the decisions and numbers.
  */
 public final class TreeSway {
   /** The surface of a tile with trees, in the blue byte of the picture of tile numbers. */
@@ -20,6 +21,14 @@ public final class TreeSway {
   public static final int WAVE_TILES = 9;
 
   private TreeSway() {}
+
+  /**
+   * Where the crowns lean while the wind blows: 1 to the right (east), -1 to the left (west) and 0
+   * for a wind to the north or south, where they swing to both sides alike.
+   */
+  public static int leanOf(WindDirection wind) {
+    return wind.dx();
+  }
 
   /** Whether the tile {@code cell} (flags are ignored) shows woods or a park of one tile. */
   public static boolean isTree(int cell) {

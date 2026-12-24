@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 /**
  * The numbers of the haze and the clouds that the modern mode lays over the map when the player
  * zooms far out, as if the eye rose into the sky (#1210). The strength follows the size of a tile
- * on the screen; the clouds drift with the wind of the cloud shadows ({@link CloudDrift}), move
+ * on the screen; the clouds drift with the wind as the cloud shadows do ({@link CloudCourse}), move
  * faster than the map when it scrolls (parallax), clear away around the pointer, and dim and fade
  * with the sun. The shader only draws what is decided here.
  */

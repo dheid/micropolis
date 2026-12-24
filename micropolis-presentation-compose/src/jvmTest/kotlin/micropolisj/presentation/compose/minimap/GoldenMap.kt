@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.minimap
 
 import java.util.concurrent.atomic.AtomicInteger
 import micropolisj.foundation.map.TileView
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.CityCenter
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapEventSource
@@ -89,5 +90,6 @@ internal fun goldenMap(
     ),
     sprites,
     events,
+    { WindDirection.EAST },
   )
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.foundation.view.CityCenter;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.foundation.view.MapEventSource;
@@ -83,6 +84,10 @@ final class YearStartCity {
     CityOverlays overlays =
         new CityOverlays(pollution, crime, other, other, other, other, landValue, other, center);
     return new MapSource(
-        new FixedTiles((char) 0, /* powered= */ false), overlays, () -> new SpriteView[0], events);
+        new FixedTiles((char) 0, /* powered= */ false),
+        overlays,
+        () -> new SpriteView[0],
+        events,
+        () -> WindDirection.EAST);
   }
 }

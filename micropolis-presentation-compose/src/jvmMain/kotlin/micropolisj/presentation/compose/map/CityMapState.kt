@@ -32,6 +32,7 @@ import micropolisj.presentation.client.maplook.effect.MapEffects
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.maplook.effect.ViewGlider
 import micropolisj.presentation.client.maplook.light.BuildingShadow
+import micropolisj.presentation.client.maplook.light.CloudCourse
 import micropolisj.presentation.client.maplook.light.DayLightClock
 import micropolisj.presentation.client.maplook.light.LightLevel
 import micropolisj.presentation.client.maplook.light.LightMix
@@ -891,6 +892,9 @@ constructor(
   /** What moves the view of the zoom steps and the keys, by glides while [glidingView] is on. */
   public val glide: ViewGlider = ViewGlider(view)
 
+  /** Where the clouds have drifted to; it stays when the city is replaced. */
+  internal val clouds: CloudCourse = CloudCourse()
+
   /**
    * Whether soft shadows of clouds drift slowly over the map, as on a summer day; it needs a GPU,
    * draws four frames a second while the sun shines and the game runs, weakens with the low sun of
@@ -976,9 +980,9 @@ constructor(
 
   /**
    * Whether a thin haze and a few clouds lie over the map when it is zoomed far out, as if the eye
-   * rose into the sky; the clouds drift with the cloud shadows, move faster than the map when it
-   * scrolls and clear away around the pointer. It needs a GPU and is gone from tiles of 16 screen
-   * pixels up; with reduced motion or a paused game the clouds stand still.
+   * rose into the sky; the clouds drift with the cloud shadows in the wind of the city, move faster
+   * than the map when it scrolls and clear away around the pointer. It needs a GPU and is gone from
+   * tiles of 16 screen pixels up; with reduced motion or a paused game the clouds stand still.
    */
   public var highClouds: Boolean by mutableStateOf(false)
 

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.foundation.view.MapEventSource;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
@@ -32,7 +33,8 @@ class TileAnimationTest {
             listeners.remove(removed);
           }
         };
-    return new MapSource(city.tiles(), city.overlays(), city.sprites(), events);
+    return new MapSource(
+        city.tiles(), city.overlays(), city.sprites(), events, () -> WindDirection.EAST);
   }
 
   private void animate() {

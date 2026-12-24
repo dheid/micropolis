@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteView
 import org.assertj.core.api.Assertions.assertThat
@@ -22,7 +23,13 @@ class CityMapSpriteTrailsTest {
 
   private fun flyingCity(shown: Array<SpriteView>): MapSource {
     val city = builtCity().mapSource
-    return MapSource(city.tiles(), city.overlays(), { shown }, RecordedEvents())
+    return MapSource(
+      city.tiles(),
+      city.overlays(),
+      { shown },
+      RecordedEvents(),
+      { WindDirection.EAST },
+    )
   }
 
   /** The pixels of the map after the trail had time to fade a little, with these settings. */

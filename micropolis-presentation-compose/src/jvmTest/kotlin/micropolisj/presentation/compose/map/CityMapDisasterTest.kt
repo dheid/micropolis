@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
@@ -20,7 +21,14 @@ class CityMapDisasterTest {
 
   private fun stateWith(vararg shown: SpriteView): CityMapState {
     val city = builtCity().mapSource
-    val source = MapSource(city.tiles(), city.overlays(), { arrayOf(*shown) }, RecordedEvents())
+    val source =
+      MapSource(
+        city.tiles(),
+        city.overlays(),
+        { arrayOf(*shown) },
+        RecordedEvents(),
+        { WindDirection.EAST },
+      )
     val state = CityMapState(source, TILE, StoppedTimer)
     state.view.resize(VIEW_PIXELS, VIEW_PIXELS)
     state.particlesRunning = true

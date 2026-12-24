@@ -80,5 +80,5 @@ class MapExcerptTest {
 /** A city that has only these tiles, with no sprites and no changes. */
 private fun mapOf(shown: TileView): MapSource =
   City(Random(SEED)).mapSource.let {
-    MapSource(shown, it.overlays(), { emptyArray() }, it.events())
+    MapSource(shown, it.overlays(), { emptyArray() }, it.events(), it.wind())
   }

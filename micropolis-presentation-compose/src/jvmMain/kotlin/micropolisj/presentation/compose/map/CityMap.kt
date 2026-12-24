@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -73,6 +74,7 @@ import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
+import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
@@ -97,6 +99,7 @@ import micropolisj.presentation.compose.flow.flowPicture
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.PrepareLightAtlases
+import micropolisj.presentation.compose.light.followedTo
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker
@@ -385,7 +388,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             radiationMillis::value,
             previewMillis::value,
             glitterMillis::value,
-            cloudMillis::value,
+            { state.clouds.followedTo(cloudMillis.value, state.city.wind().get()) },
             blendMillis::value,
             flow,
             flowMillis::value,
@@ -860,7 +863,7 @@ internal fun sceneOf(
   radiationMillis: () -> Int,
   previewMillis: () -> Int,
   glitterMillis: () -> Int,
-  cloudMillis: () -> Int,
+  cloudShift: () -> Offset,
   blendMillis: () -> Int = { 0 },
   flow: ImageBitmap? = null,
   flowMillis: () -> Int = { 0 },
@@ -920,7 +923,7 @@ internal fun sceneOf(
     glitterLevel = state.glitterLevel(gpu),
     glitterClock = glitterMillis,
     cloudShadows = state.cloudShadows && gpu,
-    cloudClock = cloudMillis,
+    cloudShiftOf = cloudShift,
     calmZoomOut = state.calmZoomOut && gpu,
     blendedAnimations = blendsAnimations(state, gpu),
     blendShareOf = {
@@ -943,6 +946,7 @@ internal fun sceneOf(
     stillPlumes = StillPlume.belongsTo(state.graphics),
     roofedCars = state.graphics == GraphicsSet.modern(),
     movingSmoke = movingSmoke,
+    treeLeanOf = { TreeSway.leanOf(layer.city.wind().get()) },
   )
 }
 
