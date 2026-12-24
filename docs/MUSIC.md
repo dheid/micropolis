@@ -150,6 +150,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by the soundfont alone.
   - `town_dusk.py`: *Neon Permit*, accepted unheard, synthwave with digital sounds alone.
   - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by the soundfont alone.
+  - `city_dawn.py`: *Passing Loop*, accepted unheard, two pianos and a contrabass without a beat.
   - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
   - `city_night.py`: *One Window Left*, approved by the maintainer, calm trip-hop.
   - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
