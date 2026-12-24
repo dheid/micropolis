@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.9.1](https://github.com/dheid/micropolis/compare/v3.9.0...v3.9.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* drive cars on wide roads ([#1516](https://github.com/dheid/micropolis/issues/1516)) ([14630b9](https://github.com/dheid/micropolis/commit/14630b9677361b939b430a5e8bcddb3eec5f3659))
+* let the wide road tool replace normal roads ([#1521](https://github.com/dheid/micropolis/issues/1521)) ([66e0dd7](https://github.com/dheid/micropolis/commit/66e0dd738c632c3012c11e2be82d987dcb7a18e6))
+* show the traffic of wide roads without driving cars ([#1518](https://github.com/dheid/micropolis/issues/1518)) ([9b940d9](https://github.com/dheid/micropolis/commit/9b940d9d6c017add82e72d693f3817eb4c3a4700))
+* shrink the music download with 192 kbit/s ([#1519](https://github.com/dheid/micropolis/issues/1519)) ([57044d4](https://github.com/dheid/micropolis/commit/57044d47a2c398fb0eb5adfae0b27a75c8c4db0d))
+
 ## [3.9.0](https://github.com/dheid/micropolis/compare/v3.8.0...v3.9.0) (2026-12-24)
 
 
