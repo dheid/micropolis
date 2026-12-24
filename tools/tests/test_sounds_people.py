@@ -1,7 +1,6 @@
 """Toy figures: what their gestures have in common and what tells them apart."""
 
 import numpy as np
-import pytest
 
 from sounds import people
 from sounds.people import Call, Figure
@@ -75,11 +74,6 @@ def test_is_never_a_pure_tone() -> None:
     strongest = hertz[found.argmax()]
     beside = np.abs(hertz - strongest) > 40
     assert found[beside].sum() > 0.4
-
-
-def test_hums_all_vowels_alike() -> None:
-    a, u = (share(people.hummed(MAN, held(each), 1), 1000, 3000) for each in "au")
-    assert a == pytest.approx(u, rel=0.05)
 
 
 def test_makes_the_same_call_from_the_same_seed() -> None:

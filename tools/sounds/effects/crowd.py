@@ -10,7 +10,7 @@ import numpy as np
 from sounds import crowds, people, synth
 from sounds.crowds import Mass, Seat
 from sounds.families import CROWD, Effect
-from sounds.people import Call, Figure, Speaker
+from sounds.people import Call, Figure
 from sounds.synth import Audio, Layer
 
 BAKER = Figure(118, 1.12, rough=0.4)
@@ -96,7 +96,7 @@ SIGHERS = Mass(110, 270, wave=0.35, voices=16)
 BOOERS = Mass(110, 300, wave=0.6)
 
 
-def cheered(seed: int, speaker: Speaker = people.said) -> Audio:
+def cheered(seed: int) -> Audio:
     """The village cheers and claps, and one is late."""
     number = _variant(seed)
     late, seat = LATE[number]
@@ -106,15 +106,15 @@ def cheered(seed: int, speaker: Speaker = people.said) -> Audio:
         [Layer(crowds.hat(seed), 1.95, -9, -0.5)],
     )
     layers = [
-        *crowds.together(people.HOORAY, CHEERING[number], seed, speaker),
+        *crowds.together(people.HOORAY, CHEERING[number], seed),
         *_quieter(crowds.clapping(PAIRS, 0.75, 2.0, seed), -5),
-        *crowds.together(late, [seat], seed + 5, speaker),
+        *crowds.together(late, [seat], seed + 5),
         *details[number],
     ]
     return crowds.gathered(layers, VILLAGE_CHEERS, VILLAGE_ROOM)
 
 
-def grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
+def grumbled(seed: int) -> Audio:
     """The village mumbles into its beard until somebody has had enough."""
     number = _variant(seed)
     random = np.random.default_rng(seed)
@@ -123,7 +123,6 @@ def grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
             people.mumbled(seconds, random),
             Seat(_lower(figure), start, side),
             seed + place,
-            speaker,
         )
         for place, (figure, (start, seconds, side)) in enumerate(
             zip(GRUMBLING[number], TURNS, strict=True)
@@ -134,26 +133,26 @@ def grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
         (people.HUMPH, Seat(TEACHER, 1.78, 0.5)),
         (people.SIGH, Seat(BAKER, 1.55, 0.2, 1)),
     )
-    layers.append(crowds.alone(*last[number], seed, speaker))
+    layers.append(crowds.alone(*last[number], seed))
     return crowds.gathered(layers, VILLAGE_GRUMBLES, VILLAGE_ROOM)
 
 
-def booed(seed: int, speaker: Speaker = people.said) -> Audio:
+def booed(seed: int) -> Audio:
     """The village boos, and what comes after it takes the edge off."""
     number = _variant(seed)
     winks = (
-        crowds.alone(people.OH, Seat(GIRL, 2.3, 0.5, -3), seed, speaker),
+        crowds.alone(people.OH, Seat(GIRL, 2.3, 0.5, -3), seed),
         Layer(people.raspberry(seed), 2.2, -1, -0.5),
-        crowds.alone(_short(people.BOO), Seat(GIRL, 2.2, -0.3, -3), seed, speaker),
+        crowds.alone(_short(people.BOO), Seat(GIRL, 2.2, -0.3, -3), seed),
     )
     layers = [
-        *crowds.together(people.BOO, BOOING[number], seed, speaker),
+        *crowds.together(people.BOO, BOOING[number], seed),
         winks[number],
     ]
     return crowds.gathered(layers, VILLAGE_BOOS, VILLAGE_ROOM)
 
 
-def city_cheered(seed: int, speaker: Speaker = people.said) -> Audio:
+def city_cheered(seed: int) -> Audio:
     """A cheer runs through the square, and applause follows it like rain."""
     number = _variant(seed)
     near = (
@@ -163,20 +162,20 @@ def city_cheered(seed: int, speaker: Speaker = people.said) -> Audio:
     )
     rain = synth.envelope(2.7, (0, 0), (0.45, 0.1), (1.2, 1), (1.9, 0.8), (2.7, 0.1))
     details = (
-        crowds.alone(people.YAY, Seat(GIRL, 2.05, 0.8, -11), seed, speaker),
+        crowds.alone(people.YAY, Seat(GIRL, 2.05, 0.8, -11), seed),
         Layer(crowds.ratchet(seed), 1.5, -15, -0.8),
-        crowds.alone(people.YAY, Seat(BOY, 1.95, -0.8, -11), seed, speaker),
+        crowds.alone(people.YAY, Seat(BOY, 1.95, -0.8, -11), seed),
     )
     layers = [
-        Layer(_many(people.HOORAY, CHEERERS, seed, speaker)),
+        Layer(_many(people.HOORAY, CHEERERS, seed)),
         Layer(crowds.applause(rain, 260, seed), level=-2),
-        *_quieter(crowds.together(people.HOORAY, near[number], seed, speaker), -9),
+        *_quieter(crowds.together(people.HOORAY, near[number], seed), -9),
         details[number],
     ]
     return crowds.gathered(layers, CITY_CHEERS, SQUARE_ROOM)
 
 
-def city_grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
+def city_grumbled(seed: int) -> Audio:
     """The square murmurs, it swells, and then all of them sigh."""
     number = _variant(seed)
 
@@ -184,20 +183,19 @@ def city_grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
         return people.mumbled(random.uniform(1.6, 2.1), random)
 
     swell = synth.envelope(CITY_GRUMBLES, *HEAVES)
-    murmur = crowds.many(murmuring, MURMURERS, seed, speaker)
+    murmur = crowds.many(murmuring, MURMURERS, seed)
     size = min(len(murmur), len(swell))
     murmur = murmur[:size] * swell[:size, None]
     random = np.random.default_rng(seed)
     near = zip(NEAR[number], ((0, 1.5, 0.8), (0.4, 1.1, -0.8)), strict=True)
     layers = [
         Layer(murmur),
-        Layer(_many(people.SIGH, SIGHERS, seed + 1, speaker), 1.45, -3),
+        Layer(_many(people.SIGH, SIGHERS, seed + 1), 1.45, -3),
         *(
             crowds.alone(
                 people.mumbled(seconds, random),
                 Seat(_lower(figure), start, side, -5),
                 seed + place,
-                speaker,
             )
             for place, (figure, (start, seconds, side)) in enumerate(near)
         ),
@@ -205,31 +203,31 @@ def city_grumbled(seed: int, speaker: Speaker = people.said) -> Audio:
     return crowds.gathered(layers, CITY_GRUMBLES, SQUARE_ROOM)
 
 
-def city_booed(seed: int, speaker: Speaker = people.said) -> Audio:
+def city_booed(seed: int) -> Audio:
     """A boo rolls over the square, and one goes on until it notices."""
     number = _variant(seed)
     winks = (
         [
-            crowds.alone(people.BOO, Seat(POSTMAN, 0.95, 0.7, -8), seed, speaker),
-            crowds.alone(people.OH, Seat(POSTMAN, 2.47, 0.7, -8), seed, speaker),
+            crowds.alone(people.BOO, Seat(POSTMAN, 0.95, 0.7, -8), seed),
+            crowds.alone(people.OH, Seat(POSTMAN, 2.47, 0.7, -8), seed),
         ],
         [Layer(people.raspberry(seed), 2.3, -5, -0.7)],
-        [crowds.alone(_short(people.BOO), Seat(GIRL, 2.3, -0.7, -8), seed, speaker)],
+        [crowds.alone(_short(people.BOO), Seat(GIRL, 2.3, -0.7, -8), seed)],
     )
     near = (Seat(BAKER, 0, -0.7), Seat(GRANDMOTHER, 0.33, 0.7, -2))
     layers = [
-        Layer(_many(people.BOO, BOOERS, seed, speaker)),
-        *_quieter(crowds.together(people.BOO, near, seed, speaker), -9),
+        Layer(_many(people.BOO, BOOERS, seed)),
+        *_quieter(crowds.together(people.BOO, near, seed), -9),
         *winks[number],
     ]
     return crowds.gathered(layers, CITY_BOOS, SQUARE_ROOM)
 
 
-def _many(call: Call, mass: Mass, seed: int, speaker: Speaker) -> Audio:
+def _many(call: Call, mass: Mass, seed: int) -> Audio:
     def each(random: np.random.Generator) -> Call:
         return people.own_way(call, random)
 
-    return crowds.many(each, mass, seed, speaker)
+    return crowds.many(each, mass, seed)
 
 
 def _variant(seed: int) -> int:

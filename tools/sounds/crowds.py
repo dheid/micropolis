@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from sounds import bodies, finish, people, synth
-from sounds.people import Call, Figure, Speaker
+from sounds.people import Call, Figure
 from sounds.synth import RATE, Audio, Layer
 
 RISE = 0.003  # seconds, because MP3 would smear a harder start into a click
@@ -42,14 +42,12 @@ class Mass(NamedTuple):
     voices: int = 36
 
 
-def together(
-    call: Call, seats: Sequence[Seat], seed: int, speaker: Speaker
-) -> list[Layer]:
+def together(call: Call, seats: Sequence[Seat], seed: int) -> list[Layer]:
     """All of them make the same call, each in its own way."""
     random = np.random.default_rng(seed)
     return [
         Layer(
-            speaker(seat.figure, people.own_way(call, random), seed + 10 * number),
+            people.said(seat.figure, people.own_way(call, random), seed + 10 * number),
             seat.start,
             seat.level,
             seat.side,
@@ -58,9 +56,9 @@ def together(
     ]
 
 
-def alone(call: Call, seat: Seat, seed: int, speaker: Speaker) -> Layer:
+def alone(call: Call, seat: Seat, seed: int) -> Layer:
     """One of them makes a call, exactly as it is written."""
-    sound = speaker(seat.figure, call, seed)
+    sound = people.said(seat.figure, call, seed)
     return Layer(sound, seat.start, seat.level, seat.side)
 
 
@@ -68,7 +66,6 @@ def many(
     calls: Callable[[np.random.Generator], Call],
     mass: Mass,
     seed: int,
-    speaker: Speaker,
 ) -> Audio:
     """Many voices from the left to the right, with a peak of 1."""
     count = mass.voices
@@ -87,7 +84,7 @@ def many(
         late = 0.6 * (side + 1) / 2 + 0.4 * random.uniform() ** 2
         layers.append(
             Layer(
-                speaker(figure, calls(random), seed + 100 + number),
+                people.said(figure, calls(random), seed + 100 + number),
                 # one of them begins at once
                 mass.wave * late if number else 0,
                 float(random.uniform(FARTHEST, 0)),

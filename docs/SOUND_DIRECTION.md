@@ -150,8 +150,7 @@ comes down last, far away: a brick, a pail or the lid of a pot that spins until 
 
 ## The crowd
 
-The citizens cheer, grumble or boo ([#1496](https://github.com/dheid/micropolis/issues/1496); not yet approved by the
-maintainer). Voices are eerie when they are nearly real, so these are toy figures: small mouths with low voices, hoarse, and
+The citizens cheer, grumble or boo ([#1496](https://github.com/dheid/micropolis/issues/1496)). Voices are eerie when they are nearly real, so these are toy figures: small mouths with low voices, hoarse, and
 never a word.
 
 |  Mood   |                     What tells it apart                      |               The end                |

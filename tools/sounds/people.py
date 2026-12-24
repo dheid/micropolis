@@ -6,7 +6,6 @@ here is a word, and nobody is a copy of another one: each has a pitch, a pace, a
 and a beginning of its own.
 """
 
-from collections.abc import Callable
 from typing import NamedTuple
 
 import numpy as np
@@ -36,9 +35,6 @@ SOFT = 9  # points over which its corners are rounded
 QUAVER_AFTER = 0.25  # seconds, a note begins straight
 DRIFT, SHAKE = 0.012, 0.005  # shares by which no voice holds its pitch
 UNEVEN = 0.08  # share by which a swing of the voice is weaker than the last one
-BUZZ = ((750, 380, 1), (1900, 700, 0.8), (3900, 1500, 0.5))  # Hz, Hz wide, level
-THIN = 900  # Hz, below which a kazoo gives little
-PAPER = 6  # how hard the paper of a kazoo rattles
 
 Points = tuple[tuple[float, float], ...]  # seconds and a value
 
@@ -62,8 +58,6 @@ class Call(NamedTuple):
     breath: Points = ((0, 0.06),)  # level of the air beside the voice
     effort: float = 0  # power of the frequency by which a shout is brighter than a word
 
-
-Speaker = Callable[[Figure, Call, int], Audio]
 
 HOORAY = Call(
     pitch=((0, -4), (0.13, -3), (0.2, -1), (0.33, 6), (0.62, 7), (1.05, 1)),
@@ -166,27 +160,6 @@ def said(figure: Figure, call: Call, seed: int) -> Audio:
 
     spoken = synth.normalized(synth.shaded(source, shaped))
     return np.asarray(spoken * _drawn(call.level, seconds))
-
-
-def hummed(figure: Figure, call: Call, seed: int) -> Audio:
-    """The same gesture through a kazoo: it buzzes, and no mouth is heard."""
-    seconds = call.level[-1][0]
-    level = _drawn(call.level, seconds)
-    tube = _swings(figure, call, seed)
-    # the paper is pressed against its frame in one direction only
-    paper = synth.saturate(tube, PAPER) + 0.8 * np.maximum(tube, 0) ** 3
-    paper += 0.05 * synth.noise(seconds, seed + 1, 1500, 15_000)
-
-    def shaped(frequencies: Audio, _at: Audio) -> Audio:
-        found = np.full(frequencies.shape, FLOOR)
-        for middle, broad, strong in BUZZ:
-            away = (frequencies - middle * figure.size) / broad
-            found += strong / (1 + away**2)
-        thin = np.minimum(frequencies / THIN, 1) ** 1.5
-        return np.asarray(found * thin)
-
-    buzzing = synth.normalized(synth.shaded(paper - paper.mean(), shaped))
-    return np.asarray(buzzing * level)
 
 
 def _swings(figure: Figure, call: Call, seed: int) -> Audio:

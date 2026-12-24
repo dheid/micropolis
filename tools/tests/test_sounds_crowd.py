@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from sounds.crowds import Seat
-from sounds.effects import crowd, drafts
+from sounds.effects import crowd
 from sounds.synth import RATE, Audio
 
 FRAME = RATE // 50
@@ -124,8 +124,3 @@ def test_lets_one_of_the_village_be_late(mood: str, number: int) -> None:
 def test_has_no_unison(cast: tuple[Seat, ...]) -> None:
     pitches = [12 * np.log2(seat.figure.hertz) for seat in cast]
     assert min(abs(one - other) for one, other in combinations(pitches, 2)) > 1.5
-
-
-def test_hums_the_draft_with_kazoos(crowds: dict[str, Audio]) -> None:
-    hummed, said = drafts.booed(1), crowds["boo-small"]
-    assert share(hummed, 1200, 6000) > 3 * share(said, 1200, 6000)
