@@ -68,6 +68,10 @@ And in motion:
 |            ![A forest with swaying trees](website/src/clips/nature.webp)            |    ![Factories with smoke rising from their chimneys](website/src/clips/industry.webp)     |
 |                             *Swaying trees and clouds*                              |                                   *Smoke over industry*                                    |
 
+And if you like an aim, choose goals for your city:
+
+![The dialog with the five goals, three of them checked, and the card in the side panel with the progress of each](docs/images/goals.png)
+
 ## 🎮 Play
 
 Grab the file for your system from the **[latest release](https://github.com/dheid/micropolis/releases/latest)**, or from the
@@ -296,9 +300,6 @@ switches the running city at once, and **Options → Game Mode → Rules…** op
 a full treasury and a comeback after a slump. A check applies at once, the card **Your Goals** in the side panel shows how far
 the city is, and a message tells once when a goal is reached. The city is judged once a year; the goals have no deadline and no
 reward, a goal you uncheck forgets its progress, and while a scenario runs the card stays away.
-
-![The dialog with the five goals, three of them checked, and the card in the side panel with the progress of each](docs/images/goals.png)
-
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
