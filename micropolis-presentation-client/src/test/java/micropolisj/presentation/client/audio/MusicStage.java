@@ -4,14 +4,17 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.audio.MusicListener;
 import micropolisj.foundation.audio.MusicOutput;
 import micropolisj.foundation.timing.FakeScheduler;
+import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.setting.MapLight;
@@ -26,6 +29,9 @@ final class MusicStage {
   private final SteppingClock clock = new SteppingClock();
   private final RecordingMusicOutput output = new RecordingMusicOutput();
   private final BackgroundMusic music;
+
+  /** The disasters that go on in the city. */
+  private final Set<Disaster> dangers = EnumSet.noneOf(Disaster.class);
 
   @Setter private Object city = new Object();
   @Setter private GameMode mode = GameMode.MODERN;
@@ -49,7 +55,7 @@ final class MusicStage {
             scheduler,
             clock,
             new Random(1),
-            () -> new MusicScene(city, mode, cityClass, inhabited, light));
+            () -> new MusicScene(city, mode, cityClass, inhabited, light, dangers::contains));
   }
 
   /** A game whose window does not show yet. */

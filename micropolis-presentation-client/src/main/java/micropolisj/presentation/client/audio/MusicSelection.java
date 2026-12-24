@@ -25,7 +25,7 @@ final class MusicSelection {
   private static final int LARGE_PROGRAM = 4;
 
   /** Between two different pieces: long enough to tell them apart, too short to miss the music. */
-  private static final Duration PAUSE = Duration.ofSeconds(8);
+  static final Duration PAUSE = Duration.ofSeconds(8);
 
   private static final Duration SILENCE_MIN = Duration.ofMinutes(3);
   private static final Duration SILENCE_MAX = Duration.ofMinutes(5);

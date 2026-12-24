@@ -1,10 +1,13 @@
 """The players that every piece with digital sounds needs."""
 
+from pathlib import Path
+
+import mido
 import pytest
 
 import arrange
-from arrange import LEADING, Band, Hit
-from score import Score
+from arrange import LEADING, Band, Drum, Hit
+from score import EXPRESSION, Instrument, Score
 
 
 def song(chords: str) -> Score:
@@ -87,3 +90,40 @@ def test_rolls_a_chord_as_slowly_as_asked() -> None:
     Band(score, {}).chords("piano", 0, [Hit(1, 1, 60)], roll=0.1)
     starts = [round(beat, 2) for _, beat, _, _ in score.written()]
     assert starts == [1, 1.1, 1.2]
+
+
+def test_puts_a_lower_voice_on_a_tone_of_the_chord_below_the_melody() -> None:
+    score = song("C|G Am7")
+    text = "r 1 G4 3|D5 2 E5 2"
+    assert arrange.close_voice(score, 0, text, 1) == "r 1 E4 3|B4 2 C5 2"
+
+
+def test_puts_the_second_voice_below_the_first_one() -> None:
+    assert arrange.close_voice(song("C"), 0, "G4 4", 2) == "D4 4"
+
+
+def test_strikes_a_drum_that_is_tuned_once() -> None:
+    score = song("G|G")
+    arrange.beat(score, "timpani", Drum("A", 1, 2, "G2", 60))
+    assert score.written() == [("timpani", 6, 1.9, 43)]
+
+
+def test_rolls_a_drum_that_is_tuned_louder_and_louder() -> None:
+    score = song("G")
+    arrange.beat(score, "timpani", Drum("A", 0, 0, "G2", 100, roll=2))
+    notes = score.notes("timpani")
+    assert (len(notes), notes[0].velocity < notes[-1].velocity - 40) == (16, True)
+
+
+def test_moves_the_loudness_of_a_part_in_straight_lines(tmp_path: Path) -> None:
+    score = song("G")
+    score.line("strings", 0, "G4 4", 60)
+    arrange.swell(score, "strings", ((0, 40), (0.5, 80)))
+    path = tmp_path / "strings.mid"
+    score.write(path, [Instrument("strings", 49, 100, 64)])
+    levels = [
+        message.value
+        for message in mido.MidiFile(path).tracks[0]
+        if message.type == "control_change" and message.control == EXPRESSION
+    ]
+    assert levels[-5:] == [40, 50, 60, 70, 80]

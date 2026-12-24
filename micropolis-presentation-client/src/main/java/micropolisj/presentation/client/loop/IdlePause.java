@@ -37,6 +37,12 @@ public final class IdlePause {
    */
   @Setter private BiConsumer<Boolean, Boolean> pauseListener = (paused, outOfSight) -> {};
 
+  /**
+   * Is told with every update whether the simulation is halted, by the speed or because nobody
+   * watches.
+   */
+  @Setter private Consumer<Boolean> haltListener = halted -> {};
+
   public void setMinimized(boolean minimized) {
     this.minimized = minimized;
     update();
@@ -77,8 +83,7 @@ public final class IdlePause {
   /** Applies a changed speed or option. */
   public void update() {
     boolean outOfSight = isOutOfSight();
-    boolean suspended =
-        (pauseInBackground.getAsBoolean() || savingBattery) && (outOfSight || !inForeground);
+    boolean suspended = isSuspended();
     if (suspended) {
       simulation.suspend();
     } else {
@@ -86,8 +91,13 @@ public final class IdlePause {
     }
     shown.accept(speed.get(), suspended);
     pauseListener.accept(speed.get() == Speed.PAUSED, suspended && outOfSight);
+    haltListener.accept(suspended || speed.get() == Speed.PAUSED);
     watching.accept(!suspended && speed.get() != Speed.PAUSED, !outOfSight);
     blinking.accept(!suspended && !outOfSight && !savingBattery && speed.get() != Speed.PAUSED);
+  }
+
+  private boolean isSuspended() {
+    return (pauseInBackground.getAsBoolean() || savingBattery) && !isWatched();
   }
 
   private boolean isOutOfSight() {

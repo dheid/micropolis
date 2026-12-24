@@ -137,7 +137,9 @@ def test_repeats_a_first_lead_at_most_three_times() -> None:
 
 @pytest.mark.parametrize(("player", "most"), sorted(MOST.items()))
 def test_does_not_use_a_player_by_default(player: str, most: int) -> None:
-    assert sum(player in piece.players for piece in PIECES.values()) <= most
+    # a disaster piece uses strings and piano for their hard attack, not by default
+    pieces = [piece for name, piece in PIECES.items() if "disaster" not in name]
+    assert sum(player in piece.players for piece in pieces) <= most
 
 
 def test_neighbours_share_few_players(pair: tuple[Piece, Piece]) -> None:

@@ -16,19 +16,25 @@ import micropolisj.presentation.client.setting.MapLight;
  * once.
  *
  * @param city tells the city played from the next one
+ * @param danger whether a disaster goes on there
  */
 public record MusicScene(
-    Object city, GameMode mode, int cityClass, boolean inhabited, MapLight light) {
+    Object city, GameMode mode, int cityClass, boolean inhabited, MapLight light, Danger danger) {
 
   /** The scene of a city with the effects that the map shows. */
   public static MusicScene showing(
-      EvaluationView evaluation, CitySettings settings, int population, GameOptions shown) {
+      EvaluationView evaluation,
+      CitySettings settings,
+      int population,
+      GameOptions shown,
+      Danger danger) {
     return new MusicScene(
         evaluation,
         settings.getOptions().mode(),
         evaluation.getCityClass(),
         population > 0,
-        MapLight.chosenIn(shown));
+        MapLight.chosenIn(shown),
+        danger);
   }
 
   MusicSituation situationAt(Clock clock) {

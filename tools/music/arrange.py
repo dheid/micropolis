@@ -5,7 +5,20 @@ import itertools
 from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
-from score import BEATS, DRUM, Harmony, Score, Stroke, closest, lowest, steps
+from score import (
+    BEATS,
+    DRUM,
+    EXPRESSION,
+    SHARP_NAMES,
+    Harmony,
+    Score,
+    Stroke,
+    closest,
+    lowest,
+    melody,
+    pitch,
+    steps,
+)
 
 LEADING = -1  # instead of a step of the bass: the note that leads to the next chord
 FOUR_TONES = 4
@@ -14,10 +27,18 @@ WIDEST_VOICING = 15  # semitones
 RUBS = (1, 13)  # semitones between two voices of a chord
 ROLL = 0.006  # beats between the notes of a struck chord
 SHORT = 0.24  # beats that a note of the gears is held
+CLOSEST = 3  # semitones from a melody to the voice below it at least
+APART = 2  # semitones between two lower voices at least
 ACCENTS = (80, 60, 68, 64)  # velocities of the sixteenths of a beat
+ROLL_STEP = 0.125  # beats between two strokes of a roll
+SOFTEST = 0.35  # of its velocity, where a roll begins
+RINGS = 1.9  # beats that a single stroke of a tuned drum rings
+SWELL_STEP = 0.5  # beats between two changes of the loudness
 
 # section: part: patterns as in score.steps() for bars that come in turn
 Patterns = Mapping[str, Mapping[str, Sequence[str]]]
+# (bar, expression from 0 to 127), with straight lines between
+Points = Sequence[tuple[float, float]]
 # section, bar of the section: what differs from the pattern
 Fills = Mapping[tuple[str, int], Mapping[str, str]]
 
@@ -28,6 +49,28 @@ class Hit(NamedTuple):
     beat: float
     length: float  # beats
     velocity: float
+
+
+class Drum(NamedTuple):
+    """A stroke of a tuned drum, the timpani, or a roll that swells."""
+
+    section: str
+    bar: int  # of the section
+    beat: float
+    note: str
+    velocity: float
+    roll: float = 0  # beats
+
+
+class Motor(NamedTuple):
+    """A part that runs through a piece in figures of semitones, see motors()."""
+
+    bottom: int  # the lowest note a root may have, or the key of a drum
+    stack: tuple[int, ...] = (0,)  # semitones of the notes struck together
+    soft: float = 78  # velocities
+    hard: float = 108
+    held: float = 0.8  # of its length a stroke is held
+    drum: bool = False  # does not follow the root
 
 
 class Chord(NamedTuple):
@@ -142,6 +185,33 @@ def voicing(
     return closest(chosen, needed, last, bottom + RANGE // 2, penalty)
 
 
+def close_voice(score: Score, first: int, text: str, voice: int) -> str:
+    """A lower voice of a section: tones of the chord right below the melody.
+
+    The first voice is the one next to the melody.
+    """
+    bars: list[list[str]] = [[] for _ in text.replace("\n", "|").split("|")]
+    for number, at, name, length in melody(text):
+        sung = name
+        if name != "r":
+            tones = _tones(score, first + number, at)
+            below = pitch(name) - CLOSEST
+            for _ in range(voice):
+                while below % 12 not in tones:
+                    below -= 1
+                found = below
+                below -= APART
+            sung = SHARP_NAMES[found % 12] + str(found // 12 - 1)
+        bars[number].append(f"{sung} {length:g}")
+    return "|".join(" ".join(bar) for bar in bars)
+
+
+def _tones(score: Score, bar: int, beat: float) -> list[int]:
+    """The chord that sounds at a beat of a bar."""
+    chords = score.chords(bar)
+    return next(tones for _, tones, start, held in chords if beat < start + held)
+
+
 def drums(
     score: Score,
     patterns: Patterns,
@@ -161,3 +231,69 @@ def drums(
         }
         for part, pattern in (played | dict(fills.get((section, number), {}))).items():
             steps(score, part, bar, pattern, (keys or {}).get(part, DRUM))
+
+
+def motors(
+    score: Score, players: Mapping[str, Motor], patterns: Patterns, fills: Fills
+) -> None:
+    """Every bar of the parts that repeat a figure on the root of the bar.
+
+    The cells of a pattern divide its bar evenly, so 16 are sixteenths and 12 triplets.
+    A cell is a rest or the semitones above the root, with ! for an accent and with :3
+    for a stroke as long as three cells: "0! . 6:3 . ."
+    """
+    for bar in range(len(score.bars)):
+        section = score.section(bar)
+        number = bar - score.sections[section]
+        played = {
+            part: bars[number % len(bars)]
+            for part, bars in patterns.get(section, {}).items()
+        }
+        played |= fills.get((section, number), {})
+        for part, pattern in played.items():
+            _run(score, part, players[part], bar, pattern.split())
+
+
+def _run(score: Score, part: str, motor: Motor, bar: int, cells: Sequence[str]) -> None:
+    """One bar of a motor."""
+    root = motor.bottom
+    if not motor.drum:
+        root = lowest(score.chords(bar)[0][0], motor.bottom)
+    for number, cell in enumerate(cells):
+        if cell == ".":
+            continue
+        figure, _, length = cell.partition(":")
+        width = BEATS / len(cells)
+        held = int(length or 1) * width * motor.held
+        velocity = motor.hard if figure.endswith("!") else motor.soft
+        for above in motor.stack:
+            note = root + int(figure.rstrip("!")) + above
+            stroke = Stroke(bar * BEATS + number * width, held, note, velocity)
+            score.note(part, stroke, 0.002)
+
+
+def beat(score: Score, part: str, drum: Drum) -> None:
+    """Strikes a tuned drum once or rolls it."""
+    first = (score.sections[drum.section] + drum.bar) * BEATS + drum.beat
+    strokes = max(1, round(drum.roll / ROLL_STEP))
+    for number in range(strokes):
+        swelling = SOFTEST + (1 - SOFTEST) * number / strokes if drum.roll else 1
+        stroke = Stroke(
+            first + number * ROLL_STEP,
+            2 * ROLL_STEP if drum.roll else RINGS,
+            pitch(drum.note),
+            drum.velocity * swelling,
+        )
+        score.note(part, stroke, 0.004)
+
+
+def swell(score: Score, part: str, points: Points) -> None:
+    """Moves the loudness of a part along straight lines between (bar, expression)."""
+    for (start, low), (end, high) in itertools.pairwise(points):
+        moves = max(1, round((end - start) * BEATS / SWELL_STEP))
+        for number in range(moves):
+            bar = start + (end - start) * number / moves
+            level = low + (high - low) * number / moves
+            score.control(part, score.seconds(bar * BEATS), EXPRESSION, level)
+    bar, level = points[-1]
+    score.control(part, score.seconds(bar * BEATS), EXPRESSION, level)

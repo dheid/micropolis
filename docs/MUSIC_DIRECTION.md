@@ -10,9 +10,11 @@ clever, with a wink, a melody one remembers and nothing that disturbs hours of t
 
 **What was heard and what was not.** The maintainer approved every piece that the tables call approved, the soundfont and the
 leitmotif with its disguises by ear, and chose the genres of these pieces from sketches, after three pieces in a row had the same
-genre and nearly the same instruments. The genres of the other pieces are plans. Keys, tempos, players, ideas and limits come
-from measuring and from reasoning; the approval of each piece and the playtest
-([#1485](https://github.com/dheid/micropolis/issues/1485)) correct them.
+genre and nearly the same instruments. The pieces marked `accepted unheard` were accepted by the maintainer on 2026-12-24
+before hearing them, and nobody has judged them by ear: their notes were reviewed and their sound was only measured.
+Four of them were rejected when the maintainer heard them on the same day and were composed anew. The new ones are approved by ear.
+Keys, tempos, players, ideas and limits come from measuring and from reasoning too. The playtest
+([#1485](https://github.com/dheid/micropolis/issues/1485)) decides about these pieces and corrects the rest.
 
 ## Character
 
@@ -32,7 +34,7 @@ from measuring and from reasoning; the approval of each piece and the playtest
 - **Calm does not mean sleepy.** An earlier draft was rejected as too slow and too boring. A day piece has a groove, a
   melody one can hum after the second time, and something new every 8 bars.
 - The mood is that of a classic city simulation on a computer: curious, a bit technical, optimistic. Thoughtful chords
-  are a colour, not the tone of a day piece. Never childish, hectic or grand.
+  are a colour, not the tone of a day piece. Never childish, hectic or grand, except when [disaster](#the-music-of-the-disasters) strikes.
 - Models are for the mood, never for notes: no melody, chord sequence, arrangement or title is copied.
 - Each piece is a composition of its own with a development, not a background pattern. Its **idea** in the
   [table](#the-pieces) is what distinguishes it; a listener should be able to guess it.
@@ -132,14 +134,15 @@ The disguises, approved by the maintainer by ear on 2026-12-23.
 ## Keys and transitions
 
 A piece is not faded at its end. The next one follows after a short pause ([MUSIC.md](MUSIC.md)), but both are heard at
-once when a game begins during the start music or the player changes the music, so all pieces meet in one harmony:
+once when a game begins during the start music, the player changes the music or a disaster strikes, so all pieces meet in
+one harmony:
 
 - **The first 8 and the last 8 seconds use only the notes G A B D E.** No two of them are a semitone or a tritone apart, so
   any ending agrees with any beginning. (*Metropolis by night* adds the ninth F# of its first chord.)
 - The start music begins when nothing else plays, so only its end follows these rules. When a game begins earlier, it fades
   out within 4 seconds wherever it is, while the city's piece fades in over 8.
-- In these seconds there are no drums and no note below G2, so that two basses do not blur. In a disaster piece the drums
-  may begin after 4 seconds, because the playing piece has faded out by then.
+- In these seconds there are no drums and no note below G2, so that two basses do not blur. The disaster pieces
+  have [another beginning](#the-music-of-the-disasters).
 - **Home keys** are only G major, E minor, D major and A minor, because their tonic chord can be played with these notes:
   G as G B D, E minor as E G B D, D as D A B E without its third, A minor as A E G D without its third.
 - Between the two ends a piece is free. Its middle part goes to the second key of the table, which gives it a colour of its
@@ -153,7 +156,8 @@ approval of a piece (maintainer decision of 2026-12-23); `transition.py` is ther
 
 These rules hold for the [table of the pieces](#the-pieces). Neighbours are pieces that can follow each other: the next time
 of day, the next class, two pieces of the same class and time, the next season and its night. The approved pieces count,
-but are not changed for a rule.
+but are not changed for a rule. The limits of the players (from strings and piano down) do not count the disaster pieces, which
+take what has a hard attack.
 
 |                                            Rule                                             | Limit |
 |---------------------------------------------------------------------------------------------|-------|
@@ -196,8 +200,7 @@ disaster piece 2 to 3 (`SECONDS = (120, 180)`).
   heard through at once needs a surprise.
 - A genre may bring a form of its own, such as rounds of a loop or a riff with answers.
 - The start music has a form of its own ([the start music](#the-start-music)).
-- A disaster piece has a beginning of 4 bars, a theme of 32, a middle part and a last theme, and at least 8 bars of relief
-  in G major.
+- A disaster piece follows [its own form](#the-music-of-the-disasters).
 
 **Solos.** The table names them; dawn and night have none (*Metropolis by night* excepted). A solo is written out for its piece and never reused: syncopation, approach notes, phrases
 of different length, and a rest of at least one beat in every second phrase of two bars. Day and dusk of a class have
@@ -250,41 +253,63 @@ key), and keep the rules of [Variety](#variety); check this when a row changes.
 | `city-night`       | hip-hop: trip-hop              | D major → B minor  | 78, 88    | electric piano, cello, choir, synth bass, dusty kit; swing 0.1                            | electric piano, cello              | none               | 8, 2, 6  | approved: lit windows go out one after another: each round loses a sound                                                      |
 | `metropolis-day`   | motorik: orchestral motorik    | A minor → F major  | 116, 128  | horn, digital lead, brass, piano, finger bass, electronic kit; swing 0                    | horn, digital lead                 | digital lead, 16   | 3, 1, 2  | approved: an elevator between high floors: one phrase returns a third higher on every floor, over a beat that never stops     |
 
-**After the playtest**:
+**After the first release**, composed before the playtest that decides about them:
 
-|         Piece         |                Genre                |             Key              | BPM, bars |                                      Players                                       |               Leads               |        Solo        |  Motif  |                                    Idea                                     |
-|-----------------------|-------------------------------------|------------------------------|-----------|------------------------------------------------------------------------------------|-----------------------------------|--------------------|---------|-----------------------------------------------------------------------------|
-| `village-dawn`        | ambient: organ prelude              | D major → G major            | 80, 88    | drawbar organ, horn, hum                                                           | drawbar organ, horn               | none               | 5, 2    | the machines are still cold: the organ opens one stop after the other       |
-| `village-dusk`        | dub                                 | D major → B minor            | 72, 80    | trombone, percussive organ, finger bass, drum kit; swing 0.08                      | trombone, percussive organ        | none               | 2, 6    | the working day winds down: every sound leaves its echo behind              |
-| `town-dawn`           | minimal: choral minimalism          | A minor → C major            | 84, 92    | choir, marimba, cello                                                              | choir, cello                      | none               | 5, 4    | shutters go up: short syllables that become a chord                         |
-| `town-dusk`           | synthwave                           | G major → E minor            | 94, 104   | digital lead, pluck, pad, synth bass, electronic kit; swing 0                      | digital lead, pluck               | digital lead, 16   | 1, 6    | neon signs flicker on in thirds                                             |
-| `city-dawn`           | chamber: two pianos                 | E minor → C major            | 90, 100   | piano, second piano, contrabass                                                    | piano, second piano               | none               | 8, 5    | the first train from far away: a pattern that comes nearer                  |
-| `city-dusk`           | dance: deep house                   | A minor → F major            | 116, 132  | vibraphone, percussive organ, strings, synth bass, drum machine; swing 0.05        | vibraphone, percussive organ      | vibraphone, 16     | 2, 4, 6 | headlights in a long row: a bass that never stops, chords that float        |
-| `capital-dawn`        | orchestral: impressionist orchestra | G major → C major            | 86, 96    | horn, slow strings, celesta, bassoon                                               | horn, celesta                     | none               | 2, 5    | fog over the squares, a call and its late answer                            |
-| `capital-day`         | brass band: street parade           | D major → B♭ major           | 100, 112  | trombone, brass, baritone saxophone, tuba, marching drums; swing 0.08              | trombone, brass                   | trombone, 16       | 1, 3, 2 | an opening ceremony with a wink: the brass band meets the machine hall      |
-| `capital-dusk`        | swing: big band swing               | G major → E♭ major           | 120, 132  | piano, brass, tenor saxophone, acoustic bass, jazz kit; swing 0.14                 | piano, brass                      | piano, 16          | 2, 6    | after the office: the hall is full and nobody goes home                     |
-| `capital-night`       | tango: chamber tango                | A minor → C major            | 64, 72    | cello, piano, strings, contrabass                                                  | cello, piano                      | none               | 8, 2    | empty avenues: a slow tango of two street sweepers                          |
-| `metropolis-dawn`     | ambient: bell ambient               | D major → G major            | 92, 104   | bell, pluck, pad                                                                   | bell, pluck                       | none               | 5, 8    | the towers catch the light from the top down: lines that fall               |
-| `metropolis-dusk`     | hip-hop: boom bap                   | D major → B minor            | 84, 96    | muted trumpet, vibraphone, fretless bass, dusty kit; swing 0.12                    | muted trumpet, vibraphone         | vibraphone, 16     | 3, 6    | skyline in silhouette: the melody leaves room for the bass                  |
-| `megalopolis-dawn`    | orchestral: choir and orchestra     | A minor → C major            | 98, 108   | choir, slow strings, horn, timpani                                                 | choir, horn                       | none               | 5, 2    | a grid that wakes up: rows of notes that light up in turn                   |
-| `megalopolis-day`     | breakbeat: orchestral breakbeat     | G major → B♭ major           | 112, 128  | strings, digital lead, trombone, marimba, xylophone, synth bass, drum kit; swing 0 | strings, digital lead             | marimba, 16        | 5, 3, 4 | everything runs at once: gears of 3, 4 and 5 sixteenths meet every few bars |
-| `megalopolis-dusk`    | afrobeat                            | E minor → C major            | 102, 116  | baritone saxophone, drawbar organ, brass, finger bass, hand percussion; swing 0.03 | baritone saxophone, drawbar organ | organ, 16          | 1, 6    | the great wheel slows down: each part drops a gear                          |
-| `megalopolis-night`   | electronica: IDM                    | D major → B minor            | 88, 100   | glass, voice, hum, synth bass, drum machine                                        | glass, voice                      | none               | 8, 6    | data lines under the streets: two patterns at different speeds              |
-| `season-spring`       | latin: Latin jazz                   | G major → D major            | 100, 112  | marimba, piano, acoustic bass, hand percussion; swing 0                            | marimba, piano                    | piano, 16          | 4, 5    | melt water in the pipes: runs that grow by one note each time               |
-| `season-summer`       | soul: Philadelphia soul             | D major → F major            | 108, 120  | vibraphone, strings, electric piano, finger bass, drum kit; swing 0.02             | vibraphone, strings               | electric piano, 16 | 3, 1    | open windows, fans turning: long lines over a light groove in four          |
-| `season-autumn`       | gospel: gospel blues                | A minor → F major            | 90, 100   | drawbar organ, piano, tenor saxophone, acoustic bass, brushes; swing 0.16          | drawbar organ, tenor saxophone    | piano, 16          | 2, 6    | leaves on the rails: a bass in falling steps                                |
-| `season-winter`       | electronica: glitch                 | E minor → G major            | 84, 96    | celesta, FM piano, hum, drum machine; swing 0                                      | celesta, FM piano                 | none               | 5, 8    | frost on the cables: high, dry notes with much air between                  |
-| `season-spring-night` | minimal: mallets and voices         | as by day                    | 80, 88    | xylophone, vibraphone, choir                                                       | vibraphone, choir                 | none               | 5, 6    | drops, now and then                                                         |
-| `season-summer-night` | latin: slow bossa nova              | as by day                    | 86, 96    | electric piano, muted trumpet, fretless bass, hand percussion; swing 0             | electric piano, muted trumpet     | none               | 8, 2    | a fan on the lowest speed                                                   |
-| `season-autumn-night` | chamber: cello and piano            | as by day                    | 78, 88    | cello, piano                                                                       | cello, piano                      | none               | 6, 2    | rain that has almost stopped                                                |
-| `season-winter-night` | ambient: choir alone                | as by day                    | 72, 80    | choir, slow strings, hum                                                           | choir, slow strings               | none               | 8, 5    | snow makes the city quiet, only the hum is left                             |
-| `disaster-fire`       | thriller: string thriller           | E minor → G major at the end | 120, 72   | trombone, tremolo strings, piano, contrabass, timpani; swing 0                     | trombone, tremolo strings         | none               | 7       | a sequence that catches from part to part                                   |
-| `disaster-nature`     | tone poem: low brass tone poem      | A minor → G major at the end | 88, 52    | horn, tuba, slow strings, timpani; swing 0                                         | horn, tuba                        | none               | 7       | weight without a beat: long low swells                                      |
-| `disaster-monster`    | monster march: mambo march          | G minor → G major at the end | 112, 64   | baritone saxophone, brass, tuba, marching drums, hand percussion; swing 0.1        | baritone saxophone, brass         | none               | 7       | heavy steps with a grin: a march with one beat too many                     |
+|         Piece         |                Genre                |             Key              | BPM, bars |                                                 Players                                                  |               Leads               |        Solo        |  Motif  |                                    Idea                                     |
+|-----------------------|-------------------------------------|------------------------------|-----------|----------------------------------------------------------------------------------------------------------|-----------------------------------|--------------------|---------|-----------------------------------------------------------------------------|
+| `village-dawn`        | ambient: organ prelude              | D major → G major            | 80, 88    | drawbar organ, horn, hum                                                                                 | drawbar organ, horn               | none               | 5, 2    | accepted unheard: the machines are cold, the organ opens stop by stop       |
+| `village-dusk`        | dub                                 | D major → B minor            | 72, 80    | trombone, percussive organ, finger bass, drum kit; swing 0.08                                            | trombone, percussive organ        | none               | 2, 6    | accepted unheard: the day winds down, every sound leaves an echo            |
+| `town-dawn`           | minimal: choral minimalism          | A minor → C major            | 84, 92    | choir, marimba, cello                                                                                    | choir, cello                      | none               | 5, 4    | accepted unheard: shutters go up: short syllables that become a chord       |
+| `town-dusk`           | synthwave                           | G major → E minor            | 94, 104   | digital lead, pluck, pad, synth bass, electronic kit; swing 0                                            | digital lead, pluck               | digital lead, 16   | 1, 6    | accepted unheard: neon signs flicker on in thirds                           |
+| `city-dawn`           | chamber: two pianos                 | E minor → C major            | 90, 100   | piano, second piano, contrabass                                                                          | piano, second piano               | none               | 8, 5    | accepted unheard: the first train: a pattern that comes nearer              |
+| `city-dusk`           | dance: deep house                   | A minor → F major            | 116, 132  | vibraphone, percussive organ, strings, synth bass, drum machine; swing 0.05                              | vibraphone, percussive organ      | vibraphone, 16     | 2, 4, 6 | accepted unheard: headlights in a row: a bass that never stops              |
+| `capital-dawn`        | orchestral: impressionist orchestra | G major → C major            | 86, 96    | horn, slow strings, celesta, bassoon                                                                     | horn, celesta                     | none               | 2, 5    | accepted unheard: fog on the squares, a call and its late answer            |
+| `capital-day`         | brass band: street parade           | D major → B♭ major           | 100, 112  | trombone, brass, baritone saxophone, tuba, marching drums; swing 0.08                                    | trombone, brass                   | trombone, 16       | 1, 3, 2 | accepted unheard: a brass band opens a machine hall with a wink             |
+| `capital-dusk`        | swing: big band swing               | G major → E♭ major           | 120, 132  | piano, brass, tenor saxophone, acoustic bass, jazz kit; swing 0.14                                       | piano, brass                      | piano, 16          | 2, 6    | accepted unheard: the office is over and nobody goes home                   |
+| `capital-night`       | tango: chamber tango                | A minor → C major            | 64, 72    | cello, piano, strings, contrabass                                                                        | cello, piano                      | none               | 8, 2    | accepted unheard: a slow tango of two street sweepers                       |
+| `metropolis-dawn`     | ambient: bell ambient               | D major → G major            | 92, 104   | bell, pluck, pad                                                                                         | bell, pluck                       | none               | 5, 8    | accepted unheard: the towers catch the light from the top: falling lines    |
+| `metropolis-dusk`     | hip-hop: boom bap                   | D major → B minor            | 84, 96    | muted trumpet, vibraphone, fretless bass, dusty kit; swing 0.12                                          | muted trumpet, vibraphone         | vibraphone, 16     | 3, 6    | accepted unheard: skyline in silhouette: the melody leaves the bass room    |
+| `megalopolis-dawn`    | orchestral: choir and orchestra     | A minor → C major            | 98, 108   | choir, slow strings, horn, timpani                                                                       | choir, horn                       | none               | 5, 2    | accepted unheard: a grid that wakes up: lamps that light up in turn         |
+| `megalopolis-day`     | breakbeat: orchestral breakbeat     | G major → B♭ major           | 112, 128  | strings, digital lead, trombone, marimba, xylophone, synth bass, drum kit; swing 0                       | strings, digital lead             | marimba, 16        | 5, 3, 4 | accepted unheard: everything runs at once: gears with 3, 4 and 5 sixteenths |
+| `megalopolis-dusk`    | afrobeat                            | E minor → C major            | 102, 116  | baritone saxophone, drawbar organ, brass, finger bass, hand percussion; swing 0.03                       | baritone saxophone, drawbar organ | organ, 16          | 1, 6    | accepted unheard: the great wheel slows down gear by gear                   |
+| `megalopolis-night`   | soul: quiet storm                   | D major → F major            | 76, 84    | alto saxophone, electric piano, strings, fretless bass, brushes; swing 0.06                              | alto saxophone, electric piano    | none               | 8, 2, 6 | approved: the last way home: lines that begin high and sink                 |
+| `season-spring`       | latin: Latin jazz                   | G major → D major            | 100, 112  | marimba, piano, acoustic bass, hand percussion; swing 0                                                  | marimba, piano                    | piano, 16          | 4, 5    | accepted unheard: melt water in the pipes: runs that grow by one note       |
+| `season-summer`       | soul: Philadelphia soul             | D major → F major            | 108, 120  | vibraphone, strings, electric piano, finger bass, drum kit; swing 0.02                                   | vibraphone, strings               | electric piano, 16 | 3, 1    | accepted unheard: open windows, fans turning: long lines in four            |
+| `season-autumn`       | gospel: gospel blues                | A minor → F major            | 90, 100   | drawbar organ, piano, tenor saxophone, acoustic bass, brushes; swing 0.16                                | drawbar organ, tenor saxophone    | piano, 16          | 2, 6    | accepted unheard: leaves on the rails: a bass in falling steps              |
+| `season-winter`       | electronica: glitch                 | E minor → G major            | 84, 96    | celesta, FM piano, hum, drum machine; swing 0                                                            | celesta, FM piano                 | none               | 5, 8    | accepted unheard: frost on the cables: high, dry notes with much air        |
+| `season-spring-night` | minimal: mallets and voices         | as by day                    | 80, 88    | xylophone, vibraphone, choir                                                                             | vibraphone, choir                 | none               | 5, 6    | accepted unheard: drops, now and then, the leak comes nearer                |
+| `season-summer-night` | latin: slow bossa nova              | as by day                    | 86, 96    | electric piano, muted trumpet, fretless bass, hand percussion; swing 0                                   | electric piano, muted trumpet     | none               | 8, 2    | accepted unheard: a fan on the lowest speed, six sixteenths a step          |
+| `season-autumn-night` | chamber: cello and piano            | as by day                    | 78, 88    | cello, piano                                                                                             | cello, piano                      | none               | 6, 2    | accepted unheard: rain that has almost stopped                              |
+| `season-winter-night` | ambient: choir alone                | as by day                    | 72, 80    | choir, slow strings, hum                                                                                 | choir, slow strings               | none               | 8, 5    | accepted unheard: snow makes the city quiet, only the hum is left           |
+| `disaster-fire`       | thriller: action thriller           | E minor → G major at the end | 156, 84   | brass, trombone, tremolo strings, synth strings, piano, synth bass, taiko drums, electronic kit; swing 0 | brass, trombone                   | none               | 7       | approved: a burning fuse: sixteenths that never stop and never resolve      |
+| `disaster-nature`     | tone poem: orchestral storm         | A minor → G major at the end | 144, 84   | trombone, horn, tuba, brass, synth strings, piano, timpani, taiko drums; swing 0                         | trombone, horn                    | none               | 7       | approved: a storm at full gallop: triplets under a wind of semitones        |
+| `disaster-monster`    | monster march: trampling            | G minor → G major at the end | 150, 76   | baritone saxophone, trombone, brass, tuba, synth strings, piano, taiko drums; swing 0                    | baritone saxophone, brass         | none               | 7       | approved: one harsh chord whose accents never fall where one waits for them |
 
-A night piece of a season uses the melodies, keys and swing of its day piece in a new arrangement. A disaster piece cuts into
-a playing one, so it begins with the notes G and D or E and B alone. Its limits for 1 to 4 kHz are half as high, and it has
-no relays, steam or bells, because warnings matter most then.
+A night piece of a season uses the melodies, keys and swing of its day piece in a new arrangement.
+
+The disaster pieces have [rules of their own](#the-music-of-the-disasters).
+
+## The music of the disasters
+
+**A disaster piece puts the player under tension** (maintainer decision of 2026-12-24). The first three, a string thriller, a
+slow tone poem and a mambo with a wink, were rejected because they sounded neither like a catastrophe nor alarming, and were
+much too slow. So these rules replace those for calm and cheerful pieces:
+
+- **At once**: most disasters are heard for less than a minute, so the full force is there after about 6 seconds and stays.
+  The first 3 seconds have only the notes G and D, E and B or A and E, already in quick notes, because the playing piece fades
+  out under them; the limit for the first 8 seconds does not hold.
+- **Quick**: 140 beats per minute or more, with a figure in sixteenths or triplets that runs through the piece, even through its
+  quiet passage. About 8 attacks a second were measured, the rejected pieces had 0.4 to 7.
+- **Unresolved**: semitones and tritones above a low root, tunes that never arrive, whole passages that climb by a semitone in
+  each bar, and accents that do not fall on the beat (`Motor` in [`arrange.py`](../tools/music/arrange.py)).
+- **With bite**: brass struck at a velocity of 100 or more, sounds with a hard attack (taiko, low piano, `Timbre` instead of
+  the bowed strings, which need 0.1 seconds to speak), filters open to 6 kHz and above. For 1 to 4 kHz the same limits hold as
+  for the other pieces. The loudness stays at −17 LUFS, so that warnings and sound effects are heard above it.
+- **One passage of 8 bars holds its breath**, with a heartbeat and strings that creep closer, and the return is the hardest
+  stroke of the piece.
+- **Relief is short**: 4 bars at the end in G major, because the piece usually fades out when the danger is over.
+- **Still no siren, scream or alarm sound**, relay, steam or bell, because the player could take it for a warning of the game.
+- Each of the three frightens in its own way: the fire hurries, the storm gallops and whirls, the monster stamps.
 
 ## The start music
 
@@ -343,17 +368,17 @@ at the velocity 64 and the volume 100, the digital one with the same phrase. The
 | Fretless bass      | 35      | E2–E3    | +7.5       | 0 %     | 0.0 %       | metropolis at dusk, megalopolis                                                         |
 | Cello              | 42      | E3–E4    | +4.1       | 16 %    | 0.2 %       | autumn                                                                                  |
 | Timpani            | 47      | E2–E3    | −3.6       | 1 %     | 0.0 %       | disasters                                                                               |
-| Fast strings       | 48      | E4–E5    | +4.8       | 28 %    | 0.3 %       | city, capital, megalopolis, seasons, disasters; chords below C5                         |
+| Fast strings       | 48      | E4–E5    | +4.8       | 28 %    | 0.3 %       | city, capital, megalopolis, seasons; chords below C5                                    |
 | Choir (oohs)       | 53      | E4–E5    | +5.6       | 5 %     | 0.1 %       | megalopolis                                                                             |
 | Trumpet            | 56      | E3–E4    | +0.9       | 46 %    | 0.0 %       | capital; below E5                                                                       |
 | Trombone           | 57      | E3–E4    | +8.1       | 10 %    | 0.0 %       | capital, disasters; the warm brass lead                                                 |
-| Tuba               | 58      | E2–E3    | +6.9       | 0 %     | 0.0 %       | disasters                                                                               |
+| Tuba               | 58      | E2–E3    | +6.9       | 0 %     | 0.0 %       | capital, disasters                                                                      |
 | Muted trumpet      | 59      | E4–E5    | +2.9       | 19 %    | 0.8 %       | metropolis at dusk; never above the velocity 64                                         |
 | French horn        | 60      | E3–E4    | +5.8       | 1 %     | 0.0 %       | capital, megalopolis, disasters                                                         |
 | Brass              | 61      | E4–E5    | +3.7       | 43 %    | 0.1 %       | short, soft answers                                                                     |
 | Soprano saxophone  | 64      | E4–E5    | +5.5       | 47 %    | 0.0 %       | megalopolis, solo only                                                                  |
 | Alto saxophone     | 65      | E4–E5    | +6.4       | 26 %    | 0.0 %       | metropolis                                                                              |
-| Tenor saxophone    | 66      | E3–E4    | +5.5       | 24 %    | 0.0 %       | capital, disasters; an octave higher it has 61 % at 1–4 kHz                             |
+| Tenor saxophone    | 66      | E3–E4    | +5.5       | 24 %    | 0.0 %       | capital, autumn; an octave higher it has 61 % at 1–4 kHz                                |
 
 - **The vibraphone, trumpets, brass and saxophones turn sharper when struck harder than 64**: the muted trumpet goes from
   0.8 % above 4 kHz at 64 to 3 % at 72 and 20 % at 90. Write their lines with a velocity of about 55, because `Score.line()`

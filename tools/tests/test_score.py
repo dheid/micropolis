@@ -17,6 +17,11 @@ def test_names_the_bass_and_the_tones_of_a_chord() -> None:
     assert score.chord("D/F#") == (6, [2, 6, 9, 4])
 
 
+@pytest.mark.parametrize(("name", "tones"), [("Em", [4, 7, 11]), ("D#dim", [3, 6, 9])])
+def test_knows_plain_dark_chords(name: str, tones: list[int]) -> None:
+    assert score.chord(name)[1] == tones
+
+
 def test_rejects_a_melody_with_a_missing_beat() -> None:
     with pytest.raises(ValueError, match="bar 2"):
         list(score.melody("G4 4|G4 3"))
@@ -48,6 +53,16 @@ def test_sorts_sounding_notes_from_low_to_high_and_leaves_parts_out() -> None:
     for part, note in (("flute", "G4"), ("bass", "Bb2"), ("drums", "C2")):
         piece.line(part, 0, f"{note} 4", 60, score.Touch(jitter=0))
     assert piece.sounding(0, 1, without=["drums"]) == ["A#2", "G4"]
+
+
+def test_strikes_the_soft_keys_of_a_part_harder() -> None:
+    velocities = []
+    for keys in ((), (score.SoftKeys(67, 69, 1.5),)):
+        piece = a_piece("G")
+        piece.strike_harder("piano", keys)
+        piece.note("piano", score.Stroke(0, 1, 67, 60), jitter=0)
+        velocities.append(piece.notes("piano")[0].velocity)
+    assert velocities[1] - velocities[0] == 30
 
 
 def test_bends_a_part(tmp_path: Path) -> None:

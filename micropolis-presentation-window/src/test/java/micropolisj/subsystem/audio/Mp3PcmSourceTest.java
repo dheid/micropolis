@@ -5,15 +5,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class Mp3PcmSourceTest {
+  private static final String STEREO = "tone.mp3";
 
   @TempDir private Path folder;
 
@@ -44,13 +48,27 @@ class Mp3PcmSourceTest {
   @Test
   void decodesTheWholeTone() throws IOException {
     // a second, with the silence that MP3 adds at both ends
-    assertThat(decode(tone("tone.mp3")).length / 2).isBetween(48_000, 51_000);
+    assertThat(decode(tone(STEREO)).length / 2).isBetween(48_000, 51_000);
   }
 
   @Test
   void decodesTheToneAtItsLevel() throws IOException {
     // ffmpeg writes its sine at an eighth of full scale and takes 3 dB off to make it stereo
-    assertThat(peak(decode(tone("tone.mp3")))).isCloseTo(0.125 / Math.sqrt(2), within(0.003));
+    assertThat(peak(decode(tone(STEREO)))).isCloseTo(0.125 / Math.sqrt(2), within(0.003));
+  }
+
+  @Test
+  void skipsTheTagsWithTheCoverOfTheAlbum() throws IOException {
+    Path file = folder.resolve("cover.mp3");
+    try (OutputStream target = Files.newOutputStream(file);
+        InputStream tone = tone(STEREO).openStream()) {
+      // ID3 2.3 with 100 KB, seven bits in each byte of the size, that look like MP3 frames
+      target.write(new byte[] {'I', 'D', '3', 3, 0, 0, 0, 6, 32, 0});
+      target.write(HexFormat.of().parseHex("fffbe400".repeat((6 * 128 + 32) * 128 / 4)));
+      tone.transferTo(target);
+    }
+
+    assertThat(decode(file.toUri().toURL())).isEqualTo(decode(tone(STEREO)));
   }
 
   @Test
@@ -77,7 +95,7 @@ class Mp3PcmSourceTest {
 
   @Test
   void endsATruncatedFileWhereItBreaksOff() throws IOException {
-    byte[] bytes = Tones.bytes("tone.mp3");
+    byte[] bytes = Tones.bytes(STEREO);
     Path file = Files.write(folder.resolve("half.mp3"), Arrays.copyOf(bytes, bytes.length / 2));
 
     assertThat(decode(file.toUri().toURL()).length / 2).isBetween(15_000, 30_000);

@@ -320,6 +320,30 @@ class Press(NamedTuple):
         return _stereo(wave * np.minimum(1, t / 0.002))
 
 
+class Boom(NamedTuple):
+    """Something heavy strikes the ground: a crack, a deep fall and a short rumble."""
+
+    tone: float = 44  # Hz, where the fall ends
+    length: float = 0.22  # a longer one is like the explosion of the game
+    rumble: float = 0.15  # level of the noise that rolls on
+    crack: float = 0.3
+
+    def sound(self, _pitch: float, _seconds: float, _opening: float, /) -> Audio:
+        """One stroke."""
+        seconds = self.length * 6
+        size = round(seconds * RATE)
+        t = np.arange(size) / RATE
+        glide = self.tone * (1 + 1.6 * np.exp(-t / 0.045))
+        wave = np.sin(2 * np.pi * np.cumsum(glide) / RATE) * _fall(size, self.length)
+        wave = np.tanh(2 * wave)
+        wave += self.crack * noise(seconds, 31, 300, 2600) * _fall(size, 0.03)
+        ears = [
+            wave + self.rumble * noise(seconds, seed, 50, 320) * _fall(size, 0.45)
+            for seed in (32, 33)
+        ]
+        return _stereo(*(ear * np.minimum(1, t / 0.001) for ear in ears))
+
+
 class Transformer(NamedTuple):
     """The hum of a transformer, whose 100 Hz are nearly a G2, tuned to its note."""
 
@@ -345,7 +369,7 @@ class Transformer(NamedTuple):
 
 
 # these have no notes to compare with those of another piece
-UNPITCHED = (Kick, Snare, Clap, Hat, Crash, Tom, Riser, Relay, Steam, Press)
+UNPITCHED = (Kick, Snare, Clap, Hat, Crash, Tom, Riser, Relay, Steam, Press, Boom)
 
 
 def _wandering(

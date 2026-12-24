@@ -9,5 +9,12 @@ enum MusicState {
   /** The end of the piece, after which a silence follows. */
   ENDING,
   /** The end of the silence. */
-  RESTING
+  RESTING,
+  /** That a disaster is over, whose music took the place of the program. */
+  GIVING_WAY;
+
+  /** Whether a piece of the program plays. */
+  boolean isPieceHeard() {
+    return this == PLAYING || this == ENDING;
+  }
 }

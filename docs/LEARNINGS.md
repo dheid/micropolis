@@ -724,10 +724,22 @@ a general rule, and delete it once it is fixed or no longer true.
   the sync rule of `CLAUDE.md`), and `git merge --ff-only` then lands on `main` – merge in a worktree that has the
   milestone branch checked out, behind `test "$(git branch --show-current)" = <branch> &&`.
 - 2026-12-23 – `gradle.sh` cuts long AssertJ dumps, so the name of a failing element is lost – put it into `as(...)`.
-- 2026-12-23 – One longer text in `game-images/SOURCES.md` pads the whole table again and conflicts in a rebase – take
-  the file of the base and insert your rows again.
+- 2026-12-23 – One longer text in a Markdown table (`game-images/SOURCES.md`, `music/SOURCES.md`, `docs/MUSIC_DIRECTION.md`)
+  pads the whole table again and conflicts in a rebase – take the file of the base and insert your rows again.
 - 2026-12-24 – FluidSynth stops at the last MIDI event and cuts what still rings – the MIDI file needs an event after the last tone. A
   Fourier transform over a whole piece does not fit the processor cache – filter in blocks (`tools/music/filters.py`), which made
   the renders about three times as fast.
 - 2026-12-24 – A maintainer who approves music by ear needs a short sketch of each new genre first: whole pieces were discarded
   before that (guitars, folk, too playful, always the same instruments), none after it.
+- 2026-12-24 – Instruments of FluidR3 hide traps that no level of a whole piece shows: the choir sings short syllables only
+  with the aahs, because the oohs swell too slowly, held notes of the brass are 7 to 9 dB louder than its short ones, and
+  organ and trombone stop abruptly – measure single notes in the length they are used, and give a final chord its own track.
+- 2026-12-24 – Most clashes in composed pieces come from the same places: a dominant with a flat ninth in held pads, thirds
+  under a melody whose chord is a plain triad, and the hum on G2 against a bass on A2 or F2 – look there first.
+- 2026-12-24 – `Band.chords` of `tools/music/arrange.py` fails with "min() iterable argument is empty" when a triad loses a tone to
+  the melody – leave a section that is only briefly accompanied out of `LEADS`.
+- 2026-12-24 – Three disaster pieces kept every rule for game music and were rejected as slow and not alarming at all, because the
+  rules for calm pieces (soft beginning, closed filters, long relief) took the tension out – ask first what a piece has to do to
+  the player, and measure that: attacks a second, brightness, dissonance and the seconds until it is at full force.
+- 2026-12-24 – Different composers fell into the same opening (B4 D5 E5 D5 B4 A4 G4), although each piece alone was checked – compare
+  the first theme of a new piece with those of all others, not only with the approved ones.
