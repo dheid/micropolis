@@ -51,10 +51,12 @@ import micropolisj.presentation.client.ambience.Ambience;
 import micropolisj.presentation.client.ambience.AmbienceScene;
 import micropolisj.presentation.client.audio.BudgetSounds;
 import micropolisj.presentation.client.audio.BuildSounds;
+import micropolisj.presentation.client.audio.BuildingVoices;
 import micropolisj.presentation.client.audio.CityMood;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.CrowdReactions;
 import micropolisj.presentation.client.audio.InterfaceSounds;
+import micropolisj.presentation.client.audio.MapMadeSound;
 import micropolisj.presentation.client.audio.MessageSounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
@@ -518,7 +520,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             interfaceZoom,
             application.getTitleScreen(),
             saving::isActive,
-            tutorials);
+            tutorials,
+            new MapMadeSound(sounds, () -> settings.getOptions().newCityMode()));
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
 
     // start things up
@@ -885,11 +888,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             map.getState().getQuery(),
             sidePanel.getViews()::showEvaluation);
     BuildSounds building = new BuildSounds(sounds);
+    BuildingVoices voices =
+        new BuildingVoices(sounds, new SplittableRandom(), () -> System.nanoTime() / 1_000_000);
     return new ToolReactions(
         warning -> simulation.pausedUntil(() -> destructionPrompts.confirmDemolition(warning)),
         (x, y) -> {
           queries.queried(x, y);
           secretFinder.queried(x, y);
+          voices.queried(
+              getPlayed().getCityMap().getTile(x, y),
+              new CityLocation(x, y),
+              map.getState().hasBirdAt(x, y));
         },
         () -> {
           changes.playerActed();

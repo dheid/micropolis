@@ -53,6 +53,12 @@ public final class CitySounds {
     emit(sound, set, location, () -> repeats.fileOfStep(sound, set, step));
   }
 
+  /** The same for a sound of the modern mode that is not about the played city. */
+  void playModern(NamedSound sound) {
+    SoundSet set = SoundSet.modern();
+    emit(sound, set, /* location= */ null, () -> repeats.fileToPlay(sound, set));
+  }
+
   // the file is chosen last, so that only a sound that is heard takes a turn
   private void emit(
       NamedSound sound,

@@ -760,6 +760,9 @@ constructor(
       field = value
     }
 
+  /** Whether a bird of a flock that shows is over that tile. */
+  public fun hasBirdAt(x: Int, y: Int): Boolean = wildlife && birds.isBirdAt(x, y)
+
   private var isGrowthOn by mutableStateOf(false)
 
   /** The seed of the random scatter of the sparkles, so that it looks the same every time. */

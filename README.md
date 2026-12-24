@@ -347,8 +347,9 @@ Buttons, menu entries, switches and dialogs of the modern mode answer with a qui
 the effects; **Interface Sounds** in the settings switches them off, and **Sound** silences them too.
 
 A building in view that rises higher than it has been since you opened the city answers with a bright ding, and several of
-them climb one chord. It belongs to the modern mode and follows
-**Sound** and its volume.
+them climb one chord. Ask a building with the query tool and it answers with a sound of what goes on inside, now and then
+with a small joke; a bird over the place answers for itself. A machine rattles while a new map is made. All of this belongs
+to the modern mode and follows **Sound** and its volume.
 
 **Game → Settings** holds the mode of new cities (Classic or Modern), sound, ambient sounds and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether

@@ -18,6 +18,8 @@ public final class NewCityChooser {
   private final Deque<NewMap> previousMaps = new ArrayDeque<>();
   private final Deque<NewMap> nextMaps = new ArrayDeque<>();
 
+  private Runnable onMapMade = () -> {};
+
   /** The map currently shown. */
   @Getter private NewMap shownMap;
 
@@ -38,6 +40,15 @@ public final class NewCityChooser {
     this.onLeave = onLeave;
     shownMap = maps.get();
     selectLevel(initialLevel);
+  }
+
+  /**
+   * Runs {@code made} for the map shown now and for each newly generated one as it is shown, on the
+   * thread that shows the window.
+   */
+  public void announceMaps(Runnable made) {
+    onMapMade = made;
+    made.run();
   }
 
   /** Selects the given difficulty, for example after the player changed it in the settings. */
@@ -85,6 +96,7 @@ public final class NewCityChooser {
   public void showGenerated(NewMap map) {
     previousMaps.push(shownMap);
     shownMap = map;
+    onMapMade.run();
   }
 
   /** Founds the city on the shown map with the selected difficulty. */

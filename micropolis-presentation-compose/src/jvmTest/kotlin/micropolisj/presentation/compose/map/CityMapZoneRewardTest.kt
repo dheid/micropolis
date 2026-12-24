@@ -9,7 +9,7 @@ import micropolisj.presentation.compose.registerGraphics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** Who hears of a zone in view that rose a step, */
+/** Who hears of a zone in view that rose a step, and whether a bird is over a tile. */
 class CityMapZoneRewardTest {
   private val city = City(Random(1))
   private val state = CityMapState(city.mapSource, TILE, StoppedTimer)
@@ -76,10 +76,44 @@ class CityMapZoneRewardTest {
     assertThat(heard).isEmpty()
   }
 
+  /** The birds fly over the water, one step at a time, until one of them is over a tile. */
+  private fun birdOverTheWater(): CityLocation? {
+    city.cityMap.setTile(ZONE_X, ZONE_Y, TileConstants.RIVER)
+    state.wildlife = true
+    val birds = checkNotNull(state.particlesToShow(gpu = true))
+    repeat(STEPS) {
+      birds.advance(STEP_MILLIS)
+      val over =
+        (0 until VIEW_TILES * VIEW_TILES)
+          .map { CityLocation(it % VIEW_TILES, it / VIEW_TILES) }
+          .firstOrNull { state.hasBirdAt(it.x, it.y) }
+      if (over != null) {
+        return over
+      }
+    }
+    return null
+  }
+
+  @Test
+  fun `finds a bird of the flock over a tile`() {
+    assertThat(birdOverTheWater()).isNotNull()
+  }
+
+  @Test
+  fun `finds no bird while the birds are not shown`() {
+    val bird = checkNotNull(birdOverTheWater())
+    state.wildlife = false
+
+    assertThat(state.hasBirdAt(bird.x, bird.y)).isFalse()
+  }
+
   private companion object {
     const val ZONE_X = 5
     const val ZONE_Y = 5
     const val ZONE_TILES = 9
-    const val VIEW_PIXELS = 20 * TILE
+    const val VIEW_TILES = 20
+    const val VIEW_PIXELS = VIEW_TILES * TILE
+    const val STEPS = 100
+    const val STEP_MILLIS = 500
   }
 }
