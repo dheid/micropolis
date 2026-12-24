@@ -12,6 +12,7 @@ import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.canAutoBulldozeRrw;
 
 import micropolisj.foundation.map.CityRect;
+import micropolisj.gameplay.setting.Tunable;
 
 /** Stroke of a tool that draws a straight line of road, rail or wire. */
 abstract class RoadLikeTool extends ToolStroke {
@@ -101,7 +102,7 @@ abstract class RoadLikeTool extends ToolStroke {
       return build(eff, newTile, cost);
     }
     if (getTarget().isAutoBulldoze() && canAutoBulldozeRrw(tile)) {
-      return build(eff, newTile, cost + 1); // autodoze cost
+      return build(eff, newTile, cost + getTarget().costOf(Tunable.BULLDOZER_COST));
     }
     return false;
   }

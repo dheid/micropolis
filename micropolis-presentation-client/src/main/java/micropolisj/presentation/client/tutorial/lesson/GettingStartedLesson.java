@@ -5,6 +5,7 @@ import static micropolisj.foundation.map.ZoneType.INDUSTRIAL;
 import static micropolisj.foundation.map.ZoneType.RESIDENTIAL;
 
 import java.util.List;
+import java.util.stream.Stream;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.tutorial.Lesson;
 import micropolisj.presentation.client.tutorial.LessonStep;
@@ -93,7 +94,12 @@ public final class GettingStartedLesson {
                   "plant",
                   MicropolisTool.POWERPLANT,
                   CityConditions.powerPlant(),
-                  List.of(outOfMoney(MicropolisTool.WIND))),
+                  List.of(
+                      outOfMoney(
+                          MicropolisTool.POWERPLANT,
+                          MicropolisTool.NUCLEAR,
+                          MicropolisTool.WIND,
+                          MicropolisTool.SOLAR))),
               step(
                   "homes",
                   MicropolisTool.RESIDENTIAL,
@@ -161,8 +167,10 @@ public final class GettingStartedLesson {
     return new LessonStep(KEY + "." + name, tool, completion, recoveries);
   }
 
-  /** The money for the next thing to build is missing; a loan or a restart helps. */
-  private static Recovery outOfMoney(MicropolisTool tool) {
-    return new Recovery(city -> city.funds() < tool.getCost(), RECOVERY + "no_money");
+  /** The money for each of the tools that do the step is missing; a loan or a restart helps. */
+  private static Recovery outOfMoney(MicropolisTool... tools) {
+    return new Recovery(
+        city -> Stream.of(tools).allMatch(tool -> city.funds() < city.costOf(tool)),
+        RECOVERY + "no_money");
   }
 }

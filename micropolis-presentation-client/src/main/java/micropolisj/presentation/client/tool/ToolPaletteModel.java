@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.Tuning;
 import micropolisj.gameplay.tool.MicropolisTool;
-import micropolisj.presentation.client.text.GameFormats;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,7 +36,17 @@ public final class ToolPaletteModel implements ToolSelection {
   private final List<Runnable> subscribers = new CopyOnWriteArrayList<>();
   private final Consumer<@Nullable MicropolisTool> onSelect;
   private Predicate<CityRule> rules = rule -> false;
+
+  /** The values that hold the prices. */
+  @Getter private Tuning tuning = Tuning.DEFAULT;
+
   private @Nullable MicropolisTool current;
+
+  /** Takes the rules and the prices of a city. */
+  public void offer(CityOptions options) {
+    tuning = options.tuningInForce();
+    offer(options::has);
+  }
 
   /** Takes the rules of the modern mode that are on; the tools of a rule that is off leave. */
   public void offer(Predicate<CityRule> hasRule) {
@@ -80,13 +92,7 @@ public final class ToolPaletteModel implements ToolSelection {
 
   /** The price of the chosen tool, empty for none or a free one. */
   public String cost() {
-    return costOf(current);
-  }
-
-  /** The price of {@code tool}, empty for none or a free one. */
-  public static String costOf(@Nullable MicropolisTool tool) {
-    int price = tool == null ? 0 : tool.getCost();
-    return price == 0 ? "" : GameFormats.funds(price);
+    return ToolPrice.textOf(current, tuning);
   }
 
   /** Calls {@code subscriber} after every choice; the result ends the subscription. */
