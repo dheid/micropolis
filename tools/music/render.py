@@ -35,6 +35,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 RATE = 48_000
+# kbit/s of the MP3 file (maintainer decision of 2026-12-24): the music is most of the
+# download, and 192 instead of 320 takes 40 % off it
+BIT_RATE = 192
 SECONDS = (240, 300)  # length of a piece; a script can name other limits as SECONDS
 # seconds at both ends of a piece, in which another one is heard too (transition.py)
 EDGE = 8
@@ -125,7 +128,7 @@ def encode(
         RATE,
     )
     mp3 = folder / f"{name}.mp3"
-    quality = ("-c:a", "libmp3lame", "-b:a", "320k", "-compression_level", 0)
+    quality = ("-c:a", "libmp3lame", "-b:a", f"{BIT_RATE}k", "-compression_level", 0)
     outputs = (("-c:a", "pcm_s24le", folder / f"{name}.wav"), (*quality, mp3))
     with ThreadPoolExecutor(len(outputs)) as pool:
         # the list waits for both and passes on what went wrong

@@ -1,5 +1,5 @@
 // The music of the game, apart from the client that plays it: with its files in the client, each
-// edit of a client class packed more than 400 MB of MP3 again (docs/BUILD.md). It has no code, so
+// edit of a client class packed all the MP3 files again (docs/BUILD.md). It has no code, so
 // it needs none of the checks of the other modules, only the formatting of SOURCES.md.
 plugins {
   `java-library`
