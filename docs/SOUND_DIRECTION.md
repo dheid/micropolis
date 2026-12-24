@@ -178,6 +178,10 @@ Every sound has an attack, a body, a tail and **one** small detail that gives it
 | emergency (#1267) | the warning twice, the second time an octave lower, on wood and bassoon | E                               | 0.105 s a step, not shrill |
 | milestone (#1267) | good news, then its last note as a chord that opens                     | G B D                           | up to 3 s                  |
 
+**The yearly budget** (#1269) counts in the same notes and is no melody of the clockwork: the till of the town hall opens, and
+coins fall in, rising G A B D, or are taken out, falling B A G, before the drawer shuts. Only the good year has the bell of
+the till. It is quieter at its end than at its start, because a fanfare every year would nag.
+
 **The reward** (`zone-grown`) has the notes D5 G5 B5 D6 as its variants 1 to 4. The game should not let them take turns by
 chance: a building that rises within 2 s of the last reward takes the next higher note and stays on the highest one; after
 2 s of rest it starts at D5 again. So several buildings climb one chord instead of repeating a note. At most one sounds in
