@@ -22,16 +22,39 @@ public final class CitySounds {
   private final SoundRepeats repeats;
 
   public void play(Sound sound, CityLocation location) {
-    if (!choices.enabled().getAsBoolean()) {
-      return;
-    }
     // the fog horn of ships would be annoying if it came from everywhere
     if (sound == Sound.HONKHONK_LOW && !onScreen.test(location)) {
       return;
     }
-    SoundFiles.named(sound)
-        .ifPresent(named ->
-            playPaced(named, stage.placementOf(location, named.family(), choices.set().get())));
+    SoundFiles.named(sound).ifPresent(named -> play(named, location));
+  }
+
+  /**
+   * Plays the sound of that name, heard from that place on the map, or from the middle without one.
+   * It is silent while the sounds are off, if neither sound set has a file of it, out of earshot
+   * and right after itself.
+   */
+  void play(NamedSound sound, @Nullable CityLocation location) {
+    if (!choices.enabled().getAsBoolean()) {
+      return;
+    }
+    SoundSet set = choices.set().get();
+    SoundPlacement placement =
+        location == null
+            ? SoundPlacement.CENTRED
+            : stage.placementOf(location, sound.family(), set);
+    // a sound out of earshot must not keep the same one nearby from being heard
+    if (placement.level() <= 0) {
+      return;
+    }
+    repeats
+        .fileToPlay(sound, set)
+        .ifPresent(file -> output.play(cue(file, sound, choices.volume().getAsInt(), placement)));
+  }
+
+  /** Whether the set of the played city, or the classic one in its place, has a file of it. */
+  boolean isAvailable(NamedSound sound) {
+    return repeats.hasFile(sound, choices.set().get());
   }
 
   /**
@@ -39,21 +62,9 @@ public final class CitySounds {
    * switch these off without silencing the other sounds.
    */
   public void playTool(@Nullable MicropolisTool tool) {
-    if (tool != null
-        && choices.enabled().getAsBoolean()
-        && choices.toolSoundsEnabled().getAsBoolean()) {
-      ToolSoundFiles.named(tool).ifPresent(name -> playPaced(name, SoundPlacement.CENTRED));
+    if (tool != null && choices.toolSoundsEnabled().getAsBoolean()) {
+      ToolSoundFiles.named(tool).ifPresent(name -> play(name, null));
     }
-  }
-
-  private void playPaced(NamedSound sound, SoundPlacement placement) {
-    // a sound out of earshot must not keep the same one nearby from being heard
-    if (placement.level() <= 0) {
-      return;
-    }
-    repeats
-        .fileToPlay(sound, choices.set().get())
-        .ifPresent(file -> output.play(cue(file, sound, choices.volume().getAsInt(), placement)));
   }
 
   private static SoundCue cue(URL file, NamedSound sound, int volume, SoundPlacement placement) {

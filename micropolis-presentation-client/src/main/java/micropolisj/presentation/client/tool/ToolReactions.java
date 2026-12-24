@@ -23,6 +23,8 @@ public final class ToolReactions implements ToolFeedback {
   private final Runnable cityChangeMarker;
   private final Consumer<MicropolisMessage> messageShown;
   private final BiConsumer<Sound, CityLocation> soundPlayed;
+  private final BiConsumer<MicropolisTool, CityLocation> buildHeard;
+  private final Consumer<CityLocation> growthHeard;
   private final BiConsumer<MicropolisTool, CityRect> toolAnswered;
   private final Runnable actionNoted;
 
@@ -59,5 +61,15 @@ public final class ToolReactions implements ToolFeedback {
   @Override
   public void playerActed() {
     actionNoted.run();
+  }
+
+  @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    buildHeard.accept(tool, location);
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
+    growthHeard.accept(at);
   }
 }

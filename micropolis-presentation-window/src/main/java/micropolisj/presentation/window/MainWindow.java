@@ -46,6 +46,7 @@ import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.audio.BuildSounds;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
@@ -823,6 +824,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             this::zoneAnswerAt,
             map.getState().getQuery(),
             sidePanel.getViews()::showEvaluation);
+    BuildSounds building = new BuildSounds(sounds);
     return new ToolReactions(
         warning -> simulation.pausedUntil(() -> destructionPrompts.confirmDemolition(warning)),
         (x, y) -> {
@@ -835,6 +837,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         },
         message -> messages.appendCityMessage(message, null),
         this::citySound,
+        building::built,
+        building::dragged,
         (tool, area) -> map.getState().toolApplied(tool, area),
         () -> map.getState().getQuery().playerActed());
   }

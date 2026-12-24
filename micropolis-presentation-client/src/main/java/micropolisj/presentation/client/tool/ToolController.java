@@ -30,6 +30,7 @@ public final class ToolController implements PointerTools {
   private final ToolOutcome outcome;
   private final StationReachCursor reachCursor;
   private final SiteNeedCursor needCursor;
+  private final StrokeGrowth growth = new StrokeGrowth();
 
   @Getter(onMethod_ = @Override)
   private final ChalkPen pen;
@@ -155,7 +156,7 @@ public final class ToolController implements PointerTools {
       ToolStroke begun = current.beginStroke(target.get(), x, y);
       begun.setStraight(straightLine);
       stroke = begun;
-      preview(begun);
+      growth.begin(preview(begun));
     }
     lastX = x;
     lastY = y;
@@ -173,7 +174,9 @@ public final class ToolController implements PointerTools {
     } else if (drawn != null) {
       drawn.setStraight(straightLine);
       drawn.dragTo(x, y);
-      preview(drawn);
+      if (growth.takesIn(preview(drawn), drawn.getTarget())) {
+        outcome.strokeGrew(new CityLocation(x, y));
+      }
     } else if (tool == MicropolisTool.QUERY) {
       outcome.query(new CityLocation(x, y));
     }
@@ -209,12 +212,13 @@ public final class ToolController implements PointerTools {
   }
 
   // the stroke keeps its tool, even if a key selects another one in the meantime
-  private void preview(ToolStroke drawn) {
+  private ToolPreview preview(ToolStroke drawn) {
     ToolPreview plan = drawn.getPreview();
     CityRect bounds = drawn.getBounds();
     Set<CityLocation> blocked = plan.getBlocked().keySet();
     map.showCursor(bounds, drawn.getTool(), blocked);
     map.showPreview(plan);
     reachCursor.show(drawn.getTool(), bounds, blocked);
+    return plan;
   }
 }

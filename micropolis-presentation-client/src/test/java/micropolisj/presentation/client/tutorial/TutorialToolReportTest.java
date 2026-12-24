@@ -76,6 +76,8 @@ class TutorialToolReportTest {
     reported.message(MicropolisMessage.INSUFFICIENT_FUNDS);
     reported.sound(Sound.BUILD, new CityLocation(1, 1));
     reported.applied(MicropolisTool.ROADS, new CityRect(1, 1, 1, 1));
+    reported.builtWith(MicropolisTool.RAIL, new CityLocation(1, 1));
+    reported.strokeGrew(new CityLocation(2, 1));
     reported.playerActed();
 
     assertThat(effects.told())
@@ -84,6 +86,8 @@ class TutorialToolReportTest {
             "message " + MicropolisMessage.INSUFFICIENT_FUNDS,
             "sound " + Sound.BUILD,
             "applied " + MicropolisTool.ROADS,
+            "built with " + MicropolisTool.RAIL,
+            "grew 2",
             "acted");
   }
 }

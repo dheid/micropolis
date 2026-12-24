@@ -25,6 +25,8 @@ class ToolReactionsTest {
           () -> log.add("built"),
           message -> log.add("message " + message.name()),
           (sound, location) -> log.add("sound " + sound.name() + " " + location.getX()),
+          (tool, location) -> log.add("built with " + tool.name() + " " + location.getX()),
+          at -> log.add("grew " + at.getX()),
           (tool, area) -> log.add("applied " + tool.name() + " " + area),
           () -> log.add("player acted"));
 
@@ -67,6 +69,20 @@ class ToolReactionsTest {
     reactions.sound(Sound.BUILD, TILE);
 
     assertThat(log).containsExactly("sound BUILD 3");
+  }
+
+  @Test
+  void theBuiltStrokeIsHeardAtItsTile() {
+    reactions.builtWith(MicropolisTool.RAIL, TILE);
+
+    assertThat(log).containsExactly("built with RAIL 3");
+  }
+
+  @Test
+  void theGrowingStrokeIsHeardAtThePointer() {
+    reactions.strokeGrew(TILE);
+
+    assertThat(log).containsExactly("grew 3");
   }
 
   @Test

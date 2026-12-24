@@ -9,6 +9,7 @@ import lombok.Setter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolFeedback;
 
@@ -39,6 +40,16 @@ class RecordingToolFeedback implements ToolFeedback {
   @Override
   public void message(MicropolisMessage message) {
     events.add(message.name());
+  }
+
+  @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    events.add("built with " + tool.name());
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
+    // no window test asks for it
   }
 
   @Override

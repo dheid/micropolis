@@ -5,6 +5,7 @@ import java.util.concurrent.CompletionStage;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolStroke;
 import micropolisj.presentation.client.prompt.DemolitionWarning;
 import micropolisj.presentation.client.tool.ToolFeedback;
@@ -39,6 +40,16 @@ final class SilentToolFeedback implements ToolFeedback {
 
   @Override
   public void sound(Sound sound, CityLocation location) {
+    // nobody listens
+  }
+
+  @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    // nobody listens
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
     // nobody listens
   }
 }

@@ -47,6 +47,16 @@ final class ReportedEffects implements ToolFeedback {
   }
 
   @Override
+  public void builtWith(MicropolisTool tool, CityLocation location) {
+    calls.add("built with " + tool);
+  }
+
+  @Override
+  public void strokeGrew(CityLocation at) {
+    calls.add("grew " + at.getX());
+  }
+
+  @Override
   public void applied(MicropolisTool tool, CityRect area) {
     calls.add("applied " + tool);
   }

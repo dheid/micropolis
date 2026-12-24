@@ -24,6 +24,11 @@ public final class SoundRepeats {
     return Optional.of(variants.choose(sound.name(), files));
   }
 
+  /** Whether the sound can be played with that set at all. */
+  boolean hasFile(NamedSound sound, SoundSet set) {
+    return !variants.files(set, sound.name()).isEmpty();
+  }
+
   /** A file of the sound to listen to, however soon after the last one. */
   Optional<URL> sample(NamedSound sound, SoundSet set) {
     List<URL> files = variants.files(set, sound.name());
