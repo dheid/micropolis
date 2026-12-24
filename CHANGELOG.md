@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.11.0](https://github.com/dheid/micropolis/compare/v3.10.0...v3.11.0) (2026-12-24)
+
+
+### Features
+
+* give the modern mode its own sounds and a living ambience ([#1614](https://github.com/dheid/micropolis/issues/1614)) ([bce7d6b](https://github.com/dheid/micropolis/commit/bce7d6b21c19d819a6a884f7eb4a5331ea0cfb69))
+* keep the costs of the tools as data of the city ([#1609](https://github.com/dheid/micropolis/issues/1609)) ([d5d1b76](https://github.com/dheid/micropolis/commit/d5d1b76f7cdf2ad2db260bc27f2debd1a00ca7f0))
+* let a city keep its run with the numbers of every year ([#1613](https://github.com/dheid/micropolis/issues/1613)) ([556ad0b](https://github.com/dheid/micropolis/commit/556ad0bc4f1be3be30360f89bc455fad43f8e94f))
+* let light and shadow follow the shapes of buildings ([#1612](https://github.com/dheid/micropolis/issues/1612)) ([e8cc30c](https://github.com/dheid/micropolis/commit/e8cc30caf63563cc70cf6014350ab3a9439e586a))
+* read a mod folder with its manifest safely ([#1611](https://github.com/dheid/micropolis/issues/1611)) ([09232c9](https://github.com/dheid/micropolis/commit/09232c9b4939084dda21875c2dd98879525d1250))
+
 ## [3.10.0](https://github.com/dheid/micropolis/compare/v3.9.1...v3.10.0) (2026-12-24)
 
 
