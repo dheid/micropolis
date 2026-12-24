@@ -6,7 +6,8 @@ over E instead of G, the same notes warn.
 
 Its sisters keep the tock before their last note and differ in all else: a wish is only
 the end of the signature, two soft notes that rise like a question; an emergency falls
-twice, in a hurry; a milestone of the population is good news whose last note opens.
+twice, in a hurry; a milestone, a goal the player set in free play, is good news whose
+last note opens. A milestone of the population has music of its own (signals.py).
 """
 
 from typing import NamedTuple

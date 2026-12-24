@@ -145,6 +145,9 @@ game, faded in over 20 seconds, as after a start that continues the last city wi
 While the player has paused the game, the music plays at half its level. A city that was saved paused does not count
 until it has run (`PlayerPause`), so that the music is heard in full when a game begins.
 
+It goes down by 8 dB for a moment while a population milestone or the end of a scenario plays its
+[musical signal](SOUND_DIRECTION.md#the-musical-signals), but never stops.
+
 ### The music of the disasters
 
 A disaster is the only thing in the city that cuts off a piece (maintainer decision, [#1488](https://github.com/dheid/micropolis/issues/1488)),

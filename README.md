@@ -51,7 +51,8 @@ mode and its look stay as they were. The modern mode also builds what the origin
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation), wide roads and five free landmarks, one for each city class from town to megalopolis.
 Every tool sounds like what it builds, steel on a sleeper for rails or a small tree set into earth for a park, and new
 explosions, horns and a monster that yawns replace the old sounds. News, wishes, warnings and emergencies are variations of one
-melody, each disaster has an entrance of its own, and a till counts the coins of the closed year. All of them come from where things happen: from the left or the right, and duller and quieter from beyond the edge of
+melody, each disaster has an entrance of its own, and a till counts the coins of the closed year. A population milestone and
+the end of a scenario get a short piece of music of their own, for which the music of the city steps back. What happens at a place comes from there: from the left or the right, and duller and quieter from beyond the edge of
 the view.
 
 | ![A harbor city at night: lit gas tanks and factories along the quay, and the water with the reflections of their lights](website/src/screenshots/showcase-harbor-night.webp) | ![Apartment blocks, houses and parks in the warm light of dusk, with cars on winding roads beside a railway](website/src/screenshots/showcase-dusk.webp) |

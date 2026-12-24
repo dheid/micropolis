@@ -10,7 +10,9 @@ melody, and is otherwise quiet enough to live in for an evening.
 Status: decided by the maintainer in **listening rounds 1 and 1b**
 ([#1260](https://github.com/dheid/micropolis/issues/1260), 2026-12-24). The click, the signature, the crossing, the road
 (a paving stone set into sand), the bulldozer (one short push), the reward (a wooden brick that rings) and the tornado stay
-as heard; building plays at −20 LUFS and the ambience at −32 LUFS. Every further sound is heard by the maintainer too.
+as heard; building plays at −20 LUFS and the ambience at −32 LUFS. Every further sound is heard by the maintainer too, except
+the three [musical signals](#the-musical-signals), which are accepted unheard (2026-12-24): nobody has judged them by ear,
+they were only measured.
 
 ## The rules
 
@@ -50,8 +52,9 @@ From the maintainer (1 to 10 of 2026-12-23, 11 to 16 after listening round 1); e
 | **tick**      | −34 LUFS             | −35.9 LUFS | 0.06 s  | mono   | a tiny wooden peg for each tile of a drag; the quietest       |
 | **reward**    | −20 LUFS             | −21.9 LUFS | 0.8 s   | mono   | one bright note of the leitmotif: a building rises a step     |
 | **interface** | −28 LUFS             | −29.9 LUFS | 0.15 s  | mono   | a small wooden key with a little tin; no room                 |
-| **news**      | −18 LUFS             | −19.9 LUFS | 3 s     | stereo | the signature, rising; the only family with a melody          |
+| **news**      | −18 LUFS             | −19.9 LUFS | 3 s     | stereo | the signature, rising: the melody of the clockwork            |
 | **warning**   | −18 LUFS             | −19.9 LUFS | 1.5 s   | stereo | the signature, falling, lower and slower                      |
+| **musical**   | −17 LUFS             | −18.9 LUFS | 5.5 s   | stereo | a band plays the leitmotif while the music makes way          |
 | **disaster**  | −14 LUFS             | −15.9 LUFS | 4 s     | stereo | an arc: calm, collapse, a hole, a wide tail                   |
 | **crowd**     | −20 LUFS             | −21.9 LUFS | 3 s     | stereo | many small toy voices without words                           |
 | **voices**    | −20 LUFS             | −21.9 LUFS | 2 s     | mono   | one building answers, in the voice of what happens inside     |
@@ -66,7 +69,9 @@ From the maintainer (1 to 10 of 2026-12-23, 11 to 16 after listening round 1); e
   ([#1270](https://github.com/dheid/micropolis/issues/1270)). A passing car holds its approach and its change of pitch,
   but not its way from left to right. News and warnings come from no place and are never moved.
 - **A longer or louder sound is a decision**, not a detail: change the table and the script together.
-- A signal is at most 1.5 s long; only the milestone of the population may use the 3 s of its family.
+- A signal of the clockwork is at most 1.5 s long; only the reached goal may use the 3 s of its family.
+- **Musical** is 1 dB above the news and 3 dB above the crowd that cheers or grumbles below it, because it is a rare moment
+  and its melody has to stay in front, and 3 dB below a disaster, because good news must not startle.
 
 ### Why building −20 and the ambience −32
 
@@ -82,12 +87,14 @@ holds for what is heard, not for the files, and the music plays much quieter tha
 
 ## Priority and room
 
-- **Order**: disaster, warning, news and crowd, building and voices, interface, ambience (`SoundFamily`). In the game the crowd
-  belongs to `NEWS`; the voices, the jokes, the reward and the new map belong to `BUILDING`. When too many
+- **Order**: disaster, warning, news, musical signals and crowd, building and voices, interface, ambience (`SoundFamily`). In the game the crowd
+  and the musical signals belong to `NEWS`; the voices, the jokes, the reward and the new map belong to `BUILDING`. When too many
   play, the least important one goes; disasters and warnings are never dropped.
-- **Ducking**: only the ambience gives way. It goes down by 8 dB under a warning or a disaster and by 4 dB while a dialog is
-  open, within 0.2 s, and comes back within 1.5 s. Building, interface and news duck nothing, or every click would pump. The
-  music stays as it is, because the music of a disaster takes over by itself.
+- **Ducking**: the ambience gives way to what matters more. It goes down by 8 dB under a warning or a disaster and by 4 dB while a dialog is
+  open, within 0.2 s, and comes back within 1.5 s. Building, interface and news duck nothing, or every click would pump.
+- **The music gives way only to a [musical signal](#the-musical-signals)**, because two melodies at once are none: it goes
+  down by 8 dB within 0.5 s, stays there for the musical part and comes back within 0.5 s, beneath the reverb of the signal.
+  It never stops. For everything else it stays as it is, because the music of a disaster takes over by itself.
 - **The ambience shares one budget**: all loops and single sounds together keep to the −32 LUFS. Close up the
   loops of the traffic play 6 dB lower behind the single cars, of which at most three are heard, so more roads are fuller and
   not louder.
@@ -212,13 +219,16 @@ leitmotif and misses the last one; it has neither the tock nor the players of th
 - **The signature** is the clockwork of the town hall: *three short notes, a wooden tock where the fourth would come, and the
   long note after it.* The gap with the tock is what makes it ours, so its rhythm never changes.
 
-|      Message      |                                  Notes                                  |       Below the last note       |            Pace            |
-|-------------------|-------------------------------------------------------------------------|---------------------------------|----------------------------|
-| good news         | G5 A5 B5 – tock – D6                                                    | G and B: G major                | 0.105 s a step             |
-| warning           | D5 B4 A4 – tock – G4                                                    | E: the same notes turn to minor | 0.14 s a step              |
-| wish (#1267)      | B4, tock, D5, soft                                                      | none, it is a question          | 0.14 s a step              |
-| emergency (#1267) | the warning twice, the second time an octave lower, on wood and bassoon | E                               | 0.105 s a step, not shrill |
-| milestone (#1267) | good news, then its last note as a chord that opens                     | G B D                           | up to 3 s                  |
+|       Message        |                                  Notes                                  |       Below the last note       |            Pace            |
+|----------------------|-------------------------------------------------------------------------|---------------------------------|----------------------------|
+| good news            | G5 A5 B5 – tock – D6                                                    | G and B: G major                | 0.105 s a step             |
+| warning              | D5 B4 A4 – tock – G4                                                    | E: the same notes turn to minor | 0.14 s a step              |
+| wish (#1267)         | B4, tock, D5, soft                                                      | none, it is a question          | 0.14 s a step              |
+| emergency (#1267)    | the warning twice, the second time an octave lower, on wood and bassoon | E                               | 0.105 s a step, not shrill |
+| reached goal (#1267) | good news, then its last note as a chord that opens                     | G B D                           | up to 3 s                  |
+
+The file of the reached goal is called `news-milestone`. It tells of a goal that the player set in free play; a milestone of
+the population has a [musical signal](#the-musical-signals) instead.
 
 **The yearly budget** (#1269) counts in the same notes and is no melody of the clockwork: the till of the town hall opens, and
 coins fall in, rising G A B D, or are taken out, falling B A G, before the drawer shuts. Only the good year has the bell of
@@ -237,6 +247,30 @@ so its overtones are brought forward (`news.urgent`), because small speakers pla
 A signal has **no variants**, because it is recognized by being the same. The interface borrows G and D for its keys: a
 dialog opens with the step up and closes with the step down.
 
+## The musical signals
+
+A milestone of the population and the end of a scenario are little moments of music
+([#1483](https://github.com/dheid/micropolis/issues/1483), [`signals.py`](../tools/sounds/effects/signals.py)). All three
+are accepted unheard.
+
+|      File       |       Tells        | Musical part, whole file |                                                    What happens                                                     |                 The first half second                 |
+|-----------------|--------------------|--------------------------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| `milestone`     | a population class | 2.5 s, at most 4 s       | the city takes a bow: G A B D, a long note while the bass steps down to G, and one last stroke behind it            | three even strokes of the whole band, from the middle |
+| `scenario-won`  | a scenario is won  | 4 s, at most 5.5 s       | a rush upwards, then G A B D climbs on over B D E to the high G; the last chord opens and steps back for the cheers | eight quick notes up, with toms                       |
+| `scenario-lost` | a scenario is lost | 3.5 s, at most 5 s       | D B A sinks below the motif to E; after a breath G A B begins anew over G major and leaves the D to the next try    | one soft chord in E minor                             |
+
+- **They are not the clockwork.** The band of the [start music](MUSIC_DIRECTION.md#the-start-music) plays: its digital lead with
+  the vibraphone, a toy brass of saw waves, synthesizer bass and kick; for the defeat a darker lead, electric piano and pad.
+  No music box, no tock, and a step of the melody takes 0.23 s or more, twice as long as in the news.
+- **Notes**: only G A B D E, in the bass and the toms too, so that they fit every home key. The long note
+  of a milestone comes early, off the beat, as in the start music, so that it is no march.
+- **The lengths are a contract with the game**, which holds the music down for the musical part. Then the players let go
+  within 0.15 s, and only the reverb is left. This is that of the music (1.2 s), not the small room of the other sounds.
+- **Room for the crowd**: the victory strikes nothing new in its last 1.2 s and gets quieter; its cymbal is only a breath.
+- One alone stays below the knee of the effects, with the crowd too, and is never played again while it is heard.
+
+`test_sounds_signals.py` checks the notes, the lengths, the first half second and the end.
+
 ## Colour, room and variants
 
 - **Full, but not sharp**: at most 35 % of the energy above 8 kHz, and something above 11.5 kHz, where the classic sounds end.
@@ -244,7 +278,7 @@ dialog opens with the step up and closes with the step down.
   building sound.
 - **The ambience stays out of the way** between 1 and 4 kHz (about 10 % of its energy), and holds nothing tonal in a loop;
   only birds and crickets are tones by nature, so the birds rest between their talks and each cricket is a narrow noise.
-- **One small room** (`finish.ROOM`, 0.3 s) for all sounds; much of it for disasters, a little for building and news, none for
+- **One small room** (`finish.ROOM`, 0.3 s) for all sounds but the musical signals; much of it for disasters, a little for building and news, none for
   the interface.
 - **Variants**: 3 to 5 of what is heard often, 2 of explosions, 1 of signals. They differ in the body and the gesture (size of
   the stone, course of the push), not only in the grains and not in loudness, or a row still sounds like one repeated file.
