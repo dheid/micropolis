@@ -41,6 +41,11 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 | `explosion-low-2.mp3`  | `effects/explosions.py` | `large`         | Micropolis Maintainers | GPL-3.0 |
 | `heavytraffic.mp3`     | `effects/helicopter.py` | `report`        | Micropolis Maintainers | GPL-3.0 |
 | `honkhonk-low.mp3`     | `effects/ship.py`       | `horn`          | Micropolis Maintainers | GPL-3.0 |
+| `news-good.wav`        | `effects/news.py`       | `good`          | Micropolis Maintainers | GPL-3.0 |
+| `news-milestone.mp3`   | `effects/news.py`       | `milestone`     | Micropolis Maintainers | GPL-3.0 |
+| `news-urgent.wav`      | `effects/news.py`       | `urgent`        | Micropolis Maintainers | GPL-3.0 |
+| `news-warning.wav`     | `effects/news.py`       | `warns`         | Micropolis Maintainers | GPL-3.0 |
+| `news-wish.wav`        | `effects/news.py`       | `wish`          | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-1.wav`       | `effects/interface.py`  | `click`         | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-2.wav`       | `effects/interface.py`  | `click`         | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-3.wav`       | `effects/interface.py`  | `click`         | Micropolis Maintainers | GPL-3.0 |
