@@ -48,7 +48,7 @@ public final class CongestedRoads implements RouteGrid {
   }
 
   /**
-   * Whether trips treat the tile as a wide road: they prefer it and fill it half as much. That
+   * Whether trips treat the tile as a wide road: they prefer it and fill it a quarter as much. That
    * takes cheapest routes and congestion costs, without which a wide road only looks different.
    */
   public static boolean isWideForTrips(int tile, CitySettings settings) {

@@ -16,8 +16,8 @@ class WideRoadDensityTest {
 
   private static final int ZONE = 30;
 
-  /** Half of the 50 that a trip adds to a normal road, the smallest density a trip leaves. */
-  private static final int WIDE_TRIP = 25;
+  /** A quarter of the 50 that a trip adds to a normal road, rounded down. */
+  private static final int WIDE_TRIP = 12;
 
   private static final int NORMAL_TRIP = 50;
 
@@ -40,13 +40,13 @@ class WideRoadDensityTest {
   }
 
   @Test
-  void aTripAddsHalfTheDensityToAWideRoad() {
+  void aTripAddsAQuarterOfTheDensityToAWideRoad() {
     assertThat(densityAfterTrips(1)).isEqualTo(WIDE_TRIP);
   }
 
   @Test
-  void severalTripsFillAWideRoadHalfAsFastAsANormalOne() {
-    assertThat(densityAfterTrips(4)).isEqualTo(4 * NORMAL_TRIP / 2);
+  void fourTripsFillAWideRoadLessThanOneFillsANormalOne() {
+    assertThat(densityAfterTrips(4)).isEqualTo(4 * WIDE_TRIP).isLessThan(NORMAL_TRIP);
   }
 
   @Test

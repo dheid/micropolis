@@ -22,10 +22,10 @@ class WideRoadShownTrafficTest {
   private static final int ZONE = 30;
   private static final int ROAD_Y = 26;
 
-  /** A trip adds 25 to the density, and light traffic shows from 64 on, heavy from 192 on. */
-  private static final int LIGHT_TRIPS = 3;
+  /** A trip adds 12 to the density, and light traffic shows from 64 on, heavy from 192 on. */
+  private static final int LIGHT_TRIPS = 6;
 
-  private static final int HEAVY_TRIPS = 8;
+  private static final int HEAVY_TRIPS = 16;
 
   private final CityParts parts = TownFixture.flatParts(1);
 
