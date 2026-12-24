@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.forecast;
 
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.view.CityOverlays;
@@ -8,7 +9,6 @@ import micropolisj.foundation.view.OverlayView;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.checkpoint.CityCheckpoint;
 import micropolisj.gameplay.persistence.CityRecord;
-import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolResult;
 import micropolisj.gameplay.view.UnpoweredZones;
 
@@ -26,15 +26,15 @@ final class CityCopy {
     city.getStorage().getCheckpoints().restore(checkpoint);
   }
 
-  /** Uses the tool with one click, as the game does. */
-  ToolResult use(MicropolisTool tool, CityLocation location) {
-    return tool.beginStroke(city.getToolTarget(), location.getX(), location.getY()).apply();
+  /** Places what the player would place, as the game does. */
+  ToolResult use(Placement placement) {
+    return placement.strokeOn(city.getToolTarget()).apply();
   }
 
-  /** Lets the city live for the given weeks of its clock. */
-  void advance(int weeks) {
+  /** Lets the city live for the given weeks of its clock, or until nobody wants to know. */
+  void advance(int weeks, BooleanSupplier abandoned) {
     int end = city.getSimulation().time().getCityTime() + weeks;
-    while (city.getSimulation().time().getCityTime() < end) {
+    while (city.getSimulation().time().getCityTime() < end && !abandoned.getAsBoolean()) {
       city.getSimulation().step().animate();
     }
   }

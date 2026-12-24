@@ -44,6 +44,7 @@ public final class StoredOptions {
 
   private static final String UNDO_KEY = "undo";
   private static final String PIE_MENU_KEY = "pie_menu";
+  private static final String TOOL_PREVIEW_KEY = "tool_preview";
   private static final String UPDATE_CHECK_KEY = "update_check";
   private static final String CITY_CLASS_PROGRESS_KEY = "city_class_progress";
   private static final String MINI_MAP_VEHICLES_KEY = "mini_map_vehicles";
@@ -92,6 +93,7 @@ public final class StoredOptions {
         preferences.getBoolean(UNDO_KEY, defaults.undo()),
         preferences.getBoolean(ANNOUNCE_SCENARIO_KEY, defaults.announceScenario()),
         preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
+        preferences.getBoolean(TOOL_PREVIEW_KEY, defaults.toolPreview()),
         preferences.getBoolean(UPDATE_CHECK_KEY, defaults.updateCheck()),
         preferences.getBoolean(CITY_CLASS_PROGRESS_KEY, defaults.cityClassProgress()),
         preferences.getBoolean(MINI_MAP_VEHICLES_KEY, defaults.miniMapVehicles()),
@@ -173,6 +175,7 @@ public final class StoredOptions {
     preferences.storeBoolean(UNDO_KEY, options.undo());
     preferences.storeBoolean(ANNOUNCE_SCENARIO_KEY, options.announceScenario());
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
+    preferences.storeBoolean(TOOL_PREVIEW_KEY, options.toolPreview());
     preferences.storeBoolean(UPDATE_CHECK_KEY, options.updateCheck());
     preferences.storeBoolean(CITY_CLASS_PROGRESS_KEY, options.cityClassProgress());
     preferences.storeBoolean(MINI_MAP_VEHICLES_KEY, options.miniMapVehicles());

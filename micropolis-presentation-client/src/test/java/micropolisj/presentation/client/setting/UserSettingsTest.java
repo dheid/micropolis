@@ -40,6 +40,7 @@ class UserSettingsTest {
           /* undo= */ true,
           /* announceScenario= */ true,
           /* pieMenu= */ false,
+          /* toolPreview= */ true,
           /* updateCheck= */ true,
           /* cityClassProgress= */ true,
           /* miniMapVehicles= */ true,

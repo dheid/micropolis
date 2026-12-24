@@ -297,7 +297,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             tileAnimation,
             tutorial,
             Hints.watching(
-                settings, notificationBoard, messages, tutorial, CityViews.watched(first)));
+                settings, notificationBoard, messages, tutorial, CityViews.watched(first)),
+            CityViews.previews(
+                this::getPlayed, settings, messages, backgroundThread(), EventQueue::invokeLater));
     language =
         new ShownLanguage(
             application::showLanguage,
@@ -574,6 +576,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     map.getState()
         .setGrowthListener(new ZoneGrownSound(sounds, () -> System.nanoTime() / 1_000_000));
+    views.previews().connect(tools, strokes);
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
         map.photos(),
@@ -767,6 +770,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().setTuning(getPlayed().getSettings().getTuning());
     palette.offer(getPlayed().getSettings().getOptions());
     notificationBoard.modeChanged();
+    views.previews().optionsChanged();
     views.miniMap().setMode(getPlayed().getSettings().getOptions().mode());
     messages.textsChanged();
     showEffects();

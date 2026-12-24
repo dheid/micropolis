@@ -1,11 +1,16 @@
 package micropolisj.presentation.window;
 
+import java.util.concurrent.Executor;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.forecast.PreviewMode;
+import micropolisj.presentation.client.forecast.PreviewNotices;
+import micropolisj.presentation.client.forecast.ToolForecast;
 import micropolisj.presentation.client.goal.GoalBoard;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.hint.Hints;
@@ -14,6 +19,7 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.tutorial.Tutorial;
@@ -34,7 +40,30 @@ record CityViews(
     StatusBarModel status,
     TileAnimation animation,
     Tutorial tutorial,
-    Hints hints) {
+    Hints hints,
+    PreviewMode previews) {
+
+  /**
+   * Forecasts buildings before they are built, if the player wants that, and tells the player so.
+   *
+   * @param background computes the forecasts
+   * @param ui the thread that changes the city, which gets the results
+   */
+  static PreviewMode previews(
+      Supplier<City> played,
+      UserSettings settings,
+      MessageLog messages,
+      Executor background,
+      Executor ui) {
+    PreviewMode previews =
+        new PreviewMode(
+            () -> settings.getOptions().isPreviewOn(played.get().getSettings().getOptions().mode()),
+            () -> played.get().getStorage().getCheckpoints().capture(),
+            new ToolForecast(background),
+            ui);
+    PreviewNotices.follow(previews, messages::append);
+    return previews;
+  }
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
@@ -85,6 +114,7 @@ record CityViews(
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
     tutorial.cityReplaced();
+    previews.dismiss();
     MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map

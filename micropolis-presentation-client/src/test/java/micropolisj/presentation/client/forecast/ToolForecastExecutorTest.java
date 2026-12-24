@@ -3,10 +3,11 @@ package micropolisj.presentation.client.forecast;
 import static micropolisj.presentation.client.forecast.ForecastTown.GAP;
 import static micropolisj.presentation.client.forecast.ForecastTown.forecast;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.google.common.primitives.ImmutableIntArray;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import micropolisj.gameplay.checkpoint.CityCheckpoint;
 import micropolisj.gameplay.tool.MicropolisTool;
@@ -43,8 +44,10 @@ class ToolForecastExecutorTest {
   void passesOnWhatMadeACopyFail() {
     CityCheckpoint checkpoint = damaged();
 
-    assertThatIllegalArgumentException()
+    assertThatExceptionOfType(CompletionException.class)
         .isThrownBy(() -> wire(POOL, checkpoint))
+        .havingCause()
+        .isInstanceOf(IllegalArgumentException.class)
         .withMessage("the checkpoint holds more than the city");
   }
 }

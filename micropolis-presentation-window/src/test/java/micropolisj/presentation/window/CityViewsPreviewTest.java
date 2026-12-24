@@ -1,0 +1,49 @@
+package micropolisj.presentation.window;
+
+import static micropolisj.presentation.window.CityViewsFixture.viewsOf;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayDeque;
+import java.util.Queue;
+import java.util.Random;
+import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.forecast.NoPreview;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.UserSettings;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** The preview of a building belongs to the city it was asked in. */
+class CityViewsPreviewTest {
+  private final City city = new City(new Random(1));
+  private final Queue<Runnable> work = new ArrayDeque<>();
+  private final UserSettings settings = new UserSettings(new FakePreferenceStore());
+  private final CityViews views = viewsOf(city, settings, () -> city, work::add);
+
+  @BeforeEach
+  void preview() {
+    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
+      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
+        city.getCityMap().setTile(x, y, (char) 0);
+      }
+    }
+    city.getSettings().setMode(GameMode.MODERN);
+    city.getBudget().setTotalFunds(10_000);
+    settings.setOptions(settings.getOptions().withToolPreview(true));
+    views.previews().takes(MicropolisTool.POLICE.beginStroke(city.getToolTarget(), 10, 10));
+  }
+
+  @Test
+  void tellsThePlayerThatNothingIsBuilt() {
+    assertThat(views.messages().lines()).hasSize(1);
+  }
+
+  @Test
+  void endsWhenTheCityIsReplaced() {
+    views.show(new City(new Random(2)));
+
+    assertThat(views.previews().getState()).isEqualTo(new NoPreview());
+  }
+}

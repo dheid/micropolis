@@ -320,6 +320,10 @@ switches the running city at once, and **Options → Game Mode → Rules…** op
 a full treasury and a comeback after a slump. A check applies at once, the card **Your Goals** in the side panel shows how far
 the city is, and a message tells once when a goal is reached. The city is judged once a year; the goals have no deadline and no
 reward, a goal you uncheck forgets its progress, and while a scenario runs the card stays away.
+**Options → Preview Before Building** (Alt+Shift+F), only in the modern mode and off at first, lets you try a spot before you
+pay: a click with a police or fire station, a park, a power plant or another building builds nothing, but forecasts what
+it would change within a year, while the city lives on. Zones, roads, rails, power lines, landmarks and the bulldozer build as
+usual. The forecast ends when you choose another tool or load another city.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth

@@ -120,7 +120,8 @@ Front end (`micropolis-presentation-client` unless named):
 
 12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `ModernSlots.BUILDINGS` (the classic menu
     stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
-    pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
+    pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there. `PreviewedTools` says whether
+    **Preview Before Building** forecasts the tool; `PreviewedToolsTest` fails until it does.
 13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
     `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
     locales.

@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.setting;
 
+import java.util.function.UnaryOperator;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.setting.InterpolationMode;
@@ -11,15 +12,9 @@ public final class SettingsActions {
   private final SettingsSurface surface;
   private final Runnable optionsChanged;
 
-  public void toggleAnnounceScenario() {
-    settings.setOptions(
-        settings.getOptions().withAnnounceScenario(!settings.getOptions().announceScenario()));
-    settings.store();
-    optionsChanged.run();
-  }
-
-  public void togglePieMenu() {
-    settings.setOptions(settings.getOptions().withPieMenu(!settings.getOptions().pieMenu()));
+  /** Changes options that nothing on the screen shows at once. */
+  public void change(UnaryOperator<GameOptions> changed) {
+    settings.setOptions(changed.apply(settings.getOptions()));
     settings.store();
     optionsChanged.run();
   }

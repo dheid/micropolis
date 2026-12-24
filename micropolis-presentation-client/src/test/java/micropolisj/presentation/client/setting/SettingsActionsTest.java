@@ -23,14 +23,14 @@ class SettingsActionsTest {
 
   @Test
   void toggleAnnounceScenarioFlipsTheStoredOption() {
-    actions.toggleAnnounceScenario();
+    actions.change(options -> options.withAnnounceScenario(!options.announceScenario()));
 
     assertThat(settings.getOptions().announceScenario()).isTrue();
   }
 
   @Test
   void togglePieMenuSwitchesItOffAndStoresThat() {
-    actions.togglePieMenu();
+    actions.change(options -> options.withPieMenu(!options.pieMenu()));
 
     assertThat(new UserSettings(store).getOptions().pieMenu()).isFalse();
   }

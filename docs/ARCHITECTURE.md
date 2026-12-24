@@ -234,7 +234,7 @@ micropolisj
     │   ├── photo         photo mode: PhotoMode (on or off, the choices, Save), PhotoFrame (the part of the map, the scale, at most 64 million pixels), PhotoSaving (asks for the PNG file, writes it atomically off the UI thread), PhotoPause (halts the simulation); the front end draws the picture behind PhotoSource
     │   ├── tool, pie, query   using tools: ToolController, the pie menu and the answers of the query tool
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
-    │   ├── forecast      ToolForecast: what a tool would change, from pairs of copies of the city with and without it, run side by side on an injected Executor (ForecastOutcome, Difference)
+    │   ├── forecast      ToolForecast: what a tool would change, from pairs of copies of the city with and without it, run side by side on an injected Executor (ForecastOutcome, Difference); PreviewMode: takes the finished stroke of a building from the ToolController (`StrokePreview`), forecasts it and builds it on demand (PreviewState, PreviewedTools: which tools)
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
