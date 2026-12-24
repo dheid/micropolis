@@ -129,6 +129,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-23 – A condition on a number that moves with who lives in a city, as crime does, may hold for a moment without
   any help – test it over the whole time, not at the end only (`UnsolvedStepsTest`).
 - 2026-12-23 – A `City` of a test has no funds, so `ToolStroke.apply()` builds nothing – set the funds first.
+- 2026-12-24 – `Disasters.earthquake` sends its sound before its message, `Sprite.explodeSprite` the message first, and a crash bangs
+  a second time from `ExplosionSprite` – a sound that answers a message must not count on an order.
+- 2026-12-24 – The engine never sends `OUT_OF_FUNDS_REPORT` or the report of a riot, and `SimulationListener.budgetDue()` fires only
+  without the automatic budget – look for the sender before a sound or text waits for an event.
+- 2026-12-24 – Zones of a settled city go up and down between the same steps all the time (up to 8 in 10 s of a view at the fast speed)
+  – reward only a step higher than all before (`GrowthWatch`).
 
 ## Compose and its tests
 
@@ -419,6 +425,10 @@ a general rule, and delete it once it is fixed or no longer true.
   a step wider than the body is deep, and leave thin beams and ropes out of the heights (`flat` in `relief.px.js`).
 - 2026-12-24 – Heights are whole pixels, so a slope falls by 0 and 1 in turn and a normal from the direct neighbors draws
   stripes on it – take the mean over two pixels where the fall is small, and the direct neighbor at an edge.
+- 2026-12-24 – `swipeRight()` does not move a slider that stands at 0, `down(center); moveTo(centerRight); up()` does; arrow keys of
+  `performKeyInput` reach a control only after `requestFocus()`.
+- 2026-12-24 – The settings dialog is as tall as its tallest section and must fit into 640 dp (`SettingsEffectsLayoutTest`) – put
+  new switches into a section with room.
 
 ## Coverage gates
 
@@ -536,6 +546,8 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-24 – Jackson buffers the unknown properties of a record, so a `DeserializationProblemHandler` sees them without
   their line – collect them with a `@JsonAnySetter` map whose value type reads the line (`UnknownMember`). A custom
   deserializer extends `StdDeserializer`, because `Nulls.FAIL` fails on one without `handledType()`.
+- 2026-12-24 – An exhaustive `switch` over all values of `MicropolisTool` breaks `CyclomaticComplexity` – use an `EnumMap` and a test
+  that every tool has an entry.
 
 ## Performance
 
@@ -576,6 +588,8 @@ a general rule, and delete it once it is fixed or no longer true.
   most zooms, so they stay single rectangles.
 - 2026-12-22 – `settings::has` as an argument allocates a lambda at each call and breaks `ScanAllocationTest` – pass the
   settings in a hot path (`TripRoads.usesStations`).
+- 2026-12-24 – A `Clip` of Java Sound buffers about a second and cannot be faded or moved while it plays – mix in software
+  (`AmbienceMixer`), with one line for everything.
 
 ## Build, CI and packaging
 
@@ -754,3 +768,12 @@ a general rule, and delete it once it is fixed or no longer true.
   the player, and measure that: attacks a second, brightness, dissonance and the seconds until it is at full force.
 - 2026-12-24 – Different composers fell into the same opening (B4 D5 E5 D5 B4 A4 G4), although each piece alone was checked – compare
   the first theme of a new piece with those of all others, not only with the approved ones.
+- 2026-12-24 – A level measured in a file says little about how loud a sound is in the game, because sliders, families and distance
+  change it – judge and compare levels as heard over the music ([SOUND_DIRECTION.md](SOUND_DIRECTION.md)).
+- 2026-12-24 – Findings of the sound effects: a low sound needs overtones above 200 Hz for small speakers, MP3 smears a hard start of
+  noise (use WAV), the limiter of pedalboard adds gain, and saturation folds back without four times the sample rate.
+- 2026-12-24 – The maintainer turned down sounds of work that were small scenes, although each was plausible alone: played in a row they
+  irritate – one sound is one event, and the listening file repeats it as a player does.
+- 2026-12-24 – numpy starts a thread per core in every process, so several agents drove the machine to a load of 40 – set
+  `OPENBLAS_NUM_THREADS=1` for scripts that run side by side, and compare the hashes of samples only with the same setting.
+- 2026-12-24 – A comparison of two outputs said "the same" because both were empty – check that there is something to compare.
