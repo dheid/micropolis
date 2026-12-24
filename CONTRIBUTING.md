@@ -265,7 +265,7 @@ job that failed, not the cancelled ones.
 - Review comments are a conversation, not a verdict. Push fixes as new commits (they are squashed anyway);
   resolve each thread once it is addressed – unresolved threads block merging.
 - Rules on `main`: pull request required, squash or rebase only, linear history, no force pushes,
-  required checks green (`Build` on Linux, Windows and macOS, `Static analysis`, `Android check`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
+  required checks green (`Build` on Linux, Windows and macOS, `Static analysis`, `Android check`, `Python`, `semantic-title`, CodeQL `Analyze`). Once a second reviewer exists (#85), one approving review of someone other than the last pusher, the dismissal of stale approvals and the approval of a code owner are required too. Everyone can review; you are welcome to review other people's PRs!
 
 ## 6. Releases (maintainers)
 
@@ -417,7 +417,7 @@ Without the secret or without a valid signature the release is published without
 warning. The Chocolatey runner image has `choco` installed, so the job does not install it.
 
 One-time repository settings these workflows rely on: *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*,
-*"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)`, `Static analysis` and `Android check` jobs above.
+*"Allow auto-merge"* (for Dependabot), *General → Releases → "Enable release immutability"*, and the branch ruleset's required checks matching the `Build (…)`, `Static analysis`, `Android check` and `Python` jobs above.
 
 ## 7. Dependencies and security
 
