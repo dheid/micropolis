@@ -1,7 +1,9 @@
 package micropolisj.presentation.client.audio;
 
 import java.net.URL;
+import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -41,10 +43,25 @@ public final class CitySounds {
    * and right after itself.
    */
   void play(NamedSound sound, @Nullable CityLocation location) {
+    SoundSet set = choices.set().get();
+    emit(sound, set, location, () -> repeats.fileToPlay(sound, set));
+  }
+
+  /** The same for one step of a sound whose variants are steps, which do not take turns. */
+  void playStep(NamedSound sound, int step, CityLocation location) {
+    SoundSet set = choices.set().get();
+    emit(sound, set, location, () -> repeats.fileOfStep(sound, set, step));
+  }
+
+  // the file is chosen last, so that only a sound that is heard takes a turn
+  private void emit(
+      NamedSound sound,
+      SoundSet set,
+      @Nullable CityLocation location,
+      Supplier<Optional<URL>> fileToPlay) {
     if (!choices.enabled().getAsBoolean()) {
       return;
     }
-    SoundSet set = choices.set().get();
     SoundPlacement placement =
         location == null
             ? SoundPlacement.CENTRED
@@ -53,8 +70,8 @@ public final class CitySounds {
     if (placement.level() <= 0) {
       return;
     }
-    repeats
-        .fileToPlay(sound, set)
+    fileToPlay
+        .get()
         .ifPresent(file -> {
           playedCount++;
           output.play(cue(file, sound, choices.volume().getAsInt(), placement));

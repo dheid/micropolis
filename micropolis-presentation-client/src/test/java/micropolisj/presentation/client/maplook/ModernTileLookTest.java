@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.presentation.client.maplook.effect.HeatHaze;
-import micropolisj.presentation.client.maplook.motion.ZoneLevels;
 import micropolisj.presentation.client.maplook.terrain.FrameBlend;
 import micropolisj.presentation.client.maplook.terrain.GroundVariation;
 import micropolisj.presentation.client.maplook.terrain.TreeSway;
 import micropolisj.presentation.client.maplook.terrain.WaterDepth;
+import micropolisj.presentation.client.maplook.zone.ZoneLevels;
 import org.junit.jupiter.api.Test;
 
 /** A number of the modern mode is not taken for the classic tile in its low ten bits. */

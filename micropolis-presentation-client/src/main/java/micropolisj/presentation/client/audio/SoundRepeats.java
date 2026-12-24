@@ -24,6 +24,18 @@ public final class SoundRepeats {
     return Optional.of(variants.choose(sound.name(), files));
   }
 
+  /**
+   * The file for that step of a sound whose variants are steps, such as the notes of a chord, or
+   * the last one beyond them; empty if the sound has none or was played just before.
+   */
+  Optional<URL> fileOfStep(NamedSound sound, SoundSet set, int step) {
+    List<URL> files = variants.files(set, sound.name());
+    if (files.isEmpty() || !pacing.letsThrough(sound)) {
+      return Optional.empty();
+    }
+    return Optional.of(files.get(Math.min(step, files.size() - 1)));
+  }
+
   /** Whether the sound can be played with that set at all. */
   boolean hasFile(NamedSound sound, SoundSet set) {
     return !variants.files(set, sound.name()).isEmpty();

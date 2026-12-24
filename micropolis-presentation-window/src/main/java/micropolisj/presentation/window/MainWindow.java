@@ -62,6 +62,7 @@ import micropolisj.presentation.client.audio.SoundRepeats;
 import micropolisj.presentation.client.audio.SoundSet;
 import micropolisj.presentation.client.audio.SoundStage;
 import micropolisj.presentation.client.audio.SoundVariants;
+import micropolisj.presentation.client.audio.ZoneGrownSound;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -570,6 +571,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     showRecentCities();
     LessonRecorder.follow(tutorial, settings.getLessons(), menuState::showFinishedLessons);
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
+    map.getState()
+        .setGrowthListener(new ZoneGrownSound(sounds, () -> System.nanoTime() / 1_000_000));
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
         map.photos(),

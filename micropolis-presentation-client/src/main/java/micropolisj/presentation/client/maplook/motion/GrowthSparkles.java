@@ -3,22 +3,19 @@ package micropolisj.presentation.client.maplook.motion;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
-import micropolisj.foundation.map.TileView;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.zone.GrowthWatch;
+import micropolisj.presentation.client.maplook.zone.ZoneStep;
 import micropolisj.presentation.client.particle.ParticleSink;
 import micropolisj.presentation.client.particle.ParticleSource;
 
 /**
  * The answer of the map to a zone that grew: a few small sparkles that rise over it and fade, and
- * one soft gray puff that sinks over a zone that declined. It is told which tile changed ({@link
- * #tileChanged}) and compares it with the tile it remembers, so that it never asks the engine and
- * changes nothing in the city. At most {@link #MAX_PER_SECOND} zones in view get an effect each
- * second, so that a loaded city or a fast game does not flood the screen. Loading or switching the
- * city is no growth: {@link #restart} remembers the new tiles. The particles are those of the map
- * (in tiles), so that they stay over their zone when the view scrolls; nothing is allocated after
- * the construction except when the size of the city changes.
+ * one soft gray puff that sinks over a zone that declined. {@link GrowthWatch} notices the zones in
+ * view. At most {@link #MAX_PER_SECOND} zones get an effect each second, so that a loaded city or a
+ * fast game does not flood the screen. The particles are those of the map (in tiles), so that they
+ * stay over their zone when the view scrolls; nothing is allocated after the construction.
  */
 public final class GrowthSparkles implements ParticleSource {
   /** How many sparkles rise over a zone that grew. */
@@ -53,73 +50,42 @@ public final class GrowthSparkles implements ParticleSource {
   /** How fast the sparkles drift sideways at most, in tiles a second. */
   private static final float DRIFT = 0.3f;
 
-  /** The tiles around a zone that are still counted as in view, because the zone is 3 wide. */
-  private static final int MARGIN_TILES = 2;
-
   private static final int CAPACITY = 3 * MAX_PER_SECOND;
 
-  private final Supplier<? extends TileView> tiles;
   private final MapView view;
   private final RandomGenerator random;
   private final SmokePuffs sparkles = new SmokePuffs(CAPACITY * SPARKLES);
   private final SmokePuffs puffs = new SmokePuffs(CAPACITY);
-  private char[] remembered = new char[0];
-  private int columns;
   private float allowance = MAX_PER_SECOND;
 
-  public GrowthSparkles(Supplier<? extends TileView> tiles, MapView view, RandomGenerator random) {
-    this.tiles = checkNotNull(tiles);
+  public GrowthSparkles(MapView view, RandomGenerator random) {
     this.view = checkNotNull(view);
     this.random = checkNotNull(random);
-    restart();
   }
 
-  /** Remembers the tiles of the city as they are now and drops all sparkles. */
+  /** Drops all sparkles. */
   public void restart() {
-    TileView map = tiles.get();
-    columns = map.getWidth();
-    if (remembered.length != columns * map.getHeight()) {
-      remembered = new char[columns * map.getHeight()];
-    }
-    for (int y = 0; y < map.getHeight(); y++) {
-      for (int x = 0; x < columns; x++) {
-        remembered[y * columns + x] = map.getTile(x, y);
-      }
-    }
     advance(LIFE_MILLIS);
   }
 
-  /**
-   * Tells that the tile at {@code x} and {@code y} changed. A zone in view whose center now shows a
-   * denser or sparser building than the remembered tile gets its effect, if one is left.
-   */
-  public void tileChanged(int x, int y) {
-    TileView map = tiles.get();
-    if (!map.testBounds(x, y) || map.getWidth() != columns) {
+  /** The zone with its center at {@code x} and {@code y} gets its effect, if one is left. */
+  public void zoneChanged(int x, int y, ZoneStep step) {
+    if (step == ZoneStep.SAME || allowance < 1) {
       return;
     }
-    char before = remembered[y * columns + x];
-    char after = map.getTile(x, y);
-    if (before == after) {
+    allowance--;
+    float middleX = x + HALF;
+    float middleY = y + HALF;
+    if (step == ZoneStep.DECLINED) {
+      puffs.add(middleX, middleY, 0, 0);
       return;
     }
-    remembered[y * columns + x] = after;
-    ZoneChange change = ZoneLevels.changeBetween(before, after);
-    if (change != ZoneChange.SAME && allowance >= 1 && isInView(x, y)) {
-      allowance--;
-      float middleX = x + HALF;
-      float middleY = y + HALF;
-      if (change == ZoneChange.GREW) {
-        for (int i = 0; i < SPARKLES; i++) {
-          sparkles.add(
-              middleX + (random.nextFloat() * 2 - 1) * SPREAD,
-              middleY - HALF + (random.nextFloat() - HALF) * HALF,
-              (random.nextFloat() * 2 - 1) * DRIFT,
-              0);
-        }
-      } else {
-        puffs.add(middleX, middleY, 0, 0);
-      }
+    for (int i = 0; i < SPARKLES; i++) {
+      sparkles.add(
+          middleX + (random.nextFloat() * 2 - 1) * SPREAD,
+          middleY - HALF + (random.nextFloat() - HALF) * HALF,
+          (random.nextFloat() * 2 - 1) * DRIFT,
+          0);
     }
   }
 
@@ -159,17 +125,6 @@ public final class GrowthSparkles implements ParticleSource {
           PUFF_SIZE * (1 + progress),
           Math.round(PUFF_ALPHA * (1 - progress)) << ALPHA_SHIFT | PUFF_RGB);
     }
-  }
-
-  private boolean isInView(int x, int y) {
-    float size = view.getTileSize();
-    float left = x * size - view.getOriginX();
-    float top = y * size - view.getOriginY();
-    float margin = MARGIN_TILES * size;
-    return left >= -margin
-        && top >= -margin
-        && left <= view.getWidth() + margin
-        && top <= view.getHeight() + margin;
   }
 
   /** Gives a particle at a place in tiles to the sink, if it is in view. */

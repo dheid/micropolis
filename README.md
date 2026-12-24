@@ -346,6 +346,10 @@ own. It is silent while the game is paused, minimized or saves battery.
 Buttons, menu entries, switches and dialogs of the modern mode answer with a quiet sound of their own, at the volume of
 the effects; **Interface Sounds** in the settings switches them off, and **Sound** silences them too.
 
+A building in view that rises higher than it has been since you opened the city answers with a bright ding, and several of
+them climb one chord. It belongs to the modern mode and follows
+**Sound** and its volume.
+
 **Game → Settings** holds the mode of new cities (Classic or Modern), sound, ambient sounds and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),

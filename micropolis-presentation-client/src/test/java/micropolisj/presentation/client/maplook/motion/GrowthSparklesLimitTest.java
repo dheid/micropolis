@@ -4,72 +4,60 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
 import java.util.stream.IntStream;
-import micropolisj.foundation.map.TileConstants;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.zone.ZoneStep;
 import org.junit.jupiter.api.Test;
 
 /** How many zones get an effect, and which changes give none. */
 class GrowthSparklesLimitTest {
   private static final int TILE_SIZE = 16;
   private static final int VIEW_TILES = 40;
-  private static final int NEXT_DENSITY = TileConstants.RZB + 9;
   private static final int ZONES = 50;
 
-  private final SmokeMap map = new SmokeMap(120, 100);
   private final MapView view = new MapView(120, 100, TILE_SIZE);
-  private final GrowthSparkles sparkles = new GrowthSparkles(() -> map, view, new Random(1));
+  private final GrowthSparkles sparkles = new GrowthSparkles(view, new Random(1));
 
   GrowthSparklesLimitTest() {
     view.resize(VIEW_TILES * TILE_SIZE, VIEW_TILES * TILE_SIZE);
   }
 
-  private void zonesStandAt(int tile) {
-    IntStream.range(0, ZONES).forEach(i -> map.set(2 + i % 10 * 3, 2 + i / 10 * 3, tile));
-  }
-
-  private void zonesChangeTo(int tile) {
+  private void zonesChange(ZoneStep step) {
     IntStream.range(0, ZONES)
-        .forEach(i -> {
-          map.set(2 + i % 10 * 3, 2 + i / 10 * 3, tile);
-          sparkles.tileChanged(2 + i % 10 * 3, 2 + i / 10 * 3);
-        });
+        .forEach(i -> sparkles.zoneChanged(2 + i % 10 * 3, 2 + i / 10 * 3, step));
   }
 
   @Test
   void givesAtMostEightZonesAnEffectInOneStep() {
-    zonesStandAt(TileConstants.RZB);
-    sparkles.restart();
-    zonesChangeTo(NEXT_DENSITY);
+    zonesChange(ZoneStep.GREW);
 
     assertThat(PuffList.puffsOf(sparkles))
         .hasSize(GrowthSparkles.MAX_PER_SECOND * GrowthSparkles.SPARKLES);
   }
 
   @Test
-  void givesNoEffectToZonesThatWereThereWhenTheCityWasLoaded() {
-    zonesStandAt(NEXT_DENSITY);
-    sparkles.restart();
-    zonesChangeTo(NEXT_DENSITY);
+  void answersAStepThatIsNewLikeAnyGrowth() {
+    sparkles.zoneChanged(2, 2, ZoneStep.GREW_HIGHER);
+
+    assertThat(PuffList.puffsOf(sparkles)).hasSize(GrowthSparkles.SPARKLES);
+  }
+
+  @Test
+  void givesNoEffectWhereNothingHappened() {
+    zonesChange(ZoneStep.SAME);
 
     assertThat(PuffList.puffsOf(sparkles)).isEmpty();
   }
 
   @Test
   void givesADeclinedZoneOneGrayPuff() {
-    zonesStandAt(NEXT_DENSITY);
-    sparkles.restart();
-    map.set(2, 2, TileConstants.RZB);
-    sparkles.tileChanged(2, 2);
+    sparkles.zoneChanged(2, 2, ZoneStep.DECLINED);
 
     assertThat(PuffList.puffsOf(sparkles)).hasSize(1);
   }
 
   @Test
   void letsTheGrayPuffSink() {
-    zonesStandAt(NEXT_DENSITY);
-    sparkles.restart();
-    map.set(2, 2, TileConstants.RZB);
-    sparkles.tileChanged(2, 2);
+    sparkles.zoneChanged(2, 2, ZoneStep.DECLINED);
     sparkles.advance(100);
     float earlier = PuffList.puffsOf(sparkles).get(0).y();
     sparkles.advance(400);
@@ -78,23 +66,10 @@ class GrowthSparklesLimitTest {
   }
 
   @Test
-  void givesZonesThatBecomeRubbleNoEffect() {
-    zonesStandAt(NEXT_DENSITY);
-    sparkles.restart();
-    zonesChangeTo(TileConstants.RUBBLE);
-
-    assertThat(PuffList.puffsOf(sparkles)).isEmpty();
-  }
-
-  @Test
   void givesTheNextSecondANewShareOfZones() {
-    zonesStandAt(TileConstants.RZB);
-    sparkles.restart();
-    zonesChangeTo(NEXT_DENSITY);
+    zonesChange(ZoneStep.GREW);
     sparkles.advance(1000);
-    zonesStandAt(TileConstants.RZB);
-    sparkles.restart();
-    zonesChangeTo(NEXT_DENSITY);
+    zonesChange(ZoneStep.GREW);
 
     assertThat(PuffList.puffsOf(sparkles))
         .hasSize(GrowthSparkles.MAX_PER_SECOND * GrowthSparkles.SPARKLES);

@@ -3,27 +3,24 @@ package micropolisj.presentation.client.maplook.motion;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Random;
-import micropolisj.foundation.map.TileConstants;
 import micropolisj.presentation.client.map.MapView;
+import micropolisj.presentation.client.maplook.zone.ZoneStep;
 import org.junit.jupiter.api.Test;
 
 /** The sparkles that rise over a zone that grew. */
 class GrowthSparklesTest {
   private static final int TILE_SIZE = 16;
   private static final int VIEW_TILES = 20;
-  private static final int NEXT_DENSITY = TileConstants.RZB + 9;
 
-  private final SmokeMap map = new SmokeMap(120, 100).set(5, 5, TileConstants.RZB);
   private final MapView view = new MapView(120, 100, TILE_SIZE);
-  private final GrowthSparkles sparkles = new GrowthSparkles(() -> map, view, new Random(1));
+  private final GrowthSparkles sparkles = new GrowthSparkles(view, new Random(1));
 
   GrowthSparklesTest() {
     view.resize(VIEW_TILES * TILE_SIZE, VIEW_TILES * TILE_SIZE);
   }
 
   private void zoneGrows() {
-    map.set(5, 5, NEXT_DENSITY);
-    sparkles.tileChanged(5, 5);
+    sparkles.zoneChanged(5, 5, ZoneStep.GREW);
   }
 
   @Test
@@ -100,12 +97,10 @@ class GrowthSparklesTest {
   }
 
   @Test
-  void showsNoSparkleOfAZoneOutOfView() {
-    map.set(60, 50, TileConstants.RZB);
+  void dropsTheSparklesAsItStartsAnew() {
+    zoneGrows();
     sparkles.restart();
-    map.set(60, 50, NEXT_DENSITY);
-    sparkles.tileChanged(60, 50);
 
-    assertThat(PuffList.puffsOf(sparkles)).isEmpty();
+    assertThat(sparkles.isSettled()).isTrue();
   }
 }

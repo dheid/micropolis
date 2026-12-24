@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.maplook.motion;
+package micropolisj.presentation.client.maplook.zone;
 
 /** What happened to a zone when the tile of its center changed. */
 public enum ZoneChange {

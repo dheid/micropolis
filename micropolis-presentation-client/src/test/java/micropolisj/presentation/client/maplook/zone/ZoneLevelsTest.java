@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.maplook.motion;
+package micropolisj.presentation.client.maplook.zone;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

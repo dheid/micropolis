@@ -1,4 +1,4 @@
-package micropolisj.presentation.client.maplook.motion;
+package micropolisj.presentation.client.maplook.zone;
 
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.Tiles;

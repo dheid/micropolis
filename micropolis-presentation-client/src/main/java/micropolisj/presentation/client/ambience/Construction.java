@@ -5,8 +5,8 @@ import java.util.Optional;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.foundation.map.TileView;
-import micropolisj.presentation.client.maplook.motion.ZoneChange;
-import micropolisj.presentation.client.maplook.motion.ZoneLevels;
+import micropolisj.presentation.client.maplook.zone.ZoneChange;
+import micropolisj.presentation.client.maplook.zone.ZoneLevels;
 import org.jspecify.annotations.Nullable;
 
 /**
