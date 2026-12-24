@@ -18,6 +18,9 @@ dist=build/dist
 package=micropolis-java # the deb package (packaging/linux-metadata.sh)
 game_pid="" # the process check_running started, for the thread dump of a game without window
 run_seconds=10 # a crash on startup (missing module, bad runtime) happens within this time
+# The first run of an installed game writes its class archive when it ends (packaging/jvm-options.sh), about 60 MB.
+# That took 1.7 s on a fast computer and 2.7 to 3.8 s on a slowed one; a wait of 2 s failed the release 3.9.0
+end_seconds=20
 
 # Stops the game. On Windows, killing the bash job does not end the real Micropolis.exe process.
 stop_game() {
@@ -118,12 +121,15 @@ check_compose_title() {
 }
 
 # Fails if a process started from the installation directory is still alive after the game was
-# stopped, because nothing may keep running after the player quits (docs/STORE_QUALITY.md).
+# stopped, because nothing may keep running after the player quits (docs/STORE_QUALITY.md). It waits
+# for the end up to end_seconds.
 check_nothing_left_running() {
-  local pattern=$1
-  sleep 2 # the process needs a moment to end after the signal
+  local pattern=$1 end=$((SECONDS + end_seconds))
+  while pgrep -f "$pattern" > /dev/null && ((SECONDS < end)); do
+    sleep 0.2
+  done
   if pgrep -f "$pattern" > /dev/null; then
-    echo "A process of $pattern is still running after the game was stopped:" >&2
+    echo "A process of $pattern is still running ${end_seconds}s after the game was stopped:" >&2
     pgrep -af "$pattern" >&2
     exit 1
   fi

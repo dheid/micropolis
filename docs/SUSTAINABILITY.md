@@ -354,7 +354,8 @@ packages start alike ([#927](https://github.com/dheid/micropolis/issues/927)). B
 (`-Xmx1g`) it holds `-XX:+AutoCreateSharedArchive` with
 `-XX:SharedArchiveFile=~/.micropolis/micropolis.jsa` (in the snap `${SNAP_USER_DATA}/.micropolis/`): the first run
 writes the classes it loaded to that file when it ends, and later runs map them instead of loading, linking and
-verifying them again. A new JAR or JVM makes the JVM write the archive again by itself. The game creates the folder
+verifying them again. A new JAR or JVM makes the JVM write the archive again by itself. The process therefore ends later
+after the first run, when the window is closed already: 1.7 s instead of 0.35 s after the signal, 3.8 s on a slowed CPU. The game creates the folder
 (`PlayerFolder.ensureExists`), because the JVM does not. The runtime that jpackage bundles also gets the CDS archive
 of the JDK classes (`--generate-cds-archive`), which a runtime made by jlink lacks and the archive of the game builds on.
 
