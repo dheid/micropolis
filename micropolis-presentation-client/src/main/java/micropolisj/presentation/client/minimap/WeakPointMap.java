@@ -2,7 +2,9 @@ package micropolisj.presentation.client.minimap;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.MapState;
@@ -24,16 +26,42 @@ public record WeakPointMap(
   /** How many weak points a map marks at most, the ones that cut off the most zones. */
   static final int MARKED_WEAK_POINTS = 20;
 
-  private static final WeakPointMap POWER =
-      new WeakPointMap(MapState.POWER_OVERLAY, "legend.weak_power", WeakPointMap::powerLines);
+  private static final Map<MapState, String> LEGEND_KEYS =
+      Map.of(
+          MapState.POWER_OVERLAY, "legend.weak_power",
+          MapState.TRAFFIC_OVERLAY, "legend.weak_road");
 
-  /** The marking of the map {@code state}, empty for a map without weak points in {@code mode}. */
-  public static Optional<WeakPointMap> forMap(MapState state, GameMode mode) {
-    return mode == GameMode.MODERN && state == POWER.state ? Optional.of(POWER) : Optional.empty();
+  /**
+   * The marking of the map {@code state}, empty for a map without weak points in {@code mode}. The
+   * roads of the traffic map count rails as roads while {@code railsCountAsRoads} is on, read at
+   * each search, so that a changed rule reaches the next one.
+   */
+  public static Optional<WeakPointMap> forMap(
+      MapState state, GameMode mode, BooleanSupplier railsCountAsRoads) {
+    return legendKey(state, mode)
+        .map(key -> new WeakPointMap(state, key, marking(state, railsCountAsRoads)));
+  }
+
+  /**
+   * The text key of the legend of the map {@code state}, empty without weak points in {@code mode}.
+   */
+  public static Optional<String> legendKey(MapState state, GameMode mode) {
+    return mode == GameMode.MODERN ? Optional.ofNullable(LEGEND_KEYS.get(state)) : Optional.empty();
+  }
+
+  private static Function<TileView, List<CityLocation>> marking(
+      MapState state, BooleanSupplier railsCountAsRoads) {
+    return state == MapState.POWER_OVERLAY
+        ? WeakPointMap::powerLines
+        : map -> roadLines(map, railsCountAsRoads.getAsBoolean());
   }
 
   private static List<CityLocation> powerLines(TileView map) {
     return marksOf(NetworkWeakPoints.ofPower().find(map));
+  }
+
+  private static List<CityLocation> roadLines(TileView map, boolean railsCountAsRoads) {
+    return marksOf(NetworkWeakPoints.ofRoads(railsCountAsRoads).find(map));
   }
 
   /**

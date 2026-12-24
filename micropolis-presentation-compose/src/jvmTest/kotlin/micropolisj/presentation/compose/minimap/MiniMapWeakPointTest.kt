@@ -26,6 +26,10 @@ private const val BLACK = -0x1000000
 private const val MIDDLE_X = 23
 private const val MIDDLE_Y = 17
 
+// the middle of the bridge road of the traffic map, the tile (8, 6), at its center
+private const val ROAD_X = 26
+private const val ROAD_Y = 20
+
 /** The cross on the weak points of the small power map. */
 class MiniMapWeakPointTest {
   private fun render(vararg marks: CityLocation): BufferedImage {
@@ -48,9 +52,21 @@ class MiniMapWeakPointTest {
     return ImageIO.read(ByteArrayInputStream(png.bytes))
   }
 
-  private fun playtestPicture(city: MapSource, mode: GameMode): BufferedImage =
+  private fun playtestPicture(
+    city: MapSource,
+    state: MapState,
+    mode: GameMode,
+    railsCountAsRoads: Boolean = false,
+  ): BufferedImage =
     ImageIO.read(
-      ByteArrayInputStream(PlaytestPictures.miniMap(city, MapState.POWER_OVERLAY, mode = mode))
+      ByteArrayInputStream(
+        PlaytestPictures.miniMap(
+          city,
+          state,
+          mode = mode,
+          railsCountAsRoads = railsCountAsRoads,
+        )
+      )
     )
 
   @Test
@@ -76,15 +92,42 @@ class MiniMapWeakPointTest {
 
   @Test
   fun drawsTheModernPowerMapWithItsWeakPoint() {
-    val drawn = playtestPicture(poweredMap(), GameMode.MODERN)
+    val drawn = playtestPicture(poweredMap(), MapState.POWER_OVERLAY, GameMode.MODERN)
 
     assertThat(GoldenImage.blended("minimap-power_weak_point").mismatch(drawn)).isEmpty()
   }
 
   @Test
   fun marksNothingInTheClassicPlaytestPicture() {
-    val drawn = playtestPicture(poweredMap(), GameMode.CLASSIC)
+    val drawn = playtestPicture(poweredMap(), MapState.POWER_OVERLAY, GameMode.CLASSIC)
 
     assertThat(drawn.getRGB(MIDDLE_X, MIDDLE_Y)).isNotEqualTo(WHITE)
+  }
+
+  @Test
+  fun drawsTheModernTrafficMapWithItsWeakPoint() {
+    val drawn = playtestPicture(roadMap(), MapState.TRAFFIC_OVERLAY, GameMode.MODERN)
+
+    assertThat(GoldenImage.blended("minimap-traffic_weak_point").mismatch(drawn)).isEmpty()
+  }
+
+  @Test
+  fun crossesTheWeakRoadWhileTheRailDoesNotCount() {
+    val drawn = playtestPicture(roadMap(), MapState.TRAFFIC_OVERLAY, GameMode.MODERN)
+
+    assertThat(drawn.getRGB(ROAD_X, ROAD_Y)).isEqualTo(WHITE)
+  }
+
+  @Test
+  fun leavesTheWeakRoadUncrossedWhileARailCounts() {
+    val drawn =
+      playtestPicture(
+        roadMap(rail = true),
+        MapState.TRAFFIC_OVERLAY,
+        GameMode.MODERN,
+        railsCountAsRoads = true,
+      )
+
+    assertThat(drawn.getRGB(ROAD_X, ROAD_Y)).isNotEqualTo(WHITE)
   }
 }

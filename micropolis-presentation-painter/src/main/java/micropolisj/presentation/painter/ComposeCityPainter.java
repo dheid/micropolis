@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Locale;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -51,7 +52,8 @@ public final class ComposeCityPainter implements CityPainter {
               city.getMapSource(),
               request.overlay(),
               graphicsOf(city),
-              city.getSettings().getOptions().mode());
+              city.getSettings().getOptions().mode(),
+              city.getSettings().getOptions().has(CityRule.RAILS_COUNT_AS_ROADS));
       case BUDGET -> budget(city, locale);
       case EVALUATION -> evaluation(city, locale);
       case GRAPHS -> graphs(city, locale);

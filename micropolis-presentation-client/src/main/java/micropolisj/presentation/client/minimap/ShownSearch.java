@@ -62,6 +62,13 @@ public final class ShownSearch<T> {
     }
   }
 
+  /** Searches again, if anything is searched, after something other than the tiles changed. */
+  void refresh() {
+    if (city != null) {
+      searchAgain();
+    }
+  }
+
   private void tileChanged() {
     changed = true;
   }

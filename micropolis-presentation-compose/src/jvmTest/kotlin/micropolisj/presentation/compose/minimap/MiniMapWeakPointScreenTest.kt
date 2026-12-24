@@ -13,6 +13,7 @@ import micropolisj.presentation.compose.LocalGuiLocale
 import org.junit.jupiter.api.Test
 
 private const val LEGEND = "Weak point: one line feeds many zones."
+private const val ROAD_LEGEND = "Weak point: one road links many zones."
 
 /** The legend of the cross on the power map. */
 @OptIn(ExperimentalTestApi::class)
@@ -42,5 +43,24 @@ class MiniMapWeakPointScreenTest {
     show()
 
     onNodeWithText(LEGEND, useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test
+  fun explainsTheCrossOnTheModernTrafficMap() = runComposeUiTest {
+    model.setMode(GameMode.MODERN)
+    model.select(MapState.TRAFFIC_OVERLAY)
+
+    show()
+
+    onNodeWithText(ROAD_LEGEND, useUnmergedTree = true).assertExists()
+  }
+
+  @Test
+  fun explainsNoCrossOnTheClassicTrafficMap() = runComposeUiTest {
+    model.select(MapState.TRAFFIC_OVERLAY)
+
+    show()
+
+    onNodeWithText(ROAD_LEGEND, useUnmergedTree = true).assertDoesNotExist()
   }
 }

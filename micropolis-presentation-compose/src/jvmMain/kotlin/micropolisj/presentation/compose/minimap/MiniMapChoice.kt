@@ -122,7 +122,7 @@ internal fun MapChoice(
   choose: (MapState) -> Unit,
 ) {
   val legend = MiniMapLegend.forMap(chosen).getOrNull()
-  val weakPoints = WeakPointMap.forMap(chosen, mode).getOrNull()
+  val weakKey = WeakPointMap.legendKey(chosen, mode).getOrNull()
   val gap = Arrangement.spacedBy(MicropolisTheme.spacing.s)
   if (legend != null && legend.comparesYears()) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
@@ -137,10 +137,12 @@ internal fun MapChoice(
         LegendWord(guiText("legend.unknown_year"), maxLines = 2)
       }
     }
-  } else if (weakPoints != null) {
+  } else if (weakKey != null) {
+    // the scale of the map stays, the cross of its weak points is explained below it
     Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
       MapChip(chosen, mode, choose)
-      WeakPointLegend(guiText(weakPoints.legendKey()))
+      if (legend != null) Legend(legend, "legend_text.level")
+      WeakPointLegend(guiText(weakKey))
     }
   } else if (chosen == MapState.DISTRICT_OVERLAY) {
     // districts are areas without an order, so there is no scale from low to high

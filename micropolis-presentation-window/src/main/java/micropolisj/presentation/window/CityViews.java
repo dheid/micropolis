@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.forecast.PreviewMode;
@@ -86,6 +87,10 @@ record CityViews(
     IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
     miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
     miniMap.getSearches().setCityTime(cityTime);
+    miniMap
+        .getSearches()
+        .setRailsCountAsRoads(
+            () -> city.getSettings().getOptions().has(CityRule.RAILS_COUNT_AS_ROADS));
     panel.setCity(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),

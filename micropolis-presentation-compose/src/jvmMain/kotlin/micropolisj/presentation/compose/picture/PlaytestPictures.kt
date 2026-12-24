@@ -116,6 +116,7 @@ public object PlaytestPictures {
     state: MapState,
     graphics: GraphicsSet = GraphicsSet.classic(),
     mode: GameMode = GameMode.CLASSIC,
+    railsCountAsRoads: Boolean = false,
   ): ByteArray =
     renderPng(city.tiles().width * MINI_MAP_TILE, city.tiles().height * MINI_MAP_TILE) {
       MiniMapPicture(
@@ -129,7 +130,7 @@ public object PlaytestPictures {
             DistrictShades.shadesOf(Districts.divide(city.tiles()))
           else emptyList(),
         weakPoints =
-          WeakPointMap.forMap(state, mode)
+          WeakPointMap.forMap(state, mode) { railsCountAsRoads }
             .map { it.marks().apply(city.tiles()) }
             .orElse(emptyList()),
       )

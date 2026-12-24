@@ -14,14 +14,15 @@ class WeakPointMapTest {
 
   @Test
   void explainsTheCrossOfTheModernPowerMap() {
-    assertThat(WeakPointMap.forMap(MapState.POWER_OVERLAY, GameMode.MODERN))
+    assertThat(WeakPointMap.forMap(MapState.POWER_OVERLAY, GameMode.MODERN, () -> false))
         .map(WeakPointMap::legendKey)
         .contains("legend.weak_power");
   }
 
   @Test
   void marksNothingOnTheClassicPowerMap() {
-    assertThat(WeakPointMap.forMap(MapState.POWER_OVERLAY, GameMode.CLASSIC)).isEmpty();
+    assertThat(WeakPointMap.forMap(MapState.POWER_OVERLAY, GameMode.CLASSIC, () -> false))
+        .isEmpty();
   }
 
   @Test
