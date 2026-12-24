@@ -286,11 +286,18 @@ passes the answer to `runs-on` of the job. The job summary of `Pick runner` list
 no runner online), which shows at once why a job ran on GitHub.
 
 The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own folder), so two macOS jobs run at the same
-time; the Mac has 8 GB of memory, so more slots would start to swap during Gradle builds. The packages in `package.yml`
-use the same labels, but only for pull requests and manual runs; release builds always run on GitHub's runners, so does
-`publish-winget` and `publish-chocolatey`, and so does `cache-warm.yml`, which fills the GitHub cache for those runners (macOS included, for the
-days the MacBook is offline).
+time; the Mac has 8 GB of memory, so more slots would start to swap during Gradle builds. The macOS package
+of `package.yml` uses the same labels, for releases too (maintainer decision of 2026-12-24): GitHub has so few macOS runners
+that it cancels a job after 15 minutes in the queue ("The job was not acquired by Runner of type hosted"), which stopped
+4 of 7 attempts to build a release on 2026-12-23 and 24. All other jobs of a release and `cache-warm.yml`, which fills
+the GitHub cache for GitHub's runners (macOS included, for the days the MacBook is offline), always run on GitHub's runners.
 
+- The package job on the MacBook starts with an empty Gradle home in `RUNNER_TEMP`, so that no release file contains
+  cached outputs of a pull request, nor a setting that a build in the other slot writes to the shared
+  `gradle.properties`. It downloads all dependencies again for that. The JDK still comes from the shared tool cache.
+- *Re-run failed jobs* keeps the choice of the first attempt, because `Pick runner` succeeded and does not run again. To
+  move a waiting macOS job to the MacBook, cancel the run and re-run the job **Pick runner** by itself: GitHub then runs
+  it and all jobs that need it again.
 - The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
   Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
   a missing or expired token) the job picks `macos-latest`, so foreign code never reaches the machine.
@@ -304,8 +311,8 @@ days the MacBook is offline).
   and the JDK stay on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two
   folders resets them. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
   come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
-  `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. Only the build uses it: release
-  and package jobs always run on GitHub's runners, because releases are built only there (AGENTS.md, 8.1).
+  `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. The macOS build
+  and the macOS package use it.
 
 ## Settings that look removable but are not
 

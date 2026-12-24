@@ -297,8 +297,9 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 Troubleshooting:
 
 - *Release still a draft?* A job failed. Open the **Release** run and use *Re-run failed jobs*; never publish the
-  draft or upload files by hand. If the workflow itself needed a fix: Actions → **Package** → *Run workflow* → enter
-  the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
+  draft or upload files by hand. If `Package (macos-latest)` found no runner of GitHub and the MacBook is online now,
+  re-run the job **Pick runner** instead ([own runner](docs/BUILD.md#own-runner)). If the workflow itself
+  needed a fix: Actions → **Package** → *Run workflow* → enter the tag (e.g. `v2.3.0`); the provenance then names the commit of `main` the workflow ran on.
 - *CI doesn't run on the release PR?* PRs created with the default `GITHUB_TOKEN` don't trigger workflows. Add a
   personal access token or GitHub App token as secret `RELEASE_PLEASE_TOKEN`.
 
