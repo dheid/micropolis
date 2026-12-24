@@ -13,6 +13,7 @@ module micropolis.gameplay {
   exports micropolisj.gameplay.evaluation;
   exports micropolisj.gameplay.event;
   exports micropolisj.gameplay.generation;
+  exports micropolisj.gameplay.goal;
   exports micropolisj.gameplay.persistence;
   exports micropolisj.gameplay.run;
   exports micropolisj.gameplay.scenario;

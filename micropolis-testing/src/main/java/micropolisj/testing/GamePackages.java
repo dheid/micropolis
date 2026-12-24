@@ -85,8 +85,8 @@ public final class GamePackages {
 
   /**
    * What a city is made of and remembers on top of its map in the foundation: money, statistics,
-   * messages, settings, the scenario it plays, its run and its save file. These packages describe
-   * the city without running it.
+   * messages, settings, the scenario it plays, its goals, its run and its save file. These packages
+   * describe the city without running it.
    */
   public static final List<String> CITY_MODEL =
       List.of(
@@ -95,6 +95,7 @@ public final class GamePackages {
           "micropolisj.gameplay.event..",
           "micropolisj.gameplay.setting..",
           "micropolisj.gameplay.scenario..",
+          "micropolisj.gameplay.goal..",
           "micropolisj.gameplay.run..",
           "micropolisj.gameplay.state..",
           SAVE_FORMAT);
