@@ -166,6 +166,24 @@ loudness or length. Every variant needs its own row in `SOURCES.md`.
 4. For a new sound, map it to its name and its `SoundFamily` (how important it is, and how soon it may sound again)
    in `SoundFiles` (a `Sound` of the engine) or `ToolSoundFiles` (a tool).
 
+## Add a sound to the ambience
+
+The ambience of the modern mode (`micropolisj.presentation.client.ambience`) looks at the visible part of the map and
+asks its sources (`AmbienceSource`) what could be heard. A file is `ambience/<name>` of the modern set; one that does
+not exist yet is silent and takes no place from another.
+
+1. **A layer or a sound of tiles**: a line in the `LOOPS` (`LoopRule`: from which part of the view on it is at its
+   loudest, by day and by night) or the `SINGLES` (`SingleRule`) of `Districts` or `Nature`. A new kind of tile is a
+   constant of `TileGroup`.
+2. **Something else**, such as the weather: a class of its own that implements `AmbienceSource`, in the list in
+   `Ambience`. `AmbienceMix.loop` adds up the power of all sources that name the same loop.
+3. **Zoom and density choose what is heard**, not only how loud it is: far away nothing but the hum of the city and the
+   wind, in between up to five loops of the districts and the single sounds that carry (`SingleSound.carrying`), close
+   up at most three loops and the small sounds of single places (`SingleSound.closeUp`). `AmbienceMoment.density` tips
+   the mix from birds at the edge of a city to the traffic in its centre.
+4. Never set a loudness against the other layers in the code beyond the levels of the rules, because the files have one
+   loudness and `LoudnessBudget` shares it: all of them together are never louder than one loop.
+
 ## Add a disaster
 
 Example: `AIR_CRASH`.

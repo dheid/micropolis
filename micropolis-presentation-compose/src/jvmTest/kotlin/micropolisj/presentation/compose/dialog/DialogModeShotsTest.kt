@@ -95,7 +95,7 @@ class DialogModeShotsTest {
   @Test
   fun drawsTheSectionsOfTheSettings() {
     // the game section shows first, so it needs no click
-    val sections = listOf("Display", "Comfort and Access", "Sound and Input")
+    val sections = listOf("Display", "Comfort and Access", "Audio", "Input")
 
     val files =
       shoot("settings-Game", settings()) +
@@ -111,7 +111,7 @@ class DialogModeShotsTest {
         "Display" to "Language",
         "Display" to "Interface Size (After Restart)",
         "Display" to "Zoom",
-        "Sound and Input" to "Scroll Wheel and Two Fingers",
+        "Input" to "Scroll Wheel and Two Fingers",
       )
 
     val files = opened.flatMap { (section, list) ->

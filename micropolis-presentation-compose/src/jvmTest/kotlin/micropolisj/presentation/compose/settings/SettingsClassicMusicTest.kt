@@ -41,7 +41,7 @@ class SettingsClassicMusicTest {
     setContent {
       SettingsContent(options, onSave = {}, onCancel = {}, onPreview = { heard.add(it) })
     }
-    onNode(hasText("Sound and Input") and isSelectable()).performClick()
+    onNode(hasText("Audio") and isSelectable()).performClick()
   }
 
   private fun ComposeUiTest.classicModeMusic() =

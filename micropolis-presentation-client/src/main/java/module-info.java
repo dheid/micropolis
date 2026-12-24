@@ -9,6 +9,7 @@ module micropolis.presentation.client {
   requires static lombok;
   requires static org.jspecify;
 
+  exports micropolisj.presentation.client.ambience;
   exports micropolisj.presentation.client.audio;
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.chalk;

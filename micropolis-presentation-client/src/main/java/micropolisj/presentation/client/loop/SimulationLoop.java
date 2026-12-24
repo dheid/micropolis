@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -24,6 +25,10 @@ public final class SimulationLoop implements GameSimulation {
   private final Supplier<Simulation> simulations;
   private final Supplier<CitySettings> choices;
   private final SimulationListener listener;
+
+  /** Whether the player is being asked something. */
+  @Getter private final OpenQuestions questions = new OpenQuestions();
+
   private @Nullable ScheduledTask task;
   private boolean quaking;
   private int shakeStep;
@@ -97,8 +102,16 @@ public final class SimulationLoop implements GameSimulation {
   @Override
   public <T> CompletionStage<T> pausedUntil(Supplier<? extends CompletionStage<T>> question) {
     boolean wasPaused = choices.get().getOptions().simSpeed() == Speed.PAUSED;
-    Runnable resume = isRunning() || wasPaused ? this::start : () -> {};
+    boolean starts = isRunning() || wasPaused;
+    Runnable resume =
+        () -> {
+          if (starts) {
+            start();
+          }
+          questions.close();
+        };
     stop();
+    questions.open();
     boolean asked = false;
     try {
       CompletionStage<T> answer = question.get().whenComplete((ignored, failure) -> resume.run());

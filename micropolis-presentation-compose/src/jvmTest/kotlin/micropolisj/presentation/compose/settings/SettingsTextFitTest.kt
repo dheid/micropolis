@@ -125,8 +125,13 @@ class SettingsTextFitTest {
     SettingsChoices.LANGUAGES.filter { it.isNotEmpty() }.flatMap { cutTextsIn(section, it, zoom) }
 
   @Test
-  fun cutsNoTextOfSoundAndInputOffInAnyLanguage() {
-    assertThat(cutTextsInAllLanguages(SettingsSection.SOUND_AND_INPUT)).isEmpty()
+  fun cutsNoTextOfTheAudioOffInAnyLanguage() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.AUDIO)).isEmpty()
+  }
+
+  @Test
+  fun cutsNoTextOfTheInputOffInAnyLanguage() {
+    assertThat(cutTextsInAllLanguages(SettingsSection.INPUT)).isEmpty()
   }
 
   @Test

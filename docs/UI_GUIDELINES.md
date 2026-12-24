@@ -276,6 +276,8 @@ keys.
   (XAG 105).
 - Music leaves room for the sound effects between 1 and 4 kHz; the limits are in the
   [music direction](MUSIC_DIRECTION.md#rules-for-game-music).
+- The ambience tells nothing that is not on the map, steps back 8 dB under a warning or a disaster and 4 dB while a
+  dialog is open, and is silent over a view with little in it, because silence makes a busy district stand out.
 
 ## Time, difficulty and safety nets
 

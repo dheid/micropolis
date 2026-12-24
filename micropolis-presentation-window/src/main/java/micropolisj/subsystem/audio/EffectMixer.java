@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import lombok.Getter;
 import micropolisj.foundation.audio.SoundFamily;
 import micropolisj.subsystem.audio.sample.SoftKnee;
 import micropolisj.subsystem.audio.sample.StereoGain;
@@ -21,6 +22,9 @@ final class EffectMixer {
   private static final SoftKnee KNEE = new SoftKnee(0.5f, 0.66f);
 
   private final List<Effect> playing = new ArrayList<>();
+
+  /** The ambience below the effects, which shares their room. */
+  @Getter private final AmbienceMixer ambience = new AmbienceMixer();
 
   /**
    * Starts the sound. If as many play as may, a sound that is never dropped takes the place of the
@@ -43,16 +47,19 @@ final class EffectMixer {
 
   void clear() {
     playing.clear();
+    ambience.clear();
   }
 
   boolean isEmpty() {
-    return playing.isEmpty();
+    return playing.isEmpty() && ambience.isEmpty();
   }
 
-  /** Fills the block with the next samples of all sounds. */
+  /** Fills the block with the next samples of all sounds and of the ambience. */
   void mix(float... block) {
     Arrays.fill(block, 0);
+    boolean warningHeard = playing.stream().anyMatch(effect -> effect.getFamily().neverDropped());
     playing.forEach(effect -> effect.addTo(block));
+    ambience.addTo(warningHeard, block);
     playing.removeIf(Effect::isOver);
     for (int i = 0; i < block.length; i++) {
       block[i] = KNEE.limit(block[i]);

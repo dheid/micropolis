@@ -26,14 +26,14 @@ public final class SoundVariants {
   private final Map<String, String> chosenLast = new HashMap<>();
 
   /** The files of the sound, looked up only the first time, as sounds are played often. */
-  List<URL> files(SoundSet set, String name) {
+  public List<URL> files(SoundSet set, String name) {
     return found
         .computeIfAbsent(set, any -> new HashMap<>())
         .computeIfAbsent(name, sound -> lookup.apply(set, sound));
   }
 
   /** One of the files, which must not be empty, other than the one chosen last for that name. */
-  URL choose(String name, List<URL> files) {
+  public URL choose(String name, List<URL> files) {
     String last = chosenLast.get(name);
     List<URL> others =
         files.size() == 1

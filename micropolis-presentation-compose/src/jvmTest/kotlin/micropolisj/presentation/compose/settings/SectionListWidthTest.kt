@@ -24,7 +24,7 @@ class SectionListWidthTest {
       Themed(InterfaceTheme.LIGHT, 1f) {
         Box(Modifier.onSizeChanged { widths.add(it.width) }) {
           // short enough for the list, which wraps longer names
-          SectionList("Sections", listOf("Game", "Sound and Input"), chosen) {}
+          SectionList("Sections", listOf("Game", "Audio"), chosen) {}
         }
       }
     }

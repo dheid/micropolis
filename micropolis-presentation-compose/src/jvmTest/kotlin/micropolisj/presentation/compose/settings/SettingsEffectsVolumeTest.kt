@@ -51,7 +51,7 @@ class SettingsEffectsVolumeTest {
         onEffectsSample = { sampled.add(it) },
       )
     }
-    onNode(hasText("Sound and Input") and isSelectable()).performClick()
+    onNode(hasText("Audio") and isSelectable()).performClick()
   }
 
   private fun ComposeUiTest.slider() = onNode(hasContentDescription("Effects Volume"))

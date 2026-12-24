@@ -14,6 +14,8 @@ class UserSettingsTest {
           /* sound= */ false,
           /* toolSounds= */ false,
           /* effectsVolume= */ 35,
+          /* ambience= */ false,
+          /* ambienceVolume= */ 45,
           /* music= */ true,
           /* musicVolume= */ 60,
           /* classicModeMusic= */ true,

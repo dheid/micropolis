@@ -199,6 +199,9 @@ Rules:
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)) run on the GPU as shaders or layers and stay
   inside the frame budget; each has a fallback or is switched off with a software renderer, so that the game stays
   playable without a GPU.
+- The ambience of the modern mode counts the tiles in view twice a second, never per frame, without allocating anything
+  per tile (`ViewSurvey`): about 0.03 ms for the whole map of 120 x 100 tiles, 0.04 ms with everything it decides from
+  them, on a Ryzen 7 5800X.
 - Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
   playback.
 - Big-O matters: no O(n²) scans over the whole map inside per-tile processing.

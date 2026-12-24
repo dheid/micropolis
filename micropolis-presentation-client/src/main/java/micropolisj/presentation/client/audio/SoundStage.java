@@ -32,7 +32,7 @@ public final class SoundStage {
    * middle, full and bright, if its family has no place, if the classic sounds play, whose game
    * knew no direction, or if the map is not shown yet.
    */
-  SoundPlacement placementOf(CityLocation location, SoundFamily family, SoundSet set) {
+  public SoundPlacement placementOf(CityLocation location, SoundFamily family, SoundSet set) {
     CityRect view = visibleTiles.get();
     if (!family.placed()
         || SoundSet.classic().equals(set)

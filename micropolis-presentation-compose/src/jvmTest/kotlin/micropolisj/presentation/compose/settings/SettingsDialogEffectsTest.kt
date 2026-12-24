@@ -40,7 +40,7 @@ class SettingsDialogEffectsTest {
   fun handsOverTheVolumeThatWasChosen() = runComposeUiTest {
     showSettingsDialog(host, GameOptions.defaults(), 1f, onEffectsSample = { sampled.add(it) }) {}
     setContent { host.dialogs().singleOrNull()?.Content() }
-    onNode(hasText("Sound and Input") and isSelectable()).performClick()
+    onNode(hasText("Audio") and isSelectable()).performClick()
     val slider = onNode(hasContentDescription("Effects Volume"))
 
     slider.requestFocus()

@@ -36,7 +36,7 @@ class SettingsDialogMusicTest {
   private fun ComposeUiTest.switchTheMusicOff() {
     showSettingsDialog(host, GameOptions.defaults(), 1f, onPreview = { heard.add(it.music()) }) {}
     setContent { host.dialogs().singleOrNull()?.Content() }
-    onNode(hasText("Sound and Input") and isSelectable()).performClick()
+    onNode(hasText("Audio") and isSelectable()).performClick()
     onNodeWithText("Music").performClick()
   }
 

@@ -14,4 +14,9 @@ public record StereoGain(float left, float right) {
     double scaled = level * Math.sqrt(2);
     return new StereoGain((float) (scaled * Math.cos(angle)), (float) (scaled * Math.sin(angle)));
   }
+
+  /** The power that both channels have together, 1 being that of the sound as it is. */
+  public double power() {
+    return (left * left + right * right) / 2;
+  }
 }

@@ -336,7 +336,13 @@ a tornado, an earthquake and the monster have music of their own until the dange
 size of the city and the light. **Music Style in the Modern Mode** plays them behind modern cities too. **Music** switches
 all of it off, the start music included.
 
-**Game → Settings** holds the mode of new cities (Classic or Modern), sound and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+The modern mode also lets you hear the city itself, quietly: birds at its edge, a carpet of traffic in its centre, the
+crowd of the shops and the machines of the industry, whatever the map shows and with crickets instead of birds at night.
+Far away all of it melts into one hum; close up you hear single places, such as children in a park, and a train or a
+siren comes from where it is in the picture. **Ambient Sounds** in the settings switches it off and has a volume of its
+own. It is silent while the game is paused, minimized or saves battery.
+
+**Game → Settings** holds the mode of new cities (Classic or Modern), sound, ambient sounds and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at

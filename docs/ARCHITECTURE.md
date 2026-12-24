@@ -178,7 +178,7 @@ micropolisj
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, TileLoops, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
-│   ├── audio             SoundOutput (SoundCue with its SoundFamily: importance and minimum distance, and its SoundPlacement: pan, level and dullness by the place on the map), MusicOutput and MusicListener: where sounds and music are played
+│   ├── audio             SoundOutput (SoundCue with its SoundFamily: importance and minimum distance, and its SoundPlacement: pan, level and dullness by the place on the map), MusicOutput and MusicListener, AmbienceOutput with its AmbientLoops: where sounds, music and the ambience are played
 │   ├── power             PowerState: whether the device runs on battery or saves power
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules
@@ -209,8 +209,8 @@ micropolisj
 │   ├── evaluation        CityEval (reads the parts in CityReadings), CityProblem, ScenarioRun (lets a scenario strike and judges it)
 │   └── generation        MapGenerator
 ├── subsystem             micropolis-presentation-window: the services of the desktop front end below its window
-│   ├── audio             MixedSoundOutput: sound effects added up (EffectMixer), at most 12 at once, the least important one making room; StreamingMusicOutput: MP3 decoded and mixed (MusicMixer: fades, layers, levels) on a thread of its own (MusicThread)
-│   │   └── sample        the samples: read from files (Mp3PcmSource with JLayer, WaveEffect) and computed with (Ramp, StereoGain, LowPass, SoftKnee)
+│   ├── audio             MixedSoundOutput: sound effects added up (EffectMixer), at most 12 at once, the least important one making room, and below them the ambience (AmbienceMixer: loops and single sounds in one loudness, softer under a warning), on one line and thread (EffectPlayer); StreamingMusicOutput: MP3 decoded and mixed (MusicMixer: fades, layers, levels) on a thread of its own (MusicThread)
+│   │   └── sample        the samples: read from files (Mp3PcmSource with JLayer, WaveEffect, LoopFile) and computed with (Ramp, StereoGain, LowPass, SoftKnee)
 │   └── platform          Browser, DisplayScaling, icon, ScreenPresence (screen lock), PowerProbes (battery and power saver)
 └── presentation
     ├── client            micropolis-presentation-client: the presentation without a UI toolkit, shared by every front end;
@@ -239,6 +239,7 @@ micropolisj
     │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
     │   ├── rules         RulesModel, RuleGroup, RuleTexts: the dialog of the rules of the modern mode (the four groups, the search over all rules, the edits before Save); the composables only draw RulesView
     │   ├── audio         CitySounds, SoundSet, SoundFiles, SoundPacing: which sound of which set plays when, and not again right after itself; MessageSounds: the sounds of the news and disasters in the modern mode, which stand for some explosions; BudgetSounds: the sound of a closed tax year; a front end plays them
+    │   ├── ambience      Ambience: what is heard of the visible part of a modern city; it counts the tiles in view (ViewSurvey) twice a second while it is heard, the sources (AmbienceSource) offer loops and single sounds, LoudnessBudget chooses among them
     │   ├── music         BackgroundMusic: which piece of music follows; DisasterMusic: the pieces of the disasters; a front end plays them
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports

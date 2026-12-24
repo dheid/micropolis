@@ -51,4 +51,14 @@ class IdlePauseWatchingTest {
 
     assertThat(told).containsExactly("running true, visible true");
   }
+
+  @Test
+  void tellsASecondListenerTheSame() {
+    List<String> heard = new ArrayList<>();
+    idle.setWatchListener(
+        (running, visible) -> heard.add("running " + running + ", visible " + visible));
+    idle.setMinimized(true);
+
+    assertThat(heard).isEqualTo(told);
+  }
 }

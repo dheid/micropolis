@@ -47,7 +47,8 @@ internal enum class SettingsSection(val key: String) {
   GAME("settings.section.game"),
   DISPLAY("settings.section.display"),
   COMFORT("settings.section.comfort"),
-  SOUND_AND_INPUT("settings.section.sound_input"),
+  AUDIO("settings.section.audio"),
+  INPUT("settings.section.input"),
   EFFECTS("settings.section.effects");
 
   /**
@@ -70,7 +71,8 @@ internal enum class SettingsSection(val key: String) {
       GAME -> GameRows(options, change)
       DISPLAY -> DisplayRows(options, smooth, change)
       COMFORT -> ComfortRows(options, hintsAgain, change)
-      SOUND_AND_INPUT -> SoundAndInputRows(options, change, onEffectsSample)
+      AUDIO -> AudioRows(options, change, onEffectsSample)
+      INPUT -> InputRows(options, change)
       EFFECTS -> EffectRows(options, modes, effectQuery, change)
     }
   }
@@ -147,6 +149,7 @@ private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) ->
   SwitchRow("settings.pause_in_background", options.pauseInBackground()) {
     change { setPauseInBackground(it) }
   }
+  SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
 }
 
 @Composable
@@ -240,7 +243,7 @@ private fun ComfortRows(
 }
 
 @Composable
-private fun SoundAndInputRows(
+private fun AudioRows(
   options: GameOptions,
   change: (SettingsModel.() -> Unit) -> Unit,
   onEffectsSample: () -> Unit,
@@ -258,6 +261,18 @@ private fun SoundAndInputRows(
     change { setEffectsVolume(it) }
   }
   SwitchRow("settings.tool_sounds", options.toolSounds()) { change { setToolSounds(it) } }
+  SwitchRow("settings.ambience", options.ambience(), "settings.ambience_hint") {
+    change { setAmbience(it) }
+  }
+  SliderRow(
+    "settings.ambience_volume",
+    options.ambienceVolume(),
+    0..GameOptions.MAX_AMBIENCE_VOLUME,
+    { LocalizedNumbers.percent(it.toDouble() / GameOptions.MAX_AMBIENCE_VOLUME, locale) },
+    enabled = options.ambience(),
+  ) {
+    change { setAmbienceVolume(it) }
+  }
   SwitchRow("settings.music", options.music()) { change { setMusic(it) } }
   SliderRow(
     "settings.music_volume",
@@ -285,7 +300,10 @@ private fun SoundAndInputRows(
   ) {
     change { setMusicStyle(it) }
   }
-  SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
+}
+
+@Composable
+private fun InputRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
   SwitchRow("settings.pie_menu", options.pieMenu()) { change { setPieMenu(it) } }
   DropdownRow(
     "settings.wheel",
