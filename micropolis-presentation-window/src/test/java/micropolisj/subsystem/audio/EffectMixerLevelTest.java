@@ -14,8 +14,8 @@ class EffectMixerLevelTest {
   void playsEachSoundAtItsLevel() {
     float[] samples = new float[8];
     Arrays.fill(samples, 0.5f);
-    mixer.add(samples, SoundFamily.BUILDING, 0.5f);
-    mixer.add(samples, SoundFamily.BUILDING, 0.25f);
+    mixer.add(samples, SoundFamily.BUILDING, 0.5f, 0);
+    mixer.add(samples, SoundFamily.BUILDING, 0.25f, 0);
     float[] block = new float[8];
     mixer.mix(block);
 

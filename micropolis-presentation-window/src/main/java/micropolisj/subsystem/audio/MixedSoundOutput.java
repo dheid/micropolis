@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
+import micropolisj.foundation.audio.SoundPlacement;
 
 /**
  * Plays sounds, WAV and MP3 files, on the audio device of the computer. They are mixed here rather
@@ -58,7 +59,7 @@ public final class MixedSoundOutput implements SoundOutput {
 
   @Override
   public void play(SoundCue cue) {
-    if (cue.level() <= 0) {
+    if (cue.level() * cue.placement().level() <= 0) {
       return;
     }
     int asked = stops.get();
@@ -70,6 +71,7 @@ public final class MixedSoundOutput implements SoundOutput {
     try {
       float[] samples =
           file.getPath().endsWith(".mp3") ? Mp3Effect.decode(file) : WaveEffect.decode(file);
+      LowPass.dull(cue.placement().highs(), samples);
       if (add(samples, cue, asked)) {
         player.execute(this::playToTheEnd);
       }
@@ -85,7 +87,8 @@ public final class MixedSoundOutput implements SoundOutput {
       if (asked != stops.get()) {
         return false;
       }
-      mixer.add(samples, cue.family(), cue.level());
+      SoundPlacement placement = cue.placement();
+      mixer.add(samples, cue.family(), cue.level() * placement.level(), placement.pan());
       boolean idle = !running;
       running = true;
       return idle;

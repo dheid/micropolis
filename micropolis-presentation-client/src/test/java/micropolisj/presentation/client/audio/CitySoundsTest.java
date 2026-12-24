@@ -8,6 +8,7 @@ import java.util.List;
 import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
+import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.event.Sound;
 import org.junit.jupiter.api.Test;
 
@@ -34,6 +35,7 @@ class CitySoundsTest {
         output(),
         new SoundChoices(() -> enabled, () -> true, () -> 80, SoundSet::classic),
         any -> onScreen,
+        new SoundStage(CityRect::new),
         new SoundPacing(() -> 0));
   }
 

@@ -178,7 +178,7 @@ micropolisj
 │   ├── map               tiles, tile specs, coordinates, zone types, the read-only TileView and PlannedTilesView (TileConstants, TileSpec, TileRecipe, TileFrames, TileLoops, CityLocation)
 │   ├── view              what drawing reads of a running city and listens to (MapSource, MapEventSource, MapListener, SpriteView, SpriteKind, OverlayView, CityOverlays, CityCenter, EarthquakeShake)
 │   ├── setting           the toolkit-free values of the stored settings, which front end subsystems and presentation share (InterfaceTheme, InterfaceColors – the colors of each theme, defined once, InterpolationMode, UiScale, ZoomLevels); the subsystems apply them (DisplayScaling)
-│   ├── audio             SoundOutput (SoundCue with its SoundFamily: importance and minimum distance), MusicOutput and MusicListener: where sounds and music are played
+│   ├── audio             SoundOutput (SoundCue with its SoundFamily: importance and minimum distance, and its SoundPlacement: pan, level and dullness by the place on the map), MusicOutput and MusicListener: where sounds and music are played
 │   ├── power             PowerState: whether the device runs on battery or saves power
 │   └── timing            Scheduler, ScheduledTask, SuspendableScheduler, SuspendableTask: the timing contract of subsystems and presentation (decision: #596, so that the client holds `SimulationLoop` and `IdlePause`)
 ├── gameplay              micropolis-gameplay: pure simulation, no desktop modules

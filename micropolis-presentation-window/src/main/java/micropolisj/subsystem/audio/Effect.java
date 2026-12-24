@@ -13,7 +13,7 @@ final class Effect {
 
   private final float[] samples;
   @Getter private final SoundFamily family;
-  private final float level;
+  private final StereoGain gain;
   private int position;
   private int fadeLeft = FADE_FRAMES;
   @Getter private boolean fading;
@@ -29,11 +29,10 @@ final class Effect {
   /** Adds the next samples, the left and the right one of each frame, to the block. */
   void addTo(float... block) {
     for (int i = 0; i < block.length && !isOver(); i += StereoAudio.CHANNELS) {
-      float gain = level * fadeLeft / FADE_FRAMES;
-      for (int channel = 0; channel < StereoAudio.CHANNELS; channel++) {
-        block[i + channel] += gain * samples[position];
-        position++;
-      }
+      float fade = (float) fadeLeft / FADE_FRAMES;
+      block[i] += fade * gain.left() * samples[position];
+      block[i + 1] += fade * gain.right() * samples[position + 1];
+      position += StereoAudio.CHANNELS;
       if (fading) {
         fadeLeft--;
       }

@@ -17,7 +17,7 @@ class EffectMixerTest {
   private void add(SoundFamily family, float level) {
     float[] samples = new float[LONG * 2];
     Arrays.fill(samples, level);
-    mixer.add(samples, family, 1);
+    mixer.add(samples, family, 1, 0);
   }
 
   private void fill(SoundFamily family) {

@@ -17,7 +17,7 @@ final class EffectMixer {
    * Starts the sound. If as many play as may, a sound that is never dropped takes the place of the
    * least important one, the oldest of them, and any other sound is dropped.
    */
-  void add(float[] samples, SoundFamily family, float level) {
+  void add(float[] samples, SoundFamily family, float level, float pan) {
     List<Effect> counted = playing.stream().filter(effect -> !effect.isFading()).toList();
     if (counted.size() >= LIMIT) {
       if (!family.neverDropped()) {
@@ -25,7 +25,7 @@ final class EffectMixer {
       }
       counted.stream().max(Comparator.comparing(Effect::getFamily)).ifPresent(Effect::fadeOut);
     }
-    playing.add(new Effect(samples, family, level));
+    playing.add(new Effect(samples, family, StereoGain.panned(level, pan)));
   }
 
   void fadeOutAll() {

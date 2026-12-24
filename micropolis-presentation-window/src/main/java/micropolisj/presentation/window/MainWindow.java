@@ -49,6 +49,7 @@ import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.SoundChoices;
 import micropolisj.presentation.client.audio.SoundPacing;
 import micropolisj.presentation.client.audio.SoundSet;
+import micropolisj.presentation.client.audio.SoundStage;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -334,6 +335,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 () -> settings.getOptions().effectsVolume(),
                 () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
             this::isOnScreen,
+            new SoundStage(map.getState().getView()::getVisibleTiles),
             new SoundPacing(() -> System.nanoTime() / 1_000_000));
     strokes =
         new ToolOutcome(
