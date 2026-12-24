@@ -148,6 +148,26 @@ An **explosion** has no calm before it: it is the climax itself, so it begins wi
 comes down after it. The small one is also heard when a building is bulldozed, so it lasts at most 1.5 s. The wink is what
 comes down last, far away: a brick, a pail or the lid of a pot that spins until it lies.
 
+## The crowd
+
+The citizens cheer, grumble or boo ([#1496](https://github.com/dheid/micropolis/issues/1496); not yet approved by the
+maintainer). Voices are eerie when they are nearly real, so these are toy figures: small mouths with low voices, hoarse, and
+never a word.
+
+|  Mood   |                     What tells it apart                      |               The end                |
+|---------|--------------------------------------------------------------|--------------------------------------|
+| cheer   | the pitch leaps up and the mouth opens, then hands clap      | one is late, and the voice tips over |
+| grumble | low syllables behind lips that hardly open, up and down      | a sigh or a "hmph"                   |
+| boo     | one long "ooh" that begins hard and falls, without syllables | a wink: "oh?", or lips that flutter  |
+
+- **A village is four persons**, each with a pitch, a pace and a hoarseness of its own, who begin one after the other. **A
+  metropolis is a mass** that the gesture runs through from left to right, darker, thrown back by the houses, with one or two
+  who stand near. It is another scene, not the same one louder.
+- **No unison and no copies**, and no even glide with a slow vibrato, because that is a ghost.
+- **No scream**: nobody near speaks above 380 Hz, nobody in a mass above 320 Hz; only the leap of a cheer goes higher.
+
+`test_sounds_crowd.py` measures the moods, the persons and the late one.
+
 ## Layers
 
 Every sound has an attack, a body, a tail and **one** small detail that gives it character.
