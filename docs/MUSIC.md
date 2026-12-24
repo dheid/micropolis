@@ -167,6 +167,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `megalopolis_day.py`: *Grade Separation*, accepted unheard, orchestral breakbeat over three gears of mallets that meet every few bars.
   - `megalopolis_dusk.py`: *Flywheel*, accepted unheard, afrobeat whose parts drop a gear one after the other.
   - `megalopolis_night.py`: *Dark Fiber*, accepted unheard, calm IDM electronica, whose glass sends the song of the voice at two speeds.
+  - `season_autumn.py`: *Low Adhesion*, accepted unheard, gospel blues for a day in autumn, whose bass goes down a step in every bar.
   - `season_spring.py`: *Catch Basin*, accepted unheard, Latin jazz whose runs grow by one note each time.
   - `season_spring_night.py`: *Leak Detection*, accepted unheard, mallets and a choir without a beat, with the melodies of *Catch Basin*.
   - `season_summer.py`: *Cross Ventilation*, accepted unheard, Philadelphia soul, long lines over an electric piano that turns like a fan.
