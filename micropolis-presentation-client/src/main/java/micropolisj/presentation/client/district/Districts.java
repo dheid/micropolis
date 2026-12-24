@@ -24,8 +24,16 @@ public final class Districts {
 
   private static final int LEAST_TILES = 64;
 
+  /** Width of the divided map in tiles. */
+  @Getter
+  @Accessors(fluent = true)
   private final int width;
+
+  /** Height of the divided map in tiles. */
+  @Getter
+  @Accessors(fluent = true)
   private final int height;
+
   private final int[] numbers;
 
   /** How many districts there are; they are numbered from 1 to this. */
