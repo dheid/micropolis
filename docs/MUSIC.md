@@ -169,6 +169,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `megalopolis_night.py`: *Dark Fiber*, accepted unheard, calm IDM electronica, whose glass sends the song of the voice at two speeds.
   - `season_spring.py`: *Catch Basin*, accepted unheard, Latin jazz whose runs grow by one note each time.
   - `season_spring_night.py`: *Leak Detection*, accepted unheard, mallets and a choir without a beat, with the melodies of *Catch Basin*.
+  - `season_summer.py`: *Cross Ventilation*, accepted unheard, Philadelphia soul, long lines over an electric piano that turns like a fan.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
