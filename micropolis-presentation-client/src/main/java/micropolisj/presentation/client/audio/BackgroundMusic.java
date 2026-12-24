@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import micropolisj.foundation.audio.MusicOutput;
 import micropolisj.foundation.timing.Scheduler;
+import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.presentation.client.loop.IdlePause;
 import micropolisj.presentation.client.setting.GameOptions;
 
@@ -25,6 +26,7 @@ public final class BackgroundMusic implements AutoCloseable {
 
   private final MusicOutput output;
   private final MusicDirector director;
+  private final DisasterMusic disasters;
   private final Supplier<MusicScene> scenes;
   private final PlayerPause pause = new PlayerPause();
 
@@ -42,6 +44,7 @@ public final class BackgroundMusic implements AutoCloseable {
     this.output = output;
     this.scenes = scenes;
     director = new MusicDirector(output, repertoire, scheduler, clock, random, scenes);
+    disasters = new DisasterMusic(output, repertoire, director, scheduler, clock, scenes);
   }
 
   /**
@@ -63,6 +66,7 @@ public final class BackgroundMusic implements AutoCloseable {
             new Random(),
             scenes);
     pauses.setPauseListener(music::follow);
+    pauses.setHaltListener(music::hold);
     return music;
   }
 
@@ -82,6 +86,8 @@ public final class BackgroundMusic implements AutoCloseable {
       output.fadeOut(MusicOutput.SWITCH_OFF);
     }
     playing = options.music();
+    // first, so that the program finds its place free when the music of a disaster ends
+    disasters.apply(options);
     director.apply(options);
   }
 
@@ -109,9 +115,19 @@ public final class BackgroundMusic implements AutoCloseable {
     }
   }
 
+  /** Hears what happens in the city, because a disaster has music of its own. */
+  public void received(MicropolisMessage message) {
+    disasters.received(message);
+  }
+
+  /** Follows whether the simulation is halted: then no disaster comes to its end. */
+  void hold(boolean halted) {
+    disasters.hold(halted);
+  }
+
   @Override
   public void close() {
-    director.halt();
+    disasters.giveUp();
     output.close();
   }
 

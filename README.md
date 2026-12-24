@@ -328,7 +328,8 @@ queries a tile with any tool selected, and dragging queries every tile you pass.
 
 Music greets you in the start dialog and gives way to the music of the city when a game begins. In the modern mode music
 plays behind the city: one piece after the other that fits the size of the city and the light on the map, with a
-short pause between them. A new piece is chosen only when one ends. The classic mode has no music until you switch
+short pause between them. A new piece is chosen only when one ends or when a disaster strikes: a fire, a meltdown, a flood,
+a tornado, an earthquake and the monster have music of their own until the danger is over. The classic mode has no music until you switch
 **Music in the Classic Mode** on (in the settings or the Options menu): then its three pieces play in turn, whatever the
 size of the city and the light. **Music Style in the Modern Mode** plays them behind modern cities too. **Music** switches
 all of it off, the start music included.

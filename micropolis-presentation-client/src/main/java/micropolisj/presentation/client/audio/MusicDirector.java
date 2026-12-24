@@ -13,8 +13,9 @@ import micropolisj.presentation.client.setting.GameOptions;
 /**
  * Plays one piece after the other. It looks at the city only when the next piece is chosen: when
  * the output reports the coming end of a piece, when a silence is over or when the music starts. A
- * piece that plays is left alone, except when a game begins during the start music or when the
- * player gives the running city other music, by its mode or by the settings.
+ * piece that plays is left alone, except when a game begins during the start music, when the player
+ * gives the running city other music, by its mode or by the settings, or when a disaster strikes
+ * ({@link DisasterMusic}).
  */
 final class MusicDirector {
   /** A first piece of the city comes slowly, so that nobody is startled. */
@@ -71,31 +72,27 @@ final class MusicDirector {
     }
     MusicScene scene = scenes.get();
     GameChange change = game.follow(scene, options);
-    if (change != GameChange.NOTHING && isUnfitting(game.soundtrackOf(scene))) {
+    boolean unfitting =
+        state.isPieceHeard() && MusicRepertoire.soundtrackOf(piece) != game.soundtrackOf(scene);
+    if (change != GameChange.NOTHING && unfitting) {
       output.fadeOut(change == GameChange.BEGAN ? START_FADE_OUT : MusicOutput.SWITCH_OFF);
-      halt();
+      halt(MusicState.IDLE);
     } else if (change != GameChange.NOTHING && state != MusicState.PLAYING) {
       // the new music does not wait for a silence of the one before
-      halt();
+      halt(MusicState.IDLE);
     }
     if (options.music()) {
       follow(scene);
     } else {
-      halt();
+      halt(MusicState.IDLE);
     }
-  }
-
-  /** Whether a piece plays that does not belong to the music wanted now. */
-  private boolean isUnfitting(Soundtrack now) {
-    Soundtrack playing = MusicRepertoire.soundtrackOf(piece);
-    return (state == MusicState.PLAYING || state == MusicState.ENDING) && playing != now;
   }
 
   private void follow(MusicScene scene) {
     if (program.hasNothingFor(game.soundtrackOf(scene))) {
       // a piece of the city before plays to its end, but no timer runs for another one
       if (state == MusicState.ENDING || state == MusicState.RESTING) {
-        halt();
+        halt(MusicState.IDLE);
       }
     } else if (state == MusicState.IDLE && !away) {
       Optional<NextPiece> next = program.plan(game.situationIn(scene));
@@ -116,14 +113,24 @@ final class MusicDirector {
     }
   }
 
-  /** Forgets what was waited for; late reports of a piece are ignored. */
-  void halt() {
+  /**
+   * Forgets what was waited for; late reports of a piece are ignored.
+   *
+   * @param next idle, or giving way to a disaster until {@link #goOn}
+   */
+  void halt(MusicState next) {
     generation++;
     silence.cancel();
     if (state == MusicState.PLAYING) {
       program.ended(piece, Duration.ZERO);
     }
-    state = MusicState.IDLE;
+    state = next;
+  }
+
+  /** Goes on with the program after a silence, with another piece than the last one if possible. */
+  void goOn(Duration silenceBefore) {
+    program.plan(game.situationIn(scenes.get()));
+    rest(silenceBefore);
   }
 
   private void play(String next) {

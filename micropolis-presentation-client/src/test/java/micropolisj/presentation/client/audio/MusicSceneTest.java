@@ -31,7 +31,8 @@ class MusicSceneTest {
   void takesTheTimeOfDayFromTheLightOfTheMap(MapLight light, LocalTime time, DayPhase phase) {
     clock.set(time);
 
-    MusicScene scene = new MusicScene("city", GameMode.MODERN, 0, /* inhabited= */ true, light);
+    MusicScene scene =
+        new MusicScene("city", GameMode.MODERN, 0, /* inhabited= */ true, light, disaster -> false);
 
     assertThat(scene.situationAt(clock).phase()).isEqualTo(phase);
   }
@@ -39,13 +40,15 @@ class MusicSceneTest {
   @Test
   void readsANewCity() {
     City city = new City(new Random(1));
+    Danger danger = new CityDanger(city.getMapSource(), city.getDisasters()::getFloodCnt);
 
     MusicScene scene =
         MusicScene.showing(
             city.getEvaluation(),
             city.getSettings(),
             city.getPopulation().getAsInt(),
-            GameOptions.defaults());
+            GameOptions.defaults(),
+            danger);
 
     assertThat(scene)
         .isEqualTo(
@@ -54,6 +57,7 @@ class MusicSceneTest {
                 city.getSettings().getOptions().mode(),
                 0,
                 /* inhabited= */ false,
-                MapLight.chosenIn(GameOptions.defaults())));
+                MapLight.chosenIn(GameOptions.defaults()),
+                danger));
   }
 }

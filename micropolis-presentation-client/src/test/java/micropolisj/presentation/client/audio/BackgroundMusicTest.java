@@ -22,7 +22,14 @@ class BackgroundMusicTest {
           new FakeScheduler(),
           new SteppingClock(),
           new Random(1),
-          () -> new MusicScene("city", GameMode.MODERN, 0, /* inhabited= */ true, MapLight.DAY));
+          () ->
+              new MusicScene(
+                  "city",
+                  GameMode.MODERN,
+                  0,
+                  /* inhabited= */ true,
+                  MapLight.DAY,
+                  disaster -> false));
   private final GameOptions on = GameOptions.defaults().withMusic(true).withMusicVolume(100);
 
   // the square of the setting, because the ear does not hear amplitude linearly

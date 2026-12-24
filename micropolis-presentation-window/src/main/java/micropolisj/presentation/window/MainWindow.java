@@ -46,6 +46,7 @@ import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.BackgroundMusic;
+import micropolisj.presentation.client.audio.CityDanger;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.MusicScene;
 import micropolisj.presentation.client.budget.BudgetForm;
@@ -375,7 +376,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     getPlayed().getEvaluation(),
                     getPlayed().getSettings(),
                     getPlayed().getPopulation().getAsInt(),
-                    lessonEffects.shownIn(settings.getOptions())));
+                    lessonEffects.shownIn(settings.getOptions()),
+                    new CityDanger(
+                        getPlayed().getMapSource(), getPlayed().getDisasters()::getFloodCnt)));
     preferences =
         new SettingsActions(
             settings,
@@ -648,6 +651,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       }
     }
     verdicts.received(message);
+    music.received(message);
   }
 
   @Override
