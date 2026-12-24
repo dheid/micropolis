@@ -152,6 +152,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by the soundfont alone.
   - `city_dawn.py`: *Passing Loop*, accepted unheard, two pianos and a contrabass without a beat.
   - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
+  - `city_dusk.py`: *Outbound*, accepted unheard, warm deep house over a bass that hardly ever stops.
   - `city_night.py`: *One Window Left*, approved by the maintainer, calm trip-hop.
   - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
@@ -187,6 +188,9 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
   sounds of [`palette.py`](../tools/music/palette.py) and the players of [`arrange.py`](../tools/music/arrange.py).
 - **Balance the instruments by measuring.** Those of the soundfont differ in loudness by up to 20 dB. Measure each part
   alone in its loudest section, then set the volumes in `INSTRUMENTS`; a `MIX` does this with the level of the track.
+- **Measure single keys of an instrument, too**, because the samples of the soundfont are uneven: D#4 to F#4 of the piano and E4 to
+  F#4 of the vibraphone are about 4 dB softer than their neighbors (`Score.strike_harder()` evens them out), the vibraphone
+  loses 8 dB more from G5 on, and the contrabass is thin from C#3 on and silent above A3.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
   (`Harmony` in `score.py`).
 - **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at
