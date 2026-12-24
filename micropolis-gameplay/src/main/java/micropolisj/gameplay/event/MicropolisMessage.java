@@ -136,7 +136,10 @@ public enum MicropolisMessage {
   NEED_STATIONS(/* useNotificationPane= */ false),
 
   // the city reached a goal that the player chose for free play
-  GOAL_REACHED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false);
+  GOAL_REACHED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false),
+
+  // answers a click with the landmark tool while every earned landmark stands
+  NO_LANDMARK_LEFT(/* useNotificationPane= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

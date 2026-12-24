@@ -33,7 +33,7 @@ def run(main: Callable[[], int], monkeypatch: pytest.MonkeyPatch, *words: str) -
 
 
 SCRIPTS = [
-    (draw_buildings.main, ["museum", "wind", "station"], "tiles/museum.png"),
+    (draw_buildings.main, ["museum", "wind", "landmarks"], "tiles/landmarks.png"),
     (draw_wide_roads.main, [], "tiles/wide_roads.png"),
     (draw_wood_ends.main, [], "tiles/wood_ends.png"),
 ]
@@ -84,7 +84,15 @@ def test_updates_only_the_buildings_that_are_there(
 def test_draws_the_preview_beside_the_originals(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    run(draw_buildings.main, monkeypatch, "museum", "wind", "--preview", str(tmp_path))
+    run(
+        draw_buildings.main,
+        monkeypatch,
+        "museum",
+        "wind",
+        "landmarks",
+        "--preview",
+        str(tmp_path),
+    )
     found = sorted(path.name for path in tmp_path.iterdir())
     assert found == ["compare.png", "museum-layers.png"]
 

@@ -19,6 +19,7 @@ import static micropolisj.foundation.map.TileConstants.WOODS2;
 import static micropolisj.foundation.map.TileConstants.WOODS5;
 import static micropolisj.foundation.map.TileConstants.WOOD_ENDS;
 
+import micropolisj.foundation.map.LandmarkTiles;
 import micropolisj.foundation.map.TileConstants;
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
@@ -114,7 +115,7 @@ enum TileGroup {
 
   /** The group of a building, given one of its tiles and its special tile. */
   private static TileGroup buildingOf(int tile, int center) {
-    if (TileConstants.isFountain(tile)) {
+    if (TileConstants.isFountain(tile) || LandmarkTiles.isLandmark(tile)) {
       return PARK;
     }
     if (tile >= FOOTBALLGAME1 && tile < FOOTBALLGAME2 + GAME_IMAGES) {

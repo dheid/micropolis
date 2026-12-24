@@ -1095,6 +1095,13 @@
 1130  wide_roads@0,160 (bulldozable)(description=#39)(behavior=ROAD)(standin=76)
 1131  wide_roads@0,0  |roadwire@0,0   (bulldozable)(conducts)(description=#39)(behavior=ROAD)(standin=77)
 1132  wide_roads@0,16 |roadwire@0,16  (bulldozable)(conducts)(description=#39)(behavior=ROAD)(standin=78)
+# BEGIN LANDMARKS #
+#   decorations of one tile that a city earns with its classes, in this order; without any effect
+1152  landmarks@0,0   (bulldozable)(description=#40)(standin=840)
+1153  landmarks@0,16  (bulldozable)(description=#41)(standin=840)
+1154  landmarks@0,32  (bulldozable)(description=#42)(standin=840)
+1155  landmarks@0,48  (bulldozable)(description=#43)(standin=840)
+1156  landmarks@0,64  (bulldozable)(description=#44)(standin=840)
 # BEGIN WIDE ROAD WITH TRAFFIC #
 #   the shapes of 1120 to 1132 for each image of light (1184) and heavy (1248) traffic, 16 numbers apart; no pollution, which follows the density of the traffic (WideRoadFumes)
 1184  (1120) |wide_traffic@0,0 (becomes=1232)(standin=82)

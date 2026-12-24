@@ -30,7 +30,7 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
             new HelpEntry(new FundsCommand(100_000), "after terrain"),
             new HelpEntry(
                 new GameScenarioCommand(1, Scenario.BERN), "scenario: " + names(Scenario.values())),
-            new HelpEntry(new SaveCommand("my.cty"), "save city"),
+            new HelpEntry(new SaveCommand("my.cty"), "save"),
             new HelpEntry(
                 new StepCommand(768, Set.of(StopReason.DISASTER)),
                 "768 = 1 year; stops "

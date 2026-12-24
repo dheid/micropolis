@@ -49,7 +49,12 @@ public final class Words {
           "LARGE_PARK",
           "CITY_HALL",
           "TRAIN_STATION",
-          "WIDE_ROAD");
+          "WIDE_ROAD",
+          "FOUNDERS_STATUE",
+          "GRAND_FOUNTAIN",
+          "CLOCK_TOWER",
+          "TRIUMPHAL_ARCH",
+          "GOLDEN_OBELISK");
 
   private static final List<String> POPULATION_DENSITIES =
       List.of("LOW", "MEDIUM", "HIGH", "VERY_HIGH");

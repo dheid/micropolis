@@ -8,9 +8,14 @@
 
 package micropolisj.gameplay.tool;
 
+import static micropolisj.foundation.map.TileConstants.DIRT;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
+import static micropolisj.foundation.map.TileConstants.isRubble;
+
 import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.setting.Tunable;
 
 /** What a tool sees of and does to the city, relative to the tile it is applied to. */
 public interface ToolContext {
@@ -33,6 +38,26 @@ public interface ToolContext {
   void spend(int amount);
 
   void setToolResult(ToolResult tr);
+
+  /**
+   * Makes the tile at the origin ready for something of a single tile. Auto-bulldozing clears
+   * rubble for the price of the bulldozer; anything else is in the way.
+   *
+   * @return whether the tile is free
+   */
+  default boolean clearSpot(ToolTarget target) {
+    int tile = getTile(0, 0);
+    if (tile == DIRT) {
+      return true;
+    }
+    if (target.isAutoBulldoze() && isRubble(tile)) {
+      spend(target.costOf(Tunable.BULLDOZER_COST));
+      return true;
+    }
+    block(0, 0, PlacementProblem.onTile(tile & NUMBER_MASK));
+    setToolResult(ToolResult.UH_OH);
+    return false;
+  }
 
   /**
    * Whether the bulldozer may clear the tile at the origin: a tile that can be bulldozed itself, or

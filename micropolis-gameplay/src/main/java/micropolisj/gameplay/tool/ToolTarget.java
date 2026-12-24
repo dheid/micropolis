@@ -7,6 +7,7 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.Tunable;
 import micropolisj.gameplay.setting.Tuning;
+import micropolisj.gameplay.statistics.Landmark;
 
 /** What a tool may do to a city: change tiles, pay for it and report it. */
 public interface ToolTarget extends TileView {
@@ -41,6 +42,11 @@ public interface ToolTarget extends TileView {
   /** What the city charges for {@code cost}. */
   default int costOf(Tunable cost) {
     return getTuning().get(cost);
+  }
+
+  /** Whether the city has reached what earns the landmark; a target without a past has not. */
+  default boolean hasEarned(Landmark landmark) {
+    return false;
   }
 
   /** Whether a rule of the modern mode is on; a target without settings has none on. */

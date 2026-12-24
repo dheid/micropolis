@@ -111,8 +111,9 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
 3. Draw in this order and call `step()` after each layer: paths, main block (`box` draws the shadow first), windows and
    roof, smaller blocks in front, details. Later layers cover earlier ones, so work from the back (upper right) to the
    front (lower left).
-4. Buildings of 4 × 4 or 6 × 6 tiles pass `tiles=`; a building of one tile is written as text (`WIND_TOWER`), because
-   there each pixel counts.
+4. Buildings of 4 × 4 or 6 × 6 tiles pass `tiles=`; a building of one tile is written as text (`WIND_TOWER`, the five
+   of `tools/landmarks.py`), because there each pixel counts. A figure never raises an arm (maintainer, 2026-12-24),
+   because at this size it looks like a salute.
 5. Compare with `--preview`: the row of originals above, the new ones, gray, and half size. Ask: same angle? same light?
    as calm as the originals? recognizable in gray and at half size? told apart from its neighbors?
 6. Show the maintainer the comparison before anything is built on it. Then write the files and follow

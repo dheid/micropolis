@@ -82,7 +82,12 @@ enum BuildingVoice {
           WATER,
           CITY_HALL,
           TRAIN_STATION,
-          ROAD);
+          ROAD,
+          MUSEUM,
+          WATER,
+          MUSEUM,
+          MUSEUM,
+          MUSEUM);
 
   // the query names these only with a rule of the modern mode, so their tiles are told apart here
   private static final int NINE_TILE_REACH = 4;

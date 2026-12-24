@@ -16,6 +16,8 @@ import micropolisj.foundation.map.Tiles;
 public enum PlacementProblem {
   /** The rule of the modern mode that offers the tool is off; nothing else matters then. */
   RULE_OFF,
+  /** Every landmark that the city has earned stands already, or it has earned none yet. */
+  NO_LANDMARK_LEFT,
   WATER,
   BUILDING,
   /** Something else the bulldozer clears, such as a road or a power line. */

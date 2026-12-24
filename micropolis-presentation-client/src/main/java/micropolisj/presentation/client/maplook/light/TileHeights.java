@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.maplook.light;
 
+import static micropolisj.foundation.map.LandmarkTiles.isLandmark;
 import static micropolisj.foundation.map.TileConstants.AIRPORT;
 import static micropolisj.foundation.map.TileConstants.CHURCH;
 import static micropolisj.foundation.map.TileConstants.CITY_HALL;
@@ -48,6 +49,7 @@ public final class TileHeights {
   public static final int TREE_HEIGHT = 24;
 
   private static final int HOUSE_HEIGHT = 36;
+  private static final int LANDMARK_HEIGHT = 48;
   private static final int PUBLIC_BUILDING_HEIGHT = 96;
   private static final int SEAPORT_HEIGHT = 40;
   private static final int AIRPORT_HEIGHT = 16;
@@ -90,6 +92,9 @@ public final class TileHeights {
   }
 
   private static int computeHeight(int tile) {
+    if (isLandmark(tile)) {
+      return LANDMARK_HEIGHT;
+    }
     int standalone = standaloneHeight(tile);
     return standalone >= 0 ? standalone : buildingPartHeight(tile);
   }

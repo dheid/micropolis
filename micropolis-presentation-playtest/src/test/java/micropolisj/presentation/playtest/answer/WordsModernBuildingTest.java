@@ -36,4 +36,9 @@ class WordsModernBuildingTest {
   void namesTheWideRoad() {
     assertThat(Words.building(39)).isEqualTo("WIDE_ROAD");
   }
+
+  @Test
+  void namesTheLastLandmark() {
+    assertThat(Words.building(44)).isEqualTo("GOLDEN_OBELISK");
+  }
 }

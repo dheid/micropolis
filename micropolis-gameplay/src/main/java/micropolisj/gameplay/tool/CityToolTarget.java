@@ -13,6 +13,8 @@ import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.power.PowerRefresh;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.Tuning;
+import micropolisj.gameplay.statistics.Chronicle;
+import micropolisj.gameplay.statistics.Landmark;
 
 /** The parts of a city that tools act on. */
 public final class CityToolTarget implements ToolTarget {
@@ -21,6 +23,7 @@ public final class CityToolTarget implements ToolTarget {
   private final CityEvents events;
   private final CitySettings settings;
   private final RandomGenerator random;
+  private final Chronicle chronicle;
 
   /** Made when the first action needs it, because it holds a scratch map of its own. */
   private final Supplier<PowerRefresh> powerRefresh;
@@ -31,6 +34,7 @@ public final class CityToolTarget implements ToolTarget {
     events = parts.getCityEvents();
     settings = parts.getSettings();
     random = parts.getRandom();
+    chronicle = parts.getHistory().getChronicle();
     powerRefresh = Suppliers.memoize(() -> new PowerRefresh(parts));
   }
 
@@ -99,6 +103,11 @@ public final class CityToolTarget implements ToolTarget {
   @Override
   public boolean hasRule(CityRule rule) {
     return settings.has(rule);
+  }
+
+  @Override
+  public boolean hasEarned(Landmark landmark) {
+    return chronicle.hasHappened(landmark.getMilestone());
   }
 
   @Override
