@@ -20,6 +20,7 @@ import static micropolisj.foundation.map.TileConstants.isFloodable;
 import static micropolisj.foundation.map.TileConstants.isModernBuildingPart;
 import static micropolisj.foundation.map.TileConstants.isRiverEdge;
 import static micropolisj.foundation.map.TileConstants.isVulnerable;
+import static micropolisj.foundation.map.TileConstants.isWideRoad;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.ArrayList;
@@ -151,7 +152,7 @@ public final class Disasters {
   }
 
   private static boolean isBurnableByDisaster(int tile) {
-    return (tile > 21 && tile < LASTZONE) || isModernBuildingPart(tile);
+    return (tile > 21 && tile < LASTZONE) || isModernBuildingPart(tile) || isWideRoad(tile);
   }
 
   /**
