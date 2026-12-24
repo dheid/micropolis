@@ -115,6 +115,8 @@ these rules hold for the three pieces of the classic mode too, although
 - In D major it is D E F# A. In a minor key it takes the notes of the relative major, as in *Metropolis by night*: G A B D
   in E minor, C D E G in A minor. The disaster pieces alone use the steps 1, 2, 3 and 5 of the minor key.
 - The docstring of each script names the bars and the disguise of every appearance.
+- The sound effects tell it too: the news and the [musical signals](SOUND_DIRECTION.md#the-musical-signals), over whatever piece
+  is playing.
 - *Metropolis by night* opens its theme with the plain motif more often than this. It is approved and no precedent.
 
 The disguises, approved by the maintainer by ear on 2026-12-23.

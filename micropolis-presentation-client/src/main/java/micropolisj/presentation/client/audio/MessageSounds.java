@@ -1,10 +1,14 @@
 package micropolisj.presentation.client.audio;
 
+import java.time.Duration;
+import java.time.InstantSource;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.MicropolisMessage;
@@ -19,8 +23,12 @@ import org.jspecify.annotations.Nullable;
  * <p>Where the sound of a disaster stands for explosions that the engine asks for, these are left
  * out. The engine asks for some before it sends the report, so explosions wait until the event loop
  * turns.
+ *
+ * <p>The milestones of the population and the end of a scenario are musical signals, which the
+ * music makes room for. While one plays, another one and the sound of a reached goal are held back,
+ * which does not count as heard, so that they are heard the next time.
  */
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class MessageSounds {
   /**
    * Messages without an entry are silent: those that refuse what the player just asked for, and
@@ -46,8 +54,7 @@ public final class MessageSounds {
             MicropolisMessage.UNEMPLOYMENT_SOLVED,
             MicropolisMessage.UNEMPLOYMENT_SOLVED_BY_JOBS,
             MicropolisMessage.FIRE_SOLVED,
-            MicropolisMessage.FIRE_SOLVED_BY_FIRE_DEPARTMENT,
-            MicropolisMessage.SCENARIO_WON));
+            MicropolisMessage.FIRE_SOLVED_BY_FIRE_DEPARTMENT));
     signal(
         MessageSignal.WISH,
         EnumSet.of(
@@ -86,18 +93,19 @@ public final class MessageSounds {
             MicropolisMessage.POPULATION_DROP_TAXES,
             MicropolisMessage.BROWNOUTS_REPORT,
             MicropolisMessage.POWER_RESERVE_LOW,
-            MicropolisMessage.FUNDS_RUNNING_LOW,
-            MicropolisMessage.SCENARIO_LOST));
+            MicropolisMessage.FUNDS_RUNNING_LOW));
     signal(
         MessageSignal.URGENT,
         EnumSet.of(
             MicropolisMessage.BLACKOUTS,
             MicropolisMessage.ZONES_LOST_POWER,
             MicropolisMessage.OUT_OF_FUNDS_REPORT));
+    signal(MessageSignal.GOAL, EnumSet.of(MicropolisMessage.GOAL_REACHED));
+    signal(MessageSignal.SCENARIO_WON, EnumSet.of(MicropolisMessage.SCENARIO_WON));
+    signal(MessageSignal.SCENARIO_LOST, EnumSet.of(MicropolisMessage.SCENARIO_LOST));
     signal(
         MessageSignal.MILESTONE,
         EnumSet.of(
-            MicropolisMessage.GOAL_REACHED,
             MicropolisMessage.POP_2K_REACHED,
             MicropolisMessage.POP_10K_REACHED,
             MicropolisMessage.POP_50K_REACHED,
@@ -123,8 +131,21 @@ public final class MessageSounds {
 
   private final CitySounds sounds;
   private final Executor later;
+  private final MusicalSignals signals;
   private final MessageRepeats repeats = new MessageRepeats();
   private final DisasterCover cover = new DisasterCover();
+
+  /**
+   * The sounds of the news in the game.
+   *
+   * @param later runs a task once the event loop turns
+   * @param musicLowering lowers the music for so long below a musical signal
+   */
+  public static MessageSounds forGame(
+      CitySounds sounds, Executor later, Consumer<Duration> musicLowering) {
+    return new MessageSounds(
+        sounds, later, new MusicalSignals(musicLowering, InstantSource.system()));
+  }
 
   /** The city reports news at {@code cityTime}, about {@code location} if it has a place. */
   public void received(MicropolisMessage message, @Nullable CityLocation location, int cityTime) {
@@ -132,8 +153,11 @@ public final class MessageSounds {
     // only a sound that can be heard counts as heard
     if (signal != null
         && sounds.isAvailable(signal.sound())
+        && signals.hasRoomFor(signal)
         && repeats.letsThrough(message, signal, cityTime)) {
-      sounds.play(signal.sound(), signal.placeOf(location));
+      if (sounds.play(signal.sound(), signal.placeOf(location))) {
+        signals.started(signal);
+      }
       if (location != null && signal.standsForExplosions()) {
         cover.cover(location, cityTime);
       }

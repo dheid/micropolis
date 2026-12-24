@@ -361,7 +361,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().run());
-    news = new MessageSounds(sounds, EventQueue::invokeLater);
     crowd =
         new CrowdReactions(
             sounds,
@@ -420,6 +419,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     lessonEffects.shownIn(settings.getOptions()),
                     new CityDanger(
                         getPlayed().getMapSource(), getPlayed().getDisasters()::getFloodCnt)));
+    news = MessageSounds.forGame(sounds, EventQueue::invokeLater, music::makeRoomFor);
     background =
         ((Consumer<GameOptions>) music::apply)
             .andThen(

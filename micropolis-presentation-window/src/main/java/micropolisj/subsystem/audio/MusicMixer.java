@@ -38,6 +38,10 @@ final class MusicMixer implements AutoCloseable {
    * under the new one.
    */
   void start(List<PcmSource> layers, Duration fadeIn, MusicListener listener) {
+    if (isEmpty()) {
+      // the piece before may have ended in the middle of a dip, whose time stood still since then
+      levels.settle();
+    }
     // at most one older piece goes on beside the new one; any older one makes room
     List<Voice> playing = voices.stream().filter(voice -> !voice.isLeaving()).toList();
     playing.stream()

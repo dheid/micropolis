@@ -52,6 +52,13 @@ class AmbienceDuckingTest {
   }
 
   @Test
+  void goesDownUnderAMusicalSignalAsTheMusicDoes() {
+    silentSound(SoundFamily.SIGNAL, 1000);
+
+    assertThat(levelAfter(202)).isCloseTo(0.0398, within(1e-4));
+  }
+
+  @Test
   void staysAsItIsUnderABuildingSound() {
     silentSound(SoundFamily.BUILDING, 1000);
 

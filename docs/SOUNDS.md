@@ -5,7 +5,8 @@ The sound effects and ambient sounds of the modern mode are made by Python scrip
 sounds of the original. How they should sound is in [SOUND_DIRECTION.md](SOUND_DIRECTION.md), how a sound gets into the game is in [EXTENDING.md](EXTENDING.md), the music in
 [MUSIC.md](MUSIC.md), the scripts and their checks in [PYTHON.md](PYTHON.md).
 
-A sound file is committed only after the maintainer has heard and approved it. Until then it stays in
+A sound file is committed only after the maintainer has heard and approved it, unless the maintainer accepts it unheard, as
+the [musical signals](SOUND_DIRECTION.md#the-musical-signals). Until then it stays in
 `tools/sounds/out/`, which git ignores.
 
 ## Setup

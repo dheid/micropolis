@@ -13,6 +13,11 @@ import lombok.experimental.Accessors;
 @Accessors(fluent = true)
 public enum SoundFamily {
   // the distances are tuning values: long enough that a repetition is not heard as one harsh burst
+  /**
+   * The musical signals. They come first, so that nothing cuts one off while the music is lowered
+   * for it; they play one at a time, so they take only one place from the disasters.
+   */
+  SIGNAL(Duration.ofSeconds(2), /* neverDropped= */ true, /* placed= */ false),
   DISASTER(Duration.ofMillis(250), /* neverDropped= */ true, /* placed= */ true),
   WARNING(Duration.ofSeconds(2), /* neverDropped= */ true, /* placed= */ true),
   NEWS(Duration.ofSeconds(2), /* neverDropped= */ false, /* placed= */ false),

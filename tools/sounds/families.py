@@ -2,7 +2,8 @@
 
 docs/SOUND_DIRECTION.md decides the values and gives the reasons; a test compares the
 two. The loudness is that of the loudest 400 ms in the file, beside music at -17 LUFS.
-The pacing is that of SoundFamily of the game.
+The pacing is that of SoundFamily of the game, except for the musical signals, which
+the game spaces by their length (MusicalSignals).
 """
 
 from collections.abc import Callable
@@ -31,6 +32,8 @@ REWARD = Family("reward", loudness=-20, longest=0.8, pacing=0.15, mono=True)
 INTERFACE = Family("interface", loudness=-28, longest=0.15, pacing=0.1, mono=True)
 NEWS = Family("news", loudness=-18, longest=3, pacing=2)
 WARNING = Family("warning", loudness=-18, longest=1.5, pacing=2)
+# not again while it is heard, because the music gives way to it
+MUSICAL = Family("musical", loudness=-17, longest=5.5, pacing=5.5)
 DISASTER = Family("disaster", loudness=-14, longest=4, pacing=0.25)
 CROWD = Family("crowd", loudness=-20, longest=3, pacing=1)
 VOICES = Family("voices", loudness=-20, longest=2, pacing=1, mono=True)

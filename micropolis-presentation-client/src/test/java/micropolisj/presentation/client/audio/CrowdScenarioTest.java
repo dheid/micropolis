@@ -27,11 +27,11 @@ class CrowdScenarioTest {
 
   @Test
   void soundsTogetherWithTheSignalOfTheNews() {
-    MessageSounds news = new MessageSounds(fixture.getSounds(), Runnable::run);
+    MessageSounds news = MessageSounds.forGame(fixture.getSounds(), Runnable::run, music -> {});
 
     news.received(MicropolisMessage.SCENARIO_WON, null, 0);
     fixture.getCrowd().received(MicropolisMessage.SCENARIO_WON);
 
-    assertThat(fixture.played()).containsExactly("news-good", "crowd-cheer-small");
+    assertThat(fixture.played()).containsExactly("scenario-won", "crowd-cheer-small");
   }
 }

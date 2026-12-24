@@ -152,11 +152,14 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 | `joke-squeaky-toy.wav`            | `effects/jokes_machines.py`   | `squeaky_toy`   | Micropolis Maintainers | GPL-3.0 |
 | `joke-toy-trumpet.wav`            | `effects/jokes_machines.py`   | `toy_trumpet`   | Micropolis Maintainers | GPL-3.0 |
 | `map-made.wav`                    | `effects/newmap.py`           | `map_made`      | Micropolis Maintainers | GPL-3.0 |
+| `milestone.mp3`                   | `effects/signals.py`          | `milestone`     | Micropolis Maintainers | GPL-3.0 |
 | `news-good.wav`                   | `effects/news.py`             | `good`          | Micropolis Maintainers | GPL-3.0 |
 | `news-milestone.mp3`              | `effects/news.py`             | `milestone`     | Micropolis Maintainers | GPL-3.0 |
 | `news-urgent.wav`                 | `effects/news.py`             | `urgent`        | Micropolis Maintainers | GPL-3.0 |
 | `news-warning.wav`                | `effects/news.py`             | `warns`         | Micropolis Maintainers | GPL-3.0 |
 | `news-wish.wav`                   | `effects/news.py`             | `wish`          | Micropolis Maintainers | GPL-3.0 |
+| `scenario-lost.mp3`               | `effects/signals.py`          | `lost`          | Micropolis Maintainers | GPL-3.0 |
+| `scenario-won.mp3`                | `effects/signals.py`          | `won`           | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-1.wav`                  | `effects/interface.py`        | `click`         | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-2.wav`                  | `effects/interface.py`        | `click`         | Micropolis Maintainers | GPL-3.0 |
 | `ui-click-3.wav`                  | `effects/interface.py`        | `click`         | Micropolis Maintainers | GPL-3.0 |

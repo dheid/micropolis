@@ -62,7 +62,7 @@ public interface MusicOutput extends AutoCloseable {
 
   /**
    * Lowers the music for a moment, for example below a signal: it fades to the level, holds it and
-   * fades back over the same time.
+   * fades back over the same time. A piece that starts after a silence is not lowered any more.
    */
   void dip(double level, Duration fade, Duration hold);
 
