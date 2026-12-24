@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.9.0](https://github.com/dheid/micropolis/compare/v3.8.0...v3.9.0) (2026-12-24)
+
+
+### Features
+
+* add background music for modern and classic cities ([#1502](https://github.com/dheid/micropolis/issues/1502)) ([83cc84b](https://github.com/dheid/micropolis/commit/83cc84b5c0737da9865adbd113c55107bcbf0cfc))
+* add music for every city, season and disaster ([#1514](https://github.com/dheid/micropolis/issues/1514)) ([c4c72aa](https://github.com/dheid/micropolis/commit/c4c72aa2e16c18841c465c89def75b1807b9cfed))
+* name the cities of generated maps ([#1501](https://github.com/dheid/micropolis/issues/1501)) ([bcab8e8](https://github.com/dheid/micropolis/commit/bcab8e8b6ff7f6ff691e7e8afeec25a892588e08))
+
+
+### Bug Fixes
+
+* keep labels and choices of the settings whole at large sizes ([#1506](https://github.com/dheid/micropolis/issues/1506)) ([8117ae7](https://github.com/dheid/micropolis/commit/8117ae7028c8167e35badeba4b70f4146bcc6a71))
+* let power lines cross wide roads ([#1508](https://github.com/dheid/micropolis/issues/1508)) ([fada1b4](https://github.com/dheid/micropolis/commit/fada1b4bb76fd9a7772950bcb8225e7969e4c3f0))
+* pause only briefly between two pieces of music ([#1509](https://github.com/dheid/micropolis/issues/1509)) ([b0f2680](https://github.com/dheid/micropolis/commit/b0f2680c0b4d35733ecc8ab4451f99d7867262db))
+* warn instead of failing when there is no audio device ([#1510](https://github.com/dheid/micropolis/issues/1510)) ([ab32741](https://github.com/dheid/micropolis/commit/ab3274168b7752ee9b4a2fc2ece52c48290c1f61))
+
 ## [3.8.0](https://github.com/dheid/micropolis/compare/v3.7.0...v3.8.0) (2026-12-23)
 
 
