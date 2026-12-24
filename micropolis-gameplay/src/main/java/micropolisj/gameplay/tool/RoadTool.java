@@ -26,6 +26,8 @@ import static micropolisj.foundation.map.TileConstants.VROADPOWER;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
+import micropolisj.gameplay.setting.Tunable;
+
 /** Stroke of the road tool. */
 class RoadTool extends RoadLikeTool {
   RoadTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
@@ -34,12 +36,11 @@ class RoadTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    int roadCost = 10;
-    int bridgeCost = 50;
-
+    int roadCost = getTarget().costOf(Tunable.ROAD_COST);
     char tile = (char) eff.getTile(0, 0);
     return switch (tile) {
-      case RIVER, REDGE, CHANNEL -> charge(eff, layBridge(eff), bridgeCost);
+      case RIVER, REDGE, CHANNEL ->
+          charge(eff, layBridge(eff), getTarget().costOf(Tunable.BRIDGE_COST));
       case LHPOWER -> build(eff, VROADPOWER, roadCost); // road on power
       case LVPOWER -> build(eff, HROADPOWER, roadCost); // road on power #2
       case LHRAIL -> build(eff, HRAILROAD, roadCost); // road on rail

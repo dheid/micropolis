@@ -4,7 +4,7 @@ How mods work: what a mod is, which limits it has, who wins when two mods want t
 the mod support keeps. This is the document for the people who build it. The guide for the creators of mods will be
 `docs/MODDING.md` ([#1566](https://github.com/dheid/micropolis/issues/1566)).
 
-**State**: nothing of this is built yet. The issues are in the milestone
+**State**: only the [balancing values](#the-balancing-values) are built, the first group so far. The issues are in the milestone
 [Mods](https://github.com/dheid/micropolis/milestone/18), and the [table of the parts](#the-parts-and-their-issues) links
 each of them. The issue of a part decides its details; this page holds what all parts share. An issue that has to
 deviate from this page changes the page in the same pull request.
@@ -122,6 +122,48 @@ is listed.
 
 The classic mode stays the original game: a mod can give it other pictures, sounds, music and texts, but its rules never
 change ([GAME_DESIGN.md](GAME_DESIGN.md#rules)).
+
+## The balancing values
+
+A city plays with a `Tuning`, which holds the values that differ from their default. The enum `Tunable` names each value
+that can be changed with its key, default and range; the engine refuses a value outside of its range when the `Tuning` is
+built, so the simulation never checks one. All values are integers; what is a fraction in the code is stored per mille. The
+classic mode always plays with the defaults (`CitySettings.getTuning`). A key never changes, because mods name it. The game
+cannot change a value yet; `balance.json` ([#1544](https://github.com/dheid/micropolis/issues/1544)) will.
+
+A new value is a constant of `Tunable` and a row here, in the same order; `TunableListTest` compares the two.
+
+|            Key             | Default |    Range    |                                     What it is                                     |
+|----------------------------|---------|-------------|------------------------------------------------------------------------------------|
+| `toolCost.bulldozer`       | 1       | 0 to 50,000 | clearing a tile or a building, also when another tool clears the tile it builds on |
+| `toolCost.decontamination` | 100     | 0 to 50,000 | clearing a radioactive tile                                                        |
+| `toolCost.wire`            | 5       | 0 to 50,000 | a tile of power line                                                               |
+| `toolCost.underwaterWire`  | 25      | 0 to 50,000 | a tile of power line under water                                                   |
+| `toolCost.road`            | 10      | 0 to 50,000 | a tile of road                                                                     |
+| `toolCost.bridge`          | 50      | 0 to 50,000 | a tile of road over water                                                          |
+| `toolCost.wideRoad`        | 30      | 0 to 50,000 | a tile of wide road                                                                |
+| `toolCost.rail`            | 20      | 0 to 50,000 | a tile of rail                                                                     |
+| `toolCost.railTunnel`      | 100     | 0 to 50,000 | a tile of rail under water                                                         |
+| `toolCost.residential`     | 100     | 0 to 50,000 | a residential zone                                                                 |
+| `toolCost.commercial`      | 100     | 0 to 50,000 | a commercial zone                                                                  |
+| `toolCost.industrial`      | 100     | 0 to 50,000 | an industrial zone                                                                 |
+| `toolCost.fireStation`     | 500     | 0 to 50,000 | a fire station                                                                     |
+| `toolCost.policeStation`   | 500     | 0 to 50,000 | a police station                                                                   |
+| `toolCost.stadium`         | 5,000   | 0 to 50,000 | a stadium                                                                          |
+| `toolCost.park`            | 10      | 0 to 50,000 | a tile of park                                                                     |
+| `toolCost.seaport`         | 3,000   | 0 to 50,000 | a seaport                                                                          |
+| `toolCost.coalPower`       | 3,000   | 0 to 50,000 | a coal power plant                                                                 |
+| `toolCost.nuclearPower`    | 5,000   | 0 to 50,000 | a nuclear power plant                                                              |
+| `toolCost.windPower`       | 500     | 0 to 50,000 | a wind power plant                                                                 |
+| `toolCost.solarPower`      | 4,000   | 0 to 50,000 | a solar power plant                                                                |
+| `toolCost.museum`          | 2,000   | 0 to 50,000 | a museum                                                                           |
+| `toolCost.stage`           | 1,500   | 0 to 50,000 | an open-air stage                                                                  |
+| `toolCost.largePark`       | 800     | 0 to 50,000 | a large park                                                                       |
+| `toolCost.trainStation`    | 1,500   | 0 to 50,000 | a train station                                                                    |
+| `toolCost.cityHall`        | 5,000   | 0 to 50,000 | a city hall                                                                        |
+| `toolCost.airport`         | 10,000  | 0 to 50,000 | an airport                                                                         |
+
+A tool that costs 0 is free. The upper end keeps the price of a stroke over the whole map within the range of an `int`.
 
 ## Failure
 

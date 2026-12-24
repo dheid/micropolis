@@ -29,13 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import micropolisj.gameplay.setting.Tuning
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.pie.PieBox
 import micropolisj.presentation.client.pie.PieKind
 import micropolisj.presentation.client.pie.PieLayout
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
-import micropolisj.presentation.client.tool.ToolPaletteModel
+import micropolisj.presentation.client.tool.ToolPrice
 import micropolisj.presentation.compose.PixelImage
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.loadIcon
@@ -48,7 +49,8 @@ private val PLATE_SHAPE = RoundedCornerShape(8.dp)
 /**
  * The open pie menu of [menu] over the map, once it is to be drawn: the name of the highlighted
  * entry on a plate above, the entries around the middle. It takes no pointer input, which goes on
- * to the map. [pixelScale] is the pixels of the screen per pixel of the map.
+ * to the map. [pixelScale] is the pixels of the screen per pixel of the map, [tuning] holds the
+ * prices.
  */
 @Composable
 internal fun PieMenuOverlay(
@@ -56,6 +58,7 @@ internal fun PieMenuOverlay(
   open: PieView?,
   pixelScale: Float,
   graphics: GraphicsSet,
+  tuning: Tuning,
 ) {
   if (open == null || !open.visible()) {
     return
@@ -70,7 +73,7 @@ internal fun PieMenuOverlay(
         with(density) { IntOffset(box.x().dp.roundToPx(), box.y().dp.roundToPx()) } + middle
       PieEntry(menu, open, box, graphics, Modifier.offset { offset })
     }
-    PiePlate(open, Modifier.centeredAt(middle + IntOffset(0, top)))
+    PiePlate(open, tuning, Modifier.centeredAt(middle + IntOffset(0, top)))
   }
 }
 
@@ -143,7 +146,7 @@ private fun entryName(open: PieView, index: Int): String {
 }
 
 @Composable
-private fun PiePlate(open: PieView, modifier: Modifier) {
+private fun PiePlate(open: PieView, tuning: Tuning, modifier: Modifier) {
   val tool = open.slots().getOrNull(open.active())?.tool()
   val name =
     when {
@@ -163,7 +166,7 @@ private fun PiePlate(open: PieView, modifier: Modifier) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(name, fontWeight = FontWeight.SemiBold, softWrap = false)
-    val cost = ToolPaletteModel.costOf(tool)
+    val cost = ToolPrice.textOf(tool, tuning)
     if (cost.isNotEmpty()) {
       Text(cost, style = MicropolisTheme.type.value, softWrap = false)
     }

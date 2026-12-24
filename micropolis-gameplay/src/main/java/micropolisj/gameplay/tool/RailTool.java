@@ -24,6 +24,8 @@ import static micropolisj.foundation.map.TileConstants.VRAIL;
 import static micropolisj.foundation.map.TileConstants.VRAILROAD;
 import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 
+import micropolisj.gameplay.setting.Tunable;
+
 /** Stroke of the rail tool. */
 class RailTool extends RoadLikeTool {
   RailTool(ToolTarget target, MicropolisTool tool, int xpos, int ypos) {
@@ -32,12 +34,11 @@ class RailTool extends RoadLikeTool {
 
   @Override
   boolean lay(ToolContext eff) {
-    int railCost = 20;
-    int tunnelCost = 100;
-
+    int railCost = getTarget().costOf(Tunable.RAIL_COST);
     char tile = neutralizeRoad(eff.getTile(0, 0));
     return switch (tile) {
-      case RIVER, REDGE, CHANNEL -> charge(eff, layTunnel(eff), tunnelCost);
+      case RIVER, REDGE, CHANNEL ->
+          charge(eff, layTunnel(eff), getTarget().costOf(Tunable.RAIL_TUNNEL_COST));
       case LHPOWER -> build(eff, RAILVPOWERH, railCost); // rail on power
       case LVPOWER -> build(eff, RAILHPOWERV, railCost); // rail on power
       case ROADS -> build(eff, VRAILROAD, railCost); // rail on road (case 1)

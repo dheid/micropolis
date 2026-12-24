@@ -20,6 +20,8 @@ import java.util.Random
 import java.util.function.Consumer
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
+import micropolisj.gameplay.setting.Tunable
+import micropolisj.gameplay.setting.Tuning
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.map.DragPan
 import micropolisj.presentation.client.map.MapCursor
@@ -96,6 +98,17 @@ class PieMenuOnMapTest {
     onNodeWithContentDescription(MAP).performMouseInput { moveTo(center + Offset(100f, 0f)) }
 
     onNodeWithText("$10", substring = true).assertExists()
+  }
+
+  @Test
+  fun namesThePriceOfTheCity() = runComposeUiTest {
+    state.tuning = Tuning(mapOf(Tunable.ROAD_COST to 1500))
+    show()
+    rightClick()
+
+    onNodeWithContentDescription(MAP).performMouseInput { moveTo(center + Offset(100f, 0f)) }
+
+    onNodeWithText("$1,500", substring = true).assertExists()
   }
 
   @OptIn(InternalComposeUiApi::class)

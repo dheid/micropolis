@@ -11,6 +11,7 @@ import micropolisj.gameplay.persistence.ClassicHeader;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
+import micropolisj.gameplay.setting.Tuning;
 import org.junit.jupiter.api.Test;
 
 class CityOptionsTest {
@@ -29,7 +30,8 @@ class CityOptionsTest {
                 /* noDisasters= */ true,
                 0,
                 GameMode.CLASSIC,
-                Set.of()));
+                Set.of(),
+                Tuning.DEFAULT));
   }
 
   @Test
@@ -92,6 +94,7 @@ class CityOptionsTest {
                 /* noDisasters= */ true,
                 0,
                 GameMode.CLASSIC,
-                Set.of()));
+                Set.of(),
+                Tuning.DEFAULT));
   }
 }
