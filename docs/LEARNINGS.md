@@ -113,7 +113,7 @@ a general rule, and delete it once it is fixed or no longer true.
   effect beside the building in a test and set the divisor by that.
 - 2026-12-22 – Code of zones assumed buildings of 3 by 3 or more; the wind power plant has a single tile – check the
   offsets around the center (`repairZone`, destruction, bulldozer) when a building has another size.
-- 2026-12-22 – `CityRule` has the bits 59 to 63 left – the city file needs a second word before the sixth new rule.
+- 2026-12-24 – `CityRule` has only bit 63 left – the city file needs a second word before the next but one new rule.
 - 2026-12-22 – What makes a trip cheaper or opens a way must count as a gain in `TripTiles` or `TripReliefs` (a wide
   road, a station with power, a switched rule), or the cached distance field is no lower bound and routes turn out wrong.
 - 2026-12-22 – `ToolGoldenMasterTest` goes only to the first gap of the tile numbers, so it does not check the tools on
@@ -137,6 +137,18 @@ a general rule, and delete it once it is fixed or no longer true.
   – reward only a step higher than all before (`GrowthWatch`).
 - 2026-12-24 – `SimulationSchedule.collectStatistics` also collects taxes and evaluates in week 0, because 0 is a
   multiple of 48 – whatever counts years skips the week a city starts in (`CityRun.yearClosed`).
+- 2026-12-24 – `setMode(MODERN)` switches every rule on, so a new rule changes tests with scripted draws and the tutorial
+  cities – switch it off in those tests, and write the checkpoints of the lessons again if it changes pollution or fire.
+- 2026-12-24 – `evaluationChanged` also fires on loading and on time travel – a turn of the year is an evaluation in
+  another year than the one noted at `wholeMapChanged`.
+- 2026-12-24 – `CityCheckpoints.capture` reseeds the played city, so a forecast changes the later random events of the
+  city – capture only when the player asks for it.
+- 2026-12-24 – The advisor runs before the scan of the land value, so counts of that scan are fresh only from the week
+  after the turn of the year.
+- 2026-12-24 – JGraphT recurses once per tile in `BiconnectivityInspector`, which overflows the normal stack on a large
+  network, and `BlockCutpointGraph` hashes whole blocks – find blocks through `GraphBlocks` (a thread with a deep stack).
+- 2026-12-24 – In a playtest a tool that cannot build answers `UH_OH`, which is no error, so a sweep counts that run too;
+  the answer of `help` is limited to 2500 characters.
 
 ## Compose and its tests
 
@@ -431,6 +443,17 @@ a general rule, and delete it once it is fixed or no longer true.
   `performKeyInput` reach a control only after `requestFocus()`.
 - 2026-12-24 – The settings dialog is as tall as its tallest section and must fit into 640 dp (`SettingsEffectsLayoutTest`) – put
   new switches into a section with room.
+- 2026-12-24 – A new part in the status bar squeezes the demand gauge at 800 to 1240 dp – add the text to a caption line,
+  which has room.
+- 2026-12-24 – `ShownSearch.show` compares the search with `equals`, and a method reference on a field
+  (`rule::getAsBoolean`) binds the object of the moment – let the search ask the field through a method of its own
+  (`MiniMapSearches.isRailRoad`), or it keeps the rule of the city before.
+- 2026-12-24 – `onFocusChanged` reports `false` while a focused card is being removed, before effects run – ignore it then
+  if the focus has to return to the map (`ForecastOverlay`).
+- 2026-12-24 – A release test of a composable bites only if both cities share the holder that lives as long as the window
+  (`ScenarioCardReleaseTest`) – break the undo once to see it fail.
+- 2026-12-24 – The Compose module has no `junit-jupiter-params`, and a test that measures text needs `registerGraphics()`.
+- 2026-12-24 – The playtest `screenshot` knows neither legend, theme nor scale – render the composable for such pictures.
 
 ## Coverage gates
 
@@ -550,6 +573,14 @@ a general rule, and delete it once it is fixed or no longer true.
   deserializer extends `StdDeserializer`, because `Nulls.FAIL` fails on one without `handledType()`.
 - 2026-12-24 – An exhaustive `switch` over all values of `MicropolisTool` breaks `CyclomaticComplexity` – use an `EnumMap` and a test
   that every tool has an entry.
+- 2026-12-24 – At the limit of 30 classes: `micropolisj.gameplay.overlay`, `client.setting` and `presentation.playtest`;
+  `OverlayScans` is at the coupling limit of PMD (20), so new state goes into the scan that owns it.
+- 2026-12-24 – PMD counts a `set…` method with more than one statement towards the ten methods of a class and rejects a
+  `switch` with 27 labels – use two sets and a test that they cover the enum (`PreviewedTools`).
+- 2026-12-24 – `CityPartsArchitectureTest` keeps client classes from taking a `City` – pass the `MapSource`, the events and
+  suppliers of the few values (`ScenarioCardModel`).
+- 2026-12-24 – `BundleCompletenessTest` compares the placeholders of all languages, so a plural pattern needs the same
+  branches in each of them, also where the language has no plural.
 
 ## Performance
 
@@ -696,9 +727,9 @@ a general rule, and delete it once it is fixed or no longer true.
   (`/work-on-issue`, `/triage-issue`). The development PC has no battery and `energy.sh` knows only Linux and macOS
   (`energy.ps1` is its Windows twin and shows only the CPU seconds), so the hardware checks of #922 need another
   machine.
-- 2026-12-21 – The shadows of clouds (`CloudDrift`, `CLOUD_SHADOW_SHADER`) use `rememberLoopClock` with a period of 640 tiles of
-  drift (`PERIOD_MILLIS`), which is a whole number of the 128-tile noise patterns along both axes (wind 0.8/0.6), so the clock
-  wraps without a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
+- 2026-12-24 – The shadows of clouds drift with the wind of the simulation: `CloudCourse` adds up the way and wraps it
+  where the noise pattern repeats (`CloudDrift.PATTERN_TILES`), so a turn of the wind or of the clock (`PERIOD_MILLIS`)
+  moves no cloud by a jump. Value noise with a `sin` hash gives other patches on the GPU than the same formula in doubles, so
   find where a test sees a cloud by rendering, not by computing. A `CityMap` test must scroll *after* the first frames, and
   every millisecond advanced costs a software-shaded frame at 4 fps, so drift tests raise the `speed` of `SmallMap`.
 - 2026-12-21 – The calm zoom-out (`ZoomOutSampling`, `area` of `TILE_MAP_SHADER`) averages in linear light over a grid of
@@ -783,3 +814,5 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-24 – numpy starts a thread per core in every process, so several agents drove the machine to a load of 40 – set
   `OPENBLAS_NUM_THREADS=1` for scripts that run side by side, and compare the hashes of samples only with the same setting.
 - 2026-12-24 – A comparison of two outputs said "the same" because both were empty – check that there is something to compare.
+- 2026-12-24 – `gh issue view --comments` prints only the comments – read the body without that option.
+- 2026-12-24 – A row wider than its table in `docs/LIBRARIES.md` makes Spotless rewrite every row – keep new cells short.
