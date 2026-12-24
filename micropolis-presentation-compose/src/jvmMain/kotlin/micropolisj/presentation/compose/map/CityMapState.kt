@@ -12,6 +12,7 @@ import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.setting.InterpolationMode
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.setting.Tuning
 import micropolisj.gameplay.tool.MicropolisTool
 import micropolisj.presentation.client.chalk.ChalkBoard
 import micropolisj.presentation.client.map.MapInput
@@ -207,6 +208,9 @@ constructor(
 
   /** How the tiles and sprites are scaled to the zoom level. */
   public var interpolationMode: InterpolationMode by mutableStateOf(InterpolationMode.BILINEAR)
+
+  /** The balancing values of the city, for the prices in the pie menu. */
+  public var tuning: Tuning by mutableStateOf(Tuning.DEFAULT)
 
   /** Recolors the tiles; a new tint draws the atlas and the map anew. */
   public var tint: TileTint by mutableStateOf(TileTints.none())

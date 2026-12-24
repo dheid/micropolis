@@ -3,20 +3,27 @@ package micropolisj.presentation.client.tutorial;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.view.CityOverlays;
+import micropolisj.gameplay.tool.MicropolisTool;
 
 /** Reads the city of a running lesson and remembers what the player did meanwhile. */
-@RequiredArgsConstructor
+@Accessors(fluent = true)
 final class LiveReadings implements LessonReadings {
   private final LessonCity city;
+  @Getter private final TileView tiles;
+  @Getter private final CityOverlays overlays;
+  @Getter private final LessonAccounts accounts;
   private final Set<PlayerAction> done = EnumSet.noneOf(PlayerAction.class);
 
-  @Override
-  public TileView tiles() {
-    return city.tiles();
+  LiveReadings(LessonCity city) {
+    this.city = city;
+    tiles = city.tiles();
+    overlays = city.overlays();
+    accounts = city.accounts();
   }
 
   @Override
@@ -35,18 +42,13 @@ final class LiveReadings implements LessonReadings {
   }
 
   @Override
+  public int costOf(MicropolisTool tool) {
+    return tool.costIn(city.options().get().tuningInForce());
+  }
+
+  @Override
   public int cityTime() {
     return city.cityTime().getAsInt();
-  }
-
-  @Override
-  public CityOverlays overlays() {
-    return city.overlays();
-  }
-
-  @Override
-  public LessonAccounts accounts() {
-    return city.accounts();
   }
 
   @Override

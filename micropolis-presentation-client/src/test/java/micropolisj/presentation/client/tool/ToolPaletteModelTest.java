@@ -36,7 +36,7 @@ class ToolPaletteModelTest {
   void showsThePriceOfTheChosenTool() {
     model.select(MicropolisTool.BULLDOZER);
 
-    assertThat(model.cost()).isEqualTo(GameFormats.funds(MicropolisTool.BULLDOZER.getCost()));
+    assertThat(model.cost()).isEqualTo(GameFormats.funds(1));
   }
 
   @Test

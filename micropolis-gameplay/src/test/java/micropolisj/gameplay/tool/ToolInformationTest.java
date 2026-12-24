@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.TownFixture;
+import micropolisj.gameplay.setting.Tuning;
 import org.junit.jupiter.api.Test;
 
 /** Previews, zone queries and the properties of the tools, none of which change the city. */
@@ -68,7 +69,7 @@ class ToolInformationTest {
   @Test
   void toolCostsAreNeverNegative() {
     assertThat(MicropolisTool.values())
-        .extracting(MicropolisTool::getCost)
+        .extracting(tool -> tool.costIn(Tuning.DEFAULT))
         .allSatisfy(cost -> assertThat(cost).isNotNegative());
   }
 }

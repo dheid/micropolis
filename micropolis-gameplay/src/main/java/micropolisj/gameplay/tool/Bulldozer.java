@@ -26,6 +26,7 @@ import micropolisj.foundation.map.TileSpec;
 import micropolisj.foundation.map.Tiles;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.Tunable;
 import org.jspecify.annotations.Nullable;
 
 class Bulldozer extends ToolStroke {
@@ -37,9 +38,6 @@ class Bulldozer extends ToolStroke {
 
   /** Buildings covering at least this many tiles explode with both sounds. */
   private static final int HUGE_BUILDING_AREA = 36;
-
-  /** The price of clearing one radioactive tile: ten road tiles, as much as it cost to build. */
-  private static final int DECONTAMINATION_COST = 100;
 
   Bulldozer(ToolTarget target, int xpos, int ypos) {
     super(target, MicropolisTool.BULLDOZER, xpos, ypos);
@@ -87,7 +85,7 @@ class Bulldozer extends ToolStroke {
     } else if (isRadioactive(field.getTile(0, 0))
         && getTarget().hasRule(CityRule.RADIATION_CLEANUP)) {
       field.setTile(0, 0, DIRT);
-      field.spend(DECONTAMINATION_COST);
+      field.spend(getTarget().costOf(Tunable.DECONTAMINATION_COST));
     }
   }
 
@@ -134,7 +132,7 @@ class Bulldozer extends ToolStroke {
     assert isZoneCenter(currTile);
 
     CityDimension dim = getZoneSizeFor(currTile);
-    eff.spend(1);
+    eff.spend(getTarget().costOf(Tunable.BULLDOZER_COST));
 
     // make explosion sound;
     // bigger zones => bigger explosions
@@ -152,7 +150,7 @@ class Bulldozer extends ToolStroke {
     putRubble(new TranslatedToolEffect(eff, inside, inside), dim.width(), dim.height());
   }
 
-  private static void dozeField(ToolContext eff) {
+  private void dozeField(ToolContext eff) {
     int tile = eff.getTile(0, 0);
 
     if (isOverWater(tile)) {
@@ -164,7 +162,7 @@ class Bulldozer extends ToolStroke {
     }
 
     Connections.fixZone(eff);
-    eff.spend(1);
+    eff.spend(getTarget().costOf(Tunable.BULLDOZER_COST));
   }
 
   private void putRubble(ToolContext eff, int w, int h) {

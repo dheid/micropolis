@@ -17,6 +17,7 @@ import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 import java.util.OptionalInt;
 import micropolisj.foundation.map.BuildingInfo;
 import micropolisj.foundation.map.Tiles;
+import micropolisj.gameplay.setting.Tunable;
 
 /** Stroke of a tool that places zones, one for every zone-sized square of the dragged area. */
 class ZoneTool extends ToolStroke {
@@ -47,7 +48,8 @@ class ZoneTool extends ToolStroke {
 
   /** The price including clearing the site, empty if something there cannot be cleared. */
   private OptionalInt constructionCost(ToolContext eff, BuildingInfo bi) {
-    int cost = getTool().getCost();
+    int cost = getTool().costIn(getTarget().getTuning());
+    int clearingCost = getTarget().costOf(Tunable.BULLDOZER_COST);
     boolean obstructed = false;
     for (int rowNum = 0; rowNum < bi.height(); rowNum++) {
       for (int columnNum = 0; columnNum < bi.width(); columnNum++) {
@@ -57,7 +59,7 @@ class ZoneTool extends ToolStroke {
             eff.block(columnNum, rowNum, PlacementProblem.onTile(tileValue));
             obstructed = true;
           }
-          cost++;
+          cost += clearingCost;
         }
       }
     }
