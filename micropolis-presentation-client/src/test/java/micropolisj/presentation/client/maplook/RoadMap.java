@@ -22,6 +22,14 @@ final class RoadMap implements TileView {
     return this;
   }
 
+  /** The same as {@link #road} with a wide road. */
+  RoadMap wideRoad(int y, int from, int to) {
+    for (int x = from; x <= to; x++) {
+      set(x, y, TileConstants.WIDE_ROADS);
+    }
+    return this;
+  }
+
   @Override
   public int getWidth() {
     return SIZE;

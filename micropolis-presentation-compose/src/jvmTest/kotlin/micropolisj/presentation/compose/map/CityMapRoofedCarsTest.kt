@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.maplook.GraphicsSet
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -22,8 +23,11 @@ private const val CAR_TILE = 32
 class CityMapRoofedCarsTest {
   private val curtain = Curtain()
 
-  private fun ComposeUiTest.map(graphics: GraphicsSet): IntArray {
-    val state = CityMapState(roadCity(DENSE), CAR_TILE, StoppedTimer)
+  private fun ComposeUiTest.map(
+    graphics: GraphicsSet,
+    city: MapSource = roadCity(DENSE),
+  ): IntArray {
+    val state = CityMapState(city, CAR_TILE, StoppedTimer)
     state.graphics = graphics
     state.drivingCars = true
     state.particlesRunning = true
@@ -36,6 +40,11 @@ class CityMapRoofedCarsTest {
   @Test
   fun `gives the cars of the modern mode a roof`() = runComposeUiTest {
     assertThat(map(GraphicsSet.modern())).contains(GLASS)
+  }
+
+  @Test
+  fun `drives cars on a wide road`() = runComposeUiTest {
+    assertThat(map(GraphicsSet.modern(), wideRoadCity(DENSE))).contains(GLASS)
   }
 
   @Test
