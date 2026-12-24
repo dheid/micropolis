@@ -44,9 +44,9 @@ concurrency:
 
 jobs:
   pick-runner:
-    # The macOS package runs on the maintainer's MacBook while it is online, otherwise on GitHub's runner. Only pull requests and manual runs may use them: release builds stay on
-    # GitHub's runners, so that no release file is built on a personal machine (AGENTS.md 8.1). Pull requests from forks
-    # get no secret and fall back the same way (docs/BUILD.md, "Own runner").
+    # The macOS package runs on the maintainer's MacBook while it is online, otherwise on GitHub's runner. Releases use
+    # it too, because GitHub cancels a job that finds no macOS runner within 15 minutes, which stopped several releases.
+    # Pull requests from forks get no secret and fall back to GitHub's runner (docs/BUILD.md, "Own runner").
     permissions: {}
     uses: ./.github/workflows/pick-runner.yml
     secrets:
@@ -55,7 +55,7 @@ jobs:
     name: Package (${{ matrix.os }})
     needs: pick-runner
     # Only the macOS package may run on the maintainer's MacBook; matrix.os stays in the name of the required checks.
-    runs-on: ${{ contains(fromJSON('["pull_request","workflow_dispatch"]'), github.event_name) && matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
     timeout-minutes: 90 # signing waits for the manual approval in SignPath
     strategy:
       fail-fast: false
@@ -78,6 +78,15 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.tag_name || github.sha }}
+      - name: Use an empty Gradle home on the own runner
+        # The MacBook keeps one Gradle home for all builds of pull requests, so a release could take over their cached
+        # outputs. The runner empties RUNNER_TEMP before and after each job. Test builds do it too, and check for the
+        # GitHub CLI that attaches the files, so that neither first fails in a release.
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          gh --version
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV"
       - name: Set up JDK 25 and caches
         uses: ./.github/actions/setup-java-gradle
       - name: Install rpm and AppStream tooling
