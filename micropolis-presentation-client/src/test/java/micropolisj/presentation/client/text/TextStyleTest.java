@@ -71,6 +71,8 @@ class TextStyleTest {
           "scenarios.card.met",
           "chronicle.citizens",
           "chronicle.count",
+          // the inhabitants in the caption of a picture
+          "photo.people",
           // the course after the level of the traffic of a road
           "query.traffic.RISING",
           "query.traffic.EASING");

@@ -53,6 +53,11 @@ public final class GameFormats {
     return change < 0 ? "-" : "";
   }
 
+  /** The year of the date, written without grouping. */
+  public static String year(int cityTime) {
+    return String.valueOf(1900 + cityTime / WEEKS_PER_YEAR);
+  }
+
   private static String yearly(String change) {
     return MessageFormat.format(GuiStrings.STRINGS.getString("per_year"), change);
   }
