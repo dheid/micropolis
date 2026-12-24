@@ -4,6 +4,7 @@ import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import micropolisj.foundation.audio.SoundFamily;
 import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
@@ -46,8 +47,14 @@ final class ToolSoundFiles {
 
   private ToolSoundFiles() {}
 
+  /** The sound that selecting the tool plays, or empty if that is silent. */
+  static Optional<NamedSound> named(MicropolisTool tool) {
+    return Optional.ofNullable(NAMES.get(tool))
+        .map(name -> new NamedSound("tool-" + name, SoundFamily.INTERFACE));
+  }
+
   /** The file of the tool, or empty if selecting it is silent. */
   static Optional<URL> find(MicropolisTool tool, SoundSet set) {
-    return Optional.ofNullable(NAMES.get(tool)).flatMap(name -> set.find("tool-" + name));
+    return named(tool).flatMap(named -> set.find(named.name()));
   }
 }

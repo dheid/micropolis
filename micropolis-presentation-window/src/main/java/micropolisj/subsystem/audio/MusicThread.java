@@ -47,7 +47,7 @@ final class MusicThread implements AutoCloseable {
       if (running == null) {
         CountDownLatch end = new CountDownLatch(1);
         running = end;
-        start(() -> playToTheEnd(end));
+        DaemonThread.start("micropolis-music", () -> playToTheEnd(end));
       }
     } finally {
       lock.unlock();
@@ -70,12 +70,6 @@ final class MusicThread implements AutoCloseable {
     } finally {
       lock.unlock();
     }
-  }
-
-  // writing to an audio line blocks; a daemon, so that it never keeps the game running
-  @SuppressWarnings("PMD.DoNotUseThreads") // a rule for web servers; sound must stay off the UI
-  private static void start(Runnable task) {
-    Thread.ofPlatform().name("micropolis-music").daemon().start(task);
   }
 
   private void playToTheEnd(CountDownLatch end) {

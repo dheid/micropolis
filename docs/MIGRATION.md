@@ -55,7 +55,7 @@ Not scheduled yet. The plan is what the app needs from the modules as they are t
   (`Screens.kt`), the AWT key codes of the shortcuts (`KeyNames`), the wheel of the map (`MapPointerInput` reads AWT's
   `MouseWheelEvent`), the clipboard (`AboutDialog`) and the `EventThreadScheduler`, which runs on the AWT event thread
   ([desktop APIs](ARCHITECTURE.md#desktop-apis-of-the-front-end)).
-- **Adapters of existing interfaces**: sound (`SoundOutput` of the foundation; `ClipSoundOutput` uses `javax.sound`),
+- **Adapters of existing interfaces**: sound (`SoundOutput` of the foundation; `MixedSoundOutput` uses `javax.sound`),
   stored settings (`PreferenceStore` of the client; `JavaPreferenceStore` uses `java.util.prefs`), the browser
   (`Browser`), the scheduler (`Scheduler`) and an SLF4J backend; no native libraries of our own.
 - **Files**: `UserPrompts` returns the chosen city as a `java.io.File`, but Android's Storage Access Framework gives

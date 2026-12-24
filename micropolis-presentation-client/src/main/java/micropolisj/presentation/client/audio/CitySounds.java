@@ -2,6 +2,7 @@ package micropolisj.presentation.client.audio;
 
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
@@ -14,6 +15,7 @@ public final class CitySounds {
   private final SoundOutput output;
   private final SoundChoices choices;
   private final Predicate<CityLocation> onScreen;
+  private final SoundPacing pacing;
 
   public void play(Sound sound, CityLocation location) {
     if (!choices.enabled().getAsBoolean()) {
@@ -23,7 +25,7 @@ public final class CitySounds {
     if (sound == Sound.HONKHONK_LOW && !onScreen.test(location)) {
       return;
     }
-    SoundFiles.find(sound, choices.set().get()).ifPresent(output::play);
+    SoundFiles.named(sound).ifPresent(this::playPaced);
   }
 
   /**
@@ -34,8 +36,20 @@ public final class CitySounds {
     if (tool != null
         && choices.enabled().getAsBoolean()
         && choices.toolSoundsEnabled().getAsBoolean()) {
-      ToolSoundFiles.find(tool, choices.set().get()).ifPresent(output::play);
+      ToolSoundFiles.named(tool).ifPresent(this::playPaced);
     }
+  }
+
+  private void playPaced(NamedSound sound) {
+    choices
+        .set()
+        .get()
+        .find(sound.name())
+        .ifPresent(file -> {
+          if (pacing.letsThrough(sound)) {
+            output.play(new SoundCue(file, sound.family()));
+          }
+        });
   }
 
   /** Silences the sounds that are playing. */

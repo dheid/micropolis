@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
@@ -16,12 +18,13 @@ import org.junit.jupiter.api.Test;
 class CitySoundSetTest {
   private final List<URL> played = new ArrayList<>();
   private final AtomicReference<SoundSet> set = new AtomicReference<>(SoundSet.classic());
+  private final AtomicLong clock = new AtomicLong();
   private final CitySounds sounds =
       new CitySounds(
           new SoundOutput() {
             @Override
-            public void play(URL audioFile) {
-              played.add(audioFile);
+            public void play(SoundCue cue) {
+              played.add(cue.file());
             }
 
             @Override
@@ -30,12 +33,14 @@ class CitySoundSetTest {
             }
           },
           new SoundChoices(() -> true, () -> true, set::get),
-          any -> true);
+          any -> true,
+          new SoundPacing(clock::get));
 
   @Test
   void switchesTheSetOfTheSoundsWithoutARestart() {
     sounds.play(Sound.BUILD, new CityLocation(1, 1));
     set.set(SoundSet.modern());
+    clock.addAndGet(1000);
     sounds.play(Sound.BUILD, new CityLocation(1, 1));
 
     assertThat(played)

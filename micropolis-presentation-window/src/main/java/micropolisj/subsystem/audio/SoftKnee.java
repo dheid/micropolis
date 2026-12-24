@@ -1,9 +1,9 @@
 package micropolisj.subsystem.audio;
 
 /**
- * Bends what two pieces add up to above the knee towards full scale, so that their sum cannot clip.
- * A single piece, mastered to a true peak of at most -1 dBTP, stays below the knee and passes
- * unchanged.
+ * Bends what pieces or effects add up to above the knee towards full scale, so that their sum
+ * cannot clip. A single piece, mastered to a true peak of at most -1 dBTP, stays below the knee and
+ * passes unchanged.
  */
 final class SoftKnee {
 

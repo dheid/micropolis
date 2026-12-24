@@ -151,12 +151,13 @@ A new classic picture gets a line in the list until its modern picture exists.
 `/sounds/modern/<name>.mp3` and then the classic file. A sound that only the modern set has is silent in the classic mode.
 
 1. Make the file with a script in `tools/sounds/`, so that it can be generated again: a short sound as WAV, a long one as
-   MP3 with 48 kHz, encoded with `-write_xing 0`, because `ClipSoundOutput` cuts off exactly the 1105 samples of delay
+   MP3 with 48 kHz, encoded with `-write_xing 0`, because `MixedSoundOutput` cuts off exactly the 1105 samples of delay
    that such a file begins with.
 2. Put it into `micropolis-sounds/src/main/resources/sounds/modern/` under the name of the classic sound it replaces.
 3. Add its row to the `SOURCES.md` there: the file, the script relative to `tools/sounds/`, the function, the author and
    the licence. `ModernSoundsSourcesTest` fails without it.
-4. For a new sound, map it to its name in `SoundFiles` (a `Sound` of the engine) or `ToolSoundFiles` (a tool).
+4. For a new sound, map it to its name and its `SoundFamily` (how important it is, and how soon it may sound again)
+   in `SoundFiles` (a `Sound` of the engine) or `ToolSoundFiles` (a tool).
 
 ## Add a disaster
 

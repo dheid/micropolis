@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
@@ -18,8 +19,8 @@ class CityToolSoundsTest {
     SoundOutput output =
         new SoundOutput() {
           @Override
-          public void play(URL audioFile) {
-            played.add(audioFile);
+          public void play(SoundCue cue) {
+            played.add(cue.file());
           }
 
           @Override
@@ -28,7 +29,10 @@ class CityToolSoundsTest {
           }
         };
     return new CitySounds(
-        output, new SoundChoices(() -> enabled, () -> toolSounds, SoundSet::classic), any -> true);
+        output,
+        new SoundChoices(() -> enabled, () -> toolSounds, SoundSet::classic),
+        any -> true,
+        new SoundPacing(() -> 0));
   }
 
   @Test

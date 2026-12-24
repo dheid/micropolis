@@ -47,6 +47,7 @@ import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.audio.CitySounds;
 import micropolisj.presentation.client.audio.SoundChoices;
+import micropolisj.presentation.client.audio.SoundPacing;
 import micropolisj.presentation.client.audio.SoundSet;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
@@ -148,7 +149,7 @@ import micropolisj.presentation.compose.tools.ToolPalettePanel;
 import micropolisj.presentation.compose.window.GameWindow;
 import micropolisj.presentation.compose.window.GameWindowParts;
 import micropolisj.presentation.compose.window.ScreensKt;
-import micropolisj.subsystem.audio.ClipSoundOutput;
+import micropolisj.subsystem.audio.MixedSoundOutput;
 import micropolisj.subsystem.audio.StreamingMusicOutput;
 import micropolisj.subsystem.platform.DesktopBrowser;
 import micropolisj.subsystem.platform.LogRecorder;
@@ -326,12 +327,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().use());
     sounds =
         new CitySounds(
-            new ClipSoundOutput(),
+            new MixedSoundOutput(),
             new SoundChoices(
                 () -> settings.getOptions().sound(),
                 () -> settings.getOptions().toolSounds(),
                 () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
-            this::isOnScreen);
+            this::isOnScreen,
+            new SoundPacing(() -> System.nanoTime() / 1_000_000));
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),

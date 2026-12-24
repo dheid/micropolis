@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import micropolisj.foundation.audio.SoundCue;
 import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
@@ -17,8 +18,8 @@ class CitySoundsTest {
   private SoundOutput output() {
     return new SoundOutput() {
       @Override
-      public void play(URL audioFile) {
-        played.add(audioFile);
+      public void play(SoundCue cue) {
+        played.add(cue.file());
       }
 
       @Override
@@ -30,7 +31,10 @@ class CitySoundsTest {
 
   private CitySounds sounds(boolean enabled, boolean onScreen) {
     return new CitySounds(
-        output(), new SoundChoices(() -> enabled, () -> true, SoundSet::classic), any -> onScreen);
+        output(),
+        new SoundChoices(() -> enabled, () -> true, SoundSet::classic),
+        any -> onScreen,
+        new SoundPacing(() -> 0));
   }
 
   @Test
@@ -67,6 +71,15 @@ class CitySoundsTest {
   @Test
   void playsOtherSoundsOffScreen() {
     sounds(/* enabled= */ true, /* onScreen= */ false).play(Sound.UHUH, location);
+
+    assertThat(played).hasSize(1);
+  }
+
+  @Test
+  void playsTheSameSoundOnceWhenItIsAskedForTwiceAtOnce() {
+    CitySounds sounds = sounds(/* enabled= */ true, /* onScreen= */ true);
+    sounds.play(Sound.BUILD, location);
+    sounds.play(Sound.BUILD, location);
 
     assertThat(played).hasSize(1);
   }
