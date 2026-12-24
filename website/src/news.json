@@ -1,5 +1,13 @@
 [
   {
+    "version": "3.9.1",
+    "title": "Wide roads come to life",
+    "points": [
+      { "benefit": "See the rush hour", "text": "cars now fill your wide roads too, so you spot a jam at a glance." },
+      { "benefit": "Widen a road in one go", "text": "draw a wide road straight over a normal one, without bulldozing it first." }
+    ]
+  },
+  {
     "version": "3.9.0",
     "title": "Your city has a soundtrack",
     "points": [
