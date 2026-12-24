@@ -87,6 +87,21 @@ floating point and writes 24 bits where the device takes them. A piece ends as i
 starts before that fades in under it. Only a caller fades a piece out. `SoftKnee` bends what two pieces add up to above -0.9 dBFS, which one piece of
 -1 dBTP never reaches, so their sum cannot clip.
 
+### The tags of the files
+
+A music player shows the title of the piece, its genre, key, tempo and place on the album, and in the subtitle and the
+comment the scene it belongs to: the size of the city and the time of day, the season, the disaster or the mode ("Metropolis
+at night"). The picture of the album is a square of a screenshot of the website. `tags.py` takes all of it from `SOURCES.md`,
+the tables of [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#the-pieces) and the name of the file. `render.py` writes the tags of a
+new render. After a change of these sources, or a new row in them, write them again, which takes a second and renders nothing;
+`test_tags.py` fails until then:
+
+```bash
+uv run python tools/music/tags.py
+```
+
+### Which piece plays
+
 `MusicSelection` of the client chooses the next piece and `MusicDirector` asks it when a piece ends. A file is named
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
@@ -164,10 +179,11 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
 - [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
 - [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
-- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass, drums, timpani and
-  swells.
+- [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass, drums, timpani,
+  swells and motors, the figures that run through a disaster piece.
 - [`bending.py`](../tools/music/bending.py): players of the soundfont who bend their notes, the saxophone and the fretless
   bass, for the pieces of the classic mode.
+- [`tags.py`](../tools/music/tags.py): the [tags](#the-tags-of-the-files) of the MP3 files.
 - [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
   ([rule](MUSIC_DIRECTION.md#machines)).
 - [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
@@ -199,7 +215,7 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   - `megalopolis_dawn.py`: *Grid Reference*, accepted unheard, choir and orchestra without a beat, whose short notes are the lamps of a grid.
   - `megalopolis_day.py`: *Grade Separation*, accepted unheard, orchestral breakbeat over three gears of mallets that meet every few bars.
   - `megalopolis_dusk.py`: *Flywheel*, accepted unheard, afrobeat whose parts drop a gear one after the other.
-  - `megalopolis_night.py`: *Dark Fiber*, accepted unheard, calm IDM electronica, whose glass sends the song of the voice at two speeds.
+  - `megalopolis_night.py`: *Last Mile*, not heard yet, a quiet storm for alto saxophone and electric piano, whose lines begin high and sink.
   - `season_spring.py`: *Catch Basin*, accepted unheard, Latin jazz whose runs grow by one note each time.
   - `season_spring_night.py`: *Leak Detection*, accepted unheard, mallets and a choir without a beat, with the melodies of *Catch Basin*.
   - `season_summer.py`: *Cross Ventilation*, accepted unheard, Philadelphia soul, long lines over an electric piano that turns like a fan.
@@ -208,9 +224,9 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   - `season_autumn_night.py`: *Runoff*, accepted unheard, cello and piano alone, with the melodies of the day in autumn under a rain that gets thinner.
   - `season_winter.py`: *Frost Heave*, accepted unheard, glitch electronica for a day in winter, two quick notes, a gap and a third one over a beat that stumbles on the ice.
   - `season_winter_night.py`: *Snow Load*, accepted unheard, a choir with a few strings over the hum of a transformer, which fills the gaps of the day in winter.
-  - `disaster_fire.py`: *Response Time*, accepted unheard, a string thriller for a fire, whose small figure catches from part to part, with the fire brigade on the trombone.
-  - `disaster_nature.py`: *Return Period*, accepted unheard, a tone poem for low brass for flood, tornado and earthquake, with waves of the strings instead of a beat.
-  - `disaster_monster.py`: *Nonconforming Use*, accepted unheard, a mambo march for a monster, whose steps go in fives while the hand drums dance in four.
+  - `disaster_fire.py`: *Response Time*, approved by the maintainer, an action thriller for a fire, over a figure of sixteenths that never stops.
+  - `disaster_nature.py`: *Return Period*, approved by the maintainer, an orchestral storm for flood, tornado and earthquake, galloping triplets under a wind of semitones.
+  - `disaster_monster.py`: *Nonconforming Use*, approved by the maintainer, a trampling march for a monster, one harsh chord with accents where nobody waits for them.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.

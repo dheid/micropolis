@@ -7,6 +7,7 @@ from types import ModuleType
 import mido
 import numpy as np
 import pytest
+from mutagen.id3 import ID3
 
 import render
 import score
@@ -59,6 +60,12 @@ def test_leaves_the_same_files_of_a_piece_with_a_mix(out: Path) -> None:
     render.render("tiny")
     left = {path.name for path in (out / "tiny").iterdir()}
     assert left == {"tiny.mid", "tiny.mp3", "tiny.wav"}
+
+
+@pytest.mark.usefixtures("fake", "digital")
+def test_tags_the_mp3_with_the_title_of_the_script(out: Path) -> None:
+    render.render("tiny")
+    assert str(ID3(out / "tiny" / "tiny.mp3")["TIT2"]) == "Tiny"
 
 
 @pytest.mark.usefixtures("fake", "out", "digital")

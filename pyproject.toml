@@ -6,7 +6,7 @@ description = "Scripts that draw the pictures and compose the music of Micropoli
 license = { text = "GPL-3.0-only" }
 requires-python = ">=3.12"
 # Lower bounds, because uv.lock pins the versions.
-dependencies = ["defusedxml>=0.7", "mido>=1.3", "numpy>=2", "pillow>=11.3"]
+dependencies = ["defusedxml>=0.7", "mido>=1.3", "mutagen>=1.47", "numpy>=2", "pillow>=11.3"]
 
 [dependency-groups]
 lint = ["mypy>=2", "ruff>=0.15", "types-defusedxml>=0.7"]

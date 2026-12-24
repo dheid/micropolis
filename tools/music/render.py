@@ -27,6 +27,7 @@ import programs
 import session
 import studio
 import synth
+import tags
 from checks import Audio
 from score import LEAD_IN, START, Instrument, Score
 
@@ -100,7 +101,6 @@ def _value(summary: str, label: str) -> float:
 
 def encode(
     wav: Path,
-    title: str,
     folder: Path,
     name: str,
     options: tuple[object, ...] = ("-ss", LEAD_IN),
@@ -125,9 +125,8 @@ def encode(
         RATE,
     )
     mp3 = folder / f"{name}.mp3"
-    tags = ("-metadata", f"title={title}", "-metadata", "album=Micropolis")
     quality = ("-c:a", "libmp3lame", "-b:a", "320k", "-compression_level", 0)
-    outputs = (("-c:a", "pcm_s24le", folder / f"{name}.wav"), (*quality, *tags, mp3))
+    outputs = (("-c:a", "pcm_s24le", folder / f"{name}.wav"), (*quality, mp3))
     with ThreadPoolExecutor(len(outputs)) as pool:
         # the list waits for both and passes on what went wrong
         list(pool.map(lambda output: programs.run(*source, *output), outputs))
@@ -429,7 +428,8 @@ def render(name: str, *, tracks: bool = False) -> bool:
     if signal:
         output = encode_signal(take.raw, folder / f"{name}.wav", take.options)
     else:
-        output = encode(take.raw, piece.TITLE, folder, name, take.options)
+        output = encode(take.raw, folder, name, take.options)
+        tags.write(output, tags.of_piece(name) | {"TIT2": piece.TITLE})
     print(f"{name}: {output}")
     seconds = None if signal else getattr(piece, "SECONDS", SECONDS)
     found = check(work, take, output, seconds)
