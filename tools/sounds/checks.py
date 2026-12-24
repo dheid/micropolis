@@ -34,6 +34,7 @@ AUDIBLE = 30  # dB below the loudest, what counts when two variants are compared
 FRAME = 0.01  # seconds of the loudness curve of a variant
 MOST_FILE = 1_000_000  # bytes of one file
 MOST_SET = 30_000_000  # bytes of all files of the modern set
+ONE_PLACE = -40  # dB, by which the ears differ less in a sound from one place
 SAME = -60  # dB below the sound, a difference that nobody hears
 
 
@@ -54,6 +55,7 @@ class Measured(NamedTuple):
     seam_step: float  # dB, between the levels before and after the seam
     size: int  # bytes
     xing: bool  # an MP3 file with a header that names its delay
+    side: float  # dB, what differs between the ears, beside what they share
 
 
 def measure(
@@ -70,6 +72,8 @@ def measure(
     # would hide their beginning
     silence = np.zeros((RATE, 2))
     padded = np.concatenate([silence, heard, silence])
+    shared_power = (heard.mean(axis=1) ** 2).sum() + 1e-20
+    differing = ((heard[:, 0] - heard[:, 1]) ** 2).sum() / 4
     jump, step = _seam(heard) if loop else (0.0, 0.0)
     with path.open("rb") as file:
         head = file.read(HEADER)
@@ -88,6 +92,7 @@ def measure(
         seam_step=step,
         size=path.stat().st_size,
         xing=path.suffix == ".mp3" and (b"Xing" in head or b"Info" in head),
+        side=_decibels(differing / shared_power),
     )
 
 
@@ -117,7 +122,9 @@ def failures(measured: Measured, family: Family) -> Iterator[str]:
     yield from _length_failures(measured, family)
     yield from _level_failures(measured, family)
     yield from _spectrum_failures(measured)
-    yield from _loop_failures(measured) if family.loop else _end_failures(measured)
+    yield from (
+        _loop_failures(measured) if family.loop else _end_failures(measured, family)
+    )
     yield from _file_failures(measured)
 
 
@@ -137,6 +144,11 @@ def _level_failures(measured: Measured, family: Family) -> Iterator[str]:
         )
     if measured.peak > shared.MAX_PEAK:
         yield f"true peak {measured.peak} dBTP is above {shared.MAX_PEAK}"
+    if family.mono and measured.side > ONE_PLACE:
+        yield (
+            f"a sound of the family {family.name} comes from one place, but the ears "
+            f"differ ({measured.side:.0f} dB); make it mono"
+        )
     if measured.mono_loss > shared.MAX_MONO_LOSS:
         yield f"loses {measured.mono_loss:.1f} dB in mono"
     if measured.bass_mono_loss > shared.MAX_MONO_LOSS:
@@ -157,8 +169,8 @@ def _spectrum_failures(measured: Measured) -> Iterator[str]:
         )
 
 
-def _end_failures(measured: Measured) -> Iterator[str]:
-    if measured.onset > ONSET:
+def _end_failures(measured: Measured, family: Family) -> Iterator[str]:
+    if measured.onset > ONSET and not family.swells:
         yield (
             f"begins after {measured.onset * 1000:.0f} ms, later than "
             f"{ONSET * 1000:.0f} ms, so it does not answer the hand"

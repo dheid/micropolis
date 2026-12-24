@@ -15,7 +15,7 @@ from sounds.synth import Audio, Grain, Layer
 # semitones by which the three variants of the hammer are apart
 HAMMER_PITCHES = (1, 1.19, 0.84)
 GLOCKENSPIEL, VIBRAPHONE = 9, 11  # General MIDI, counted from 0
-WIND = 10  # seconds of the loop
+WIND = 20  # seconds of the loop
 OVERLAP = 2  # seconds that are faded into the start of the loop
 RISE = 0.004  # seconds of the start of the rumble
 
@@ -28,7 +28,7 @@ def hammer(seed: int) -> Audio:
     drop = 95 * pitch * (1 + 1.2 * synth.fall(len(synth.times(0.2)), 0.012))
     thump = synth.tone(drop) * synth.fall(len(drop), 0.045)
     wood = bodies.struck(bodies.WOOD, 210 * pitch, 0.22, seed)
-    nail = bodies.struck(bodies.METAL, 2350 * pitch, 0.16, seed)
+    nail = bodies.struck(bodies.STEEL, 2350 * pitch, 0.16, seed)
     nail *= synth.fall(len(nail), 0.03)
     bounce = bodies.struck(bodies.WOOD, 320 * pitch, 0.1, seed + 10)
     blow = synth.layered(

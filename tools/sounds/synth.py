@@ -4,6 +4,7 @@ Every random number comes from a seed, so a script always makes the same sound. 
 and filters of a fixed edge are those of the music (tools/music/synth.py).
 """
 
+from collections.abc import Callable
 from typing import NamedTuple
 
 import numpy as np
@@ -25,7 +26,12 @@ SHAPES = {"saw": (1, 1), "square": (2, 1)}
 OVERSAMPLING = 4  # of the saturation, so that no drive folds back into what is heard
 SHARP = ("kaiser", 12.0)  # the window of the filters that change the rate for it
 NEAR_NYQUIST = 0.45  # the highest cutoff of a moving filter, as a share of the rate
+FRAME, HOP = 4096, 1024  # samples, of a sound whose colour moves
 LOWEST = 20  # Hz, below which tilted noise is cut
+
+
+# gain for the frequencies in a row at the seconds in a column
+Shade = Callable[[Audio, Audio], Audio]
 
 
 class Layer(NamedTuple):
@@ -99,6 +105,26 @@ def swept(audio: Audio, cutoff: Audio | float, q: float, mode: str) -> Audio:
     warped = np.tan(np.pi * np.minimum(moving, NEAR_NYQUIST * RATE) / RATE)
     mono = np.ascontiguousarray(audio, np.float64)
     return np.asarray(kernels.state_variable(mono, warped, 1 / q, MODES[mode]))
+
+
+def shaded(audio: Audio, gain: Shade) -> Audio:
+    """The sound with a gain for each frequency that changes with the time.
+
+    gain gets the frequencies in a row and the seconds in a column. It moves slowly, as
+    what turns or passes by; a stroke would be smeared over 40 ms. Much faster than the
+    filters that go sample by sample.
+    """
+    window = np.sqrt(scipy.signal.windows.hann(FRAME, sym=False))
+    starts = np.arange(0, len(audio) + FRAME, HOP)
+    filled = np.pad(audio, (FRAME, FRAME + HOP))
+    frames = filled[starts[:, None] + np.arange(FRAME)] * window
+    middles = (starts[:, None] - FRAME / 2) / RATE
+    gains = gain(np.fft.rfftfreq(FRAME, 1 / RATE)[None, :], middles)
+    shaped = np.fft.irfft(np.fft.rfft(frames, axis=1) * gains, FRAME, axis=1) * window
+    found = np.zeros(len(filled))
+    for start, frame in zip(starts, shaped, strict=True):
+        found[start : start + FRAME] += frame
+    return found[FRAME:][: len(audio)] * 2 * HOP / FRAME
 
 
 def saturate(audio: Audio, drive: float) -> Audio:

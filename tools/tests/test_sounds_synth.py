@@ -65,6 +65,21 @@ def test_passes_a_band_at_the_cutoff() -> None:
     assert np.abs(found[RATE // 20 :]).max() > 0.5
 
 
+def test_moves_the_colour_of_a_noise() -> None:
+    def opening(frequencies: Audio, seconds: Audio) -> Audio:
+        return np.where(frequencies > 1000, seconds > 0.5, 1.0)
+
+    found = synth.shaded(synth.noise(1, 3, 100, 10_000), opening)
+    first, last = found[: RATE * 2 // 5], found[RATE * 3 // 5 :]
+    assert share_above(first, 1500) < share_above(last, 1500) / 500
+
+
+def test_leaves_a_sound_without_shade_as_it_is() -> None:
+    audio = synth.noise(0.2, 3, 100, 10_000)
+    found = synth.shaded(audio, lambda _frequencies, _seconds: np.ones(1))
+    assert found == pytest.approx(audio, abs=1e-9)
+
+
 def test_saturates_without_exceeding_full_scale() -> None:
     found = synth.saturate(synth.tone(SECOND), 4)
     assert np.abs(found).max() == pytest.approx(1, abs=0.001)

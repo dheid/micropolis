@@ -2,7 +2,7 @@
 
 How the pictures of the modern mode look, so that all of them belong to one game. Read it before drawing or reviewing a
 modern picture. The style of the classic mode is in [DRAWING.md](DRAWING.md); the rules for the look of both modes are in
-[GAME_DESIGN.md](GAME_DESIGN.md#rules).
+[GAME_DESIGN.md](GAME_DESIGN.md#rules). How the same toy city sounds is in [SOUND_DIRECTION.md](SOUND_DIRECTION.md).
 
 **In one sentence**: a cheerful toy city of 2026 in the sun – seen from above with the fronts of its houses, full of small
 jokes, and readable at a glance.

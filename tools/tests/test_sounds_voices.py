@@ -25,6 +25,20 @@ def test_fires_an_engine_as_often_as_told() -> None:
     )
 
 
+def test_repeats_the_unequal_strokes_of_the_cylinders() -> None:
+    spectrum = np.abs(np.fft.rfft(voices.engine(np.full(RATE, 40.0), 1)))
+    turn, beside = spectrum[10], spectrum[[7, 8, 12, 13]].max()
+    assert turn > 2 * beside
+
+
+def test_lets_a_diesel_knock() -> None:
+    petrol, diesel = (
+        near(voices.engine(np.full(SHORT, 40.0), 1, kind), 2000)
+        for kind in (voices.PETROL, voices.DIESEL)
+    )
+    assert diesel > 3 * petrol
+
+
 def test_gives_every_vowel_its_formant() -> None:
     a, u = (voices.voice(np.full(SHORT, 150.0), vowel, 1) for vowel in "au")
     assert near(a, 750) > 3 * near(u, 750)

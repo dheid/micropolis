@@ -1,12 +1,13 @@
 """Every check of a sound, and the message with which it fails."""
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 
 from sounds import checks
-from sounds.families import AMBIENCE, BUILDING, INTERFACE, NEWS, WARNING
+from sounds.families import AMBIENCE, BUILDING, INTERFACE, NEWS, SCENERY, WARNING
 from sounds.synth import Audio
 
 GOOD = checks.Measured(
@@ -24,6 +25,7 @@ GOOD = checks.Measured(
     seam_step=0,
     size=40_000,
     xing=False,
+    side=-200,
 )
 
 
@@ -42,6 +44,7 @@ GOOD = checks.Measured(
         ({"highs": -75}, "its highs end below 11.5 kHz"),
         ({"size": 2_000_000}, "has 2.0 MB"),
         ({"xing": True}, "has a Xing header"),
+        ({"side": -20}, "comes from one place"),
     ],
 )
 def test_names_the_failure(changed: dict[str, Any], message: str) -> None:
@@ -56,19 +59,32 @@ def test_passes_a_good_sound() -> None:
 @pytest.mark.parametrize(
     ("changed", "message"),
     [
-        ({"seconds": 3}, "lasts 3.0 s, shorter than 5 s"),
+        ({"seconds": 3}, "lasts 3.0 s, shorter than 20 s"),
         ({"seam_jump": 4}, "jumps at the seam"),
         ({"seam_step": 5}, "changes by 5.0 dB at the seam"),
     ],
 )
 def test_names_the_failure_of_a_loop(changed: dict[str, Any], message: str) -> None:
-    measured = GOOD._replace(seconds=8, loudness=-32)._replace(**changed)
+    measured = GOOD._replace(seconds=24, loudness=-32)._replace(**changed)
     assert message in " / ".join(checks.failures(measured, AMBIENCE))
 
 
 def test_asks_a_loop_for_no_start_and_end() -> None:
-    measured = GOOD._replace(seconds=8, loudness=-32, start_level=-10, onset=1)
+    measured = GOOD._replace(seconds=24, loudness=-32, start_level=-10, onset=1)
     assert list(checks.failures(measured, AMBIENCE)) == []
+
+
+def test_lets_what_passes_by_swell() -> None:
+    measured = GOOD._replace(seconds=4, loudness=-32, onset=1)
+    assert list(checks.failures(measured, SCENERY)) == []
+
+
+def test_measures_what_differs_between_the_ears(tmp_path: Path) -> None:
+    (tmp_path / "one.wav").write_bytes(b"RIFF")
+    one = burst(300)
+    heard = np.stack([one, 0.5 * one], axis=1)
+    found = checks.measure(heard, (-20, -3), tmp_path / "one.wav", loop=False)
+    assert found.side == pytest.approx(-9.5, abs=0.1)
 
 
 def burst(hertz: float, seconds: float = 0.2) -> Audio:

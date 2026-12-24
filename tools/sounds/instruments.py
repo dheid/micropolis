@@ -10,14 +10,18 @@ from typing import NamedTuple
 
 import mido
 import numpy as np
+import scipy.signal
 
 import measure
+import palette
 import programs
+import synth as music
 from sounds.synth import RATE, Audio
 
 TICKS = 480  # per beat of half a second
 SECOND = 2 * TICKS
 GAIN = 0.5  # of FluidSynth; the loudness is set at the end anyway
+SYNTHESIZER: dict[str, music.Sound] = {"bell": palette.BELL, "pluck": palette.PLUCK}
 CHANNELS = (*range(9), *range(10, 16))  # of MIDI, without that of the drums
 
 
@@ -29,6 +33,13 @@ class Note(NamedTuple):
     start: float  # seconds
     seconds: float
     velocity: int = 100
+
+
+def synthetic(name: str, pitch: int, seconds: float) -> Audio:
+    """A note of the synthesizer of the pieces: its bell or its pluck, in mono."""
+    stereo = SYNTHESIZER[name].sound(pitch, seconds, 1)
+    fine = scipy.signal.resample_poly(stereo.mean(axis=1), RATE, measure.RATE)
+    return np.asarray(fine / np.abs(fine).max())
 
 
 def play(notes: Sequence[Note], seconds: float) -> Audio:

@@ -379,7 +379,7 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   mode may differ in palette, resolution, sound quality and style and may use what the original could not (lighting,
   shadows, particles, weather, smooth motion, higher resolution; milestone
   [Modern rendering](https://github.com/dheid/micropolis/milestone/30)), but follows one
-  [art direction](ART_DIRECTION.md) and one [music direction](MUSIC_DIRECTION.md) of its own, keeps the map readable and
+  [art direction](ART_DIRECTION.md), one [sound direction](SOUND_DIRECTION.md) and one [music direction](MUSIC_DIRECTION.md) of its own, keeps the map readable and
   respects the reduced motion setting. The user interface around the map (windows, dialogs, menus, buttons) may be made somewhat more attractive. Accessibility ([UI rules](UI_GUIDELINES.md#accessibility-rules)) comes first where the
   two conflict.
 - **Experience first** (MDA): a design issue names what the player should feel, and a rule change is checked for the
@@ -413,7 +413,7 @@ New assets of the classic mode are checked against the existing ones (the measur
 | Style         | Same perspective, outlines and level of detail; put old and new side by side in the PR           |
 
 The graphics and sounds of the modern mode are not bound to the palette, resolution, sound quality and style above.
-They follow [one art direction of their own](ART_DIRECTION.md), so that they look and sound like one game, and keep the map readable.
+They follow [one art direction](ART_DIRECTION.md) and [one sound direction](SOUND_DIRECTION.md) of their own, so that they look and sound like one game, and keep the map readable.
 
 The user interface around the map (windows, dialogs, menus, buttons) may look somewhat nicer, for example in
 spacing, colors and frames, as long as they do not compete with the map. How dialogs are laid out is described in

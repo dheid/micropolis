@@ -1,7 +1,8 @@
 """One file in which the maintainer hears the sounds as the game would play them.
 
-Each sound alone, after the classic one that it replaces; the often repeated ones ten
-times in a row, as when a tool is dragged; all of them over a piece of the music; and
+Each sound alone, after the classic one that it replaces; the building ones as they
+are heard at work: the ticks while a tool is dragged and one sound when it is released,
+then single clicks at the pace of a hand; all of them over a piece of the music; and
 the busiest moment that the game allows (EffectMixer and SoundPacing of the game), which
 must not clip.
 """
@@ -15,6 +16,7 @@ import numpy as np
 
 import measure
 import programs
+from sounds import files
 from sounds.families import Effect
 from sounds.synth import Audio
 
@@ -24,13 +26,22 @@ MUSIC = ROOT / "micropolis-music/src/main/resources/music/village-day.mp3"
 MUSIC_FROM = 20  # seconds into the piece, where it plays in full
 RATE = measure.RATE
 MOST_AT_ONCE = 12  # sounds that the game plays together, EffectMixer.LIMIT
-TIMES = 10  # that a dragged tool is heard
-DRAG = 0.15  # seconds between two of them
+TICKING = "drag-tick"  # heard for each further tile while a tool is dragged
+# seconds between two of them, the last until the tool is released: a hand is uneven
+DRAG = (0.11, 0.09, 0.12, 0.16, 0.1, 0.08, 0.13, 0.19, 0.12, 0.24)
+CLICKS = (0.55, 0.42, 0.68, 0.47, 0.61)  # seconds between two single clicks
 GAP = 0.6  # seconds between two sounds
 BREAK = 1.2  # seconds between two parts of the file
 OVER = 2  # seconds between two sounds over the music
 CEILING = 0  # dBTP, above it the effects and the music together clip
-KNEE = 0.9  # of SoftKnee, above it the game bends what the effects add up to
+# the volumes with which the game starts (GameOptions): BackgroundMusic takes the square
+# of the share, CitySounds the share itself
+MUSIC_GAIN = (60 / 100) ** 2
+EFFECTS_GAIN = 80 / 100
+# above the knee the sum of the effects is bent towards the top, so that the music on
+# its own line has room beside it: 1 - MUSIC_GAIN * the peak of a piece, -1 dBTP
+KNEE = 0.5
+TOP = 0.66
 
 Takes = Mapping[str, Sequence[Audio]]  # by sound: its variants as the game plays them
 
@@ -55,16 +66,47 @@ def mixed(parts: Sequence[tuple[float, Audio]]) -> Audio:
     return found
 
 
+def as_heard(loudness: float) -> float:
+    """The loudness of an effect in the game, in LUFS, from that of its file."""
+    return round(loudness + 20 * float(np.log10(EFFECTS_GAIN)), 1)
+
+
 def as_in_the_game(parts: Sequence[tuple[float, Audio]]) -> Audio:
-    """The sum of the effects, bent towards full scale as SoftKnee of the game does."""
-    found = mixed(parts)
-    bent = KNEE + (1 - KNEE) * np.tanh((np.abs(found) - KNEE) / (1 - KNEE))
+    """The sum of the effects at their volume, bent as docs/SOUND_DIRECTION.md says."""
+    found = EFFECTS_GAIN * mixed(parts)
+    room = TOP - KNEE
+    bent = KNEE + room * np.tanh((np.abs(found) - KNEE) / room)
     return np.where(np.abs(found) > KNEE, np.copysign(bent, found), found)
 
 
-def dragged(name: str, variants: int) -> list[Start]:
-    """A tool that is dragged: the sound ten times in a row."""
-    return [Start(number * DRAG, name, number % variants) for number in range(TIMES)]
+def over_music(sounds: Audio) -> Audio:
+    """The effects over the music, both as loud as the game plays them."""
+    seconds = len(sounds) / RATE
+    music = measure.samples(MUSIC, "-ss", MUSIC_FROM, "-t", seconds)
+    return mixed([(0, sounds), (0, MUSIC_GAIN * music)])
+
+
+def clicked(name: str, variants: int) -> list[Start]:
+    """Single pieces that are built one after the other, at the pace of a hand."""
+    return [
+        Start(float(second), name, number % variants)
+        for number, second in enumerate(np.cumsum((0, *CLICKS)))
+    ]
+
+
+def dragged(name: str, ticks: int) -> list[Start]:
+    """A tool that is dragged: it ticks, and builds once when it is released.
+
+    Without variants of the tick only the building is heard.
+    """
+    if not ticks:
+        return [Start(0, name, 0)]
+    starts = np.cumsum((0, *DRAG))
+    ticking = [
+        Start(float(second), TICKING, number % ticks)
+        for number, second in enumerate(starts[:-1])
+    ]
+    return [*ticking, Start(float(starts[-1]), name, 0)]
 
 
 def busiest(effects: Sequence[Effect]) -> list[Start]:
@@ -88,13 +130,15 @@ def write(
     effects: Sequence[Effect], takes: Takes, folder: Path, name: str
 ) -> list[str]:
     """Writes the audition file and returns why it fails."""
-    busy = _over_music(
-        [
-            (start.seconds, takes[start.name][start.variant])
-            for start in busiest(effects)
-        ]
+    busy = over_music(
+        as_in_the_game(
+            [
+                (start.seconds, takes[start.name][start.variant])
+                for start in busiest(effects)
+            ]
+        )
     )
-    parts = [_alone(effects, takes), *_dragged(effects, takes), _all(effects, takes)]
+    parts = [_alone(effects, takes), *_at_work(effects, takes), _all(effects, takes)]
     silence = np.zeros((round(BREAK * RATE), 2))
     whole = np.concatenate(
         [piece for part in [*parts, busy] for piece in (part, silence)]
@@ -115,27 +159,36 @@ def write(
     return []
 
 
+def classic(name: str, loudness: float) -> Audio:
+    """A classic sound, as loud as the one that replaces it, so that both compare."""
+    audio = measure.samples(CLASSIC / name, channels=1)[:, 0]
+    return np.repeat(files.leveled(audio, loudness)[:, None], 2, axis=1)
+
+
 def _alone(effects: Sequence[Effect], takes: Takes) -> Audio:
     heard: list[Audio] = []
     for effect in effects:
         if effect.replaces:
-            classic = measure.samples(CLASSIC / effect.replaces, channels=1)
-            heard.append(np.repeat(classic, 2, axis=1))
+            heard.append(classic(effect.replaces, effect.family.loudness))
         heard.extend(takes[effect.name])
     silence = np.zeros((round(GAP * RATE), 2))
-    return np.concatenate([piece for sound in heard for piece in (sound, silence)])
+    return EFFECTS_GAIN * np.concatenate(
+        [piece for sound in heard for piece in (sound, silence)]
+    )
 
 
-def _dragged(effects: Sequence[Effect], takes: Takes) -> list[Audio]:
+def _at_work(effects: Sequence[Effect], takes: Takes) -> list[Audio]:
+    ticks = len(takes.get(TICKING, ()))
     return [
         as_in_the_game(
-            [
-                (start.seconds, takes[start.name][start.variant])
-                for start in dragged(effect.name, effect.variants)
-            ]
+            [(start.seconds, takes[start.name][start.variant]) for start in starts]
         )
         for effect in effects
         if effect.often
+        for starts in (
+            dragged(effect.name, ticks),
+            clicked(effect.name, effect.variants),
+        )
     ]
 
 
@@ -149,11 +202,4 @@ def _all(effects: Sequence[Effect], takes: Takes) -> Audio:
     loops = [takes[effect.name][0] for effect in effects if effect.family.loop]
     seconds = OVER * (len(once) + 2)
     bed = [(0.0, np.resize(loop, (seconds * RATE, 2))) for loop in loops]
-    return _over_music([*parts, *bed])
-
-
-def _over_music(parts: Sequence[tuple[float, Audio]]) -> Audio:
-    sounds = as_in_the_game(parts)
-    seconds = len(sounds) / RATE
-    music = measure.samples(MUSIC, "-ss", MUSIC_FROM, "-t", seconds)
-    return mixed([(0, sounds), (0, music)])
+    return over_music(as_in_the_game([*parts, *bed]))

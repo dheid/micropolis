@@ -274,6 +274,7 @@ keys.
 - No information by sound alone: every warning also appears as text or icon (XAG 103, APX *Second Channel*).
 - Separate volume controls for each kind of audio as soon as there is more than one, for example music and effects
   (XAG 105).
+- The effects of the modern mode, their loudness and their signals follow the [sound direction](SOUND_DIRECTION.md).
 - Music leaves room for the sound effects between 1 and 4 kHz; the limits are in the
   [music direction](MUSIC_DIRECTION.md#rules-for-game-music).
 - The ambience tells nothing that is not on the map, steps back 8 dB under a warning or a disaster and 4 dB while a

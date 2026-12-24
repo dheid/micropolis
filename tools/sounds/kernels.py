@@ -13,24 +13,6 @@ LOW, BAND, HIGH = 0, 1, 2  # outputs of the state variable filter
 
 
 @numba.njit(cache=False)
-def resonate(turns: Samples, radii: Samples, gains: Samples, size: int) -> Samples:
-    """A sum of sines that die away, one for each partial.
-
-    turns: radians per sample; radii: what remains of the amplitude after a sample.
-    """
-    found = np.zeros(size)
-    for partial in range(len(turns)):
-        twice = 2 * radii[partial] * np.cos(turns[partial])
-        square = radii[partial] * radii[partial]
-        before = 0.0
-        now = gains[partial] * radii[partial] * np.sin(turns[partial])
-        for at in range(1, size):
-            found[at] += now
-            before, now = now, twice * now - square * before
-    return found
-
-
-@numba.njit(cache=False)
 def state_variable(
     audio: Samples, warped: Samples, damping: float, mode: int
 ) -> Samples:

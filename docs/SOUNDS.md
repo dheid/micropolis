@@ -2,7 +2,7 @@
 
 The sound effects and ambient sounds of the modern mode are made by Python scripts in
 [`tools/sounds/`](../tools/sounds), so that every one can be made again and changed later. The classic mode keeps the
-sounds of the original. How a sound gets into the game is in [EXTENDING.md](EXTENDING.md), the music in
+sounds of the original. How they should sound is in [SOUND_DIRECTION.md](SOUND_DIRECTION.md), how a sound gets into the game is in [EXTENDING.md](EXTENDING.md), the music in
 [MUSIC.md](MUSIC.md), the scripts and their checks in [PYTHON.md](PYTHON.md).
 
 A sound file is committed only after the maintainer has heard and approved it. Until then it stays in
@@ -50,7 +50,7 @@ SOUNDS = (Effect("knock", BUILDING, knock, variants=3, often=True),)
   from the seed; variant 1 gets seed 1.
 - `Effect` names the file, the [family](../tools/sounds/families.py) with its limits, the number of variants (files
   `knock-1` to `knock-3`), the classic sound it replaces (`replaces="tool-res.wav"`, for the audition) and whether it
-  is heard as often as a dragged tool (`often=True`).
+  is a sound of a tool, which the audition plays at work (`often=True`).
 - A loop belongs to a family with `loop=True`. Its function returns one period, a whole number of tenths of a second:
   make it longer by an overlap and pass it to `synth.looped`.
 - Loudness, trimming the silent end, the fades of 1 ms and 5 ms, the sample rate of 48 kHz and the file format are the
@@ -58,14 +58,16 @@ SOUNDS = (Effect("knock", BUILDING, knock, variants=3, often=True),)
 
 ### Building blocks
 
-|                       Module                       |                                                                      Content                                                                      |
-|----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`synth.py`](../tools/sounds/synth.py)             | waves with a pitch for each sample, white to brown noise, envelopes, filters that move, saturation, grains (crackle, gravel, rain), layers, loops |
-| [`bodies.py`](../tools/sounds/bodies.py)           | struck bodies of wood, metal and glass, plucked strings                                                                                           |
-| [`voices.py`](../tools/sounds/voices.py)           | engines, the voices of a crowd                                                                                                                    |
-| [`instruments.py`](../tools/sounds/instruments.py) | notes of the soundfont of the music, so that a chime sounds like its glockenspiel                                                                 |
-| [`finish.py`](../tools/sounds/finish.py)           | the common room (`ROOM`, the only place with its settings), effects of pedalboard, the step down to 48 kHz                                        |
-| [`tools/music/synth.py`](../tools/music/synth.py)  | `noise`, `band` and instruments such as `Steam`, `Press`, `Boom`, `Transformer` and `Relay`; give them `synth.RATE` as their rate                 |
+|                       Module                       |                                                                                                 Content                                                                                                 |
+|----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`synth.py`](../tools/sounds/synth.py)             | waves with a pitch for each sample, white to brown noise, envelopes, filters that move (`shaded` for slow changes, much faster than `swept`), saturation, grains (crackle, gravel, rain), layers, loops |
+| [`bodies.py`](../tools/sounds/bodies.py)           | bodies of wood, tin, steel and glass and the tongues of a music box, struck by a hammer, a stick or felt; plucked strings                                                                               |
+| [`debris.py`](../tools/sounds/debris.py)           | gravel and rubble: `tumbling` stone by stone, `grinding` under pressure                                                                                                                                 |
+| [`motion.py`](../tools/sounds/motion.py)           | what passes the ear: level, highs and pitch change with the distance                                                                                                                                    |
+| [`voices.py`](../tools/sounds/voices.py)           | engines (cylinders that fire unequally, exhaust, the knock of a diesel, gears), the voices of a crowd                                                                                                   |
+| [`instruments.py`](../tools/sounds/instruments.py) | notes of the soundfont of the music, so that a chime sounds like its glockenspiel; `synthetic` plays the bell and the pluck of its synthesizer                                                          |
+| [`finish.py`](../tools/sounds/finish.py)           | the common room (`ROOM`, the only place with its settings), effects of pedalboard, the step down to 48 kHz                                                                                              |
+| [`tools/music/synth.py`](../tools/music/synth.py)  | `noise`, `band` and instruments such as `Steam`, `Press`, `Boom`, `Transformer` and `Relay`; give them `synth.RATE` as their rate                                                                       |
 
 `finish.finished` runs a sound through `Compressor`, `Limiter`, shelf and peak filters or `Chorus` of pedalboard. Only
 its built-in effects, never an external plugin, because nobody else could make the sound again.
@@ -91,11 +93,12 @@ variants or shorten loops before lowering the quality.
 
 |   Check   |                                                     Limit                                                     |
 |-----------|---------------------------------------------------------------------------------------------------------------|
-| length    | at most that of the family, a loop at least 5 s                                                               |
+| length    | at most that of the family, a loop at least 20 s                                                              |
 | loudness  | the loudest 400 ms within 1 dB of that of the family; a mono file counts on both speakers                     |
 | true peak | at most -1 dBTP                                                                                               |
 | clicks    | first and last sample below -40 dBFS                                                                          |
-| onset     | heard (30 dB below its peak) within 10 ms                                                                     |
+| onset     | heard (30 dB below its peak) within 10 ms, except what comes nearer (`swells=True`)                           |
+| one place | in a family with `mono=True` the difference of the ears lies 40 dB below what they share                      |
 | mono      | loses at most 3 dB, the range below 200 Hz too                                                                |
 | highs     | at most 35 % of the energy above 8 kHz, and not less than -60 dB above 11.5 kHz, where the classic sounds end |
 | loop      | the jump at the seam no larger than the steps between neighbouring samples, the level within 3 dB across it   |
@@ -103,16 +106,18 @@ variants or shorten loops before lowering the quality.
 | MP3       | no Xing header                                                                                                |
 | size      | 1 MB for a file, 30 MB for the set                                                                            |
 
-The loudness and lengths of the families are proposals of [issue #1260](https://github.com/dheid/micropolis/issues/1260)
-until `docs/SOUND_DIRECTION.md` decides them.
+The loudness and lengths of the families and their reasons are in
+[SOUND_DIRECTION.md](SOUND_DIRECTION.md#families); a test compares that table with `families.py`.
 
 ## The audition file
 
-`--audition <script>` writes one MP3 file (320 kbit/s): each sound alone, after the classic one it replaces; the often
-repeated ones ten times in a row; all of them over *village by day*; and the busiest moment that the game allows (12
-sounds at once, each as often as its pacing lets it, over the music). The effects are added up and bent towards full
-scale as the game does it (`SoftKnee`). It fails if the busiest moment clips, which can only come from the effects and
-the music together.
+`--audition <script>` writes one MP3 file (320 kbit/s): each sound alone, after the classic one it replaces at the same
+loudness; the building ones as they are heard at work: ticks while a tool is dragged and one sound when it is released, then six single clicks at the uneven pace of a hand; all of them over *village by day*; and the busiest moment that the
+game allows (12 sounds at once, each as often as its pacing lets it, over the music). Effects and music have the volumes
+with which the game starts (`EFFECTS_GAIN`, `MUSIC_GAIN`), and the sum of the effects is bent as the
+[sound direction](SOUND_DIRECTION.md#priority-and-room) says. It fails if the busiest moment clips.
+
+[`scenes.py`](../tools/sounds/scenes.py) mixes a busy crossing from the files of `ambience.py`, as the game is to mix it.
 
 ## Shipped files and `--check`
 
@@ -136,8 +141,10 @@ change of a shared building block, such as the room.
 - The limiter of pedalboard adds gain and clips at 0 dB, so the loudness is set with the limiter of ffmpeg, as for the
   music.
 - ffmpeg and JLayer, the decoder of the game, gave the same MP3 samples at the same places (largest difference -60 dB).
-- The game keeps the sum of the effects below full scale (`EffectMixer`, `SoftKnee`), but plays the music on a line of
-  its own. At the proposed loudness of the families, the busiest moment of the demo set over the music reaches +2.5 dBTP,
-  so `--audition demo` fails. The levels of [#1260](https://github.com/dheid/micropolis/issues/1260) have to be decided
-  with that in mind.
+- `SoftKnee` of the game bends the effects only above 0.9 of full scale (2026-12-24). With the music on a line of its own
+  the busiest moment can then pass 0 dBTP, so the game has to follow the lower limits of
+  [the sound direction](SOUND_DIRECTION.md#priority-and-room), with which `audition.py` already computes.
+- Judge levels as heard, not in the files: at the starting volumes the music is 8.9 dB quieter than its file, the effects
+  only 1.9 dB.
+- What lives only below 200 Hz vanishes on small speakers, so an exhaust and a thud need overtones or stones above it.
 
