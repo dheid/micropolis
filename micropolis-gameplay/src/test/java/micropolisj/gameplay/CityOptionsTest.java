@@ -3,6 +3,7 @@ package micropolisj.gameplay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
@@ -82,6 +83,7 @@ class CityOptionsTest {
             GameMode.CLASSIC,
             Set.of(),
             LoanBalance.NONE,
+            /* goals= */ List.of(),
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))

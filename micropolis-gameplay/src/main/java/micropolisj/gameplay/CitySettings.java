@@ -13,6 +13,7 @@ import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.goal.ChosenGoals;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
 import micropolisj.gameplay.setting.CityRule;
@@ -30,6 +31,9 @@ public final class CitySettings {
 
   /** The header of the file the city was loaded from, to be saved with it. */
   @Getter private ClassicHeader fileHeader = ClassicHeader.NONE;
+
+  /** The goals the player chose for free play in the modern mode, if any. */
+  @Getter private final ChosenGoals goals = new ChosenGoals();
 
   public void toggleAutoBudget() {
     change(options.withAutoBudget(!options.autoBudget()));
@@ -89,10 +93,13 @@ public final class CitySettings {
     return options.has(rule);
   }
 
-  /** Takes over the options and the header of a city file, without telling the listeners. */
+  /**
+   * Takes over the options, the goals and the header of a city file, without telling the listeners.
+   */
   void restore(CityRecord city) {
     options = options.restoredFrom(city);
     fileHeader = city.fileHeader();
+    goals.restore(city.goals());
   }
 
   private void change(CityOptions changed) {

@@ -1,5 +1,8 @@
 package micropolisj.gameplay.goal;
 
+import java.util.Optional;
+import micropolisj.gameplay.state.StateCursor;
+
 /**
  * How far a city is from a goal. The numbers are kept within what the simulation can produce,
  * because a city file is untrusted.
@@ -30,6 +33,20 @@ public record GoalProgress(
   /** The progress of a goal that the player just chose. */
   public static GoalProgress begin(CityGoal goal) {
     return new GoalProgress(goal, 0, /* reached= */ false, 0, /* fallen= */ false);
+  }
+
+  /**
+   * Syncs the progress of a goal with a checkpoint: a writing cursor takes the given one, a reading
+   * cursor gives the one it holds, or none if this game does not know the goal.
+   */
+  static Optional<GoalProgress> sync(StateCursor state, GoalProgress written) {
+    int number = state.sync(written.goal.getNumber());
+    int yearsMet = state.sync(written.yearsMet);
+    boolean reached = state.sync(written.reached);
+    int peakPopulation = state.sync(written.peakPopulation);
+    boolean fallen = state.sync(written.fallen);
+    return CityGoal.numbered(number)
+        .map(goal -> new GoalProgress(goal, yearsMet, reached, peakPopulation, fallen));
   }
 
   /** The progress after one more year. */
