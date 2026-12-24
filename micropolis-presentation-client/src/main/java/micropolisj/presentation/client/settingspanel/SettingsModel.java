@@ -48,6 +48,10 @@ public final class SettingsModel {
     options = options.withSound(on);
   }
 
+  public void setEffectsVolume(int percent) {
+    options = options.withEffectsVolume(percent);
+  }
+
   public void setMusic(boolean on) {
     options = options.withMusic(on);
   }

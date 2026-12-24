@@ -18,6 +18,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ false,
                 /* toolSounds= */ false,
+                /* effectsVolume= */ 80,
                 /* music= */ true,
                 /* musicVolume= */ 60,
                 /* classicModeMusic= */ false,
@@ -57,6 +58,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* effectsVolume= */ 80,
                 /* music= */ true,
                 /* musicVolume= */ 60,
                 /* classicModeMusic= */ false,
@@ -96,6 +98,7 @@ class GameOptionsTest {
             new GameOptions(
                 /* sound= */ true,
                 /* toolSounds= */ false,
+                /* effectsVolume= */ 80,
                 /* music= */ true,
                 /* musicVolume= */ 60,
                 /* classicModeMusic= */ false,

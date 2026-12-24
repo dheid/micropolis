@@ -32,7 +32,7 @@ class CitySoundsTest {
   private CitySounds sounds(boolean enabled, boolean onScreen) {
     return new CitySounds(
         output(),
-        new SoundChoices(() -> enabled, () -> true, SoundSet::classic),
+        new SoundChoices(() -> enabled, () -> true, () -> 80, SoundSet::classic),
         any -> onScreen,
         new SoundPacing(() -> 0));
   }

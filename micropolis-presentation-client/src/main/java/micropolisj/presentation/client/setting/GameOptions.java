@@ -22,6 +22,7 @@ import micropolisj.gameplay.setting.GameMode;
 public record GameOptions(
     @With boolean sound,
     @With boolean toolSounds,
+    @With int effectsVolume,
     @With boolean music,
     @With int musicVolume,
     @With boolean classicModeMusic,
@@ -56,6 +57,10 @@ public record GameOptions(
   /** The loudest setting of the music; the quietest is 0. */
   public static final int MAX_MUSIC_VOLUME = 100;
 
+  /** The loudest setting of the sound effects; the quietest is 0. */
+  public static final int MAX_EFFECTS_VOLUME = 100;
+
+  private static final int DEFAULT_EFFECTS_VOLUME = 80;
   private static final int DEFAULT_MUSIC_VOLUME = 60;
   private static final int DEFAULT_ZOOM = 16;
 
@@ -67,6 +72,7 @@ public record GameOptions(
     checkNotNull(wheel, "wheel");
     checkNotNull(newCityMode, "newCityMode");
     checkNotNull(effectQuality, "effectQuality");
+    effectsVolume = Math.clamp(effectsVolume, 0, MAX_EFFECTS_VOLUME);
     musicVolume = Math.clamp(musicVolume, 0, MAX_MUSIC_VOLUME);
     difficulty = Math.clamp(difficulty, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
     zoom = ZoomLevels.nearest(zoom);
@@ -89,6 +95,7 @@ public record GameOptions(
     return new GameOptions(
         /* sound= */ true,
         /* toolSounds= */ false,
+        DEFAULT_EFFECTS_VOLUME,
         /* music= */ true,
         DEFAULT_MUSIC_VOLUME,
         /* classicModeMusic= */ false,
@@ -125,6 +132,7 @@ public record GameOptions(
     return new GameOptions(
         sound,
         toolSounds,
+        effectsVolume,
         music,
         musicVolume,
         classicModeMusic,

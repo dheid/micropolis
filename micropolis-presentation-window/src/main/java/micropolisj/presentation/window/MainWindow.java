@@ -331,6 +331,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new SoundChoices(
                 () -> settings.getOptions().sound(),
                 () -> settings.getOptions().toolSounds(),
+                () -> settings.getOptions().effectsVolume(),
                 () -> SoundSet.forCity(getPlayed().getSettings().getOptions())),
             this::isOnScreen,
             new SoundPacing(() -> System.nanoTime() / 1_000_000));
@@ -847,6 +848,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 interfaceZoom,
                 getPlayed().getSettings().getOptions().mode(),
                 music::apply,
+                sounds::playSample,
                 preferences::apply));
       }
 

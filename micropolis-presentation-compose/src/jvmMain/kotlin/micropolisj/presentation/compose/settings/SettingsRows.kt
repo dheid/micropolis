@@ -76,7 +76,7 @@ internal fun SwitchRow(
 
 /**
  * A number out of [range]: its label at the left, a slider and the value as [valueText] writes it
- * at the right. The arrow keys move it by one.
+ * at the right. The arrow keys move it by one. [onRelease] is called once the player lets go.
  */
 @Composable
 internal fun SliderRow(
@@ -85,13 +85,24 @@ internal fun SliderRow(
   range: IntRange,
   valueText: (Int) -> String,
   enabled: Boolean = true,
+  onRelease: () -> Unit = {},
   onChange: (Int) -> Unit,
 ) {
   val label = guiText(key)
   val text = valueText(value)
   LabeledRow(label, hint = null) {
     Row(Modifier.width(CONTROL_WIDTH), verticalAlignment = Alignment.CenterVertically) {
-      ValueSlider(label, value, range, text, steps = 0, onChange, Modifier.weight(1f), enabled)
+      ValueSlider(
+        label,
+        value,
+        range,
+        text,
+        steps = 0,
+        onChange,
+        Modifier.weight(1f),
+        enabled,
+        onRelease,
+      )
       Text(
         text,
         Modifier.width(VALUE_WIDTH).clearAndSetSemantics {},

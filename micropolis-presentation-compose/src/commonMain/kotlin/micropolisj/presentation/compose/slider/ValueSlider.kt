@@ -32,7 +32,8 @@ private val THUMB_SLOT = 44.dp
  * A slider in whole units over [range], named [name] for screen readers, which read [valueText] as
  * its value; [steps] discrete positions between the ends (0: all values). It is drawn as a thin
  * track with a round thumb, without the dots of Material's steps, which looked like a dotted line.
- * A slider that is not [enabled] is drawn pale and cannot be moved.
+ * A slider that is not [enabled] is drawn pale and cannot be moved. [onRelease] is called once the
+ * player lets go of it, of the pointer or of an arrow key.
  */
 @Composable
 internal fun ValueSlider(
@@ -44,6 +45,7 @@ internal fun ValueSlider(
   onChange: (Int) -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
+  onRelease: () -> Unit = {},
 ) {
   val state =
     remember(range, steps) {
@@ -68,6 +70,7 @@ internal fun ValueSlider(
     state = state,
     enabled = enabled,
     onValueChange = { onChange(it.roundToInt()) },
+    onValueChangeFinished = onRelease,
     modifier =
       modifier.focusRing().semantics {
         contentDescription = name

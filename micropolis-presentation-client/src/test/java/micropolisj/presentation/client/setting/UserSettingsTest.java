@@ -13,6 +13,7 @@ class UserSettingsTest {
       new GameOptions(
           /* sound= */ false,
           /* toolSounds= */ false,
+          /* effectsVolume= */ 35,
           /* music= */ true,
           /* musicVolume= */ 60,
           /* classicModeMusic= */ true,

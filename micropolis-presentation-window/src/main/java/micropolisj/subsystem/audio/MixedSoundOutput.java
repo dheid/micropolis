@@ -13,7 +13,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
-import micropolisj.foundation.audio.SoundFamily;
 import micropolisj.foundation.audio.SoundOutput;
 
 /**
@@ -59,6 +58,9 @@ public final class MixedSoundOutput implements SoundOutput {
 
   @Override
   public void play(SoundCue cue) {
+    if (cue.level() <= 0) {
+      return;
+    }
     int asked = stops.get();
     decoder.execute(() -> decodeAndStart(cue, asked));
   }
@@ -68,7 +70,7 @@ public final class MixedSoundOutput implements SoundOutput {
     try {
       float[] samples =
           file.getPath().endsWith(".mp3") ? Mp3Effect.decode(file) : WaveEffect.decode(file);
-      if (add(samples, cue.family(), asked)) {
+      if (add(samples, cue, asked)) {
         player.execute(this::playToTheEnd);
       }
     } catch (IOException e) {
@@ -77,13 +79,13 @@ public final class MixedSoundOutput implements SoundOutput {
   }
 
   /** Hands the sound to the mixer and returns whether the mixer has to be started. */
-  private boolean add(float[] samples, SoundFamily family, int asked) {
+  private boolean add(float[] samples, SoundCue cue, int asked) {
     lock.lock();
     try {
       if (asked != stops.get()) {
         return false;
       }
-      mixer.add(samples, family);
+      mixer.add(samples, cue.family(), cue.level());
       boolean idle = !running;
       running = true;
       return idle;

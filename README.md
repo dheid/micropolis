@@ -334,7 +334,7 @@ a tornado, an earthquake and the monster have music of their own until the dange
 size of the city and the light. **Music Style in the Modern Mode** plays them behind modern cities too. **Music** switches
 all of it off, the start music included.
 
-**Game → Settings** holds the mode of new cities (Classic or Modern), sound, music with its volume and style, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
+**Game → Settings** holds the mode of new cities (Classic or Modern), sound and music with their volumes, the style of the music, smooth scaling, turning off shaking and blinking, difficulty, the color theme (light, dark or
 high contrast), zoom (and whether
 the mouse wheel and two fingers zoom or move the map),
 interface size (which applies after a restart) and language (which the whole interface follows at

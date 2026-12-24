@@ -39,7 +39,8 @@ private val AROUND_SECTIONS = 116.dp
  * the city shown now, [cityMode], or that of new cities. Reset only shows the defaults. Save calls
  * [onShowHintsAgain] before [onSave] if the player asked for it. The save button has the focus, so
  * that Enter saves. [onPreview] gets the options after each change, so that the music can be heard
- * as it will be; whoever shows the form restores it if nothing is saved.
+ * as it will be; whoever shows the form restores it if nothing is saved. [onEffectsSample] gets the
+ * volume of the sound effects when the player lets go of its slider, so that it can be heard.
  */
 @Composable
 public fun SettingsContent(
@@ -49,6 +50,7 @@ public fun SettingsContent(
   cityMode: GameMode = GameMode.CLASSIC,
   onShowHintsAgain: () -> Unit = {},
   onPreview: (GameOptions) -> Unit = {},
+  onEffectsSample: (Int) -> Unit = {},
 ) {
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
@@ -60,6 +62,8 @@ public fun SettingsContent(
     shown = model.options
     onPreview(shown)
   }
+  // read from the model, which is up to date even before the form is drawn again
+  val sample = { onEffectsSample(model.options.effectsVolume()) }
   // the labels are read outside the lambdas, so that these capture them: the Compose compiler
   // would otherwise keep a lambda without captures in a static field (ArchitectureTest)
   val reset = guiText("settings.reset")
@@ -123,6 +127,7 @@ public fun SettingsContent(
                   effectQuery,
                   hintsAgain,
                   change,
+                  sample,
                 )
               }
             }

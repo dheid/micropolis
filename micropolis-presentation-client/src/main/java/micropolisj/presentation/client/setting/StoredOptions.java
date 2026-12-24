@@ -15,6 +15,7 @@ public final class StoredOptions {
   // written by versions up to 2.x, still read so that muted players stay muted
   private static final String LEGACY_SOUND_KEY = "enable_sounds";
   private static final String TOOL_SOUNDS_KEY = "tool_sounds";
+  private static final String EFFECTS_VOLUME_KEY = "effects_volume";
   private static final String MUSIC_KEY = "music";
   private static final String MUSIC_VOLUME_KEY = "music_volume";
   private static final String CLASSIC_MODE_MUSIC_KEY = "classic_mode_music";
@@ -57,6 +58,7 @@ public final class StoredOptions {
         preferences.getBoolean(
             SOUND_KEY, preferences.getBoolean(LEGACY_SOUND_KEY, defaults.sound())),
         preferences.getBoolean(TOOL_SOUNDS_KEY, defaults.toolSounds()),
+        preferences.getInt(EFFECTS_VOLUME_KEY, defaults.effectsVolume()),
         preferences.getBoolean(MUSIC_KEY, defaults.music()),
         preferences.getInt(MUSIC_VOLUME_KEY, defaults.musicVolume()),
         preferences.getBoolean(CLASSIC_MODE_MUSIC_KEY, defaults.classicModeMusic()),
@@ -136,6 +138,7 @@ public final class StoredOptions {
   public static void write(PreferenceStore preferences, GameOptions options) {
     preferences.storeBoolean(SOUND_KEY, options.sound());
     preferences.storeBoolean(TOOL_SOUNDS_KEY, options.toolSounds());
+    preferences.storeInt(EFFECTS_VOLUME_KEY, options.effectsVolume());
     preferences.storeBoolean(MUSIC_KEY, options.music());
     preferences.storeInt(MUSIC_VOLUME_KEY, options.musicVolume());
     preferences.storeBoolean(CLASSIC_MODE_MUSIC_KEY, options.classicModeMusic());

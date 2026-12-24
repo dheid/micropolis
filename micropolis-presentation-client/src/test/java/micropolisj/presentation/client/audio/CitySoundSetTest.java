@@ -32,7 +32,7 @@ class CitySoundSetTest {
               played.clear();
             }
           },
-          new SoundChoices(() -> true, () -> true, set::get),
+          new SoundChoices(() -> true, () -> true, () -> 80, set::get),
           any -> true,
           new SoundPacing(clock::get));
 

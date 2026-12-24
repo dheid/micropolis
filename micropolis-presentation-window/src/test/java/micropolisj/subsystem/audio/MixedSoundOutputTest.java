@@ -22,7 +22,7 @@ class MixedSoundOutputTest {
 
   private static SoundCue cue(String name) {
     URL file = checkNotNull(MixedSoundOutputTest.class.getResource(name), name);
-    return new SoundCue(file, SoundFamily.BUILDING);
+    return new SoundCue(file, SoundFamily.BUILDING, 1);
   }
 
   private void playAndDecode(String name) {

@@ -30,7 +30,7 @@ class CityToolSoundsTest {
         };
     return new CitySounds(
         output,
-        new SoundChoices(() -> enabled, () -> toolSounds, SoundSet::classic),
+        new SoundChoices(() -> enabled, () -> toolSounds, () -> 80, SoundSet::classic),
         any -> true,
         new SoundPacing(() -> 0));
   }

@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.audio;
 
+import java.net.URL;
+import java.util.Optional;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.audio.SoundCue;
@@ -7,6 +9,7 @@ import micropolisj.foundation.audio.SoundOutput;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.tool.MicropolisTool;
+import micropolisj.presentation.client.setting.GameOptions;
 import org.jspecify.annotations.Nullable;
 
 /** Chooses which of the sounds of the city the player gets to hear. */
@@ -41,15 +44,27 @@ public final class CitySounds {
   }
 
   private void playPaced(NamedSound sound) {
-    choices
-        .set()
-        .get()
-        .find(sound.name())
+    fileOf(sound)
         .ifPresent(file -> {
           if (pacing.letsThrough(sound)) {
-            output.play(new SoundCue(file, sound.family()));
+            output.play(cue(file, sound, choices.volume().getAsInt()));
           }
         });
+  }
+
+  private Optional<URL> fileOf(NamedSound sound) {
+    return choices.set().get().find(sound.name());
+  }
+
+  private static SoundCue cue(URL file, NamedSound sound, int volume) {
+    return new SoundCue(file, sound.family(), (float) volume / GameOptions.MAX_EFFECTS_VOLUME);
+  }
+
+  /** Lets the player hear the building sound at the volume that is being chosen. */
+  public void playSample(int volume) {
+    // neither the switch nor the pacing: the player asks for it while choosing, before saving
+    SoundFiles.named(Sound.BUILD)
+        .ifPresent(sound -> fileOf(sound).ifPresent(file -> output.play(cue(file, sound, volume))));
   }
 
   /** Silences the sounds that are playing. */
