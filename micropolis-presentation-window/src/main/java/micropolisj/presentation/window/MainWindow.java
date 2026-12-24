@@ -345,7 +345,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new SoundRepeats(
                 new SoundPacing(() -> System.nanoTime() / 1_000_000),
                 new SoundVariants(SoundSet::files, new SplittableRandom())));
-    news = new MessageSounds(sounds);
+    news = new MessageSounds(sounds, EventQueue::invokeLater);
     strokes =
         new ToolOutcome(
             () -> getPlayed().getToolTarget(),
@@ -664,7 +664,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       messages.appendCityMessage(message, loc);
       int cityTime = getPlayed().getSimulation().time().getCityTime();
       notificationBoard.cityMessage(message, loc, cityTime);
-      news.received(message, cityTime);
+      news.received(message, loc, cityTime);
       controls.follow(loc);
       if (FireworkShow.celebrates(message)) {
         map.getState().celebrate();
@@ -691,7 +691,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   @Override
   public void citySound(Sound sound, CityLocation loc) {
-    sounds.play(sound, loc);
+    news.engineSound(sound, loc, getPlayed().getSimulation().time().getCityTime());
   }
 
   private void showAvailableRestores() {
