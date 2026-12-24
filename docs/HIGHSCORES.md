@@ -218,9 +218,8 @@ Draft for the dialog ([#191](https://github.com/dheid/micropolis/issues/191)) an
 ([#1600](https://github.com/dheid/micropolis/issues/1600)):
 
 > Nothing is sent until you press **Publish**. Then everybody can see your result, the day, your version of the game,
-> whether you play on a computer or on Android, some facts about your city and a made-up name such as "Mayor Amber Harbor
->
->> 4821". Your country is shown only if you choose one.
+> whether you play on a computer or on Android, some facts about your city and a made-up name, for example
+> "Mayor Amber Harbor 4821". Your country is shown only if you choose one.
 >
 > The game also sends the moves of your run, so that we can play them again and check the result. That happens on a
 > computer of Google in Belgium. The moves are not published and are deleted after the check, at the latest after 30
