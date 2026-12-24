@@ -20,14 +20,18 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.foundation.timing.ScheduledTask
 import micropolisj.foundation.timing.Scheduler
 import micropolisj.foundation.view.MapSource
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.budget.BudgetForm
+import micropolisj.presentation.client.district.Districts
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.graph.GraphBoard
 import micropolisj.presentation.client.map.MapMotion
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.StillPlume
 import micropolisj.presentation.client.maplook.TileTints
+import micropolisj.presentation.client.minimap.DistrictShades
+import micropolisj.presentation.client.minimap.WeakPointMap
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.query.ZoneQueryBoard
 import micropolisj.presentation.compose.TileSheets
@@ -46,6 +50,7 @@ import micropolisj.presentation.compose.map.ViewSnapshot
 import micropolisj.presentation.compose.map.drawMap
 import micropolisj.presentation.compose.messages.MessageText
 import micropolisj.presentation.compose.minimap.MiniMapPicture
+import micropolisj.presentation.compose.query.PlacePicture
 
 private const val MARK_WIDTH = 2f
 private val MARK = Color.Magenta
@@ -56,8 +61,9 @@ private const val EVALUATION_WIDTH = 280
 private const val GRAPHS_WIDTH = 480
 private const val GRAPHS_HEIGHT = 300
 private const val ZONE_TILE = 16
-private const val ZONE_COLUMNS = 40
-private const val ZONE_ROWS = 18
+// the card fits beside the place in the middle
+private const val ZONE_COLUMNS = 72
+private const val ZONE_ROWS = 36
 private const val MESSAGES_WIDTH = 400
 private const val MESSAGES_HEIGHT = 32
 
@@ -109,6 +115,8 @@ public object PlaytestPictures {
     city: MapSource,
     state: MapState,
     graphics: GraphicsSet = GraphicsSet.classic(),
+    mode: GameMode = GameMode.CLASSIC,
+    railsCountAsRoads: Boolean = false,
   ): ByteArray =
     renderPng(city.tiles().width * MINI_MAP_TILE, city.tiles().height * MINI_MAP_TILE) {
       MiniMapPicture(
@@ -117,6 +125,14 @@ public object PlaytestPictures {
         frame = null,
         modifier = Modifier.fillMaxSize(),
         graphics = graphics,
+        districts =
+          if (state == MapState.DISTRICT_OVERLAY)
+            DistrictShades.shadesOf(Districts.divide(city.tiles()))
+          else emptyList(),
+        weakPoints =
+          WeakPointMap.forMap(state, mode) { railsCountAsRoads }
+            .map { it.marks().apply(city.tiles()) }
+            .orElse(emptyList()),
       )
     }
 
@@ -179,7 +195,9 @@ public object PlaytestPictures {
       val pictures = remember { picturesOf(graphics) }
       Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) { drawMap(scene, pictures, 1f) }
-        QueryOverlay(board, mutableStateOf(view), 1f)
+        QueryOverlay(board, mutableStateOf(view), 1f) {
+          PlacePicture(it, city.tiles(), pictures.ghosts.sheets)
+        }
       }
     }
   }

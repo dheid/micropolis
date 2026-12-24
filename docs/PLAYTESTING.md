@@ -36,6 +36,8 @@ cannot be read, nothing of that line is carried out. Unknown members are rejecte
 | `--report FOLDER`        |         | Keep the commands, the final answer and the findings (see below)           |
 | `--replay FOLDER`        |         | Play a report folder again and judge its findings                          |
 | `--seeds FROM-TO`        |         | Play the script once for each seed (see [Sweeps](#sweeps))                 |
+| `--summary`              |         | End a sweep with a [summary](#the-summary-of-a-sweep)                      |
+| `--compare FILE`         |         | [Compare](#comparing-two-scripts) a second script in a sweep               |
 
 Reaching a limit ends the session cleanly with a final answer. One week of the city takes 16 simulation steps,
 a year 768; the budget is due once a year.
@@ -64,6 +66,86 @@ The script comes from `--script` or the standard input, after the moves of `--sc
 script with `save`, `screenshot` or `film` are refused. The exit code is the worst of its runs, as
 [a single session](#answers-and-exit-codes) would end each of them, so a rejected command alone leaves it 0: read the
 lines.
+
+### The summary of a sweep
+
+With `--summary` one more line follows, `{"summary":{"funds":{…},"population":{"min":…,"q1":…,"median":…,"q3":…,"max":…},…},"seeds":50}`:
+the least, the quartiles and the most of each number of the outlook, `demand` per kind of zone, rounded to whole
+numbers. Half of the seeds lie between `q1` and `q3`. `seeds` is the number of seeds counted: one with an `error` is
+left out, so a number below that of `--seeds` means that runs failed. If all failed, the line is `{"seeds":0}`.
+
+### Comparing two scripts
+
+`--compare FILE` plays a second script, too, for every seed, after the moves of `--scenario` as the first one, and
+prints the difference, **second minus first**, so that the luck of the seed cancels out: a line per seed
+`{"seed":1,"difference":{…}}` and always the summary, here `{"difference":{…},"seeds":50}` instead of `summary`. A
+negative `population` means that the second script leaves fewer people.
+
+A seed counts only if both cities can be compared. If one of the runs fails, or if they end after a different number of
+simulation steps (a stop of `step`, `quit` or a limit), the seed gets an `error` that names the script and is not in the
+summary. So write `"stops":[]` in every `step`, or a warning ends one of the runs early. A tool that
+cannot build answers `UH_OH`, which is no error, so play a new script once without `--seeds` and read the answers. `--summary` and `--compare`
+without `--seeds` are refused.
+
+**A change of the balance needs two comparisons**, because rules that are harmless alone can tip the balance together:
+
+1. One rule on and off, beside all the others: what does this rule change?
+2. All rules on and all off: do all rules together keep the modern mode as playable as before? The number to quote is
+   the median population after 20 years.
+
+Both use the same starter town, here for 20 years (15,360 steps) on a terrain sketch, so that no seed puts water in the
+way. From the root of the repository, after `./gradlew shadowJar`:
+
+```bash
+mkdir -p build/sweep
+cat > build/sweep/start.jsonl <<'END'
+{"command":"terrain","seed":0,"file":"micropolis-presentation-playtest/src/test/resources/tutorial/terrain.txt"}
+{"command":"set","option":"MODERN_MODE","enabled":true}
+END
+cat > build/sweep/town.jsonl <<'END'
+{"command":"set","option":"AUTOBUDGET","enabled":true}
+{"command":"set","option":"DISASTERS","enabled":false}
+{"command":"funds","amount":50000}
+{"command":"tool","tool":"ROADS","x":44,"y":45,"toX":66,"toY":45}
+{"command":"tool","tool":"ROADS","x":44,"y":52,"toX":66,"toY":52}
+{"command":"tool","tool":"ROADS","x":44,"y":46,"toX":44,"toY":51}
+{"command":"tool","tool":"ROADS","x":66,"y":46,"toX":66,"toY":51}
+{"command":"tool","tool":"RESIDENTIAL","x":46,"y":43,"toX":64,"toY":43}
+{"command":"tool","tool":"RESIDENTIAL","x":46,"y":47,"toX":64,"toY":47}
+{"command":"tool","tool":"COMMERCIAL","x":46,"y":50,"toX":64,"toY":50}
+{"command":"tool","tool":"INDUSTRIAL","x":46,"y":54,"toX":64,"toY":54}
+{"command":"tool","tool":"POWERPLANT","x":38,"y":49}
+{"command":"tool","tool":"WIRE","x":40,"y":49,"toX":45,"toY":49}
+{"command":"tool","tool":"WIRE","x":46,"y":44,"toX":46,"toY":46}
+{"command":"tool","tool":"WIRE","x":46,"y":51,"toX":46,"toY":53}
+{"command":"step","steps":15360,"stops":[]}
+END
+cat build/sweep/start.jsonl build/sweep/town.jsonl > build/sweep/all-rules.jsonl
+```
+
+The first comparison switches one rule off, here `STEADY_ZONES`:
+
+```bash
+{ cat build/sweep/start.jsonl; echo '{"command":"rule","rule":"STEADY_ZONES","enabled":false}'; cat build/sweep/town.jsonl; } \
+  > build/sweep/one-rule-off.jsonl
+java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest \
+  --script build/sweep/all-rules.jsonl --compare build/sweep/one-rule-off.jsonl --seeds 1-50
+```
+
+The second one switches all of them off:
+
+```bash
+{ cat build/sweep/start.jsonl; echo '{"command":"set","option":"MODERN_RULES","enabled":false}'; cat build/sweep/town.jsonl; } \
+  > build/sweep/no-rules.jsonl
+java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest \
+  --script build/sweep/all-rules.jsonl --compare build/sweep/no-rules.jsonl --seeds 1-50
+```
+
+A difference says nothing about the size of the town: for that, play each script alone with `--summary`.
+
+**Choose a value on one range of seeds and confirm it on another**: try the candidates with `--seeds 1-50`, then play
+the chosen one with seeds it has not seen, `--seeds 51-100`, and quote only the second result. The best of many tries
+looks better than it is, because part of its lead is luck.
 
 ## Scenarios of the game
 
@@ -139,6 +221,7 @@ Each command is an object whose member `command` names it; `help` answers with a
 | `borrow`     | `amount`                         | Borrow from the loan of the [modern mode](GAME_DESIGN.md); answers the `amount` lent (at most the available credit) and the `debt`; an error while the rule `MUNICIPAL_LOAN` is off                                                                                                                                      |
 | `repay`      | `amount`                         | Repay the loan; answers the `amount` repaid (at most the debt and the funds) and the `debt`; works with the rule off, because a debt outlives it                                                                                                                                                                         |
 | `set`        | `option`, `enabled`              | Switch `AUTOBUDGET`, `AUTOBULLDOZE`, `DISASTERS`, `MODERN_MODE` or `MODERN_RULES` (all rules of the modern mode); `status` names the `mode`                                                                                                                                                                              |
+| `rule`       | `rule`, `enabled`                | Switch one rule of the modern mode, named as in `CityRule` (for example `STEADY_ZONES`); answers the `rule` and `enabled`; an error in the classic mode and for an unknown rule                                                                                                                                          |
 | `difficulty` | `difficulty`                     | Change the difficulty                                                                                                                                                                                                                                                                                                    |
 | `disaster`   | `disaster`                       | `MONSTER`, `FIRE`, `FLOOD`, `MELTDOWN`, `TORNADO`, `EARTHQUAKE` or `AIR_CRASH`                                                                                                                                                                                                                                           |
 | `status`     | `full`?                          | What changed since the last answer; `full` gives everything, including `powerUse` and `powerCapacity` (tiles of power in use and supplied by the plants) and a digest of the map                                                                                                                                         |

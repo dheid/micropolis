@@ -30,6 +30,7 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.state.Checkpointed;
 import micropolisj.gameplay.state.StateCursor;
+import micropolisj.gameplay.state.StateLayout;
 
 /**
  * Rates the pollution (0-255) and the land value (0-250) of each part of the city and collects its
@@ -79,6 +80,8 @@ final class PollutionLandValueScan implements Checkpointed {
   @Getter(AccessLevel.PACKAGE)
   private final StationCoverage culture;
 
+  private final LandValueDecline decline;
+
   private final OverlayGrid terrain;
   private final OverlayGrid features;
   private final OverlayGrid emitted;
@@ -115,14 +118,24 @@ final class PollutionLandValueScan implements Checkpointed {
     features = new OverlayGrid(width, height, OverlayGrid.QUARTER);
     emitted = new OverlayGrid(width, height, OverlayGrid.HALF);
     smoothed = new OverlayGrid(width, height, OverlayGrid.HALF);
+    decline = new LandValueDecline(width, height);
     spread = new PollutionSpread(settings, width, height);
     unfiltered = new UnfilteredPollution(spread, width, height);
   }
 
-  /** Takes over the averages of a city file until the next scan. */
+  /** The falling years of the land value of each cell, see {@link LandValueDecline}. */
+  OverlayView getFallingYears() {
+    return decline.getFallingYears();
+  }
+
+  /**
+   * Takes over the averages of a city file until the next scan, and forgets the falling years,
+   * which no file keeps; a checkpoint brings its own afterwards.
+   */
   void restore(int landValueAverage, int pollutionAverage) {
     this.landValueAverage = landValueAverage;
     this.pollutionAverage = pollutionAverage;
+    decline.forget();
   }
 
   CityLocation locationOfMaxPollution() {
@@ -132,7 +145,7 @@ final class PollutionLandValueScan implements Checkpointed {
   /**
    * Updates the overlays. The land value reflects the pollution and terrain of the previous scan.
    */
-  void scan(OverlayView crime) {
+  void scan(OverlayView crime, int cityTime) {
     features.clear();
     if (settings.has(CityRule.DISTRICT_CENTERS)) {
       districts.find(map);
@@ -158,10 +171,11 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     landValueAverage = count == 0 ? 0 : total / count;
 
-    spread.spread(emitted, smoothed);
-    applyPollution();
+    spread.spread(emitted, smoothed, cityTime);
+    applyPollution(cityTime);
 
     Smoothing.blendTerrain(features, terrain);
+    decline.observe(landValue, cityTime);
   }
 
   /**
@@ -260,7 +274,7 @@ final class PollutionLandValueScan implements Checkpointed {
     return Math.max(1, Math.min(MAX_LAND_VALUE, value));
   }
 
-  private void applyPollution() {
+  private void applyPollution(int cityTime) {
     int total = 0;
     int count = 0;
     int max = 0;
@@ -282,7 +296,9 @@ final class PollutionLandValueScan implements Checkpointed {
       }
     }
     int blocks =
-        settings.has(CityRule.GREEN_FILTERS_POLLUTION) ? unfiltered.spreadAndCount() : count;
+        settings.has(CityRule.GREEN_FILTERS_POLLUTION)
+            ? unfiltered.spreadAndCount(cityTime)
+            : count;
     pollutionAverage = blocks == 0 ? 0 : total / blocks;
   }
 
@@ -298,5 +314,6 @@ final class PollutionLandValueScan implements Checkpointed {
     landValueAverage = state.sync(landValueAverage);
     worstX = state.sync(worstX);
     worstY = state.sync(worstY);
+    state.since(StateLayout.LAND_VALUE_DECLINE, decline, decline::forget);
   }
 }

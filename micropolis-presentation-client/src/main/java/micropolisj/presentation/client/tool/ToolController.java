@@ -45,6 +45,10 @@ public final class ToolController implements PointerTools {
   @Setter(AccessLevel.PUBLIC)
   private boolean bulldozing;
 
+  /** Gets each finished stroke first; takes none unless a front end offers previews. */
+  @Setter(AccessLevel.PUBLIC)
+  private StrokePreview previews = finished -> false;
+
   private @Nullable ToolStroke stroke;
   private @Nullable Runnable afterStroke;
   // the tile the tool was last used on, which the cursor returns to after a stroke
@@ -67,6 +71,7 @@ public final class ToolController implements PointerTools {
   public void setTool(@Nullable MicropolisTool chosen) {
     if (chosen != tool) {
       outcome.playerActed();
+      previews.toolChanged();
       // the reach of the old tool would stay until the pointer moves again
       map.hideReach();
       map.hideNeeds();
@@ -192,7 +197,9 @@ public final class ToolController implements PointerTools {
       // a line is straightened by the key that is held when it ends, as the original does
       drawn.setStraight(straightLine);
       // the stroke stays current while the player is asked, so that work waiting for it waits on
-      outcome.apply(drawn);
+      if (!previews.takes(drawn)) {
+        outcome.apply(drawn);
+      }
       map.hidePreview();
       stroke = null;
       straightLine = false;

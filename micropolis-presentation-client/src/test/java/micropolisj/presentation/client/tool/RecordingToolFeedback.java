@@ -14,7 +14,7 @@ import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.presentation.client.prompt.DemolitionWarning;
 
 /** Records what the tools report, so that tests can check it. */
-class RecordingToolFeedback implements ToolFeedback {
+public class RecordingToolFeedback implements ToolFeedback {
   static final String QUERY = "query";
   static final String BUILT_EVENT = "built";
 

@@ -3,7 +3,7 @@ package micropolisj.presentation.client.tutorial.lesson;
 import java.util.List;
 import java.util.function.BiPredicate;
 import micropolisj.foundation.map.CityLocation;
-import micropolisj.foundation.map.TileConstants;
+import micropolisj.foundation.map.PowerPlantTiles;
 import micropolisj.foundation.map.TileView;
 import micropolisj.foundation.map.ZoneType;
 import micropolisj.presentation.client.tutorial.StepCondition;
@@ -19,7 +19,8 @@ public final class CityConditions {
 
   /** A power plant of any kind stands in the city. */
   public static StepCondition powerPlant() {
-    return city -> anyPlace(city.tiles(), (x, y) -> isPowerPlant(city.tiles().getTile(x, y)));
+    return city ->
+        anyPlace(city.tiles(), (x, y) -> PowerPlantTiles.isCenter(city.tiles().getTile(x, y)));
   }
 
   /** A zone of the type stands in the city, empty or built up. */
@@ -47,17 +48,6 @@ public final class CityConditions {
 
   private static boolean isPoweredZone(TileView tiles, int x, int y, ZoneType type) {
     return ZonePlaces.isCenter(tiles.getTile(x, y), type) && tiles.isTilePowered(x, y);
-  }
-
-  private static boolean isPowerPlant(char tile) {
-    return switch (tile) {
-      case TileConstants.POWERPLANT,
-          TileConstants.NUCLEAR,
-          TileConstants.WIND_PLANT,
-          TileConstants.SOLAR_PLANT ->
-          true;
-      default -> false;
-    };
   }
 
   private static boolean anyPlace(TileView tiles, BiPredicate<Integer, Integer> wanted) {

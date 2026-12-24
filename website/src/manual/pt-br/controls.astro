@@ -46,7 +46,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Desenhar uma linha reta com a ferramenta Parque</td><td>Segurar <kbd>Ctrl</kbd> ao arrastar</td><td></td></tr>
       <tr><td>Demolir com qualquer ferramenta</td><td>Segure <kbd>Shift</kbd> ao clicar ou arrastrar; a ferramenta continua selecionada</td><td></td></tr>
       <tr><td>Escrever anotações no mapa</td><td>Arraste com o giz, ou com o apagador para remover traços; <b>Opções → Camada de giz</b> as oculta</td><td><kbd>Enter</kbd> encosta o giz ou o apagador, as setas desenham, <kbd>Enter</kbd> levanta</td></tr>
-      <tr><td>Tirar uma foto da cidade</td><td><b>Exibir → Modo foto</b> oculta tudo, exceto o mapa; enquadre a vista, escolha a parte do mapa, o tamanho (1, 2 ou 4 vezes o tamanho clássico dos blocos) e se o giz entra, e pressione <b>Salvar imagem</b> para obter um arquivo PNG com todos os efeitos ativados. O jogo fica parado nesse tempo</td><td>F12 inicia o modo, Tab percorre os botões, Esc o encerra</td></tr>
+      <tr><td>Tirar uma foto da cidade</td><td><b>Exibir → Modo foto</b> oculta tudo, exceto o mapa; enquadre a vista, escolha a parte do mapa, o tamanho (1, 2 ou 4 vezes o tamanho clássico dos blocos), se o giz entra e se ela ganha uma <b>Legenda</b>, e pressione <b>Salvar imagem</b> para obter um arquivo PNG com todos os efeitos ativados. O jogo fica parado nesse tempo</td><td>F12 inicia o modo, Tab percorre os botões, Esc o encerra</td></tr>
       <tr><td>Mover o mapa</td><td>Arrastar com o botão do meio, ou segurar <kbd>Space</kbd> e arrastar com o esquerdo</td><td>Setas (<kbd>Shift</kbd> move uma tela inteira)</td></tr>
       <tr><td>Zoom</td><td><kbd>Ctrl</kbd> e a roda, no ponteiro</td><td><kbd>+</kbd> e <kbd>-</kbd></td></tr>
       <tr><td>Velocidade</td><td>Os botões de velocidade na extremidade direita da barra de status</td><td><kbd>1</kbd> Muito lento, <kbd>2</kbd> Lento, <kbd>3</kbd> Normal, <kbd>4</kbd> Rápido, <kbd>5</kbd> Muito rápido</td></tr>
@@ -65,7 +65,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>Barra de status</strong> acima do mapa: o indicador de demanda, o nome da cidade, a data, o caixa com a variação no último ano, a população, o ícone de dinheiro para o orçamento e os botões de velocidade. À esquerda dos botões de velocidade, três botões escolhem a luz do mapa: conforme a hora do dia, dia ou noite. São as mesmas opções das <strong>configurações</strong>, funcionam apenas no modo moderno e não aparecem em uma janela estreita.</li>
     <li><strong>Ferramentas</strong> à esquerda: um botão para cada ferramenta, com o preço na dica.</li>
-    <li><strong>Painel lateral</strong> à direita: o minimapa acima das mensagens e, separada por uma linha, a avaliação.</li>
+    <li><strong>Painel lateral</strong> à direita: o minimapa acima das mensagens e, separada por uma linha, a avaliação. Durante um cenário, depois da avaliação vem um cartão com o objetivo.</li>
     <li><strong>Gráficos</strong> recolhidos abaixo do mapa.</li>
   </ul>
   <p>
@@ -188,7 +188,7 @@ const manual = (path) => manualPath(lang, path);
     <tbody>
       <tr><td>Jogo</td><td>Nova cidade, Carregar cidade, Salvar cidade, Salvar cidade como, Restaurar salvamento automático, Cidades recentes, Cidades de exemplo, Cenários, Configurações e Sair</td></tr>
       <tr><td>Exibir</td><td>Ampliar, Reduzir, Suavizar escala, Animação, Mensagens, Avisos e Camada de giz</td></tr>
-      <tr><td>Opções</td><td>O submenu Dificuldade (Fácil, Médio, Difícil), Orçamento automático, Demolição automática, Ir ao local automaticamente, Metas (só no modo moderno), Desastres (ligado ou desligado), Mostrar objetivo do cenário, Som, Música, Música no modo clássico e Menu circular com clique direito</td></tr>
+      <tr><td>Opções</td><td>O submenu Dificuldade (Fácil, Médio, Difícil), Orçamento automático, Demolição automática, Ir ao local automaticamente, Metas (só no modo moderno), Prévia antes de construir (só no modo moderno: um clique com um edifício abre então um cartão ao lado do local com o que mudaria em um ano, ao redor e na cidade; “Construir aqui” ou Enter constrói, “Fechar” ou Esc não), Desastres (ligado ou desligado), Mostrar objetivo do cenário, Som, Música, Música no modo clássico e Menu circular com clique direito</td></tr>
       <tr><td>Editar</td><td>Desfazer e Refazer, só se <em>Permitir desfazer</em> estiver ligado nas configurações</td></tr>
       <tr><td>Desastres</td><td>Provocar você mesmo um monstro, incêndio, inundação, fusão nuclear, tornado, terremoto ou queda de avião; o jogo pergunta antes</td></tr>
       <tr><td>Zonas, Camadas</td><td>O que o minimapa mostra</td></tr>

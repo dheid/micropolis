@@ -13,6 +13,7 @@ import static micropolisj.presentation.client.game.UpdateAnnouncement.announce;
 import static micropolisj.presentation.client.game.UpdateAnnouncement.check;
 import static micropolisj.presentation.client.game.UpdateAtStart.run;
 import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
+import static micropolisj.presentation.client.query.ZoneDistrict.atTile;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
@@ -277,12 +278,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             rule -> getPlayed().getSettings().has(rule),
             () -> getPlayed().getSettings().getOptions().mode());
     WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
-    switches =
-        new ShownSwitches(tileAnimation, messages, notificationBoard, windowViews.getMiniMap());
     sidePanel =
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
-    CityViews.showBeside(sidePanel, first);
+    switches =
+        new ShownSwitches(
+            tileAnimation,
+            messages,
+            notificationBoard,
+            windowViews.getMiniMap(),
+            sidePanel.getScenarioCard());
+    CityViews.showBeside(sidePanel, windowViews.getMiniMap(), first);
     views =
         new CityViews(
             map.getState(),
@@ -296,7 +302,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             tileAnimation,
             tutorial,
             Hints.watching(
-                settings, notificationBoard, messages, tutorial, CityViews.watched(first)));
+                settings, notificationBoard, messages, tutorial, CityViews.watched(first)),
+            CityViews.previews(
+                this::getPlayed,
+                settings,
+                map.getState(),
+                backgroundThread(),
+                EventQueue::invokeLater));
     language =
         new ShownLanguage(
             application::showLanguage,
@@ -573,9 +585,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().getEffects().setStepDownListener(new StepDownNotice(messages::append));
     map.getState()
         .setGrowthListener(new ZoneGrownSound(sounds, () -> System.nanoTime() / 1_000_000));
+    views.previews().connect(tools, strokes);
     PhotoSaving.connect(
         sidePanel.getViews().getPhoto(),
         map.photos(),
+        status::getPhotoCaption,
         prompts,
         new PictureFileChooser(),
         simulation,
@@ -766,6 +780,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().setTuning(getPlayed().getSettings().getTuning());
     palette.offer(getPlayed().getSettings().getOptions());
     notificationBoard.modeChanged();
+    views.previews().optionsChanged();
+    views.miniMap().setMode(getPlayed().getSettings().getOptions().mode());
     messages.textsChanged();
     showEffects();
     showAvailableRestores();
@@ -788,6 +804,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         map);
     saving.apply();
     status.showCityClassProgress(settings.getOptions().cityClassProgress());
+    status.showWind(getPlayed().getSettings().getOptions());
     idle.update();
   }
 
@@ -871,7 +888,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   }
 
   private ZoneAnswer zoneAnswerAt(int x, int y) {
-    return forZone(x, y, getPlayed().getZoneQuery().statusAt(x, y), settings.getOptions());
+    City city = getPlayed();
+    return forZone(x, y, city.getZoneQuery().statusAt(x, y), settings.getOptions())
+        .withDistrict(atTile(city.getMapSource(), city.getSettings().getOptions().mode(), x, y));
   }
 
   private ToolFeedback toolFeedback() {

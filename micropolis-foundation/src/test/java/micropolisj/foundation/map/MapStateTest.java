@@ -23,12 +23,16 @@ class MapStateTest {
             "POPDEN_OVERLAY",
             "GROWTHRATE_OVERLAY",
             "LANDVALUE_OVERLAY",
+            "LANDVALUE_CHANGE_OVERLAY",
+            "CRIME_CHANGE_OVERLAY",
+            "POLLUTION_CHANGE_OVERLAY",
             "CRIME_OVERLAY",
             "POLLUTE_OVERLAY",
             "TRAFFIC_OVERLAY",
             "POWER_OVERLAY",
             "FIRE_OVERLAY",
             "POLICE_OVERLAY",
+            "DISTRICT_OVERLAY",
             "FILTER_OVERLAY");
   }
 }

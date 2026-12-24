@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.minimap
 
 import java.util.concurrent.atomic.AtomicInteger
 import micropolisj.foundation.map.TileView
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.CityCenter
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapEventSource
@@ -63,6 +64,8 @@ internal class Listeners : MapEventSource {
 internal fun goldenMap(
   events: MapEventSource = Listeners(),
   pollution: OverlayView = GoldenOverlay(),
+  crime: OverlayView = GoldenOverlay(),
+  landValue: OverlayView = GoldenOverlay(),
   sprites: () -> Array<SpriteView> = { emptyArray() },
 ): MapSource {
   val overlay = GoldenOverlay()
@@ -74,8 +77,19 @@ internal fun goldenMap(
     }
   return MapSource(
     GoldenTiles(),
-    CityOverlays(pollution, overlay, overlay, overlay, overlay, overlay, overlay, overlay, center),
+    CityOverlays(
+      pollution,
+      crime,
+      overlay,
+      overlay,
+      overlay,
+      overlay,
+      landValue,
+      overlay,
+      center,
+    ),
     sprites,
     events,
+    { WindDirection.EAST },
   )
 }

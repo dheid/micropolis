@@ -34,6 +34,14 @@ public class ToolEffect implements ToolContext {
     originY = ypos;
   }
 
+  /** The effects a stroke has planned already, relative to the origin of the city. */
+  ToolEffect(ToolTarget target, ToolPreview planned) {
+    this.target = target;
+    preview = planned;
+    originX = 0;
+    originY = 0;
+  }
+
   /** Whether the bulldozer would clear the tile at this place; a city file stores that. */
   public static boolean isDozeableAt(ToolTarget target, int xpos, int ypos) {
     return new ToolEffect(target, xpos, ypos).isTileDozeable();
@@ -83,7 +91,7 @@ public class ToolEffect implements ToolContext {
       return ToolResult.UH_OH;
     }
 
-    if (target.getTotalFunds() < preview.getCost()) {
+    if (!isAffordable()) {
       return ToolResult.INSUFFICIENT_FUNDS;
     }
 
@@ -100,6 +108,15 @@ public class ToolEffect implements ToolContext {
       target.spend(preview.getCost());
     }
     return ToolResult.SUCCESS;
+  }
+
+  /** Whether {@link #apply} would change the city: it reaches a tile, inside, that can be paid. */
+  boolean isApplicable() {
+    return preview.getWidth() > 0 && !exceedsCity() && isAffordable();
+  }
+
+  private boolean isAffordable() {
+    return target.getTotalFunds() >= preview.getCost();
   }
 
   private boolean exceedsCity() {

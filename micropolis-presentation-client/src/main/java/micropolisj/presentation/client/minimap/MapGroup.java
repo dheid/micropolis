@@ -9,10 +9,12 @@
 package micropolisj.presentation.client.minimap;
 
 import java.util.List;
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.foundation.map.MapState;
+import micropolisj.gameplay.setting.GameMode;
 
 /** The two groups of maps: what is built, and the overlays of what the simulation measures. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,13 +35,25 @@ public enum MapGroup {
           MapState.POPDEN_OVERLAY,
           MapState.GROWTHRATE_OVERLAY,
           MapState.LANDVALUE_OVERLAY,
+          MapState.LANDVALUE_CHANGE_OVERLAY,
           MapState.CRIME_OVERLAY,
+          MapState.CRIME_CHANGE_OVERLAY,
           MapState.POLICE_OVERLAY,
           MapState.FIRE_OVERLAY,
           MapState.POLLUTE_OVERLAY,
+          MapState.POLLUTION_CHANGE_OVERLAY,
           MapState.TRAFFIC_OVERLAY,
           MapState.POWER_OVERLAY,
+          MapState.DISTRICT_OVERLAY,
           MapState.FILTER_OVERLAY);
+
+  // the maps of the modern mode only, each with the map the classic mode shows instead
+  private static final Map<MapState, MapState> CLASSIC_STAND_INS =
+      Map.of(
+          MapState.LANDVALUE_CHANGE_OVERLAY, MapState.LANDVALUE_OVERLAY,
+          MapState.CRIME_CHANGE_OVERLAY, MapState.CRIME_OVERLAY,
+          MapState.POLLUTION_CHANGE_OVERLAY, MapState.POLLUTE_OVERLAY,
+          MapState.DISTRICT_OVERLAY, MapState.ALL);
 
   /** The bundle key of the group. */
   @Getter private final String key;
@@ -47,6 +61,16 @@ public enum MapGroup {
   /** The maps of this group, in the order the player sees them. */
   public List<MapState> getStates() {
     return this == ZONES ? ZONE_MAPS : OVERLAY_MAPS;
+  }
+
+  /** The maps of this group that the mode offers. */
+  public List<MapState> getStates(GameMode mode) {
+    return getStates().stream().filter(state -> offeredIn(state, mode) == state).toList();
+  }
+
+  /** The map itself, or the one the mode shows instead of a map that it does not have. */
+  public static MapState offeredIn(MapState state, GameMode mode) {
+    return mode == GameMode.MODERN ? state : CLASSIC_STAND_INS.getOrDefault(state, state);
   }
 
   /** The bundle key of one map of this group. */

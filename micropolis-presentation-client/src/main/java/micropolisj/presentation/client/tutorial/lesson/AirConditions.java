@@ -28,10 +28,15 @@ final class AirConditions {
                 .anyMatch(plant -> isFarFromHomes(city.tiles(), plant));
   }
 
-  /** The air at the homes is clean and all of them still have power. */
+  /**
+   * The air at the homes is clean, all of them still have power and no coal plant is left beside
+   * them: the wind alone clears the air for some months.
+   */
   static StepCondition cleanAirAtPoweredHomes() {
     return city ->
-        Homes.averageAtMost(city.tiles(), city.overlays().pollution(), CLEAN_AIR)
+        Buildings.centers(city.tiles(), TileConstants.POWERPLANT).stream()
+                .allMatch(plant -> isFarFromHomes(city.tiles(), plant))
+            && Homes.averageAtMost(city.tiles(), city.overlays().pollution(), CLEAN_AIR)
             && !homesWithoutPower().holds(city);
   }
 

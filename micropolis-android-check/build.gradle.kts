@@ -64,6 +64,7 @@ dependencies {
   api(libs.guava)
   api(libs.slf4j.api)
   api(libs.jackson.databind)
+  api(libs.jgrapht.core)
   compileOnly(libs.jspecify)
   compileOnly(libs.lombok)
   annotationProcessor(libs.lombok)

@@ -72,7 +72,7 @@ class ZoneCausesTest {
     Factories.place(city, X + 3, Y);
     Factories.place(city, X + 3, Y + 3);
     TownFixture.buildOk(city, MicropolisTool.RESIDENTIAL, X, Y);
-    parts.getScans().scanLand();
+    parts.getScans().scanLand(0);
 
     assertThat(city.getZoneQuery().statusAt(X, Y).getCauses()).contains(ZoneCause.INDUSTRY_NEARBY);
   }
@@ -81,7 +81,7 @@ class ZoneCausesTest {
   void everyPollutedPlaceHasACause() {
     Factories.place(city, X + 4, Y);
     Factories.place(city, X + 4, Y + 3);
-    parts.getScans().scanLand();
+    parts.getScans().scanLand(0);
 
     assertThat(pollutedPlacesWithoutCause()).isEmpty();
   }

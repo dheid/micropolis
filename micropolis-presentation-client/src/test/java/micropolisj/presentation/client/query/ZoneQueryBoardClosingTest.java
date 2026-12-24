@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 class ZoneQueryBoardClosingTest {
   private final ZoneQueryBoard board = new ZoneQueryBoard();
   private final ZoneAnswer answer =
-      new ZoneAnswer(1, 2, "Park", List.of(), List.of(), List.of(), List.of(), "");
+      new ZoneAnswer(
+          1, 2, "Park", List.of(), List.of(), List.of(), List.of(), "", ZoneDistrict.NONE);
 
   @Test
   void anActionOfThePlayerClosesTheCard() {
@@ -42,7 +43,9 @@ class ZoneQueryBoardClosingTest {
   @Test
   void aNewQueryReplacesTheCard() {
     board.show(answer);
-    ZoneAnswer next = new ZoneAnswer(3, 4, "Road", List.of(), List.of(), List.of(), List.of(), "");
+    ZoneAnswer next =
+        new ZoneAnswer(
+            3, 4, "Road", List.of(), List.of(), List.of(), List.of(), "", ZoneDistrict.NONE);
     board.show(next);
 
     assertThat(board.answer()).contains(next);

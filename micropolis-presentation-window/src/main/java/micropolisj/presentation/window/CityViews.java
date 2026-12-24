@@ -1,10 +1,17 @@
 package micropolisj.presentation.window;
 
+import java.util.concurrent.Executor;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.forecast.OneCard;
+import micropolisj.presentation.client.forecast.PreviewMode;
+import micropolisj.presentation.client.forecast.ToolForecast;
 import micropolisj.presentation.client.goal.GoalBoard;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.hint.Hints;
@@ -13,6 +20,8 @@ import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.scenario.ScenarioCardBoard;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
 import micropolisj.presentation.client.tutorial.Tutorial;
@@ -33,7 +42,32 @@ record CityViews(
     StatusBarModel status,
     TileAnimation animation,
     Tutorial tutorial,
-    Hints hints) {
+    Hints hints,
+    PreviewMode previews) {
+
+  /**
+   * Forecasts buildings before they are built, if the player wants that, and shows the forecast on
+   * a card of the map.
+   *
+   * @param background computes the forecasts
+   * @param ui the thread that changes the city, which gets the results
+   */
+  static PreviewMode previews(
+      Supplier<City> played,
+      UserSettings settings,
+      CityMapState map,
+      Executor background,
+      Executor ui) {
+    PreviewMode previews =
+        new PreviewMode(
+            () -> settings.getOptions().isPreviewOn(played.get().getSettings().getOptions().mode()),
+            () -> played.get().getStorage().getCheckpoints().capture(),
+            new ToolForecast(background),
+            ui);
+    OneCard.between(previews, map.getQuery());
+    map.setPreviews(previews);
+    return previews;
+  }
 
   /** The graphs of a city, as the window folds them below the map. */
   static GraphPanel graphs(City city, InterfaceTheme theme, float zoom) {
@@ -48,13 +82,33 @@ record CityViews(
     return panel;
   }
 
-  /** Shows the evaluation, the chronicle and the goals of the city in the side panel. */
-  static void showBeside(SidePanel panel, City city) {
+  /**
+   * Shows the evaluation, the chronicle, the scenario and the goals of the city in the side panel
+   * and lets its small map remember how each year of the city starts and tell its months apart.
+   */
+  static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
+    IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
+    miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
+    miniMap.getSearches().setCityTime(cityTime);
+    miniMap
+        .getSearches()
+        .setRailsCountAsRoads(
+            () -> city.getSettings().getOptions().has(CityRule.RAILS_COUNT_AS_ROADS));
     panel.setCity(
         EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
         city.getCityEvents(),
         city.getHistory().getChronicle(),
-        goals(city));
+        goals(city),
+        scenarioCard(panel, city));
+  }
+
+  /** The card of the scenario of a city, for the side panel, shown as that panel shows it. */
+  static ScenarioCardBoard scenarioCard(SidePanel panel, City city) {
+    return ScenarioCardBoard.forCity(
+        city.getEvaluation(),
+        city.getCityEvents(),
+        () -> city.getSettings().getOptions().mode(),
+        panel.getScenarioCard());
   }
 
   /** The goals of a city, for the side panel and the dialog. */
@@ -78,10 +132,11 @@ record CityViews(
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
     tutorial.cityReplaced();
+    previews.dismiss();
     MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
-    showBeside(sidePanel, city);
+    showBeside(sidePanel, miniMap, city);
     demand.setCity(city.getDemand(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));

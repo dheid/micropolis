@@ -23,7 +23,7 @@ class WorkingLandmarksDemandTest {
 
   private Advisor advisorWith(boolean ruleOn) {
     return new Advisor(
-        new CityReadings(census, new PowerTally(), new History()),
+        new CityReadings(census, new PowerTally(), new History(), new CountGrid(0, 0)),
         demand,
         new CityBudget(),
         new CityEvents(),

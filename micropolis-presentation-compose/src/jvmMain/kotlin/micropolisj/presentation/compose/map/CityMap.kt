@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -57,6 +58,7 @@ import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.PlannedTilesView
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.chalk.ChalkLine
+import micropolisj.presentation.client.forecast.NoPreview
 import micropolisj.presentation.client.map.MapToolLayer
 import micropolisj.presentation.client.map.ToolMark
 import micropolisj.presentation.client.maplook.FlowLines
@@ -73,6 +75,7 @@ import micropolisj.presentation.client.maplook.motion.BlendWatch
 import micropolisj.presentation.client.maplook.motion.FireWatch
 import micropolisj.presentation.client.maplook.motion.RadiationWatch
 import micropolisj.presentation.client.maplook.motion.WaterWatch
+import micropolisj.presentation.client.maplook.terrain.TreeSway
 import micropolisj.presentation.client.particle.ParticleSource
 import micropolisj.presentation.client.pie.PieMenu
 import micropolisj.presentation.client.pie.PieView
@@ -94,9 +97,11 @@ import micropolisj.presentation.compose.effect.rememberTraffic
 import micropolisj.presentation.compose.effect.renderEffectOf
 import micropolisj.presentation.compose.effect.smogPicture
 import micropolisj.presentation.compose.flow.flowPicture
+import micropolisj.presentation.compose.forecast.ForecastOverlay
 import micropolisj.presentation.compose.formatGuiText
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.light.PrepareLightAtlases
+import micropolisj.presentation.compose.light.followedTo
 import micropolisj.presentation.compose.light.rememberCloudClock
 import micropolisj.presentation.compose.light.rememberWaterMirrorClock
 import micropolisj.presentation.compose.light.rememberWindowFlicker
@@ -116,6 +121,7 @@ import micropolisj.presentation.compose.motion.rememberRotorClock
 import micropolisj.presentation.compose.motion.rememberStageLightClock
 import micropolisj.presentation.compose.pie.PieMenuKeys
 import micropolisj.presentation.compose.pie.PieMenuOverlay
+import micropolisj.presentation.compose.query.PlacePicture
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.roadsign.RoadlessZones
 import micropolisj.presentation.compose.route.RoutePath
@@ -385,7 +391,7 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
             radiationMillis::value,
             previewMillis::value,
             glitterMillis::value,
-            cloudMillis::value,
+            { state.clouds.followedTo(cloudMillis.value, state.city.wind().get()) },
             blendMillis::value,
             flow,
             flowMillis::value,
@@ -407,7 +413,19 @@ public fun CityMap(state: CityMapState, zoom: Float = 1f) {
           disasterShown,
         )
         FireworksLayer(state.fireworks.takeIf { gpu }, { state.fireworks = null })
-        QueryOverlay(state.query, view, pixelScale)
+        QueryOverlay(state.query, view, pixelScale) {
+          PlacePicture(it, state.city.tiles(), state.sheets)
+        }
+        state.previews?.let {
+          ForecastOverlay(
+            it,
+            view,
+            pixelScale,
+            state.graphics,
+            state.isMotionReduced,
+            state::takeFocus,
+          )
+        }
         if (pie != null) {
           InterfaceScale(zoom) {
             PieMenuOverlay(pie, openPie, pixelScale, state.graphics, state.tuning)
@@ -579,7 +597,8 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
     }
     // the key handler and the focus observer wrap the focusable node, so they see its events
     .onKeyEvent { event ->
-      if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && state.query.escape()) {
+      val escapes = event.key == Key.Escape && event.type == KeyEventType.KeyDown
+      if (escapes && (state.query.escape() || closesPreview(state))) {
         return@onKeyEvent true
       }
       var used = false
@@ -602,6 +621,13 @@ private fun inputOf(state: CityMapState, pixelScale: Float, tools: State<ToolSna
       role = Role.Image
       contentDescription = describedMap(name, locale, state, tools.value, focused)
     }
+}
+
+/** Closes the card of a previewed building, if one is open, for the Escape key. */
+private fun closesPreview(state: CityMapState): Boolean {
+  val previews = state.previews?.takeIf { it.state !is NoPreview } ?: return false
+  previews.dismiss()
+  return true
 }
 
 /**
@@ -860,7 +886,7 @@ internal fun sceneOf(
   radiationMillis: () -> Int,
   previewMillis: () -> Int,
   glitterMillis: () -> Int,
-  cloudMillis: () -> Int,
+  cloudShift: () -> Offset,
   blendMillis: () -> Int = { 0 },
   flow: ImageBitmap? = null,
   flowMillis: () -> Int = { 0 },
@@ -920,7 +946,7 @@ internal fun sceneOf(
     glitterLevel = state.glitterLevel(gpu),
     glitterClock = glitterMillis,
     cloudShadows = state.cloudShadows && gpu,
-    cloudClock = cloudMillis,
+    cloudShiftOf = cloudShift,
     calmZoomOut = state.calmZoomOut && gpu,
     blendedAnimations = blendsAnimations(state, gpu),
     blendShareOf = {
@@ -943,6 +969,7 @@ internal fun sceneOf(
     stillPlumes = StillPlume.belongsTo(state.graphics),
     roofedCars = state.graphics == GraphicsSet.modern(),
     movingSmoke = movingSmoke,
+    treeLeanOf = { TreeSway.leanOf(layer.city.wind().get()) },
   )
 }
 

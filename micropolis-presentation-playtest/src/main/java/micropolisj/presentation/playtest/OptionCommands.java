@@ -14,6 +14,7 @@ import micropolisj.presentation.playtest.answer.SettingChange;
 import micropolisj.presentation.playtest.answer.budget.BudgetReport;
 import micropolisj.presentation.playtest.answer.budget.Department;
 import micropolisj.presentation.playtest.answer.loan.LoanOutcome;
+import micropolisj.presentation.playtest.answer.rule.RuleChange;
 import micropolisj.presentation.playtest.control.CityDecisions;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
@@ -108,6 +109,16 @@ final class OptionCommands implements CityDecisions {
     for (CityRule rule : CityRule.values()) {
       settings.switchRule(rule, on);
     }
+  }
+
+  @Override
+  public RuleChange switchRule(CityRule rule, boolean on) throws CommandException {
+    CitySettings settings = played.current().settings();
+    if (settings.getOptions().mode() != GameMode.MODERN) {
+      throw new CommandException("The rules need the modern mode");
+    }
+    settings.switchRule(rule, on);
+    return new RuleChange(rule, on);
   }
 
   @Override

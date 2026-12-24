@@ -31,7 +31,7 @@ internal class MiniMapBitmap(
   private val images: MiniMapTileImages,
   private val filter: ZoneFilter,
 ) {
-  private val shown = MapSource(tiles, city.overlays(), city.sprites(), city.events())
+  private val shown = MapSource(tiles, city.overlays(), city.sprites(), city.events(), city.wind())
   private val width = tiles.width
   private val height = tiles.height
   private val pixels = IntArray(width * TILE * height * TILE)

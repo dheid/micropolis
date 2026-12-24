@@ -6,4 +6,5 @@ public data class StatusSlots(
   val funds: List<String>,
   val cashFlows: List<String>,
   val populations: List<String>,
+  val winds: List<String> = emptyList(),
 )

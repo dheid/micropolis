@@ -23,14 +23,14 @@ class SeedSweepTest {
   private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
   private static SeedResult failed(long seed, String why, int exitCode) {
-    return new SeedResult(new SweepLine(seed, null, why), exitCode);
+    return new SeedResult(SweepLine.failed(seed, why), 0, exitCode);
   }
 
   private static String line(long seed, String why) {
     return "{\"seed\":" + seed + ",\"error\":\"" + why + "\"}\n";
   }
 
-  private int sweep(LongFunction<SeedResult> run) {
+  private PlayedSeeds sweep(LongFunction<SeedResult> run) {
     return new SeedSweep(Runnable::run, run).run(THREE, new PrintStream(out, true, UTF_8));
   }
 
@@ -89,15 +89,17 @@ class SeedSweepTest {
 
   @Test
   void endsWithTheWorstExitCodeOfItsRuns() {
-    assertThat(sweep(seed -> failed(seed, "no", seed == SECOND ? 1 : 0))).isEqualTo(1);
+    assertThat(sweep(seed -> failed(seed, "no", seed == SECOND ? 1 : 0)).exitCode()).isEqualTo(1);
   }
 
   @Test
   void takesARunThatThrowsForAnInternalError() {
     int exitCode =
-        sweep(seed -> {
-          throw new IllegalStateException("broken");
-        });
+        sweep(
+                seed -> {
+                  throw new IllegalStateException("broken");
+                })
+            .exitCode();
 
     assertThat(exitCode).isEqualTo(2);
   }

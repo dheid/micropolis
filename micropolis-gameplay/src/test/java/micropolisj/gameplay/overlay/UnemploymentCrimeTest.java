@@ -19,8 +19,8 @@ class UnemploymentCrimeTest {
 
   UnemploymentCrimeTest() {
     parts.getMap().setTile(X, Y, HOUSE);
-    scans.scanLand();
-    scans.scanLand();
+    scans.scanLand(0);
+    scans.scanLand(0);
   }
 
   private int crimeWithUnemployment(int rating) {

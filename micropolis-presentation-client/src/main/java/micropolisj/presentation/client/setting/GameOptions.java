@@ -49,6 +49,7 @@ public record GameOptions(
     @With boolean undo,
     @With boolean announceScenario,
     @With boolean pieMenu,
+    @With boolean toolPreview,
     @With boolean updateCheck,
     @With boolean cityClassProgress,
     @With boolean miniMapVehicles,
@@ -130,6 +131,7 @@ public record GameOptions(
         /* undo= */ false,
         /* announceScenario= */ false,
         /* pieMenu= */ true,
+        /* toolPreview= */ false,
         /* updateCheck= */ false,
         /* cityClassProgress= */ false,
         /* miniMapVehicles= */ true,
@@ -170,6 +172,7 @@ public record GameOptions(
         undo,
         announceScenario,
         pieMenu,
+        toolPreview,
         updateCheck,
         cityClassProgress,
         miniMapVehicles,
@@ -177,6 +180,11 @@ public record GameOptions(
         switchedOff,
         effectQuality,
         effectsOn);
+  }
+
+  /** Whether buildings are forecast before they are built, which only the modern mode offers. */
+  public boolean isPreviewOn(GameMode mode) {
+    return mode == GameMode.MODERN && toolPreview;
   }
 
   public boolean isOn(DisplaySwitch part) {

@@ -62,8 +62,17 @@ class TextStyleTest {
           "goals.progress",
           "goals.not_yet",
           "goals.reached",
+          // the lines of the card of a scenario below its goal, and the parts of the time left
+          "scenarios.card.needed.FEWER_THAN",
+          "scenarios.card.needed.MORE_THAN",
+          "scenarios.card.years",
+          "scenarios.card.months",
+          "scenarios.card.left",
+          "scenarios.card.met",
           "chronicle.citizens",
           "chronicle.count",
+          // the inhabitants in the caption of a picture
+          "photo.people",
           // the course after the level of the traffic of a road
           "query.traffic.RISING",
           "query.traffic.EASING");

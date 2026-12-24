@@ -18,11 +18,17 @@ public enum MapState {
   POPDEN_OVERLAY, // PDMAP
   GROWTHRATE_OVERLAY, // RGMAP
   LANDVALUE_OVERLAY, // LVMAP
+  LANDVALUE_CHANGE_OVERLAY, // the rise and fall since the year turned, modern mode only
+  CRIME_CHANGE_OVERLAY, // the rise and fall of the crime rate since the year turned, modern mode
+  // only
+  POLLUTION_CHANGE_OVERLAY, // the rise and fall of the pollution since the year turned, modern mode
+  // only
   CRIME_OVERLAY, // CRMAP
   POLLUTE_OVERLAY, // PLMAP
   TRAFFIC_OVERLAY, // TDMAP
   POWER_OVERLAY, // PRMAP
   FIRE_OVERLAY, // FIMAP
   POLICE_OVERLAY, // POMAP
+  DISTRICT_OVERLAY, // the districts that water and rails divide, modern mode only
   FILTER_OVERLAY // the dynamic zone filter of the Unix version
 }

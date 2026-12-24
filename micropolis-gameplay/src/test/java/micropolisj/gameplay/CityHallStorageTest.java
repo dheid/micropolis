@@ -27,7 +27,7 @@ class CityHallStorageTest {
 
   /** The land value beside the hall, far from the center, after the next land scan. */
   private int scannedValue() {
-    parts.getScans().scanLand();
+    parts.getScans().scanLand(0);
     return parts.getScans().getLandValue(103, 68);
   }
 

@@ -52,6 +52,12 @@ class PlaytestSweepFailureTest {
         .isEqualTo(PlaytestRunner.FINDINGS);
   }
 
+  @Test
+  void endsWithAnErrorForAComparisonWithoutSeeds() {
+    assertThat(new SessionRun(folder).run(NO_CITY, "--compare", "second.jsonl"))
+        .isEqualTo(PlaytestRunner.INTERNAL_ERROR);
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {

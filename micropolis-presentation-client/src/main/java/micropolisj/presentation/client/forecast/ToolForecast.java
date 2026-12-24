@@ -2,18 +2,16 @@ package micropolisj.presentation.client.forecast;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import com.google.common.base.Throwables;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import java.util.stream.LongStream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.checkpoint.CityCheckpoint;
-import micropolisj.gameplay.tool.MicropolisTool;
 import micropolisj.gameplay.tool.ToolResult;
 
 /**
@@ -25,28 +23,41 @@ import micropolisj.gameplay.tool.ToolResult;
  * <p>The copies keep the settings of the city, disasters included.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
-public final class ToolForecast {
+public final class ToolForecast implements Forecaster {
   private static final int SEEDS = 5;
 
   /** Runs the pairs of copies, which share nothing, so they may run side by side. */
   private final Executor executor;
 
   /**
-   * Uses the tool with one click at the location and lets the copies live for the given weeks.
-   * Blocks until all copies are done, so do not call it on the UI thread, nor on a thread of the
-   * executor if that has only one, which would wait for itself.
+   * Repeats the placement and lets the copies live for the given weeks. A pair whose answer was
+   * cancelled stops with its next step, and one that has not begun does not begin.
    */
-  public ForecastOutcome forecast(
-      CityCheckpoint checkpoint, MicropolisTool tool, CityLocation location, int weeks) {
+  @Override
+  public CompletableFuture<ForecastOutcome> forecast(
+      CityCheckpoint checkpoint, Placement placement, int weeks) {
     checkArgument(weeks > 0, "weeks must be positive: %s", weeks);
+    CompletableFuture<ForecastOutcome> answer = new CompletableFuture<>();
     List<CompletableFuture<Trial>> trials =
         seedsFrom(checkpoint.randomSeed())
             .mapToObj(seed -> withSeed(checkpoint, seed))
             .map(seeded ->
-                CompletableFuture.supplyAsync(() -> trial(seeded, tool, location, weeks), executor))
+                CompletableFuture.supplyAsync(
+                    () -> trial(seeded, placement, weeks, answer::isCancelled), executor))
             .toList();
-    // in the order of the seeds, whichever pair is done first
-    return ForecastOutcome.from(trials.stream().map(ToolForecast::await).toList());
+    CompletionStage<ForecastOutcome> all =
+        CompletableFuture.allOf(trials.toArray(CompletableFuture<?>[]::new))
+            // in the order of the seeds, whichever pair is done first
+            .thenApply(done ->
+                ForecastOutcome.from(trials.stream().map(CompletableFuture::join).toList()));
+    all.whenComplete((outcome, failure) -> {
+      if (failure == null) {
+        answer.complete(outcome);
+      } else {
+        answer.completeExceptionally(failure);
+      }
+    });
+    return answer;
   }
 
   /** The seed of the checkpoint and further ones that follow from it. */
@@ -60,28 +71,19 @@ public final class ToolForecast {
   }
 
   private static Trial trial(
-      CityCheckpoint checkpoint, MicropolisTool tool, CityLocation location, int weeks) {
+      CityCheckpoint checkpoint, Placement placement, int weeks, BooleanSupplier abandoned) {
+    if (abandoned.getAsBoolean()) {
+      return Trial.ABANDONED;
+    }
     CityCopy changed = new CityCopy(checkpoint);
-    ToolResult result = changed.use(tool, location);
+    ToolResult result = changed.use(placement);
     if (result != ToolResult.SUCCESS) {
       return new Trial(result, Reading.NOTHING);
     }
     CityCopy unchanged = new CityCopy(checkpoint);
-    changed.advance(weeks);
-    unchanged.advance(weeks);
-    return new Trial(result, changed.read(location).minus(unchanged.read(location)));
-  }
-
-  private static Trial await(CompletableFuture<Trial> trial) {
-    try {
-      return trial.join();
-    } catch (CompletionException e) {
-      // hand on the failure itself, not the wrapper of the future
-      Throwable cause = e.getCause();
-      if (cause != null) {
-        Throwables.throwIfUnchecked(cause);
-      }
-      throw e;
-    }
+    changed.advance(weeks, abandoned);
+    unchanged.advance(weeks, abandoned);
+    return new Trial(
+        result, changed.read(placement.start()).minus(unchanged.read(placement.start())));
   }
 }

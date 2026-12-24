@@ -9,11 +9,13 @@ import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.AtomicFile;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.text.LocalizedNumbers;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 public final class PhotoSaving {
   private final PhotoMode mode;
   private final PhotoSource source;
+  private final Supplier<PhotoCaption> captions;
   private final UserPrompts prompts;
   private final PictureFiles files;
   private final ResourceBundle strings;
@@ -38,6 +41,7 @@ public final class PhotoSaving {
   public static void connect(
       PhotoMode mode,
       PhotoSource source,
+      Supplier<PhotoCaption> captions,
       UserPrompts prompts,
       PictureFiles files,
       SimulationPause pause,
@@ -45,7 +49,7 @@ public final class PhotoSaving {
       Executor ui) {
     new PhotoPause(mode, pause);
     PhotoSaving saving =
-        new PhotoSaving(mode, source, prompts, files, GuiStrings.STRINGS, background, ui);
+        new PhotoSaving(mode, source, captions, prompts, files, GuiStrings.STRINGS, background, ui);
     mode.setSaver(saving::save);
   }
 
@@ -54,7 +58,7 @@ public final class PhotoSaving {
     if (mode.isSaving()) {
       return CompletableFuture.completedStage(null);
     }
-    PhotoFrame frame = mode.getChoices().frameOf(source);
+    PhotoFrame frame = captioned(mode.getChoices().frameOf(source));
     try {
       frame.requireAllowed();
     } catch (PhotoTooLargeException refused) {
@@ -64,6 +68,15 @@ public final class PhotoSaving {
     return files
         .choosePictureToSave()
         .thenCompose(chosen -> write(chosen.map(PhotoFileNames::withExtension), frame));
+  }
+
+  /** The frame with the band of the caption, if the player chose it, as the city is now. */
+  private PhotoFrame captioned(PhotoFrame frame) {
+    if (!mode.getChoices().isWithCaption()) {
+      return frame;
+    }
+    String line = captions.get().line(LocalizedNumbers.gameLocale());
+    return frame.with(new PhotoBand(line, source.bandHeight(line, frame)));
   }
 
   private CompletionStage<@Nullable Void> write(Optional<File> chosen, PhotoFrame frame) {

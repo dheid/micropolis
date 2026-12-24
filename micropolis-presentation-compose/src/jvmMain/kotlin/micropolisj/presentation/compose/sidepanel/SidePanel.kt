@@ -15,6 +15,8 @@ import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.notification.MessageLog
 import micropolisj.presentation.client.notification.NotificationBoard
 import micropolisj.presentation.client.notification.PlaceShower
+import micropolisj.presentation.client.scenario.ScenarioCardBoard
+import micropolisj.presentation.client.scenario.ScenarioCardDisplay
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -39,6 +41,9 @@ public class SidePanel(
   theme: InterfaceTheme,
   zoom: Float,
 ) : Appearance {
+  /** How the card of a running scenario is shown, which outlives the cities. */
+  public val scenarioCard: ScenarioCardDisplay = ScenarioCardDisplay()
+
   private val state = views.sidePanel
   private val shower = PlaceShower(views.miniMap)
   private var shown by mutableStateOf<ShownCity?>(null)
@@ -80,16 +85,17 @@ public class SidePanel(
   }
 
   /**
-   * Shows the evaluation, the chronicle and the chosen goals of another city; the views stop
-   * listening to the previous one.
+   * Shows the evaluation, the chronicle, the scenario card and the chosen goals of another city;
+   * the views stop listening to the previous one.
    */
   public fun setCity(
     model: EvaluationModel,
     events: CityEventSource,
     chronicle: Chronicle,
     goals: GoalBoard,
+    scenario: ScenarioCardBoard,
   ) {
-    shown = ShownCity(model, events, chronicle, goals)
+    shown = ShownCity(model, events, chronicle, goals, scenario)
   }
 
   /** Unfolds the evaluation, if it is folded. */
@@ -104,10 +110,14 @@ public class SidePanel(
   }
 }
 
-/** What the panel shows of the city: its evaluation and, below it, its goals and its chronicle. */
+/**
+ * What the panel shows of the city: its evaluation and, below it, the card of its scenario, its
+ * goals and its chronicle.
+ */
 internal class ShownCity(
   val model: EvaluationModel,
   val events: CityEventSource,
   val chronicle: Chronicle? = null,
   val goals: GoalBoard? = null,
+  val scenario: ScenarioCardBoard? = null,
 )

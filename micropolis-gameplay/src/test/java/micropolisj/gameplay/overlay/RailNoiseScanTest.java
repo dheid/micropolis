@@ -42,8 +42,8 @@ class RailNoiseScanTest {
   }
 
   private void scanTwice() {
-    scan.scan(crime);
-    scan.scan(crime);
+    scan.scan(crime, 0);
+    scan.scan(crime, 0);
   }
 
   @Test
@@ -55,10 +55,10 @@ class RailNoiseScanTest {
 
   @Test
   void aBusyLinePollutesMoreThanWithTheRuleOff() {
-    scan.scan(crime);
+    scan.scan(crime, 0);
     int with = scan.getPollution().valueAt(X, Y);
     city.getSettings().switchRule(CityRule.RAIL_NOISE, /* on= */ false);
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(with).isGreaterThan(scan.getPollution().valueAt(X, Y));
   }

@@ -46,7 +46,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>पार्क के औज़ार से सीधी रेखा खींचना</td><td>ड्रैग करते समय <kbd>Ctrl</kbd> दबाए रखें</td><td></td></tr>
       <tr><td>किसी भी औज़ार से ध्वस्त करना</td><td>क्लिक या ड्रैग करते समय <kbd>Shift</kbd> दबाए रखें; चुना हुआ औज़ार वही रहता है</td><td></td></tr>
       <tr><td>नक्शे पर नोट लिखें</td><td>चॉक से खींचें, या रेखाएँ हटाने के लिए इरेज़र से; <b>विकल्प → चॉक की परत</b> इन्हें छिपाता है</td><td><kbd>Enter</kbd> चॉक या इरेज़र रखता है, तीर कुंजियाँ खींचती हैं, <kbd>Enter</kbd> उठाता है</td></tr>
-      <tr><td><!-- TODO translate -->Take a picture of the city</td><td><b>View → Photo Mode</b> hides everything but the map; frame the view, choose the part of the map, the size (1, 2 or 4 times the classic tile size) and whether the chalk is in it, then press <b>Save Picture</b> for a PNG file with all effects that are switched on. The game stands still meanwhile</td><td>F12 starts the mode, Tab moves through the buttons, Esc leaves it</td></tr>
+      <tr><td><!-- TODO translate -->Take a picture of the city</td><td><b>View → Photo Mode</b> hides everything but the map; frame the view, choose the part of the map, the size (1, 2 or 4 times the classic tile size), whether the chalk is in it and whether it gets a <b>Caption</b>, then press <b>Save Picture</b> for a PNG file with all effects that are switched on. The game stands still meanwhile</td><td>F12 starts the mode, Tab moves through the buttons, Esc leaves it</td></tr>
       <tr><td>नक्शा खिसकाना</td><td>बीच के बटन से ड्रैग करें, या <kbd>Space</kbd> दबाए रखकर बाएँ बटन से ड्रैग करें</td><td>तीर कुंजियाँ (<kbd>Shift</kbd> पूरी स्क्रीन खिसकाता है)</td></tr>
       <tr><td>ज़ूम</td><td><kbd>Ctrl</kbd> और पहिया, पॉइंटर की जगह पर</td><td><kbd>+</kbd> और <kbd>-</kbd></td></tr>
       <tr><td>गति</td><td>स्थिति पट्टी के दाएँ सिरे पर गति के बटन</td><td><kbd>1</kbd> अति धीमी, <kbd>2</kbd> धीमी, <kbd>3</kbd> सामान्य, <kbd>4</kbd> तेज़, <kbd>5</kbd> अति तेज़</td></tr>
@@ -65,7 +65,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>स्थिति पट्टी</strong> नक्शे के ऊपर: माँग संकेतक, शहर का नाम, तारीख, धन और पिछले साल में उसका बदलाव, जनसंख्या, बजट के लिए पैसे का आइकन और गति के बटन। गति के बटनों के बाईं ओर तीन बटन नक्शे की रोशनी चुनते हैं: दिन के समय के अनुसार, दिन या रात। ये वही स्विच हैं जो <strong>सेटिंग्स</strong> में हैं; ये केवल आधुनिक मोड में काम करते हैं और संकरी विंडो में नहीं दिखते।</li>
     <li><strong>औज़ार</strong> बाईं ओर: हर औज़ार के लिए एक बटन, जिसकी कीमत टूलटिप में दिखती है।</li>
-    <li><strong>साइड पैनल</strong> दाईं ओर: संदेशों के ऊपर मिनी मैप और, एक रेखा से अलग, मूल्यांकन।</li>
+    <li><strong>साइड पैनल</strong> दाईं ओर: संदेशों के ऊपर मिनी मैप और, एक रेखा से अलग, मूल्यांकन। परिदृश्य के दौरान मूल्यांकन के बाद उसके लक्ष्य का कार्ड आता है।</li>
     <li><strong>ग्राफ़</strong> नक्शे के नीचे तह किए हुए।</li>
   </ul>
   <p>
@@ -187,7 +187,7 @@ const manual = (path) => manualPath(lang, path);
     <tbody>
       <tr><td>खेल</td><td>नया शहर, शहर खोलें, शहर सहेजें, इस नाम से सहेजें, ऑटोसेव से बहाल करें, हाल के शहर, नमूना शहर, परिदृश्य, सेटिंग्स और बाहर निकलें</td></tr>
       <tr><td>दृश्य</td><td>ज़ूम इन, ज़ूम आउट, चिकनी स्केलिंग, एनिमेशन, संदेश, सूचनाएँ और चॉक परत</td></tr>
-      <tr><td>विकल्प</td><td>उप-मेनू कठिनाई (आसान, मध्यम, कठिन), स्वतः बजट, स्वतः बुलडोज़, स्वतः घटनास्थल पर जाएँ, लक्ष्य (केवल आधुनिक मोड में), आपदाएँ (चालू या बंद), परिदृश्य लक्ष्य दिखाएँ, ध्वनि, संगीत, क्लासिक मोड में संगीत और राइट-क्लिक पर पाई मेनू</td></tr>
+      <tr><td>विकल्प</td><td>उप-मेनू कठिनाई (आसान, मध्यम, कठिन), स्वतः बजट, स्वतः बुलडोज़, स्वतः घटनास्थल पर जाएँ, लक्ष्य (केवल आधुनिक मोड में), बनाने से पहले पूर्वावलोकन (केवल आधुनिक मोड में: तब किसी इमारत के साथ क्लिक करने पर जगह के पास एक कार्ड खुलता है, जो बताता है कि एक वर्ष में आस-पास और शहर में क्या बदलेगा; “यहाँ बनाएँ” या Enter बनाता है, “बंद करें” या Esc नहीं), आपदाएँ (चालू या बंद), परिदृश्य लक्ष्य दिखाएँ, ध्वनि, संगीत, क्लासिक मोड में संगीत और राइट-क्लिक पर पाई मेनू</td></tr>
       <tr><td>संपादन</td><td>पूर्ववत करें और फिर से करें, सिर्फ़ तब जब सेटिंग्स में <em>पूर्ववत की अनुमति दें</em> चालू हो</td></tr>
       <tr><td>आपदाएँ</td><td>राक्षस, आग, बाढ़, मेल्टडाउन, बवंडर, भूकंप या विमान दुर्घटना खुद शुरू करें; खेल पहले पूछता है</td></tr>
       <tr><td>क्षेत्र, नक्शा परतें</td><td>मिनी मैप क्या दिखाता है</td></tr>

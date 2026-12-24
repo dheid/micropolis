@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -177,7 +178,8 @@ internal fun sceneOf(
   glitterLevel: Float = 0f,
   glitterMillis: Int = 0,
   cloudShadows: Boolean = false,
-  cloudMillis: Int = 0,
+  cloudShift: Offset = Offset.Zero,
+  treeLean: Int = 0,
   calmZoomOut: Boolean = false,
   blendedAnimations: Boolean = false,
   blendShare: Float = 0f,
@@ -232,7 +234,8 @@ internal fun sceneOf(
     glitterLevel = glitterLevel,
     glitterClock = { glitterMillis },
     cloudShadows = cloudShadows,
-    cloudClock = { cloudMillis },
+    cloudShiftOf = { cloudShift },
+    treeLeanOf = { treeLean },
     calmZoomOut = calmZoomOut,
     blendedAnimations = blendedAnimations,
     blendShareOf = { blendShare },

@@ -28,7 +28,7 @@ class MuseumStorageTest {
 
   /** The land value beside the museum after the next land scan. */
   private int scannedValue() {
-    parts.getScans().scanLand();
+    parts.getScans().scanLand(0);
     return parts.getScans().getLandValue(14, 10);
   }
 

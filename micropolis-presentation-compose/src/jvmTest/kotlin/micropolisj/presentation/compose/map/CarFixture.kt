@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.map
 
 import java.util.Random
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.OverlayView
@@ -60,5 +61,6 @@ private fun City.withTraffic(density: () -> Int): MapSource {
     ),
     source.sprites(),
     source.events(),
+    { WindDirection.EAST },
   )
 }

@@ -322,7 +322,7 @@ private fun DrawScope.drawCloudShadows(scene: MapScene) {
       scene.layer.columns,
       scene.layer.rows,
       scene.tileSize,
-      scene.cloudMillis,
+      scene.cloudShift,
       scene.shadowLevel,
     )
   }
@@ -342,7 +342,7 @@ private fun DrawScope.drawHighClouds(scene: MapScene) {
         scene.layer.columns,
         scene.layer.rows,
         scene.tileSize,
-        scene.cloudMillis,
+        scene.cloudShift,
         scene.shadowLevel,
         strength,
         scene.originX / tile,

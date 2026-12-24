@@ -33,7 +33,7 @@ class PollutionLandValueScanTest {
   void findsThePollutionOfAPowerPlant() {
     powerPlant();
 
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(scan.getPollution().valueAt(20, 20)).isPositive();
   }
@@ -42,14 +42,14 @@ class PollutionLandValueScanTest {
   void valuesBuiltLand() {
     powerPlant();
 
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(scan.getLandValue().valueAt(20, 20)).isPositive();
   }
 
   @Test
   void givesEmptyLandNoValue() {
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(scan.getLandValueAverage()).isZero();
   }
@@ -58,7 +58,7 @@ class PollutionLandValueScanTest {
   void pointsToTheWorstPollution() {
     powerPlant();
 
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(
             scan.getPollution()
@@ -70,10 +70,10 @@ class PollutionLandValueScanTest {
   @Test
   void repeatingTheScanGivesTheSamePollution() {
     powerPlant();
-    scan.scan(crime);
+    scan.scan(crime, 0);
     int first = scan.getPollution().valueAt(20, 20);
 
-    scan.scan(crime);
+    scan.scan(crime, 0);
 
     assertThat(scan.getPollution().valueAt(20, 20)).isEqualTo(first);
   }

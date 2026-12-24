@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -124,7 +125,7 @@ class LayeredMapPictureTest {
       glitterLevel = if (night) 0f else 1f,
       glitterMillis = MILLIS,
       cloudShadows = true,
-      cloudMillis = MILLIS,
+      cloudShift = Offset(6f, 0f),
       darkWindows = true,
       highClouds = true,
       flow = flowPicture(roads.tiles(), roads.overlays().trafficDensity()),

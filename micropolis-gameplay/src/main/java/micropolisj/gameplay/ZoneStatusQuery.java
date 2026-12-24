@@ -26,6 +26,7 @@ import micropolisj.gameplay.route.ZoneVisits;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.ZoneQuery;
+import micropolisj.gameplay.view.ZoneRatings;
 import micropolisj.gameplay.view.ZoneStrength;
 
 /** Answers the query tool: what stands on a tile, how its surroundings rate and why. */
@@ -104,22 +105,14 @@ final class ZoneStatusQuery implements ZoneQuery {
     ZoneStatus zs = new ZoneStatus();
     zs.setBuilding(descriptionOf(map.getTile(xpos, ypos)));
 
-    int z;
-    z = scans.getPopulationDensity(xpos, ypos) / 64 % 4;
-    zs.setPopDensity(z + 1);
-
-    z = scans.getLandValue(xpos, ypos);
-    z = z < 30 ? 4 : z < 80 ? 5 : z < 150 ? 6 : 7;
-    zs.setLandValue(z + 1);
+    zs.setPopDensity(ZoneRatings.ofPopulationDensity(scans.getPopulationDensity(xpos, ypos)));
+    zs.setLandValue(ZoneRatings.ofLandValue(scans.getLandValue(xpos, ypos)));
 
     CityOverlays overlays = scans.getViews();
-    z = overlays.crime().valueAt(xpos, ypos) / 64 % 4 + 8;
-    zs.setCrimeLevel(z + 1);
+    zs.setCrimeLevel(ZoneRatings.ofCrime(overlays.crime().valueAt(xpos, ypos)));
+    zs.setPollution(ZoneRatings.ofPollution(overlays.pollution().valueAt(xpos, ypos)));
 
-    z = Math.max(13, overlays.pollution().valueAt(xpos, ypos) / 64 % 4 + 12);
-    zs.setPollution(z + 1);
-
-    z = overlays.growthRate().valueAt(xpos, ypos);
+    int z = overlays.growthRate().valueAt(xpos, ypos);
     z = z < 0 ? 16 : z == 0 ? 17 : z <= 100 ? 18 : 19;
     zs.setGrowthRate(z + 1);
 

@@ -28,7 +28,7 @@ class CultureBuildingStorageTest {
 
   /** The land value between the buildings after the next land scan. */
   private int scannedValue() {
-    parts.getScans().scanLand();
+    parts.getScans().scanLand(0);
     return parts.getScans().getLandValue(14, 10);
   }
 

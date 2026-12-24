@@ -122,6 +122,11 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1291](https://github.com/dheid/micropolis/issues/1291)): when the funds are above 0 but below the loss of the last
     tax year, the advisor says so in week 52 of its cycle and names taxes, department funding and roads and rails as
     levers. The notice opens when the warning first appears.
+  - A declining district is announced (modern mode, an aid and no rule,
+    [#1337](https://github.com/dheid/micropolis/issues/1337)): in the first week after the year turned, the advisor looks
+    for the largest group of blocks, joined by their edges, whose land value has fallen for three years in a row. From 8
+    blocks on it names the block nearest to the center of the group (`DeclineSurvey`), at most once a year. The notice
+    opens when the warning first appears.
   - The query explains failing trips (with cheapest routes, [#1277](https://github.com/dheid/micropolis/issues/1277)):
     a residential, commercial or industrial zone shows `NO_ROAD` when no road or rail touches it
     (`NO_ROAD_OR_STATION` where people walk to train stations and none with power is in reach either) and
@@ -183,6 +188,13 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     [#1314](https://github.com/dheid/micropolis/issues/1314)): where the fire coverage of a burning tile is above 100,
     a neighbor picked by the first draw catches fire only if a second draw of one in two agrees, so a fire station
     beside a fire stops a district from burning down. The second draw is made only then.
+  - The wind drives fires (`CityRule.WIND_SPREADS_FIRE`,
+    [#1330](https://github.com/dheid/micropolis/issues/1330)): of the eight draws of a neighbor, a burning tile ignites
+    the one downwind of the month's prevailing wind on two, the one upwind on none and the two sides on one as before. The
+    number of draws is the same as without the rule.
+  - The wind shows in the look of the modern mode ([#1332](https://github.com/dheid/micropolis/issues/1332)): the
+    clouds and their shadows drift where the wind of the month blows, and the crowns of the woods lean east or west with
+    it (they swing to both sides in a wind to the north or south), also with the two wind rules switched off.
   - A money shortage is shared (`CityRule.SHARED_SHORTAGE`, [#1320](https://github.com/dheid/micropolis/issues/1320)):
     when the funds and the tax income do not pay the whole budget, roads, fire department and police each get the same
     share of what they asked for (rounded down), instead of roads first, fire second and the police the rest, which
@@ -237,6 +249,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     between industry and housing then helps, as players expect. The average pollution counts every place that would be
     polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
     value.
+  - Pollution drifts with the wind (`CityRule.WIND_DRIFTS_POLLUTION`,
+    [#1329](https://github.com/dheid/micropolis/issues/1329)): after it has spread, the pollution moves one block (2 × 2
+    tiles) in the direction the prevailing wind of the month blows to, so that factories upwind of homes hurt them more
+    than factories downwind. What drifts over the edge of the map is lost. In the original there is no wind.
   - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
     [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
     natural features of its block, as a lawn does, so the land value around it rises like around a park. The tool still

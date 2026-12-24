@@ -14,3 +14,8 @@ the Micropolis Public Name License (MicropolisPublicNameLicense.md).
 
 The background music is decoded with JLayer (C) JavaZoom, http://www.javazoom.net, under the GNU Lesser
 General Public License, version 2.1.
+
+The weak points of the power network are found with JGraphT (C) Barak Naveh and contributors, https://jgrapht.org,
+under the GNU Lesser General Public License, version 2.1 or later, or the Eclipse Public License, version 2.0. It uses
+JHeaps (C) Dimitrios Michail, https://www.jheaps.org, under the Apache License, version 2.0, and Apfloat
+(C) Mikko Tommila, http://www.apfloat.org, under the MIT License.

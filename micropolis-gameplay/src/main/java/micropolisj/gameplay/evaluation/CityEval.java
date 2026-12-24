@@ -149,8 +149,8 @@ public final class CityEval implements EvaluationView, Checkpointed {
     scenario.countDownToJudgement(this::standing);
   }
 
-  /** The numbers the goal of a scenario is judged by. */
-  private CityStanding standing() {
+  /** The numbers the goal of a scenario is judged by, as they stand today. */
+  public CityStanding standing() {
     CityAverages averages = city.averages();
     return new CityStanding(
         cityClass, cityScore, averages.getTrafficAverage(), averages.getCrimeAverage());

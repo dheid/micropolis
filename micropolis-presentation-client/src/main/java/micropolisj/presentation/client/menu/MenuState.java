@@ -30,6 +30,7 @@ public final class MenuState {
   private boolean announcesScenario;
   private boolean smoothScaling;
   private boolean pieMenu;
+  private boolean toolPreview;
   private Set<DisplaySwitch> switchedOff = Set.of();
   private boolean undoOffered;
   private boolean secretsOffered;
@@ -73,6 +74,7 @@ public final class MenuState {
     smoothScaling = interpolation == InterpolationMode.BILINEAR;
     undoOffered = stored.undo();
     pieMenu = stored.pieMenu();
+    toolPreview = stored.toolPreview();
     switchedOff = stored.switchedOff();
     changed();
   }

@@ -6,6 +6,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import micropolisj.foundation.map.TileView;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.foundation.view.CityCenter;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.foundation.view.MapEventSource;
@@ -72,7 +73,8 @@ final class StagedCity implements TileView {
           public void unsubscribe(MapListener listener) {
             // nobody was subscribed
           }
-        });
+        },
+        () -> WindDirection.EAST);
   }
 
   @Override

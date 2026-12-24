@@ -313,15 +313,16 @@ internal const val XBR_LV2 =
  * sides of a border blend over `softBlend` pixels; the middle of a tile and everything that is not
  * natural stay as they are. With `sway` 1 the pixels of woods (blue byte 3) shift sideways by up to
  * `swayShift` sixteenths of a tile, the most in the middle of its height, in a wave `swayWave`
- * tiles long moved by `waterPhase`. With `blend` above 0 the tiles of the loops that flow (smoke,
- * fire) are mixed, by that part, with the image that follows them in `loops`. `scale` is the size
- * of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in pixels of the
- * tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of `MapScaling`,
- * with the four neighbors mixed here, because a neighbor on the edge of a tile lies elsewhere in
- * the atlas) and 0 for the nearest pixel. With `smooth` 1 the tiles that `upscale` marks (alpha,
- * one pixel per tile) are redrawn with smooth edges by the xBR upscaler ([XBR_LV2]), the others by
- * sharp bilinear. The text lies in `commonMain` because every front end shares it; it uses nothing
- * of the desktop.
+ * tiles long moved by `waterPhase`; `swayLean` is 1 in a wind to the east, which the crowns then
+ * lean to, -1 in a wind to the west and else 0. With `blend` above 0 the tiles of the loops that
+ * flow (smoke, fire) are mixed, by that part, with the image that follows them in `loops`. `scale`
+ * is the size of a pixel of the tile pictures in screen pixels, `mapSize` the size of the map in
+ * pixels of the tile pictures, and `sharp` is 1 for smooth scaling (the "sharp bilinear" formula of
+ * `MapScaling`, with the four neighbors mixed here, because a neighbor on the edge of a tile lies
+ * elsewhere in the atlas) and 0 for the nearest pixel. With `smooth` 1 the tiles that `upscale`
+ * marks (alpha, one pixel per tile) are redrawn with smooth edges by the xBR upscaler ([XBR_LV2]),
+ * the others by sharp bilinear. The text lies in `commonMain` because every front end shares it; it
+ * uses nothing of the desktop.
  */
 internal const val TILE_MAP_SHADER =
   DRAWN_GROUND +
@@ -335,6 +336,7 @@ internal const val TILE_MAP_SHADER =
   uniform float flood;
   uniform float sway;
   uniform float swayShift;
+  uniform float swayLean;
   uniform float swayWave;
   uniform float surf;
   uniform float surfWidth;
@@ -405,7 +407,10 @@ internal const val TILE_MAP_SHADER =
     float height = (p.y - tile.y * tileSize) / (tileSize - 1.0);
     float crown = 4.0 * height * (1.0 - height);
     float wave = sin(waterPhase + dot(p / tileSize, float2(1.0, 0.5)) * 6.2831853 / swayWave);
-    float x = p.x + wave * swayShift * (tileSize / 16.0) * crown;
+    // a sample from the left moves the picture to the right: with a lean the crowns swing between
+    // upright and fully bent downwind, without one to both sides
+    float bend = wave * (1.0 - 0.5 * abs(swayLean)) - 0.5 * swayLean;
+    float x = p.x + bend * swayShift * (tileSize / 16.0) * crown;
     float left = floor(x);
     return mix(
       treePixel(float2(left, p.y), tile), treePixel(float2(left + 1.0, p.y), tile), half(x - left));

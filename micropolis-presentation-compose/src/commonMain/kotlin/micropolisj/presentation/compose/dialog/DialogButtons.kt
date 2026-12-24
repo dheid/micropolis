@@ -166,7 +166,7 @@ private fun Footer(
  * outline in the error color.
  */
 @Composable
-private fun SecondaryButton(action: DialogAction) {
+internal fun SecondaryButton(action: DialogAction) {
   val error = MaterialTheme.colorScheme.error
   val card = MaterialTheme.colorScheme.surfaceContainerLowest
   OutlinedButton(

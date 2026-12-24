@@ -9,6 +9,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.minimap.MiniMapModel;
+import micropolisj.presentation.client.scenario.ScenarioCardDisplay;
 import micropolisj.presentation.client.setting.DisplaySwitch;
 import micropolisj.presentation.client.setting.GameOptions;
 import org.junit.jupiter.api.Test;
@@ -20,8 +21,9 @@ class ShownSwitchesTest {
           new City(new Random(1)).getMapSource(), rule -> false, () -> GameMode.CLASSIC);
   private final MiniMapModel miniMap =
       new MiniMapModel(new City(new Random(1)).getMapSource(), new StillViewport());
+  private final ScenarioCardDisplay scenarioCard = new ScenarioCardDisplay();
   private final ShownSwitches switches =
-      new ShownSwitches(new TileAnimation(), messages, notices, miniMap);
+      new ShownSwitches(new TileAnimation(), messages, notices, miniMap, scenarioCard);
 
   private void switchOff(DisplaySwitch part) {
     switches.show(GameOptions.defaults().withSwitchedOff(Set.of(part)));
@@ -34,6 +36,13 @@ class ShownSwitchesTest {
     switches.show(GameOptions.defaults().withMiniMapVehicles(true));
 
     assertThat(miniMap.isShowingVehicles()).isTrue();
+  }
+
+  @Test
+  void showsTheCardOfTheScenarioInTheClassicModeWhenTheGoalIsAskedFor() {
+    switches.show(GameOptions.defaults().withAnnounceScenario(true));
+
+    assertThat(scenarioCard.isShownInClassic()).isTrue();
   }
 
   @Test

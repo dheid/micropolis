@@ -591,7 +591,8 @@ For every interface that programs or models talk to (maintainer requirement):
 - **Faithfulness**: behavior of the classic game is the default; gameplay changes belong to the modern mode (6.9).
 - **Balancing values** live in named constants or data files, never scattered literals; one that a mod may change is a
   `Tunable`, read through the `Tuning` of the city ([docs/MODS.md](docs/MODS.md#the-balancing-values)).
-  Changes to them need a rationale (and ideally a headless simulation run showing the effect).
+  Changes to them need a rationale (and ideally a
+  [comparison of two scripts](docs/PLAYTESTING.md#comparing-two-scripts) showing the effect).
 - **Tool actions** follow the existing preview/apply pattern (`ToolStroke` → `ToolPreview` →
   `ToolEffect`): compute effects without side effects, show cost/preview, then apply atomically.
   Never partially apply an action that the player cannot afford.

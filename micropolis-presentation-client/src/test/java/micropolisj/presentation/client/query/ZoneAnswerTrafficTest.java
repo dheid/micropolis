@@ -40,7 +40,7 @@ class ZoneAnswerTrafficTest {
   void writesTheTrafficInWords(int traffic, String words) {
     assertThat(answer(traffic).levels())
         .last()
-        .isEqualTo(new ZoneLevel("Traffic", words, traffic, /* worseWhenHigher= */ true));
+        .isEqualTo(new ZoneLevel(ZoneMeasure.TRAFFIC, "Traffic", words, traffic));
   }
 
   @Test

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
 import kotlinx.coroutines.channels.Channel
+import micropolisj.foundation.map.CityLocation
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.map.TileFrames
 import micropolisj.foundation.view.MapListener
@@ -35,7 +36,10 @@ import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.maplook.effect.MiniMapWater
 import micropolisj.presentation.client.minimap.FrameGlide
 import micropolisj.presentation.client.minimap.MiniMapScene
+import micropolisj.presentation.client.minimap.MiniMapSections
+import micropolisj.presentation.client.minimap.MiniMapShade
 import micropolisj.presentation.client.minimap.ViewFrame
+import micropolisj.presentation.client.minimap.YearStartOverlays
 import micropolisj.presentation.compose.effect.rememberLoopClock
 import micropolisj.presentation.compose.map.LocalGpuRendering
 
@@ -54,6 +58,12 @@ private val FOLLOWING_OVERLAYS =
  * alone; the overlay sections are drawn over it slightly transparent, as hard squares or, with
  * [smoothOverlay], blended into each other. The tiles come from the [graphics] set.
  *
+ * The maps of change compare with [yearStart]; their falls are crossed by diagonal lines. The map
+ * of the districts shows the [districts] shades, always as hard squares, so that the borders stay
+ * sharp.
+ *
+ * The [weakPoints] of a network are crossed out, on top of everything.
+ *
  * With a [look] and a GPU a shader draws the picture sharply at every scale, lit by the look on the
  * map of the zones (the overlays keep their colors), with shimmering water and a glowing frame that
  * glides to its new place; all of it stands still while the look does not move.
@@ -68,6 +78,11 @@ internal fun MiniMapPicture(
   graphics: GraphicsSet = GraphicsSet.classic(),
   smoothOverlay: Boolean = false,
   look: MiniMapLook? = null,
+  yearStart: YearStartOverlays = YearStartOverlays(),
+  // a parameter of its own, so that the picture follows when the start of the year becomes known
+  yearKnown: Boolean = yearStart.isKnown,
+  districts: List<MiniMapShade> = emptyList(),
+  weakPoints: List<CityLocation> = emptyList(),
 ) {
   // the look needs a GPU; without one the picture stays as it was
   val shaded = look != null && LocalGpuRendering.current
@@ -87,7 +102,13 @@ internal fun MiniMapPicture(
     )
   val shading = remember { MiniMapShading() }
   val shownFrame by rememberGlidingFrame(frame, shaded && look.isMoving())
-  var shades by remember(map, state) { mutableStateOf(MiniMapScene.shades(city, state)) }
+  val sections = remember(yearStart) { MiniMapSections(yearStart) }
+  // the districts are computed by the model, which keeps them until the next month
+  val shadesNow = {
+    if (state == MapState.DISTRICT_OVERLAY) districts else sections.shades(city, state)
+  }
+  var shades by remember(map, state, yearKnown, districts) { mutableStateOf(shadesNow()) }
+  val lines = remember(shades) { hatchLines(shades) }
   val overlay = remember(shades) { overlayPicture(shades) }
   val section = shades.firstOrNull()?.size() ?: 1
   // read by the canvas, so that it draws again when the bitmap changed
@@ -109,7 +130,7 @@ internal fun MiniMapPicture(
     }
   }
 
-  DisposableEffect(map, state) {
+  DisposableEffect(map, state, yearKnown, districts) {
     val listener =
       object : MapListener {
         override fun tileChanged(xpos: Int, ypos: Int) {
@@ -128,7 +149,7 @@ internal fun MiniMapPicture(
           if (state in FOLLOWING_OVERLAYS) {
             map.draw(state)
           }
-          shades = MiniMapScene.shades(city, state)
+          shades = shadesNow()
           version++
         }
 
@@ -136,7 +157,7 @@ internal fun MiniMapPicture(
           hasWater = MiniMapWater.isIn(city.tiles())
           tiles.restartAll()
           map.draw(state)
-          shades = MiniMapScene.shades(city, state)
+          shades = shadesNow()
           version++
         }
 
@@ -174,10 +195,16 @@ internal fun MiniMapPicture(
           ),
         alpha = OVERLAY_OPACITY,
         // high samples bicubically, so the sections blend into each other
-        filterQuality = if (smoothOverlay) FilterQuality.High else FilterQuality.None,
+        filterQuality =
+          if (smoothOverlay && state != MapState.DISTRICT_OVERLAY) FilterQuality.High
+          else FilterQuality.None,
       )
     }
+    hatch(lines, scale)
     shownFrame?.let { outline(it, scale, glow = shaded) }
+    for (place in weakPoints) {
+      weakPointCross(Offset((place.x + 0.5f) * TILE * scale, (place.y + 0.5f) * TILE * scale))
+    }
   }
 }
 

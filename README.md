@@ -158,7 +158,7 @@ secrets; once you have found one, the Help menu counts how many are still hidden
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
-tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation, the goals you chose (in the modern mode) and the chronicle on cards, one below the other, and
+tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation, the goal of a running scenario or the goals you chose (in the modern mode) and the chronicle on cards, one below the other, and
 scrolls as a whole when the window is too low for them. A notification appears as a card over the top right corner of the map
 until it is closed; its **Show** button leads to the place or the overlay it is about, as does a click or Enter on a message with a pin. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
@@ -203,7 +203,7 @@ it is.
 **Scenarios…** in the Game menu and in the start window starts one of eight scenarios, seven of the original plus Berlin: a city in
 trouble, often a disaster on its way, and a deadline by which you have to have solved the problem. At the deadline the
 city is judged by the rule of the original and you win or are voted out of office; a scenario can be saved and
-continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal.
+continued like any other city. The original announces nothing when a scenario starts (the briefing is in the list); switch on **Show Scenario Goal** in the Options menu to have the message pane name the scenario and its goal. A card in the side panel shows the goal, the value of today against the target and the time left until the verdict: in the modern mode always, in the classic mode only while **Show Scenario Goal** is on.
 
 |     Scenario      | Year |                   Problem                    | Deadline |
 |-------------------|------|----------------------------------------------|----------|
@@ -219,7 +219,7 @@ continued like any other city. The original announces nothing when a scenario st
 The Hamburg scenario of 1944, the eighth of the original, is deliberately left out.
 
 The usual shortcuts work: Ctrl+N, Ctrl+O and Ctrl+S for a new city, loading and saving, Ctrl+Shift+S to save under
-another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+Shift+F9 for the music, Ctrl+Shift+F8 for the music in the classic mode, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
+another name, Ctrl+, for the settings, F1 for the manual on the website (also in the Help menu) and Ctrl+Q to quit. Every other menu item shows its shortcut beside it, mostly Ctrl+Shift and a letter. The View menu shows the maps of the small map (Alt+1 to Alt+5 the zones, Alt+Shift+1 to Alt+Shift+0 the overlays, and in the modern mode Alt+Shift+V for the change of the land value, Alt+Shift+I for the change of the crime rate, Alt+Shift+P for the change of the pollution and Alt+Shift+D for the districts), opens the budget (Ctrl+B) and shows or folds the evaluation (Ctrl+E), the graphs (Ctrl+G), the tools (Ctrl+Shift+T) and the side panel (Ctrl+Shift+Y). Elsewhere, for example Ctrl+Shift+B for Auto Budget, Ctrl+Shift+M for the sound, Ctrl+Shift+F9 for the music, Ctrl+Shift+F8 for the music in the classic mode, Ctrl+1 to Ctrl+0 for the recent cities, Ctrl+Shift+1 to 3 for the difficulty and Ctrl+Shift+F1 to F7 for the disasters (each still asks first). The speed buttons at the right end of the status bar change the pace with one click;
 the button of the speed in effect stays pressed. The digits choose the speed too, on the number pad as well: 1 Super Slow, 2 Slow, 3 Normal,
 4 Fast and 5 Super Fast; 0, the Pause key or the pause button pauses and resumes the game. While its window
 is minimized, another application is in front or the screen is locked, the game waits with the pause button pressed (on
@@ -237,9 +237,29 @@ missing to the next class, for example "To Metropolis: 4,200 more", with a thin 
 The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
 it out.
 
+In the modern mode the status bar shows an arrow beside the date for the way the wind blows, while the rule that lets the
+wind carry pollution or the one that lets it spread fire is on. A wide window says it in words too, for example "Wind to
+the East"; otherwise the tooltip of the arrow and screen readers do.
+
 Three segments left of the speeds in the status bar choose the light of the map: the light of the time of day, always day
 or always night. They are the same switches as in **Settings → Modern Mode Effects**, work only in the modern mode and
 are left out in a narrow window.
+
+In the modern mode the overlay **Land Value Change** of the mini map shows where the land value rose (blue) and where
+it fell (orange with diagonal lines) since the start of the year, in a stronger color for a larger change. The maps
+**Crime Change** and **Pollution Change** show the same for the crime rate and the pollution, with the colors the
+other way round: where they fell is blue, and where they rose is orange with diagonal lines, because a rise is bad
+there. The game does not save the start of the year, so after a city is started or loaded the maps are known from the
+next new year on.
+
+In the modern mode the overlays **Power Grid** and **Traffic Density** of the mini map put a white cross in a dark
+outline on the up to twenty power lines and roads whose loss would cut the most zones off from the power plants or from
+the rest of the roads, so that you can lay a second line or road in time. Only those that cut off three or more zones
+count. The crosses follow what you build at most once a month of the city, so they stand still while the game is paused.
+
+The map **Districts** of the modern mode shows the areas that water and rail lines divide the city into, each in a shade
+of its own with a dark border. It follows what you build at most once a month of the city, so it stands still while the
+game is paused.
 
 **Settings → Display → Vehicles on the Mini Map** (on by default) marks trains,
 ships, airplanes, helicopters, the monster and tornadoes on the mini map, each with a shape of its own; disasters are
@@ -260,8 +280,9 @@ chalk without losing it. It is not saved: a new or loaded city starts without an
 **View → Photo Mode** (F12) hides the menus, tool bar and panels and keeps the map and a small bar. Frame the view
 with the mouse wheel, the scroll bars or the arrow keys, choose the current view or the whole map, a size of 1, 2 or 4
 times the classic tile size and whether the chalk is in the picture, and press **Save Picture** for a PNG file with all
-effects that are switched on, without cursor and tool preview. The game stands still while the mode is on; Esc leaves
-it.
+effects that are switched on, without cursor and tool preview. With **Caption** the picture gets a band below the map
+that names the city, the year, the population and the city class, such as “Springfield · 1994 · 23,400 people · City”.
+The game stands still while the mode is on; Esc leaves it.
 
 On the first start the welcome dialog stands in front of a living city: Berlin in the modern look, dimmed, slowly
 drifting, with the map effects you switched on. It is a still picture with reduced motion, with the Battery Saver
@@ -301,13 +322,20 @@ switches the running city at once, and **Options → Game Mode → Rules…** op
 a full treasury and a comeback after a slump. A check applies at once, the card **Your Goals** in the side panel shows how far
 the city is, and a message tells once when a goal is reached. The city is judged once a year; the goals have no deadline and no
 reward, a goal you uncheck forgets its progress, and while a scenario runs the card stays away.
+**Options → Preview Before Building** (Alt+Shift+F), only in the modern mode and off at first, lets you try a spot before you
+pay: a click with a police or fire station, a park, a power plant or another building builds nothing, but forecasts what
+it would change within a year, while the city lives on. Zones, roads, rails, power lines, landmarks and the bulldozer build as
+usual. A card beside the place says that nothing is built yet and then shows what would change near the place and in the
+city, with a check mark for good and a warning triangle for bad news, and “No Clear Change” where it may be chance. **Build
+Here** (Enter) builds, **Close** (Esc) does not; the card of a query and this card close each other. The forecast ends when
+you choose another tool or load another city.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth
 overlays on the mini map, fireworks for a new city class, churning flood water, driving cars, varied ground, soft
-terrain borders, aircraft that grow with their height, chimney smoke (a still plume where it cannot move), swaying trees, turning blades of wind power plants, glints of the sun on the panels of solar power plants, stage lights over the open-air stage at night, light and sparks of fires, shimmering hot air above fires and power plants, the light
+terrain borders, aircraft that grow with their height, chimney smoke (a still plume where it cannot move), trees that sway and lean with the wind, turning blades of wind power plants, glints of the sun on the panels of solar power plants, stage lights over the open-air stage at night, light and sparks of fires, shimmering hot air above fires and power plants, the light
 of the time of day (following the clock of your computer), wakes and trails, street lamps at night, dark windows in buildings without power that blink on when the power arrives, lights mirrored in the water, birds with the flashes of
-the stadium, surf on the shores, shadows of clouds that drift over the map by day, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), a thin haze with a few clouds drifting past when you zoom far out, and smooth edges when you zoom in, where diagonals of roofs, roads and shores become lines instead of stairs. Most need a graphics card; the settings say which are drawn more simply or not at all without one. Two more belong to the classic graphics and show in the classic mode only: shadows of tall buildings and a soft contact shade at the foot of buildings and along the shores. What
+the stadium, surf on the shores, shadows of clouds that drift with the wind over the map by day, water that darkens away from the shore and glitters in the sun, dust with a small bounce where something is built or bulldozed, and debris around the tornado, rings and dust at the steps of the monster, a green pulsing glow on radioactive tiles, and a softly pulsing outline for the preview of a tool, with a hatching where nothing can be built, a zoomed-out map that is averaged instead of shimmering while you scroll, smoke, fire and the fountain that blend from picture to picture instead of jumping, and colors that turn a little more vivid and warm when the city thrives and paler and cooler in a crisis, with a soft vignette (changing slowly, never a flash), a thin haze with a few clouds drifting past when you zoom far out, and smooth edges when you zoom in, where diagonals of roofs, roads and shores become lines instead of stairs. Most need a graphics card; the settings say which are drawn more simply or not at all without one. Two more belong to the classic graphics and show in the classic mode only: shadows of tall buildings and a soft contact shade at the foot of buildings and along the shores. What
 moves stops with reduced motion, while the game is paused or minimized and when the game saves battery.
 Above the switches, **Effect Quality** chooses them all at once: **High** is every effect that is on at first,
 **Low** leaves out those that keep drawing frames of their own (the ones that move by themselves), **Off** none, and
@@ -399,10 +427,12 @@ you can connect another one before zones go dark.
 It warns as well when crime or pollution has grown by at least a quarter within a year and has reached half the level at
 which citizens leave, and says what to do, so that you have time to react.
 It also warns when your funds are smaller than the loss of last year, before the city goes broke.
+Once a year it names a district whose land value has fallen for three years in a row, with a button that shows it on the
+map, so that you can check crime, pollution and traffic there before the decline spreads.
 
-The query tool does the same for a place: below the levels, its card names the main causes (no power, no demand for that
+The query tool does the same for a place: below the levels, its card names the main causes beside a warning triangle (no power, no demand for that
 kind of zone, jammed roads, the factories, coal plant or roads that pollute, too few police, a remote location) and what
-to do about each. In the modern mode it also says what is good about a place for a home or shop (close to the center, water, trees or parks nearby). The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. **Explain Problems** in the settings switches these explanations off.
+to do about each. In the modern mode it also says, beside a check mark, what is good about a place for a home or shop (close to the center, water, trees or parks nearby). A small picture in its title shows the building or the place. In the modern mode the card of a tile in a district also shows, in a column beside the levels of the place, how dense the district is, what its land is worth and how much crime and pollution it has on average, in the same words, so that you can compare the place with its surroundings. The card stays while you only look around (moving the mouse, scrolling, zooming) and closes with your next action: using a tool on the map, choosing another tool, Escape or its ✕ button; a new query replaces it. A card that is higher than the map can be scrolled. **Explain Problems** in the settings switches these explanations off.
 
 **Allow Undo** in the settings adds the **Edit** menu: **Undo** (Ctrl+Z) takes back the last
 placement or bulldozing, restores its tiles and refunds what it cost; **Redo** (Ctrl+Y) applies it again if the city

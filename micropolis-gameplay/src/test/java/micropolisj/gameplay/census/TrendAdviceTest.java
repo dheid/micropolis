@@ -28,7 +28,7 @@ class TrendAdviceTest {
     events.subscribe(recorder);
     Advisor advisor =
         new Advisor(
-            new CityReadings(new Census(), new PowerTally(), history),
+            new CityReadings(new Census(), new PowerTally(), history, new CountGrid(0, 0)),
             new Demand(),
             new CityBudget(),
             events,

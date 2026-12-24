@@ -5,6 +5,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.map.TileView
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.presentation.client.minimap.MiniMapScene
 import org.assertj.core.api.Assertions.assertThat
@@ -35,7 +36,13 @@ class MiniMapStepTest {
 
   private fun city(): MapSource {
     val golden = goldenMap(events)
-    return MapSource(tiles, golden.overlays(), golden.sprites(), golden.events())
+    return MapSource(
+      tiles,
+      golden.overlays(),
+      golden.sprites(),
+      golden.events(),
+      { WindDirection.EAST },
+    )
   }
 
   // how often the tiles are read from the steps until the map was shown

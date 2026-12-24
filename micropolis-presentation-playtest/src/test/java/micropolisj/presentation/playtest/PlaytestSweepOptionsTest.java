@@ -8,6 +8,7 @@ import micropolisj.presentation.playtest.sweep.SeedRange;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PlaytestSweepOptionsTest {
 
@@ -25,6 +26,14 @@ class PlaytestSweepOptionsTest {
     assertThatThrownBy(() -> PlaytestOptions.parse("--seeds", seeds))
         .isInstanceOf(CommandException.class)
         .hasMessageContaining(why);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"--summary", "--compare=second.jsonl"})
+  void rejectsASummaryOrComparisonWithoutSeeds(String option) {
+    assertThatThrownBy(() -> PlaytestOptions.parse(option))
+        .isInstanceOf(CommandException.class)
+        .hasMessage("--summary and --compare need --seeds");
   }
 
   @ParameterizedTest

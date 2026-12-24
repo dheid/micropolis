@@ -54,7 +54,7 @@ class GreenPollutionAverageTest {
 
   private int averageWithTheRule(boolean rule) {
     city.getSettings().switchRule(CityRule.GREEN_FILTERS_POLLUTION, /* on= */ rule);
-    scan.scan(city.getMapSource().overlays().crime());
+    scan.scan(city.getMapSource().overlays().crime(), 0);
     return scan.getPollutionAverage();
   }
 

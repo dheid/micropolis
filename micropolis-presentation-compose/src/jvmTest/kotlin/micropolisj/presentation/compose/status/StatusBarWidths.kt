@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import java.util.Locale
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.presentation.client.status.LongestValues
 import micropolisj.presentation.compose.LocalGuiLocale
 import micropolisj.presentation.compose.MicropolisTheme
@@ -56,6 +57,7 @@ internal data class Bar(
   val progress: ProgressTexts? = null,
   val light: Boolean = false,
   val batterySaving: Boolean = false,
+  val wind: Boolean = false,
 )
 
 // one bar that changes its language, because each scene loads all fonts of the system again
@@ -84,9 +86,16 @@ internal fun widths(languages: List<String>, bar: Bar): List<Widths> {
                 "100,000",
                 "",
                 "",
-                statusSlots(LongestValues.ofDefaultLocale()),
+                statusSlots(LongestValues.ofDefaultLocale())
+                  .copy(winds = WindDirection.entries.map { guiText("status.wind.${it.name}") }),
                 batterySaving = if (bar.batterySaving) guiText("main.battery_saver") else "",
                 progress = bar.progress,
+                wind =
+                  if (bar.wind) {
+                    windTexts(WindDirection.EAST)
+                  } else {
+                    null
+                  },
               ),
               List(6) { SpeedChoice("speed $it", it, false) {} },
               demand = { Box(Modifier.size(DEMAND_WIDTH, DEMAND_HEIGHT).testTag("demand")) },

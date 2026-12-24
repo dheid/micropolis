@@ -71,6 +71,11 @@ public class ToolStroke {
     return false;
   }
 
+  /** Whether applying this stroke now would build: there is room for it and the city can pay. */
+  public boolean isApplicable() {
+    return new ToolEffect(target, getPreview()).isApplicable();
+  }
+
   public ToolResult apply() {
     ToolEffect eff = new ToolEffect(target);
     use(eff);

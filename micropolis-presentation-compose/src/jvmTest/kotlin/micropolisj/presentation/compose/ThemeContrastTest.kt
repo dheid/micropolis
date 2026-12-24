@@ -116,4 +116,18 @@ class ThemeContrastTest {
 
     assertThat(ratios).allSatisfy { assertThat(it).isGreaterThanOrEqualTo(3.0) }
   }
+
+  // the triangle and the check beside the remarks of a query (WCAG 2.2, 1.4.11)
+  @Test
+  fun iconsOfRemarksStandOutInEveryTheme() {
+    val ratios =
+      InterfaceTheme.entries.flatMap {
+        val scheme = micropolisColorScheme(it)
+        listOf(warningColor(it), scheme.tertiary).map { icon ->
+          contrastRatio(icon, scheme.background)
+        }
+      }
+
+    assertThat(ratios).allSatisfy { assertThat(it).isGreaterThanOrEqualTo(3.0) }
+  }
 }

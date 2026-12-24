@@ -344,6 +344,7 @@ internal fun DrawScope.drawTilesByShader(scene: MapScene) {
   builder.uniform("sway", if (scene.swayingTrees && !layer.isReducedMotion) 1f else 0f)
   builder.uniform("swayShift", TreeSway.MAX_SHIFT)
   builder.uniform("swayWave", TreeSway.WAVE_TILES.toFloat())
+  builder.uniform("swayLean", scene.treeLean.toFloat())
   builder.uniform("surf", if (scene.surf) 1f else 0f)
   builder.uniform("surfWidth", Surf.FOAM_WIDTH.toFloat())
   builder.uniform("surfMax", Surf.MAX_FOAM)

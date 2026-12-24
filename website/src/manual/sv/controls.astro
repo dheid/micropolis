@@ -46,7 +46,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Rita en rak linje med parkverktyget</td><td>Håll ned <kbd>Ctrl</kbd> medan du drar</td><td></td></tr>
       <tr><td>Schakta med vilket verktyg som helst</td><td>Håll ned <kbd>Shift</kbd> när du klickar eller drar; verktyget förblir valt</td><td></td></tr>
       <tr><td>Skriv anteckningar på kartan</td><td>Dra med kritan, eller med sudden för att ta bort streck; <b>Alternativ → Kritlager</b> döljer dem</td><td><kbd>Enter</kbd> sätter ner kritan eller sudden, piltangenterna ritar, <kbd>Enter</kbd> lyfter</td></tr>
-      <tr><td>Ta en bild av staden</td><td><b>Visa → Fotoläge</b> döljer allt utom kartan; ramla in vyn, välj del av kartan, storlek (1, 2 eller 4 gånger den klassiska rutstorleken) och om kritan ska vara med, och tryck sedan på <b>Spara bild</b> för en PNG-fil med alla påslagna effekter. Spelet står stilla under tiden</td><td>F12 startar läget, Tab går mellan knapparna, Esc lämnar det</td></tr>
+      <tr><td>Ta en bild av staden</td><td><b>Visa → Fotoläge</b> döljer allt utom kartan; ramla in vyn, välj del av kartan, storlek (1, 2 eller 4 gånger den klassiska rutstorleken), om kritan ska vara med och om den ska få en <b>Bildtext</b>, och tryck sedan på <b>Spara bild</b> för en PNG-fil med alla påslagna effekter. Spelet står stilla under tiden</td><td>F12 startar läget, Tab går mellan knapparna, Esc lämnar det</td></tr>
       <tr><td>Flytta kartan</td><td>Dra med mittenknappen, eller håll ned <kbd>Space</kbd> och dra med den vänstra</td><td>Piltangenterna (<kbd>Shift</kbd> flyttar en hel skärm)</td></tr>
       <tr><td>Zooma</td><td><kbd>Ctrl</kbd> och hjulet, vid pekaren</td><td><kbd>+</kbd> och <kbd>-</kbd></td></tr>
       <tr><td>Hastighet</td><td>Hastighetsknapparna längst till höger i statusfältet</td><td><kbd>1</kbd> Superlångsamt, <kbd>2</kbd> Långsamt, <kbd>3</kbd> Normal, <kbd>4</kbd> Snabbt, <kbd>5</kbd> Jättefort</td></tr>
@@ -65,7 +65,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>Statusfält</strong> ovanför kartan: efterfrågemätaren, stadens namn, datumet, kassan med dess förändring under det senaste året, befolkningen, pengaikonen för budgeten och hastighetsknapparna. Till vänster om hastighetsknapparna väljer tre knappar kartans ljus: ljus efter tid på dygnet, dag eller natt. Det är samma reglage som i <strong>inställningarna</strong>; de fungerar bara i det moderna läget och utelämnas i ett smalt fönster.</li>
     <li><strong>Verktyg</strong> till vänster: en knapp för varje verktyg, med priset i verktygstipset.</li>
-    <li><strong>Sidopanel</strong> till höger: minikartan ovanför meddelandena och, avskild med en linje, utvärderingen.</li>
+    <li><strong>Sidopanel</strong> till höger: minikartan ovanför meddelandena och, avskild med en linje, utvärderingen. Under ett scenario följer ett kort med dess mål efter utvärderingen.</li>
     <li><strong>Grafer</strong> hopfällda under kartan.</li>
   </ul>
   <p>
@@ -188,7 +188,7 @@ const manual = (path) => manualPath(lang, path);
     <tbody>
       <tr><td>Spel</td><td>Ny stad, Ladda stad, Spara stad, Spara stad som, Återställ automatisk sparning, Senaste städer, Exempelstäder, Scenarier, Inställningar och Avsluta</td></tr>
       <tr><td>Visa</td><td>Zooma in, Zooma ut, Mjuk skalning, Animation, Meddelanden, Notiser och Kritlager</td></tr>
-      <tr><td>Alternativ</td><td>Undermenyn Svårhetsgrad (Lätt, Medel, Svår), Autobudget, Autoschaktning, Gå automatiskt till händelser, Mål (bara i det moderna läget), Katastrofer (på eller av), Visa scenariots mål, Ljud, Musik, Musik i det klassiska läget och Cirkelmeny med högerklick</td></tr>
+      <tr><td>Alternativ</td><td>Undermenyn Svårhetsgrad (Lätt, Medel, Svår), Autobudget, Autoschaktning, Gå automatiskt till händelser, Mål (bara i det moderna läget), Förhandsvisa före bygget (bara i det moderna läget: ett klick med en byggnad öppnar då ett kort bredvid platsen med vad som skulle ändras på ett år, i närheten och i staden; ”Bygg här” eller Enter bygger, ”Stäng” eller Esc gör det inte), Katastrofer (på eller av), Visa scenariots mål, Ljud, Musik, Musik i det klassiska läget och Cirkelmeny med högerklick</td></tr>
       <tr><td>Redigera</td><td>Ångra och Gör om, bara om <em>Tillåt ångra</em> är påslaget i inställningarna</td></tr>
       <tr><td>Katastrofer</td><td>Starta själv ett monster, en eldsvåda, en översvämning, en härdsmälta, en tornado, en jordbävning eller en flygolycka; spelet frågar först</td></tr>
       <tr><td>Zoner, Datakartor</td><td>Vad minikartan visar</td></tr>

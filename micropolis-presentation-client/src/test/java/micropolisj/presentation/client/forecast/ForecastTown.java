@@ -52,12 +52,22 @@ class ForecastTown {
     return city.getStorage().getCheckpoints().capture();
   }
 
+  static Placement click(MicropolisTool tool, CityLocation location) {
+    return new Placement(
+        tool,
+        location.getX(),
+        location.getY(),
+        location.getX(),
+        location.getY(),
+        /* straight= */ false);
+  }
+
   static ForecastOutcome forecast(
       Executor executor,
       CityCheckpoint checkpoint,
       MicropolisTool tool,
       CityLocation location,
       int weeks) {
-    return new ToolForecast(executor).forecast(checkpoint, tool, location, weeks);
+    return new ToolForecast(executor).forecast(checkpoint, click(tool, location), weeks).join();
   }
 }

@@ -120,7 +120,8 @@ Front end (`micropolis-presentation-client` unless named):
 
 12. `ToolPaletteModel.TOOL_ROWS` (at most 3 tools in a row, the side panel is no wider), `ToolKeys.ORDER` (before the airport, which stays the last one), `ToolSoundFiles`, `ModernSlots.BUILDINGS` (the classic menu
     stays as it is; with more entries `PieLayout` widens the ring to the smallest radius at which none covers another). Palette, keys,
-    pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there.
+    pie menu and hold keys ask `ToolSelection.offers`, so nothing else gates the tool there. `PreviewedTools` says whether
+    **Preview Before Building** forecasts the tool; `PreviewedToolsTest` fails until it does.
 13. `GuiStrings*.properties`: `tool.<NAME>.name` and `.tip` in all locales, `.icon`, `.selected_icon`, `.flat_icon`,
     `.border` and `.bgcolor` in the English and French files; `StatusMessages*.properties`: `zone.<description>` in all
     locales.
@@ -223,6 +224,8 @@ Example: the pollution overlay.
    them free of allocation per tile (AGENTS.md section 7).
 2. **The enum value** in `MapState` (`micropolis-foundation`); the compiler then points to the `switch` expressions
    over it (today `MiniMapScene`, the menus in `MiniMapScreen` and `PictureFraming`; find them with `rg -w MapState`).
+   A map of the modern mode only gets an entry in `MapGroup` with the map that the classic mode shows instead, which
+   hides it in the menu, the drop-down of the small map and its shortcut.
 3. **Shading**: how a value becomes a color, in `MiniMapLevels` and `MiniMapScene` (`micropolis-presentation-client`); colors and contrast follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md#accessibility-rules); the legend and menu texts are
    `menu.overlays.<NAME>` and `.key` in `GuiStrings*.properties`.

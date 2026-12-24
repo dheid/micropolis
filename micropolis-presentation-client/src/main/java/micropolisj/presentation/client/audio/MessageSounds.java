@@ -81,6 +81,7 @@ public final class MessageSounds {
             MicropolisMessage.HIGH_UNEMPLOYMENT,
             MicropolisMessage.CRIME_RISING,
             MicropolisMessage.POLLUTION_RISING,
+            MicropolisMessage.LAND_VALUE_DECLINING,
             MicropolisMessage.ROADS_NEED_FUNDING,
             MicropolisMessage.FIRE_NEED_FUNDING,
             MicropolisMessage.POLICE_NEED_FUNDING,

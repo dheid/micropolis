@@ -15,15 +15,19 @@ import static micropolisj.foundation.map.TileConstants.isCombustible;
 import static micropolisj.foundation.map.TileConstants.isZoneCenter;
 
 import java.util.random.RandomGenerator;
+import micropolisj.foundation.timing.Wind;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.CityParts;
 import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.SimulationClock;
 import micropolisj.gameplay.Zones;
 import micropolisj.gameplay.disaster.Ruins;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.overlay.StationCoverage;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.sprite.SpriteSpawner;
+import org.jspecify.annotations.Nullable;
 
 /** A burning tile spreads to its neighbors and eventually burns out. */
 final class FireSpread {
@@ -37,6 +41,7 @@ final class FireSpread {
   private final Ruins ruins;
   private final SpriteSpawner spawner;
   private final CitySettings settings;
+  private final SimulationClock clock;
 
   FireSpread(CityParts parts) {
     map = parts.getMap();
@@ -46,6 +51,7 @@ final class FireSpread {
     ruins = new Ruins(parts.getSettings());
     spawner = parts.getSpawner();
     settings = parts.getSettings();
+    clock = parts.getClock();
   }
 
   void burn(int xpos, int ypos) {
@@ -68,11 +74,21 @@ final class FireSpread {
   }
 
   private void spreadToNeighbors(int xpos, int ypos, boolean contained) {
+    @Nullable WindDirection wind =
+        settings.has(CityRule.WIND_SPREADS_FIRE) ? Wind.blowingAt(clock.getCityTime()) : null;
     for (int dir = 0; dir < 4; dir++) {
-      if (random.nextInt(8) == 0 && (!contained || random.nextInt(2) == 0)) {
+      if (random.nextInt(8) < threshold(dir, wind) && (!contained || random.nextInt(2) == 0)) {
         ignite(xpos + DX[dir], ypos + DY[dir]);
       }
     }
+  }
+
+  /**
+   * How many of the eight draws let the fire jump in a direction: two downwind, none upwind, one to
+   * the sides and without a wind.
+   */
+  private static int threshold(int dir, @Nullable WindDirection wind) {
+    return wind == null ? 1 : 1 + DX[dir] * wind.dx() + DY[dir] * wind.dy();
   }
 
   private void ignite(int x, int y) {

@@ -1,8 +1,12 @@
 package micropolisj.presentation.playtest.scenario;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.SequenceInputStream;
 import java.util.List;
 import java.util.regex.Pattern;
 import micropolisj.presentation.playtest.command.Command;
@@ -41,6 +45,12 @@ public record Scenario(
       }
     }
     throw new CommandException("no such scenario: " + name);
+  }
+
+  /** The moves as input, followed by the commands. */
+  public InputStream before(InputStream commands) {
+    return new SequenceInputStream(
+        new ByteArrayInputStream(commandLines().getBytes(UTF_8)), commands);
   }
 
   /** The moves as input lines. */

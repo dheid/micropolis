@@ -65,7 +65,7 @@ class MapExcerptSpriteTest {
   private val shown = City(Random(SEED))
   private val tiles = shown.cityMap
   private val city =
-    shown.mapSource.let { MapSource(it.tiles(), it.overlays(), { sprites }, events) }
+    shown.mapSource.let { MapSource(it.tiles(), it.overlays(), { sprites }, events, it.wind()) }
 
   private fun <R> inScene(use: (ImageComposeScene) -> R): R {
     val scene =

@@ -80,7 +80,7 @@ class ComposeCityPainterTest {
     BufferedImage image = image(city(), request(PictureView.ZONE, new Tile(12, 13)));
 
     assertThat(new Dimension(image.getWidth(), image.getHeight()))
-        .isEqualTo(new Dimension(40 * 16, 18 * 16));
+        .isEqualTo(new Dimension(72 * 16, 36 * 16));
   }
 
   @ParameterizedTest

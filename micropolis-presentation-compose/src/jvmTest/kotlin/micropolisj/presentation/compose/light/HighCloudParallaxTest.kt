@@ -25,7 +25,7 @@ private const val HAZE_ALPHA = (ALL_BITS * Altitude.MAX_HAZE).toInt() + 2
 /** The layer over an empty picture, so that only its own alpha is seen. */
 class HighCloudParallaxTest {
   private fun alphas(originTiles: Int, pointer: Offset? = null): IntArray {
-    val sky = CloudSky(COLUMNS, ROWS, TILE, 0, 1f, 1f, originTiles.toFloat(), 0f, pointer)
+    val sky = CloudSky(COLUMNS, ROWS, TILE, Offset.Zero, 1f, 1f, originTiles.toFloat(), 0f, pointer)
     val image: BufferedImage =
       picture(WIDTH, HEIGHT) {
         scale(ZOOM, pivot = Offset.Zero) {

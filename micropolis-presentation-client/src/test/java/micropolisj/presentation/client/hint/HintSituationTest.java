@@ -55,6 +55,8 @@ class HintSituationTest {
 
   @Test
   void explainsHomesWhoseTripsReachNoDestination() {
+    // drifting smoke would change which homes grow and send trips within the two years
+    town.getCity().getSettings().switchRule(CityRule.WIND_DRIFTS_POLLUTION, /* on= */ false);
     town.readAllBut(Hint.NO_DESTINATION);
     buildHomes(town.getCity());
     buildPower(town.getCity());

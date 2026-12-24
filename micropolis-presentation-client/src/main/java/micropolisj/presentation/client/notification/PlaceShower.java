@@ -8,6 +8,7 @@ import static micropolisj.gameplay.event.MicropolisMessage.HEAVY_TRAFFIC_REPORT;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_CRIME;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_POLLUTION;
 import static micropolisj.gameplay.event.MicropolisMessage.HIGH_TRAFFIC;
+import static micropolisj.gameplay.event.MicropolisMessage.LAND_VALUE_DECLINING;
 import static micropolisj.gameplay.event.MicropolisMessage.POLLUTION_RISING;
 import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_CRIME;
 import static micropolisj.gameplay.event.MicropolisMessage.POPULATION_DROP_POLLUTION;
@@ -31,6 +32,7 @@ public final class PlaceShower {
           entry(HIGH_POLLUTION, MapState.POLLUTE_OVERLAY),
           entry(POLLUTION_RISING, MapState.POLLUTE_OVERLAY),
           entry(POPULATION_DROP_POLLUTION, MapState.POLLUTE_OVERLAY),
+          entry(LAND_VALUE_DECLINING, MapState.LANDVALUE_OVERLAY),
           entry(HIGH_CRIME, MapState.CRIME_OVERLAY),
           entry(CRIME_RISING, MapState.CRIME_OVERLAY),
           entry(POPULATION_DROP_CRIME, MapState.CRIME_OVERLAY),

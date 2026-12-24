@@ -41,8 +41,8 @@ class FountainLandValueScanTest {
     // the only other thing in it.
     parts.getMap().setTile(X + 1, Y + 1, HOUSE);
     parts.getMap().setTile(X, Y, tile);
-    scan.scan(crime);
-    scan.scan(crime);
+    scan.scan(crime, 0);
+    scan.scan(crime, 0);
     return scan.getLandValue().valueAt(X, Y);
   }
 

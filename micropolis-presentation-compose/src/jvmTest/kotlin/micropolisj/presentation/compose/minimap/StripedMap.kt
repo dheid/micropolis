@@ -2,6 +2,7 @@ package micropolisj.presentation.compose.minimap
 
 import micropolisj.foundation.map.TileConstants
 import micropolisj.foundation.map.TileView
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.CityCenter
 import micropolisj.foundation.view.CityOverlays
 import micropolisj.foundation.view.MapSource
@@ -76,5 +77,6 @@ internal fun stripedMap(
     overlays,
     { emptyArray<SpriteView>() },
     Listeners(),
+    { WindDirection.EAST },
   )
 }

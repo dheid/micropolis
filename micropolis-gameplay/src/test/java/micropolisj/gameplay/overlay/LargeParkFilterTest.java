@@ -41,7 +41,7 @@ class LargeParkFilterTest {
     fill(14, 20, belt);
     fill(20, 22, FIRE);
     fill(22, 28, belt);
-    scan.scan(city.getMapSource().overlays().crime());
+    scan.scan(city.getMapSource().overlays().crime(), 0);
     return scan.getPollutionAverage();
   }
 

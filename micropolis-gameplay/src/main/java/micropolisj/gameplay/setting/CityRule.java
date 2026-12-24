@@ -49,6 +49,9 @@ public enum CityRule {
   /** Woods and parks take pollution out of the air around them (#1302). */
   GREEN_FILTERS_POLLUTION(49),
 
+  /** The wind carries the pollution one block downwind (#1329). */
+  WIND_DRIFTS_POLLUTION(61),
+
   /** Police and fire stations protect what they reach along roads (#394). */
   ROAD_BOUND_COVERAGE(4),
 
@@ -126,6 +129,9 @@ public enum CityRule {
 
   /** Where the fire department covers a burning tile well, the fire jumps half as often (#1314). */
   FIRE_CONTAINMENT(20),
+
+  /** Fire jumps downwind twice as often and never upwind (#1330). */
+  WIND_SPREADS_FIRE(62),
 
   /** A money shortage is shared by roads, fire department and police in equal parts (#1320). */
   SHARED_SHORTAGE(21),

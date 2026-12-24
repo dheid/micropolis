@@ -2,6 +2,7 @@ package micropolisj.presentation.client.minimap;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import micropolisj.foundation.timing.WindDirection;
 import micropolisj.foundation.view.CityCenter;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.foundation.view.MapEventSource;
@@ -62,6 +63,11 @@ final class FixedMap {
             // nothing changes
           }
         };
-    return new MapSource(new FixedTiles(tile, powered), overlays, () -> new SpriteView[0], events);
+    return new MapSource(
+        new FixedTiles(tile, powered),
+        overlays,
+        () -> new SpriteView[0],
+        events,
+        () -> WindDirection.EAST);
   }
 }

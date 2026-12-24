@@ -40,6 +40,8 @@ class VisitGrowthTownTest {
     // Homes without a way to the shop would stop growing and leave the halves unequal for that
     // reason alone.
     city.getSettings().switchRule(CityRule.REACHABLE_DESTINATIONS, /* on= */ false);
+    // The wind would carry the smoke of the western industry towards its shop, not the eastern one.
+    city.getSettings().switchRule(CityRule.WIND_DRIFTS_POLLUTION, /* on= */ false);
     buildPower();
     buildRoads();
     buildHalf(-1);

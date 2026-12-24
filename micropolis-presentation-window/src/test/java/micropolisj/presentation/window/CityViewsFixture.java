@@ -1,5 +1,7 @@
 package micropolisj.presentation.window;
 
+import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.FakeScheduler;
 import micropolisj.gameplay.City;
@@ -30,6 +32,19 @@ final class CityViewsFixture {
 
   /** The views of a window of a player with the settings, showing {@code city}. */
   static CityViews viewsOf(City city, UserSettings settings) {
+    // a supplier of the city would keep it in memory, and nothing asks for a preview here
+    return viewsOf(
+        city,
+        settings,
+        () -> {
+          throw new IllegalStateException("no preview expected");
+        },
+        Runnable::run);
+  }
+
+  /** The same views, which forecast in the {@code played} city on {@code background}. */
+  static CityViews viewsOf(
+      City city, UserSettings settings, Supplier<City> played, Executor background) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
     NotificationBoard board =
@@ -49,7 +64,8 @@ final class CityViewsFixture {
             new StatusBarModel(),
             new TileAnimation(),
             tutorial,
-            Hints.watching(settings, board, messages, tutorial, CityViews.watched(city)));
+            Hints.watching(settings, board, messages, tutorial, CityViews.watched(city)),
+            CityViews.previews(played, settings, map, background, Runnable::run));
     views.show(city);
     return views;
   }

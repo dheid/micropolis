@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.map
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import micropolisj.foundation.map.CityLocation
@@ -50,10 +51,12 @@ internal val NO_MOVING_SMOKE: (Int, Int) -> Boolean = { _, _ -> false }
  * the trips of the queried zone as a line over everything but the chalk. The road tiles of [reach],
  * which a station tool in hand would protect, are marked with dots. Both marks are drawn in
  * [markColor]. Each zone of [roadlessZones] carries the sign of a missing road, under these marks.
- * With [stillPlumes] each smoking chimney gets a still plume, unless [movingSmoke] tells that its
- * moving smoke shows, which a picture drawn apart from the window has not. A [layer] that shows
- * towers gets their rotors, turned as far as [rotorMillis] after the start. With [roofedCars] the
- * [cars] have the roof of those painted on the roads of the modern mode.
+ * The clouds and their shadows lie [cloudShift] tiles from where they started, and the crowns of
+ * the trees lean to [treeLean] (`TreeSway.leanOf`). With [stillPlumes] each smoking chimney gets a
+ * still plume, unless [movingSmoke] tells that its moving smoke shows, which a picture drawn apart
+ * from the window has not. A [layer] that shows towers gets their rotors, turned as far as
+ * [rotorMillis] after the start. With [roofedCars] the [cars] have the roof of those painted on the
+ * roads of the modern mode.
  *
  * What the clocks, the tool and the chalk change is asked for when a pass uses it, so that a map
  * drawn in groups redraws a group only for what it shows (see [MapGroup]).
@@ -105,7 +108,7 @@ internal class MapScene(
   val glitterLevel: Float = 0f,
   private val glitterClock: () -> Int = { 0 },
   val cloudShadows: Boolean = false,
-  private val cloudClock: () -> Int = { 0 },
+  private val cloudShiftOf: () -> Offset = { Offset.Zero },
   val calmZoomOut: Boolean = false,
   val blendedAnimations: Boolean = false,
   private val blendShareOf: () -> Float = { 0f },
@@ -124,6 +127,7 @@ internal class MapScene(
   val stillPlumes: Boolean = false,
   val roofedCars: Boolean = false,
   val movingSmoke: () -> (Int, Int) -> Boolean = { NO_MOVING_SMOKE },
+  private val treeLeanOf: () -> Int = { 0 },
 ) {
   val sprites: Array<SpriteView> by lazy(LazyThreadSafetyMode.NONE, spriteSource)
 
@@ -157,8 +161,11 @@ internal class MapScene(
   val glitterMillis: Int
     get() = glitterClock()
 
-  val cloudMillis: Int
-    get() = cloudClock()
+  val cloudShift: Offset
+    get() = cloudShiftOf()
+
+  val treeLean: Int
+    get() = treeLeanOf()
 
   val blendShare: Float
     get() = blendShareOf()

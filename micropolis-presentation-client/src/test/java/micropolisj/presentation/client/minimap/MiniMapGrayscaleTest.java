@@ -51,6 +51,26 @@ class MiniMapGrayscaleTest {
   }
 
   @Test
+  void aLargerChangeIsDarkerInEachDirection() {
+    assertThat(
+            List.of(
+                stepsDown(MiniMapLevels.CHANGES.subList(0, 2)).getFirst(),
+                stepsDown(MiniMapLevels.CHANGES.subList(2, 4).reversed()).getFirst()))
+        // the falls run from dark to light, so their step down is below 1
+        .satisfiesExactly(
+            fall -> assertThat(fall).isLessThanOrEqualTo(1 / NEEDED_CONTRAST),
+            rise -> assertThat(rise).isLessThanOrEqualTo(1 / NEEDED_CONTRAST));
+  }
+
+  @Test
+  void theHatchStandsOutOnEveryFallingColor() {
+    assertThat(MiniMapLevels.CHANGES.subList(0, 2))
+        .allSatisfy(color ->
+            assertThat((luminance(color) + 0.05) / (luminance(0xff000000) + 0.05))
+                .isGreaterThanOrEqualTo(3));
+  }
+
+  @Test
   void poweredConductorAndUnpoweredDifferInLightness() {
     List<Integer> colors =
         List.of(

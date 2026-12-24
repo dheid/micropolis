@@ -9,6 +9,7 @@ import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.foundation.view.ZoneFilter;
+import micropolisj.gameplay.setting.GameMode;
 
 /**
  * The small map: the city it shows, the map state chosen, and the frame of the main map that a
@@ -21,10 +22,19 @@ public final class MiniMapModel {
   /** The main map, which the small map frames and moves. */
   @Getter private final MiniMapViewport viewport;
 
+  /** The overlays of the start of the year, for maps that show what rose and fell. */
+  @Getter private final YearStartOverlays yearStart = new YearStartOverlays();
+
+  /** What the shown map searches in the whole city, such as the districts. */
+  @Getter private final MiniMapSearches searches = new MiniMapSearches();
+
   private final List<Runnable> listeners = new ArrayList<>();
-  private final MapListener recentering = new CityRecentering(this::centerOnCityCenter);
+  private final MapListener recentering = new WholeMapListener(this::centerOnCityCenter);
   @Getter private MapSource city;
   @Getter private MapState state = MapState.ALL;
+
+  /** Which maps there are: the classic mode has fewer. */
+  @Getter private GameMode mode = GameMode.CLASSIC;
 
   /** What the zone filter map lets through; it is not saved. */
   @Getter private ZoneFilter filter = ZoneFilter.open();
@@ -36,13 +46,21 @@ public final class MiniMapModel {
     this.city = checkNotNull(city);
     this.viewport = checkNotNull(viewport);
     city.events().subscribe(recentering);
+    yearStart.setListener(this::changed);
+    searches.setListener(this::changed);
     viewport.subscribe(this::changed);
     centerOnCityCenter();
   }
 
-  /** The frame of the main map, in tiles. */
-  public ViewFrame frame() {
-    return viewport.frame();
+  /** Offers the maps of the mode from now on; a map that it lacks gives way to another. */
+  public void setMode(GameMode newMode) {
+    checkNotNull(newMode);
+    if (mode != newMode) {
+      mode = newMode;
+      state = MapGroup.offeredIn(state, newMode);
+      searches.follow(city, state, mode);
+      changed();
+    }
   }
 
   /** Shows another city and moves the view to its center. */
@@ -51,14 +69,16 @@ public final class MiniMapModel {
     city.events().unsubscribe(recentering);
     city = newCity;
     city.events().subscribe(recentering);
+    searches.follow(city, state, mode);
     centerOnCityCenter();
     changed();
   }
 
   public void select(MapState newState) {
-    checkNotNull(newState);
-    if (state != newState) {
-      state = newState;
+    MapState offered = MapGroup.offeredIn(checkNotNull(newState), mode);
+    if (state != offered) {
+      state = offered;
+      searches.follow(city, state, mode);
       changed();
     }
   }

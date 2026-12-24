@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 /** A city that was replaced by loading or starting another one must not stay in memory. */
 @NullMarked
 class CityViewsTest {
+  private static final int WEEKS_PER_YEAR = 48;
 
   private static ShownViews showFirstCity() {
     City city = new City(new Random(1));
@@ -60,6 +61,22 @@ class CityViewsTest {
     showAnotherCity(views);
 
     assertThat(views.messages().lines()).isEmpty();
+  }
+
+  @Test
+  void remembersTheStartOfTheYearForTheMiniMapOfTheShownCity() {
+    City city = new City(new Random(1));
+    CityViews views = viewsOf(city);
+
+    runIntoTheNextYear(city);
+
+    assertThat(views.miniMap().getYearStart().isKnown()).isTrue();
+  }
+
+  private static void runIntoTheNextYear(City city) {
+    while (city.getSimulation().time().getCityTime() <= WEEKS_PER_YEAR) {
+      city.getSimulation().step().animate();
+    }
   }
 
   @Test

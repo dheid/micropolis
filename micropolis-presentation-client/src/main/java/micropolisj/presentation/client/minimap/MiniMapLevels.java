@@ -23,6 +23,22 @@ final class MiniMapLevels {
   /** The colors of the rates of growth from falling to rising, as the legend shows them. */
   static final List<Integer> GROWTHS = List.of(VERY_MINUS, MINUS, PLUS, VERY_PLUS);
 
+  // worse is orange and better is blue, which color blind players tell apart too
+  private static final int MUCH_WORSE = 0xffd9660a; // dark orange
+  private static final int WORSE = 0xffffc27a; // pale orange
+  private static final int BETTER = 0xff8ab8ff; // pale blue
+  private static final int MUCH_BETTER = 0xff1746b8; // dark blue
+
+  // from the largest fall to the largest rise since the year turned
+  static final List<Integer> CHANGES = List.of(MUCH_WORSE, WORSE, BETTER, MUCH_BETTER);
+
+  // where a rise is bad, as crime and pollution: the falls are blue, the rises orange
+  static final List<Integer> CHANGES_RISE_BAD = List.of(MUCH_BETTER, BETTER, WORSE, MUCH_WORSE);
+
+  // changes of the year up to this size are noise, larger ones than the second are strong
+  private static final int LARGEST_UNSHOWN_CHANGE = 5;
+  private static final int LARGEST_WEAK_CHANGE = 24;
+
   // the values from which the next color is shown
   private static final int LOW_FROM = 50;
   private static final int MEDIUM_FROM = 100;
@@ -60,5 +76,16 @@ final class MiniMapLevels {
       return MINUS;
     }
     return NONE;
+  }
+
+  /** The color of a change since the year turned, positive if for the better, or {@link #NONE}. */
+  static int change(int improvement) {
+    if (Math.abs(improvement) <= LARGEST_UNSHOWN_CHANGE) {
+      return NONE;
+    }
+    if (improvement > 0) {
+      return improvement > LARGEST_WEAK_CHANGE ? MUCH_BETTER : BETTER;
+    }
+    return improvement < -LARGEST_WEAK_CHANGE ? MUCH_WORSE : WORSE;
   }
 }

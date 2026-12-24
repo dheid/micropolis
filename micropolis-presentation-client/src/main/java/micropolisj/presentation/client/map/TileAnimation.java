@@ -30,6 +30,7 @@ public final class TileAnimation {
         source.tiles(),
         source.overlays(),
         source.sprites(),
-        new GatedMapEvents(source.events(), () -> on, () -> interval));
+        new GatedMapEvents(source.events(), () -> on, () -> interval),
+        source.wind());
   }
 }

@@ -18,6 +18,39 @@ class MiniMapLegendTest {
   }
 
   @Test
+  void hatchesTheFallingHalfOfTheLegendOfChange() {
+    assertThat(MiniMapLegend.forMap(MapState.LANDVALUE_CHANGE_OVERLAY))
+        .contains(
+            new MiniMapLegend(
+                "legend.falling",
+                "legend.rising",
+                List.of(0xffd9660a, 0xffffc27a, 0xff8ab8ff, 0xff1746b8),
+                MiniMapHatching.FIRST_HALF));
+  }
+
+  @Test
+  void hatchesTheRisingHalfOfTheLegendOfCrimeChange() {
+    assertThat(MiniMapLegend.forMap(MapState.CRIME_CHANGE_OVERLAY))
+        .contains(
+            new MiniMapLegend(
+                "legend.falling",
+                "legend.rising",
+                List.of(0xff1746b8, 0xff8ab8ff, 0xffffc27a, 0xffd9660a),
+                MiniMapHatching.SECOND_HALF));
+  }
+
+  @Test
+  void hatchesTheRisingHalfOfTheLegendOfPollutionChange() {
+    assertThat(MiniMapLegend.forMap(MapState.POLLUTION_CHANGE_OVERLAY))
+        .contains(
+            new MiniMapLegend(
+                "legend.falling",
+                "legend.rising",
+                List.of(0xff1746b8, 0xff8ab8ff, 0xffffc27a, 0xffd9660a),
+                MiniMapHatching.SECOND_HALF));
+  }
+
+  @Test
   void namesTheEndsOfThePopulationDensity() {
     assertThat(MiniMapLegend.forMap(MapState.POPDEN_OVERLAY))
         .get()

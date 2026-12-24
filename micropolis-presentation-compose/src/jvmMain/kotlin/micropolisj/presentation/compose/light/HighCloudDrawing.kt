@@ -17,15 +17,15 @@ private val highCloudEffect: RuntimeEffect = RuntimeEffect.makeForShader(HIGH_CL
 
 /**
  * What the layer of haze and clouds needs to know: the map of [columns] by [rows] tiles [tileSize]
- * pixels large, the clouds drifted for [millis] milliseconds, the sun at [sunLevel] (0 to 1), the
- * [strength] of the layer for the zoom (0 to 1, `Altitude.strengthOf`), the scroll position
- * [originX], [originY] in tiles and the [pointer] in tiles, or null where there is none.
+ * pixels large, the clouds drifted by [shift] tiles, the sun at [sunLevel] (0 to 1), the [strength]
+ * of the layer for the zoom (0 to 1, `Altitude.strengthOf`), the scroll position [originX],
+ * [originY] in tiles and the [pointer] in tiles, or null where there is none.
  */
 internal class CloudSky(
   val columns: Int,
   val rows: Int,
   val tileSize: Int,
-  val millis: Int,
+  val shift: Offset,
   val sunLevel: Float,
   val strength: Float,
   val originX: Float,
@@ -44,8 +44,8 @@ internal fun DrawScope.drawHighClouds(sky: CloudSky) {
   val builder = RuntimeShaderBuilder(highCloudEffect)
   builder.uniform(
     "offset",
-    CloudDrift.offsetX(sky.millis) - Altitude.parallaxShiftTiles(sky.originX),
-    CloudDrift.offsetY(sky.millis) - Altitude.parallaxShiftTiles(sky.originY),
+    sky.shift.x - Altitude.parallaxShiftTiles(sky.originX),
+    sky.shift.y - Altitude.parallaxShiftTiles(sky.originY),
   )
   builder.uniform("cell", CloudDrift.CELL_TILES.toFloat())
   builder.uniform("cells", CloudDrift.CELLS_PER_PATTERN.toFloat())

@@ -1,10 +1,12 @@
 package micropolisj.presentation.compose.minimap
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
@@ -39,9 +43,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.jvm.optionals.getOrNull
 import micropolisj.foundation.map.MapState
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.minimap.MapGroup
 import micropolisj.presentation.client.minimap.MiniMapLegend
 import micropolisj.presentation.client.minimap.MiniMapModel
+import micropolisj.presentation.client.minimap.WeakPointMap
 import micropolisj.presentation.compose.choice.invertedChoiceGap
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.guiText
@@ -104,28 +110,72 @@ private fun MapGroups(chosen: MapState, choose: (MapState) -> Unit) {
   }
 }
 
-/** The map shown, as a chip that opens the maps of its group, and the legend of its colors. */
+/**
+ * The map shown, as a chip that opens the maps of its group that the [mode] offers, and the legend
+ * of its colors, below the chip for a map of change, whose legend is longer.
+ */
 @Composable
-internal fun MapChoice(chosen: MapState, choose: (MapState) -> Unit) {
+internal fun MapChoice(
+  chosen: MapState,
+  mode: GameMode,
+  yearKnown: Boolean,
+  choose: (MapState) -> Unit,
+) {
+  val legend = MiniMapLegend.forMap(chosen).getOrNull()
+  val weakKey = WeakPointMap.legendKey(chosen, mode).getOrNull()
+  val gap = Arrangement.spacedBy(MicropolisTheme.spacing.s)
+  if (legend != null && legend.comparesYears()) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
+      MapChip(chosen, mode, choose)
+      if (yearKnown) {
+        Legend(
+          legend,
+          if (chosen == MapState.LANDVALUE_CHANGE_OVERLAY) "legend_text.year_change"
+          else "legend_text.year_change_rise_bad",
+        )
+      } else {
+        LegendWord(guiText("legend.unknown_year"), maxLines = 2)
+      }
+    }
+  } else if (weakKey != null) {
+    // the scale of the map stays, the cross of its weak points is explained below it
+    Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
+      MapChip(chosen, mode, choose)
+      if (legend != null) Legend(legend, "legend_text.level")
+      WeakPointLegend(guiText(weakKey))
+    }
+  } else if (chosen == MapState.DISTRICT_OVERLAY) {
+    // districts are areas without an order, so there is no scale from low to high
+    Column(Modifier.fillMaxWidth(), verticalArrangement = gap) {
+      MapChip(chosen, mode, choose)
+      LegendWord(guiText("legend.districts"), maxLines = 3)
+    }
+  } else {
+    Row(Modifier.fillMaxWidth(), gap, Alignment.CenterVertically) {
+      Box(Modifier.weight(1f, fill = false)) { MapChip(chosen, mode, choose) }
+      if (legend != null) {
+        val change = chosen == MapState.GROWTHRATE_OVERLAY
+        Legend(legend, if (change) "legend_text.change" else "legend_text.level")
+      }
+    }
+  }
+}
+
+// the chip with the menu of the maps, which opens beside it
+@Composable
+private fun MapChip(chosen: MapState, mode: GameMode, choose: (MapState) -> Unit) {
   val group = MapGroup.groupOf(chosen)
   var open by remember { mutableStateOf(false) }
-  Row(
-    Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Box(Modifier.weight(1f, fill = false)) {
-      Chip(guiText("${group.key}.$chosen")) { open = true }
-      DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        for (state in group.states) {
-          ChoiceItem(guiText("${group.key}.$state"), state == chosen) {
-            choose(state)
-            open = false
-          }
+  Box {
+    Chip(guiText("${group.key}.$chosen")) { open = true }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+      for (state in group.getStates(mode)) {
+        ChoiceItem(guiText("${group.key}.$state"), state == chosen) {
+          choose(state)
+          open = false
         }
       }
     }
-    Legend(chosen)
   }
 }
 
@@ -170,27 +220,30 @@ private fun ChoiceItem(name: String, selected: Boolean, onClick: () -> Unit) {
 
 /**
  * The legend of the maps of values: the words for both ends with the colors of the levels between
- * them; the description names the colors for who cannot see them.
+ * them, the falls of a map of change hatched; the [description] names the colors for who cannot see
+ * them.
  */
 @Composable
-private fun Legend(state: MapState) {
-  val legend = MiniMapLegend.forMap(state).getOrNull() ?: return
-  val description =
-    guiText(if (state == MapState.GROWTHRATE_OVERLAY) "legend_text.change" else "legend_text.level")
+private fun Legend(legend: MiniMapLegend, description: String) {
+  val text = guiText(description)
   val scheme = MaterialTheme.colorScheme
   Row(
     Modifier.testTag("minimap.legend").semantics(mergeDescendants = true) {
-      contentDescription = description
+      contentDescription = text
     },
     horizontalArrangement = Arrangement.spacedBy(SWATCH_GAP),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     LegendWord(guiText(legend.startKey()))
     Spacer(Modifier.width(SWATCH_GAP))
-    for (color in legend.colors()) {
+    legend.colors().forEachIndexed { level, color ->
       Box(
         Modifier.size(SWATCH_WIDTH, SWATCH_HEIGHT)
           .background(Color(color), SWATCH_SHAPE)
+          .then(
+            if (legend.hatching().covers(level, legend.colors().size)) Modifier.hatched()
+            else Modifier
+          )
           .border(MicropolisTheme.sizes.divider, scheme.outlineVariant, SWATCH_SHAPE)
       )
     }
@@ -199,13 +252,36 @@ private fun Legend(state: MapState) {
   }
 }
 
+// the cross of the weak points and what it stands for
 @Composable
-private fun LegendWord(text: String) {
+private fun WeakPointLegend(text: String) {
+  Row(
+    Modifier.testTag("minimap.legend"),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Canvas(Modifier.size(WEAK_POINT_REACH * 2)) { weakPointCross(center) }
+    LegendWord(text, maxLines = 3)
+  }
+}
+
+// the diagonal lines of the falls, as on the map
+private fun Modifier.hatched(): Modifier =
+  clip(SWATCH_SHAPE).drawBehind {
+    var x = 0f
+    while (x < size.width) {
+      drawLine(Color.Black, Offset(x, size.height), Offset(x + size.height, 0f), 1.dp.toPx())
+      x += size.height / 2
+    }
+  }
+
+@Composable
+private fun LegendWord(text: String, maxLines: Int = 1) {
   Text(
     text,
     style = MicropolisTheme.type.caption,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-    maxLines = 1,
+    maxLines = maxLines,
   )
 }
 

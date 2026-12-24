@@ -46,7 +46,7 @@ const manual = (path) => manualPath(lang, path);
       <tr><td>Tracer une ligne droite avec l'outil parc</td><td>Maintenez <kbd>Ctrl</kbd> en faisant glisser</td><td></td></tr>
       <tr><td>Démolir avec n&apos;importe quel outil</td><td>Maintenez <kbd>Shift</kbd> en cliquant ou en faisant glisser ; l&apos;outil reste sélectionné</td><td></td></tr>
       <tr><td>Écrire des notes sur la carte</td><td>Faire glisser la craie, ou l’effaceur pour supprimer des traits ; <b>Affichage → Calque de craie</b> les masque</td><td><kbd>Enter</kbd> pose la craie ou l’effaceur, les flèches dessinent, <kbd>Enter</kbd> relève</td></tr>
-      <tr><td>Prendre une photo de la ville</td><td><b>Affichage → Mode photo</b> masque tout sauf la carte ; cadrez la vue, choisissez la partie de la carte, la taille (1, 2 ou 4 fois la taille classique des cases) et si la craie en fait partie, puis appuyez sur <b>Enregistrer l’image</b> pour obtenir un fichier PNG avec tous les effets activés. Le jeu s’arrête pendant ce temps</td><td>F12 lance le mode, Tab passe d’un bouton à l’autre, Échap le quitte</td></tr>
+      <tr><td>Prendre une photo de la ville</td><td><b>Affichage → Mode photo</b> masque tout sauf la carte ; cadrez la vue, choisissez la partie de la carte, la taille (1, 2 ou 4 fois la taille classique des cases), si la craie en fait partie et si elle reçoit une <b>Légende</b>, puis appuyez sur <b>Enregistrer l’image</b> pour obtenir un fichier PNG avec tous les effets activés. Le jeu s’arrête pendant ce temps</td><td>F12 lance le mode, Tab passe d’un bouton à l’autre, Échap le quitte</td></tr>
       <tr><td>Déplacer la carte</td><td>Glissez avec le bouton du milieu, ou maintenez <kbd>Space</kbd> et glissez avec le bouton gauche</td><td>Flèches (<kbd>Shift</kbd> déplace d'un écran entier)</td></tr>
       <tr><td>Zoom</td><td><kbd>Ctrl</kbd> et la molette, à l'endroit du pointeur</td><td><kbd>+</kbd> et <kbd>-</kbd></td></tr>
       <tr><td>Vitesse</td><td>Les boutons de vitesse à l'extrémité droite de la barre d'état</td><td><kbd>1</kbd> Super lente, <kbd>2</kbd> Lente, <kbd>3</kbd> Normale, <kbd>4</kbd> Rapide, <kbd>5</kbd> Super rapide</td></tr>
@@ -65,7 +65,7 @@ const manual = (path) => manualPath(lang, path);
   <ul>
     <li><strong>Barre d'état</strong> au-dessus de la carte : l'indicateur de demande, le nom de la ville, la date, les fonds avec leur variation sur la dernière année, la population, l'icône d'argent pour le budget et les boutons de vitesse. À gauche des boutons de vitesse, trois boutons choisissent la lumière de la carte : selon l'heure du jour, jour ou nuit. Ce sont les mêmes réglages que dans les <strong>paramètres</strong> ; ils ne fonctionnent qu'en mode moderne et sont omis dans une fenêtre étroite.</li>
     <li><strong>Outils</strong> à gauche : un bouton pour chaque outil, avec son prix dans l'info-bulle.</li>
-    <li><strong>Panneau latéral</strong> à droite : la minicarte au-dessus des messages et, séparée par une ligne, l'évaluation.</li>
+    <li><strong>Panneau latéral</strong> à droite : la minicarte au-dessus des messages et, séparée par une ligne, l'évaluation. Pendant un scénario, une carte avec son objectif suit l'évaluation.</li>
     <li><strong>Graphiques</strong> repliés sous la carte.</li>
   </ul>
   <p>
@@ -188,7 +188,7 @@ const manual = (path) => manualPath(lang, path);
     <tbody>
       <tr><td>Jeu</td><td>Nouvelle ville, Charger une ville, Villes d'exemple, Scénarios, Villes récentes, Sauvegarder la ville, Sauvegarder la ville sous, Restaurer une sauvegarde automatique, Paramètres et Quitter</td></tr>
       <tr><td>Affichage</td><td>Zoom avant, Zoom arrière, Mise à l'échelle lissée, Animation, Messages, Notices et Calque de craie</td></tr>
-      <tr><td>Options</td><td>Le sous-menu Difficulté (Facile, Moyenne, Difficile), Budget automatique, Bulldozer automatique, Aller automatiquement aux événements, Objectifs (seulement en mode moderne), Désastres (activés ou non), Son, Musique, Musique en mode classique et Menu circulaire au clic droit</td></tr>
+      <tr><td>Options</td><td>Le sous-menu Difficulté (Facile, Moyenne, Difficile), Budget automatique, Bulldozer automatique, Aller automatiquement aux événements, Objectifs (seulement en mode moderne), Aperçu avant la construction (seulement en mode moderne : un clic avec un bâtiment ouvre alors une carte à côté du lieu avec ce qui changerait en un an, aux alentours et dans la ville ; « Construire ici » ou Entrée construit, « Fermer » ou Échap non), Désastres (activés ou non), Son, Musique, Musique en mode classique et Menu circulaire au clic droit</td></tr>
       <tr><td>Édition</td><td>Annuler et Rétablir, seulement si <em>Autoriser l'annulation</em> est activé dans les paramètres</td></tr>
       <tr><td>Désastres</td><td>Déclencher vous-même un monstre, un incendie, une inondation, une catastrophe nucléaire, une tornade, un tremblement de terre ou un crash aérien ; le jeu demande d'abord confirmation</td></tr>
       <tr><td>Zones, Calques</td><td>Ce que montre la minicarte</td></tr>

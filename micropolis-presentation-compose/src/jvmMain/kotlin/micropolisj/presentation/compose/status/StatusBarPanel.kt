@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import java.util.function.Consumer
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.gameplay.setting.Speed
 import micropolisj.presentation.client.setting.MapLight
 import micropolisj.presentation.client.status.LongestValues
@@ -109,6 +110,7 @@ private data class StatusReading(
   val lightChangeable: Boolean,
   val batterySaving: Boolean,
   val progress: ProgressTexts?,
+  val wind: WindDirection?,
 )
 
 @Composable
@@ -139,6 +141,7 @@ internal fun StatusBarScreen(
           it.progress
             .map { next -> ProgressTexts(next.label, next.value, next.description, next.share) }
             .orElse(null),
+          it.wind.orElse(null),
         )
       },
       { source, changed ->
@@ -165,9 +168,12 @@ internal fun StatusBarScreen(
       population = reading.population,
       openBudget = guiText("main.funds_tooltip"),
       speedLabel = guiText("speed"),
-      slots = remember(LocalGuiLocale.current) { statusSlots(LongestValues.ofDefaultLocale()) },
+      slots =
+        remember(LocalGuiLocale.current) { statusSlots(LongestValues.ofDefaultLocale()) }
+          .copy(winds = WindDirection.entries.map { guiText("status.wind.${it.name}") }),
       batterySaving = if (reading.batterySaving) guiText("main.battery_saver") else "",
       progress = reading.progress,
+      wind = reading.wind?.let { windTexts(it) },
     )
   val speeds = SLOWEST_FIRST.mapIndexed { index, speed ->
     SpeedChoice(guiText("speed.${speed.name}"), index, speed == reading.speed) { onChoose(speed) }
@@ -181,6 +187,19 @@ internal fun StatusBarScreen(
     onOpenBudget,
   )
 }
+
+@Composable
+internal fun windTexts(direction: WindDirection): WindTexts =
+  WindTexts(quarterTurns(direction), guiText("status.wind.${direction.name}"))
+
+/** How far [direction] is turned to the right from north. */
+internal fun quarterTurns(direction: WindDirection): Int =
+  when (direction) {
+    WindDirection.NORTH -> 0
+    WindDirection.EAST -> 1
+    WindDirection.SOUTH -> 2
+    WindDirection.WEST -> 3
+  }
 
 // the order of the day, which starts with following the clock
 private val LIGHTS =

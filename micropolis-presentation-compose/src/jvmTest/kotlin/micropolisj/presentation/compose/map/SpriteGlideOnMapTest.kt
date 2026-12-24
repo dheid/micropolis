@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import micropolisj.foundation.timing.WindDirection
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.SpriteKind
 import micropolisj.foundation.view.SpriteView
@@ -34,7 +35,13 @@ class SpriteGlideOnMapTest {
 
   private fun flyingCity(): MapSource {
     val city = builtCity().mapSource
-    return MapSource(city.tiles(), city.overlays(), { arrayOf<SpriteView>(sprite) }, events)
+    return MapSource(
+      city.tiles(),
+      city.overlays(),
+      { arrayOf<SpriteView>(sprite) },
+      events,
+      { WindDirection.EAST },
+    )
   }
 
   private fun ComposeUiTest.showMap() {

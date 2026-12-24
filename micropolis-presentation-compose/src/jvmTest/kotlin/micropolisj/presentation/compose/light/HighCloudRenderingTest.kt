@@ -1,5 +1,6 @@
 package micropolisj.presentation.compose.light
 
+import androidx.compose.ui.geometry.Offset
 import java.awt.image.BufferedImage
 import micropolisj.presentation.client.map.CursorArea
 import micropolisj.presentation.client.map.ToolCursorColors
@@ -43,7 +44,7 @@ class HighCloudRenderingTest {
     clouds: Boolean = true,
     scale: Float = FAR_OUT,
     sun: Float = 1f,
-    millis: Int = 0,
+    shift: Offset = Offset.Zero,
     cursor: ToolMark? = null,
   ): BufferedImage =
     rendered(
@@ -53,7 +54,7 @@ class HighCloudRenderingTest {
         cursor = cursor,
         highClouds = clouds,
         shadowLevel = sun,
-        cloudMillis = millis,
+        cloudShift = shift,
       ),
       VIEW_WIDTH,
       VIEW_HEIGHT,
@@ -116,6 +117,6 @@ class HighCloudRenderingTest {
 
   @Test
   fun `moves the clouds with the wind`() {
-    assertThat(greens(view(millis = 600_000))).isNotEqualTo(greens(view()))
+    assertThat(greens(view(shift = Offset(60f, 0f)))).isNotEqualTo(greens(view()))
   }
 }

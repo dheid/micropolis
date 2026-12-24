@@ -28,7 +28,8 @@ class PhotoSavingThreadTest {
   private final Executor queued = background::add;
 
   private PhotoSaving saving(PhotoSource source, Executor writer) {
-    return new PhotoSaving(mode, source, prompts, files, STRINGS, writer, Runnable::run);
+    return new PhotoSaving(
+        mode, source, () -> Captions.CITY, prompts, files, STRINGS, writer, Runnable::run);
   }
 
   private File choose(String name) {

@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Records what the tools show on the map, so that tests can check it. */
 @Getter
-class RecordingToolMapView implements ToolMapView {
+public class RecordingToolMapView implements ToolMapView {
   private final List<CityRect> cursors = new ArrayList<>();
   private final List<@Nullable MicropolisTool> cursorTools = new ArrayList<>();
   private final List<Set<CityLocation>> blockedTiles = new ArrayList<>();

@@ -325,6 +325,10 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 58: `WIDE_ROADS`
 - 59: `WALK_TO_STATIONS`
 - 60: `LANDMARK_REWARDS`
+- 61: `WIND_DRIFTS_POLLUTION`
+- 62: `WIND_SPREADS_FIRE`
+
+Bit 63 is the only one still free; a further rule after it needs a wider field.
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of
@@ -359,36 +363,37 @@ time, the population and the checkpoint (`CheckpointCodec`): the number of the l
 and the state (count, then 32-bit integers), which `Checkpointed.sync` of the parts of the city defines in the order of
 the layout. A moment keeps the layout it was taken in, so a file may hold several.
 
-| Layout |    `StateLayout`    |                                   Adds                                    |
-|--------|---------------------|---------------------------------------------------------------------------|
-| 1      | `TIMELINES`         | The state of the first timeline files (#1151)                             |
-| 2      | `STATION_LISTS`     | The stations each fire and police coverage spreads (#1185)                |
-| 3      | `VISITS`            | The visits of the trips (#1242)                                           |
-| 4      | `LOAN`              | The debt and the accrued interest of the loan (#1186)                     |
-| 5      | `TRAFFIC_TREND`     | The averages that tell whether the traffic rises (#1273)                  |
-| 6      | `TRIP_CENSUS`       | The counts of how the trips of the zones ended (#1274)                    |
-| 7      | `TRAFFIC_HISTORY`   | The series of the traffic average in the history (#1280)                  |
-| 8      | `TRIP_HISTORY`      | The share of the trips that arrived the year before (#1275)               |
-| 9      | `WORKING_COUNTERS`  | The counts of the stadiums, seaports and airports with power (#1306)      |
-| 10     | `CITY_CENTER`       | Whether the center of the city was computed from zones (#1312)            |
-| 11     | `COASTAL_SEAPORTS`  | The count of the seaports that touch water (#1399)                        |
-| 12     | `RAIL_TRAFFIC`      | The traffic of the rails, which shared the cells of the roads before      |
-| 13     | `POWER_SUPPLY`      | The capacity of the power plants and its use (#1286)                      |
-| 14     | `DEMAND_BRAKES`     | What holds the demand of each zone kind back (#1292)                      |
-| 15     | `POWER_HISTORY`     | The series of the power use in the history (#1288)                        |
-| 16     | `EARLIER_VOTES`     | The votes on the problems of the evaluation before (#1294)                |
-| 17     | `GREATEST_LOSS`     | What cost the score the most points besides the problems (#1381)          |
-| 18     | `PROBLEM_GROWTH`    | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
-| 19     | `TAX_RATE`          | The tax rate of the year before, for the chronicle (#1296)                |
-| 20     | `DISASTER_RESPITE`  | When the last disaster struck by chance (#1300)                           |
-| 21     | `ZONE_POWER_COUNTS` | The counts of the zones with and without power of the last weeks (#1400)  |
-| 22     | `WIND_PLANTS`       | The count of the wind power plants (#398)                                 |
-| 23     | `SOLAR_PLANTS`      | The count of the solar power plants (#1143)                               |
-| 24     | `MUSEUMS`           | The count of the museums and the culture coverage (#396)                  |
-| 25     | `TRAIN_STATIONS`    | The count of the train stations (#1145)                                   |
-| 26     | `CULTURE_BUILDINGS` | The counts of the open-air stages and large parks (#1141)                 |
-| 27     | `CITY_HALLS`        | The count of the city halls and the halls that are centers (#397)         |
-| 28     | `GOALS`             | The goals the player chose and the progress towards them (#1405)          |
+| Layout |    `StateLayout`     |                                   Adds                                    |
+|--------|----------------------|---------------------------------------------------------------------------|
+| 1      | `TIMELINES`          | The state of the first timeline files (#1151)                             |
+| 2      | `STATION_LISTS`      | The stations each fire and police coverage spreads (#1185)                |
+| 3      | `VISITS`             | The visits of the trips (#1242)                                           |
+| 4      | `LOAN`               | The debt and the accrued interest of the loan (#1186)                     |
+| 5      | `TRAFFIC_TREND`      | The averages that tell whether the traffic rises (#1273)                  |
+| 6      | `TRIP_CENSUS`        | The counts of how the trips of the zones ended (#1274)                    |
+| 7      | `TRAFFIC_HISTORY`    | The series of the traffic average in the history (#1280)                  |
+| 8      | `TRIP_HISTORY`       | The share of the trips that arrived the year before (#1275)               |
+| 9      | `WORKING_COUNTERS`   | The counts of the stadiums, seaports and airports with power (#1306)      |
+| 10     | `CITY_CENTER`        | Whether the center of the city was computed from zones (#1312)            |
+| 11     | `COASTAL_SEAPORTS`   | The count of the seaports that touch water (#1399)                        |
+| 12     | `RAIL_TRAFFIC`       | The traffic of the rails, which shared the cells of the roads before      |
+| 13     | `POWER_SUPPLY`       | The capacity of the power plants and its use (#1286)                      |
+| 14     | `DEMAND_BRAKES`      | What holds the demand of each zone kind back (#1292)                      |
+| 15     | `POWER_HISTORY`      | The series of the power use in the history (#1288)                        |
+| 16     | `EARLIER_VOTES`      | The votes on the problems of the evaluation before (#1294)                |
+| 17     | `GREATEST_LOSS`      | What cost the score the most points besides the problems (#1381)          |
+| 18     | `PROBLEM_GROWTH`     | The tax rate, workplaces and homes of the year a problem appeared (#1317) |
+| 19     | `TAX_RATE`           | The tax rate of the year before, for the chronicle (#1296)                |
+| 20     | `DISASTER_RESPITE`   | When the last disaster struck by chance (#1300)                           |
+| 21     | `ZONE_POWER_COUNTS`  | The counts of the zones with and without power of the last weeks (#1400)  |
+| 22     | `WIND_PLANTS`        | The count of the wind power plants (#398)                                 |
+| 23     | `SOLAR_PLANTS`       | The count of the solar power plants (#1143)                               |
+| 24     | `MUSEUMS`            | The count of the museums and the culture coverage (#396)                  |
+| 25     | `TRAIN_STATIONS`     | The count of the train stations (#1145)                                   |
+| 26     | `CULTURE_BUILDINGS`  | The counts of the open-air stages and large parks (#1141)                 |
+| 27     | `CITY_HALLS`         | The count of the city halls and the halls that are centers (#397)         |
+| 28     | `GOALS`              | The goals the player chose and the progress towards them (#1405)          |
+| 29     | `LAND_VALUE_DECLINE` | The land value at the last year turn and the falling years (#1336)        |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

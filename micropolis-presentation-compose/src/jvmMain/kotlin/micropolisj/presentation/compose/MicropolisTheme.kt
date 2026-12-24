@@ -11,7 +11,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,15 @@ private val TYPOGRAPHY =
       labelSmall = labelSmall.readable(),
     )
   }
+
+/** The color of a warning that is no error, such as the triangle beside a problem of a place. */
+internal val LocalWarningColor: ProvidableCompositionLocal<Color> = staticCompositionLocalOf {
+  warningColor(InterfaceTheme.LIGHT)
+}
+
+/** The warning color of [theme], which the badges of alerts have as well. */
+internal fun warningColor(theme: InterfaceTheme): Color =
+  opaque(InterfaceColors.forTheme(theme).getValue("Micropolis.notification.alert.background"))
 
 private fun opaque(rgb: Int): Color = Color(OPAQUE or rgb)
 
@@ -135,6 +146,7 @@ internal fun ThemeValues(theme: InterfaceTheme, content: @Composable () -> Unit)
     LocalSpacing provides DEFAULT_SPACING,
     LocalSizes provides DEFAULT_SIZES,
     LocalShapeRoles provides DEFAULT_SHAPES,
+    LocalWarningColor provides warningColor(theme),
     LocalScrollbarStyle provides remember(scheme) { micropolisScrollbarStyle(scheme) },
   ) {
     MaterialTheme(colorScheme = scheme, typography = TYPOGRAPHY, content = content)

@@ -29,6 +29,16 @@ public enum ScenarioGoal {
   /** The rating of a newly founded city, which a good one must beat. */
   private static final int NEUTRAL_RATING = 500;
 
+  /** The number a standing is compared with: a city class, an average or a score. */
+  public int threshold() {
+    return switch (this) {
+      case GROWN_TO_METROPOLIS -> METROPOLIS;
+      case TRAFFIC_UNDER_CONTROL -> CALM_TRAFFIC;
+      case CRIME_UNDER_CONTROL -> LOW_CRIME;
+      case GOOD_CITY_RATING -> NEUTRAL_RATING;
+    };
+  }
+
   /** Whether a city in this standing has reached the goal. */
   public boolean isMetBy(CityStanding standing) {
     return switch (this) {

@@ -74,7 +74,7 @@ class CityHallDistrictsTest {
             new TrafficMap(width, height).getDensity(),
             new Random(1),
             parts.getSettings());
-    land.scan(new OverlayGrid(width, height, OverlayGrid.HALF));
+    land.scan(new OverlayGrid(width, height, OverlayGrid.HALF), 0);
     return land.getLandValue();
   }
 

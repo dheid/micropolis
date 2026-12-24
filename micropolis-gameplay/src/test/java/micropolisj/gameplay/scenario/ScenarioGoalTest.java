@@ -3,6 +3,8 @@ package micropolisj.gameplay.scenario;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Pins the win conditions of {@code DoScenarioScore} in {@code s_msg.c} of the original, including
@@ -53,5 +55,16 @@ class ScenarioGoalTest {
   @Test
   void callsTheRatingOfANewCityTooLow() {
     assertThat(ScenarioGoal.GOOD_CITY_RATING.isMetBy(standing(5, 500, 0, 0))).isFalse();
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "GROWN_TO_METROPOLIS, 4",
+    "TRAFFIC_UNDER_CONTROL, 80",
+    "CRIME_UNDER_CONTROL, 60",
+    "GOOD_CITY_RATING, 500"
+  })
+  void tellsItsThreshold(ScenarioGoal goal, int threshold) {
+    assertThat(goal.threshold()).isEqualTo(threshold);
   }
 }

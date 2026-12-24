@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Locale;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
@@ -12,6 +13,7 @@ import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.maplook.GraphicsSet;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.query.ZoneAnswer;
+import micropolisj.presentation.client.query.ZoneDistrict;
 import micropolisj.presentation.client.query.ZoneQueryBoard;
 import micropolisj.presentation.client.setting.GameOptions;
 import micropolisj.presentation.client.text.HousingWording;
@@ -46,7 +48,12 @@ public final class ComposeCityPainter implements CityPainter {
     return switch (request.view()) {
       case MAP -> map(city, request);
       case MINIMAP ->
-          PlaytestPictures.miniMap(city.getMapSource(), request.overlay(), graphicsOf(city));
+          PlaytestPictures.miniMap(
+              city.getMapSource(),
+              request.overlay(),
+              graphicsOf(city),
+              city.getSettings().getOptions().mode(),
+              city.getSettings().getOptions().has(CityRule.RAILS_COUNT_AS_ROADS));
       case BUDGET -> budget(city, locale);
       case EVALUATION -> evaluation(city, locale);
       case GRAPHS -> graphs(city, locale);
@@ -99,12 +106,14 @@ public final class ComposeCityPainter implements CityPainter {
   private static byte[] zone(City city, PictureRequest request, Locale locale) {
     Tile tile = checkNotNull(request.mark(), "no tile to explain");
     ZoneQueryBoard board = new ZoneQueryBoard();
+    GameMode mode = city.getSettings().getOptions().mode();
     board.show(
         ZoneAnswer.forZone(
-            tile.x(),
-            tile.y(),
-            city.getZoneQuery().statusAt(tile.x(), tile.y()),
-            GameOptions.defaults()));
+                tile.x(),
+                tile.y(),
+                city.getZoneQuery().statusAt(tile.x(), tile.y()),
+                GameOptions.defaults())
+            .withDistrict(ZoneDistrict.atTile(city.getMapSource(), mode, tile.x(), tile.y())));
     return PlaytestPictures.zone(
         city.getMapSource(), board, new CityLocation(tile.x(), tile.y()), locale, graphicsOf(city));
   }

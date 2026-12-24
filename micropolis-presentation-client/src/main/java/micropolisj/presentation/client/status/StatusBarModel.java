@@ -1,15 +1,18 @@
 package micropolisj.presentation.client.status;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.AccessLevel;
 import lombok.Getter;
+import micropolisj.foundation.timing.Wind;
+import micropolisj.foundation.timing.WindDirection;
+import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.economy.BudgetView;
+import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.photo.PhotoCaption;
 import micropolisj.presentation.client.setting.MapLight;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedNumbers;
@@ -21,7 +24,8 @@ import micropolisj.presentation.client.text.LocalizedNumbers;
  */
 @Getter
 public final class StatusBarModel {
-  private final List<Runnable> subscribers = new CopyOnWriteArrayList<>();
+  @Getter(AccessLevel.NONE)
+  private final Subscribers subscribers = new Subscribers();
 
   /** The name of the city, empty for a city that has none yet. */
   private String cityName = "";
@@ -55,6 +59,9 @@ public final class StatusBarModel {
   @Getter(AccessLevel.NONE)
   private int rankClass;
 
+  @Getter(AccessLevel.NONE)
+  private boolean windShown;
+
   // What the census showed last: the simulation reports every tick, but the city time changes only
   // every few steps, so the texts are formatted again only when one of the three changed.
   @Getter(AccessLevel.NONE)
@@ -69,14 +76,14 @@ public final class StatusBarModel {
     census = next;
     date = GameFormats.date(cityTime);
     population = LocalizedNumbers.number(cityPopulation);
-    changed();
+    subscribers.changed();
   }
 
   public void showFunds(BudgetView budget) {
     funds = GameFormats.funds(budget.getTotalFunds());
     cashFlow = GameFormats.fundsChange(budget.getCashFlow());
     cashFlowTrend = Integer.signum(budget.getCashFlow());
-    changed();
+    subscribers.changed();
   }
 
   /** Shows the category of the city and the game level of {@code evaluation}. */
@@ -89,13 +96,13 @@ public final class StatusBarModel {
     cityClass = newCityClass;
     rankClass = evaluation.getCityClass();
     gameLevel = newGameLevel;
-    changed();
+    subscribers.changed();
   }
 
   /** Shows the name of the city, or none for a city that has no name yet. */
   public void showName(Optional<String> name) {
     cityName = name.orElse("");
-    changed();
+    subscribers.changed();
   }
 
   /**
@@ -104,14 +111,14 @@ public final class StatusBarModel {
    */
   public void showSpeed(Speed chosen, boolean waiting) {
     speed = waiting ? Speed.PAUSED : chosen;
-    changed();
+    subscribers.changed();
   }
 
   /** Shows whether the game saves battery, so that the player sees why the picture changed. */
   public void showBatterySaving(boolean saving) {
     if (saving != batterySaving) {
       batterySaving = saving;
-      changed();
+      subscribers.changed();
     }
   }
 
@@ -120,7 +127,7 @@ public final class StatusBarModel {
     LightSwitch next = new LightSwitch(shown, changeable);
     if (!next.equals(lightSwitch)) {
       lightSwitch = next;
-      changed();
+      subscribers.changed();
     }
   }
 
@@ -134,11 +141,26 @@ public final class StatusBarModel {
     return lightSwitch.changeable();
   }
 
+  /** Shows the wind if the options of the city let it act, or none. */
+  public void showWind(CityOptions options) {
+    boolean acts =
+        options.has(CityRule.WIND_DRIFTS_POLLUTION) || options.has(CityRule.WIND_SPREADS_FIRE);
+    if (acts != windShown) {
+      windShown = acts;
+      subscribers.changed();
+    }
+  }
+
+  /** The way the wind blows in the month of the date shown; empty while the wind has no effect. */
+  public Optional<WindDirection> getWind() {
+    return windShown ? Optional.of(Wind.blowingAt(census.cityTime())) : Optional.empty();
+  }
+
   /** Switches the progress to the next city class on or off. */
   public void showCityClassProgress(boolean shown) {
     if (shown != progressShown) {
       progressShown = shown;
-      changed();
+      subscribers.changed();
     }
   }
 
@@ -149,13 +171,13 @@ public final class StatusBarModel {
         : Optional.empty();
   }
 
-  /** Calls {@code subscriber} after every change; the result ends the subscription. */
-  public Runnable subscribe(Runnable subscriber) {
-    subscribers.add(subscriber);
-    return () -> subscribers.remove(subscriber);
+  /** The name, date, population and class shown now, for the caption of a picture. */
+  public PhotoCaption getPhotoCaption() {
+    return new PhotoCaption(cityName, census.cityTime(), census.population(), rankClass);
   }
 
-  private void changed() {
-    subscribers.forEach(Runnable::run);
+  /** Calls {@code subscriber} after every change; the result ends the subscription. */
+  public Runnable subscribe(Runnable subscriber) {
+    return subscribers.add(subscriber);
   }
 }

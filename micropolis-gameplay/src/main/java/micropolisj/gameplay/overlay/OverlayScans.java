@@ -95,6 +95,15 @@ public final class OverlayScans implements CityAverages, Checkpointed {
             populationScan);
   }
 
+  /**
+   * For each cell of the land value how many years in a row, up to 255, its value fell by more than
+   * 4; 0 where nothing is built. It is counted after the land value scan of the week in which the
+   * year turns, so that it compares the values of that scan.
+   */
+  public OverlayView getLandValueDecline() {
+    return landScan.getFallingYears();
+  }
+
   /** What the museums add to the land value, not shown as an overlay. */
   public StationCoverage getCultureCoverage() {
     return landScan.getCulture();
@@ -166,9 +175,13 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  /** Rates pollution, terrain and land value. */
-  public void scanLand() {
-    landScan.scan(crimes.getCrime());
+  /**
+   * Rates pollution, terrain and land value.
+   *
+   * @param cityTime the city time in weeks, which the wind that carries the pollution follows
+   */
+  public void scanLand(int cityTime) {
+    landScan.scan(crimes.getCrime(), cityTime);
     events.overlaysChanged();
   }
 
