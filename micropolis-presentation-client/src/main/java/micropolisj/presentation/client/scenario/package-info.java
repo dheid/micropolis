@@ -1,4 +1,4 @@
-/** The scenarios of the original as the game ships and starts them. */
+/** The scenarios: how the game ships and starts them, and what the card of the running one says. */
 @NullMarked
 package micropolisj.presentation.client.scenario;
 
