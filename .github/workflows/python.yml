@@ -32,7 +32,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RELEVANT: >-
-            \.pyi?$|^pyproject\.toml$|^uv\.lock$|^tools/tests/|^\.github/workflows/python\.yml$|^micropolis-music/src/main/resources/music/
+            \.pyi?$|^pyproject\.toml$|^uv\.lock$|^tools/tests/|^\.github/workflows/python\.yml$|^micropolis-music/src/main/resources/music/|^micropolis-sounds/src/main/resources/sounds/
         run: |
           # Check unless the changed files are known and none of them matters (also when the lookup
           # fails). A rename counts with its old and new name.
@@ -72,7 +72,9 @@ jobs:
         run: uv run --no-sync mypy
       - name: Test
         if: steps.scope.outputs.check == 'true'
-        run: uv run --no-sync pytest
+        env:
+          OPENBLAS_NUM_THREADS: 1 # each of the processes has one core
+        run: uv run --no-sync pytest -n auto --dist worksteal
 
   abort-on-red-python:
     # Cancels all other checks of the commit (docs/BUILD.md, "Abort on a failed check").

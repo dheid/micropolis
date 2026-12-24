@@ -14,7 +14,8 @@ uv run ruff check              # lint (--fix corrects what it can)
 uv run ruff format             # format (CI runs it with --check)
 uv run mypy                    # types, strict
 uv run pytest                  # tests with branch coverage, at least 90 %; numba compiles nothing in them
-.claude/scripts/python-check.sh   # all four side by side, prints only failures
+uv run pytest --no-cov tools/tests/test_sounds_bodies.py   # only the tests of what you change, in seconds
+.claude/scripts/python-check.sh   # all four side by side, the tests in up to six processes; prints only failures
 uv run python tools/draw_buildings.py --check   # run a script
 ```
 
@@ -43,7 +44,9 @@ findings of agents so far (counted in their logs on 2026-12-23: 534 of ruff, 94 
 | `pytest`      | all tests green, 90 % branch coverage over all scripts, no warning (each one is an error), no unknown marker |
 
 **After writing a file** run `uv run ruff check --fix <file>; uv run ruff format <file>; uv run mypy`. It takes seconds and
-fixes imports, quotes, blank lines and simplifications by itself. `python-check.sh` once before the commit.
+fixes imports, quotes, blank lines and simplifications by itself. While you work, run only the test files of what you
+change, with `--no-cov`. `python-check.sh` runs once before the commit and again only after a fix, because it runs the tests of all
+scripts: one agent ran it eleven times and waited 15 minutes for it.
 
 **Docstrings** (`D205`, `D103`, `D102`, `D101`, `D107`, `D415`): every module, public class, method and function in `tools/`
 has one, tests need none. One sentence on the first line that ends with a period; if there is more, a blank line follows.
