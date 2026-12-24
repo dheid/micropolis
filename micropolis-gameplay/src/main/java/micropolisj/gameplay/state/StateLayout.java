@@ -97,10 +97,13 @@ public enum StateLayout {
   CITY_HALLS(27),
 
   /** Adds the goals the player chose and the progress towards them (#1405). */
-  GOALS(28);
+  GOALS(28),
+
+  /** Adds the falling years of the land value of each part of the city (#1336). */
+  LAND_VALUE_DECLINE(29);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = GOALS;
+  public static final StateLayout CURRENT = LAND_VALUE_DECLINE;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,
