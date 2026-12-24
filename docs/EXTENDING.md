@@ -181,7 +181,11 @@ not exist yet is silent and takes no place from another.
    wind, in between up to five loops of the districts and the single sounds that carry (`SingleSound.carrying`), close
    up at most three loops and the small sounds of single places (`SingleSound.closeUp`). `AmbienceMoment.density` tips
    the mix from birds at the edge of a city to the traffic in its centre.
-4. Never set a loudness against the other layers in the code beyond the levels of the rules, because the files have one
+4. **Traffic has three distances** (`Traffic`): close up `CarPasses` lets single cars and buses pass on the roads around
+   the middle of the view, at most three at once and beside the other single sounds; the rest of the view is a loop; where
+   it is busier just beyond the view, `city-hum` is heard. `AmbienceMix.pass` offers a car, `AmbienceOutput.playPassing`
+   moves it from one ear to the other.
+5. Never set a loudness against the other layers in the code beyond the levels of the rules, because the files have one
    loudness and `LoudnessBudget` shares it: all of them together are never louder than one loop.
 
 ## Add a disaster

@@ -79,19 +79,27 @@ final class MixedAmbienceOutput implements AmbienceOutput {
 
   @Override
   public void playOnce(URL file, float level, SoundPlacement placement) {
+    playPassing(file, level, placement, placement.pan());
+  }
+
+  @Override
+  public void playPassing(URL file, float level, SoundPlacement placement, float endPan) {
     if (level * placement.level() <= 0 || player.isDeviceMissing()) {
       return;
     }
     int asked = stops.get();
-    decoder.execute(() -> decodeAndPlay(file, level, placement, asked));
+    decoder.execute(() -> decodeAndPlay(file, level, placement, endPan, asked));
   }
 
-  private void decodeAndPlay(URL file, float level, SoundPlacement placement, int asked) {
+  private void decodeAndPlay(
+      URL file, float level, SoundPlacement placement, float endPan, int asked) {
     try {
       float[] samples = PlacedSound.decode(file, placement);
       player.change(mixer -> {
         if (asked == stops.get()) {
-          mixer.getAmbience().playOnce(samples, level * placement.level(), placement.pan());
+          mixer
+              .getAmbience()
+              .playPassing(samples, level * placement.level(), placement.pan(), endPan);
         }
       });
     } catch (IOException e) {

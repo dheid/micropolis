@@ -17,6 +17,11 @@ class AmbienceMixTest {
               new RecordingAmbienceOutput(),
               new AmbienceFiles(AmbienceStage.variantsOfAll()),
               new SoundStage(CityRect::new),
+              new Random(1)),
+          new CarPasses(
+              new RecordingAmbienceOutput(),
+              new AmbienceFiles(AmbienceStage.variantsOfAll()),
+              new SoundStage(CityRect::new),
               new Random(1)));
 
   @Test

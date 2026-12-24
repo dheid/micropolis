@@ -16,10 +16,17 @@ final class Effect {
   private final float[] samples;
   @Getter private final SoundFamily family;
   private final StereoGain gain;
+  // of the last frame, for a sound that moves
+  private final StereoGain endGain;
   private int position;
   private int fadeFrames = FADE_FRAMES;
   private int fadeLeft = FADE_FRAMES;
   @Getter private boolean fading;
+
+  /** A sound that stays where it is. */
+  Effect(float[] samples, SoundFamily family, StereoGain gain) {
+    this(samples, family, gain, gain);
+  }
 
   void fadeOut() {
     fadeOut(FADE_FRAMES);
@@ -47,8 +54,11 @@ final class Effect {
   void addTo(float... block) {
     for (int i = 0; i < block.length && !isOver(); i += StereoAudio.CHANNELS) {
       float fade = (float) fadeLeft / fadeFrames;
-      block[i] += fade * gain.left() * samples[position];
-      block[i + 1] += fade * gain.right() * samples[position + 1];
+      float way = (float) position / samples.length;
+      float left = gain.left() + way * (endGain.left() - gain.left());
+      float right = gain.right() + way * (endGain.right() - gain.right());
+      block[i] += fade * left * samples[position];
+      block[i + 1] += fade * right * samples[position + 1];
       position += StereoAudio.CHANNELS;
       if (fading) {
         fadeLeft--;

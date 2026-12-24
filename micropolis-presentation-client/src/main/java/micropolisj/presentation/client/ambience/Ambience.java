@@ -61,15 +61,17 @@ public final class Ambience {
     this.view = view;
     this.scenes = scenes;
     AmbienceFiles files = new AmbienceFiles(variants);
+    SoundStage stage = new SoundStage(view::getVisibleTiles);
     program =
         new AmbienceProgram(
             output,
             files,
-            new SingleSounds(output, files, new SoundStage(view::getVisibleTiles), random),
+            new SingleSounds(output, files, stage, random),
+            new CarPasses(output, files, stage, random),
             List.of(
                 new WholeCity(),
                 new Districts(random),
-                new Traffic(),
+                new Traffic(random),
                 new Nature(random),
                 new Vehicles(random),
                 new Construction()));

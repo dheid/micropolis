@@ -8,7 +8,7 @@ import java.util.Set;
  * over empty land and water.
  */
 final class WholeCity implements AmbienceSource {
-  private static final String HUM = "city-hum";
+  static final String HUM = "city-hum";
   private static final String WIND = "wind-high";
 
   private static final Set<TileGroup> BARE =

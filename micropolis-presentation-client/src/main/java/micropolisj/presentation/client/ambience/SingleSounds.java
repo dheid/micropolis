@@ -23,6 +23,9 @@ final class SingleSounds {
   /** How long after a single sound no other one starts. */
   static final int REST_MILLIS = 2500;
 
+  /** After so long a sound without a place looks for one again, as the search reads the view. */
+  private static final long SEARCH_AGAIN_MILLIS = 5000;
+
   private final AmbienceOutput output;
   private final AmbienceFiles files;
   private final SoundStage stage;
@@ -52,7 +55,11 @@ final class SingleSounds {
     }
     List<URL> variants = files.variants(sound.name());
     if (!variants.isEmpty()) {
-      place.get().ifPresent(location -> play(sound, variants, location));
+      place
+          .get()
+          .ifPresentOrElse(
+              location -> play(sound, variants, location),
+              () -> waits.put(sound.name(), SEARCH_AGAIN_MILLIS));
     }
   }
 

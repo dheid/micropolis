@@ -23,6 +23,7 @@ final class AmbienceProgram {
   private final AmbienceOutput output;
   private final AmbienceFiles files;
   private final SingleSounds singles;
+  private final CarPasses cars;
   private final List<AmbienceSource> sources;
   private final ViewSurvey survey = new ViewSurvey();
   private final LoudnessBudget budget = new LoudnessBudget();
@@ -38,7 +39,8 @@ final class AmbienceProgram {
     float light = dark ? NIGHT_LEVEL : 1;
     // over empty land and water silence is what makes a busy district stand out
     singles.advance(millis, bare ? 0 : zoom.getSingles() * light, zoom);
-    AmbienceMix mix = new AmbienceMix(singles);
+    cars.advance(millis, light);
+    AmbienceMix mix = new AmbienceMix(singles, cars);
     AmbienceMoment moment = new AmbienceMoment(map, survey, zoom, dark);
     sources.forEach(source -> source.addTo(mix, moment));
     Map<String, Float> levels = audible(mix.getLoops());

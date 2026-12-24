@@ -201,7 +201,8 @@ Rules:
   playable without a GPU.
 - The ambience of the modern mode counts the tiles in view twice a second, never per frame, without allocating anything
   per tile (`ViewSurvey`): about 0.03 ms for the whole map of 120 x 100 tiles, 0.04 ms with everything it decides from
-  them, on a Ryzen 7 5800X.
+  them, on a Ryzen 7 5800X. The traffic (roads beyond the view, crossings for the horn, cars close up) reads some more
+  tiles; a search that finds no place waits 5 seconds, because it reads the whole view.
 - Load resources once (tiles, sounds, bundles) and reuse them; release audio resources after
   playback.
 - Big-O matters: no O(n²) scans over the whole map inside per-tile processing.

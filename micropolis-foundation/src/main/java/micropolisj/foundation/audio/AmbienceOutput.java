@@ -24,6 +24,12 @@ public interface AmbienceOutput {
   /** Plays a single sound from its place, unless the others leave it no room. */
   void playOnce(URL file, float level, SoundPlacement placement);
 
+  /**
+   * Plays a single sound that moves across while it is heard, such as a car that passes: it starts
+   * at the pan of its placement and ends at {@code endPan}.
+   */
+  void playPassing(URL file, float level, SoundPlacement placement, float endPan);
+
   /** Sets the volume that the player chose, from 0 to 1. It is heard at once. */
   void setVolume(double volume);
 

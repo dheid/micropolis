@@ -58,10 +58,20 @@ final class AmbienceMixer {
 
   /** Starts a single sound, as loud as asked for as far as the others leave it power. */
   void playOnce(float[] samples, double level, float pan) {
+    playPassing(samples, level, pan, pan);
+  }
+
+  /** Starts a single sound that moves from one pan to the other while it is heard. */
+  void playPassing(float[] samples, double level, float pan, float endPan) {
     double power = Math.min(level * level, SINGLE_SOUNDS_SHARE - powerOfSingles());
     if (power >= LEAST_POWER) {
-      StereoGain gain = StereoGain.panned((float) Math.sqrt(power), pan);
-      singles.add(new Effect(samples, SoundFamily.AMBIENCE, gain));
+      float amplitude = (float) Math.sqrt(power);
+      singles.add(
+          new Effect(
+              samples,
+              SoundFamily.AMBIENCE,
+              StereoGain.panned(amplitude, pan),
+              StereoGain.panned(amplitude, endPan)));
     }
   }
 

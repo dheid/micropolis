@@ -11,6 +11,7 @@ import micropolisj.foundation.map.CityLocation;
 @RequiredArgsConstructor
 final class AmbienceMix {
   private final SingleSounds singles;
+  private final CarPasses cars;
   private final Map<String, Float> loops = new LinkedHashMap<>();
 
   /**
@@ -33,6 +34,16 @@ final class AmbienceMix {
    */
   void single(SingleSound sound, Supplier<Optional<CityLocation>> place) {
     singles.offer(sound, place);
+  }
+
+  /**
+   * Lets a car pass if it is due.
+   *
+   * @param perMinute how many pass in a minute
+   * @param road where it passes; asked only when one is due
+   */
+  void pass(double perMinute, Supplier<Optional<PassingRoad>> road) {
+    cars.offer(perMinute, road);
   }
 
   /** The levels that the loops were given, by their names. */

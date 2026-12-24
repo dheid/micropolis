@@ -20,6 +20,12 @@ final class RecordingAmbienceOutput implements AmbienceOutput {
   /** The names of the single sounds that were played. */
   private final List<String> singles = new ArrayList<>();
 
+  /** The names of the sounds that moved across. */
+  private final List<String> passes = new ArrayList<>();
+
+  private final List<SoundPlacement> passStarts = new ArrayList<>();
+  private final List<Float> passEnds = new ArrayList<>();
+  private final List<Float> passLevels = new ArrayList<>();
   private final List<SoundPlacement> placements = new ArrayList<>();
   private final List<Float> singleLevels = new ArrayList<>();
   private final List<Duration> fadeOuts = new ArrayList<>();
@@ -39,6 +45,14 @@ final class RecordingAmbienceOutput implements AmbienceOutput {
     singles.add(nameOf(file));
     singleLevels.add(level);
     placements.add(placement);
+  }
+
+  @Override
+  public void playPassing(URL file, float level, SoundPlacement placement, float endPan) {
+    passes.add(nameOf(file));
+    passLevels.add(level);
+    passStarts.add(placement);
+    passEnds.add(endPan);
   }
 
   @Override

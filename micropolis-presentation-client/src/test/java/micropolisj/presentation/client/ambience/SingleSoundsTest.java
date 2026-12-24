@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.map.CityRect;
 import micropolisj.presentation.client.audio.SoundStage;
@@ -98,5 +100,22 @@ class SingleSoundsTest {
     singles.offer(BELL, () -> PLACE);
 
     assertThat(output.getSingles()).isEmpty();
+  }
+
+  @Test
+  void looksForAPlaceAgainOnlyAfterAWhile() {
+    SingleSounds singles = seeded(7);
+    AtomicInteger searches = new AtomicInteger();
+    Supplier<Optional<CityLocation>> nowhere =
+        () -> {
+          searches.incrementAndGet();
+          return Optional.empty();
+        };
+    for (int look = 0; look < 120; look++) {
+      singles.advance(LOOK_MILLIS, 1, ZoomRange.NEAR);
+      singles.offer(BELL, nowhere);
+    }
+
+    assertThat(searches.get()).isBetween(1, 13);
   }
 }
