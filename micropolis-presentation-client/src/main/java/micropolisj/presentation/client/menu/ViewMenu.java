@@ -47,7 +47,7 @@ final class ViewMenu {
 
   private MenuGroup maps(MapGroup group) {
     List<MenuEntry> entries = new ArrayList<>();
-    for (MapState map : group.getStates()) {
+    for (MapState map : group.getStates(state.getOptions().mode())) {
       String key = group.keyOf(map);
       boolean chosen = state.getShownViews().map() == map;
       entries.add(commands.radio(key, chosen, actions.get(key)));

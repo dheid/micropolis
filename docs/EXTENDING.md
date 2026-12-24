@@ -223,6 +223,8 @@ Example: the pollution overlay.
    them free of allocation per tile (AGENTS.md section 7).
 2. **The enum value** in `MapState` (`micropolis-foundation`); the compiler then points to the `switch` expressions
    over it (today `MiniMapScene`, the menus in `MiniMapScreen` and `PictureFraming`; find them with `rg -w MapState`).
+   A map of the modern mode only gets an entry in `MapGroup` with the map that the classic mode shows instead, which
+   hides it in the menu, the drop-down of the small map and its shortcut.
 3. **Shading**: how a value becomes a color, in `MiniMapLevels` and `MiniMapScene` (`micropolis-presentation-client`); colors and contrast follow
    [docs/UI_GUIDELINES.md](UI_GUIDELINES.md#accessibility-rules); the legend and menu texts are
    `menu.overlays.<NAME>` and `.key` in `GuiStrings*.properties`.

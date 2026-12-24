@@ -9,6 +9,7 @@ import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.MapListener;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.foundation.view.ZoneFilter;
+import micropolisj.gameplay.setting.GameMode;
 
 /**
  * The small map: the city it shows, the map state chosen, and the frame of the main map that a
@@ -29,6 +30,9 @@ public final class MiniMapModel {
   @Getter private MapSource city;
   @Getter private MapState state = MapState.ALL;
 
+  /** Which maps there are: the classic mode has fewer. */
+  @Getter private GameMode mode = GameMode.CLASSIC;
+
   /** What the zone filter map lets through; it is not saved. */
   @Getter private ZoneFilter filter = ZoneFilter.open();
 
@@ -39,13 +43,19 @@ public final class MiniMapModel {
     this.city = checkNotNull(city);
     this.viewport = checkNotNull(viewport);
     city.events().subscribe(recentering);
+    yearStart.setListener(this::changed);
     viewport.subscribe(this::changed);
     centerOnCityCenter();
   }
 
-  /** The frame of the main map, in tiles. */
-  public ViewFrame frame() {
-    return viewport.frame();
+  /** Offers the maps of the mode from now on; a map that it lacks gives way to another. */
+  public void setMode(GameMode newMode) {
+    checkNotNull(newMode);
+    if (mode != newMode) {
+      mode = newMode;
+      state = MapGroup.offeredIn(state, newMode);
+      changed();
+    }
   }
 
   /** Shows another city and moves the view to its center. */
@@ -59,9 +69,9 @@ public final class MiniMapModel {
   }
 
   public void select(MapState newState) {
-    checkNotNull(newState);
-    if (state != newState) {
-      state = newState;
+    MapState offered = MapGroup.offeredIn(checkNotNull(newState), mode);
+    if (state != offered) {
+      state = offered;
       changed();
     }
   }

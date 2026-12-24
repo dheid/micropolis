@@ -378,7 +378,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | New, open, save            | Ctrl+N, Ctrl+O, Ctrl+S           |
 | Save as                    | Ctrl+Shift+S                     |
 | Budget, evaluation, graphs | Ctrl+B, Ctrl+E, Ctrl+G           |
-| Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0           |
+| Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0 and V     |
 | Music                      | Ctrl+Shift+F9                    |
 | Music in the classic mode  | Ctrl+Shift+F8                    |
 | Every other item           | Ctrl+Shift+letter, see the menus |

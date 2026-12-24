@@ -54,7 +54,7 @@ final class YearStartCity {
     };
   }
 
-  private MapSource source() {
+  MapSource source() {
     MapEventSource events =
         new MapEventSource() {
           @Override

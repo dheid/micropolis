@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import micropolisj.foundation.map.MapState
 import micropolisj.foundation.view.MapSource
 import micropolisj.foundation.view.ZoneFilter
+import micropolisj.gameplay.setting.GameMode
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
 import micropolisj.presentation.client.minimap.MiniMapModel
@@ -51,6 +52,8 @@ private data class Shown(
   val filter: ZoneFilter,
   val frame: ViewFrame,
   val vehicles: Boolean,
+  val mode: GameMode,
+  val yearKnown: Boolean,
 )
 
 /**
@@ -70,7 +73,17 @@ public fun MiniMapScreen(
   val shown by
     rememberModelState(
       model,
-      read = { Shown(it.city, it.state, it.filter, it.frame(), it.isShowingVehicles) },
+      read = {
+        Shown(
+          it.city,
+          it.state,
+          it.filter,
+          it.viewport.frame(),
+          it.isShowingVehicles,
+          it.mode,
+          it.yearStart.isKnown,
+        )
+      },
       attach = { source, changed ->
         val stop = source.subscribe { changed() }
         val detach: () -> Unit = { stop.run() }
@@ -81,7 +94,7 @@ public fun MiniMapScreen(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
-    MapChoice(shown.state, model::select)
+    MapChoice(shown.state, shown.mode, shown.yearKnown, model::select)
     Box {
       MiniMapView(model, shown, graphics, smoothOverlay, look)
       if (shown.vehicles) {
@@ -123,6 +136,8 @@ private fun MiniMapView(
     graphics = graphics,
     smoothOverlay = smoothOverlay,
     look = look,
+    yearStart = model.yearStart,
+    yearKnown = shown.yearKnown,
     modifier =
       Modifier.fillMaxWidth()
         .aspectRatio(tiles.width.toFloat() / tiles.height)

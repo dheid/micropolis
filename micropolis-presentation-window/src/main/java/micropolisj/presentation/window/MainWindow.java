@@ -766,6 +766,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     map.getState().setTuning(getPlayed().getSettings().getTuning());
     palette.offer(getPlayed().getSettings().getOptions());
     notificationBoard.modeChanged();
+    views.miniMap().setMode(getPlayed().getSettings().getOptions().mode());
     messages.textsChanged();
     showEffects();
     showAvailableRestores();

@@ -23,6 +23,7 @@ class MapStateTest {
             "POPDEN_OVERLAY",
             "GROWTHRATE_OVERLAY",
             "LANDVALUE_OVERLAY",
+            "LANDVALUE_CHANGE_OVERLAY",
             "CRIME_OVERLAY",
             "POLLUTE_OVERLAY",
             "TRAFFIC_OVERLAY",

@@ -18,6 +18,7 @@ public enum MapState {
   POPDEN_OVERLAY, // PDMAP
   GROWTHRATE_OVERLAY, // RGMAP
   LANDVALUE_OVERLAY, // LVMAP
+  LANDVALUE_CHANGE_OVERLAY, // the rise and fall since the year turned, modern mode only
   CRIME_OVERLAY, // CRMAP
   POLLUTE_OVERLAY, // PLMAP
   TRAFFIC_OVERLAY, // TDMAP

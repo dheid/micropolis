@@ -55,7 +55,7 @@ class MiniMapModelTest {
   void passesTheFrameOnAsItIs() {
     viewport.scrollTo(new ViewFrame(5, 6, 3, 4));
 
-    assertThat(model.frame()).isEqualTo(new ViewFrame(5, 6, 3, 4));
+    assertThat(model.getViewport().frame()).isEqualTo(new ViewFrame(5, 6, 3, 4));
   }
 
   @Test

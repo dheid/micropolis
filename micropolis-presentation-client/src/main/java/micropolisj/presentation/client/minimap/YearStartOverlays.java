@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import lombok.Getter;
+import lombok.Setter;
 import micropolisj.foundation.map.MapState;
 import micropolisj.foundation.view.CityOverlays;
 import micropolisj.foundation.view.MapSource;
@@ -39,6 +40,9 @@ public final class YearStartOverlays {
   private @Nullable CityEventSource events;
   private IntSupplier cityTime = () -> 0;
   private int year;
+
+  /** Called when the copy of the start of the year is taken or forgotten. */
+  @Setter private Runnable listener = () -> {};
 
   /** Whether the start of this year is remembered, so that {@link #change} can be asked. */
   @Getter private boolean known;
@@ -91,8 +95,11 @@ public final class YearStartOverlays {
   }
 
   private void forget() {
-    known = false;
     year = currentYear();
+    if (known) {
+      known = false;
+      listener.run();
+    }
   }
 
   // loading and jumping in time evaluate too, but in the year that is remembered then
@@ -107,6 +114,7 @@ public final class YearStartOverlays {
     MapSource followed = checkNotNull(city);
     copies.forEach((state, values) -> copy(values, overlay(followed, state)));
     known = true;
+    listener.run();
   }
 
   private static void copy(int[] values, OverlayView overlay) {
