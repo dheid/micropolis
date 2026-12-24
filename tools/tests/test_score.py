@@ -17,6 +17,11 @@ def test_names_the_bass_and_the_tones_of_a_chord() -> None:
     assert score.chord("D/F#") == (6, [2, 6, 9, 4])
 
 
+@pytest.mark.parametrize(("name", "tones"), [("Em", [4, 7, 11]), ("D#dim", [3, 6, 9])])
+def test_knows_plain_dark_chords(name: str, tones: list[int]) -> None:
+    assert score.chord(name)[1] == tones
+
+
 def test_rejects_a_melody_with_a_missing_beat() -> None:
     with pytest.raises(ValueError, match="bar 2"):
         list(score.melody("G4 4|G4 3"))

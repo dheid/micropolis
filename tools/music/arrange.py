@@ -8,6 +8,7 @@ from typing import NamedTuple
 from score import (
     BEATS,
     DRUM,
+    EXPRESSION,
     SHARP_NAMES,
     Harmony,
     Score,
@@ -29,9 +30,15 @@ SHORT = 0.24  # beats that a note of the gears is held
 CLOSEST = 3  # semitones from a melody to the voice below it at least
 APART = 2  # semitones between two lower voices at least
 ACCENTS = (80, 60, 68, 64)  # velocities of the sixteenths of a beat
+ROLL_STEP = 0.125  # beats between two strokes of a roll
+SOFTEST = 0.35  # of its velocity, where a roll begins
+RINGS = 1.9  # beats that a single stroke of a tuned drum rings
+SWELL_STEP = 0.5  # beats between two changes of the loudness
 
 # section: part: patterns as in score.steps() for bars that come in turn
 Patterns = Mapping[str, Mapping[str, Sequence[str]]]
+# (bar, expression from 0 to 127), with straight lines between
+Points = Sequence[tuple[float, float]]
 # section, bar of the section: what differs from the pattern
 Fills = Mapping[tuple[str, int], Mapping[str, str]]
 
@@ -42,6 +49,17 @@ class Hit(NamedTuple):
     beat: float
     length: float  # beats
     velocity: float
+
+
+class Drum(NamedTuple):
+    """A stroke of a tuned drum, the timpani, or a roll that swells."""
+
+    section: str
+    bar: int  # of the section
+    beat: float
+    note: str
+    velocity: float
+    roll: float = 0  # beats
 
 
 class Chord(NamedTuple):
@@ -202,3 +220,30 @@ def drums(
         }
         for part, pattern in (played | dict(fills.get((section, number), {}))).items():
             steps(score, part, bar, pattern, (keys or {}).get(part, DRUM))
+
+
+def beat(score: Score, part: str, drum: Drum) -> None:
+    """Strikes a tuned drum once or rolls it."""
+    first = (score.sections[drum.section] + drum.bar) * BEATS + drum.beat
+    strokes = max(1, round(drum.roll / ROLL_STEP))
+    for number in range(strokes):
+        swelling = SOFTEST + (1 - SOFTEST) * number / strokes if drum.roll else 1
+        stroke = Stroke(
+            first + number * ROLL_STEP,
+            2 * ROLL_STEP if drum.roll else RINGS,
+            pitch(drum.note),
+            drum.velocity * swelling,
+        )
+        score.note(part, stroke, 0.004)
+
+
+def swell(score: Score, part: str, points: Points) -> None:
+    """Moves the loudness of a part along straight lines between (bar, expression)."""
+    for (start, low), (end, high) in itertools.pairwise(points):
+        moves = max(1, round((end - start) * BEATS / SWELL_STEP))
+        for number in range(moves):
+            bar = start + (end - start) * number / moves
+            level = low + (high - low) * number / moves
+            score.control(part, score.seconds(bar * BEATS), EXPRESSION, level)
+    bar, level = points[-1]
+    score.control(part, score.seconds(bar * BEATS), EXPRESSION, level)

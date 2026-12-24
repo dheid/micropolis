@@ -23,7 +23,7 @@ The leitmotif, in A minor C D E G, hidden: one note in each bar of the horn in b
 
 from typing import NamedTuple
 
-from arrange import Band, Hit
+from arrange import Band, Drum, Hit, beat
 from palette import sampled
 from score import BEATS, Score, Stroke, Touch, melody, pitch
 from studio import Mix, Track
@@ -383,19 +383,6 @@ LOWEST_CHORD, LOWEST_BASS = 53, 33
 BASS_LEAVES = 4  # bars before the end
 
 
-class Drum(NamedTuple):
-    """A stroke of the timpani, or a roll that swells."""
-
-    section: str
-    bar: int
-    beat: float
-    note: str
-    velocity: float
-    roll: float = 0  # beats
-
-
-ROLL_STEP = 0.125  # beats between two strokes of a roll
-SOFTEST = 0.35  # of its velocity, where a roll begins
 DRUMS = [
     Drum("theme goes on", 0, 0, "F2", 62),
     Drum("theme goes on", 2, 0, "A2", 60),
@@ -474,7 +461,7 @@ def compose() -> Score:
     _cross(score, score.sections["crossing"], CROSSING)
     accompany(score)
     for drum in DRUMS:
-        _beat(score, drum)
+        beat(score, "timpani", drum)
     for part, names in LAST_CHORD.items():
         for name in names:
             stroke = Stroke((len(score.bars) - 1) * BEATS, 5, pitch(name), 58)
@@ -513,21 +500,6 @@ def accompany(score: Score) -> None:
                 for hit, length in zip(hold, lengths, strict=True)
             ]
             band.bass(bar, bows, [0] * len(bows), LOWEST_BASS)
-
-
-def _beat(score: Score, drum: Drum) -> None:
-    first = (score.sections[drum.section] + drum.bar) * BEATS + drum.beat
-    strokes = max(1, round(drum.roll / ROLL_STEP))
-    for number in range(strokes):
-        swelling = SOFTEST + (1 - SOFTEST) * number / strokes if drum.roll else 1
-        length = 2 * ROLL_STEP if drum.roll else 1.9
-        stroke = Stroke(
-            first + number * ROLL_STEP,
-            length,
-            pitch(drum.note),
-            drum.velocity * swelling,
-        )
-        score.note("timpani", stroke, 0.004)
 
 
 def voices(part: str, level: float, pan: float = 0) -> Track:
