@@ -56,7 +56,7 @@ class GreenPollutionFilterScanTest {
   private int pollutionBehind(char belt) {
     fill(SOURCE_X, BELT_LEFT, FIRE);
     fill(BELT_LEFT, BELT_RIGHT, belt);
-    scan.scan(city.getMapSource().overlays().crime());
+    scan.scan(city.getMapSource().overlays().crime(), 0);
     return scan.getPollution().valueAt(BEHIND_X, MIDDLE);
   }
 
@@ -90,7 +90,7 @@ class GreenPollutionFilterScanTest {
     modernWithTheRule(/* rule= */ true);
     fill(BELT_LEFT, BELT_RIGHT, WOODS);
 
-    scan.scan(city.getMapSource().overlays().crime());
+    scan.scan(city.getMapSource().overlays().crime(), 0);
 
     assertThat(scan.getPollution().valueAt(BELT_LEFT, MIDDLE)).isZero();
   }

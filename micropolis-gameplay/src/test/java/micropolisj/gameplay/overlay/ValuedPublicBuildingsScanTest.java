@@ -46,8 +46,8 @@ class ValuedPublicBuildingsScanTest {
   }
 
   private int landValueBeside() {
-    scan.scan(crime);
-    scan.scan(crime);
+    scan.scan(crime, 0);
+    scan.scan(crime, 0);
     return scan.getLandValue().valueAt(X, Y);
   }
 

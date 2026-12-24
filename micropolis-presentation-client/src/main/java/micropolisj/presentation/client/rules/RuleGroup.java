@@ -89,6 +89,7 @@ public enum RuleGroup {
               CityRule.STEADY_COURSES,
               CityRule.GAUSSIAN_POLLUTION,
               CityRule.GREEN_FILTERS_POLLUTION,
+              CityRule.WIND_DRIFTS_POLLUTION,
               CityRule.FIRE_PREVENTION,
               CityRule.FIRE_CONTAINMENT,
               CityRule.RUINED_ZONES_REGROW,

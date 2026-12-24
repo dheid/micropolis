@@ -132,7 +132,7 @@ final class PollutionLandValueScan implements Checkpointed {
   /**
    * Updates the overlays. The land value reflects the pollution and terrain of the previous scan.
    */
-  void scan(OverlayView crime) {
+  void scan(OverlayView crime, int cityTime) {
     features.clear();
     if (settings.has(CityRule.DISTRICT_CENTERS)) {
       districts.find(map);
@@ -158,8 +158,8 @@ final class PollutionLandValueScan implements Checkpointed {
     }
     landValueAverage = count == 0 ? 0 : total / count;
 
-    spread.spread(emitted, smoothed);
-    applyPollution();
+    spread.spread(emitted, smoothed, cityTime);
+    applyPollution(cityTime);
 
     Smoothing.blendTerrain(features, terrain);
   }
@@ -260,7 +260,7 @@ final class PollutionLandValueScan implements Checkpointed {
     return Math.max(1, Math.min(MAX_LAND_VALUE, value));
   }
 
-  private void applyPollution() {
+  private void applyPollution(int cityTime) {
     int total = 0;
     int count = 0;
     int max = 0;
@@ -282,7 +282,9 @@ final class PollutionLandValueScan implements Checkpointed {
       }
     }
     int blocks =
-        settings.has(CityRule.GREEN_FILTERS_POLLUTION) ? unfiltered.spreadAndCount() : count;
+        settings.has(CityRule.GREEN_FILTERS_POLLUTION)
+            ? unfiltered.spreadAndCount(cityTime)
+            : count;
     pollutionAverage = blocks == 0 ? 0 : total / blocks;
   }
 

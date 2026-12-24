@@ -70,7 +70,7 @@ final class SimulationSchedule implements SimulationStep {
           this::collectStatistics,
           this::decayAndAdvise,
           this::distributePower,
-          scans::scanLand,
+          () -> scans.scanLand(parts.getClock().getCityTime()),
           () ->
               scans.scanCrime(
                   Unemployment.crimeRating(parts.getCensus(), parts.getSettings()::has)),

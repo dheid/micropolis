@@ -325,6 +325,7 @@ The bits are those of `CityRule.getBit()`, one line per bit, so that rules added
 - 58: `WIDE_ROADS`
 - 59: `WALK_TO_STATIONS`
 - 60: `LANDMARK_REWARDS`
+- 61: `WIND_DRIFTS_POLLUTION`
 
 Only the rules that are on are stored, so a rule that a later release adds is off in a city saved before: a saved city
 never changes its rules by an update. A section of 4 bytes, without the rules, loads with none on, and bits of

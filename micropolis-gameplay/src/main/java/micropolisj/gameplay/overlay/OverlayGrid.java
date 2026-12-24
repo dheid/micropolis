@@ -73,6 +73,26 @@ public final class OverlayGrid implements OverlayView, Checkpointed {
     }
   }
 
+  /**
+   * Takes over the values of a grid of the same size, moved by {@code dx} columns and {@code dy}
+   * rows. Cells without a source become 0, values moved beyond the edge are lost.
+   */
+  void shiftFrom(OverlayGrid source, int dx, int dy) {
+    clear();
+    for (int row = 0; row < cells.length; row++) {
+      for (int column = 0; column < cells[row].length; column++) {
+        int fromRow = row - dy;
+        int fromColumn = column - dx;
+        if (fromRow >= 0
+            && fromRow < cells.length
+            && fromColumn >= 0
+            && fromColumn < getColumns()) {
+          cells[row][column] = source.cells[fromRow][fromColumn];
+        }
+      }
+    }
+  }
+
   /** Exchanges the values with a grid of the same size, so that smoothing needs no new arrays. */
   void swap(OverlayGrid other) {
     int[][] previous = cells;

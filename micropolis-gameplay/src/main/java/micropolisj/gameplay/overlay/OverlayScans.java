@@ -166,9 +166,13 @@ public final class OverlayScans implements CityAverages, Checkpointed {
     events.overlaysChanged();
   }
 
-  /** Rates pollution, terrain and land value. */
-  public void scanLand() {
-    landScan.scan(crimes.getCrime());
+  /**
+   * Rates pollution, terrain and land value.
+   *
+   * @param cityTime the city time in weeks, which the wind that carries the pollution follows
+   */
+  public void scanLand(int cityTime) {
+    landScan.scan(crimes.getCrime(), cityTime);
     events.overlaysChanged();
   }
 

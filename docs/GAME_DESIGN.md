@@ -237,6 +237,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     between industry and housing then helps, as players expect. The average pollution counts every place that would be
     polluted without the greenery, so that a park never raises it. In the original, woods and parks change only the land
     value.
+  - Pollution drifts with the wind (`CityRule.WIND_DRIFTS_POLLUTION`,
+    [#1329](https://github.com/dheid/micropolis/issues/1329)): after it has spread, the pollution moves one block (2 × 2
+    tiles) in the direction the prevailing wind of the month blows to, so that factories upwind of homes hurt them more
+    than factories downwind. What drifts over the edge of the map is lost. In the original there is no wind.
   - Fountains are green (`CityRule.FOUNTAINS_ARE_GREEN`,
     [#1397](https://github.com/dheid/micropolis/issues/1397)): every tile of a fountain of the park tool adds 15 to the
     natural features of its block, as a lawn does, so the land value around it rises like around a park. The tool still

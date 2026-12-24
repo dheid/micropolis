@@ -29,7 +29,7 @@ class GaussianPollutionScanTest {
 
   private int pollutionFarFromAPowerPlant() {
     TownFixture.buildOk(city, MicropolisTool.POWERPLANT, 20, 20);
-    scan.scan(city.getMapSource().overlays().crime());
+    scan.scan(city.getMapSource().overlays().crime(), 0);
     return scan.getPollution().valueAt(FAR_X, 20);
   }
 
@@ -44,6 +44,8 @@ class GaussianPollutionScanTest {
   void keepsTheClassicReachWithTheRuleOff() {
     city.getSettings().setMode(GameMode.MODERN);
     city.getSettings().switchRule(CityRule.GAUSSIAN_POLLUTION, /* on= */ false);
+    // the wind would carry the smoke a block farther east
+    city.getSettings().switchRule(CityRule.WIND_DRIFTS_POLLUTION, /* on= */ false);
 
     assertThat(pollutionFarFromAPowerPlant()).isZero();
   }

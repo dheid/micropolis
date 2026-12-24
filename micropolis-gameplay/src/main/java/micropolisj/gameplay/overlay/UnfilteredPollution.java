@@ -30,8 +30,8 @@ final class UnfilteredPollution {
   }
 
   /** Spreads what was emitted and counts the blocks it reaches. */
-  int spreadAndCount() {
-    spread.spread(emitted, smoothed);
+  int spreadAndCount(int cityTime) {
+    spread.spread(emitted, smoothed, cityTime);
     int blocks = 0;
     for (int column = 0; column < emitted.getColumns(); column++) {
       for (int row = 0; row < emitted.getRows(); row++) {

@@ -54,7 +54,7 @@ class ScanAllocationTest {
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
 
-    assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
+    assertThat(allocatedPerRun(() -> scan.scan(crime, 0))).isLessThan(100);
   }
 
   @Test
@@ -73,7 +73,7 @@ class ScanAllocationTest {
             city.getSettings());
     OverlayView crime = city.getMapSource().overlays().crime();
 
-    assertThat(allocatedPerRun(() -> scan.scan(crime))).isLessThan(100);
+    assertThat(allocatedPerRun(() -> scan.scan(crime, 0))).isLessThan(100);
   }
 
   @Test

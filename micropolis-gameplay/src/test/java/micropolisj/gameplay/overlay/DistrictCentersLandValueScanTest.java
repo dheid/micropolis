@@ -55,7 +55,7 @@ class DistrictCentersLandValueScanTest {
             new TrafficMap(width, height).getDensity(),
             city.getRandom(),
             city.getSettings());
-    scan.scan(new OverlayGrid(width, height, OverlayGrid.HALF));
+    scan.scan(new OverlayGrid(width, height, OverlayGrid.HALF), 0);
     return scan.getLandValue();
   }
 

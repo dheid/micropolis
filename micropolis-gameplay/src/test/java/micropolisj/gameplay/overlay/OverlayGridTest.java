@@ -39,4 +39,25 @@ class OverlayGridTest {
 
     assertThat(grid.cellAt(0, 0)).isEqualTo(9);
   }
+
+  @Test
+  void shiftsTheValuesOfAnotherGridByCells() {
+    OverlayGrid source = new OverlayGrid(20, 12, OverlayGrid.EIGHTH);
+    source.setCell(1, 1, 9);
+
+    grid.shiftFrom(source, 1, -1);
+
+    assertThat(grid.cellAt(2, 0)).isEqualTo(9);
+  }
+
+  @Test
+  void clearsTheCellsThatTheShiftLeavesWithoutSource() {
+    OverlayGrid source = new OverlayGrid(20, 12, OverlayGrid.EIGHTH);
+    source.setCell(0, 0, 9);
+    grid.setCell(0, 0, 7);
+
+    grid.shiftFrom(source, 1, 0);
+
+    assertThat(grid.cellAt(0, 0)).isZero();
+  }
 }

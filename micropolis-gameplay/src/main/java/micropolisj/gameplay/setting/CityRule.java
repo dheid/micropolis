@@ -49,6 +49,9 @@ public enum CityRule {
   /** Woods and parks take pollution out of the air around them (#1302). */
   GREEN_FILTERS_POLLUTION(49),
 
+  /** The wind carries the pollution one block downwind (#1329). */
+  WIND_DRIFTS_POLLUTION(61),
+
   /** Police and fire stations protect what they reach along roads (#394). */
   ROAD_BOUND_COVERAGE(4),
 
