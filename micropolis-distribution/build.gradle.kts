@@ -15,6 +15,8 @@ dependencies {
   api(project(":micropolis-foundation"))
   api(project(":micropolis-presentation-window"))
   api(project(":micropolis-presentation-playtest"))
+  // only here, so that a new piece of music makes no test result of another module useless
+  runtimeOnly(project(":micropolis-music"))
   // the player JAR logs through java.util.logging: the client uses SLF4J, because Android has no
   // System.Logger
   runtimeOnly(libs.slf4j.jdk14)

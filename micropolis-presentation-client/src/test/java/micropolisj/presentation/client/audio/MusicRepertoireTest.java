@@ -41,7 +41,7 @@ class MusicRepertoireTest {
   }
 
   @Test
-  void findsThePiecesThatShipWithTheGame() {
+  void findsThePiecesInTheMusicFolderOfTheClassPath() {
     assertThat(MusicRepertoire.ofGame().pieces(METROPOLIS, DayPhase.NIGHT))
         .contains("metropolis-night");
   }

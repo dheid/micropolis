@@ -30,8 +30,8 @@ measure it, what was measured, and the settings that look removable but are not.
   `.claude/worktrees/**` from every glob keeps it from reformatting other checkouts and saved 13 s per build. `lineEndings` is fixed to LF: the default asks Git for the line ending of every file while Gradle
   stores the configuration cache, which made every source an input of it, so each edit configured the build anew (2026-12-22).
 - The build cache is on locally (`org.gradle.caching`); the configuration cache too. Only `shadowJar` stays out of the
-  build cache: the player JAR has 85 MB and names the commit in its manifest, so every commit stored another copy that
-  was hardly ever used again (115 copies, 9.8 of 11 GB, within two days on 2026-12-22), while packing it anew takes 7–16 s.
+  build cache: the player JAR is large (85 MB then, about 500 MB with the music of 2026-12-24) and names the commit in its manifest, so every commit stored another copy that
+  was hardly ever used again (115 copies, 9.8 of 11 GB, within two days on 2026-12-22), while packing it anew took 7–16 s at 85 MB.
 - The module `micropolis-android-check` (Android Gradle Plugin from the catalog, lint and D8 of the sources of foundation,
   gameplay and client, [ARCHITECTURE.md](ARCHITECTURE.md#android-check-with-d8)) is included only when an Android SDK is
   present (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or `sdk.dir` in `local.properties`) and a task of the module is named on the
@@ -51,6 +51,20 @@ measure it, what was measured, and the settings that look removable but are not.
   the CI job `Android check` does too, together with `:micropolis-presentation-compose:lint` (the JVM code) and the
   tasks of `micropolis-android-check`, in one Gradle run so that the build is configured once.
 - A build cache entry is found by its inputs, without the checkout path; the entries are in `~/.gradle/caches/build-cache-1`.
+
+### The music module
+
+`micropolis-music` holds only the MP3 files (more than 400 MB). Inside the client, each edit of a client class packed all
+of them again into its JAR as soon as another module was tested, each edit of a text copied them again, and each new
+piece made the test results of the client and all modules above it useless. So:
+
+- Only `micropolis-distribution` depends on it (`runtimeOnly`). Do not add it to another module; a test that needs a file
+  under `/music/` brings its own, as the client and the window module do. `ShadedJarMusicTest` checks that the player JAR has
+  the music.
+- The game started from the class path of the window module, for example by an IDE, therefore plays no music; with the class path of
+  `micropolis-distribution` or from the player JAR it does.
+- Its JAR is stored without compression, because MP3 files do not get smaller.
+- It applies none of the conventions but `micropolis.formatting`, because it has no code.
 
 ### How to add a module
 

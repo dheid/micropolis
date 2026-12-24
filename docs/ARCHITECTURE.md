@@ -85,6 +85,7 @@ boundaries show that, so that the compiler keeps the core free of the adapters a
 | `micropolis-foundation`            | tile data and geometry (`tiles.rc`), the read and event contracts of the map, the `SoundOutput` port, the setting values, the `Scheduler` contract, the power state           | –                                     | Guava                                 |
 | `micropolis-gameplay`              | core: city model, simulation, ports                                                                                                                                           | foundation                            | Guava                                 |
 | `micropolis-presentation-client`   | presentation without UI toolkit: texts, stored settings, prompts, sounds, files                                                                                               | gameplay                              | Guava                                 |
+| `micropolis-music`                 | the music (MP3 files), no code; only the player JAR contains it ([BUILD.md](BUILD.md#the-music-module))                                                                       | –                                     | –                                     |
 | `micropolis-presentation-playtest` | adapter: commands, answers, checks, reports, the `CityPainter` and `FilmStudio` ports                                                                                         | client, gameplay                      | Guava, Jackson, Commons Lang, picocli |
 | `micropolis-presentation-window`   | adapter, Java code of the desktop front end: the subsystems (platform services, sound output), its controllers, the launcher                                                  | compose, client, gameplay, foundation | –                                     |
 | `micropolis-presentation-painter`  | draws the playtest pictures and films with the composables (class path, no `module-info.java`)                                                                                | compose, client, playtest             | Guava                                 |
@@ -105,7 +106,8 @@ in the test sources of the module that uses them. Fakes that the tests of anothe
 the production class path never holds them: the foundation (`FakeScheduler`) and the client (`FakePrompts`,
 `FakePreferenceStore`, `MutableClock`, `AutosaveFixture`). Only what another module really
 uses is moved there; a fake for one module stays in its tests. A resource lives in the module of the class
-that loads it, because on the module path `Class.getResource` finds only the resources of its own module.
+that loads it, because on the module path `Class.getResource` finds only the resources of its own module. The exception is the music in
+`micropolis-music`: the client looks it up on the class path, where the game and the tests run, and leaves out what is missing.
 
 The window module has no `module-info.java`: it is on the class path, because the Compose libraries split packages
 ([MIGRATION.md](MIGRATION.md), #806); the Compose versions that disagree are pinned in the `compose-conflicts` bundle of
@@ -272,6 +274,8 @@ micropolis-foundation/src/main/resources
 └── game-images/          the pictures both front ends read, byte for byte, in the foundation because the front end subsystems may use no other module: `tiles/` (tile sheets), `sprites/`, `icons/` (tools, graphs, legends), and a folder per further graphics set (`GraphicsSet`, whose tiles have 16 or 32 pixels) with the files it replaces; the directory name is no Java package, so that the module path does not hide it from other modules
 micropolis-presentation-playtest/src/main/resources
 └── micropolisj/presentation/playtest/scenario/scenarios/   the scenarios of the playtest (`Scenario`)
+micropolis-music/src/main/resources
+└── music/                the pieces `MusicRepertoire` of the client looks up (SOURCES.md there)
 micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)

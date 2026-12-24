@@ -38,6 +38,7 @@ include(
   "micropolis-testing",
   "micropolis-foundation",
   "micropolis-gameplay",
+  "micropolis-music",
   "micropolis-presentation-client",
   "micropolis-presentation-playtest",
   "micropolis-presentation-window",
