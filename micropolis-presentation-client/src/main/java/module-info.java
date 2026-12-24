@@ -3,6 +3,7 @@
 module micropolis.presentation.client {
   requires com.google.common;
   requires com.fasterxml.jackson.annotation;
+  requires org.jgrapht.core;
   requires org.slf4j;
   requires tools.jackson.databind;
   requires micropolis.gameplay;
@@ -32,6 +33,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.mod;
   exports micropolisj.presentation.client.music;
   exports micropolisj.presentation.client.sidepanel;
+  exports micropolisj.presentation.client.network;
   exports micropolisj.presentation.client.newcity;
   exports micropolisj.presentation.client.pie;
   exports micropolisj.presentation.client.power;

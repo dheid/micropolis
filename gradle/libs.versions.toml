@@ -21,6 +21,7 @@ jazzer = "0.30.0"
 jspecify = "1.0.1"
 compose-multiplatform = "1.13.0"
 jlayer = "1.0.1"
+jgrapht = "1.5.3"
 jgit = "8.0.0.202612020050-r"
 kotlin = "2.4.21"
 junit = "6.1.3"
@@ -56,6 +57,7 @@ jlayer = { module = "javazoom:jlayer", version.ref = "jlayer" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
+jgrapht-core = { module = "org.jgrapht:jgrapht-core", version.ref = "jgrapht" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
 compose-gradle = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
