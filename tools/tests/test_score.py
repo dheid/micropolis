@@ -50,6 +50,16 @@ def test_sorts_sounding_notes_from_low_to_high_and_leaves_parts_out() -> None:
     assert piece.sounding(0, 1, without=["drums"]) == ["A#2", "G4"]
 
 
+def test_strikes_the_soft_keys_of_a_part_harder() -> None:
+    velocities = []
+    for keys in ((), (score.SoftKeys(67, 69, 1.5),)):
+        piece = a_piece("G")
+        piece.strike_harder("piano", keys)
+        piece.note("piano", score.Stroke(0, 1, 67, 60), jitter=0)
+        velocities.append(piece.notes("piano")[0].velocity)
+    assert velocities[1] - velocities[0] == 30
+
+
 def test_bends_a_part(tmp_path: Path) -> None:
     piece = a_piece("G")
     piece.line("flute", 0, "G4 4", 60)
