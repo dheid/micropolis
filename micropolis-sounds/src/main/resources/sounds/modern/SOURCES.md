@@ -5,6 +5,8 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 
 |               File                |            Script             |    Function     |         Author         | Licence |
 |-----------------------------------|-------------------------------|-----------------|------------------------|---------|
+| `ambience/bicycle-bell-1.wav`     | `effects/shops.py`            | `bicycle_bell`  | Micropolis Maintainers | GPL-3.0 |
+| `ambience/bicycle-bell-2.wav`     | `effects/shops.py`            | `bicycle_bell`  | Micropolis Maintainers | GPL-3.0 |
 | `ambience/bird-call-1.wav`        | `effects/wildlife.py`         | `bird`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/bird-call-2.wav`        | `effects/wildlife.py`         | `bird`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/bird-call-3.wav`        | `effects/wildlife.py`         | `bird`          | Micropolis Maintainers | GPL-3.0 |
@@ -21,7 +23,11 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 | `ambience/children-playing-1.wav` | `effects/playground.py`       | `children`      | Micropolis Maintainers | GPL-3.0 |
 | `ambience/children-playing-2.wav` | `effects/playground.py`       | `children`      | Micropolis Maintainers | GPL-3.0 |
 | `ambience/city-hum.mp3`           | `effects/faraway.py`          | `hum`           | Micropolis Maintainers | GPL-3.0 |
+| `ambience/crane-1.mp3`            | `effects/construction.py`     | `crane`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/crane-2.mp3`            | `effects/construction.py`     | `crane`         | Micropolis Maintainers | GPL-3.0 |
 | `ambience/crickets-night.mp3`     | `effects/nature.py`           | `crickets`      | Micropolis Maintainers | GPL-3.0 |
+| `ambience/crowd-murmur.mp3`       | `effects/shops.py`            | `murmur`        | Micropolis Maintainers | GPL-3.0 |
+| `ambience/factory-whistle.mp3`    | `effects/works.py`            | `whistle`       | Micropolis Maintainers | GPL-3.0 |
 | `ambience/foghorn.mp3`            | `effects/waterside.py`        | `foghorn`       | Micropolis Maintainers | GPL-3.0 |
 | `ambience/frog-1.wav`             | `effects/wildlife.py`         | `frog`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/frog-2.wav`             | `effects/wildlife.py`         | `frog`          | Micropolis Maintainers | GPL-3.0 |
@@ -29,16 +35,46 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 | `ambience/gull-1.wav`             | `effects/waterside.py`        | `gull`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/gull-2.mp3`             | `effects/waterside.py`        | `gull`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/gull-3.mp3`             | `effects/waterside.py`        | `gull`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/hammering-1.mp3`        | `effects/construction.py`     | `hammering`     | Micropolis Maintainers | GPL-3.0 |
+| `ambience/hammering-2.mp3`        | `effects/construction.py`     | `hammering`     | Micropolis Maintainers | GPL-3.0 |
+| `ambience/hammering-3.mp3`        | `effects/construction.py`     | `hammering`     | Micropolis Maintainers | GPL-3.0 |
 | `ambience/horn-1.wav`             | `effects/traffic.py`          | `horn`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/horn-2.wav`             | `effects/traffic.py`          | `horn`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/jet-landing.mp3`        | `effects/aircraft.py`         | `landing`       | Micropolis Maintainers | GPL-3.0 |
+| `ambience/jet-takeoff.mp3`        | `effects/aircraft.py`         | `take_off`      | Micropolis Maintainers | GPL-3.0 |
 | `ambience/leaves.mp3`             | `effects/nature.py`           | `leaves`        | Micropolis Maintainers | GPL-3.0 |
+| `ambience/machines-heavy.mp3`     | `effects/works.py`            | `heavy`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/machines-light.mp3`     | `effects/works.py`            | `light`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/metal-clank-1.wav`      | `effects/works.py`            | `clank`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/metal-clank-2.wav`      | `effects/works.py`            | `clank`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/metal-clank-3.wav`      | `effects/works.py`            | `clank`         | Micropolis Maintainers | GPL-3.0 |
 | `ambience/owl-night-1.mp3`        | `effects/wildlife.py`         | `owl`           | Micropolis Maintainers | GPL-3.0 |
 | `ambience/owl-night-2.wav`        | `effects/wildlife.py`         | `owl`           | Micropolis Maintainers | GPL-3.0 |
+| `ambience/power-crackle-1.wav`    | `effects/powerhouse.py`       | `crackle`       | Micropolis Maintainers | GPL-3.0 |
+| `ambience/power-crackle-2.wav`    | `effects/powerhouse.py`       | `crackle`       | Micropolis Maintainers | GPL-3.0 |
+| `ambience/power-hum.mp3`          | `effects/powerhouse.py`       | `hum`           | Micropolis Maintainers | GPL-3.0 |
+| `ambience/rotor.mp3`              | `effects/aircraft.py`         | `rotor`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/saw-1.mp3`              | `effects/construction.py`     | `saw`           | Micropolis Maintainers | GPL-3.0 |
+| `ambience/saw-2.mp3`              | `effects/construction.py`     | `saw`           | Micropolis Maintainers | GPL-3.0 |
 | `ambience/ship-horn-1.mp3`        | `effects/waterside.py`        | `ship_horn`     | Micropolis Maintainers | GPL-3.0 |
 | `ambience/ship-horn-2.mp3`        | `effects/waterside.py`        | `ship_horn`     | Micropolis Maintainers | GPL-3.0 |
+| `ambience/shop-door-bell-1.wav`   | `effects/shops.py`            | `door_bell`     | Micropolis Maintainers | GPL-3.0 |
+| `ambience/shop-door-bell-2.wav`   | `effects/shops.py`            | `door_bell`     | Micropolis Maintainers | GPL-3.0 |
 | `ambience/shore.mp3`              | `effects/waterside.py`        | `shore`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/siren-fire-1.mp3`       | `effects/sirens.py`           | `fire`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/siren-fire-2.mp3`       | `effects/sirens.py`           | `fire`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/siren-police.mp3`       | `effects/sirens.py`           | `police`        | Micropolis Maintainers | GPL-3.0 |
+| `ambience/stadium-cheer-1.mp3`    | `effects/stadium.py`          | `cheer`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/stadium-cheer-2.mp3`    | `effects/stadium.py`          | `cheer`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/stadium-crowd.mp3`      | `effects/stadium.py`          | `stand`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/steam-1.mp3`            | `effects/works.py`            | `steam`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/steam-2.mp3`            | `effects/works.py`            | `steam`         | Micropolis Maintainers | GPL-3.0 |
 | `ambience/traffic-dense.mp3`      | `effects/traffic.py`          | `dense_traffic` | Micropolis Maintainers | GPL-3.0 |
 | `ambience/traffic-light.mp3`      | `effects/traffic.py`          | `light_traffic` | Micropolis Maintainers | GPL-3.0 |
+| `ambience/train-horn-1.mp3`       | `effects/rails.py`            | `horn`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/train-horn-2.mp3`       | `effects/rails.py`            | `horn`          | Micropolis Maintainers | GPL-3.0 |
+| `ambience/train-pass-1.mp3`       | `effects/rails.py`            | `train`         | Micropolis Maintainers | GPL-3.0 |
+| `ambience/train-pass-2.mp3`       | `effects/rails.py`            | `train`         | Micropolis Maintainers | GPL-3.0 |
 | `ambience/wind-high.mp3`          | `effects/faraway.py`          | `wind`          | Micropolis Maintainers | GPL-3.0 |
 | `ambience/woodpecker-1.wav`       | `effects/wildlife.py`         | `woodpecker`    | Micropolis Maintainers | GPL-3.0 |
 | `ambience/woodpecker-2.wav`       | `effects/wildlife.py`         | `woodpecker`    | Micropolis Maintainers | GPL-3.0 |
