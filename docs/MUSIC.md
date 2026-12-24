@@ -91,6 +91,8 @@ starts before that fades in under it. Only a caller fades a piece out. `SoftKnee
 `<class>-<phase>.mp3` (a second piece `<class>-<phase>-2.mp3`), with the classes `village`, `town`, `city`, `capital`,
 `metropolis` and `megalopolis` and the phases `dawn`, `day`, `dusk` and `night`; a missing piece is left out.
 
+The `season-…` pieces are there, but wait for [#276](https://github.com/dheid/micropolis/issues/276), which will play them.
+
 A piece rings out, and after a pause of 8 seconds another one fades in (maintainer decision of 2026-12-24, because silences of 1
 to 5 minutes sounded as if the music had ended, and no pause at all was not wanted either). Only when the program has
 nothing but the piece that has just played does it come back after 3 to 5 minutes of silence, so that it does not sound
@@ -165,6 +167,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `megalopolis_day.py`: *Grade Separation*, accepted unheard, orchestral breakbeat over three gears of mallets that meet every few bars.
   - `megalopolis_dusk.py`: *Flywheel*, accepted unheard, afrobeat whose parts drop a gear one after the other.
   - `megalopolis_night.py`: *Dark Fiber*, accepted unheard, calm IDM electronica, whose glass sends the song of the voice at two speeds.
+  - `season_spring.py`: *Catch Basin*, accepted unheard, Latin jazz whose runs grow by one note each time.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
