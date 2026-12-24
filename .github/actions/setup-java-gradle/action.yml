@@ -150,10 +150,11 @@ runs:
         sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d;/^systemProp\.org\.gradle\.internal\.repository\./d' "$GRADLE_HOME_DIR/gradle.properties"
         rm -f "$GRADLE_HOME_DIR/gradle.properties.bak"
         # Maven Central answers bursts of requests from the shared runner addresses with HTTP 429. Gradle
-        # retries such answers three times after 125 ms, which is too short to help, so it waits 1, 2, 4 ...
-        # seconds and tries six times (about a minute in all) before the build fails.
+        # tries three times within three seconds, which is too short to help, so it waits 1, 2, 4 ... 64 seconds
+        # and tries eight times (about two minutes in all) before the build fails. Gradle ignores a name it
+        # does not know, so cache-warm.yml checks that the names exist.
         {
-          echo "systemProp.org.gradle.internal.repository.max.retries=6"
+          echo "systemProp.org.gradle.internal.repository.max.tentatives=8"
           echo "systemProp.org.gradle.internal.repository.initial.backoff=1000"
         } >> "$GRADLE_HOME_DIR/gradle.properties"
         if [ "$GAME_CACHE" != off ]; then
