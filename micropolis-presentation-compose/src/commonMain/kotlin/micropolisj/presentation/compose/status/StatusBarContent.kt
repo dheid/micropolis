@@ -62,6 +62,10 @@ private val LIGHT_NOTE_ROOM = 190.dp
 // what the light needs more while the progress shows; it takes 173 dp in every font
 private val LIGHT_PROGRESS_ROOM = 175.dp
 
+// what the words for the wind need beside the light; a narrower bar shows the arrow alone, beside
+// the caption of the date, where it takes no width, and its tooltip says them
+private val WIND_WORDS_ROOM = 180.dp
+
 // a fixed column, so that the values after it do not move when the numbers change
 private val PROGRESS_WIDTH = 140.dp
 private val PROGRESS_LINE = 3.dp
@@ -98,6 +102,8 @@ public data class StatusTexts(
   val batterySaving: String = "",
   /** The way to the next city class; null while it is switched off or there is no target. */
   val progress: ProgressTexts? = null,
+  /** The way the wind blows; null while it has no effect. */
+  val wind: WindTexts? = null,
 )
 
 /**
@@ -144,6 +150,7 @@ public fun StatusBarContent(
     val noteRoom = if (texts.batterySaving.isEmpty()) 0.dp else LIGHT_NOTE_ROOM
     val progressRoom = if (progress == null) 0.dp else LIGHT_PROGRESS_ROOM
     val shownLight = light?.takeIf { maxWidth >= LIGHT_BAR_WIDTH + noteRoom + progressRoom }
+    val windWords = maxWidth >= LIGHT_BAR_WIDTH + WIND_WORDS_ROOM + noteRoom + progressRoom
     Row(
       Modifier.fillMaxWidth()
         .fillMaxHeight()
@@ -153,7 +160,7 @@ public fun StatusBarContent(
     ) {
       // measured after the speeds, so that a bar that is too narrow cuts values and not buttons
       Row(Modifier.weight(1f).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
-        Values(texts, full, progress, onOpenBudget)
+        Values(texts, full, progress, windWords, onOpenBudget)
         GroupDivider(edge)
         demand()
       }
@@ -182,6 +189,7 @@ private fun RowScope.Values(
   texts: StatusTexts,
   full: Boolean,
   progress: ProgressTexts?,
+  windWords: Boolean,
   onOpenBudget: () -> Unit,
 ) {
   val edge = if (full) MicropolisTheme.spacing.m else MicropolisTheme.spacing.s
@@ -208,8 +216,14 @@ private fun RowScope.Values(
     Progress(progress)
     GroupDivider(edge)
   }
-  Captioned(texts.dateLabel) { SlotText(texts.date, texts.slots.dates, TextAlign.Start) }
+  Dated(texts, windWords)
   Gap(gap)
+  texts.wind
+    ?.takeIf { windWords }
+    ?.let {
+      WindIndicator(it, texts.slots.winds, words = true)
+      Gap(gap)
+    }
   Funds(texts, onOpenBudget)
   Gap(gap)
   if (full) {
@@ -218,6 +232,24 @@ private fun RowScope.Values(
   }
   Captioned(texts.populationLabel) {
     SlotText(texts.population, texts.slots.populations, TextAlign.End)
+  }
+}
+
+// without room for words the arrow of the wind sits in the line of the caption, which the date
+// below is wider than
+@Composable
+private fun Dated(texts: StatusTexts, windWords: Boolean) {
+  Column(Modifier.semantics(mergeDescendants = true) {}) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(texts.dateLabel, style = MicropolisTheme.type.caption, maxLines = 1)
+      texts.wind
+        ?.takeIf { !windWords }
+        ?.let {
+          Gap(MicropolisTheme.spacing.xs)
+          WindIndicator(it, texts.slots.winds, words = false)
+        }
+    }
+    SlotText(texts.date, texts.slots.dates, TextAlign.Start)
   }
 }
 

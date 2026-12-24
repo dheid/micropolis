@@ -237,6 +237,10 @@ missing to the next class, for example "To Metropolis: 4,200 more", with a thin 
 The class of the city changes only at the yearly evaluation, so the bar says "reached" until then. A narrow window leaves
 it out.
 
+In the modern mode the status bar shows an arrow beside the date for the way the wind blows, while the rule that lets the
+wind carry pollution or the one that lets it spread fire is on. A wide window says it in words too, for example "Wind to
+the East"; otherwise the tooltip of the arrow and screen readers do.
+
 Three segments left of the speeds in the status bar choose the light of the map: the light of the time of day, always day
 or always night. They are the same switches as in **Settings → Modern Mode Effects**, work only in the modern mode and
 are left out in a narrow window.
