@@ -251,14 +251,20 @@ dialog opens with the step up and closes with the step down.
 
 ## The ambience by distance
 
-|     Place      |                                    What makes it                                     |
-|----------------|--------------------------------------------------------------------------------------|
-| far away       | one motorway behind the hill: tyres without highs, lorries that melt into each other |
-| side street    | a small car now and then, and the far streets in the gaps                            |
-| centre         | so many vehicles that the ear follows none                                           |
-| single animals | known at once, but softer and duller than the voices with which a building answers   |
-| children       | toy figures like a kazoo: no word, in major, dry, because a room makes them eerie    |
-| horns at sea   | dull, with a long answer of the land, and overtones above 200 Hz for small speakers  |
+|       Place       |                                                                                                What makes it                                                                                                 |
+|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| far away          | one motorway behind the hill: tyres without highs, lorries that melt into each other                                                                                                                         |
+| side street       | a small car now and then, and the far streets in the gaps                                                                                                                                                    |
+| centre            | so many vehicles that the ear follows none                                                                                                                                                                   |
+| single animals    | known at once, but softer and duller than the voices with which a building answers                                                                                                                           |
+| children          | toy figures like a kazoo: no word, in major, dry, because a room makes them eerie                                                                                                                            |
+| horns at sea      | dull, with a long answer of the land, and overtones above 200 Hz for small speakers                                                                                                                          |
+| works             | many small machines, none in step with another, so that no beat stumbles over the music                                                                                                                      |
+| power plant       | the only loop with a note: a G with its overtones, which fits the G and the B of the music                                                                                                                   |
+| shops and stadium | talk without a word; the stadium calls long vowels behind its wall                                                                                                                                           |
+| building site     | few blows with pauses like a hand, on wood, and the note of the nail rises as it goes in                                                                                                                     |
+| trains and jets   | they come and go; the highs come last and go first                                                                                                                                                           |
+| sirens            | two tin horns of toy cars, far away: the fire engine a long G and a short B, the police hops D, A, D and holds the A. A third and a fifth, because the German horn has a fourth and the American siren wails |
 
 A gust or a wave moves the highs far more than the lows; a noise that only gets louder sounds like a tap.
 

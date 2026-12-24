@@ -22,7 +22,8 @@ Neither a display nor a sound card is needed. CI makes no sounds; it only checks
 ```bash
 uv run python tools/sounds/render.py demo             # the sounds of a script: make and check them
 uv run python tools/sounds/render.py hammer chime     # single sounds
-uv run python tools/sounds/render.py faraway traffic nature wildlife playground waterside   # the ambience
+uv run python tools/sounds/render.py faraway traffic nature wildlife playground waterside   # the ambience of the land
+uv run python tools/sounds/render.py works shops powerhouse rails aircraft construction stadium sirens   # and of the districts
 uv run python tools/sounds/render.py --audition demo  # one MP3 file to listen to: out/audition-demo.mp3
 uv run python tools/sounds/render.py --check          # every shipped file is what its script makes
 ```
@@ -54,7 +55,8 @@ SOUNDS = (Effect("knock", BUILDING, knock, variants=3, often=True),)
   is a sound of a tool, which the audition plays at work (`often=True`).
 - The sounds of the ambience (families `ambience` and `scenery`) are written into the folder `ambience/` of the set.
 - `muffled=True` lets a sound go without the highs that the check asks for. It is only for what is far away or has none in
-  nature: the hum of the city, the owl, the ship horn and the fog horn. A test names them all.
+  nature: the hum of the city, the owl, the horns at sea, what sounds behind walls (the large hall, the stadium), across the
+  town (whistle, train horn, sirens) or in the sky. A test names them all.
 - A loop belongs to a family with `loop=True`. Its function returns one period, a whole number of tenths of a second:
   make it longer by an overlap and pass it to `synth.looped`, or build it as a circle from the start (`circles.py`),
   which needs no fade.
@@ -74,13 +76,14 @@ A second concept of a sound for a listening round goes into `effects/drafts.py`,
 | [`water.py`](../tools/sounds/water.py)             | bubbles, single or many: drops, a brook, a flood                                                                                                                                                        |
 | [`drama.py`](../tools/sounds/drama.py)             | what the disasters share: rows of strokes, grains for each ear, a boom, the room and the end                                                                                                            |
 | [`circles.py`](../tools/sounds/circles.py)         | loops without a seam: noise, slow courses and places that go round, bands that follow a gust                                                                                                            |
-| [`distance.py`](../tools/sounds/distance.py)       | what is far away: the highs go, the land answers                                                                                                                                                        |
+| [`distance.py`](../tools/sounds/distance.py)       | what is far away: the highs go, the land answers; `around` does it for a loop, whose echo goes on behind the seam                                                                                       |
 | [`cries.py`](../tools/sounds/cries.py)             | calls drawn as points of time, pitch and level: birds, gulls, toy children                                                                                                                              |
 | [`motion.py`](../tools/sounds/motion.py)           | what passes the ear: level, highs and pitch change with the distance                                                                                                                                    |
 | [`voices.py`](../tools/sounds/voices.py)           | engines (cylinders that fire unequally, exhaust, the knock of a diesel, gears), the voices of a crowd                                                                                                   |
 | [`toys.py`](../tools/sounds/toys.py)               | what the answers of the buildings share: small mouths and horns whose shape moves, whistles, air around a pitch, rows of strokes, the short end                                                         |
 | [`people.py`](../tools/sounds/people.py)           | small toy figures: a `Figure` (pitch, size of the mouth, hoarseness) makes a `Call` (cheer, boo, sigh, mumble), `said` by its mouth; clapping hands                                                     |
 | [`crowds.py`](../tools/sounds/crowds.py)           | the citizens together: single ones with their places, the mass of a square, applause, a wooden rattle                                                                                                   |
+| [`babble.py`](../tools/sounds/babble.py)           | many people who talk at once: phrases of syllables without a word                                                                                                                                       |
 | [`instruments.py`](../tools/sounds/instruments.py) | notes of the soundfont of the music, so that a chime sounds like its glockenspiel; `synthetic` plays the bell and the pluck of its synthesizer                                                          |
 | [`finish.py`](../tools/sounds/finish.py)           | the common room (`ROOM`, the only place with its settings), effects of pedalboard, the step down to 48 kHz                                                                                              |
 | [`tools/music/synth.py`](../tools/music/synth.py)  | `noise`, `band` and instruments such as `Steam`, `Press`, `Boom`, `Transformer` and `Relay`; give them `synth.RATE` as their rate                                                                       |
@@ -165,6 +168,6 @@ change of a shared building block, such as the room.
 - Judge levels as heard, not in the files: at the starting volumes the music is 8.9 dB quieter than its file, the effects
   only 1.9 dB.
 - Three loops of the ambience at once stay at -32.5 LUFS or less as heard, lift the music by at most 0.4 LU and lie
-  10 dB below it between 1 and 4 kHz (all 56 combinations with *village by day*, 2026-12-24).
+  10 dB below it between 1 and 4 kHz (all 364 combinations with *village by day*, 2026-12-24).
 - What lives only below 200 Hz vanishes on small speakers, so an exhaust and a thud need overtones or stones above it.
 

@@ -13,6 +13,7 @@ from sounds.synth import RATE, Audio
 
 SHARED = 0.75  # share of the power of a wide noise that both ears have in common
 LAG = 0.12  # seconds until what the wind does on the left is heard on the right
+PLACE = 0.1  # seconds, whose level is compared to find a place for the seam
 Gain = Callable[[Audio], Audio]  # of each frequency in Hz
 
 
@@ -82,3 +83,12 @@ def put(circle: Audio, audio: Audio, second: float, side: float = 0) -> None:
     """Adds a mono sound to a stereo circle; what passes the seam goes on behind it."""
     places = (round(second * RATE) + np.arange(len(audio))) % len(circle)
     circle[places] += audio[:, None] * np.sqrt(np.array([1 - side, 1 + side]))
+
+
+def turned(circle: Audio) -> Audio:
+    """The circle from its most even place on, so that no stroke lies at the seam."""
+    size = round(PLACE * RATE)
+    parts = np.sqrt((circle**2).mean(axis=1).reshape(-1, size).mean(axis=1))
+    levels = 20 * np.log10(parts + 1e-9)
+    away = np.abs(levels - np.roll(levels, 1)) + np.abs(levels - np.median(levels))
+    return np.roll(circle, -int(away.argmin()) * size, axis=0)

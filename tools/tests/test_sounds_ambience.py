@@ -78,7 +78,10 @@ def test_holds_no_event_that_is_known_on_its_return(loop: Effect) -> None:
     assert power[away > 2].max() > 0.6 * power[loudest]
 
 
-@named([each for each in NOISES if not each.name.startswith("traffic")])
+HUMMING = ("traffic", "power-hum")  # the power plant holds a G, test_sounds_powerhouse
+
+
+@named([each for each in NOISES if not each.name.startswith(HUMMING)])
 def test_holds_no_tone(loop: Effect) -> None:
     """No narrow line stands out of the noise around it."""
     pieces = heard(loop).mean(axis=1)
@@ -99,4 +102,9 @@ def test_lets_the_birds_rest() -> None:
 def test_excuses_only_what_is_far_and_low_from_having_highs() -> None:
     every = registry.unique(registry.scripts()).values()
     muffled = {effect.name for effect in every if effect.muffled}
-    assert muffled == {"city-hum", "owl-night", "ship-horn", "foghorn"}
+    by_the_sea_and_beyond = {"city-hum", "owl-night", "ship-horn", "foghorn"}
+    behind_walls = {"machines-heavy", "stadium-crowd", "stadium-cheer"}
+    across_the_town = {"factory-whistle", "train-horn", "siren-fire", "siren-police"}
+    in_the_sky = {"rotor", "jet-takeoff", "jet-landing"}
+    far = by_the_sea_and_beyond | behind_walls | across_the_town | in_the_sky
+    assert muffled == far

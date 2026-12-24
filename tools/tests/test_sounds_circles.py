@@ -55,3 +55,15 @@ def test_goes_on_at_the_start_with_what_passes_the_end() -> None:
     circle = np.zeros((SECONDS * RATE, 2))
     circles.put(circle, np.ones(RATE), SECONDS - 0.5)
     assert (circle[0, 0], circle[RATE // 2 + 1, 0], circle[-1, 0]) == (1, 0, 1)
+
+
+def test_begins_a_circle_where_no_stroke_is() -> None:
+    circle = np.full((SECONDS * RATE, 2), 0.1)
+    circle[: RATE // 10] = 1
+    found = circles.turned(circle)
+    assert level(found[: RATE // 10]) == pytest.approx(level(found[-RATE // 10 :]))
+
+
+def test_turns_a_circle_without_a_change() -> None:
+    circle = circles.wide(SECONDS, 1, circles.bell(300, 0.5))
+    assert level(circles.turned(circle)) == pytest.approx(level(circle))
