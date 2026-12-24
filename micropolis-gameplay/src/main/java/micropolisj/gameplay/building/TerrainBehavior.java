@@ -88,7 +88,7 @@ public class TerrainBehavior extends TileBehavior {
     }
 
     if (isWideRoad(getTile())) {
-      // a second road for the fund; its traffic is not drawn yet, so the tile stays
+      // a second road for the fund; no tile of it shows traffic, only driving cars do, so it stays
       census.count(CensusCounter.ROAD);
       return;
     }

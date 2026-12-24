@@ -6,6 +6,8 @@ import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 import static micropolisj.foundation.map.TileConstants.POWERBASE;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.VRAILROAD;
+import static micropolisj.foundation.map.TileConstants.isWideRoad;
+import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
 import java.util.Arrays;
 import java.util.List;
@@ -19,6 +21,12 @@ import micropolisj.foundation.map.TileView;
 public final class RoadLanes {
   /** The distance of a lane from the middle of the road, in tiles: 2.5 classic pixels. */
   private static final float LANE_OFFSET = 2.5f / 16;
+
+  /**
+   * The same on a wide road, 3.5 classic pixels: a car keeps off the median strip with its trees
+   * and off the curb.
+   */
+  private static final float WIDE_LANE_OFFSET = 3.5f / 16;
 
   /** The road shapes repeat for every level and animation frame of the traffic. */
   private static final int SHAPES = 16;
@@ -91,21 +99,28 @@ public final class RoadLanes {
     if (tile == VRAILROAD) {
       return EAST | WEST;
     }
-    return isRoad(tile) ? SHAPE_WAYS[(tile - ROADBASE) % SHAPES] : 0;
+    int road = normalRoadOf(tile);
+    return isRoad(road) ? SHAPE_WAYS[(road - ROADBASE) % SHAPES] : 0;
   }
 
   private static boolean isRoad(int tile) {
     return tile >= ROADBASE && tile < POWERBASE;
   }
 
-  /** How far right of the middle of the road a car drives in this direction, in tiles. */
-  public static float laneX(Heading heading) {
-    return -heading.getDy() * LANE_OFFSET;
+  /**
+   * How far right of the middle of the road {@code tile} a car drives in this direction, in tiles.
+   */
+  public static float laneX(Heading heading, int tile) {
+    return -heading.getDy() * laneOffset(tile);
   }
 
-  /** How far below the middle of the road a car drives in this direction, in tiles. */
-  public static float laneY(Heading heading) {
-    return heading.getDx() * LANE_OFFSET;
+  /** How far below the middle of the road {@code tile} a car drives in this direction, in tiles. */
+  public static float laneY(Heading heading, int tile) {
+    return heading.getDx() * laneOffset(tile);
+  }
+
+  private static float laneOffset(int tile) {
+    return isWideRoad(tile) ? WIDE_LANE_OFFSET : LANE_OFFSET;
   }
 
   /** The plain road tile that shows the road of {@code tile} without its cars. */

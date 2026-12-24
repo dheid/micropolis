@@ -60,10 +60,10 @@ class RoadLanesTest {
 
   @Test
   void keepsARightLaneForEachDirection() {
-    assertThat(RoadLanes.laneY(Heading.EAST))
+    assertThat(RoadLanes.laneY(Heading.EAST, ROADS))
         .isPositive()
-        .isEqualTo(-RoadLanes.laneY(Heading.WEST))
-        .isEqualTo(RoadLanes.laneX(Heading.NORTH));
+        .isEqualTo(-RoadLanes.laneY(Heading.WEST, ROADS))
+        .isEqualTo(RoadLanes.laneX(Heading.NORTH, ROADS));
   }
 
   @Test

@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.maplook;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static micropolisj.foundation.map.TileConstants.NUMBER_MASK;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -124,9 +125,10 @@ public final class TrafficFlow {
     for (int car = 0; car < count; car++) {
       Heading heading = progress[car] < MIDDLE ? in[car] : out[car];
       float along = progress[car] - MIDDLE;
+      int tile = tiles.getTile(column[car], row[car]) & NUMBER_MASK;
       sink.car(
-          column[car] + 0.5f + along * heading.getDx() + RoadLanes.laneX(heading),
-          row[car] + 0.5f + along * heading.getDy() + RoadLanes.laneY(heading),
+          column[car] + 0.5f + along * heading.getDx() + RoadLanes.laneX(heading, tile),
+          row[car] + 0.5f + along * heading.getDy() + RoadLanes.laneY(heading, tile),
           heading,
           color[car]);
     }
