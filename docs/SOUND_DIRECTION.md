@@ -128,8 +128,21 @@ Learned from the first tornado, which was loudest in its first 100 ms and then l
    A boom below only supports it.
 6. **Wide, but whole in mono**: the two ears get grains of their own, and the middle stays stronger than the sides.
 7. **The wink comes after the climax, small and far away.** A joke in the climax takes the drama away.
+8. **An entrance that names it**: the first half second says which disaster it is, by its material and its rhythm, even
+   though it is quiet.
 
-`test_sounds_tornado.py` measures the arc, the hole, the weight and the width.
+`test_sounds_tornado.py` and `test_sounds_drama.py` measure the arc, the hole, the weight, the width and how much the
+entrances differ in colour. What the disasters share is in [`drama.py`](../tools/sounds/drama.py):
+
+|  Disaster  |                 Entrance                 |         Climax          |                     Wink                      |
+|------------|------------------------------------------|-------------------------|-----------------------------------------------|
+| tornado    | a shutter bangs, the wind rises          | a hall collapses        | a cow moos and lands                          |
+| fire       | the hand bell of the fire engine, sparks | the roof bursts         | a kettle boils that nobody took off the stove |
+| flood      | drops and a rush that grows              | a wall of water         | a bath duck squeaks as it bobs by             |
+| earthquake | the ground growls, china rattles         | the street tears open   | a cuckoo clock calls at the wrong time        |
+| meltdown   | the hooter of the plant, a counter       | the lid flies off       | an egg timer rings                            |
+| crash      | brakes squeal, tin rattles               | the bodywork is crushed | the spring of the clockwork jumps out         |
+| riot       | pots in one rhythm, a crowd              | a fence falls           | one pot goes on alone, and stops              |
 
 An **explosion** has no calm before it: it is the climax itself, so it begins with it (a crack, a round boom), and the rubble
 comes down after it. The small one is also heard when a building is bulldozed, so it lasts at most 1.5 s. The wink is what
