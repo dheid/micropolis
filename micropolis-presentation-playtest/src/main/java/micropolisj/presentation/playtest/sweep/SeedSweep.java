@@ -2,6 +2,7 @@ package micropolisj.presentation.playtest.sweep;
 
 import com.google.common.base.Throwables;
 import java.io.PrintStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -27,20 +28,22 @@ public final class SeedSweep {
   private final LongFunction<SeedResult> play;
 
   /**
-   * Prints each line as soon as all earlier ones are printed, and returns the worst exit code of
-   * the runs.
+   * Prints each line as soon as all earlier ones are printed, and returns them with the worst exit
+   * code of the runs.
    */
-  public int run(SeedRange seeds, PrintStream out) {
+  public PlayedSeeds run(SeedRange seeds, PrintStream out) {
     List<CompletableFuture<SeedResult>> runs =
         LongStream.rangeClosed(seeds.from(), seeds.to()).mapToObj(this::start).toList();
+    List<SweepLine> lines = new ArrayList<>();
     int worst = 0;
     for (CompletableFuture<SeedResult> running : runs) {
       SeedResult result = running.join();
       out.print(Protocol.JSON.writeValueAsString(result.line()) + "\n");
       out.flush();
+      lines.add(result.line());
       worst = Math.max(worst, result.exitCode());
     }
-    return worst;
+    return new PlayedSeeds(lines, worst);
   }
 
   private CompletableFuture<SeedResult> start(long seed) {
@@ -52,6 +55,6 @@ public final class SeedSweep {
   private static SeedResult failed(long seed, Throwable failure) {
     Throwable cause =
         failure instanceof CompletionException ? Throwables.getRootCause(failure) : failure;
-    return new SeedResult(SweepLine.failed(seed, Protocol.limit(cause.toString())), RUN_FAILED);
+    return new SeedResult(SweepLine.failed(seed, Protocol.limit(cause.toString())), 0, RUN_FAILED);
   }
 }

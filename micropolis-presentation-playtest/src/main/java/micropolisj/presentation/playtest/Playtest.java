@@ -3,19 +3,18 @@ package micropolisj.presentation.playtest;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.SequenceInputStream;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.ServiceLoader;
+import java.util.function.LongFunction;
 import micropolisj.presentation.playtest.answer.StatusReport;
 import micropolisj.presentation.playtest.check.Findings;
 import micropolisj.presentation.playtest.check.Inspector;
@@ -27,6 +26,8 @@ import micropolisj.presentation.playtest.report.ReportFolder;
 import micropolisj.presentation.playtest.report.SessionRecord;
 import micropolisj.presentation.playtest.scenario.Scenario;
 import micropolisj.presentation.playtest.sweep.SeedRange;
+import micropolisj.presentation.playtest.sweep.SeedResult;
+import micropolisj.presentation.playtest.sweep.Sweep;
 import org.jspecify.annotations.Nullable;
 
 /** Entry point of the headless playtest session: commands on the input, answers on the output. */
@@ -53,15 +54,13 @@ public final class Playtest {
       }
       SeedRange seeds = options.getSeeds();
       if (seeds != null) {
-        try (BufferedReader commands = commands(options, in)) {
-          return SweepRun.sweep(seeds, options, commands, out);
-        }
+        return sweep(new Sweep(seeds, out), options, in);
       }
       ReportFolder report = ReportFolder.open(options.getReport());
       SessionRecord session =
           SessionRecord.current(options.getMaxSteps(), options.getMaxCommands());
       report.getSummary().begin(session);
-      try (BufferedReader commands = commands(options, in)) {
+      try (BufferedReader commands = commands(options, options.getScript(), in)) {
         return play(
             session,
             new Inspector(new Findings(), System::nanoTime, options.getMapCheckInterval()),
@@ -78,6 +77,26 @@ public final class Playtest {
     } catch (IOException e) {
       LOG.log(Level.ERROR, "Playtest session failed", e);
       return PlaytestRunner.INTERNAL_ERROR;
+    }
+  }
+
+  /** Plays the script, against a second one if there is one. */
+  private static int sweep(Sweep sweep, PlaytestOptions options, InputStream in)
+      throws IOException, CommandException {
+    LongFunction<SeedResult> script = eachSeed(options, options.getScript(), in);
+    Path second = options.getCompare();
+    if (second != null) {
+      return sweep.compare(script, eachSeed(options, second, in));
+    }
+    return options.isSummary() ? sweep.summarize(script) : sweep.play(script);
+  }
+
+  /** Reads a script, so that it can be played with one seed after the other. */
+  private static LongFunction<SeedResult> eachSeed(
+      PlaytestOptions options, @Nullable Path script, InputStream in)
+      throws IOException, CommandException {
+    try (BufferedReader commands = commands(options, script, in)) {
+      return SweepRun.eachSeed(commands, options);
     }
   }
 
@@ -101,20 +120,11 @@ public final class Playtest {
   }
 
   /** The moves of the scenario, then the commands of the script or the input. */
-  private static BufferedReader commands(PlaytestOptions options, InputStream in)
-      throws IOException {
-    Path script = options.getScript();
+  private static BufferedReader commands(
+      PlaytestOptions options, @Nullable Path script, InputStream in) throws IOException {
+    InputStream commands = script == null ? in : Files.newInputStream(script);
+    Scenario scenario = options.getScenario();
     return new BufferedReader(
-        new InputStreamReader(
-            afterScenario(
-                options.getScenario(), script == null ? in : Files.newInputStream(script)),
-            UTF_8));
-  }
-
-  private static InputStream afterScenario(@Nullable Scenario scenario, InputStream commands) {
-    return scenario == null
-        ? commands
-        : new SequenceInputStream(
-            new ByteArrayInputStream(scenario.commandLines().getBytes(UTF_8)), commands);
+        new InputStreamReader(scenario == null ? commands : scenario.before(commands), UTF_8));
   }
 }

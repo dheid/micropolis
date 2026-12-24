@@ -40,6 +40,14 @@ final class PlaytestOptions {
   @Option(names = "--seeds")
   private @Nullable String seedRange;
 
+  /** Whether a sweep ends with a summary; a comparison always does. */
+  @Option(names = "--summary")
+  private boolean summary;
+
+  /** The second script of a comparison. */
+  @Option(names = "--compare")
+  private @Nullable Path compare;
+
   /** Simulation steps between two checks of the map. */
   @Option(names = "--map-check-interval", defaultValue = "1")
   private int mapCheckInterval;
@@ -72,6 +80,9 @@ final class PlaytestOptions {
   /** The seeds of a sweep, null without one. A sweep keeps no report folder. */
   private @Nullable SeedRange parseSeeds() throws CommandException {
     if (seedRange == null) {
+      if (summary || compare != null) {
+        throw new CommandException("--summary and --compare need --seeds");
+      }
       return null;
     }
     if (report != null || replay != null) {

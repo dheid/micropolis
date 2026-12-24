@@ -1,4 +1,4 @@
-/** One command script played with many seeds, one result line per seed. */
+/** One command script, or two to compare, played with many seeds: a line per seed and a summary. */
 @NullMarked
 package micropolisj.presentation.playtest.sweep;
 
