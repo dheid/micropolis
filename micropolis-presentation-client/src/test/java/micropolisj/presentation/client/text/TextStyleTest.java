@@ -22,7 +22,7 @@ class TextStyleTest {
   private static final Set<String> OPEN_A_DIALOG =
       Set.of("menu.game.settings", "menu.options.mode.rules");
 
-  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY");
+  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX");
 
   private static final Set<String> MINOR_WORDS =
       Set.of("a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to");
