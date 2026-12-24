@@ -5,21 +5,15 @@ All of it works on samples and notes, without Ardour.
 
 import itertools
 from collections.abc import Iterator, Sequence
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 import numpy as np
 import numpy.typing as npt
 
-Audio = npt.NDArray[np.floating[Any]]
-Spectrum = tuple[
-    npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]
-]
+from measure import BASS, MAX_MONO_LOSS, MAX_PEAK, Audio, decibels, spectrum
 
 LOUDNESS = -17  # LUFS, leaves headroom for the sound effects of the game
 LOUDNESS_TOLERANCE = 1
-MAX_PEAK = -1  # dBTP, of the encoded file, because encoding raises peaks
-MAX_MONO_LOSS = 3  # dB, for the whole mix and for the bass alone
-BASS = 200  # Hz
 EFFECTS = (1000, 4000)  # Hz, where the sound effects lie
 MELODY = (350, 2500)  # Hz, where the lead has to stand out
 SILENCE = -60  # dBFS
@@ -89,14 +83,6 @@ def clock(seconds: float) -> str:
     return f"{int(seconds) // 60}:{int(seconds) % 60:02d}"
 
 
-def decibels(
-    power: float | np.floating[Any] | npt.NDArray[np.floating[Any]],
-) -> npt.NDArray[np.float64] | np.float64:
-    """The level of a power in decibels."""
-    level: npt.NDArray[np.float64] | np.float64 = 10 * np.log10(power + 1e-20)
-    return level
-
-
 def longest_silence(audio: Audio, rate: int) -> float:
     """In seconds, without the silence before the first and after the last sound."""
     size = rate // 20
@@ -136,35 +122,6 @@ def repeated_bars(written: Sequence[tuple[str, float, float, int]]) -> list[int]
         if notes and (not times or first + 1 - times[-1] >= PASSAGE):
             times.append(first + 1)
     return max(heard.values(), key=len, default=[])
-
-
-def mono_loss(audio: Audio) -> float:
-    """By how many dB the mix gets quieter in mono."""
-    return float(-decibels((audio.mean(1) ** 2).mean() / (audio**2).mean()))
-
-
-def spectrum(audio: Audio, rate: int) -> Spectrum:
-    """The frequencies and the power of the channels and their mix.
-
-    The power is the mean of the two channels and that of their mono mix.
-    """
-    size = 1 << 16
-    if len(audio) < size:
-        audio = np.concatenate([audio, np.zeros((size - len(audio), 2), audio.dtype)])
-    window = np.hanning(size)[:, None]
-    stereo, mono = np.zeros(size // 2 + 1), np.zeros(size // 2 + 1)
-    for start in range(0, len(audio) - size + 1, size // 2):
-        block = np.fft.rfft(audio[start : start + size] * window, axis=0)
-        stereo = stereo + (np.abs(block) ** 2).mean(1)
-        mono = mono + np.abs(block.mean(1)) ** 2
-    return np.fft.rfftfreq(size, 1 / rate), stereo, mono
-
-
-def bass_mono_loss(audio: Audio, rate: int) -> float:
-    """The same for the bass alone."""
-    frequencies, stereo, mono = spectrum(audio, rate)
-    low = frequencies < BASS
-    return float(decibels(stereo[low].sum()) - decibels(mono[low].sum()))
 
 
 def shares(audio: Audio, rate: int) -> tuple[float, float]:

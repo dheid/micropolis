@@ -1,7 +1,7 @@
 # The Python scripts
 
-The scripts in [`tools/`](../tools) draw pictures ([DRAWING.md](DRAWING.md), [ART_DIRECTION.md](ART_DIRECTION.md)) and
-compose music ([MUSIC.md](MUSIC.md)). Gradle neither reads nor runs them; CI checks them in the job `Python`
+The scripts in [`tools/`](../tools) draw pictures ([DRAWING.md](DRAWING.md), [ART_DIRECTION.md](ART_DIRECTION.md)),
+compose music ([MUSIC.md](MUSIC.md)) and make sound effects ([SOUNDS.md](SOUNDS.md)). Gradle neither reads nor runs them; CI checks them in the job `Python`
 ([`python.yml`](../.github/workflows/python.yml)).
 
 ## Commands
@@ -13,7 +13,7 @@ They need [uv](https://docs.astral.sh/uv/), which installs the Python (3.12 or n
 uv run ruff check              # lint (--fix corrects what it can)
 uv run ruff format             # format (CI runs it with --check)
 uv run mypy                    # types, strict
-uv run pytest                  # tests with branch coverage, at least 90 %
+uv run pytest                  # tests with branch coverage, at least 90 %; numba compiles nothing in them
 .claude/scripts/python-check.sh   # all four side by side, prints only failures
 uv run python tools/draw_buildings.py --check   # run a script
 ```
@@ -139,7 +139,7 @@ if __name__ == "__main__":
 
 ## Adding
 
-- **A script**: in `tools/` or `tools/music/`, typed, with a `main()` that returns the exit status.
+- **A script**: in `tools/`, `tools/music/` or `tools/sounds/`, typed, with a `main()` that returns the exit status.
 - **A test**: in [`tools/tests/`](../tools/tests). Tests start no other program and write only into `tmp_path`: the
   music scripts start programs through [`programs.py`](../tools/music/programs.py), which the fixture `fake` replaces,
   and `draw_modern.py` through `run_pxl`. Do not compare with the committed pictures, because a change of only Java or

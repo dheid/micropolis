@@ -443,6 +443,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - The Python scripts, their checks and tests: [docs/PYTHON.md](docs/PYTHON.md).
 - Composing and rendering music with Python scripts: [docs/MUSIC.md](docs/MUSIC.md); how it should
   sound: [docs/MUSIC_DIRECTION.md](docs/MUSIC_DIRECTION.md).
+- Making and checking sound effects with Python scripts: [docs/SOUNDS.md](docs/SOUNDS.md).
 - The lessons of the tutorial and their cities: [docs/TUTORIAL.md](docs/TUTORIAL.md).
 - Performance budgets and hot-path rules: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - Pitfalls of the code, the build and the tools, by topic: [docs/LEARNINGS.md](docs/LEARNINGS.md).

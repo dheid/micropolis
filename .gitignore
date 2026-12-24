@@ -43,3 +43,6 @@ settings-gradle.lockfile
 
 # Rendered music, the approved pieces are committed in the client module
 /tools/music/out/
+
+# Rendered sound effects, committed only after the maintainer has approved them
+/tools/sounds/out/

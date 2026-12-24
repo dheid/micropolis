@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 import effects
+import measure
 import palette
-import render
 from fakes import FakePrograms
 from synth import Audio, Press, Relay
 
@@ -34,7 +34,7 @@ def test_passes_when_nothing_is_alike(
     (tmp_path / "hum.wav").touch()
     monkeypatch.setattr(effects, "SOUNDS", tmp_path)
     low = palette.HUM.sound(31, 0.3, 1)
-    monkeypatch.setattr(render, "samples", lambda _path: low)
+    monkeypatch.setattr(measure, "samples", lambda _path: low)
     assert effects.main() == 0
 
 
@@ -43,5 +43,5 @@ def test_fails_when_an_effect_sounds_like_a_relay(
 ) -> None:
     (tmp_path / "click.wav").touch()
     monkeypatch.setattr(effects, "SOUNDS", tmp_path)
-    monkeypatch.setattr(render, "samples", lambda _path: effects.sounds()["relay"])
+    monkeypatch.setattr(measure, "samples", lambda _path: effects.sounds()["relay"])
     assert (effects.main(), fake.commands) == (1, [])

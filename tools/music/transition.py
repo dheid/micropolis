@@ -11,6 +11,7 @@ as the start music when a game begins: it fades out while the next one fades in.
 import argparse
 from pathlib import Path
 
+import measure
 import programs
 import render
 
@@ -92,7 +93,7 @@ def main() -> None:
         cut = f"{arguments.first}-at-{arguments.at:g}"
         target = folder / f"{cut}-to-{arguments.second}.mp3"
         beginning(*files, target, arguments.at)
-    level, peak = render.loudness(target)
+    level, peak = measure.loudness(target)
     print(f"{target}\n  {level} LUFS, true peak {peak} dBTP")
 
 

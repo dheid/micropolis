@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 from mutagen.id3 import ID3
 
+import measure
 import render
 import score
 from fakes import FakePrograms
@@ -165,7 +166,7 @@ def test_writes_a_signal_as_wav_with_16_bit_without_the_lead_in(
 @pytest.mark.usefixtures("out")
 def test_passes_a_signal_that_is_short(fake: FakePrograms, tiny: ModuleType) -> None:
     tiny.__dict__["SIGNAL"] = True
-    fake.audio[-render.RATE :] = 0
+    fake.audio[-measure.RATE :] = 0
     assert render.render("tiny") is True
 
 

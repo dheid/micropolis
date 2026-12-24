@@ -10,7 +10,6 @@ files are in tools/music/out/<piece>/. docs/MUSIC.md names what has to be instal
 
 import argparse
 import importlib
-import re
 import shutil
 import subprocess
 import sys
@@ -23,18 +22,17 @@ import mido
 import numpy as np
 
 import checks
+import measure
 import programs
 import session
 import studio
 import synth
 import tags
-from checks import Audio
+from measure import RATE, Audio
 from score import LEAD_IN, START, Instrument, Score
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
-SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
-RATE = 48_000
 # kbit/s of the MP3 file (maintainer decision of 2026-12-24): the music is most of the
 # download, and 192 instead of 320 takes 40 % off it
 BIT_RATE = 192
@@ -54,7 +52,12 @@ def export(folder: Path, file: mido.MidiFile) -> Path:
     shutil.rmtree(work, ignore_errors=True)
     tracks = len(session.tracks_for_ardour(file))
     programs.run(
-        "ardour9-lua", HERE / "session.lua", work, SOUNDFONT, tracks, timeout=60
+        "ardour9-lua",
+        HERE / "session.lua",
+        work,
+        programs.SOUNDFONT,
+        tracks,
+        timeout=60,
     )
     session.add_notes(work, file)
     for _ in range(EXPORT_ATTEMPTS):
@@ -73,33 +76,6 @@ def _exported(work: Path, wav: Path) -> bool:
     except subprocess.TimeoutExpired:
         return False
     return True
-
-
-def loudness(path: object, *options: object) -> tuple[float, float]:
-    """Integrated loudness in LUFS and true peak in dBTP."""
-    report = programs.output(
-        "ffmpeg",
-        "-hide_banner",
-        "-nostats",
-        *options,
-        "-i",
-        path,
-        "-af",
-        "ebur128=peak=true",
-        "-f",
-        "null",
-        "-",
-    )
-    summary = report[report.rindex("Summary:") :]
-    return _value(summary, "I"), _value(summary, "Peak")
-
-
-def _value(summary: str, label: str) -> float:
-    found = re.search(label + r":\s+(-?[\d.]+)", summary)
-    if found is None:
-        message = f"ffmpeg reported no {label}:\n{summary}"
-        raise SystemExit(message)
-    return float(found[1])
 
 
 def encode(
@@ -165,33 +141,11 @@ def encode_signal(
 
 def mix_filters(wav: Path, skip: tuple[object, ...]) -> str:
     """The filters of ffmpeg that set the loudness."""
-    gain = checks.LOUDNESS - loudness(wav, *skip)[0]
+    gain = checks.LOUDNESS - measure.loudness(wav, *skip)[0]
     return (
         # some samples contain an offset or sound below 20 Hz
-        f"highpass=f=25,volume={gain:.2f}dB,aresample=192000,"
-        f"alimiter=limit=0.82:attack=3:release=80:level=disabled:latency=1,aresample={RATE}"
+        f"{measure.HIGHPASS},volume={gain:.2f}dB,{measure.LIMITER}"
     )
-
-
-def samples(path: object, *options: object) -> Audio:
-    """The stereo samples of a sound file."""
-    command = [
-        "ffmpeg",
-        "-v",
-        "error",
-        *options,
-        "-i",
-        path,
-        "-f",
-        "f32le",
-        "-ac",
-        "2",
-        "-ar",
-        RATE,
-        "-",
-    ]
-    audio = programs.run(*command).stdout
-    return np.frombuffer(audio, np.float32).reshape(-1, 2)
 
 
 def play_directly(folder: Path, file: mido.MidiFile, number: int, skip: float) -> Audio:
@@ -204,8 +158,8 @@ def play_directly(folder: Path, file: mido.MidiFile, number: int, skip: float) -
     midi, wav = folder / f"part{number}.mid", folder / f"part{number}.wav"
     single.save(midi)
     options = ("-ni", "-R", "0", "-C", "0", "-g", "0.35", "-r", RATE, "-O", "float")
-    programs.run("fluidsynth", *options, "-F", wav, SOUNDFONT, midi)
-    audio = samples(wav, "-ss", skip)
+    programs.run("fluidsynth", *options, "-F", wav, programs.SOUNDFONT, midi)
+    audio = measure.samples(wav, "-ss", skip)
     midi.unlink()
     wav.unlink()
     return audio
@@ -277,7 +231,7 @@ def by_ardour(work: Work) -> Take:
             for instrument, (_, found) in zip(instruments, parts, strict=True)
         },
         [instrument.part for instrument in instruments if instrument.drums],
-        checks.deviation(samples(wav, "-ss", skip), direct, RATE),
+        checks.deviation(measure.samples(wav, "-ss", skip), direct, RATE),
     )
 
 
@@ -311,14 +265,14 @@ def check(
     work: Work, take: Take, output: Path, seconds: tuple[float, float] | None
 ) -> list[str]:
     """Prints what was measured and returns why the piece fails."""
-    level, peak = loudness(output)
-    audio = samples(output)
+    level, peak = measure.loudness(output)
+    audio = measure.samples(output)
     measured = checks.Measured(
         seconds=len(audio) / RATE,
         loudness=level,
         peak=peak,
-        mono_loss=checks.mono_loss(audio),
-        bass_mono_loss=checks.bass_mono_loss(audio, RATE),
+        mono_loss=measure.mono_loss(audio),
+        bass_mono_loss=measure.bass_mono_loss(audio, RATE),
         silence=checks.longest_silence(audio, RATE),
         end_level=checks.end_level(audio, RATE),
         passage=checks.repeated_bars(work.score.written()),
@@ -328,7 +282,7 @@ def check(
     print(f"  {measured.seconds:.0f} s, {level} LUFS, true peak {peak} dBTP")
     print(
         f"  mono loss {measured.mono_loss:.1f} dB, "
-        f"below {checks.BASS} Hz {measured.bass_mono_loss:.1f} dB"
+        f"below {measure.BASS} Hz {measured.bass_mono_loss:.1f} dB"
     )
     repeats = (
         f", the same {checks.PASSAGE} bars heard at most {len(measured.passage)} times"
@@ -369,11 +323,11 @@ def report_edges(output: Path, score: Score, drums: list[str], seconds: float) -
     first = score.sounding(0, EDGE - START, without=drums)
     last = score.sounding(seconds - EDGE - START, seconds, without=drums)
     print(
-        f"  first {EDGE} s {loudness(output, '-t', EDGE)[0]} LUFS, "
+        f"  first {EDGE} s {measure.loudness(output, '-t', EDGE)[0]} LUFS, "
         f"notes {' '.join(first)}"
     )
     print(
-        f"  last {EDGE} s {loudness(output, '-sseof', -EDGE)[0]} LUFS, "
+        f"  last {EDGE} s {measure.loudness(output, '-sseof', -EDGE)[0]} LUFS, "
         f"notes {' '.join(last)}"
     )
 
@@ -384,7 +338,7 @@ def report_sections(audio: Audio, spans: list[tuple[str, float, float]]) -> None
     for name, start, end in spans:
         part = audio[int(start * RATE) : int(end * RATE)]
         effects, above = checks.shares(part, RATE)
-        level = checks.decibels((part.astype(np.float64) ** 2).mean())
+        level = measure.decibels((part.astype(np.float64) ** 2).mean())
         print(f"  {name:<12}{level:>7.1f} dBFS{effects:>9.1%}{above:>7.1%}")
 
 

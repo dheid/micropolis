@@ -242,6 +242,8 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   one track per part, a gentle equalizer and one reverb for all.
 - [`checks.py`](../tools/music/checks.py): the measurements and their limits.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
+- [`measure.py`](../tools/music/measure.py): loudness, peak, mono loss and spectrum of a file, which the
+  [sound effects](SOUNDS.md) measure too.
 - [`transition.py`](../tools/music/transition.py): the preview of a transition.
 
 ## Motifs
