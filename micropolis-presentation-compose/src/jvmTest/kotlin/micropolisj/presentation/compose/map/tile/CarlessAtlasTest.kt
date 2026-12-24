@@ -34,6 +34,22 @@ class CarlessAtlasTest {
   }
 
   @Test
+  fun `shows a wide road with heavy traffic as a plain wide road`() {
+    val atlas = atlas(withoutCars = true)
+
+    assertThat(pictureOf(atlas, TileConstants.WIDE_HEAVY_TRAFFIC.code))
+      .isEqualTo(pictureOf(atlas, TileConstants.WIDE_ROADS.code))
+  }
+
+  @Test
+  fun `paints cars on a wide road otherwise`() {
+    val atlas = atlas(withoutCars = false)
+
+    assertThat(pictureOf(atlas, TileConstants.WIDE_HEAVY_TRAFFIC.code))
+      .isNotEqualTo(pictureOf(atlas, TileConstants.WIDE_ROADS.code))
+  }
+
+  @Test
   fun `keeps the classic cars otherwise`() {
     val atlas = atlas(withoutCars = false)
 

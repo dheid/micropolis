@@ -126,8 +126,8 @@ last two a line of one pixel surrounds the motif, so that it stands out from its
 - What moves: water, fire, the fountain, the radar, the lamp of the old factory, the atom of the nuclear plant, the ball
   of the match. Nothing flashes more than three times a second. The loops keep that at normal speed, where each picture
   stays for 125 ms; at fast speed they run five times as fast and still break the rule.
-- The cars that the traffic effect drives (`CarPicture.drawRoofed`) have the shape of those painted in `traffic.png`;
-  change both together.
+- The cars that the traffic effect drives (`CarPicture.drawRoofed`) have the shape of those painted in `traffic.png`
+  and `wide_traffic.png`, and drive on the same lanes (`RoadLanes`); change them together.
 - Smoke is an effect, therefore the `*_smoke_frames.png` of the modern set are empty. Where the effect does not run (no
   GPU, reduced motion, its switch off), the map draws a still plume over each working chimney (`StillPlume`), because
   smoke tells the player that industry works and pollutes.

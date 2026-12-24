@@ -162,6 +162,11 @@ public final class TileConstants {
   public static final char WIDE_HROADPOWER = 1131;
   public static final char WIDE_VROADPOWER = 1132;
   public static final char LAST_WIDE_ROAD = 1132;
+  // the wide road with cars: 16 numbers for each image of the two loops, the shapes in the order
+  // from WIDE_ROADS on
+  public static final char WIDE_LIGHT_TRAFFIC = 1184;
+  public static final char WIDE_HEAVY_TRAFFIC = 1248;
+  public static final char LAST_WIDE_TRAFFIC = 1308;
   // the ends of woods for which the original has no piece (graphics/drawn_tiles.rc): only the maps
   // of the modern mode draw them (maplook.terrain.WoodEdges); the simulation has no such tile
   public static final char WOOD_ENDS = 1160;
@@ -184,6 +189,10 @@ public final class TileConstants {
     ROADS5, ROADS10, ROADS9, INTERSECTION
   };
   private static final char LASTROAD = 206;
+
+  /** The bits of a road number that tell its shape, whatever its traffic and image. */
+  static final int TRAFFIC_SHAPE_MASK = 0xf;
+
   private static final char LVPOWER2 = 212;
   private static final char LVPOWER3 = 213;
   private static final char LVPOWER4 = 214;
@@ -434,7 +443,7 @@ public final class TileConstants {
   public static boolean isWideRoad(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return tile >= WIDE_ROADS && tile <= LAST_WIDE_ROAD;
+    return WideRoadTiles.contain(tile);
   }
 
   /**
@@ -444,7 +453,7 @@ public final class TileConstants {
   public static char normalRoadOf(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return (char) (isWideRoad(tile) ? tile - WIDE_ROADS + ROADS : tile);
+    return (char) (isWideRoad(tile) ? neutralizeRoad(tile) - WIDE_ROADS + ROADS : tile);
   }
 
   /** The wide road of the same shape as a normal road from {@link #ROADS} to the crossing. */
@@ -663,7 +672,9 @@ public final class TileConstants {
     checkArgument((tile & NUMBER_MASK) == tile);
 
     boolean hasTraffic = tile >= ROADBASE && tile <= LASTROAD;
-    return (char) (hasTraffic ? (tile - ROADBASE & 0xf) + ROADBASE : tile);
+    return hasTraffic
+        ? (char) ((tile - ROADBASE & TRAFFIC_SHAPE_MASK) + ROADBASE)
+        : WideRoadTiles.withoutCars(tile);
   }
 
   /**

@@ -53,6 +53,6 @@ class ModernTileNumberTest {
 
   @Test
   void countsTheNumbersUpToTheHighestTile() {
-    assertThat(Tiles.count()).isEqualTo(TileConstants.LAST_WIDE_ROAD + 1);
+    assertThat(Tiles.count()).isEqualTo(TileConstants.LAST_WIDE_TRAFFIC + 1);
   }
 }

@@ -13,8 +13,8 @@ a change is a changed line instead of a repainted file, and all buildings share 
 - [`tools/pixel_art.py`](../tools/pixel_art.py): palette, `Canvas` (ground, box, shadow, roof edge, tree, car, frame)
   and `tool_icons`
 - [`tools/draw_buildings.py`](../tools/draw_buildings.py): one function per building, `museum()` is a good model
-- [`tools/draw_wide_roads.py`](../tools/draw_wide_roads.py): the tiles and icons of the wide road, made from the ways
-  of each road shape
+- [`tools/draw_wide_roads.py`](../tools/draw_wide_roads.py): the tiles, cars and icons of the wide road, made from the
+  ways of each road shape
 - [`tools/draw_wood_ends.py`](../tools/draw_wood_ends.py): the classic picture of the narrow ends of woods, put together
   from the forest edges of `terrain.png`
 
@@ -96,7 +96,7 @@ anti-aliasing, a pixel is opaque or empty. A tone in between is a pattern of two
 - **Roads, rails, power lines**: seen from straight above. Asphalt is `DARK` with white center lines and black shoulders,
   a crossing has a small traffic light. Rails are two `GRAY` lines on `TAN` sleepers with black gaps, power lines two
   dark lines with a mast and its `TAN` shadow.
-- **Cars** (`traffic.png`): transparent layers over the road, a few pixels each, light body, white front, black shadow.
+- **Cars** (`traffic.png`, `wide_traffic.png`): transparent layers over the road, a few pixels each, light body, white front, black shadow.
 - **Sprites**: seen from straight above without a wall, transparent background, `LIGHT` and `WHITE` bodies with a dark
   edge at the lower side. Only the tornado stands upright.
 
@@ -156,6 +156,7 @@ The sizes below are those of the classic files.
 | `wood_ends.png`, 16 × 224                                                                              | 7 narrow ends of woods in 2 variants, shown by the modern mode only                                                                                   |
 | `roads.png`, `rails.png`, `wires.png`, 16 × 256 each; `roadwire.png`                                   | straight pieces, curves, junctions, crossings, bridges                                                                                                |
 | `traffic.png`, 128 × 256                                                                               | cars as transparent layers, light and heavy traffic, each moving in frames                                                                            |
+| `wide_traffic.png`, 128 × 112                                                                          | the same for the wide road, whose cars drive farther from the middle; a row for each way, the last for the crossing                                   |
 | `res_zones.png` (19 lots), `com_zones.png` (21), `ind_zones.png` (9), 48 × 48 per lot                  | the empty zone first, then density and land value; the last two of `res_zones` are hospital and church                                                |
 | `res_houses.png`, 16 × 192                                                                             | 12 single houses                                                                                                                                      |
 | `police`, `firestation` (48), `coal`, `nuclear`, `seaport`, `stadium`, `stadium2` (64), `airport` (96) | public buildings; `stadium2` is the stadium during a game                                                                                             |

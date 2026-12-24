@@ -2,7 +2,9 @@ package micropolisj.presentation.client.maplook;
 
 import static micropolisj.foundation.map.TileConstants.INTERSECTION;
 import static micropolisj.foundation.map.TileConstants.ROADS;
+import static micropolisj.foundation.map.TileConstants.WIDE_HEAVY_TRAFFIC;
 import static micropolisj.foundation.map.TileConstants.WIDE_HROADPOWER;
+import static micropolisj.foundation.map.TileConstants.WIDE_ROADS;
 import static micropolisj.foundation.map.TileConstants.WIDE_ROADS2;
 import static micropolisj.foundation.map.TileConstants.wideRoadOf;
 import static micropolisj.presentation.client.maplook.TrafficRuns.cars;
@@ -65,6 +67,11 @@ class WideRoadLanesTest {
     assertThat(cars(flow))
         .isNotEmpty()
         .allMatch(car -> Math.abs(car[1] - ROW - 0.5f) >= HALF_MEDIAN + HALF_CAR);
+  }
+
+  @Test
+  void showsABusyWideRoadWithoutItsCars() {
+    assertThat(RoadLanes.withoutCars(WIDE_HEAVY_TRAFFIC)).isEqualTo(WIDE_ROADS);
   }
 
   @Test

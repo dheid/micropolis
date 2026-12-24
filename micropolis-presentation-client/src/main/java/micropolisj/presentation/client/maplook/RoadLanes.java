@@ -7,6 +7,7 @@ import static micropolisj.foundation.map.TileConstants.POWERBASE;
 import static micropolisj.foundation.map.TileConstants.ROADBASE;
 import static micropolisj.foundation.map.TileConstants.VRAILROAD;
 import static micropolisj.foundation.map.TileConstants.isWideRoad;
+import static micropolisj.foundation.map.TileConstants.neutralizeRoad;
 import static micropolisj.foundation.map.TileConstants.normalRoadOf;
 
 import java.util.Arrays;
@@ -125,6 +126,9 @@ public final class RoadLanes {
 
   /** The plain road tile that shows the road of {@code tile} without its cars. */
   public static int withoutCars(int tile) {
+    if (isWideRoad(tile)) {
+      return neutralizeRoad(tile);
+    }
     if (tile < LTRFBASE || tile >= POWERBASE || (tile - ROADBASE) % SHAPES == OPEN_BRIDGE) {
       return tile;
     }

@@ -366,8 +366,8 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
     cheapest routes and congestion costs it is the main road ([#399](https://github.com/dheid/micropolis/issues/399)): a step onto it
     costs a trip 7 instead of 10, and a trip adds half the density to it, so it jams at twice the traffic; without those
     rules it only looks different. The width never changes which destinations a trip can reach. A busy wide road
-    pollutes like a busy road. Its traffic shows as driving cars (`TrafficFlow`); no tile of it has painted cars, so it
-    looks empty where the driving cars are off (pause, reduced motion, battery saving, far zoom). As it takes half the
+    pollutes like a busy road. It shows its traffic as a normal road does: with driving cars (`TrafficFlow`) or, where
+    those are off (pause, reduced motion, battery saving, far zoom), with cars painted on its tiles. As it takes half the
     density, the same trips pollute less, and because the decay of the traffic is that of a normal road, a wide road
     with few trips empties almost completely.
 - **Aesthetic consistency**: the classic mode (map, tiles, sprites, animations, tool icons, sounds and music) keeps the

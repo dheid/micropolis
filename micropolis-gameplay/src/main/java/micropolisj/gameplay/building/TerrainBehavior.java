@@ -88,12 +88,21 @@ public class TerrainBehavior extends TileBehavior {
     }
 
     if (isWideRoad(getTile())) {
-      // a second road for the fund; no tile of it shows traffic, only driving cars do, so it stays
+      // a second road for the fund, whatever its traffic
       census.count(CensusCounter.ROAD);
+      showWideTraffic();
       return;
     }
 
     showTraffic();
+  }
+
+  private void showWideTraffic() {
+    int density = scans.getTrafficDensity(getXpos(), getYpos());
+    char shown = WideRoadTraffic.shownAt(getTile(), density);
+    if (shown != getTile()) {
+      getMap().setTile(getXpos(), getYpos(), shown);
+    }
   }
 
   /** Shows the traffic of a normal road on its tile. */
@@ -109,7 +118,8 @@ public class TerrainBehavior extends TileBehavior {
     }
 
     int trafficDensity = scans.getTrafficDensity(getXpos(), getYpos());
-    int newLevel = trafficDensity < 64 ? 0 : trafficDensity < 192 ? 1 : 2;
+    int newLevel =
+        trafficDensity < WideRoadTraffic.LIGHT ? 0 : trafficDensity < WideRoadTraffic.HEAVY ? 1 : 2;
 
     if (tden != newLevel) {
       int z = (getTile() - ROADBASE & 15) + TRAFFIC_DENSITY_TAB[newLevel];

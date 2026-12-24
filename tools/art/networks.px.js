@@ -1,4 +1,4 @@
-// tiles/roads.png, wide_roads.png, rails.png, wires.png, roadwire.png and traffic.png. Everything here lies flat on the
+// tiles/roads.png, wide_roads.png, rails.png, wires.png, roadwire.png, traffic.png and wide_traffic.png. Everything here lies flat on the
 // ground and is seen from straight above; only masts, signs and raised bridges stand up.
 if (typeof T === "undefined") include("kit.px.js")
 
@@ -190,17 +190,19 @@ function car(c, x, y, dx, dy, ramp) {
     c.rect(x - 1, dy > 0 ? y : y - 1, 2, 2, "N"); c.hline(x - 1, dy > 0 ? y + 3 : y - 3, 2, "W")
   }
 }
-function onWay(c, ways, step, heavy) {
+// lane is the distance of the cars from the middle of the road
+const LANE = 5, WIDE_LANE = 7
+function onWay(c, ways, step, heavy, lane = LANE) {
   const at = (p) => (((p + step * 8) % T) + T) % T
   const gaps = heavy ? [0, 11, 22] : [0]
-  const lane = (from, k) => gaps.map((g, i) => [at(from + g), CARS[(k + i) % CARS.length]])
-  if (ways === "EW") { for (const [p, r] of lane(6, 0)) drive(c, p, (q) => car(c, q, 21, 1, 0, r)); for (const [p, r] of lane(18, 3)) drive(c, p, (q) => car(c, T - q, 11, -1, 0, r)) }
-  if (ways === "NS") { for (const [p, r] of lane(6, 1)) drive(c, p, (q) => car(c, 11, q, 0, 1, r)); for (const [p, r] of lane(18, 4)) drive(c, p, (q) => car(c, 21, T - q, 0, -1, r)) }
+  const cars = (from, k) => gaps.map((g, i) => [at(from + g), CARS[(k + i) % CARS.length]])
+  if (ways === "EW") { for (const [p, r] of cars(6, 0)) drive(c, p, (q) => car(c, q, 16 + lane, 1, 0, r)); for (const [p, r] of cars(18, 3)) drive(c, p, (q) => car(c, T - q, 16 - lane, -1, 0, r)) }
+  if (ways === "NS") { for (const [p, r] of cars(6, 1)) drive(c, p, (q) => car(c, 16 - lane, q, 0, 1, r)); for (const [p, r] of cars(18, 4)) drive(c, p, (q) => car(c, 16 + lane, T - q, 0, -1, r)) }
   if (CORNER[ways]) {
     const [cx, cy] = CORNER[ways], sx = cx ? -1 : 1, sy = cy ? -1 : 1
     // cars keep right, so the lane near the corner of these two curves runs from its north or south end
     const inner = ways === "ES" || ways === "NW"
-    for (const [radius, from, k, turn] of [[11, 6, 0, inner], [21, 18, 3, !inner]]) for (const [p, r] of lane(from, k).slice(0, radius < 16 ? 2 : 3)) {
+    for (const [radius, from, k, turn] of [[16 - lane, 6, 0, inner], [16 + lane, 18, 3, !inner]]) for (const [p, r] of cars(from, k).slice(0, radius < 16 ? 2 : 3)) {
       const a = ((turn ? p : T - p) / T) * (Math.PI / 2), x = cx + sx * Math.cos(a) * radius, y = cy + sy * Math.sin(a) * radius
       const flat = Math.sin(a) > 0.7; car(c, x, y, flat ? (Math.sign(turn ? -sx : sx)) : 0, flat ? 0 : (turn ? sy : -sy), r)
     }
@@ -221,3 +223,16 @@ for (const step of [0, 1, 2, 3]) for (const h of [0, 1]) {
   sprite(`_cars_X_${step}_${h}`, { w: T, h: T }, (c) => { onWay(c, "EW", step, false); if (h) onWay(c, "NS", (step + 2) % 4, false) })
 }
 scene("traffic", { w: 8 * T, h: 16 * T }, (c) => trafficSheet(c))
+
+// the same cars on the lanes of the wide road, which leave its median free; a row for each way and one for the crossing
+const WIDE_ROWS = ["EW", "NS", "NE", "ES", "SW", "NW"]
+scene("wide_traffic", { w: 8 * T, h: 7 * T }, (c) => {
+  for (let col = 0; col < 8; col++) {
+    const suffix = `${LIGHT_ORDER[col % 4]}_${col > 3 ? 1 : 0}`
+    for (const [row, ways] of [...WIDE_ROWS, "X"].entries()) c.stamp(`_wide_cars_${ways}_${suffix}`, col * T, row * T)
+  }
+})
+for (const step of [0, 1, 2, 3]) for (const h of [0, 1]) {
+  for (const w of WIDE_ROWS) sprite(`_wide_cars_${w}_${step}_${h}`, { w: T, h: T }, (c) => onWay(c, w, step, h === 1, WIDE_LANE))
+  sprite(`_wide_cars_X_${step}_${h}`, { w: T, h: T }, (c) => { onWay(c, "EW", step, false, WIDE_LANE); if (h) onWay(c, "NS", (step + 2) % 4, false, WIDE_LANE) })
+}

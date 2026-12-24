@@ -34,7 +34,10 @@ In memory a map cell is 16 bits: the tile number in bits 0 to 14 (`TileConstants
 hold the flags of the classic game. For a cell with a higher number the classic layout holds a classic stand-in with the
 power of the cell, and the section [`XTIL`](#xtil-tile-numbers-above-1023) holds the number. The stand-in is the
 attribute `standin` of the tile in `tiles.rc`, and dirt without it; a wide road (1120 to 1132) stands for the normal
-road of the same shape (66 to 78, the last two under a power line), so that a classic reader sees a road.
+road of the same shape (66 to 78, the last two under a power line), so that a classic reader sees a road. With cars
+(1184 to 1308, 16 numbers for each of the four images of light and then of heavy traffic) it stands for the normal road
+with the same traffic. Version 3.9.0 knows the wide road but not those tiles, so it loads the busy parts of a wide road
+as normal roads.
 
 The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the tower of the wind plant without blades, which the map only draws and no city holds. The ends of woods (`drawn_tiles.rc`) are not even tiles of the simulation: a file that holds such a number loads dirt there, as for every unknown number. Reserved, so that parallel work does not collide:
 
@@ -51,6 +54,7 @@ The numbers of the modern mode start at 1024; 960 to 1023 stay free. 1025 is the
 | 1120–1151            | wide road                        | [#1144](https://github.com/dheid/micropolis/issues/1144) |
 | 1152–1156            | landmarks                        | [#265](https://github.com/dheid/micropolis/issues/265)   |
 | 1160–1173            | narrow ends of woods, only drawn | –                                                        |
+| 1184–1311            | wide road with cars              | [#1144](https://github.com/dheid/micropolis/issues/1144) |
 
 ### Animated tiles
 
