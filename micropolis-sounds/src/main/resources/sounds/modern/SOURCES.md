@@ -6,6 +6,8 @@ Each `.wav` and `.mp3` file of this folder has a row, with the script relative t
 |           File            |         Script          |    Function     |         Author         | Licence |
 |---------------------------|-------------------------|-----------------|------------------------|---------|
 | `bop.wav`                 | `effects/interface.py`  | `refused`       | Micropolis Maintainers | GPL-3.0 |
+| `budget-deficit.wav`      | `effects/budget.py`     | `deficit`       | Micropolis Maintainers | GPL-3.0 |
+| `budget-surplus.wav`      | `effects/budget.py`     | `surplus`       | Micropolis Maintainers | GPL-3.0 |
 | `build-building-1.wav`    | `effects/building.py`   | `set_down`      | Micropolis Maintainers | GPL-3.0 |
 | `build-building-2.wav`    | `effects/building.py`   | `set_down`      | Micropolis Maintainers | GPL-3.0 |
 | `build-park-1.wav`        | `effects/building.py`   | `plant`         | Micropolis Maintainers | GPL-3.0 |

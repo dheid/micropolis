@@ -5,15 +5,14 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
-from sounds.effects import budget, drafts
+from sounds.effects import budget
 from sounds.synth import RATE, Audio
 
 SIZE = 1 << 17
 LONGEST = 1.5  # seconds
 SAFE = {7, 9, 11, 2, 4}  # G A B D E, which fit every key of the music
 Make = Callable[[int], Audio]
-BOTH = [(budget.surplus, budget.deficit), (drafts.beads_in, drafts.beads_out)]
-EACH = [make for pair in BOTH for make in pair]
+EACH = [budget.surplus, budget.deficit]
 
 
 def middle(audio: Audio) -> float:
@@ -34,9 +33,8 @@ def test_is_shorter_than_a_signal_may_be(make: Make) -> None:
     assert len(make(1)) <= LONGEST * RATE
 
 
-@pytest.mark.parametrize(("good", "bad"), BOTH)
-def test_sounds_darker_after_a_loss(good: Make, bad: Make) -> None:
-    assert middle(bad(1)) < 0.75 * middle(good(1))
+def test_sounds_darker_after_a_loss() -> None:
+    assert middle(budget.deficit(1)) < 0.75 * middle(budget.surplus(1))
 
 
 @pytest.mark.parametrize(
@@ -44,8 +42,6 @@ def test_sounds_darker_after_a_loss(good: Make, bad: Make) -> None:
     [
         (budget.COINS_IN, 1),
         (budget.COINS_OUT, -1),
-        (drafts.BEADS_IN, 1),
-        (drafts.BEADS_OUT, -1),
     ],
 )
 def test_rises_with_a_gain_and_falls_with_a_loss(
@@ -54,9 +50,7 @@ def test_rises_with_a_gain_and_falls_with_a_loss(
     assert (way * np.diff([pitch for _, pitch in notes])).min() > 0
 
 
-@pytest.mark.parametrize(
-    "notes", [budget.COINS_IN, budget.COINS_OUT, drafts.BEADS_IN, drafts.BEADS_OUT]
-)
+@pytest.mark.parametrize("notes", [budget.COINS_IN, budget.COINS_OUT])
 def test_counts_in_the_notes_of_the_leitmotif(
     notes: tuple[tuple[float, int], ...],
 ) -> None:
