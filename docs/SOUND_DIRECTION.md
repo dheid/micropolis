@@ -82,13 +82,15 @@ holds for what is heard, not for the files, and the music plays much quieter tha
 
 ## Priority and room
 
-- **Order**: disaster, warning, news and crowd, building and voices, interface, ambience (`SoundFamily`). When too many
+- **Order**: disaster, warning, news and crowd, building and voices, interface, ambience (`SoundFamily`). In the game the crowd
+  belongs to `NEWS`; the voices, the jokes, the reward and the new map belong to `BUILDING`. When too many
   play, the least important one goes; disasters and warnings are never dropped.
 - **Ducking**: only the ambience gives way. It goes down by 8 dB under a warning or a disaster and by 4 dB while a dialog is
   open, within 0.2 s, and comes back within 1.5 s. Building, interface and news duck nothing, or every click would pump. The
   music stays as it is, because the music of a disaster takes over by itself.
-- **The ambience shares one budget**: all loops and single sounds together keep to the −32 LUFS. While a single car is heard
-  the loop of the traffic steps back by 6 dB, so more roads are fuller and not louder.
+- **The ambience shares one budget**: all loops and single sounds together keep to the −32 LUFS. Close up the
+  loops of the traffic play 6 dB lower behind the single cars, of which at most three are heard, so more roads are fuller and
+  not louder.
 - **The effects leave the music its room.** Music and effects play on lines of their own, so nothing limits their sum. A
   piece peaks at −1 dBTP, which is 0.32 at the starting volume. So the sum of all effects is bent above **0.5** and never
   passes **0.66** of full scale. A single building sound stays below 0.5 and is not touched; only crowded moments are.
@@ -225,7 +227,9 @@ the till. It is quieter at its end than at its start, because a fanfare every ye
 **The reward** (`zone-grown`) has the notes D5 G5 B5 D6 as its variants 1 to 4. The game should not let them take turns by
 chance: a building that rises within 2 s of the last reward takes the next higher note and stays on the highest one; after
 2 s of rest it starts at D5 again. So several buildings climb one chord instead of repeating a note. At most one sounds in
-150 ms, and the further ones are dropped, because a crowd of them is no reward any more.
+150 ms and six in 10 s, and the further ones are dropped, because a crowd of them is no reward any more. A building is rewarded
+only when it rises higher than it has been since the city was opened, because the buildings of a settled city go up and down
+between the same steps all the time.
 
 The first half of the signature may go, the tock before the last note may not: the wish is only its end. An emergency is low,
 so its overtones are brought forward (`news.urgent`), because small speakers play little of notes around 200 Hz.
