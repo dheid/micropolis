@@ -21,7 +21,8 @@ other strokes are `RoadTool`, `WireTool`, `ZoneTool` and `BuildingTool` (a build
    expectation changes with the new tool; explain that in the PR.
 2. **The stroke**: a class `TreesTool extends ToolStroke` in `micropolisj.gameplay.tool`. Compute the effect in
    `apply1(ToolContext)` with `eff.spend`, `eff.setTile` and `eff.block`, never on the map directly, so that preview
-   and apply stay the same (AGENTS.md 6.1). Randomness only through `getTarget().getRandom()`.
+   and apply stay the same (AGENTS.md 6.1). Randomness only through `getTarget().getRandom()`. A tool that draws a line
+   also belongs into `BuildFeedback.isLine` (client), or a short stroke bounces like a building.
 3. **The constant**: add `TREES(size, cost)` to
    [`MicropolisTool`](../micropolis-gameplay/src/main/java/micropolisj/gameplay/tool/MicropolisTool.java) with a
    `beginStroke` that returns the stroke. Tools of size 3 and more build around the pointed tile.

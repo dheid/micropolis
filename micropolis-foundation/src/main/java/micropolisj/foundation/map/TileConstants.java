@@ -653,11 +653,11 @@ public final class TileConstants {
     return false;
   }
 
-  /** Tile represents a part of any sort of building. */
+  /** Tile represents a part of any sort of building; the wide roads lie between their numbers. */
   public static boolean isZoneAny(int tile) {
     checkArgument((tile & NUMBER_MASK) == tile);
 
-    return tile >= RESBASE;
+    return tile >= RESBASE && !isWideRoad(tile);
   }
 
   public static boolean isZoneCenter(int tile) {
