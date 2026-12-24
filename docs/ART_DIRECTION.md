@@ -88,6 +88,8 @@ covers both. The blocks, roofs, chimneys, trees and signs of `kit.px.js` tell th
 own is wrapped in `raised` with one of the `SHAPES` of `relief.py`; parts thinner than 4 pixels (ropes, beams) are
 wrapped in `flat`, because the light walks in steps of 3 pixels and their shadow would be single dots.
 
+![Without the effect, by day and at dusk](images/art-direction-shapes.png)
+
 ## Shores and woods
 
 The map has no piece for an inner corner, so the edge pieces are drawn to meet there:

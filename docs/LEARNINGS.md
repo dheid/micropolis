@@ -414,6 +414,11 @@ a general rule, and delete it once it is fixed or no longer true.
   move compares the position with the last one (`MapPointer`).
 - 2026-12-23 – A button that changes its meaning in place keeps the keyboard focus, so a second Enter presses the new
   one (*Next* became *Skip Step*) – move the focus to where the player acts next.
+- 2026-12-24 – A shader that walks a ray in steps (`SHAPED_LIGHT_SHADER`, 3 pixels) steps over whatever is thinner than a
+  step, so a chimney 4 pixels deep had no shadow and a beam 3 pixels high one of single dots – make the hit window half
+  a step wider than the body is deep, and leave thin beams and ropes out of the heights (`flat` in `relief.px.js`).
+- 2026-12-24 – Heights are whole pixels, so a slope falls by 0 and 1 in turn and a normal from the direct neighbors draws
+  stripes on it – take the mean over two pixels where the fall is small, and the direct neighbor at an edge.
 
 ## Coverage gates
 
