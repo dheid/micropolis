@@ -161,6 +161,7 @@ until it has run (`PlayerPause`), so that the music is heard in full when a game
   - `metropolis_dawn.py`: *East Elevation*, accepted unheard, bell ambient without a beat, with digital sounds alone.
   - `metropolis_day.py`: *Forty Floors*, approved by the maintainer, a driving beat under horns.
   - `metropolis_dusk.py`: *Air Rights*, accepted unheard, boom bap whose melody leaves room for a fretless bass.
+  - `megalopolis_dawn.py`: *Grid Reference*, accepted unheard, choir and orchestra without a beat, whose short notes are the lamps of a grid.
   - `classic_1.py`: *Floor Plan*, approved by the maintainer, smooth jazz and fusion for the classic mode.
   - `classic_2.py`: *Zoning Meeting*, approved by the maintainer, dry funk and synth pop for the classic mode.
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
