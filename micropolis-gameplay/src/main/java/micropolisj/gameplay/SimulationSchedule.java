@@ -14,6 +14,7 @@ import micropolisj.gameplay.census.Unemployment;
 import micropolisj.gameplay.disaster.RandomDisasters;
 import micropolisj.gameplay.economy.TaxCollector;
 import micropolisj.gameplay.evaluation.CityEval;
+import micropolisj.gameplay.evaluation.GoalJudge;
 import micropolisj.gameplay.modernbuilding.ModernBuildings;
 import micropolisj.gameplay.overlay.OverlayScans;
 import micropolisj.gameplay.simulation.SimulationStep;
@@ -39,12 +40,14 @@ final class SimulationSchedule implements SimulationStep {
 
   private final CityParts parts;
   private final CityEval evaluation;
+  private final GoalJudge goalJudge;
   private final RandomDisasters randomDisasters;
   private final SimulationPhase[] phases;
 
   SimulationSchedule(CityParts parts, CityEval evaluation) {
     this.parts = parts;
     this.evaluation = evaluation;
+    goalJudge = new GoalJudge(parts);
     randomDisasters = new RandomDisasters(parts);
     MapScan mapScan = new MapScan(parts, ModernBuildings.behaviors(parts));
     OverlayScans scans = parts.getScans();
@@ -137,6 +140,7 @@ final class SimulationSchedule implements SimulationStep {
       parts.getCensus().getTrips().closeYear();
       evaluation.cityEvaluation();
       parts.getRun().yearClosed(cityTime, evaluation.getCityPop(), evaluation.getCityScore());
+      goalJudge.judgeYear(evaluation.getCityPop());
     }
   }
 

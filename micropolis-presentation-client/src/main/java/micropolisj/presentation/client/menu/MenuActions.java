@@ -39,6 +39,7 @@ final class MenuActions {
       actions.put(ModeMenu.keyOf(mode), () -> game.getModes().chooseMode(mode));
     }
     actions.put(ModeMenu.RULES_KEY, windows::rules);
+    actions.put(OptionsMenu.GOALS_KEY, windows::goals);
     actions.put("menu.options.sound", () -> preferences.toggle(AudioChannel.SOUND));
     actions.put("menu.options.music", () -> preferences.toggle(AudioChannel.MUSIC));
     actions.put(

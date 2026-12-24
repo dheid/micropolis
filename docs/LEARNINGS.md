@@ -595,6 +595,8 @@ a general rule, and delete it once it is fixed or no longer true.
 
 ## Build, CI and packaging
 
+- 2026-12-24 – The website renders the README section "Play" as its page *Install and play*, but copies no pictures of the
+  README, so a relative picture there turns the check "Check the site" red – put README pictures outside that section.
 - 2026-12-13 – GNOME Shell ignores window icons and takes dock icon and name only from an installed `.desktop` file
   matched by `WM_CLASS` (`micropolisj-Micropolis`, derived from the main class; `packaging/linux/Micropolis.desktop`) –
   a plain JAR start cannot show the icon without writing files.

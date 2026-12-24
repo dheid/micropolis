@@ -17,6 +17,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.demand;
   exports micropolisj.presentation.client.evaluation;
   exports micropolisj.presentation.client.game;
+  exports micropolisj.presentation.client.goal;
   exports micropolisj.presentation.client.graph;
   exports micropolisj.presentation.client.hint;
   exports micropolisj.presentation.client.history;

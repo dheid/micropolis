@@ -17,6 +17,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import micropolisj.foundation.map.TileConstants;
@@ -126,6 +127,7 @@ public final class CityFileCodec {
         GameMode.DEFAULT,
         Set.of(),
         LoanBalance.NONE,
+        /* goals= */ List.of(),
         ClassicHeader.NONE);
   }
 

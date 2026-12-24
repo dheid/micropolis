@@ -5,6 +5,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.setting.GameLevel;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.setting.AudioChannel;
 
 /**
@@ -13,6 +14,8 @@ import micropolisj.presentation.client.setting.AudioChannel;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class OptionsMenu {
+  static final String GOALS_KEY = "menu.options.goals";
+
   private final MenuCommands commands;
   private final MenuState state;
   private final MenuActions actions;
@@ -26,6 +29,10 @@ final class OptionsMenu {
     entries.add(check("auto_goto", state.getOptions().autoGo()));
     entries.add(new MenuSeparator());
     entries.add(new ModeMenu(commands, state, actions).build());
+    // the classic mode has no goals, so it shows no trace of them
+    if (state.getOptions().mode() == GameMode.MODERN) {
+      entries.add(commands.plain(GOALS_KEY, actions.get(GOALS_KEY)));
+    }
     entries.add(new MenuSeparator());
     entries.add(check("disasters", !state.getOptions().noDisasters()));
     entries.add(check("announce_scenario", state.isAnnouncesScenario()));

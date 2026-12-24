@@ -5,6 +5,7 @@ import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
+import micropolisj.presentation.client.goal.GoalBoard;
 import micropolisj.presentation.client.graph.GraphBoard;
 import micropolisj.presentation.client.hint.Hints;
 import micropolisj.presentation.client.hint.WatchedCity;
@@ -47,6 +48,21 @@ record CityViews(
     return panel;
   }
 
+  /** Shows the evaluation, the chronicle and the goals of the city in the side panel. */
+  static void showBeside(SidePanel panel, City city) {
+    panel.setCity(
+        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
+        city.getCityEvents(),
+        city.getHistory().getChronicle(),
+        goals(city));
+  }
+
+  /** The goals of a city, for the side panel and the dialog. */
+  static GoalBoard goals(City city) {
+    return new GoalBoard(
+        city.getSettings(), city.getEvaluation().getScenario()::getProgress, city.getCityEvents());
+  }
+
   /** The parts of a city that the first-time hints watch. */
   static WatchedCity watched(City city) {
     return new WatchedCity(
@@ -65,10 +81,7 @@ record CityViews(
     MapSource shown = animation.gate(city.getMapSource());
     map.showCity(shown);
     miniMap.showCity(shown); // must change the mini map after the large map
-    sidePanel.setCity(
-        EvaluationModel.create(city.getEvaluation(), city.getSettings(), city.getCensus()),
-        city.getCityEvents(),
-        city.getHistory().getChronicle());
+    showBeside(sidePanel, city);
     demand.setCity(city.getDemand(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));

@@ -189,6 +189,7 @@ public final class CityStorage {
         options.mode(),
         options.rules(),
         parts.getFinances().getLoan().getBalance(),
+        parts.getSettings().getGoals().progress(),
         parts.getSettings().getFileHeader());
   }
 

@@ -20,7 +20,7 @@ class TextStyleTest {
 
   /** Menu items whose dialog waits for input before anything happens. */
   private static final Set<String> OPEN_A_DIALOG =
-      Set.of("menu.game.settings", "menu.options.mode.rules");
+      Set.of("menu.game.settings", "menu.options.mode.rules", "menu.options.goals");
 
   private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX");
 
@@ -58,6 +58,10 @@ class TextStyleTest {
           // values of the status bar below a caption
           "main.progress_value",
           "main.progress_reached",
+          // how far a goal is, after its name
+          "goals.progress",
+          "goals.not_yet",
+          "goals.reached",
           "chronicle.citizens",
           "chronicle.count",
           // the course after the level of the traffic of a road

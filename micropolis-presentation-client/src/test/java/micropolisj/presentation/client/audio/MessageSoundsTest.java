@@ -71,8 +71,10 @@ class MessageSoundsTest {
   }
 
   @ParameterizedTest
-  @EnumSource(mode = EnumSource.Mode.MATCH_ANY, names = "POP_.*_REACHED")
-  void celebratesAPopulationMilestone(MicropolisMessage message) {
+  @EnumSource(
+      mode = EnumSource.Mode.MATCH_ANY,
+      names = {"POP_.*_REACHED", "GOAL_REACHED"})
+  void celebratesAMilestoneOfTheCity(MicropolisMessage message) {
     receive(message);
 
     assertThat(fixture.played()).containsExactly("modern/news-milestone");

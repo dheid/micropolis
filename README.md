@@ -32,6 +32,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
   ranges you choose, and graphs of the history of the city.
 - **Look back:** the chronicle lists the important moments of your city with their date, from the founding to
   population milestones, disasters, solved problems and, in the modern mode, changes of the tax rate.
+- **Set yourself a goal:** in the modern mode choose none, one or several of five goals for free play, such as ten years with
+  a balanced budget, and follow them in the side panel; they have no deadline and change no rule.
 - **Survive disasters:** fire, flood, earthquake, tornado and a monster, with a few secrets to find.
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
@@ -65,6 +67,10 @@ And in motion:
 |                             *Shimmering water and surf*                             |                               *A fire that lights the night*                               |
 |            ![A forest with swaying trees](website/src/clips/nature.webp)            |    ![Factories with smoke rising from their chimneys](website/src/clips/industry.webp)     |
 |                             *Swaying trees and clouds*                              |                                   *Smoke over industry*                                    |
+
+And if you like an aim, choose goals for your city:
+
+![The dialog with the five goals, three of them checked, and the card in the side panel with the progress of each](docs/images/goals.png)
 
 ## 🎮 Play
 
@@ -151,7 +157,7 @@ secrets; once you have found one, the Help menu counts how many are still hidden
 The map takes most of the window. The menu bar sits at the top of the window, with the mnemonic letters underlined while Alt is held; on macOS it is the
 menu bar at the top of the screen, with About, Settings and Quit in the Micropolis menu. One row below it shows the name of the city with its
 category and game level, the date, the funds, their change in the last year (**Last Year**), the population, the demand and the speed; the
-tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation and the chronicle on cards, one below the other, and
+tools are on the left. On the right, the side panel holds the mini map, the messages, the evaluation, the goals you chose (in the modern mode) and the chronicle on cards, one below the other, and
 scrolls as a whole when the window is too low for them. A notification appears as a card over the top right corner of the map
 until it is closed; its **Show** button leads to the place or the overlay it is about, as does a click or Enter on a message with a pin. The header of each card folds it away and back. The graphs of the history of the city wait
 folded below the map. The arrow on a divider folds the tools, the side panel or the
@@ -290,6 +296,10 @@ there; the scenarios, the sample cities and the city files of earlier versions s
 look but the original rules, so they play exactly as before, and you can switch the rules on in **Options → Game
 Mode**, while a city that this version saves in the classic mode stays classic. **Options → Game Mode**
 switches the running city at once, and **Options → Game Mode → Rules…** opens a dialog with each changed rule of the modern mode, sorted into four groups (growth, traffic and power, city services, disasters) with a search over all of them and buttons to switch a group or all rules off or on; a rule that you switch off stays off until you switch it on, and nothing changes until you choose Save.
+**Options → Goals…**, only in the modern mode, offers five goals for free play: reliable power, a big city, a balanced budget,
+a full treasury and a comeback after a slump. A check applies at once, the card **Your Goals** in the side panel shows how far
+the city is, and a message tells once when a goal is reached. The city is judged once a year; the goals have no deadline and no
+reward, a goal you uncheck forgets its progress, and while a scenario runs the card stays away.
 Each optional look of the modern mode has a switch of its own in **Settings → Modern Mode Effects**, on at first except the night look (the light of the time of day is on at first, and the two exclude each other), which
 works while the city or the mode of new cities is modern: the night look, shadows of ships and aircraft, smooth
 movement of sprites, smog, shimmering water, a tilt-shift look, glow of bright lights, shock waves of explosions, smooth

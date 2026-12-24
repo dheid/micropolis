@@ -27,11 +27,11 @@ is the one module of the Java code of the desktop front end and also holds the l
 The subpackages of `micropolisj.gameplay` form three layers. A layer uses only the layers below it, so the state of a
 city can be saved, loaded and shown without its rules, and a rule can change without touching what it builds on.
 
-|        Layer        |                                        Packages                                        |     Used by     |
-|---------------------|----------------------------------------------------------------------------------------|-----------------|
-| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                             | –               |
-| Simulation services | `census`, `overlay`, `power`, `route`, `sprite`, `view`                                | rules           |
-| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `run`, `state`, `persistence` | services, rules |
+|        Layer        |                                            Packages                                            |     Used by     |
+|---------------------|------------------------------------------------------------------------------------------------|-----------------|
+| Simulation rules    | `building`, `disaster`, `tool`, `evaluation`, `generation`                                     | –               |
+| Simulation services | `census`, `overlay`, `power`, `route`, `sprite`, `view`                                        | rules           |
+| City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `goal`, `run`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
 the hub that builds the city from all layers and is in none; `build`, `checkpoint` and `simulation` are ports that only
@@ -236,6 +236,7 @@ micropolisj
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
+    │   ├── goal          GoalBoard: the goals of free play as texts, the chosen ones with their progress for the side panel (GoalRow) and all of them for the dialog (GoalChoice)
     │   ├── hint          Hints: explains a situation the first time it happens (Hint, also the table of the lessons of the tutorial that explain it themselves), from the census and the messages of the city in play, whose parts it is given (WatchedCity)
     │   ├── tutorial      Tutorial: the running lesson (Lesson, LessonStep: data with text keys and StepConditions), its current step (ShownStep) and why it ended (TutorialEnd); TutorialReports tells it the moves, zooms, queries, tool actions and opened evaluations of the player, without those the game makes itself (GameMoves); it watches the parts of a city (LessonCity), completes steps after tool actions and with the census, has no timer and lets the city go at the end
     │   ├── tutorial.lesson  the lessons themselves (LessonCatalog lists them): GettingStarted on the fixed map that GettingStartedCity founds, Money, Safety and Pollution and Traffic in the cities that ship with the game (LessonCityFile), each with the conditions of its steps ([docs/TUTORIAL.md](TUTORIAL.md))
@@ -358,7 +359,7 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `CityPartsArchitectureTest` (distribution): only the classes that found, load, switch or paint whole cities know the composition
   root `City`; all others take the parts of a city
 - `PackageStructureTest` (distribution): no cycles between the subpackages of engine, client or subsystems; the city model in
-  `economy`, `statistics`, `event`, `setting`, `scenario`, `run` and `persistence` ignores the gameplay packages; only the engine itself
+  `economy`, `statistics`, `event`, `setting`, `scenario`, `goal`, `run` and `persistence` ignores the gameplay packages; only the engine itself
   uses its internal packages and `CityParts` and writes tiles of the `CityMap`; no package has more than 30 classes
 - `FrontEndArchitectureTest` (window): the environment only through the adapters of [AGENTS.md section 5.4a](../AGENTS.md#54a-design-for-testability-headless-first);
   every class of the window uses a platform API (AWT, sound, image I/O, accessibility, `java.util.prefs`, Compose) directly

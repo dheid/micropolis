@@ -94,10 +94,13 @@ public enum StateLayout {
   CULTURE_BUILDINGS(26),
 
   /** Adds the count of the city halls and the halls that are centers of the city (#397). */
-  CITY_HALLS(27);
+  CITY_HALLS(27),
+
+  /** Adds the goals the player chose and the progress towards them (#1405). */
+  GOALS(28);
 
   /** The layout of every checkpoint the game takes. */
-  public static final StateLayout CURRENT = CITY_HALLS;
+  public static final StateLayout CURRENT = GOALS;
 
   /**
    * The layouts the first timeline files may hold, the newest first. They do not say which one,

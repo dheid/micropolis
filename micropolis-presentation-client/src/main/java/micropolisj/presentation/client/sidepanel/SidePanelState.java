@@ -13,6 +13,7 @@ public final class SidePanelState {
   private boolean miniMapFolded;
   private boolean messagesFolded;
   private boolean evaluationFolded;
+  private boolean goalsFolded;
   private boolean chronicleFolded;
   private int evaluationCalls;
   private int miniMapCalls;
@@ -23,6 +24,7 @@ public final class SidePanelState {
         miniMapFolded,
         messagesFolded,
         evaluationFolded,
+        goalsFolded,
         chronicleFolded,
         evaluationCalls,
         miniMapCalls);
@@ -43,6 +45,12 @@ public final class SidePanelState {
   /** Folds the evaluation away, or gives it its place back. */
   public void toggleEvaluation() {
     evaluationFolded = !evaluationFolded;
+    notifyListeners();
+  }
+
+  /** Folds the goals away, or gives them their place back. */
+  public void toggleGoals() {
+    goalsFolded = !goalsFolded;
     notifyListeners();
   }
 

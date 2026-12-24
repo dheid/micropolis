@@ -133,7 +133,10 @@ public enum MicropolisMessage {
   FUNDS_RUNNING_LOW(/* useNotificationPane= */ true),
 
   // the rails of a modern city carry no trips without stations
-  NEED_STATIONS(/* useNotificationPane= */ false);
+  NEED_STATIONS(/* useNotificationPane= */ false),
+
+  // the city reached a goal that the player chose for free play
+  GOAL_REACHED(/* useNotificationPane= */ true, /* praise= */ true, /* explanation= */ false);
 
   /** Whether the message should be displayed in the notification pane. */
   @Getter private final boolean useNotificationPane;

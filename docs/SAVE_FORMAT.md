@@ -213,6 +213,25 @@ rejects a section shorter than 8 bytes, sets negative values to 0, limits the de
 to 1,000,000 times the 48 weeks of a year, and ignores what follows the two integers. Releases before the section skip
 it (a new section keeps the format version), so they load the city without its debt.
 
+### `GOAL`: the goals of free play
+
+In the modern mode the player may choose goals for the city, which the yearly evaluation judges. The section holds the
+version of its layout, 1, as a 32-bit integer and then five 32-bit integers for each chosen goal:
+
+|      Value      |                                          Content                                           |
+|-----------------|--------------------------------------------------------------------------------------------|
+| Goal            | The number of the goal (`CityGoal.getNumber()`)                                            |
+| Years met       | The years in a row in which its condition held                                             |
+| Reached         | 1 once the city has reached the goal, otherwise 0                                          |
+| Peak population | The most people who lived in the city before it fell, 0 to 2,000,000, 0 below 2,000 people |
+| Fallen          | 1 while the population is recovering from a fall of 20 % or more below the peak            |
+
+The numbers are 1 `RELIABLE_POWER`, 2 `BIG_CITY`, 3 `BALANCED_BUDGET`, 4 `FULL_TREASURY` and 5 `RECOVERY`; they never
+change. The writer writes the section only when a goal is chosen, whatever the mode, because the goals rest in the
+classic mode; every other city keeps the bytes it always had. A file without the section loads without goals. The loader
+rejects a section that breaks off, drops goals it does not know and goals listed again, sets negative values to 0 and
+limits too large ones. It ignores a section of a newer version. Releases before the section skip it.
+
 ### `SCEN`: the running scenario
 
 A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster
@@ -367,6 +386,7 @@ the layout. A moment keeps the layout it was taken in, so a file may hold severa
 | 25     | `TRAIN_STATIONS`    | The count of the train stations (#1145)                                   |
 | 26     | `CULTURE_BUILDINGS` | The counts of the open-air stages and large parks (#1141)                 |
 | 27     | `CITY_HALLS`        | The count of the city halls and the halls that are centers (#397)         |
+| 28     | `GOALS`             | The goals the player chose and the progress towards them (#1405)          |
 
 Files of version 1 name no layout, although #1185 and #1242 inserted parts into the state. The game reads each of their
 checkpoints in the newest of the layouts 3, 2 and 1 from which a city can be restored; a wrong layout fails, because the

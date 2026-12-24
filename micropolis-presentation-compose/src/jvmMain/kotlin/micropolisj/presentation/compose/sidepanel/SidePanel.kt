@@ -8,6 +8,7 @@ import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
 import micropolisj.presentation.client.evaluation.EvaluationModel
+import micropolisj.presentation.client.goal.GoalBoard
 import micropolisj.presentation.client.layout.WindowViews
 import micropolisj.presentation.client.maplook.GraphicsSet
 import micropolisj.presentation.client.maplook.effect.MiniMapLook
@@ -79,15 +80,16 @@ public class SidePanel(
   }
 
   /**
-   * Shows the evaluation and the chronicle of another city; the views stop listening to the
-   * previous one.
+   * Shows the evaluation, the chronicle and the chosen goals of another city; the views stop
+   * listening to the previous one.
    */
   public fun setCity(
     model: EvaluationModel,
     events: CityEventSource,
     chronicle: Chronicle,
+    goals: GoalBoard,
   ) {
-    shown = ShownCity(model, events, chronicle)
+    shown = ShownCity(model, events, chronicle, goals)
   }
 
   /** Unfolds the evaluation, if it is folded. */
@@ -102,9 +104,10 @@ public class SidePanel(
   }
 }
 
-/** What the panel shows of the city: its evaluation and, below it, its chronicle. */
+/** What the panel shows of the city: its evaluation and, below it, its goals and its chronicle. */
 internal class ShownCity(
   val model: EvaluationModel,
   val events: CityEventSource,
   val chronicle: Chronicle? = null,
+  val goals: GoalBoard? = null,
 )

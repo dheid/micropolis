@@ -59,6 +59,7 @@ final class CityFileSections {
     }
     ModeSection.write(out, city);
     LoanSection.write(out, city);
+    GoalSection.write(out, city);
     TrafficHistorySection.write(out, history);
     PowerHistorySection.write(out, city.mode(), history);
     ExtendedTilesSection.write(out, map);
@@ -128,12 +129,10 @@ final class CityFileSections {
     if (LoanSection.hasTag(tag)) {
       return LoanSection.read(in, length, city);
     }
-    if (TrafficHistorySection.hasTag(tag)) {
-      TrafficHistorySection.read(in, length, history);
-      return city;
+    if (GoalSection.hasTag(tag)) {
+      return GoalSection.read(in, length, city);
     }
-    if (PowerHistorySection.hasTag(tag)) {
-      PowerHistorySection.read(in, length, history);
+    if (readHistory(in, tag, length, history)) {
       return city;
     }
     if (ExtendedTilesSection.hasTag(tag)) {
@@ -145,6 +144,20 @@ final class CityFileSections {
     }
     in.skipNBytes(length);
     return city;
+  }
+
+  /** Reads the section into the history if it keeps a series of it, and tells whether it does. */
+  private static boolean readHistory(DataInputStream in, int tag, int length, History history)
+      throws IOException {
+    if (TrafficHistorySection.hasTag(tag)) {
+      TrafficHistorySection.read(in, length, history);
+      return true;
+    }
+    if (PowerHistorySection.hasTag(tag)) {
+      PowerHistorySection.read(in, length, history);
+      return true;
+    }
+    return false;
   }
 
   /**

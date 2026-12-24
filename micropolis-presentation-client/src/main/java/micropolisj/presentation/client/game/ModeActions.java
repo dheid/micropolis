@@ -5,11 +5,13 @@ import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.goal.ChosenGoals;
+import micropolisj.gameplay.goal.CityGoal;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 
-/** The changes the player makes to the mode of the running city and to its rules. */
+/** The changes the player makes to the mode of the running city, to its rules and to its goals. */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ModeActions {
   private final Supplier<CitySettings> choices;
@@ -40,6 +42,17 @@ public final class ModeActions {
       if (current.contains(rule) != on) {
         settings.switchRule(rule, on);
       }
+    }
+  }
+
+  /** Gives the city a goal or takes it away, as the player checks and unchecks it in the dialog. */
+  public void switchGoal(CityGoal goal, boolean chosen) {
+    changes.playerActed();
+    ChosenGoals goals = choices.get().getGoals();
+    if (chosen) {
+      goals.choose(goal);
+    } else {
+      goals.drop(goal);
     }
   }
 }

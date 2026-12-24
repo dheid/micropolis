@@ -108,7 +108,12 @@ public final class CityCheckpoints {
             state -> {
               CityHallState halls = new CityHallState(parts.getCensus());
               state.since(StateLayout.CITY_HALLS, halls, halls::forget);
-            });
+            },
+            state ->
+                state.since(
+                    StateLayout.GOALS,
+                    parts.getSettings().getGoals(),
+                    parts.getSettings().getGoals()::clear));
   }
 
   /** The city as it is now. From now on its chance follows the seed of the checkpoint. */

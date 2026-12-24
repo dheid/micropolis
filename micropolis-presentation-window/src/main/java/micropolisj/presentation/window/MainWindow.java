@@ -16,6 +16,7 @@ import static micropolisj.presentation.client.query.ZoneAnswer.forZone;
 import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import static micropolisj.presentation.compose.TimeTravelDialogKt.chooseMoment;
 import static micropolisj.presentation.compose.about.AboutDialogKt.showAboutDialog;
+import static micropolisj.presentation.compose.goal.GoalsDialogKt.showGoalsDialog;
 import static micropolisj.presentation.compose.report.ReportDialogKt.showProblemReport;
 import static micropolisj.presentation.compose.rules.RulesDialogKt.showRulesDialog;
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
@@ -67,7 +68,6 @@ import micropolisj.presentation.client.audio.SoundVariants;
 import micropolisj.presentation.client.audio.ZoneGrownSound;
 import micropolisj.presentation.client.budget.BudgetForm;
 import micropolisj.presentation.client.chalk.ChalkPen;
-import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.game.GameActions;
 import micropolisj.presentation.client.game.MenuWindows;
 import micropolisj.presentation.client.game.PlayerViewState;
@@ -282,10 +282,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     sidePanel =
         new SidePanel(
             windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
-    sidePanel.setCity(
-        EvaluationModel.create(first.getEvaluation(), first.getSettings(), first.getCensus()),
-        first.getCityEvents(),
-        first.getHistory().getChronicle());
+    CityViews.showBeside(sidePanel, first);
     views =
         new CityViews(
             map.getState(),
@@ -947,6 +944,17 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 interfaceZoom,
                 getPlayed().getSettings().getOptions().rules(),
                 actions.getModes()::applyRules));
+      }
+
+      @Override
+      public void goals() {
+        simulation.pausedUntil(() ->
+            showGoalsDialog(
+                application.getDialogs(),
+                preferences.currentTheme(),
+                interfaceZoom,
+                CityViews.goals(getPlayed()),
+                actions.getModes()::switchGoal));
       }
 
       @Override

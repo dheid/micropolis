@@ -97,6 +97,7 @@ public final class MessageSounds {
     signal(
         MessageSignal.MILESTONE,
         EnumSet.of(
+            MicropolisMessage.GOAL_REACHED,
             MicropolisMessage.POP_2K_REACHED,
             MicropolisMessage.POP_10K_REACHED,
             MicropolisMessage.POP_50K_REACHED,

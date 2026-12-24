@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.Stream;
+import micropolisj.gameplay.goal.CityGoal;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.io.TempDir;
@@ -49,6 +50,10 @@ class LoadFuzzTest {
     byte[] withLoan = town.getStorage().toBytes();
     byte[] truncatedLoan = withSection(city, 4, 1);
     byte[] negativeLoan = withSection(city, 8, -5, -7);
+    town.getSettings().getGoals().choose(CityGoal.RECOVERY);
+    byte[] withGoal = town.getStorage().toBytes();
+    byte[] truncatedGoal = withSection(city, 12, "GOAL", 1, 2, 3);
+    byte[] unknownGoals = withSection(city, 44, "GOAL", 1, 99, -1, 7, -1, 7, 5, -9, 0, -9, 1);
     byte[] truncatedTraffic = withSection(city, 100, "TRAF", 1, 2, 3);
     // one entry for the first cell and the number 1024, and a section that claims more than it
     // holds
@@ -70,6 +75,9 @@ class LoadFuzzTest {
             withLoan,
             truncatedLoan,
             negativeLoan,
+            withGoal,
+            truncatedGoal,
+            unknownGoals,
             truncatedTraffic,
             withExtendedTiles,
             truncatedExtendedTiles,

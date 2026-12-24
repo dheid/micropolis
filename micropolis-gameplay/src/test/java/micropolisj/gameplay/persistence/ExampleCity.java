@@ -1,5 +1,6 @@
 package micropolisj.gameplay.persistence;
 
+import java.util.List;
 import java.util.Set;
 import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
@@ -41,6 +42,7 @@ final class ExampleCity {
           GameMode.CLASSIC,
           Set.of(),
           LoanBalance.NONE,
+          /* goals= */ List.of(),
           ClassicHeader.NONE);
 
   /**
