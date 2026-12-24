@@ -26,6 +26,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.maplook.light;
   exports micropolisj.presentation.client.menu;
   exports micropolisj.presentation.client.minimap;
+  exports micropolisj.presentation.client.mod;
   exports micropolisj.presentation.client.sidepanel;
   exports micropolisj.presentation.client.newcity;
   exports micropolisj.presentation.client.pie;
@@ -54,6 +55,10 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.title;
   exports micropolisj.presentation.client.tutorial;
   exports micropolisj.presentation.client.tutorial.lesson;
+
+  // Jackson reads the manifests of mods into records
+  opens micropolisj.presentation.client.mod to
+      tools.jackson.databind;
 
   // Jackson reads the answer of GitHub into the records of the check
   opens micropolisj.presentation.client.update to

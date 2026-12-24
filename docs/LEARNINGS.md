@@ -528,6 +528,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-23 – `CityPartsArchitectureTest` runs in the distribution module only and lists the classes that may know
   `City` – give a new client or window class a record of the parts it needs (`LessonCity`, `WatchedCity`).
 - 2026-12-23 – A `ReleaseProbe` on a `City` misses a view that holds only parts of it – probe `city.getCityMap()` too.
+- 2026-12-24 – Jackson buffers the unknown properties of a record, so a `DeserializationProblemHandler` sees them without
+  their line – collect them with a `@JsonAnySetter` map whose value type reads the line (`UnknownMember`). A custom
+  deserializer extends `StdDeserializer`, because `Nulls.FAIL` fails on one without `handledType()`.
 
 ## Performance
 

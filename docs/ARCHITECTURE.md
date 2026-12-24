@@ -238,6 +238,7 @@ micropolisj
     │   ├── audio         CitySounds, SoundFiles: which sound plays when; BackgroundMusic: which piece of music follows; DisasterMusic: the pieces of the disasters; a front end plays them
     │   ├── text          GuiStrings, LocalizedBundle, GameFormats, LicenseText
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
+    │   ├── mod           ModFolderReader, ModManifestReader: a mod folder and its manifest as checked values (ModFolder, ModManifest) or a list of ModProblem
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
     │   ├── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway), WoodEdges (which piece a tile of a wood shows beside its neighbors), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it), ZoomOutSampling (how many points per axis the tile shader averages for tiles smaller on the screen than in their picture, and how large an averaged copy is), PixelAverage (makes a picture smaller by the mean of its light), FrameBlend and StepClock (which loops blend into their next image, and how far a map is into the step it is in) (sub-package of maplook, which is full)
@@ -305,7 +306,7 @@ end need not copy the decisions ([#581](https://github.com/dheid/micropolis/issu
 
 ### Mods
 
-The code of the mod support will live in `micropolisj.presentation.client.mod` and packages below it. The engine gets only
+The code of the mod support lives in `micropolisj.presentation.client.mod` and packages below it. The engine gets only
 values and small interfaces from it and never learns of a mod folder, JSON or Lua. The design, the limits and the rules
 are in [MODS.md](MODS.md); read it before adding a class there.
 
@@ -327,7 +328,8 @@ ArchUnit tests check the structural rules of AGENTS.md in every build:
 - `SimulationLayersArchitectureTest` (gameplay): the [inner layers of the gameplay](#inner-layers-of-the-gameplay)
 - `DeterminismArchitectureTest` (gameplay): no wall clock, no hidden randomness, no threads
 - `PlaytestArchitectureTest` (playtest): headless, no cycles between the subpackages of the playtest
-- `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher
+- `ClientArchitectureTest` (client): no UI toolkit (`GamePackages.PRESENTATION_TOOLKITS`), no front end and no launcher;
+  no network access in the packages of mods
 - `AndroidApiArchitectureTest` (distribution): foundation, gameplay and client depend on no JDK or toolkit API that Android
   lacks (`java.util.prefs`, `System.Logger`, the toolkits of `GamePackages.PRESENTATION_TOOLKITS`)
 - `LayersArchitectureTest` (distribution, the only module that sees all others): the package and the module of every

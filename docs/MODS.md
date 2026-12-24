@@ -4,7 +4,9 @@ How mods work: what a mod is, which limits it has, who wins when two mods want t
 the mod support keeps. This is the document for the people who build it. The guide for the creators of mods will be
 `docs/MODDING.md` ([#1566](https://github.com/dheid/micropolis/issues/1566)).
 
-**State**: only the [balancing values](#the-balancing-values) are built, the first group so far. The issues are in the milestone
+**State**: the game can read and check a mod folder with its manifest (`ModFolderReader`,
+[#180](https://github.com/dheid/micropolis/issues/180)), but nothing uses the content yet, and the first group of
+[balancing values](#the-balancing-values) is built. The issues are in the milestone
 [Mods](https://github.com/dheid/micropolis/milestone/18), and the [table of the parts](#the-parts-and-their-issues) links
 each of them. The issue of a part decides its details; this page holds what all parts share. An issue that has to
 deviate from this page changes the page in the same pull request.
@@ -52,9 +54,46 @@ my-mod/
 └── tests/          Lua tests of the mod, which only the tools run
 ```
 
-Files that replace something of the game have the name they have in the game. The reader ignores folders that start with
-a dot (`.git`) silently and files of an unknown type with a warning, and it refuses a symbolic link that leaves the
-folder ([#180](https://github.com/dheid/micropolis/issues/180)).
+Files that replace something of the game have the name they have in the game. The reader (`ModFolderReader`) ignores
+folders that start with a dot (`.git`) silently and files of an unknown type with a warning. The known types are `json`,
+`lua`, `png`, `wav`, `mp3`, `properties`, `cty`, `md` and `txt`. A symbolic link must lead to a file inside the folder;
+any other one is an error.
+
+### The manifest
+
+```json
+{
+  "formatVersion": 1,
+  "id": "night-city",
+  "name": {"en": "Night City", "de": "Stadt bei Nacht"},
+  "version": "1.2.0",
+  "authors": ["Ada"],
+  "license": "CC-BY-4.0",
+  "description": "Darker pictures for the modern mode",
+  "homepage": "https://example.org/night-city",
+  "gameVersion": ">=3.11",
+  "dependencies": [{"id": "water-pack", "version": ">=2 <3"}],
+  "conflicts": [{"id": "day-city"}],
+  "loadAfter": ["sound-pack"]
+}
+```
+
+|           Member            | Required |                                                                           What it holds                                                                            |
+|-----------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `formatVersion`             | yes      | 1; a higher number is an error of its own, because the mod needs a newer game                                                                                      |
+| `id`                        | yes      | tells the mod from all others                                                                                                                                      |
+| `name`, `description`       | yes      | a text, or an object of texts by language tag (`pt-BR`) in which `en` must be there, because all other languages fall back to it; at most 100 and 2,000 characters |
+| `version`                   | yes      | a [semantic version](https://semver.org)                                                                                                                           |
+| `authors`                   | yes      | at least one name                                                                                                                                                  |
+| `license`                   | yes      | an [SPDX identifier](https://spdx.org/licenses/); only its form is checked                                                                                         |
+| `homepage`                  | no       | a text to show; the game never connects to it                                                                                                                      |
+| `gameVersion`               | no       | the versions of the game as a range; every version without it                                                                                                      |
+| `dependencies`, `conflicts` | no       | other mods by `id`, each with an optional range `version`                                                                                                          |
+| `loadAfter`                 | no       | ids of mods that come first if they are active                                                                                                                     |
+
+An unknown member is a warning, so that mods for a newer game still load. The ranges are kept as texts until
+[#1531](https://github.com/dheid/micropolis/issues/1531) compares versions, so a wrong one is not reported yet. Short
+texts have at most 100 characters and lists at most 100 entries.
 
 A mod reaches the game in two ways:
 
@@ -170,8 +209,9 @@ A tool that costs 0 is free. The upper end keeps the price of a stroke over the 
 A broken mod is switched off with a message that names the mod, the file and the line. It never stops the game and never
 damages a city:
 
-- Reading a mod gives a value or a list of problems and throws nothing unchecked, because wrong input of a creator is no
-  programming error (AGENTS.md 5.3).
+- Reading a mod gives a value or a list of problems (`ModReading`, `ModProblem`: severity, file, line, message) and throws
+  nothing unchecked, because wrong input of a creator is no programming error (AGENTS.md 5.3). Broken JSON and a value of
+  the wrong type end the reading of that file; all other problems of the folder are collected.
 - If a reload finds an error, the last good version of the mod stays active.
 - After a start that failed, the game starts without mods and asks; `--no-mods` does the same by hand
   ([#1533](https://github.com/dheid/micropolis/issues/1533)).
@@ -181,17 +221,17 @@ damages a city:
 ## Limits
 
 A mod comes from other people, so it is untrusted input like a city file (AGENTS.md 8). The limits are constants of one
-class and are checked before a file is read or a picture decoded; while unpacking, the bytes are counted, because the
+class (`ModLimits`, to which each issue adds those it checks) and are checked before a file is read or a picture decoded; while unpacking, the bytes are counted, because the
 sizes an archive claims may be wrong.
 
-|         What         |           Limit           |
-|----------------------|---------------------------|
-| Mod file             | 200 MiB                   |
-| Unpacked mod         | 500 MiB                   |
-| Files of a mod       | 5,000                     |
-| One picture          | 4096 × 4096 pixels        |
-| One JSON or Lua file | 1 MiB                     |
-| Id of a mod          | `[a-z0-9][a-z0-9-]{1,39}` |
+|                        What                        |           Limit           |
+|----------------------------------------------------|---------------------------|
+| Mod file                                           | 200 MiB                   |
+| Unpacked mod                                       | 500 MiB                   |
+| Files and folders of a mod, ignored files included | 5,000                     |
+| One picture                                        | 4096 × 4096 pixels        |
+| One JSON or Lua file                               | 1 MiB                     |
+| Id of a mod                                        | `[a-z0-9][a-z0-9-]{1,39}` |
 
 The limits of a script (instructions, memory, stored values) are decided with the sandbox
 ([#1547](https://github.com/dheid/micropolis/issues/1547), [#1548](https://github.com/dheid/micropolis/issues/1548),
@@ -204,7 +244,8 @@ The limits of a script (instructions, memory, stored values) are decided with th
 - **Home**: `micropolisj.presentation.client.mod` and packages below it, at most 30 classes each, without a UI toolkit
   and with nothing Android lacks. The front ends draw and play what these packages hand them.
 - **The engine knows no mods**: it gets values and small interfaces, never a mod folder, JSON or Lua.
-- **No network**: no code of the mod packages opens a connection; the `homepage` of a manifest is a text to show.
+- **No network**: no code of the mod packages opens a connection (`ClientArchitectureTest` keeps `java.net` and the
+  packages that contact a server out of them); the `homepage` of a manifest is a text to show.
 - **No Java from mods**: no class loading, no `ScriptEngine`, no native code. Only the sandbox runs code of a mod, and the
   Lua library stays behind an interface of our own ([LIBRARIES.md](LIBRARIES.md)).
 - **Nothing written outside**: the game writes to `<player folder>/mods/` and never to a linked folder, unless the player

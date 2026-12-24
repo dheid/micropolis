@@ -57,6 +57,9 @@ public final class GamePackages {
 
   public static final String CLIENT = "micropolisj.presentation.client..";
 
+  /** Everything that reads, checks and applies mods, which are untrusted input. */
+  public static final String MODS = "micropolisj.presentation.client.mod..";
+
   /** The headless playtest session: a second front end that reads commands as text. */
   public static final String PLAYTEST = "micropolisj.presentation.playtest..";
 
