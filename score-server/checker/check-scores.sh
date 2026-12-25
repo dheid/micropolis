@@ -7,6 +7,7 @@
 # MICROPOLIS_CHECKER_IMAGE         use this image instead of building the one of this folder
 # MICROPOLIS_SCORE_DOCKER_NETWORK  network of the courier (bridge); host for a server on this computer
 # MICROPOLIS_SCORE_WITHOUT_NNP     1 leaves out no-new-privileges, only for Docker installed as a snap
+# MICROPOLIS_SCORE_PUBLISH_ALL     1 builds and stores every list anew
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=common.sh
@@ -29,17 +30,17 @@ flock -n 9 || die 'another check is running'
 image=${MICROPOLIS_CHECKER_IMAGE:-}
 if [ -z "$image" ]; then
   image=micropolis-score-checker
-  docker build -q -t "$image" "$here" >/dev/null
+  docker build -q -t "$image" -f "$here/Dockerfile" "$here/.." >/dev/null
 fi
 
 replay_sandbox "$runs" "$verdicts"
 docker run --rm "${sandbox[@]}" --entrypoint /bin/true "$image" || die \
   'Docker cannot start the sandbox; if it is installed as a snap, see README.md about MICROPOLIS_SCORE_WITHOUT_NNP'
 
-courier() { # fetch|publish
+courier() { # <command and option of courier.sh>...
   courier_sandbox "$runs" "$verdicts" "$entries" "$key" "${MICROPOLIS_SCORE_DOCKER_NETWORK:-bridge}"
   docker run --rm "${sandbox[@]}" -e MICROPOLIS_SCORE_SERVER -e MICROPOLIS_RELEASES \
-    -e MICROPOLIS_SCORE_FIRST_START "$image" courier "$1" /runs /verdicts /entries
+    -e MICROPOLIS_SCORE_FIRST_START "$image" courier "$@" /runs /verdicts /entries
 }
 
 courier fetch
@@ -47,4 +48,8 @@ replay_sandbox "$runs" "$verdicts"
 # what a killed replay did decide is published all the same
 docker run --rm "${sandbox[@]}" -e MICROPOLIS_REPLAY_SECONDS -e MICROPOLIS_RUN_SECONDS "$image" \
   replay /runs /verdicts || say "the replay ended with status $?"
-courier publish
+all=()
+[ "${MICROPOLIS_SCORE_PUBLISH_ALL:-}" != 1 ] || all=(--all)
+courier publish "${all[@]}"
+# the daily check and the sign of life
+courier alive

@@ -2,12 +2,19 @@
 # The part of the checker that talks to the score server and holds the key (../README.md, "The checker").
 # It never decodes the moves of a run: that is the work of replay.sh, which has no key and no network.
 #
-#   courier.sh fetch|publish <runs> <verdicts> <entries>
+#   courier.sh fetch|publish|alive <runs> <verdicts> <entries>
+#   courier.sh publish --all <runs> <verdicts> <entries>
+#
+# publish --all builds and stores every list anew from the entries. alive checks the server, once a day while
+# all is right, looks for runs that have waited too long and stores the signed lists/alive.json with the time
+# and the result, good or bad.
 #
 # MICROPOLIS_SCORE_SERVER      address of the score server (https, or http on this computer)
 # MICROPOLIS_SCORE_KEY         file of the private key
 # MICROPOLIS_RELEASES          address of the repository with the releases of the game
 # MICROPOLIS_SCORE_FIRST_START 1 allows the very first publish, without any entries
+# MICROPOLIS_SCORE_CHECK_ARGS  only for the test, with a server on this computer: the arguments of
+#                              check-installation.sh
 set -euo pipefail
 # shellcheck source=common.sh
 . "$(dirname "$0")/common.sh"
@@ -18,13 +25,30 @@ readonly CHECKER_PACKAGE=micropolisj/presentation/playtest/verify
 readonly DOWNLOADS_A_FETCH=3
 # complete states of the entries that are kept
 readonly STATES_KEPT=10
+# Removed entries are remembered this long, a day longer than the backups of the entries hold them: an old
+# state that is brought back does not bring them back.
+readonly REMOVAL_DAYS=15
+# A run that still has no verdict this long after it was fetched is a finding. The courier starts four times a
+# day, so eight starts have gone by: a busy day or a release that could not be had for a while is over by
+# then, and most of the 30 days that the server keeps a run are left to repair the replay.
+readonly WAITING_HOURS=48
+# lists whose signature the daily check looks at
+readonly LISTS_CHECKED=10
+# the whole check of the server, so that it cannot take up the time of the job
+readonly CHECK_SECONDS=100
 # the server takes 6,000,000 bytes a request; what is left is for the frame around the files
 readonly BATCH_BYTES=5800000
 
 # called after each step; the test replaces it to kill the courier there
 declare -F step >/dev/null || step() { :; }
 
-[ $# -eq 4 ] || die 'usage: courier.sh fetch|publish <runs> <verdicts> <entries>'
+usage='usage: courier.sh fetch|publish [--all]|alive <runs> <verdicts> <entries>'
+all=
+if [ "${1:-}" = publish ] && [ "${2:-}" = --all ]; then
+  all=1
+  set -- publish "${@:3}"
+fi
+[ $# -eq 4 ] || die "$usage"
 command=$1 runs=$2 verdicts=$3 entries=$4
 [ -d "$runs" ] || die "no such folder: $runs"
 [ -d "$verdicts" ] || die "no such folder: $verdicts"
@@ -131,6 +155,12 @@ write_runs() {
       rm -rf "${runs:?}/${id:?}.submission.json"
       cp "$tmp/run" "$file"
     fi
+    # when this run was fetched first, by the clock of the courier: the time of a file does not survive every
+    # copy, and what the player sends says nothing about it
+    plain_file "$runs/$id.fetched" || {
+      rm -rf "${runs:?}/${id:?}.fetched"
+      date -u +%s >"$runs/$id.fetched"
+    }
     step run-written
   done
 }
@@ -262,7 +292,7 @@ newest_game() {
 ensure_a_game() {
   local version status
   [ -z "$(newest_game)" ] || return 0
-  compgen -G "$runs/*.json" >/dev/null || return 0
+  [ -n "$all" ] || compgen -G "$runs/*.json" >/dev/null || return 0
   list_tags || return 0
   sort -t . -k 1,1nr -k 2,2nr -k 3,3nr "$tmp/tags" >"$tmp/newest-first"
   while read -r version; do
@@ -284,9 +314,8 @@ state_complete() { # <number>
     [ "$(sha256sum <"$state.json")" = "$(cat "$state.sha256")" ]
 }
 
-# sets STATE to the newest complete state, or to nothing at the very first start. It never starts from
-# nothing otherwise, because that would empty all lists.
-load_state() {
+# sets STATE to the newest complete state, or to nothing
+newest_state() {
   local numbers number
   STATE=
   numbers=$(state_numbers) || die 'the folder of the entries cannot be read'
@@ -296,7 +325,14 @@ load_state() {
       return
     fi
   done
-  [ -z "$numbers" ] || die 'no state of the entries is complete (README.md, "After a failure")'
+}
+
+# sets STATE to the newest complete state, or to nothing at the very first start. It never starts from
+# nothing otherwise, because that would empty all lists.
+load_state() {
+  newest_state
+  [ -z "$STATE" ] || return 0
+  [ -z "$(state_numbers)" ] || die 'no state of the entries is complete (README.md, "After a failure")'
   [ "${MICROPOLIS_SCORE_FIRST_START:-}" = 1 ] ||
     die 'there are no entries; only for the very first publish set MICROPOLIS_SCORE_FIRST_START=1'
 }
@@ -318,6 +354,81 @@ save_state() { # <file>
     elif state_complete "$number"; then
       kept=$((kept + 1))
     fi
+  done
+}
+
+# The removed entries are remembered as an empty file each, removed-<day>-<id>, in the folder of the
+# entries: there is nothing to half write, and bringing back an old state leaves them alone. The ids of
+# those that are not forgotten yet go into $tmp/removed.
+load_removals() {
+  local file oldest
+  oldest=$(date -u -d "$REMOVAL_DAYS days ago" +%F)
+  : >"$tmp/removed"
+  for file in "$entries"/removed-*; do
+    [[ ${file##*/} =~ ^removed-([0-9]{4}-[0-9]{2}-[0-9]{2})-($ID)$ ]] || continue
+    if [[ ${BASH_REMATCH[1]} < $oldest ]]; then
+      rm -f "${file:?}"
+    else
+      echo "${BASH_REMATCH[2]}" >>"$tmp/removed"
+    fi
+  done
+}
+
+# Remembers each id that a request removes now: its secret fits the key of the entry or, without an entry,
+# of the run that came in, as BuildLists decides it.
+remember_removals() {
+  local file id secret key today
+  local -A keys=()
+  today=$(date -u +%F)
+  if [ -n "$STATE" ]; then
+    jq -r '.entries[] | "\(.id) \(.key)"' "$STATE" >"$tmp/keys" || die 'the state of the entries is damaged'
+    while read -r id key; do
+      keys[$id]=$key
+    done <"$tmp/keys"
+  fi
+  for file in "$runs"/*.removal.json; do
+    { [[ ${file##*/} =~ ^($ID)\.[0-9a-f]{64}\.removal\.json$ ]] && plain_file "$file"; } || continue
+    id=${BASH_REMATCH[1]}
+    secret=$(jq -r '.secret | strings' "$file" 2>/dev/null) || continue
+    key=${keys[$id]:-}
+    if [ -z "$key" ] && plain_file "$runs/$id.submission.json"; then
+      key=$(jq -r '.key | strings' "$runs/$id.submission.json" 2>/dev/null) || continue
+    fi
+    [ "$(printf '%s' "$secret" | sha256sum | cut -d ' ' -f 1)" = "$key" ] || continue
+    : >"$entries/removed-$today-$id"
+    echo "$id" >>"$tmp/removed"
+    step removal-remembered
+  done
+}
+
+# Sets INPUT to the state to build from: without the removed entries. For --all it also counts every file
+# that any kept state knows as unknown, so that each is stored or removed.
+prepare_input() {
+  local number
+  INPUT=$STATE
+  [ -n "$STATE" ] && { [ -n "$all" ] || [ -s "$tmp/removed" ]; } || return 0
+  : >"$tmp/published"
+  if [ -n "$all" ]; then
+    for number in $(state_numbers); do
+      ! state_complete "$number" || jq -c '.published | keys[]' "$entries/state-$number.json" >>"$tmp/published"
+    done
+  fi
+  jq -c --rawfile removed "$tmp/removed" --slurpfile published "$tmp/published" --arg all "$all" '
+    (reduce ($removed | split("\n")[]) as $id ({}; .[$id] = true)) as $gone |
+    .entries |= map(select($gone[.id] | not)) |
+    .statuses |= map(select($gone[.id] | not)) |
+    if $all == "" then . else .published = (reduce $published[] as $path ({}; .[$path] = "")) end' \
+    "$STATE" >"$tmp/entries.input.json" || die 'the state of the entries is damaged'
+  INPUT=$tmp/entries.input.json
+}
+
+# the older states that still hold a removed entry go at once, not only when newer ones have replaced them
+drop_removed() {
+  local number
+  [ -s "$tmp/removed" ] || return 0
+  for number in $(state_numbers | tail -n +2); do
+    ! grep -qsFf "$tmp/removed" "$entries/state-$number.json" ||
+      rm -f "${entries:?}/state-${number:?}.json" "${entries:?}/state-${number:?}.sha256"
   done
 }
 
@@ -382,7 +493,7 @@ finish() { # <done.json>
   step verdicts-deleted
   while read -r id; do
     rm -rf "${runs:?}/${id:?}.submission.json" "${runs:?}/${id:?}.json" "${runs:?}/${id:?}.moves" \
-      "${runs:?}/${id:?}".*.removal.json
+      "${runs:?}/${id:?}.fetched" "${runs:?}/${id:?}".*.removal.json
   done <"$tmp/done"
   step deleted
   [ -s "$tmp/done-runs" ] || [ -s "$tmp/done-removals" ] || return 0
@@ -394,15 +505,21 @@ finish() { # <done.json>
 
 publish() {
   local game options
+  # without any run, for example after the runs were lost, the game has to be fetched for --all
+  [ -z "$all" ] || ensure_a_game
   game=$(newest_game)
   if [ -z "$game" ]; then
+    [ -z "$all" ] || die 'no release of the game to build the lists with'
     ! compgen -G "$runs/*.json" >/dev/null || die 'no game in runs/games to build the lists with'
     say 'nothing to publish'
     return
   fi
   load_state
+  load_removals
+  remember_removals
+  prepare_input
   options=("--submissions=$runs" "--verdicts=$verdicts" "--out=$tmp/out")
-  [ -z "$STATE" ] || options+=("--entries=$STATE")
+  [ -z "$INPUT" ] || options+=("--entries=$INPUT")
   # read at once: a mounted bucket is slow to read in small pieces
   cp "$(game_jar "$runs" "$game")" "$tmp/game.jar" || die 'the game cannot be read'
   java -XX:+UseSerialGC -XX:-UsePerfData -cp "$tmp/game.jar" \
@@ -415,7 +532,107 @@ publish() {
   step stored
   save_state "$tmp/out/entries.json"
   step saved
+  drop_removed
   finish "$tmp/out/done.json"
+}
+
+# whether the file of $tmp/listed is a list of this path that the key of the checker signed
+signed_as() { # <path>
+  jq -j '.content | strings' "$tmp/listed" >"$tmp/content" 2>/dev/null &&
+    jq -j '.signature | strings' "$tmp/listed" 2>/dev/null | openssl base64 -d -A >"$tmp/signature" 2>/dev/null &&
+    { printf 'micropolis-scores-list\n'; cat "$tmp/content"; } |
+    openssl dgst -sha256 -verify "$tmp/public.pem" -signature "$tmp/signature" >/dev/null 2>&1 &&
+    [ "$(jq -r .path "$tmp/content" 2>/dev/null)" = "$1" ]
+}
+
+# some lists, picked by chance, as anybody gets them
+check_lists() {
+  local path status=0 looked=0
+  newest_state
+  [ -n "$STATE" ] || return 0
+  openssl pkey -in "$MICROPOLIS_SCORE_KEY" -pubout -out "$tmp/public.pem" 2>/dev/null || die 'the key cannot sign'
+  jq -r '.published | to_entries[] | select(.value != "") | .key' "$STATE" | shuf -n "$LISTS_CHECKED" \
+    >"$tmp/checked" || return 1
+  while read -r path; do
+    looked=$((looked + 1))
+    STATUS=
+    if ! get "$server/lists/$path" "$(protocol_of "$server")" "$tmp/listed" 1000000 --max-time 20 ||
+      [ "$STATUS" != 200 ]; then
+      say "FINDING  lists/$path is answered with ${STATUS:-nothing}"
+      status=1
+    elif ! signed_as "$path"; then
+      say "FINDING  lists/$path has no right signature or is another list"
+      status=1
+    fi
+  done <"$tmp/checked"
+  say "daily check: $looked lists looked at"
+  return "$status"
+}
+
+# the check of the server from outside (check-installation.sh), which lies beside this script in the image
+check_installation() {
+  local script name arguments=()
+  script=$(dirname "$0")/check-installation.sh
+  [ -f "$script" ] || script=$(dirname "$0")/../check-installation.sh
+  if [[ $server == https://* ]]; then
+    name=${server#https://}
+    arguments=("${name%%/*}")
+  elif [ -n "${MICROPOLIS_SCORE_CHECK_ARGS:-}" ]; then
+    read -r -a arguments <<<"$MICROPOLIS_SCORE_CHECK_ARGS"
+  else
+    say 'daily check: a server without https is one of a test, its installation is not checked'
+    return 0
+  fi
+  timeout "$CHECK_SECONDS" bash "$script" "${arguments[@]}" >&2
+}
+
+# The replay may start and fail every time: then runs pile up without a verdict. Costs no request, so every
+# start looks.
+check_waiting() {
+  local file name id fetched now oldest count=0
+  now=$(date -u +%s)
+  oldest=$now
+  for file in "$runs"/*.submission.json; do
+    name=${file##*/}
+    { is_run_name "$name" && plain_file "$file"; } || continue
+    id=${name%.submission.json}
+    ! settled "$id" || continue
+    fetched=
+    ! plain_file "$runs/$id.fetched" || read -r fetched <"$runs/$id.fetched" || true
+    { [[ $fetched =~ ^[1-9][0-9]{0,11}$ ]] && [ $((now - fetched)) -gt $((WAITING_HOURS * 3600)) ]; } || continue
+    count=$((count + 1))
+    [ "$fetched" -ge "$oldest" ] || oldest=$fetched
+  done
+  [ "$count" -gt 0 ] || return 0
+  say "FINDING  $count runs wait, the oldest for $(((now - oldest) / 86400)) days: the replay fails or cannot keep up"
+  return 1
+}
+
+# The sign of life that the watcher reads (watch.gs): the time and the word good or bad. The server is checked
+# at the first start of a day; a check that said bad is made again at the next start, so that a short failure
+# does not stay for the day. What was found is in the log only.
+alive() {
+  local today day='' result='' content signature
+  today=$(date -u +%F)
+  if plain_file "$entries/daily-check"; then
+    read -r day result <"$entries/daily-check" || true
+  fi
+  if [ "$day" != "$today" ] || [ "$result" != good ]; then
+    result=good
+    check_installation || result=bad
+    check_lists || result=bad
+    say "daily check: $result"
+    echo "$today $result" >"$entries/daily-check"
+  fi
+  check_waiting || result=bad
+  content=$(jq -nc --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg check "$result" \
+    '{path: "alive.json", updated: $updated, check: $check}')
+  signature=$(printf 'micropolis-scores-list\n%s' "$content" |
+    openssl dgst -sha256 -sign "$MICROPOLIS_SCORE_KEY" 2>/dev/null | openssl base64 -A) || die 'the key cannot sign'
+  jq -nc --arg content "$content" --arg signature "$signature" '{content: $content, signature: $signature}' \
+    >"$tmp/alive"
+  jq -nc --rawfile text "$tmp/alive" '{path: "alive.json", text: $text}' >"$tmp/one"
+  store_files "$tmp/one"
 }
 
 case $command in
@@ -428,5 +645,6 @@ case $command in
     step game-ready
     ;;
   publish) publish ;;
-  *) die 'usage: courier.sh fetch|publish <runs> <verdicts> <entries>' ;;
+  alive) alive ;;
+  *) die "$usage" ;;
 esac

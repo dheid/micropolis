@@ -54,6 +54,9 @@ case $command in
   'services enable '*)
     printf '%s\n' "${words[@]:2}" >>"$state/apis"
     ;;
+  'storage rsync '*)
+    cp -R "$state/objects-${words[2]#gs://}/." "${words[3]}"
+    ;;
   'storage buckets describe '*)
     have "bucket-${last#gs://}"
     cat "$state/bucket-${last#gs://}"
@@ -64,9 +67,18 @@ case $command in
       >"$state/bucket-${last#gs://}"
     ;;
   'storage buckets update '*)
-    jq -c --slurpfile lifecycle "${flag[lifecycle-file]}" '.lifecycle = $lifecycle[0]' \
-      "$state/bucket-${last#gs://}" >"$state/bucket.new"
-    mv "$state/bucket.new" "$state/bucket-${last#gs://}"
+    bucket=$state/bucket-${last#gs://}
+    change=.
+    [ -z "${flag[versioning]:-}" ] || change+=' | .versioning.enabled = true'
+    [ -z "${flag[soft-delete-duration]:-}" ] || {
+      [ "${flag[soft-delete-duration]}" = 7d ] || exit 99
+      change+=' | .softDeletePolicy.retentionDurationSeconds = "604800"'
+    }
+    if [ -n "${flag[lifecycle-file]:-}" ]; then
+      change+=" | .lifecycle = $(jq -c . "${flag[lifecycle-file]}")"
+    fi
+    jq -c "$change" "$bucket" >"$state/bucket.new"
+    mv "$state/bucket.new" "$bucket"
     ;;
   'storage buckets '*-iam-policy*)
     iam "bucket-${words[3]#gs://}"

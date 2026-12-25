@@ -20,6 +20,12 @@ check 'the game is kept' 1 "$(count "$runs/games" micropolis-3.12.0.jar)"
 check 'the game is kept without media' 0 "$(unzip -Z1 "$runs/games/micropolis-3.12.0.jar" 2>/dev/null |
   grep -cE '\.(mp3|wav|png|so|dll|dylib)$')"
 check 'a link in the verdicts is not followed' untouched "$(cat "$work/target")"
+fetched=$runs/$(run_id 1).fetched
+check 'the courier notes when it fetched a run' yes \
+  "$([ $(($(date +%s) - $(cat "$fetched" 2>/dev/null || echo 0))) -lt 60 ] && echo yes || echo no)"
+echo 1 >"$fetched"
+courier fetch
+check 'and keeps the time of the first fetch' 1 "$(cat "$fetched")"
 check 'replay' 0 "$(status replay)"
 check 'no start without entries unless asked' 1 "$(status courier publish)"
 check 'nothing is stored without entries' 0 "$(count "$lists" '*')"

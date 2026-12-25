@@ -54,8 +54,8 @@ export MICROPOLIS_RELEASES=http://127.0.0.1:$releases_port/micropolis
 runs=$work/runs verdicts=$work/verdicts entries=$work/entries lists=$app/public/lists
 mkdir "$runs" "$verdicts" "$entries"
 
-courier() { # fetch|publish
-  bash "$here/courier.sh" "$1" "$runs" "$verdicts" "$entries" >>"$work/courier.log" 2>&1
+courier() { # <command and option>...
+  bash "$here/courier.sh" "$@" "$runs" "$verdicts" "$entries" >>"$work/courier.log" 2>&1
 }
 replay() { bash "$here/replay.sh" "$runs" "$verdicts" >>"$work/courier.log" 2>&1; }
 cycle() { courier fetch && replay && courier publish; }

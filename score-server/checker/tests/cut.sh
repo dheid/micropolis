@@ -53,7 +53,7 @@ for step in work-fetched removal-written run-written game-ready; do
   check "cut in fetch after $step" 137 "$(killed "$step" fetch)"
   finish_and_compare "after $step"
 done
-for step in built state-half pending-saved stored saved verdicts-deleted deleted done-sent; do
+for step in built removal-remembered state-half pending-saved stored saved verdicts-deleted deleted done-sent; do
   restore before-publish
   check "cut in publish after $step" 137 "$(killed "$step" publish)"
   finish_and_compare "after $step"

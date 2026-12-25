@@ -109,6 +109,7 @@ PHP
   check 'runs these scripts' '/submit.php /delete.php /work.php /store.php' "$(started)"
 
   check_sites "$(address 80)" "$(address 443)" "$(address 8443)"
+  check_daily "$(address 80)" "$(address 443)"
   if [ "${SCORE_LOAD:-}" = 1 ]; then load_test "$base"; fi
   stop_apache
   return "$failures"

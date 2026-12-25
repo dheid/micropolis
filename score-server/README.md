@@ -125,9 +125,8 @@ stay; if it names a missing header or a file that is given out, switch it off. R
 4. **Read the logs** in the panel: the access log of the web server (it holds addresses) and the error log of PHP, where
    the scripts name only the kind of a failure and its place. Those of the checker are [in the
    cloud](#the-checker-in-the-cloud).
-5. **Store all lists again**, after deleted or changed files: a state made as under [A new key on a
-   computer](#a-new-key-on-a-computer) makes the next check send every file. One command for it is still to come
-   ([#1604](https://github.com/dheid/micropolis/issues/1604)).
+5. **[Store all lists again](#store-all-lists-again)** after deleted or changed files, and
+   [bring back an old version](#bring-back-an-old-version) if the entries themselves are wrong.
 
 ## The requests of the game
 
@@ -263,8 +262,9 @@ At most 6,000,000 bytes, with exactly these members; each may be empty:
 }
 ```
 
-- A `path` must match `([a-z0-9-]{1,48}/){1,7}[a-z0-9-]{1,48}\.json` as a whole and lands below `public/lists/`. No path
-  may occur twice, neither in one of `files` and `remove` nor in both.
+- A `path` must match `([a-z0-9-]{1,48}/){1,7}[a-z0-9-]{1,48}\.json` as a whole, or be `alive.json`
+  ([the sign of life](#the-daily-check-and-the-sign-of-life)), and lands below `public/lists/`. No path may occur twice,
+  neither in one of `files` and `remove` nor in both.
 - A `text` is a string that is itself valid JSON, at most 1,000,000 bytes. It is stored as it is.
 - The whole request is checked before the first file is written; one wrong part refuses all of it with `400`. A symbolic
   link on the way to a path refuses it with `503`.
@@ -387,8 +387,11 @@ has only run against a fake `gcloud`.
 | `courier.sh fetch`   | Fetches runs and requests for removal, and the releases that the runs need                    |
 | `replay.sh`          | Replays each run in its own JVM and writes its verdict; no network, no key                    |
 | `courier.sh publish` | Builds the lists, saves the entries, stores the lists and finishes what is done on the server |
-| `cloud.sh`           | The courier in the cloud: fetch, start the replay job, wait for it, publish                   |
+| `courier.sh alive`   | Makes the [daily check](#the-daily-check-and-the-sign-of-life) and stores the sign of life    |
+| `cloud.sh`           | The courier in the cloud: fetch, start the replay job, wait for it, publish, alive            |
 | `setup-cloud.sh`     | Creates everything in a Google Cloud project                                                  |
+| `copy-entries.sh`    | Makes the [weekly copy](#the-weekly-copy) of the entries                                      |
+| `watch.gs`           | [The watcher](#the-watcher), which runs in Google Apps Script                                 |
 
 ### Set it up on a computer
 
@@ -412,6 +415,9 @@ because publishing from nothing would empty all lists.
 | `verdicts` | `<id>.verdict.json`, and `<id>.started` with the number of tries of a run without verdict         | The runs are replayed again                 |
 | `entries`  | `state-<n>.json`, all entries, and `state-<n>.sha256`, written after it; the newest ten are kept  | **All entries are lost**: keep a copy of it |
 
+Beside the states, `entries` holds `daily-check`, the day and result of the last check of the server, and a file
+`removed-<day>-<id>` for each [removed entry](#removed-entries-stay-removed).
+
 The user that runs `check-scores.sh` owns the folders, and the containers use its user id (as root, 10001, which then
 needs to write them). The key file is mounted into the courier only.
 
@@ -421,6 +427,7 @@ needs to write them). The key file is mounted into the courier only.
 | `MICROPOLIS_SCORE_KEY`            | none                                  | File of the private key, PEM with `BEGIN PRIVATE KEY`               |
 | `MICROPOLIS_RELEASES`             | `https://github.com/dheid/micropolis` | The repository whose releases replay the runs                       |
 | `MICROPOLIS_SCORE_FIRST_START`    | unset                                 | `1` for the very first publish                                      |
+| `MICROPOLIS_SCORE_PUBLISH_ALL`    | unset                                 | `1` to [store all lists again](#store-all-lists-again)              |
 | `MICROPOLIS_REPLAY_SECONDS`       | `540`                                 | Time of one replay; what is left waits (`replay.sh` without Docker) |
 | `MICROPOLIS_RUN_SECONDS`          | `150`                                 | Time of one run (`replay.sh` without Docker)                        |
 | `MICROPOLIS_CHECKER_IMAGE`        | built from `checker/`                 | Another image                                                       |
@@ -452,21 +459,30 @@ time. What the message says:
 | `there are no entries`                      | Right at the first publish only. Otherwise the folder is wrong or not mounted: do not set the variable, find the entries                    |
 | `no state of the entries is complete`       | Put a copy of a `state-<n>.json` with its `.sha256` back into `entries`. A broken state beside a complete one is left aside by itself       |
 
-To go back to an earlier state, move the newer `state-*` files away. Entries that came after it are lost, and lists that
-are only known to the newer state stay on the server.
+### Store all lists again
 
-### A new key on a computer
-
-Point `MICROPOLIS_SCORE_KEY` to the file of the new key ([Keys](#keys) says in which order to replace it). Unchanged
-lists keep their old signature, so before the next check make a state that counts every file on the server as unknown,
-in the folder of the entries:
+`courier.sh publish --all` builds every list anew from the entries, signs it, stores it and removes the files that no
+list needs any more. It is for lists that were deleted or changed on the server, for a new key and after bringing back
+an old version. On a computer, run one check with the variable:
 
 ```bash
-# sign every list again
-n=$(ls | sed -n 's/^state-\([0-9]*\)\.json$/\1/p' | sort -n | tail -n 1)
-jq -c '.published |= map_values("")' "state-$n.json" >"state-$((n + 1)).json"
-sha256sum <"state-$((n + 1)).json" >"state-$((n + 1)).sha256"
+MICROPOLIS_SCORE_PUBLISH_ALL=1 checker/check-scores.sh ~/scores/runs ~/scores/verdicts ~/scores/entries
 ```
+
+In the cloud, start the courier once with it. The variable counts for this start only. Pause the [timer](#pause) and
+wait until no job runs first, because a courier that finds another one running does nothing:
+
+```bash
+gcloud run jobs execute courier --region=europe-west1 --project=<project> --wait \
+  --update-env-vars=MICROPOLIS_SCORE_PUBLISH_ALL=1
+```
+
+### Removed entries stay removed
+
+The courier remembers the id and the day of each entry that a player removed, for 15 days, and leaves these out of
+whatever it builds from. So an [old version](#bring-back-an-old-version) does not bring them back, as long as the
+`removed-*` files stay: **never replace or delete them** when you restore. It also deletes the older states that hold a
+removed entry at once.
 
 ## The checker in the cloud
 
@@ -526,15 +542,11 @@ new release of the game needs no new image, because the courier downloads it.
 ### A new key
 
 The order in which keys replace each other is in [Keys](#keys). Add the new one as a new version of the secret, give its
-number to the courier, and make the courier sign every list again with the recipe under [A new
-key](#a-new-key-on-a-computer), on a copy of the entries, while the timer is paused:
+number to the courier and [store all lists again](#store-all-lists-again), while the timer is paused:
 
 ```bash
 gcloud secrets versions add micropolis-score-key --data-file=new-private.pem --project=<project>
 checker/setup-cloud.sh <project> --key-version 2
-gcloud storage rsync --recursive gs://<project>-entries entries
-# here, in the folder entries: the recipe below
-gcloud storage rsync --recursive entries gs://<project>-entries
 ```
 
 Later runs of the script keep the version that the courier uses. Destroy the old version with
@@ -567,11 +579,97 @@ for f in runs verdicts; do gcloud storage rsync --recursive --delete-unmatched-d
 gcloud storage rsync --recursive ~/scores/entries gs://<project>-entries
 ```
 
+### The daily check and the sign of life
+
+After each start that went through, the courier stores `lists/alive.json`, signed like a list: the time (ISO 8601, UTC)
+and `good` or `bad`. It does not if the replay job cannot be started. The word is `bad` if one of these finds something:
+
+- the check of the server: [`check-installation.sh`](#check-it-from-outside), and the signature of ten published lists
+  chosen by chance. The first start of a day (UTC) makes it. One that said `bad` is made again at each later start until
+  it says `good`, so that a short failure of the network does not last for the day.
+- every start: a run without a verdict that was fetched more than 48 hours ago, so the replay fails or cannot keep up.
+  The courier notes the time in `runs/<id>.fetched`.
+
+What was found is in the log of the courier only, lines `FINDING`, and nowhere public. A finding stops no publishing.
+
+### The watcher
+
+`checker/watch.gs` runs in Google Apps Script, apart from the project of the checker, so that it also notices when that
+is gone. Once a day it reads `lists/alive.json` and mails you if the file is missing, unreadable, older than 26 hours,
+from the future or not `good`. The mail says only that something is wrong. It holds no secret. Set it up after the first
+publish:
+
+1. Open [script.new](https://script.new) with your own Google account and replace the code by that of `watch.gs`.
+2. Under **Project Settings**, show the manifest file, and add to `appsscript.json` the only two rights it needs, to
+   open an address and to send mail:
+
+   ```json
+   "oauthScopes": [
+     "https://www.googleapis.com/auth/script.external_request",
+     "https://www.googleapis.com/auth/script.send_mail"
+   ]
+   ```
+3. Under **Project Settings, Script properties**, add `MAIL_TO` with your address.
+4. Run the function `watch` once and allow these rights.
+5. Under **Triggers**, add a time-driven trigger of `watch`, once a day.
+6. Try it: with `ALIVE` changed to an address that does not exist, and with `OLDEST_HOURS` set to `0` (an old file),
+   a run of `watch` must send a mail; unchanged it must send none.
+
+### Bring back an old version
+
+The bucket of the entries keeps a replaced or deleted file for 7 days, and Google brings a deleted version back for 7
+more. Copy the old state under a number one higher than the newest, so that nothing has to be moved away, and leave the
+`removed-*` files as they are. Entries that came after the old state are lost.
+
+```bash
+gcloud scheduler jobs pause micropolis-checker --location=europe-west1 --project=<project>
+gcloud storage ls --all-versions --long "gs://<project>-entries/state-*.json"
+# here: the newest state is state-20.json, the wanted one a version of state-12.json
+gcloud storage cp "gs://<project>-entries/state-12.json#<generation>" state-21.json
+sha256sum <state-21.json >state-21.sha256
+gcloud storage cp state-21.json state-21.sha256 "gs://<project>-entries/"
+```
+
+Then [store all lists again](#store-all-lists-again), resume the timer and delete the two local files. A version that is
+no longer listed may still be among the deleted ones: `gcloud storage ls --soft-deleted --long` shows them, and
+`gcloud storage restore "gs://<project>-entries/state-12.json#<generation>"` brings one back.
+
+### The weekly copy
+
+Versions do not help if the project or the account is lost. Once a week, make an encrypted copy of the entries on your
+computer; it replaces the copy before. It needs `gcloud`, `gpg` and `tar`, and takes the fingerprint of your own GPG key,
+whose private half you keep elsewhere too:
+
+```bash
+checker/copy-entries.sh <project> ~/scores-entries.gpg <fingerprint>
+```
+
+After the loss, set up a new project, unpack the copy, upload it before the first start of the courier and
+[store all lists again](#store-all-lists-again):
+
+```bash
+mkdir entries && gpg --decrypt ~/scores-entries.gpg | tar -x -C entries
+gcloud storage cp entries/* "gs://<project>-entries/"
+```
+
+What the copy does not know is lost: entries published after it stay on the server only as single files, to be deleted by
+hand, and **an entry that was removed after the copy was made comes back**.
+
+### How long a removed entry stays in backups
+
+At most 14 days: the courier drops it from the states at once, the bucket keeps the replaced files for 7 days, and
+Google's soft delete for 7 more. Google applies such rules with up to about a day of delay. This rests on two things that
+are yours to do:
+
+- the checker runs: a request for removal waits while it does not;
+- you keep no copy older than 14 days: the weekly copy replaces the one before, and if you stop making copies, delete
+  the last one. The same holds for folders that you copied to [a computer](#move-to-a-computer-and-back).
+
 ### Delete everything
 
 Copy the entries first if you want to keep them. `gcloud projects delete <project>` removes the buckets, the secret, the
 jobs, the timer, the network and the images; Google keeps a deleted project for 30 days. Delete the budget and the spend
-cap under **Billing**, and your copies of the entries and keys. [Switching
+cap under **Billing**, [the watcher](#the-watcher), and your copies of the entries and keys. [Switching
 off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
 
 ## Test it
@@ -588,8 +686,9 @@ PHP with OpenSSL, curl, git, jq, openssl and unzip. It builds the ZIP of `packag
 PHP's own web server reads no `.htaccess`, so the test also runs the server in Apache, in a container of an image that
 [tests/apache.sh](tests/apache.sh) pins by digest, bound to this computer alone. The same container runs
 `check-installation.sh` over HTTPS with a certificate authority of the test, against the server and against copies with
-one hole each ([tests/installation.sh](tests/installation.sh)). Without docker this part is skipped, and the test says
-so; in CI that is a failure. Nothing else is reached.
+one hole each ([tests/installation.sh](tests/installation.sh)), and the daily check of the courier, also inside the image
+of the checker ([tests/daily.sh](tests/daily.sh)). Without docker this part is skipped, and the test says so; in CI that
+is a failure. Nothing else is reached but what builds the image.
 
 ### Load test
 
@@ -616,6 +715,7 @@ The first command runs in the root of the repository, the second here; give it o
 folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, Java and Docker
 (`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container).
 
-`checker/test-cloud.sh` tests `setup-cloud.sh` against a fake `gcloud` and `cloud.sh` against a fake of the APIs of
-Google. It needs no JAR, only PHP, curl and jq, and the scripts it tests see no other programs than those of one folder,
+`checker/test-cloud.sh` tests `setup-cloud.sh` and `copy-entries.sh` against a fake `gcloud`, `cloud.sh` against a fake
+of the APIs of Google, and `watch.gs` under Node with fakes (left out without Node, but not in CI). It needs no JAR, only
+PHP, curl, jq and gpg, and the scripts it tests see no other programs than those of one folder,
 so that no real `gcloud` can be reached. CI runs all three tests (`.github/workflows/score-server.yml`).

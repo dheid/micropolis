@@ -13,8 +13,9 @@ final class Change
     public const MAX_BODY = 6_000_000;
 
     private const MAX_TEXT = 1_000_000;
-    // up to seven folders and a file, all of small letters, digits and '-': no way out, and only *.json
-    private const PATH = '~\A(?:[a-z0-9-]{1,48}/){1,7}[a-z0-9-]{1,48}\.json\z~';
+    // up to seven folders and a file, all of small letters, digits and '-': no way out, and only *.json; beside
+    // the folders only the sign of life of the checker
+    private const PATH = '~\A(?:(?:[a-z0-9-]{1,48}/){1,7}[a-z0-9-]{1,48}|alive)\.json\z~';
 
     /**
      * @param array<string, string> $files the text of each list by its path

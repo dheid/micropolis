@@ -34,6 +34,8 @@ check 'replaces a list' 204 "$(store "$(changes "[$(listed a/b/summary.json "$ol
 check 'keeps the new text' "$old" "$(content a/b/summary.json)"
 check 'takes a path of eight names, the longest each' 204 \
   "$(store "$(changes "[$(listed "d/d/d/d/d/d/d/$(printf 'a%.0s' {1..48}).json" 1)]" '[]')")"
+check 'takes the sign of life beside the boards' 204 "$(store "$(changes "[$(listed alive.json "$old")]" '[]')")"
+check 'which the web server can read' "$old 644" "$(content alive.json) $(stat -c %a "$lists/alive.json" 2>/dev/null)"
 check 'leaves no temporary file' '' "$(find "$lists" -name '.*' 2>/dev/null)"
 
 check 'removes lists' 204 "$(store "$(changes '[]' '["a/b/summary.json","a/never/there.json"]')")"
@@ -52,7 +54,7 @@ refused_change() { # <what> <change>
 }
 for path in '"../x/y.json"' '"a/../y.json"' '"a/.."' '"/a/y.json"' '"A/y.json"' '"a/Y.json"' '"a/y.php"' \
   '"a/.htaccess"' '"a/.json"' '"a/y.json\n"' '"a/y.json\u0000"' '"a/y.JSON"' '"a//y.json"' '"./a/y.json"' \
-  '"a_b/y.json"' '"a\\y.json"' '"a/y.php.json"' '"y.json"' '"a/a/a/a/a/a/a/a/y.json"' \
+  '"a_b/y.json"' '"a\\y.json"' '"a/y.php.json"' '"y.json"' '"alive.json\n"' '"Alive.json"' '"/alive.json"' '"./alive.json"' '"a/a/a/a/a/a/a/a/y.json"' \
   "\"a/$(printf 'a%.0s' {1..49}).json\"" '""' '7' 'null' '["a/y.json"]'; do
   refused_change "to store the path $path" "$(changes "[$fine,{\"path\":$path,\"text\":\"1\"}]" '["a/b.json"]')"
   refused_change "to remove the path $path" "$(changes "[$fine]" "[\"a/b.json\",$path]")"

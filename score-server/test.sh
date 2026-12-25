@@ -26,6 +26,8 @@ trap 'stop; stop_apache; chmod -R u+w "$work"; rm -rf "$work"' EXIT
 . "$source_folder/tests/apache.sh"
 # shellcheck source=tests/installation.sh
 . "$source_folder/tests/installation.sh"
+# shellcheck source=tests/daily.sh
+. "$source_folder/tests/daily.sh"
 
 free_port() {
   php <<'PHP'

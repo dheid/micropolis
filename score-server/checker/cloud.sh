@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The courier in the cloud (../README.md, "The checker in the cloud"): fetch, start the replay job if a run
-# waits, wait for it and publish. It asks the Cloud Run API with curl and the token of its account from the
-# metadata server, because the Cloud SDK would make the image several times larger.
+# waits, wait for it, publish and give the sign of life. It asks the Cloud Run API with curl and the token of
+# its account from the metadata server, because the Cloud SDK would make the image several times larger.
 #
 #   cloud.sh <runs> <verdicts> <entries>
 #
@@ -11,6 +11,7 @@
 # MICROPOLIS_PUBLISH_SECONDS          what of it is left for publishing (180)
 # MICROPOLIS_POLL_SECONDS             pause between two questions about the replay (10)
 # MICROPOLIS_METADATA, MICROPOLIS_RUN_API  only for the test, and only addresses of this computer
+# MICROPOLIS_SCORE_PUBLISH_ALL        1 builds and stores every list anew
 # And the variables of courier.sh.
 set -euo pipefail
 # shellcheck source=common.sh
@@ -125,5 +126,9 @@ if a_run_waits; then
   replay || replayed=$?
 fi
 # whatever has become of the replay, what it decided is published
-bash "$courier" publish "$runs" "$verdicts" "$entries"
+all=()
+[ "${MICROPOLIS_SCORE_PUBLISH_ALL:-}" != 1 ] || all=(--all)
+bash "$courier" publish "${all[@]}" "$runs" "$verdicts" "$entries"
+# no sign of life without a replay, so that the watcher tells of it
 [ "$replayed" = 0 ] || die 'the replay job could not be started'
+bash "$courier" alive "$runs" "$verdicts" "$entries"

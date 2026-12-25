@@ -71,6 +71,7 @@ This creates in the project $project, region $REGION, whatever of it is missing:
   - the APIs of Cloud Run, Scheduler, Secret Manager, Artifact Registry, Storage, Compute, IAM and budgets
   - the buckets $project-runs, -verdicts and -entries, without public access; runs and verdicts are
     deleted after 30 days, except games/
+  - versions of the entries: replaced ones are kept for 7 days, deleted ones can be brought back for 7 more
   - the service accounts courier, replay and timer, with rights on single resources only
   - takes away every role on the project of these accounts and of the default account of Compute Engine
   - the secret $SECRET (without a key: you add it yourself)
@@ -100,10 +101,12 @@ for api in run cloudscheduler secretmanager artifactregistry storage compute iam
 done
 [ ${#missing[@]} -eq 0 ] || change services enable "${missing[@]}"
 
-# Buckets. Soft delete and versions are left as they are: the entries get their rules with #1604.
+# Buckets. The entries keep replaced versions for 7 days, and deleted ones can be brought back for 7 more
+# (soft delete), so a removed entry has left all of them after 14 days.
 runs=$project-runs verdicts=$project-verdicts entries=$project-entries
 jq -nc --argjson prefixes "$ID_PREFIXES" \
   '{rule: [{action: {type: "Delete"}, condition: {age: 30, matchesPrefix: $prefixes}}]}' >"$tmp/lifecycle.json"
+jq -nc '{rule: [{action: {type: "Delete"}, condition: {daysSinceNoncurrentTime: 7}}]}' >"$tmp/versions.json"
 for bucket in "$runs" "$verdicts" "$entries"; do
   if ! gc storage buckets describe "gs://$bucket" --raw --format=json >"$tmp/bucket" 2>/dev/null; then
     change storage buckets create "gs://$bucket" "--location=$REGION" --uniform-bucket-level-access \
@@ -119,6 +122,12 @@ for bucket in "$runs" "$verdicts" "$entries"; do
   if [ "$bucket" != "$entries" ] &&
     ! jq -e --slurpfile wanted "$tmp/lifecycle.json" '.lifecycle == $wanted[0]' "$tmp/bucket" >/dev/null; then
     change storage buckets update "gs://$bucket" "--lifecycle-file=$tmp/lifecycle.json"
+  fi
+  if [ "$bucket" = "$entries" ] &&
+    ! jq -e --slurpfile wanted "$tmp/versions.json" '.versioning.enabled == true and .lifecycle == $wanted[0] and
+      .softDeletePolicy.retentionDurationSeconds == "604800"' "$tmp/bucket" >/dev/null; then
+    change storage buckets update "gs://$bucket" --versioning --soft-delete-duration=7d \
+      "--lifecycle-file=$tmp/versions.json"
   fi
 done
 
@@ -220,7 +229,9 @@ digest=$(gc artifacts docker images describe "$image:latest" '--format=value(ima
 if [ -z "$digest" ] || [ -n "$new_image" ]; then
   agree
   # one manifest an image, so that "the last two" are two images
-  BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker build --platform linux/amd64 -t "$image:latest" "$here" >&2
+  # from the folder above, which holds check-installation.sh
+  BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker build --platform linux/amd64 -t "$image:latest" \
+    -f "$here/Dockerfile" "$here/.." >&2
   # its own folder for the sign-in, removed at the end; in the home folder, where a snap of Docker sees it
   push_config=$(mktemp -d "$HOME/micropolis-push.XXXXXX")
   gc auth print-access-token |

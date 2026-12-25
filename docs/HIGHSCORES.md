@@ -490,7 +490,7 @@ groups, because they would need the age of players, children included.
 | A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                                                                                                                                                      |
 | All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                                                                                                                                                         |
 | The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space                                                                                                                                  |
-| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries since the last copy                                                                                                                                                                                                                          |
+| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries and removals since the last copy                                                                                                                                                                                                             |
 | The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                                                                                                                                                          |
 | Costs driven up by a flood                       | Fixed starts, limits of time, no repetition, a spend cap                                                           | Some cents until the cap acts                                                                                                                                                                                                                        |
 | The account of the host taken over               | Sign-in with a second factor                                                                                       | The attacker could take the server away or read what is sent, but not sign                                                                                                                                                                           |
@@ -527,16 +527,20 @@ Before the server opens:
   outside](../score-server/README.md#check-it-from-outside) until it is green
   ([#1603](https://github.com/dheid/micropolis/issues/1603)). No DNS entry, mailbox or other site is touched, and there
   is no automatic upload, because a login in GitHub would open the whole web space.
+- Set up [the watcher](../score-server/README.md#the-watcher), which mails when the checker's
+  [daily check](../score-server/README.md#the-daily-check-and-the-sign-of-life) finds something or no sign of life
+  arrives, and try it.
 - Open it only after the security review ([#1605](https://github.com/dheid/micropolis/issues/1605)).
 
 From then on, honestly counted:
 
-- look at the e-mail that says that the checker failed or did not run;
+- look at the e-mail of the watcher, then at the log of the checker;
 - upload a new version of the server after a change of its files, and check it from outside;
 - answer players who lost their deletion key;
 - rebuild the container of the checker with current base images every few months, and renew what the daily check reports
   as expiring;
-- save a copy of the entries every week, which replaces the one before, so that no copy gets older than 14 days;
+- make the [weekly copy](../score-server/README.md#the-weekly-copy) of the entries, which replaces the one before, so
+  that no copy gets older than 14 days;
 - replace the key if it may have been seen.
 
 **A web space of its own** would end the shared system user and keep an attack away from the other sites. It is the best

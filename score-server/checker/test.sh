@@ -37,6 +37,8 @@ trap cleanup EXIT
 . "$here/tests/cut.sh"
 # shellcheck source=tests/state.sh
 . "$here/tests/state.sh"
+# shellcheck source=tests/restore.sh
+. "$here/tests/restore.sh"
 # shellcheck source=tests/replay.sh
 . "$here/tests/replay.sh"
 # shellcheck source=tests/hostile.sh

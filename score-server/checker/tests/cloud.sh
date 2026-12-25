@@ -13,8 +13,10 @@ cp "$here/common.sh" "$job/"
 cp "$here/cloud.sh" "$job/" 2>/dev/null || true
 cat >"$job/courier.sh" <<'STUB'
 #!/usr/bin/env bash
-echo "courier $1" >>"$FAKE_API/calls"
-[ "$1" != publish ] || ls "$3" >"$FAKE_API/published"
+all=
+[ "$2" != --all ] || all=' --all'
+echo "courier $1$all" >>"$FAKE_API/calls"
+[ "$1" != publish ] || ls "${@: -2:1}" >"$FAKE_API/published"
 STUB
 api_port=$(php <<'PHP'
 <?php $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -53,18 +55,18 @@ steps() { grep -E '^courier |:run$' "$FAKE_API/calls" | sed 's|^POST .*/jobs/rep
 
 new_start
 check 'a start without work succeeds' 0 "$(cloud)"
-check 'and starts no replay' 'courier fetch courier publish ' "$(steps)"
+check 'and starts no replay' 'courier fetch courier publish courier alive ' "$(steps)"
 
 new_start
 a_run
 printf '{"accepted":true}' >"$folders/verdicts/$run.verdict.json"
-check 'a run with a verdict is no work' 'courier fetch courier publish ' "$(cloud >/dev/null; steps)"
+check 'a run with a verdict is no work' 'courier fetch courier publish courier alive ' "$(cloud >/dev/null; steps)"
 
 new_start
 a_run
 echo "$folders/verdicts/$run.verdict.json" >"$FAKE_API/verdicts"
 check 'with a waiting run the courier succeeds' 0 "$(cloud)"
-check 'it starts the replay between fetch and publish' 'courier fetch start courier publish ' "$(steps)"
+check 'it starts the replay between fetch and publish' 'courier fetch start courier publish courier alive ' "$(steps)"
 check 'and publishes only after it has ended' "$run.verdict.json" "$(cat "$FAKE_API/published")"
 check 'the token is in no output' 0 "$(grep -c SECRET-ACCESS-TOKEN "$work/cloud.log" || true)"
 check 'nor in a command line of curl' 0 "$(grep -c SECRET-ACCESS-TOKEN "$work/curl-arguments" || true)"
@@ -72,19 +74,19 @@ check 'nor in a command line of curl' 0 "$(grep -c SECRET-ACCESS-TOKEN "$work/cu
 new_start
 a_run
 echo fail >"$FAKE_API/replay"
-check 'after a failed replay it publishes all the same' 'courier fetch start courier publish ' \
+check 'after a failed replay it publishes all the same' 'courier fetch start courier publish courier alive ' \
   "$(cloud >/dev/null; steps)"
 
 new_start
 a_run
 echo refuse >"$FAKE_API/replay"
 check 'if the replay cannot be started the courier fails' 1 "$(cloud)"
-check 'after publishing' 'courier fetch start courier publish ' "$(steps)"
+check 'after publishing, without a sign of life' 'courier fetch start courier publish ' "$(steps)"
 
 new_start
 a_run
 echo hang >"$FAKE_API/replay"
-check 'a replay that takes too long is not waited for' 'courier fetch start courier publish ' \
+check 'a replay that takes too long is not waited for' 'courier fetch start courier publish courier alive ' \
   "$(cloud MICROPOLIS_COURIER_SECONDS=4 MICROPOLIS_PUBLISH_SECONDS=1 >/dev/null; steps)"
 
 new_start
@@ -98,7 +100,11 @@ new_start
 executions "{\"name\":\"$own\",\"createTime\":\"2026-12-25T10:00:00Z\"}" \
   '{"name":"x/courier-younger","createTime":"2026-12-25T10:00:01Z"}' \
   '{"name":"x/courier-ended","createTime":"2026-12-25T09:00:00Z","completionTime":"2026-12-25T09:01:00Z"}'
-check 'the older of two couriers works' 'courier fetch courier publish ' "$(cloud >/dev/null; steps)"
+check 'the older of two couriers works' 'courier fetch courier publish courier alive ' "$(cloud >/dev/null; steps)"
+
+new_start
+check 'storing all lists again is asked for with a variable' \
+  'courier fetch courier publish --all courier alive ' "$(cloud MICROPOLIS_SCORE_PUBLISH_ALL=1 >/dev/null; steps)"
 
 new_start
 executions

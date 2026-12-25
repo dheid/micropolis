@@ -73,7 +73,14 @@ for bucket in runs verdicts; do
   check "but only what starts as an id does, not games/ ($bucket)" "$prefixes" \
     "$(jq -r '.lifecycle.rule[0].condition.matchesPrefix | join(" ")' "$FAKE_STATE/bucket-$project-$bucket")"
 done
-check 'the entries are never deleted' null "$(jq -c '.lifecycle' "$FAKE_STATE/bucket-$project-entries")"
+check 'only replaced entries are deleted, after 7 days' '{"rule":[{"action":{"type":"Delete"},"condition":{"daysSinceNoncurrentTime":7}}]}' \
+  "$(jq -c '.lifecycle' "$FAKE_STATE/bucket-$project-entries")"
+check 'replaced entries are kept as old versions' true "$(jq -c '.versioning.enabled' "$FAKE_STATE/bucket-$project-entries")"
+check 'and deleted ones can be brought back for 7 days' '"604800"' \
+  "$(jq -c '.softDeletePolicy.retentionDurationSeconds' "$FAKE_STATE/bucket-$project-entries")"
+check 'the other buckets keep no versions' null "$(jq -c '.versioning' "$FAKE_STATE/bucket-$project-runs")"
+check 'the image is built from the folder that holds the check of the server' 1 \
+  "$(count_calls "^docker build .* -f $here/Dockerfile .*$here/\.\.\$")"
 
 check 'the courier uses the runs' storage.objectUser "$(roles "bucket-$project-runs" courier)"
 check 'the courier uses the verdicts' storage.objectUser "$(roles "bucket-$project-verdicts" courier)"
@@ -112,6 +119,12 @@ jq -c '.bindings += [{role: "roles/storage.objectViewer",
 cp "$work/drift" "$FAKE_STATE/iam-bucket-$project-entries"
 check 'a right too many is taken away' 0 "$(setup "$project" --yes)"
 check 'from the replay on the entries' '' "$(roles "bucket-$project-entries" replay)"
+
+jq -c 'del(.versioning)' "$FAKE_STATE/bucket-$project-entries" >"$work/drift"
+cp "$work/drift" "$FAKE_STATE/bucket-$project-entries"
+: >"$FAKE_STATE/calls"
+check 'lost versions of the entries are turned on again' 1 \
+  "$(setup "$project" --yes >/dev/null; count_calls "buckets update gs://$project-entries .*--versioning")"
 
 new_project
 : >"$FAKE_STATE/secret-version-2"

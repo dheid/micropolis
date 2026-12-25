@@ -14,14 +14,12 @@ check 'the lists stay' "$lists_before" "$(dump)"
 for _ in $(seq 1 15); do courier publish || true; done
 check 'old states are dropped' 10 "$(complete)"
 
-# after a new key every list is signed again, with the command of README.md
+# after a new key every list is signed again
 signature() { jq -r .signature "$list/page-1.json"; }
 signed=$(signature)
 courier publish || true
 check 'a list that did not change is not stored again' "$signed" "$(signature)"
-resign=$(sed -n '/# sign every list again/,/^```/p' "$here/../README.md" | sed '/^```/d')
-(cd "$entries" && eval "$resign")
-courier publish || true
+courier publish --all || true
 check 'every list is signed again' yes "$([ "$(signature)" != "$signed" ] && echo yes || echo no)"
 check 'with the same content' "$lists_before" "$(dump)"
 
