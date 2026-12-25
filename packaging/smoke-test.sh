@@ -149,13 +149,15 @@ check_no_autostart() {
 }
 
 # The denials the game's profile may show without harm. Each one is a probe of the JVM or the JDK that falls back
-# when it is denied; none is an access the game needs, so none justifies another plug (docs/STORE_QUALITY.md).
+# when it is denied; none is an access the game needs, so none justifies another plug (docs/STORE_QUALITY.md). A denied
+# socket is no such probe: the JDK creates one at each start without connecting, so its denial shows that the plug
+# network is missing, without contacting a server.
 JVM_PROBES=(
   'name="/sys/fs/cgroup/cgroup.controllers"'                     # the JVM asks the container support for its limits
   'name="/sys/kernel/mm/hugepages/"'                             # the JVM looks for huge page sizes
   'name="/sys/kernel/mm/transparent_hugepage/shmem_enabled"'     # the same, for shared memory
   'name="/proc/[0-9]+/coredump_filter"'                          # the JVM widens the core dump of its own process
-  'class="net".*family="inet6?" sock_type="stream".*denied="create"' # the JDK probes for IPv4 and IPv6 sockets without connecting
+  'name="/proc/[0-9]+/net/if_inet6"'                             # the JDK looks for IPv6 addresses and otherwise uses IPv4
 )
 
 # check_no_apparmor_denial <snap> <time>: fails if AppArmor denied the profile of the snap something besides

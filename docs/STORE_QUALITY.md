@@ -46,7 +46,7 @@ it to stay fast. Do not run the script on a PC that has the game installed.
 
 The snap (`snap/snapcraft.yaml`) goes through the Snap Store's own review tools (`review-tools.snap-review`), and
 `packaging/smoke-test.sh <file.snap>` checks what the App Center shows (`packaging/check-metadata.sh`), installs it,
-starts it, opens About, which draws its title with Compose, and checks that Skiko unpacked its library into the data of the snap, that AppArmor denied the profile of the game nothing but the probes of the JVM and the JDK (`JVM_PROBES` in the script) and that no process stays after it was stopped. snapd removes all its files on `snap remove`.
+starts it, opens About, which draws its title with Compose, and checks that Skiko unpacked its library into the data of the snap, that AppArmor denied the profile of the game nothing but the probes of the JVM and the JDK (`JVM_PROBES` in the script; a denied socket is none of them, so a missing plug `network` fails the test without a request to a server) and that no process stays after it was stopped. snapd removes all its files on `snap remove`.
 
 ### The Flatpak for Flathub
 

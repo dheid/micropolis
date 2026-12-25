@@ -31,6 +31,7 @@ apps:
       - desktop
       - desktop-legacy
       - home # cities the player opens and saves
+      - network # problem reports, the check for updates and the online highscores, each started or allowed by the player
       - opengl
       - removable-media # cities on USB sticks and other drives; connected by the player
       - wayland
