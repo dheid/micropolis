@@ -53,7 +53,8 @@ PHP
   curl -s -o /dev/null --retry 30 --retry-all-errors --retry-delay 1 "$base/lists/a/summary.json"
 
   of() { curl -s -o "$work/apache.answer" -w '%{http_code}' --path-as-is "$@"; }
-  started() { docker exec "$apache_name" sh -c 'cat /tmp/started 2>/dev/null; : >/tmp/started' | xargs; }
+  # as the user of Apache: a file of root is closed to PHP, except with a Docker that has no umask
+  started() { docker exec -u www-data "$apache_name" sh -c 'umask 077; cat /tmp/started 2>/dev/null; : >/tmp/started' | xargs; }
   refused() { # <what> <status> <curl arguments...>
     local what=$1 expected=$2
     shift 2
