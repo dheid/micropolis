@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.12.0",
+    "title": "Beat your best city, or a friend",
+    "points": [
+      { "benefit": "Beat your own record", "text": "highscores keep your best cities, and everybody gets the same new map to master each week." },
+      { "benefit": "Challenge a friend", "text": "send a short code, and your friend plays your map and tries to beat your result." },
+      { "benefit": "Plan with foresight", "text": "see what a building would change before you pay for it, and pick goals that give your city an aim." }
+    ]
+  },
+  {
     "version": "3.11.0",
     "title": "Listen to your city",
     "points": [
