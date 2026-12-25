@@ -57,6 +57,7 @@ internal class ForecastMap {
         SilentFeedback,
         Consumer {},
         { DemolitionWarning(0, false) },
+        Consumer {},
       )
     tools = ToolController(state.tools, city::getToolTarget, outcome, ChalkPen(ChalkBoard()))
     previews.connect(tools, outcome)

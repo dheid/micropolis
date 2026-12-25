@@ -50,8 +50,8 @@ final class ResultNotes {
     }
   }
 
-  ReplayResult result(RunState run) {
-    return new ReplayResult(run, unaidedYears, weeksToPopulation, scenarioWin);
+  ReplayResult result(RunState run, String citySha256) {
+    return new ReplayResult(run, unaidedYears, weeksToPopulation, scenarioWin, citySha256);
   }
 
   private static boolean isOnAnOrdinaryMap(RunState run) {

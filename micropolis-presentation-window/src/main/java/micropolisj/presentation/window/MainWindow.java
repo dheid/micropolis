@@ -135,6 +135,7 @@ import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
+import micropolisj.presentation.client.score.recording.MoveRecorder;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.GameOptions;
@@ -255,6 +256,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final TutorialCities tutorials;
   private final LessonEffects lessonEffects;
   private final TileAnimation tileAnimation = new TileAnimation();
+  private final MoveRecorder recording = new MoveRecorder();
   private final ShownSwitches switches;
   private final SessionRecord session = new SessionRecord(InstantSource.system());
   private final ShownLanguage language;
@@ -416,7 +418,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             session.getActions()::note,
             stroke ->
                 new DemolitionCheck(this::getPlayed)
-                    .warningFor(stroke, settings.getOptions().undo()));
+                    .warningFor(stroke, settings.getOptions().undo()),
+            recording::note);
     tools =
         new ToolController(
             map.getState().getTools(),
@@ -442,7 +445,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             simulation,
             settings,
             message -> messages.appendCityMessage(message, null),
-            destructionPrompts);
+            destructionPrompts,
+            recording::note);
     verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
     lessonEffects = LessonEffects.follow(tutorial, settings::getOptions, this::showEffects);
     music =
@@ -879,6 +883,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     news.cityReplaced();
     crowd.cityReplaced();
     views.show(city);
+    recording.follow(
+        city.getCityEvents(), city.getRun(), city.getSettings(), city.getSimulation().time());
     reloadOptions();
   }
 

@@ -23,7 +23,8 @@ class GameActionsTest {
           new RecordingSimulation(),
           settings,
           message -> {},
-          new FakeDestructionPrompts());
+          new FakeDestructionPrompts(),
+          move -> {});
 
   @Test
   void togglingAnOptionOfTheCityNeedsSaving() {

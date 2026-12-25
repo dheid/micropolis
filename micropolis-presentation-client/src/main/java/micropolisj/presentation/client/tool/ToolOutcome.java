@@ -10,6 +10,10 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.CityMap;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
+import micropolisj.gameplay.move.PlayerMove;
+import micropolisj.gameplay.move.RedoMove;
+import micropolisj.gameplay.move.ToolMove;
+import micropolisj.gameplay.move.UndoMove;
 import micropolisj.gameplay.tool.PlacementProblem;
 import micropolisj.gameplay.tool.ToolHistory;
 import micropolisj.gameplay.tool.ToolPreview;
@@ -33,6 +37,9 @@ public final class ToolOutcome {
 
   /** What the player is told before a large building or a landmark is bulldozed. */
   private final Function<ToolStroke, DemolitionWarning> warnings;
+
+  /** Gets each move that changed the city, for the run. */
+  private final Consumer<PlayerMove> moves;
 
   private final ToolHistory history = new ToolHistory(ToolHistory.UNDO_LIMIT);
 
@@ -73,7 +80,20 @@ public final class ToolOutcome {
   private void applyNow(ToolStroke stroke) {
     CityLocation location = stroke.getLocation();
     ToolPreview plan = stroke.getPreview();
+    ToolMove move =
+        new ToolMove(
+            stroke.getTool(),
+            stroke.getXpos(),
+            stroke.getYpos(),
+            stroke.getXdest(),
+            stroke.getYdest(),
+            stroke.isStraight());
     ToolResult result = history.apply(stroke);
+    // even a stroke that fails may draw from chance; only one of a tool that is not offered is
+    // none, because it does nothing and a replay refuses it
+    if (!plan.getProblem().equals(Optional.of(PlacementProblem.RULE_OFF))) {
+      moves.accept(move);
+    }
     journal.accept(
         stroke.getTool() + " at " + location.getX() + "," + location.getY() + ": " + result);
     switch (result) {
@@ -99,6 +119,7 @@ public final class ToolOutcome {
   /** Takes back the last stroke and refunds it, if there is one. */
   public void undo() {
     if (history.undo(target.get())) {
+      moves.accept(new UndoMove());
       effects.built();
     }
   }
@@ -106,6 +127,7 @@ public final class ToolOutcome {
   /** Applies the stroke taken back last once more, or says that the city cannot pay for it. */
   public void redo() {
     if (history.redo(target.get())) {
+      moves.accept(new RedoMove());
       effects.built();
     } else if (history.canRedo()) {
       effects.message(MicropolisMessage.INSUFFICIENT_FUNDS);

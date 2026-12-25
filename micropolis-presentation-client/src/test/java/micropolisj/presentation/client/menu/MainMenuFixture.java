@@ -55,7 +55,8 @@ final class MainMenuFixture {
             city::getCityMap,
             new SilentToolFeedback(),
             chosen::add,
-            SilentToolFeedback::nothingToWarnOf);
+            SilentToolFeedback::nothingToWarnOf,
+            move -> {});
     RecentCities recent =
         new RecentCities(settings, () -> state.showRecentCities(settings.getRecentCities()));
     Autosave autosave =
@@ -86,7 +87,8 @@ final class MainMenuFixture {
                 simulation,
                 settings,
                 message -> {},
-                new AlwaysConfirmed()),
+                new AlwaysConfirmed(),
+                move -> {}),
             new SettingsActions(settings, new NoSettingsSurface(), () -> {}),
             files,
             new Restores(

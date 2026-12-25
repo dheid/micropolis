@@ -25,6 +25,22 @@ class CityRunTest {
   }
 
   @Test
+  void aRunThatBeganWasFoundedHere() {
+    run.begin(RunStates.fresh());
+
+    assertThat(run.isFoundedHere()).isTrue();
+  }
+
+  @Test
+  void aRunThatAFileBroughtWasNotFoundedHere() {
+    run.begin(RunStates.fresh());
+
+    run.setState(RunStates.fresh());
+
+    assertThat(run.isFoundedHere()).isFalse();
+  }
+
+  @Test
   void aYearWithoutARunIsForgotten() {
     run.yearClosed(48, 200, 600);
 

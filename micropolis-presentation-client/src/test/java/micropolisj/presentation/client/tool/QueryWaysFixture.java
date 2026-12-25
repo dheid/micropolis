@@ -52,7 +52,8 @@ class QueryWaysFixture {
               city::getCityMap,
               feedback,
               line -> {},
-              stroke -> new DemolitionWarning(0, /* undoable= */ false)),
+              stroke -> new DemolitionWarning(0, /* undoable= */ false),
+              move -> {}),
           new ChalkPen(new ChalkBoard()));
 
   QueryWaysFixture() {

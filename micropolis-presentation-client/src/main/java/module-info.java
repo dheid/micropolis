@@ -50,6 +50,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.challenge;
   exports micropolisj.presentation.client.score.keeping;
   exports micropolisj.presentation.client.score.listing;
+  exports micropolisj.presentation.client.score.recording;
   exports micropolisj.presentation.client.score.standing;
   exports micropolisj.presentation.client.secret;
   exports micropolisj.presentation.client.setting;

@@ -44,7 +44,7 @@ final class ReplayedCity {
   }
 
   ReplayResult result() {
-    return notes.result(run());
+    return notes.result(run(), ReplayForm.sha256Of(city));
   }
 
   void animate() {

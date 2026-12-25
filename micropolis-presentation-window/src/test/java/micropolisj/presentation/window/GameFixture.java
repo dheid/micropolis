@@ -75,7 +75,8 @@ public final class GameFixture implements CityHost, SimulationListener {
           simulation,
           settings,
           messages::add,
-          destruction);
+          destruction,
+          move -> {});
 
   @Override
   public City city() {

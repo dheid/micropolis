@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.random.RandomGenerator;
-import lombok.Setter;
+import lombok.Getter;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Tuning;
@@ -21,11 +21,13 @@ public final class CityRun implements AidWatch {
 
   private final RandomGenerator random;
 
+  private @Nullable RunState state;
+
   /**
-   * The run of a loaded city file takes the place of the one before, {@code null} for a file that
-   * keeps none.
+   * Whether the run began with {@link #begin} in this city, so that everything that happened in it
+   * is known to whoever watched from the start; a run that came with a city file was not.
    */
-  @Setter private @Nullable RunState state;
+  @Getter private boolean foundedHere;
 
   /** Creates the run of a city that takes its chance from the given generator. */
   public CityRun(RandomGenerator random) {
@@ -37,9 +39,19 @@ public final class CityRun implements AidWatch {
     return Optional.ofNullable(state);
   }
 
+  /**
+   * The run of a loaded city file takes the place of the one before, {@code null} for a file that
+   * keeps none.
+   */
+  public void setState(@Nullable RunState loaded) {
+    state = loaded;
+    foundedHere = false;
+  }
+
   /** Lets the city play the given run from now on, instead of the one it may have had. */
   public void begin(RunState run) {
     state = checkNotNull(run, "run");
+    foundedHere = true;
   }
 
   /**

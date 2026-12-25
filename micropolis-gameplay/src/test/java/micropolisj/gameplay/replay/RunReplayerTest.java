@@ -39,6 +39,15 @@ class RunReplayerTest {
   }
 
   @Test
+  void tellsTheHashOfTheFinalCity() throws ReplayException {
+    ReplayResult result =
+        new RunReplayer(scenario -> InputStream.nullInputStream())
+            .replay(player.record(), () -> false);
+
+    assertThat(result.citySha256()).isEqualTo(ReplayForm.sha256Of(player.getCity()));
+  }
+
+  @Test
   void computesTheSameRun() {
     assertThat(replayed.getRun().getState()).isEqualTo(player.getCity().getRun().getState());
   }

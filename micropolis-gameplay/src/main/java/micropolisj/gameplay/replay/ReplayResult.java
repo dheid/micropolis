@@ -18,12 +18,14 @@ import org.jspecify.annotations.Nullable;
  *     50,000 and 100,000 people for the first time, under the message that reports it; empty for a
  *     number never reached, and for runs that count for no race
  * @param scenarioWin the points with which the scenario was won, {@code null} if it was not
+ * @param citySha256 the {@link ReplayForm#sha256Of hash} of the city at the end
  */
 public record ReplayResult(
     RunState run,
     int unaidedYears,
     Map<MicropolisMessage, ReplayedValue> weeksToPopulation,
-    @Nullable ReplayedValue scenarioWin) {
+    @Nullable ReplayedValue scenarioWin,
+    String citySha256) {
 
   /** Keeps a copy of the weeks. */
   public ReplayResult {

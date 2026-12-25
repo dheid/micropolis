@@ -107,6 +107,10 @@ the run itself. It refuses a move that no player can make or that the city does 
 not the one the moves lead to. The hash of that city leaves out the goals, the header with a name and the run, so that a
 record holds none of them.
 
+The game writes the moves down while it is played (`MoveRecorder`, client package `score.recording`). A new way for the
+player to change a city, or to make it draw from chance, needs a move of its own or a call of an existing one, else the
+replay of such a run gives another city. The options need no call, because the recorder reads them from the city.
+
 ## Data
 
 All data belongs to a random id, not to an account. The game asks for no name, email address or age, and there is no

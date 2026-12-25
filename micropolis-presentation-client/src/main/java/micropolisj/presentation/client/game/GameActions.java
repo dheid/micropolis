@@ -9,6 +9,8 @@ import micropolisj.gameplay.CitySettings;
 import micropolisj.gameplay.Disaster;
 import micropolisj.gameplay.Disasters;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.move.DisasterMove;
+import micropolisj.gameplay.move.PlayerMove;
 import micropolisj.gameplay.setting.Speed;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.DestructionPrompts;
@@ -25,6 +27,9 @@ public final class GameActions {
   private final Consumer<MicropolisMessage> messages;
 
   private final DestructionPrompts prompts;
+
+  /** Gets each disaster the player orders, for the run. */
+  private final Consumer<PlayerMove> moves;
 
   private Speed speedBeforePause = Speed.NORMAL;
 
@@ -88,6 +93,8 @@ public final class GameActions {
         .thenApply(confirmed -> {
           if (confirmed) {
             changes.playerActed();
+            // before it strikes, so that what the city does then is noted after it
+            moves.accept(new DisasterMove(disaster));
             new DisasterTrigger(disasters.get(), messages).trigger(disaster);
           }
           return confirmed;

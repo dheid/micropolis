@@ -1,5 +1,6 @@
 package micropolisj.gameplay.replay;
 
+import com.google.common.hash.Hashing;
 import java.util.List;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.CityFile;
@@ -17,6 +18,14 @@ import micropolisj.gameplay.tool.ToolTarget;
 public final class ReplayForm {
 
   private ReplayForm() {}
+
+  /**
+   * The SHA-256 of the city in this form, as 64 hex digits, to tell whether two cities are the
+   * same.
+   */
+  public static String sha256Of(City city) {
+    return Hashing.sha256().hashBytes(bytesOf(city)).toString();
+  }
 
   /** The city in this form. */
   public static byte[] bytesOf(City city) {

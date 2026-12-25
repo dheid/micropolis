@@ -39,7 +39,7 @@ class ResultNotesTest {
 
     notes.heard(MicropolisMessage.POP_10K_REACHED, run, START + 30, 0);
 
-    assertThat(notes.result(run).weeksToPopulation())
+    assertThat(notes.result(run, "").weeksToPopulation())
         .containsExactly(
             entry(MicropolisMessage.POP_10K_REACHED, new ReplayedValue(30, /* aided= */ false)));
   }
@@ -50,7 +50,7 @@ class ResultNotesTest {
     RunState aided = run(RunStart.CHALLENGE, 0, RunAid.FUNDS_KEYWORD);
     notes.heard(MicropolisMessage.POP_50K_REACHED, aided, START + 60, 0);
 
-    assertThat(notes.result(aided).weeksToPopulation())
+    assertThat(notes.result(aided, "").weeksToPopulation())
         .containsExactly(
             entry(MicropolisMessage.POP_50K_REACHED, new ReplayedValue(30, /* aided= */ false)));
   }
@@ -61,7 +61,7 @@ class ResultNotesTest {
 
     notes.heard(MicropolisMessage.POP_10K_REACHED, run, START + 30, 0);
 
-    assertThat(notes.result(run).weeksToPopulation()).isEmpty();
+    assertThat(notes.result(run, "").weeksToPopulation()).isEmpty();
   }
 
   @Test
@@ -70,7 +70,7 @@ class ResultNotesTest {
 
     notes.heard(MicropolisMessage.SCENARIO_WON, run, START + 30, 4321);
 
-    assertThat(notes.result(run).scenarioWin())
+    assertThat(notes.result(run, "").scenarioWin())
         .isEqualTo(new ReplayedValue(4321, /* aided= */ true));
   }
 
@@ -80,6 +80,6 @@ class ResultNotesTest {
     RunState aided = run(RunStart.NEW_MAP, 2, RunAid.FUNDS_KEYWORD);
     notes.ranOn(aided);
 
-    assertThat(notes.result(aided).unaidedYears()).isEqualTo(1);
+    assertThat(notes.result(aided, "").unaidedYears()).isEqualTo(1);
   }
 }

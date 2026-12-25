@@ -51,7 +51,7 @@ public record CityOptions(
   }
 
   /** The options of a new city. */
-  static CityOptions initial() {
+  public static CityOptions initial() {
     return new CityOptions(
         /* autoBulldoze= */ true,
         /* autoBudget= */ false,
