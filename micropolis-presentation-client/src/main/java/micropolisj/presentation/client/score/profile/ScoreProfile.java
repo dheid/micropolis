@@ -15,7 +15,7 @@ import micropolisj.presentation.client.setting.PreferenceStore;
  * if they choose one, a country. The language of the system says nothing about the country.
  */
 @RequiredArgsConstructor
-public final class ScoreProfile {
+public final class ScoreProfile implements ShownProfile {
   private static final String NAME_KEY = "score.name";
   private static final String COUNTRY_KEY = "score.country";
   private static final Set<String> COUNTRIES = Set.of(Locale.getISOCountries());
@@ -24,6 +24,7 @@ public final class ScoreProfile {
   private final RandomGenerator random;
 
   /** The name of the player, rolled and stored when there is none yet that this game can show. */
+  @Override
   public ListedName name() {
     Optional<ListedName> stored = storedName();
     if (stored.isPresent()) {
@@ -39,6 +40,7 @@ public final class ScoreProfile {
   }
 
   /** The chosen country as its ISO 3166 code. */
+  @Override
   public Optional<String> country() {
     String stored = preferences.get(COUNTRY_KEY, "");
     return COUNTRIES.contains(stored) ? Optional.of(stored) : Optional.empty();

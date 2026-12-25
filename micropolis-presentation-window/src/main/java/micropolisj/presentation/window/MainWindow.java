@@ -136,6 +136,7 @@ import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.KeptSeenRuns;
+import micropolisj.presentation.client.score.keeping.RecordAtMark;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.KeptMoves;
@@ -356,7 +357,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new ScoreKeeper(
                 scores,
                 Clock.system(ZoneId.systemDefault()),
-                results,
+                new RecordAtMark(scores, recording::getRecord).andThen(results),
                 new BestCityWatch(
                     task -> scores.whenRead(task, EventQueue::invokeLater),
                     messages,

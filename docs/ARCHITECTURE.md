@@ -254,13 +254,14 @@ micropolisj
     │   ├── mod           ModFolderReader, ModManifestReader: a mod folder and its manifest as checked values (ModFolder, ModManifest) or a list of ModProblem
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── score         the highscores without network: what compares with what (ScoreBoard of a ScoreCategory), the results of the player (ScoreEntry, LocalScores), their file (ScoreFile, `scores.json`) and bytes as typed text with a check character (CheckedBase32)
-    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) and keeps the one list of the game and its file (KeptScores)
+    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) keeps the one list of the game and its file (KeptScores) and the record of each result at its mark (KeptRecords)
     │   ├── score.sector  holds the run being played against the best ones (BestCityWatch): the row of the evaluation and the line about five years that beat them
     │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
     │   ├── score.online  the files of the online lists and their signature (ListSignature, ListKeys, the records of a list and of a run's status)
     │   ├── score.profile what a player shows of themselves in the online lists: the name by lot, as words of the language (PublicName), and the country, both in the settings (ScoreProfile)
+    │   ├── score.publishing sends a result to the score server: what is sent or why not (ScoreParcel, NotSent), the deletion key kept before the request (Publisher) and HTTP with the signed status of a run (HttpScoreService)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
     │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys

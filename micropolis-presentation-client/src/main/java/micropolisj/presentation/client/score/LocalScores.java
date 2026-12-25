@@ -21,6 +21,9 @@ public final class LocalScores {
   /** How far the runs had come when their cities were last written. */
   @Getter private final SeenRuns seenRuns = new SeenRuns();
 
+  /** What the player published, kept even when its result leaves the list. */
+  @Getter private final Submissions submissions = new Submissions();
+
   /**
    * Takes up a result. A run is on a board once, with its better value, and a board keeps its best
    * hundred.
@@ -49,6 +52,7 @@ public final class LocalScores {
     byBoard.values().forEach(entries -> entries.forEach(copy::add));
     challenges.all().forEach(copy.challenges::keep);
     seenRuns.all().forEach(run -> copy.seenRuns.keep(run.runId(), run.years()));
+    submissions.all().forEach(copy.submissions::keep);
     return copy;
   }
 

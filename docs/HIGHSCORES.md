@@ -6,8 +6,9 @@ How results get from the game into a public list, which data that takes, and wha
 that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
 [check of a run](#the-check-of-a-run), the [building of the lists](#the-lists) and the part of the web space that takes
 runs and requests for removal and answers the requests of the checker
-([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet; publishing from
-the game, showing the lists, the courier and the jobs of the checker, the limits against floods and the switch
+([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet. The game can already
+[send a run](#what-the-game-keeps-and-sends); the dialog that publishes a result
+([#191](https://github.com/dheid/micropolis/issues/191)), showing the lists, the courier and the jobs of the checker, the limits against floods and the switch
 `state/closed` are still to come. The local highscores need none of it and work offline.
 
 ## Goals
@@ -286,6 +287,37 @@ argument and never logged. Make a pair with:
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out scores-key.pem
 openssl pkey -in scores-key.pem -pubout -out scores-key.pub.pem
 ```
+
+## What the game keeps and sends
+
+The client package `score.publishing` sends; nothing calls it before the dialog exists, and no call happens at the start
+of the game or by itself.
+
+**The record.** When a result enters a list, the game writes the record of the run as it stands to
+`scores/<run id>-<category>.moves` in its folder (`RecordAtMark`, `KeptRecords`), because the city goes on changing and
+only this file still gives the value of the entry. A run whose log was closed gets an empty
+`scores/<run id>-<category>.closed` instead. Results with aids get neither. Both files go when their entry leaves the
+list. At most 50 records are kept: the oldest one that was never sent goes first, then the oldest that the server has,
+then the oldest of which the answer is not known.
+
+**No parcel** is made, and the reason told (`NotSent`), for a city with mods (`MODS`; nothing marks a city with them
+yet), a result with aids, a run with a closed log, a result without a record (every result from before this was built),
+a game that is not a release (`x.y.z`), a record larger than 1 MiB, and if the deletion key cannot be written to disk.
+
+**Sending** (`Publisher`, `HttpScoreService`). Each publication gets a new random id and a new deletion key of 32 random
+bytes as 64 hex digits; the field `key` is the SHA-256 of that text. Both are written to `scores.json`
+([format](SAVE_FORMAT.md#highscore-file)) **before** the request leaves, so that a run that may be on the server can
+always be taken back. The publication is `UNCONFIRMED` until the server answers `204`, then `TAKEN`. Sending the same
+result again while it is unconfirmed uses the same id and key. They are forgotten only when the server refuses the first
+attempt. They stay when the entry is removed or pushed out of its list, because the run may still be on the server.
+
+`204` answers `TAKEN`, `400`, `403`, `405` and `413` answer `REFUSED`, no connection or no answer in 30 seconds
+`OFFLINE`, and everything else, redirects included, `TRY_LATER`. The status of a run is read from
+`lists/status/<id>.json` and shown only if its signature is right; no file there means that it is being checked.
+
+The address is `https://micropolis-scores.daniel-heid.de/`; the system property `micropolis.scoreServer` names another
+one, which must use HTTPS unless it is this computer. No redirect is followed, the user agent is always `Micropolis`,
+and the log holds neither keys nor names.
 
 ## Data
 
