@@ -5,7 +5,8 @@ checker fetches them ([#1593](https://github.com/dheid/micropolis/issues/1593)).
 what protects it is in [docs/HIGHSCORES.md](../docs/HIGHSCORES.md). It is PHP without libraries for ordinary web space
 and shares no file with the [report server](../report-server/README.md), so that a change of one cannot open the other.
 
-**It is not installed anywhere yet.** [Install it](#install-it) says how, and a script
+**It is installed since 2026-12-25 and [closed](#the-switch)** until the security review
+([#1605](https://github.com/dheid/micropolis/issues/1605)). [Install it](#install-it) says how, and a script
 [checks it from outside](#check-it-from-outside).
 
 ## What it needs
@@ -51,11 +52,18 @@ name of the server already leads to the web space, and its e-mail and other site
    document root alone the scripts cannot reach `src/`; with the whole web space, code put here could read the other
    sites. For the same reason, if the panel has the field `disable_functions`:
    `exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec,mail`.
+
+   A panel may offer only fixed values. Then take the one with the whole web space, because each script narrows it to its
+   folder first, but do not set up the [upload by GitHub Actions](#update-by-github-actions).
+
 7. Web statistics **off**.
+
 8. In the file manager, upload the ZIP into `micropolis-scores/`, the folder above `public/`, and extract it there. See
    that `public/.htaccess` and `public/.user.ini` are there (they may be hidden), then delete the ZIP.
+
 9. Run the [check](#check-it-from-outside) from your own computer, and repeat until it is green. PHP may need five minutes
-   to read a new `.user.ini`.
+   to read a new `.user.ini`, and a new certificate some minutes to be given out.
+
 10. Do the [checks by hand](#by-hand), and decide about [nginx](#nginx-and-the-lists).
 
 ## Check it from outside
@@ -132,7 +140,9 @@ Set it up once, after the [installation](#install-it):
    `deploy.sh` refuses an account whose folder holds anything but the score server. If the panel can refuse FTP without
    TLS, let it.
 2. Set `open_basedir` and `disable_functions` as in step 6 of the installation. Whoever has the login can put PHP there,
-   and these two settings keep it away from the other sites.
+   and these two settings keep it away from the other sites. **If the panel does not let you set both, stop here** and
+   [update by hand](#update-by-hand), or give the server a web space of its own: the login would open every site that
+   shares its system user.
 3. Create the environment `score-server`, which only `main` may use. Do this **before** the first push, or GitHub creates
    one without this rule:
 
