@@ -42,13 +42,8 @@ class OnlineDetailsTest {
   }
 
   @Test
-  void tellsCountryDayPlatformAndVersion() {
-    assertThat(markedAt(0).rows())
-        .contains(
-            new DetailRow("Country", "Germany"),
-            new DetailRow("Date", "Jan 4, 2027"),
-            new DetailRow("Played On", "Android"),
-            new DetailRow("Game Version", "3.12.0"));
+  void tellsCountryPlatformAndVersion() {
+    assertThat(markedAt(0).about()).containsExactly("Germany", "Android", "Version 3.12.0");
   }
 
   @Test
@@ -58,7 +53,7 @@ class OnlineDetailsTest {
 
   @Test
   void tellsTheCityOfTheOwnResult() {
-    assertThat(markedAt(1).rows()).startsWith(new DetailRow("City", "City 1"));
+    assertThat(markedAt(1).about()).containsExactly("City 1");
   }
 
   @Test

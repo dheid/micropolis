@@ -101,7 +101,8 @@ These need a change of the server or a second connection:
     https://micropolis-scores.daniel-heid.de/submit.php; done
   ```
 
-  Then send one from another connection (the computer on the network of a phone): it must answer `400`. If it answers
+  Then send one from another connection (the computer on the network of a phone, or a job in the cloud that runs once
+  and is deleted afterwards): it must answer `400`. If it answers
   `429` too, a proxy in front hides the addresses, all players share one limit, and the server must not be opened like
   this. From the first connection, `-H 'X-Forwarded-For: 203.0.113.7'` must not lift the limit. It ends after an hour.
 
@@ -393,7 +394,7 @@ The lists lie in `public/lists/`, which the web server reads (folders `0755`, fi
 [docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address). It runs
 [in the cloud](#the-checker-in-the-cloud) as two jobs of Google Cloud Run, or with the same image
 [on a computer](#set-it-up-on-a-computer) with Docker. **It is set up in the cloud since 2026-12-25** and starts
-every six hours, but the [very first publish](#set-it-up) and the check of the speed wait until the server opens.
+every six hours; the [very first publish](#set-it-up) and the check of the speed were made that day.
 
 |        Script        |                                         What it does                                          |
 |----------------------|-----------------------------------------------------------------------------------------------|
@@ -534,7 +535,7 @@ holds anything else: it takes the roles of the default account of Compute Engine
    [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) of 1 euro a month for Cloud Run of
    this project; `gcloud` cannot. Create the budget there too if the script says that it could not.
 7. **The very first publish**: submit a test run, then start the courier once by hand with the variable that allows to
-   start without entries. Never set it again, because publishing from nothing would empty all lists. Until this start,
+   start without entries. For the project in use this was done on 2026-12-25. Never set it again, because publishing from nothing would empty all lists. Until this start,
    the starts of the timer that find a run end with `there are no entries`, which does no harm.
 
    ```bash
@@ -545,7 +546,8 @@ holds anything else: it takes the roles of the default account of Compute Engine
    job with the network and the account of `replay`, a connection to the internet, reading the secret and listing
    `<project>-entries` must fail. Delete the test job.
 9. See that this processor is fast enough: publish the result of the largest city you have, start the courier by hand and
-   look at the log of the job `replay`. Its last line names the seconds of the whole start. The game refuses a run after
+   look at the log of the job `replay`. Its last line names the seconds of the whole start (done on
+   2026-12-25; do it again after a change of the processor or the limit). The game refuses a run after
    45 seconds (`TIMEOUT`), and an honest one should need less than 15. If not, raise `LIMIT` in `RecordCheck` and
    `MICROPOLIS_RUN_SECONDS` before the server opens, because the limit is part of each release of the game.
 

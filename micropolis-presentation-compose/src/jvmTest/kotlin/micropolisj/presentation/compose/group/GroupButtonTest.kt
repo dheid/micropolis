@@ -1,6 +1,7 @@
 package micropolisj.presentation.compose.group
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -21,23 +22,23 @@ class GroupButtonTest {
     Locale.setDefault(Locale.US)
   }
 
-  private fun openedFrom(players: AllPlayers) = runComposeUiTest {
-    showBothViews(players, onGroup = { opened++ })
+  @Test
+  fun opensTheGroupFromTheChoiceOfAGroup() = runComposeUiTest {
+    showBothViews(AllPlayers(), onGroup = { opened++ })
     onNodeWithText("All Players").performClick()
 
+    onNodeWithContentDescription("Group: Everybody").performClick()
     onNodeWithText("My Group…").performClick()
-  }
-
-  @Test
-  fun opensTheGroupFromTheLists() {
-    openedFrom(AllPlayers())
 
     assertThat(opened).isEqualTo(1)
   }
 
   @Test
-  fun opensTheGroupBeforeTheListsAreAllowed() {
-    openedFrom(AllPlayers(on = false))
+  fun opensTheGroupBeforeTheListsAreAllowed() = runComposeUiTest {
+    showBothViews(AllPlayers(on = false), onGroup = { opened++ })
+    onNodeWithText("All Players").performClick()
+
+    onNodeWithText("My Group…").performClick()
 
     assertThat(opened).isEqualTo(1)
   }

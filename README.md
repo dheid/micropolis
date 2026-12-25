@@ -198,9 +198,9 @@ can be switched off in the settings, under Comfort and Access.
 **Game → Highscores…** (Ctrl+Shift+0) shows your best results by category, game mode, difficulty and whether aids were
 used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city founded
 before the highscores existed, or by an earlier version of the game, enters no list. **How is this counted?** above the
-list explains the points, the categories and the aids. Beside the list the marked result shows its city at that time,
+list explains the points, the categories and the aids. Below the list the marked result shows its city at that time,
 the aids used and a chart of its points by year against the best of the list; **Remove From the List…** takes a result
-off after a question. Opening an older save of a city, one with fewer years than the city had when the game last saved
+off after a question (it is in the menu **More** once the result is published). Opening an older save of a city, one with fewer years than the city had when the game last saved
 it, counts as going back in time, an aid like time travel; restoring the last autosave after a crash does not.
 
 A result that is the first of its list or your new best opens a notice with the points or the time, how far that is from
@@ -214,7 +214,7 @@ the comparison disappears. At the end of every five years a line in the messages
 your other cities. Both count cities with the same start, mode, difficulty and use of aids, and **Compare With My Best
 City** in the settings switches them off.
 
-**Challenge a Friend**, beside the story of a result in the highscores, copies a short message with the result and a code;
+**Challenge a Friend**, below the story of a result in the highscores, copies a short message with the result and a code;
 send it to a friend yourself, the game sends nothing. **Enter a Challenge Code…** in the start window takes the code, or
 the whole message, and shows the same map with its difficulty, mode, category and the result to beat. While you play in
 the modern mode, the evaluation shows what is still missing to the target instead of the comparison with your best city

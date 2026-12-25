@@ -61,11 +61,10 @@ class CourseChartTest {
   }
 
   @Test
-  void spansTheYearsAndPointsOfBothLines() {
+  void spansTheYearsOfBothLines() {
     CourseChart chart = chart(best(), own(List.of(50, 400))).orElseThrow();
 
-    assertThat(List.of(chart.top(), chart.firstYear(), chart.lastYear()))
-        .containsExactly("900", "Year 1", "Year 3");
+    assertThat(List.of(chart.firstYear(), chart.lastYear())).containsExactly("Year 1", "Year 3");
   }
 
   @Test

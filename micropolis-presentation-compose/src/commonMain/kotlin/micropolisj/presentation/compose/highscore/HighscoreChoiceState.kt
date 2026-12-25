@@ -6,11 +6,11 @@ package micropolisj.presentation.compose.highscore
  * @property label the name of the choice
  * @property options the names of what can be chosen
  * @property chosen the index of the chosen option
- * @property inMenu whether the options are too many or too long to stand side by side
+ * @property more what else the menu of the choice offers, below its options, `null` for nothing
  */
 public class HighscoreChoiceState(
   public val label: String,
   public val options: List<String>,
   public val chosen: Int,
-  public val inMenu: Boolean,
+  public val more: String? = null,
 )

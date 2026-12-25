@@ -37,7 +37,9 @@ class PublishAnswerTest {
     model.publish();
 
     assertThat(model.view().status())
-        .isEqualTo("Sent. It is being checked, which usually takes up to a day.");
+        .isEqualTo(
+            "Sent. It is being checked, which usually takes up to a day. You find the state under"
+                + " “My Results”.");
   }
 
   @Test
@@ -69,6 +71,22 @@ class PublishAnswerTest {
     model.publish();
 
     assertThat(model.view().canPublish()).isFalse();
+  }
+
+  @Test
+  void isSettledOnceTheServerTookIt() {
+    model.publish();
+
+    assertThat(model.view().settled()).isTrue();
+  }
+
+  @Test
+  void isNotSettledWhileItCanBeSentAgain() {
+    sharing.getServer().setAnswer(ServerAnswer.OFFLINE);
+
+    model.publish();
+
+    assertThat(model.view().settled()).isFalse();
   }
 
   @Test

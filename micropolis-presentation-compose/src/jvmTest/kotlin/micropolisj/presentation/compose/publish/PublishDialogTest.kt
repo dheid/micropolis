@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -89,7 +90,7 @@ class PublishDialogTest {
   fun choosesACountryWithTheKeyboardAlone() = runComposeUiTest {
     val model = publishing(folder, server)
     setContent { PublishScreen(model, {}) {} }
-    onNodeWithText("Choose a Country").performScrollTo().performClick()
+    onNodeWithContentDescription("Country: Not Stated").performScrollTo().performClick()
 
     onNode(hasSetTextAction()).performTextInput("germ")
     onNode(hasSetTextAction()).performKeyInput { pressKey(Key.DirectionDown) }
@@ -102,7 +103,7 @@ class PublishDialogTest {
   fun choosesACountryWithAClick() = runComposeUiTest {
     val model = publishing(folder, server)
     setContent { PublishScreen(model, {}) {} }
-    onNodeWithText("Choose a Country").performScrollTo().performClick()
+    onNodeWithContentDescription("Country: Not Stated").performScrollTo().performClick()
     onNode(hasSetTextAction()).performTextInput("japan")
 
     onNodeWithText("Japan").performScrollTo().performClick()
@@ -129,7 +130,7 @@ class PublishDialogTest {
     val model = publishing(folder, server)
     setContent { PublishScreen(model, { opened.add(it) }) {} }
 
-    onNodeWithText("Privacy Policy", substring = true).performScrollTo().performClick()
+    onNodeWithText("Privacy Policy").performClick()
 
     assertThat(opened).containsExactly("https://micropolis.daniel-heid.de/privacy/")
   }

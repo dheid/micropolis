@@ -55,7 +55,7 @@ class AllPlayersTest {
 
     showAllPlayers(players)
 
-    onNodeWithText("Nothing else about you is sent", substring = true).assertIsDisplayed()
+    onNodeWithText("nothing else about you", substring = true).assertIsDisplayed()
   }
 
   @Test

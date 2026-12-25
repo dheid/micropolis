@@ -1,7 +1,8 @@
 package micropolisj.presentation.compose.highscore
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import micropolisj.presentation.client.score.ScoreEntry
 import micropolisj.presentation.client.score.comparing.HighscoreTab
 import micropolisj.presentation.client.score.comparing.HighscoreViews
 import micropolisj.presentation.client.score.comparing.OnlineModel
+import micropolisj.presentation.client.score.comparing.OnlineView
 import micropolisj.presentation.client.score.listing.ConfirmedWithdrawal
 import micropolisj.presentation.client.score.listing.CourseChart
 import micropolisj.presentation.client.score.listing.HighscoreModel
@@ -24,23 +26,23 @@ import micropolisj.presentation.client.score.listing.HighscoreRules
 import micropolisj.presentation.client.score.listing.HighscoreView
 import micropolisj.presentation.client.score.listing.ResultDetails
 import micropolisj.presentation.client.score.listing.ResultRemoval
-import micropolisj.presentation.client.score.listing.ScoreFilter
 import micropolisj.presentation.compose.askThemed
 import micropolisj.presentation.compose.choice.SegmentedChoice
+import micropolisj.presentation.compose.dialog.CompactDialog
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.dialog.Fact
+import micropolisj.presentation.compose.dialog.SecondaryButton
+import micropolisj.presentation.compose.focus.focusRingRoom
 import micropolisj.presentation.compose.group.askGroup
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.report.copyText
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// room for the four columns with a long city name
-private val DIALOG_WIDTH = 640.dp
-
-// and for the story of the marked result beside them
-private val WIDE_DIALOG_WIDTH = 1040.dp
+// room for the columns with a long city name, and for the chart beside the facts of a result
+private val DIALOG_WIDTH = 720.dp
 
 /**
  * Shows the highscores of [model] in a dialog of [host], in the colors of [theme] at the interface
@@ -95,22 +97,63 @@ internal fun HighscoreScreen(
   val views = remember(model, online) { HighscoreViews(model, online) }
   DisposableEffect(views) { onDispose { views.close() } }
   var shown by remember(views) { mutableStateOf(views.shown) }
-  val everyone = shown == HighscoreTab.EVERYONE
-  DialogButtons(
-    DialogAction(guiText("highscore.close"), onClick = onClose),
-    width = if (everyone || state.details != null) WIDE_DIALOG_WIDTH else DIALOG_WIDTH,
-  ) {
-    if (online != null) {
-      ViewSwitch(shown) {
-        views.show(it)
-        shown = views.shown
+  // "Show Online Lists" is gone once it was pressed, so the keyboard goes on with the lists
+  var allowed by remember(views) { mutableStateOf(false) }
+  val lists = online?.let { onlineView(it) }
+  val everyone = lists != null && shown == HighscoreTab.EVERYONE
+  val invited = everyone && !lists.on()
+  CompactDialog {
+    DialogButtons(
+      DialogAction(guiText("highscore.close"), onClick = onClose),
+      verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+      footerStart =
+        if (invited) {
+          {
+            Invitation(group) {
+              allowed = true
+              online.switchOn()
+            }
+          }
+        } else null,
+      width = DIALOG_WIDTH,
+    ) {
+      HighscoreHeader(rulesState()) {
+        if (online != null) {
+          ViewSwitch(shown) {
+            views.show(it)
+            shown = views.shown
+            // the focus stays with the switch
+            allowed = false
+          }
+        }
+      }
+      if (everyone) {
+        AllPlayersView(online, lists, allowed, group)
+      } else {
+        MyResults(model, view, state, removal, copy, publish, withdrawal)
       }
     }
-    if (everyone && online != null) {
-      AllPlayersView(online, group)
-    } else {
-      MyResults(model, view, state, removal, copy, publish, withdrawal)
+  }
+}
+
+@Composable
+private fun onlineView(model: OnlineModel): OnlineView {
+  val view by
+    rememberModelState(model, OnlineModel::view) { listed, changed ->
+      val leave = listed.subscribe { changed() }
+      val detach = { leave.run() }
+      detach
     }
+  return view
+}
+
+/** What can be done before the online lists are loaded: a group works without them too. */
+@Composable
+private fun Invitation(onGroup: () -> Unit, onShow: () -> Unit) {
+  // the buttons, not their rings, stand at the margin
+  Row(Modifier.offset(x = -focusRingRoom())) {
+    SecondaryButton(DialogAction(guiText("highscore.group.button"), onGroup))
+    SecondaryButton(DialogAction(guiText("highscore.online.show"), onShow))
   }
 }
 
@@ -118,16 +161,23 @@ internal fun HighscoreScreen(
 @Composable
 private fun ViewSwitch(shown: HighscoreTab, onChoose: (HighscoreTab) -> Unit) {
   val names = HighscoreTab.entries.associateWith { guiText("highscore.view." + it.name) }
-  Box(Modifier.padding(bottom = MicropolisTheme.spacing.m)) {
-    SegmentedChoice(
-      HighscoreTab.entries,
-      shown,
-      { names.getValue(it) },
-      guiText("highscore.view.label"),
-      onChoose = onChoose,
-    )
-  }
+  SegmentedChoice(
+    HighscoreTab.entries,
+    shown,
+    { names.getValue(it) },
+    guiText("highscore.view.label"),
+    onChoose = onChoose,
+  )
 }
+
+@Composable
+private fun rulesState() =
+  HighscoreRulesState(
+    guiText("highscore.rules.link"),
+    guiText("highscore.rules.expanded"),
+    guiText("highscore.rules.collapsed"),
+    HighscoreRules.sentences(),
+  )
 
 @Composable
 private fun MyResults(
@@ -163,15 +213,16 @@ private fun MyResults(
 @Composable
 private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): HighscoreState {
   val aids = guiText("highscore.filter.aids")
+  val separator = guiText("highscore.rules.separator")
   val remove = guiText("highscore.remove")
   val challenge = guiText("highscore.challenge.button")
   val copied = guiText("highscore.challenge.copied")
   val publishButton = guiText("highscore.publish.button")
   val published =
     HighscorePublishedState(
+      guiText("highscore.more"),
       guiText("highscore.unpublish.button"),
       guiText("highscore.unpublish.key"),
-      guiText("highscore.unpublish.key.hint"),
       guiText("highscore.unpublish.key.copied"),
     )
   return HighscoreState(
@@ -182,15 +233,9 @@ private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): Highscore
       guiText("highscore.column.city"),
       guiText("highscore.column.date"),
       guiText("highscore.this_city"),
+      guiText("highscore.column.online"),
     ),
-    view.choices().map {
-      HighscoreChoiceState(
-        it.label(),
-        it.options(),
-        it.chosen(),
-        inMenu = it.filter() == ScoreFilter.CATEGORY,
-      )
-    },
+    view.choices().map { HighscoreChoiceState(it.label(), it.options(), it.chosen()) },
     view.rows().map {
       HighscoreRowState(
         it.rank(),
@@ -203,7 +248,6 @@ private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): Highscore
       )
     },
     view.selected(),
-    view.standing(),
     if (!view.reading() && view.rows().isEmpty()) guiText("highscore.empty") else null,
     view.note().orElse(null),
     view
@@ -213,7 +257,8 @@ private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): Highscore
         val online = view.online().orElse(null)
         detailsState(
           details,
-          aids,
+          view.standing(),
+          Fact(aids, details.aids().joinToString(separator)),
           remove,
           passedOn.orElse(null),
           online?.sentence().orEmpty(),
@@ -224,18 +269,13 @@ private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): Highscore
       }
       .orElse(null),
     view.questionsAnswered(),
-    HighscoreRulesState(
-      guiText("highscore.rules.link"),
-      guiText("highscore.rules.expanded"),
-      guiText("highscore.rules.collapsed"),
-      HighscoreRules.sentences(),
-    ),
   )
 }
 
 private fun detailsState(
   details: ResultDetails,
-  aids: String,
+  standing: List<String>,
+  aids: Fact,
   remove: String,
   challenge: HighscoreChallengeState?,
   online: String,
@@ -245,9 +285,9 @@ private fun detailsState(
 ) =
   HighscoreDetailsState(
     details.city(),
-    details.rows().map { HighscoreDetailState(it.label(), it.value()) },
-    aids,
-    details.aids(),
+    standing + listOf(details.version()).filter { it.isNotEmpty() },
+    details.rows().map { Fact(it.label(), it.value()) },
+    aids.takeIf { it.value.isNotEmpty() },
     details.chart().map { chartState(it) }.orElse(null),
     remove,
     challenge,
@@ -262,9 +302,7 @@ private fun chartState(chart: CourseChart) =
     chart.title(),
     chart.own(),
     chart.best(),
-    chart.ownName(),
     chart.bestName(),
-    chart.top(),
     chart.firstYear(),
     chart.lastYear(),
     chart.sentences(),

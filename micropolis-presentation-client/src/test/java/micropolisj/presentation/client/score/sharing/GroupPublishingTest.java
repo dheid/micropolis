@@ -32,7 +32,7 @@ class GroupPublishingTest {
   }
 
   private static Stream<String> alsoSent(PublishModel model) {
-    return model.view().alsoSent().stream().map(row -> row.label() + ": " + row.value());
+    return model.view().alsoSent().stream().map(AlsoSent::sentence);
   }
 
   @Test
@@ -41,13 +41,12 @@ class GroupPublishingTest {
 
     assertThat(alsoSent(publishing()))
         .contains(
-            "Your Group: Only the fingerprint of its code. The result also appears in the list of"
-                + " your group.");
+            "The fingerprint of the code of your group. The result also appears in its list.");
   }
 
   @Test
   void saysNothingOfAGroupToOthers() {
-    assertThat(alsoSent(publishing())).noneMatch(row -> row.startsWith("Your Group"));
+    assertThat(alsoSent(publishing())).noneMatch(row -> row.contains("group"));
   }
 
   @Test
