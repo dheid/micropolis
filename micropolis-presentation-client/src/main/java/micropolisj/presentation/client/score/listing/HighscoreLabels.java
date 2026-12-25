@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.score.ScoreBoard;
+import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /** The names of the choices and of their options. */
@@ -21,6 +22,10 @@ public final class HighscoreLabels {
     }
     List<String> names = options.stream().map(option -> name(filter, option)).toList();
     return new HighscoreChoice(filter, label(filter), names, index);
+  }
+
+  static String cityName(ScoreEntry entry) {
+    return entry.cityName().isEmpty() ? text("highscore.unnamed") : entry.cityName();
   }
 
   static String text(String key, Object... arguments) {

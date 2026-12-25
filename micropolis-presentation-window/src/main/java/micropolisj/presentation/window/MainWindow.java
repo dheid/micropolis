@@ -743,7 +743,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     getSimulation()
         .pausedUntil(() ->
             HighscoreWindow.show(
-                application.getDialogs(), preferences.currentTheme(), interfaceZoom, model));
+                application.getDialogs(),
+                preferences.currentTheme(),
+                interfaceZoom,
+                model,
+                promptDialog,
+                scores));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */

@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.score.keeping.KeptScores;
@@ -51,7 +52,13 @@ class HighscoreWindowTest {
   void opensItsDialog() {
     DialogHost dialogs = new DialogHost();
 
-    HighscoreWindow.show(dialogs, InterfaceTheme.LIGHT, 1f, modelWithUnreadList());
+    HighscoreWindow.show(
+        dialogs,
+        InterfaceTheme.LIGHT,
+        1f,
+        modelWithUnreadList(),
+        spec -> CompletableFuture.completedStage(0),
+        new KeptScores(folder, Clock.systemUTC(), writer::add));
 
     assertThat(dialogs.dialogs()).hasSize(1);
   }

@@ -10,6 +10,8 @@ package micropolisj.presentation.compose.highscore
  * @property standing the sentences about the marked row
  * @property empty how a result gets into the list, while it has none
  * @property note why the city being played enters no list, if it does not
+ * @property details the story of the marked row, while there is one
+ * @property removalsAnswered how often the question whether to remove a result was answered
  */
 public class HighscoreState(
   public val texts: HighscoreTexts,
@@ -19,4 +21,6 @@ public class HighscoreState(
   public val standing: List<String>,
   public val empty: String?,
   public val note: String?,
+  public val details: HighscoreDetailsState?,
+  public val removalsAnswered: Int,
 )

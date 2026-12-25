@@ -36,7 +36,7 @@ class HighscoreKeyboardTest {
         result(tenYears, 2, 700),
         result(board(ScoreCategory.RACE_TO_10_000), 3, 90, "Racetown"),
       )
-    HighscoreScreen(model) { closed.add("close") }
+    HighscoreScreen(model, KEEPS) { closed.add("close") }
   }
 
   // the focus of an open menu lies above that of the button that opened it
@@ -77,7 +77,7 @@ class HighscoreKeyboardTest {
     press(Key.DirectionDown)
     press(Key.Enter)
 
-    onNodeWithText("Racetown", useUnmergedTree = true).assertIsDisplayed()
+    onNodeWithContentDescription("Racetown", substring = true).assertIsDisplayed()
   }
 
   @Test

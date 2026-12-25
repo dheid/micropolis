@@ -1,0 +1,20 @@
+package micropolisj.presentation.compose.highscore
+
+/**
+ * The story of the marked result.
+ *
+ * @property city the name of the city
+ * @property rows what is known, label and value, in a fixed order
+ * @property aidsHeading the name of the list of aids
+ * @property aids the aids in words
+ * @property chart the course of the points, if the result has one
+ * @property remove the label of the button that removes the result
+ */
+public class HighscoreDetailsState(
+  public val city: String,
+  public val rows: List<HighscoreDetailState>,
+  public val aidsHeading: String,
+  public val aids: List<String>,
+  public val chart: HighscoreChartState?,
+  public val remove: String,
+)

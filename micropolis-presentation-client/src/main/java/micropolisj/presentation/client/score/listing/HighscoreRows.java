@@ -22,18 +22,13 @@ final class HighscoreRows {
 
   static List<HighscoreRow> rows(
       List<ScoreEntry> entries, ScoreCategory category, Optional<RunState> run) {
-    Locale locale = LocalizedNumbers.gameLocale();
-    DateTimeFormatter days =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-            .withLocale(locale)
-            .withDecimalStyle(DecimalStyle.of(locale));
+    DateTimeFormatter days = days();
     List<HighscoreRow> rows = new ArrayList<>(entries.size());
     List<Integer> values = values(entries);
     for (ScoreEntry entry : entries) {
       String rank = LocalizedNumbers.number(values.indexOf(entry.value()) + 1L);
       String value = StandingTexts.value(entry.value(), category);
-      String city =
-          entry.cityName().isEmpty() ? HighscoreLabels.text("highscore.unnamed") : entry.cityName();
+      String city = HighscoreLabels.cityName(entry);
       String date = days.format(entry.day());
       boolean thisCity = run.map(state -> state.id() == entry.runId()).orElse(false);
       String key = thisCity ? "highscore.row_this_city" : "highscore.row";
@@ -47,6 +42,14 @@ final class HighscoreRows {
               HighscoreLabels.text(key, rank, value, city, date)));
     }
     return rows;
+  }
+
+  /** How the list and the details write a day. */
+  static DateTimeFormatter days() {
+    Locale locale = LocalizedNumbers.gameLocale();
+    return DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        .withLocale(locale)
+        .withDecimalStyle(DecimalStyle.of(locale));
   }
 
   static List<String> standing(List<ScoreEntry> entries, int row, ScoreCategory category) {

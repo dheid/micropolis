@@ -8,6 +8,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import micropolisj.presentation.client.score.LocalScores;
+import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.ScoreFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +65,12 @@ public final class KeptScores {
   public void save() {
     LocalScores snapshot = list().copy();
     writer.execute(() -> write(snapshot));
+  }
+
+  /** Forgets the result and writes the list, later. */
+  public void remove(ScoreEntry entry) {
+    list().remove(entry);
+    save();
   }
 
   /** Waits until everything given to the writer is done, before the game ends. */

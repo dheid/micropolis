@@ -5,6 +5,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CopyOnWriteArrayList;
 import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.ScoreBoard;
@@ -30,6 +32,8 @@ public final class HighscoreModel {
   private @Nullable ScoreBoard board;
 
   private int selected;
+
+  private int removalsAnswered;
 
   /** A window that opens on the board of the city being played. */
   public HighscoreModel(RunningCity city) {
@@ -76,7 +80,16 @@ public final class HighscoreModel {
             ? Optional.empty()
             : Optional.of(HighscoreLabels.text("highscore.no_run"));
     if (scores == null || board == null) {
-      return new HighscoreView(scores == null, List.of(), "", List.of(), 0, List.of(), note);
+      return new HighscoreView(
+          scores == null,
+          List.of(),
+          "",
+          List.of(),
+          0,
+          List.of(),
+          note,
+          Optional.empty(),
+          removalsAnswered);
     }
     List<ScoreBoard> boards = scores.boards();
     ScoreBoard shown = board;
@@ -93,7 +106,39 @@ public final class HighscoreModel {
         HighscoreRows.rows(entries, shown.category(), city.run()),
         selected,
         HighscoreRows.standing(entries, selected, shown.category()),
-        note);
+        note,
+        Optional.of(ResultStory.told(entries, selected)),
+        removalsAnswered);
+  }
+
+  /** Removes the marked result, if the removal is wanted. */
+  public CompletionStage<@Nullable Void> removeMarked(ResultRemoval removal) {
+    if (scores == null || board == null) {
+      return CompletableFuture.completedStage(null);
+    }
+    ScoreEntry marked = scores.entries(board).get(selected);
+    return removal
+        .remove(marked)
+        .<@Nullable Void>thenApply(removed -> {
+          answered(marked, removed);
+          return null;
+        });
+  }
+
+  /** Stays on the board of the removed result while it has others, else opens another one. */
+  private void answered(ScoreEntry entry, boolean removed) {
+    removalsAnswered++;
+    LocalScores list = checkNotNull(scores);
+    if (removed) {
+      list.remove(entry);
+      int left = list.entries(entry.board()).size();
+      if (left == 0) {
+        open(OpeningBoard.pick(list, city, Optional.empty()).orElse(null));
+        return;
+      }
+      selected = Math.min(selected, left - 1);
+    }
+    listeners.forEach(Runnable::run);
   }
 
   /** Shows the board with the row of the city being played marked, or else its first. */

@@ -41,7 +41,9 @@ final class FakeRunCity implements CityEventSource {
   @Getter(AccessLevel.PACKAGE)
   private final List<EnteredResult> entered = new ArrayList<>();
 
+  @Getter(AccessLevel.PACKAGE)
   private final KeptScores scores;
+
   private final ScoreKeeper keeper;
   private final List<CityListener> listeners = new ArrayList<>();
   private @Nullable RunState run;

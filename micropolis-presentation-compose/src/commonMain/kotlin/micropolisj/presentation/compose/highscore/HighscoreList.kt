@@ -46,6 +46,7 @@ internal fun HighscoreList(
   texts: HighscoreTexts,
   rows: List<HighscoreRowState>,
   selected: Int,
+  removalsAnswered: Int,
   onSelect: (Int) -> Unit,
 ) {
   val columns = highscoreColumns(texts, rows)
@@ -54,6 +55,10 @@ internal fun HighscoreList(
   LaunchedEffect(selected) {
     if (movedByKey) requesters.getOrNull(selected)?.requestFocus()
     movedByKey = false
+  }
+  // the focus returns to the list after the question whether to remove a result
+  LaunchedEffect(removalsAnswered) {
+    if (removalsAnswered > 0) requesters.getOrNull(selected)?.requestFocus()
   }
   val select = clickingWith(onSelect)
   Column(Modifier.fillMaxWidth()) {

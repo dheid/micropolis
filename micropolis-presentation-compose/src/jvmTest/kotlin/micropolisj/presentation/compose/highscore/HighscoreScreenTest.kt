@@ -29,7 +29,9 @@ class HighscoreScreenTest {
     Locale.setDefault(Locale.US)
   }
 
-  private fun ComposeUiTest.show(model: HighscoreModel) = setContent { HighscoreScreen(model) {} }
+  private fun ComposeUiTest.show(model: HighscoreModel) = setContent {
+    HighscoreScreen(model, KEEPS) {}
+  }
 
   private fun twoBoards() =
     highscores(result(tenYears, OWN_RUN, 700), result(race, 2, 90, "Racetown"))
@@ -56,7 +58,7 @@ class HighscoreScreenTest {
     onNodeWithContentDescription("Category: After 10 Years").performClick()
     onNodeWithText("Race to 10,000 Residents").performClick()
 
-    onNodeWithText("Racetown", useUnmergedTree = true).assertIsDisplayed()
+    onNodeWithContentDescription("Racetown", substring = true).assertIsDisplayed()
   }
 
   @Test

@@ -16,7 +16,8 @@ class HighscoreFitsTest {
   @Test
   fun keepsItsButtonInView() = runComposeUiTest {
     val host = DialogHost()
-    showHighscores(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, highscores(*manyResults()))
+    val model = highscores(*manyResults())
+    showHighscores(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, model, KEEPS)
 
     showOnASmallScreen(host)
 
