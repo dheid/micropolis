@@ -15,6 +15,7 @@ import lombok.With;
 import micropolisj.gameplay.economy.LoanBalance;
 import micropolisj.gameplay.economy.TaxYear;
 import micropolisj.gameplay.goal.GoalProgress;
+import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.scenario.ScenarioProgress;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
@@ -31,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * @param scenario the scenario being played, {@code null} for an ordinary city
  * @param chronicle the important moments of the city, {@code null} for a file that keeps none
  * @param goals the goals the player chose, empty for a file that keeps none
+ * @param run the run of the city, {@code null} for a city without one
  */
 @With
 public record CityRecord(
@@ -65,6 +67,7 @@ public record CityRecord(
     Set<CityRule> rules,
     LoanBalance loan,
     List<GoalProgress> goals,
+    @Nullable RunState run,
     ClassicHeader fileHeader) {
 
   public CityRecord {

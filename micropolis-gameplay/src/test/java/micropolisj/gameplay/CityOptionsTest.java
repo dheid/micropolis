@@ -84,6 +84,7 @@ class CityOptionsTest {
             Set.of(),
             LoanBalance.NONE,
             /* goals= */ List.of(),
+            /* run= */ null,
             ClassicHeader.NONE);
 
     assertThat(options.withNoDisasters(true).restoredFrom(file))

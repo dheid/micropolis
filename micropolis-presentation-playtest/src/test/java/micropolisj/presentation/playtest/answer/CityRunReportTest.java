@@ -52,6 +52,6 @@ class CityRunReportTest {
   }
 
   private static RunState run(List<RunYear> years, Set<RunAid> aids) {
-    return new RunState(1, RunStart.NEW_MAP, 5, 0, 0, GameMode.CLASSIC, Set.of(), years, aids);
+    return new RunState(1, RunStart.NEW_MAP, 5, 0, 0, GameMode.CLASSIC, Set.of(), years, aids, 0);
   }
 }

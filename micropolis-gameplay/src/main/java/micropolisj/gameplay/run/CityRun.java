@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.random.RandomGenerator;
+import lombok.Setter;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Tuning;
@@ -20,7 +21,11 @@ public final class CityRun implements AidWatch {
 
   private final RandomGenerator random;
 
-  private @Nullable RunState state;
+  /**
+   * The run of a loaded city file takes the place of the one before, {@code null} for a file that
+   * keeps none.
+   */
+  @Setter private @Nullable RunState state;
 
   /** Creates the run of a city that takes its chance from the given generator. */
   public CityRun(RandomGenerator random) {
@@ -66,15 +71,19 @@ public final class CityRun implements AidWatch {
   }
 
   /**
-   * Notes that the city was brought back to an earlier moment: the run keeps its aids and drops the
-   * years that had not been closed by then.
+   * Notes that the city was brought back to another moment. The run of the moment describes the
+   * restored city, so its start and years count; a moment without one, from an earlier game, leaves
+   * the played run. Either way the run keeps the aids of the one played until then and holds no
+   * year that had not been closed. A city that played without a run gets none, because nobody noted
+   * the aids it used since it lost it.
    *
+   * @param moment the run that the moment keeps, {@code null} if it keeps none
    * @param closedWeek the last week whose evaluation had happened at that moment
    */
-  public void wentBack(int closedWeek) {
+  public void wentBack(@Nullable RunState moment, int closedWeek) {
     if (state != null) {
-      state = state.until(closedWeek);
-      note(RunAid.WENT_BACK);
+      RunState brought = moment == null ? state : moment.withAidsOf(state);
+      state = brought.until(closedWeek).withAid(RunAid.WENT_BACK);
     }
   }
 

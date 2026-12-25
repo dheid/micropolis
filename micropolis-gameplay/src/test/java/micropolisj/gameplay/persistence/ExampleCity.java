@@ -43,6 +43,7 @@ final class ExampleCity {
           Set.of(),
           LoanBalance.NONE,
           /* goals= */ List.of(),
+          /* run= */ null,
           ClassicHeader.NONE);
 
   /**

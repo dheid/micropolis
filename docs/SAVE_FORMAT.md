@@ -233,6 +233,40 @@ classic mode; every other city keeps the bytes it always had. A file without the
 rejects a section that breaks off, drops goals it does not know and goals listed again, sets negative values to 0 and
 limits too large ones. It ignores a section of a newer version. Releases before the section skip it.
 
+### `RUNS`: the run of a city
+
+A city that the player founded, or a started scenario, has a run, which the highscores count
+([HIGHSCORES.md](HIGHSCORES.md)). The section keeps it, so that a run may take many evenings. It holds:
+
+|   Value    |  Size  |                                            Content                                             |
+|------------|--------|------------------------------------------------------------------------------------------------|
+| Version    | 32 bit | The version of this layout, 1                                                                  |
+| Id         | 64 bit | Tells two runs apart                                                                           |
+| Start      | 32 bit | The number of the start (`RunStart.getNumber()`): 0 new map, 1 scenario, 2 weekly, 3 challenge |
+| Seed       | 64 bit | The seed the city started with                                                                 |
+| Start week | 32 bit | The city time at the start                                                                     |
+| Level      | 32 bit | The difficulty at the start, 0 to 2                                                            |
+| Mode       | 32 bit | The code of the mode at the start, as in `MODE`                                                |
+| Rules      | 64 bit | The rules that were on at the start, with the bits of `MODE`                                   |
+| Aids       | 64 bit | Bit *n* set when the run used the aid with number *n* (`RunAid.getNumber()`)                   |
+| Years      | 32 bit | The number of years that follow                                                                |
+| Per year   | 2 × 32 | The population and the rating of the yearly evaluation, the oldest year first                  |
+
+The aids are 0 `FUNDS_KEYWORD`, 1 `WENT_BACK`, 2 `EASIER_LEVEL`, 3 `CHANGED_RULES` and 4 `MODS`. The writer writes the
+section only for a city with a run, before `CHRN`; every other city keeps the bytes it always had. A file without the
+section loads without a run. The loader keeps the bits of aids it does not know and writes them again, and such a run
+counts as one with aids. It drops rules it does not know, sets a negative start week, population or rating and a
+negative number of years to 0, limits the level to 2 and the rating to 1,000, keeps the first 100 years and ignores
+what follows the years. It drops the run if the start or the mode is unknown or a newer game wrote it in another layout,
+and rejects a section that is shorter than what it says it holds. Releases before the section skip it, so a city saved
+by one has no run any more. The file proves nothing, because anyone can edit it; a published score is checked by
+playing its moves again.
+
+A checkpoint keeps the run among the values of the city. Bringing the played city back to a moment takes the start and
+the years of the moment, or those of the played run if the moment keeps none, and drops years that had not been closed
+by then. The aids of the run played until then stay, and going back is added to them. A city that plays without a run
+gets none from a moment.
+
 ### `SCEN`: the running scenario
 
 A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster

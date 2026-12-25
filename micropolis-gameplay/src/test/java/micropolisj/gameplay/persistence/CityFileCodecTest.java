@@ -50,6 +50,7 @@ class CityFileCodecTest {
           Set.of(),
           LoanBalance.NONE,
           /* goals= */ List.of(),
+          /* run= */ null,
           ClassicHeader.NONE);
 
   private static DataInputStream input(ByteArrayOutputStream bytes) {

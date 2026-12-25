@@ -11,6 +11,9 @@ import static com.google.common.base.Preconditions.checkArgument;
  */
 public record RunYear(int population, int rating) {
 
+  /** The best rating of the yearly evaluation. */
+  public static final int MAX_RATING = RunPoints.MAX_RATING;
+
   /** Refuses numbers that no evaluation gives. */
   public RunYear {
     checkArgument(population >= 0, "negative population: %s", population);

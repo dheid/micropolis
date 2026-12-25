@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.Stream;
 import micropolisj.gameplay.goal.CityGoal;
+import micropolisj.gameplay.run.RunStates;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,6 +53,13 @@ class LoadFuzzTest {
     byte[] negativeLoan = withSection(city, 8, -5, -7);
     town.getSettings().getGoals().choose(CityGoal.RECOVERY);
     byte[] withGoal = town.getStorage().toBytes();
+    town.getRun().begin(RunStates.fresh());
+    TownFixture.tick(town, 1000);
+    byte[] withRun = town.getStorage().toBytes();
+    byte[] truncatedRun = withSection(city, 4, "RUNS", 1);
+    // version 1 and a number of years that the section does not hold
+    byte[] hostileRun =
+        withSection(city, 56, "RUNS", 1, 0, 1, 0, 0, 5, -1, 9, 1, -1, -1, -1, -1, 1_000_000);
     byte[] truncatedGoal = withSection(city, 12, "GOAL", 1, 2, 3);
     byte[] unknownGoals = withSection(city, 44, "GOAL", 1, 99, -1, 7, -1, 7, 5, -9, 0, -9, 1);
     byte[] truncatedTraffic = withSection(city, 100, "TRAF", 1, 2, 3);
@@ -78,6 +86,9 @@ class LoadFuzzTest {
             withGoal,
             truncatedGoal,
             unknownGoals,
+            withRun,
+            truncatedRun,
+            hostileRun,
             truncatedTraffic,
             withExtendedTiles,
             truncatedExtendedTiles,

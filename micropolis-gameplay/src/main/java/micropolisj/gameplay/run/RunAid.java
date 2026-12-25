@@ -1,5 +1,6 @@
 package micropolisj.gameplay.run;
 
+import java.util.Set;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -27,4 +28,14 @@ public enum RunAid {
 
   /** The number that files keep; never renumber an aid or use the number of a removed one. */
   @Getter private final int number;
+
+  /** The bit of the aid in a file, the one its number names. */
+  public long bit() {
+    return 1L << number;
+  }
+
+  /** The bits of all these aids. */
+  public static long bitsOf(Set<RunAid> aids) {
+    return aids.stream().mapToLong(RunAid::bit).reduce(0, (bits, bit) -> bits | bit);
+  }
 }

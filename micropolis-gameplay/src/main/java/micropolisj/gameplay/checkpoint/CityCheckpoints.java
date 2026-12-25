@@ -128,7 +128,7 @@ public final class CityCheckpoints {
 
   /**
    * Replaces the city with the one of the checkpoint and tells the listeners. A run notes that the
-   * city went back.
+   * city went back and keeps its aids.
    */
   public void restore(CityCheckpoint checkpoint) {
     CityRecord values = checkpoint.values();
@@ -138,7 +138,7 @@ public final class CityCheckpoints {
     states.forEach(state -> state.sync(cursor));
     checkArgument(cursor.isAtEnd(), "the checkpoint holds more than the city");
     seedableRandom().setSeed(checkpoint.randomSeed());
-    parts.getRun().wentBack(parts.getClock().getLastCollectedWeek());
+    parts.getRun().wentBack(values.run(), parts.getClock().getLastCollectedWeek());
 
     parts.getMapEvents().wholeMapChanged();
     parts.getMapEvents().overlaysChanged();

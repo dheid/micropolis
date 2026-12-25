@@ -51,7 +51,8 @@ final class ModeSection {
     return city.withMode(mode).withRules(ofBits(bits));
   }
 
-  private static long toBits(Set<CityRule> rules) {
+  /** One bit for each of the rules, which the run of a city keeps in the same way. */
+  static long toBits(Set<CityRule> rules) {
     long bits = 0;
     for (CityRule rule : rules) {
       bits |= 1L << rule.getBit();
@@ -60,7 +61,7 @@ final class ModeSection {
   }
 
   /** The known rules of the bits of a city file; the others are dropped. */
-  private static Set<CityRule> ofBits(long bits) {
+  static Set<CityRule> ofBits(long bits) {
     Set<CityRule> rules = EnumSet.allOf(CityRule.class);
     rules.removeIf(rule -> (bits & 1L << rule.getBit()) == 0);
     return rules;
