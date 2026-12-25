@@ -27,10 +27,24 @@ public final class Submissions {
   public Optional<Submission> unconfirmed(ScoreEntry entry) {
     return byId.values().stream()
         .filter(submission -> submission.state() == SubmissionState.UNCONFIRMED)
-        .filter(submission -> submission.runId() == entry.runId())
-        .filter(submission -> submission.board().equals(entry.board()))
-        .filter(submission -> submission.value() == entry.value())
+        .filter(submission -> isOf(submission, entry))
         .findFirst();
+  }
+
+  /** The publication with that id. */
+  public Optional<Submission> find(String id) {
+    return Optional.ofNullable(byId.get(id));
+  }
+
+  /** The publications of the result, the oldest first. */
+  public List<Submission> allOf(ScoreEntry entry) {
+    return byId.values().stream().filter(submission -> isOf(submission, entry)).toList();
+  }
+
+  private static boolean isOf(Submission submission, ScoreEntry entry) {
+    return submission.runId() == entry.runId()
+        && submission.board().equals(entry.board())
+        && submission.value() == entry.value();
   }
 
   /** The publications, the oldest first. */

@@ -18,7 +18,7 @@ import micropolisj.presentation.client.text.LocalizedNumbers;
 import org.jspecify.annotations.Nullable;
 
 /** What is known about one result of a board; what an older file lacks is left out. */
-final class ResultStory {
+public final class ResultStory {
 
   private static final double PERCENT_SCALE = 0.01;
 
@@ -41,7 +41,7 @@ final class ResultStory {
     add(rows, "highscore.column.date", HighscoreRows.days().format(entry.day()));
     RunFacts facts = entry.facts();
     if (facts != null) {
-      addCity(rows, facts);
+      rows.addAll(cityRows(facts));
     }
     ScoreBoard board = entry.board();
     add(rows, "menu.difficulty", HighscoreLabels.text("menu.difficulty." + board.level()));
@@ -53,7 +53,9 @@ final class ResultStory {
     return rows;
   }
 
-  private static void addCity(List<DetailRow> rows, RunFacts facts) {
+  /** What the city was like when the result was reached, as far as the facts tell. */
+  public static List<DetailRow> cityRows(RunFacts facts) {
+    List<DetailRow> rows = new ArrayList<>();
     add(rows, "stats-population", written(facts.population(), LocalizedNumbers::number));
     add(rows, "highscore.detail.score", written(facts.rating(), LocalizedNumbers::number));
     add(rows, "highscore.detail.approval", written(facts.approval(), ResultStory::percent));
@@ -62,6 +64,7 @@ final class ResultStory {
     add(rows, "budgetdlg.tax_rate_hdr", written(facts.taxRate(), ResultStory::percent));
     add(rows, "highscore.detail.worst_problem", problem(facts.worstProblem()));
     add(rows, "highscore.detail.disasters", written(facts.disasters(), ResultStory::disasters));
+    return rows;
   }
 
   private static void add(List<DetailRow> rows, String label, @Nullable String value) {

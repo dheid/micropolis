@@ -31,6 +31,7 @@ internal fun HighscoreDetails(
   state: HighscoreDetailsState,
   onRemove: () -> Unit,
   onCopy: (String) -> Unit,
+  onPublish: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -51,6 +52,12 @@ internal fun HighscoreDetails(
       state.aids.forEach { Text(it, style = MicropolisTheme.type.body) }
     }
     state.chart?.let { HighscoreChart(it) }
+    // there with no text too, so that a screen reader reads out a state that arrives later
+    Text(
+      state.online,
+      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+      style = MicropolisTheme.type.body,
+    )
     // above the buttons, so that it is in sight where the list ends with them; there with no text
     // too, because a screen reader only reads out changes of a region it knows
     state.challenge?.let {
@@ -72,6 +79,7 @@ internal fun HighscoreDetails(
           }
         )
       }
+      state.publish?.let { SecondaryButton(DialogAction(it, onPublish)) }
       // the destructive button comes last
       SecondaryButton(DialogAction(state.remove, destructive = true, onClick = onRemove))
     }

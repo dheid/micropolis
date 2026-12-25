@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,6 +24,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class PublisherSubmissionTest {
+
+  private static final Clock CHRISTMAS =
+      Clock.fixed(Instant.parse("2026-12-25T23:30:00Z"), ZoneId.of("Europe/Berlin"));
 
   private final FakeService server = new FakeService();
 
@@ -49,7 +54,8 @@ class PublisherSubmissionTest {
                     List.of(),
                     100)),
             List.of());
-    publisher = new Publisher(scores, server, sender(""), new SecureRandom(), Runnable::run);
+    publisher =
+        new Publisher(scores, server, sender(""), new SecureRandom(), CHRISTMAS, Runnable::run);
   }
 
   private PublishOutcome publish() {

@@ -74,7 +74,7 @@ public final class KeptRecords {
                 Collectors.toMap(
                     publication ->
                         nameOf(publication.runId(), publication.board().category()) + RECORD,
-                    publication -> publication.state() == SubmissionState.TAKEN ? 1 : 2,
+                    publication -> publication.state() == SubmissionState.UNCONFIRMED ? 2 : 1,
                     Math::max));
     writer.execute(() -> write(name, record, file -> worth.getOrDefault(file, 0)));
   }

@@ -256,6 +256,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       new KeptScores(
           PlayerFolder.find(System.getProperties()), Clock.system(ZoneId.systemDefault()), writer);
 
+  private final HighscoreWindow highscoreWindow =
+      new HighscoreWindow(
+          scores, OnlineLists.ofGame(scores, backgroundThread(), Clock.systemUTC()));
+
   private final KeptSeenRuns seenRuns = new KeptSeenRuns(scores, EventQueue::invokeLater);
 
   private final PlayedHistory history;
@@ -764,13 +768,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void showHighscores(HighscoreModel model) {
     getSimulation()
         .pausedUntil(() ->
-            HighscoreWindow.show(
+            highscoreWindow.show(
                 application.getDialogs(),
                 preferences.currentTheme(),
                 interfaceZoom,
                 model,
-                promptDialog,
-                scores));
+                promptDialog));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */
@@ -1074,11 +1077,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       @Override
       public void highscores() {
         showHighscores(
-            HighscoreWindow.modelOf(
-                getPlayed().getRun(),
-                getPlayed().getEvaluation(),
-                scores,
-                EventQueue::invokeLater));
+            highscoreWindow.modelOf(
+                getPlayed().getRun(), getPlayed().getEvaluation(), EventQueue::invokeLater));
       }
 
       @Override

@@ -58,6 +58,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.publishing;
   exports micropolisj.presentation.client.score.recording;
   exports micropolisj.presentation.client.score.sector;
+  exports micropolisj.presentation.client.score.sharing;
   exports micropolisj.presentation.client.score.standing;
   exports micropolisj.presentation.client.score.weekly;
   exports micropolisj.presentation.client.secret;

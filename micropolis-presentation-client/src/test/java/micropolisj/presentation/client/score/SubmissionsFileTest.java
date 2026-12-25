@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -63,12 +64,26 @@ class SubmissionsFileTest {
   void isWrittenWithItsKeyAndState() throws IOException {
     LocalScores scores = new LocalScores();
     scores.add(entry(1, 100));
-    scores.getSubmissions().keep(SUBMISSION.taken());
+    scores.getSubmissions().keep(SUBMISSION.withState(SubmissionState.TAKEN));
     file().write(scores);
 
     assertThat(Files.readString(folder.resolve("scores.json")))
         .isEqualTo(
             CONTENT.formatted(",\"submissions\":[" + KEPT.formatted(ID, SECRET, "TAKEN") + "]"));
+  }
+
+  @Test
+  void keepsTheDayOfSendingAndTheReason() throws IOException {
+    Submission refused =
+        SUBMISSION
+            .withState(SubmissionState.REFUSED)
+            .withSent(LocalDate.of(2026, 12, 25))
+            .withReason("VALUE_DIFFERS");
+    LocalScores scores = new LocalScores();
+    scores.getSubmissions().keep(refused);
+    file().write(scores);
+
+    assertThat(file().read().getSubmissions().all()).containsExactly(refused);
   }
 
   @Test

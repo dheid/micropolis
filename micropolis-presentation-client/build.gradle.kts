@@ -18,7 +18,15 @@ dependencies {
   testImplementation(testFixtures(project(":micropolis-foundation")))
 }
 
-tasks.processResources { from(rootProject.file("LICENSE")) }
+tasks.processResources {
+  from(rootProject.file("LICENSE"))
+  // the public keys of the online lists, one copy in the repository; a game without them has no
+  // online part, so the files may be missing
+  from(rootProject.file("score-server")) {
+    include("scores-public.pem", "scores-public-spare.pem")
+    into("micropolisj/presentation/client/score/publishing")
+  }
+}
 
 // the coverage its classes had inside the front end module (96.98 %, 2026-12-14); never lower
 coverageGate { minimumLineCoverage = "0.969".toBigDecimal() }

@@ -262,6 +262,7 @@ micropolisj
     │   ├── score.online  the files of the online lists and their signature (ListSignature, ListKeys, the records of a list and of a run's status)
     │   ├── score.profile what a player shows of themselves in the online lists: the name by lot, as words of the language (PublicName), and the country, both in the settings (ScoreProfile)
     │   ├── score.publishing sends a result to the score server: what is sent or why not (ScoreParcel, NotSent), the deletion key kept before the request (Publisher) and HTTP with the signed status of a run (HttpScoreService)
+    │   ├── score.sharing what the window of the highscores says and asks about the online lists (SharedResults): the states of the published results, one result per player and board (OnePerBoard), removal from the server (Withdrawal) and the dialog that publishes one (PublishModel)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
     │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
@@ -270,7 +271,7 @@ micropolisj
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into a `GameWindow`, on screen the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, film (MapFilm, the map drawn without a window on a time of its own), graph, map, messages,
-    │                     minimap, newcity, notification, prompt, report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
+    │                     minimap, newcity, notification, prompt, publish (what publishing a highscore sends), report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, card (MapCard, CardTitle, the rows of its table, BesidePlace: the cards that the query and the forecast open beside a place), theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
     │                     light (LightAtlases: the tiles in the light of each phase of the day; MapLights: all added lights in one pass; the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),

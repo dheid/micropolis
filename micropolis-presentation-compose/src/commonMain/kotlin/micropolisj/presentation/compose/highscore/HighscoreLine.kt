@@ -107,9 +107,12 @@ internal fun HighscoreLine(
       Modifier.weight(1f),
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     ) {
-      Text(row.city, style = style)
+      Text(row.city, Modifier.alignByBaseline(), style = style)
       if (row.thisCity) {
-        Text(thisCity, style = MicropolisTheme.type.caption)
+        Text(thisCity, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
+      }
+      if (row.online.isNotEmpty()) {
+        Text(row.online, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
       }
     }
     Text(row.date, Modifier.width(columns.date), style = style, textAlign = TextAlign.End)

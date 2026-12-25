@@ -3,8 +3,10 @@ package micropolisj.presentation.compose.highscore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
+import micropolisj.presentation.client.score.ScoreEntry
 import micropolisj.presentation.client.score.listing.CourseChart
 import micropolisj.presentation.client.score.listing.HighscoreModel
 import micropolisj.presentation.client.score.listing.HighscoreRules
@@ -36,10 +38,15 @@ public fun showHighscores(
   zoom: Float,
   model: HighscoreModel,
   removal: ResultRemoval,
+  publish: (ScoreEntry) -> CompletionStage<Unit> = NOT_PUBLISHED,
 ): CompletionStage<Unit> =
   host.askThemed("highscore.title", theme, zoom, Unit) { answer ->
-    HighscoreScreen(model, removal) { answer(Unit) }
+    HighscoreScreen(model, removal, publish = publish) { answer(Unit) }
   }
+
+private val NOT_PUBLISHED: (ScoreEntry) -> CompletionStage<Unit> = {
+  CompletableFuture.completedStage(Unit)
+}
 
 /** The highscores of [model] above the button that closes them. */
 @Composable
@@ -47,6 +54,7 @@ internal fun HighscoreScreen(
   model: HighscoreModel,
   removal: ResultRemoval,
   copy: (String) -> Unit = ::copyText,
+  publish: (ScoreEntry) -> CompletionStage<Unit> = NOT_PUBLISHED,
   onClose: () -> Unit,
 ) {
   val view by
@@ -66,6 +74,9 @@ internal fun HighscoreScreen(
       onSelect = model::select,
       onRemove = { model.removeMarked(removal) },
       onCopy = copy,
+      onPublish = {
+        model.marked().ifPresent { publish(it).thenRun { model.questionAnswered() } }
+      },
     )
   }
 }
@@ -77,6 +88,7 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
   val remove = guiText("highscore.remove")
   val challenge = guiText("highscore.challenge.button")
   val copied = guiText("highscore.challenge.copied")
+  val publishButton = guiText("highscore.publish.button")
   return HighscoreState(
     HighscoreTexts(
       guiText("highscore.list"),
@@ -102,6 +114,7 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
         it.date(),
         it.thisCity(),
         it.spoken(),
+        it.online(),
       )
     },
     view.selected(),
@@ -112,10 +125,18 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
       .details()
       .map { details ->
         val passedOn = details.challenge().map { HighscoreChallengeState(challenge, it, copied) }
-        detailsState(details, aids, remove, passedOn.orElse(null))
+        val online = view.online().orElse(null)
+        detailsState(
+          details,
+          aids,
+          remove,
+          passedOn.orElse(null),
+          online?.sentence().orEmpty(),
+          if (online?.publishable() == true) publishButton else null,
+        )
       }
       .orElse(null),
-    view.removalsAnswered(),
+    view.questionsAnswered(),
     HighscoreRulesState(
       guiText("highscore.rules.link"),
       guiText("highscore.rules.expanded"),
@@ -130,6 +151,8 @@ private fun detailsState(
   aids: String,
   remove: String,
   challenge: HighscoreChallengeState?,
+  online: String,
+  publish: String?,
 ) =
   HighscoreDetailsState(
     details.city(),
@@ -139,6 +162,8 @@ private fun detailsState(
     details.chart().map { chartState(it) }.orElse(null),
     remove,
     challenge,
+    online,
+    publish,
   )
 
 private fun chartState(chart: CourseChart) =

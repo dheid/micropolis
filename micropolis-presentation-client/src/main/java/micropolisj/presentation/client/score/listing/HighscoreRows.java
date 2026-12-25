@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Function;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -21,7 +22,10 @@ final class HighscoreRows {
   private HighscoreRows() {}
 
   static List<HighscoreRow> rows(
-      List<ScoreEntry> entries, ScoreCategory category, Optional<RunState> run) {
+      List<ScoreEntry> entries,
+      ScoreCategory category,
+      Optional<RunState> run,
+      Function<ScoreEntry, Optional<String>> online) {
     DateTimeFormatter days = days();
     List<HighscoreRow> rows = new ArrayList<>(entries.size());
     List<Integer> values = values(entries);
@@ -32,6 +36,7 @@ final class HighscoreRows {
       String date = days.format(entry.day());
       boolean thisCity = run.map(state -> state.id() == entry.runId()).orElse(false);
       String key = thisCity ? "highscore.row_this_city" : "highscore.row";
+      String state = online.apply(entry).orElse("");
       rows.add(
           new HighscoreRow(
               rank,
@@ -39,9 +44,14 @@ final class HighscoreRows {
               city,
               date,
               thisCity,
-              HighscoreLabels.text(key, rank, value, city, date)));
+              state,
+              spoken(HighscoreLabels.text(key, rank, value, city, date), state)));
     }
     return rows;
+  }
+
+  private static String spoken(String row, String online) {
+    return online.isEmpty() ? row : HighscoreLabels.text("highscore.row_online", row, online);
   }
 
   /** How the list and the details write a day. */

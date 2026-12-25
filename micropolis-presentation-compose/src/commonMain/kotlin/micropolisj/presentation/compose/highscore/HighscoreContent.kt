@@ -28,7 +28,8 @@ private val PANEL_WIDTH = 340.dp
 /**
  * The highscores: the choices, the list they choose, what the marked row means and its story, which
  * stands beside the list where there is room. [onChoose] is given the index of a choice and of its
- * new option, [onSelect] the index of a row, and [onRemove] removes the marked result.
+ * new option, [onSelect] the index of a row, [onRemove] removes the marked result and [onPublish]
+ * opens the dialog that publishes it.
  */
 @Composable
 public fun HighscoreContent(
@@ -37,6 +38,7 @@ public fun HighscoreContent(
   onSelect: (Int) -> Unit,
   onRemove: () -> Unit,
   onCopy: (String) -> Unit = {},
+  onPublish: () -> Unit = {},
 ) {
   Column(
     Modifier.fillMaxWidth(),
@@ -49,16 +51,18 @@ public fun HighscoreContent(
       if (details != null && maxWidth >= BESIDE_FROM) {
         Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l)) {
           Column(Modifier.weight(1f)) { Results(state, onSelect) }
-          HighscoreDetails(details, onRemove, onCopy, Modifier.width(PANEL_WIDTH))
+          HighscoreDetails(details, onRemove, onCopy, onPublish, Modifier.width(PANEL_WIDTH))
         }
       } else {
         Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
           Results(state, onSelect)
-          details?.let { HighscoreDetails(it, onRemove, onCopy, Modifier.fillMaxWidth()) }
+          details?.let {
+            HighscoreDetails(it, onRemove, onCopy, onPublish, Modifier.fillMaxWidth())
+          }
         }
       }
     }
-    state.empty?.let { Empty(it, state.removalsAnswered) }
+    state.empty?.let { Empty(it, state.questionsAnswered) }
     state.note?.let {
       Text(
         it,
@@ -84,7 +88,7 @@ private fun HighscoreRulesFold(rules: HighscoreRulesState) {
 private fun Results(state: HighscoreState, onSelect: (Int) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
     if (state.rows.isNotEmpty()) {
-      HighscoreList(state.texts, state.rows, state.selected, state.removalsAnswered, onSelect)
+      HighscoreList(state.texts, state.rows, state.selected, state.questionsAnswered, onSelect)
     }
     if (state.standing.isNotEmpty()) {
       // the sentences have no full stops, so each takes a line of its own
@@ -95,9 +99,9 @@ private fun Results(state: HighscoreState, onSelect: (Int) -> Unit) {
 
 /** What an empty list says; it takes the focus once the last result was removed. */
 @Composable
-private fun Empty(text: String, removalsAnswered: Int) {
+private fun Empty(text: String, questionsAnswered: Int) {
   val focus = remember { FocusRequester() }
-  LaunchedEffect(removalsAnswered) { if (removalsAnswered > 0) focus.requestFocus() }
+  LaunchedEffect(questionsAnswered) { if (questionsAnswered > 0) focus.requestFocus() }
   Text(
     text,
     Modifier.focusRequester(focus).focusRing().focusable(),

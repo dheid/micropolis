@@ -9,6 +9,7 @@ package micropolisj.presentation.compose.highscore
  * @property date the day it was reached
  * @property thisCity whether the city being played reached it
  * @property spoken the row as one sentence for a screen reader
+ * @property online what the online list says about it in a few words, empty for nothing
  */
 public class HighscoreRowState(
   public val rank: String,
@@ -17,4 +18,5 @@ public class HighscoreRowState(
   public val date: String,
   public val thisCity: Boolean,
   public val spoken: String,
+  public val online: String = "",
 )

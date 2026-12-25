@@ -2,6 +2,9 @@ package micropolisj.presentation.client.score.publishing;
 
 import com.google.common.io.BaseEncoding;
 import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +32,9 @@ public final class Publisher {
   private final Sender sender;
   private final SecureRandom random;
 
+  /** Tells the day of a publication. */
+  private final Clock clock;
+
   /** The thread of the user interface, which alone uses the list. */
   private final Executor ui;
 
@@ -48,14 +54,15 @@ public final class Publisher {
     return switch (ScoreParcel.pack(entry, record, sender, submission)) {
       case NotSent reason -> CompletableFuture.completedFuture(reason);
       case ScoreParcel parcel -> {
-        submissions.keep(submission);
+        Submission sent = submission.withSent(today());
+        submissions.keep(sent);
         yield scores
             .saveAndTell()
             .thenComposeAsync(
                 written ->
                     written
-                        ? deliver(parcel, submission, open.isEmpty())
-                        : notSaved(submission, open.isEmpty()),
+                        ? deliver(parcel, sent, open.isEmpty())
+                        : notSaved(sent, open.isEmpty()),
                 ui);
       }
     };
@@ -76,7 +83,7 @@ public final class Publisher {
   private PublishOutcome note(ServerAnswer answer, Submission submission, boolean first) {
     Submissions submissions = scores.list().getSubmissions();
     if (answer == ServerAnswer.TAKEN) {
-      submissions.keep(submission.taken());
+      submissions.keep(submission.withState(SubmissionState.TAKEN));
       scores.save();
     } else if (answer == ServerAnswer.REFUSED && first) {
       // nothing of it is on the server; a refused repeat says nothing about the first attempt
@@ -84,6 +91,10 @@ public final class Publisher {
       scores.save();
     }
     return answer;
+  }
+
+  private LocalDate today() {
+    return LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
   }
 
   private Submission newSubmission(ScoreEntry entry) {

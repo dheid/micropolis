@@ -6,10 +6,9 @@ How results get from the game into a public list, which data that takes, and wha
 that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
 [check of a run](#the-check-of-a-run), the [building of the lists](#the-lists) and the part of the web space that takes
 runs and requests for removal and answers the requests of the checker
-([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet. The game can already
-[send a run](#what-the-game-keeps-and-sends); the dialog that publishes a result
-([#191](https://github.com/dheid/micropolis/issues/191)), showing the lists, and the courier and the jobs of the checker
-are still to come. The local highscores need none of it and work offline.
+([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet. The game can
+[publish a result](#what-the-game-keeps-and-sends) once it is built with such a key, and shows nothing of it without
+one. Showing the lists, the courier and the jobs of the checker are still to come. The local highscores need none of it and work offline.
 
 ## Goals
 
@@ -293,15 +292,26 @@ openssl pkey -in scores-key.pem -pubout -out scores-key.pub.pem
 
 ## What the game keeps and sends
 
-The client package `score.publishing` sends; nothing calls it before the dialog exists, and no call happens at the start
-of the game or by itself.
+The client package `score.publishing` sends and `score.sharing` decides what the window of the highscores says and
+asks. No call happens at the start of the game or by itself, and the game never asks or hints that a result could be
+published.
+
+**No key, no publishing.** The build copies `scores-public.pem` and `scores-public-spare.pem` from `score-server/` into
+the game, where there is one copy of them in the repository (`OnlineKeys`). Without a readable key there is no button,
+no state and no request; a damaged file counts as missing and is named in the log.
+
+**The dialog.** **Publish…** in the details of a result shows the row as others will see it, with another name by lot
+and the country (at first not stated) to choose, then what is sent besides, as in the table [Data](#data), and a link to
+the privacy policy. Nothing is sent before **Publish**, which is neither preselected nor reached by Enter or Escape.
+Where a result cannot be published, a sentence says why instead of the button. A result that is waiting, listed or
+refused is not offered again, because a second publication would make a second entry.
 
 **The record.** When a result enters a list, the game writes the record of the run as it stands to
 `scores/<run id>-<category>.moves` in its folder (`RecordAtMark`, `KeptRecords`), because the city goes on changing and
 only this file still gives the value of the entry. A run whose log was closed gets an empty
 `scores/<run id>-<category>.closed` instead. Results with aids get neither. Both files go when their entry leaves the
-list. At most 50 records are kept: the oldest one that was never sent goes first, then the oldest that the server has,
-then the oldest of which the answer is not known.
+list. At most 50 records are kept: the oldest one that was never sent goes first, then the oldest of which the server
+has answered or will not answer any more, then the oldest of which the answer is not known or still to come.
 
 **No parcel** is made, and the reason told (`NotSent`), for a city with mods (`MODS`; nothing marks a city with them
 yet), a result with aids, a run with a closed log, a result without a record (every result from before this was built),
@@ -321,6 +331,17 @@ attempt. They stay when the entry is removed or pushed out of its list, because 
 The address is `https://micropolis-scores.daniel-heid.de/`; the system property `micropolis.scoreServer` names another
 one, which must use HTTPS unless it is this computer. No redirect is followed, the user agent is always `Micropolis`,
 and the log holds neither keys nor names.
+
+**States.** `scores.json` holds the state of each publication ([format](SAVE_FORMAT.md#highscore-file)) and the day it
+was sent. When the window of the highscores is shown, the game asks for the state of those without a final answer, one
+after the other and at most 20 at a time, the oldest first; without any such publication it asks nothing. A final answer
+is written down, because the server keeps a status for only 30 days: `LISTED`, `REFUSED` with its reason, or, 35 days
+after sending without either, `UNANSWERED` ("no longer known"). An unconfirmed one older than that is not asked any more.
+
+**One result per player and board.** Once a publication is listed, the game asks the server to remove the player's
+other publications on that board that are not better (`OnePerBoard`), and a new one that is worse than a listed one.
+Nothing is removed before the better result is in the list, so a refused one removes nothing. A request that fails is
+made again the next time the window is shown.
 
 ## Data
 

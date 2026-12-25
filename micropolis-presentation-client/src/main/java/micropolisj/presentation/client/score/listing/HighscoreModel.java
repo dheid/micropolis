@@ -33,7 +33,9 @@ public final class HighscoreModel {
 
   private int selected;
 
-  private int removalsAnswered;
+  private final OnlineResults online;
+
+  private int questionsAnswered;
 
   /** A window that opens on the board of the city being played. */
   public HighscoreModel(RunningCity city) {
@@ -44,6 +46,14 @@ public final class HighscoreModel {
    * @param asked the board to open on, empty for the one of the city being played
    */
   public HighscoreModel(RunningCity city, Optional<ScoreBoard> asked) {
+    this(city, asked, NoOnlineResults.NONE);
+  }
+
+  /**
+   * @param online what the online lists say about the results
+   */
+  public HighscoreModel(RunningCity city, Optional<ScoreBoard> asked, OnlineResults online) {
+    this.online = checkNotNull(online);
     this.city = checkNotNull(city);
     this.asked = checkNotNull(asked);
   }
@@ -71,7 +81,24 @@ public final class HighscoreModel {
   /** Calls the listener after every change; the result ends the subscription. */
   public Runnable subscribe(Runnable listener) {
     listeners.add(listener);
-    return () -> listeners.remove(listener);
+    Runnable unwatch = online.subscribe(listener);
+    return () -> {
+      listeners.remove(listener);
+      unwatch.run();
+    };
+  }
+
+  /** The marked result, empty without results. */
+  public Optional<ScoreEntry> marked() {
+    return scores == null || board == null
+        ? Optional.empty()
+        : Optional.of(scores.entries(board).get(selected));
+  }
+
+  /** A question about the marked result was answered, so the list takes the focus again. */
+  public void questionAnswered() {
+    questionsAnswered++;
+    listeners.forEach(Runnable::run);
   }
 
   public HighscoreView view() {
@@ -89,7 +116,8 @@ public final class HighscoreModel {
           List.of(),
           note,
           Optional.empty(),
-          removalsAnswered);
+          questionsAnswered,
+          Optional.empty());
     }
     List<ScoreBoard> boards = scores.boards();
     ScoreBoard shown = board;
@@ -103,12 +131,13 @@ public final class HighscoreModel {
             .map(filter -> HighscoreLabels.choice(boards, shown, filter))
             .toList(),
         heading,
-        HighscoreRows.rows(entries, shown.category(), city.run()),
+        HighscoreRows.rows(entries, shown.category(), city.run(), online::word),
         selected,
         HighscoreRows.standing(entries, selected, shown.category()),
         note,
         Optional.of(ResultStory.told(entries, selected)),
-        removalsAnswered);
+        questionsAnswered,
+        online.detail(entries.get(selected)));
   }
 
   /** Removes the marked result, if the removal is wanted. */
@@ -127,7 +156,7 @@ public final class HighscoreModel {
 
   /** Stays on the board of the removed result while it has others, else opens another one. */
   private void answered(ScoreEntry entry, boolean removed) {
-    removalsAnswered++;
+    questionsAnswered++;
     LocalScores list = checkNotNull(scores);
     if (removed) {
       list.remove(entry);

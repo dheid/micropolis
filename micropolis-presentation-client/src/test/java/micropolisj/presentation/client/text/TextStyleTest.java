@@ -61,6 +61,17 @@ class TextStyleTest {
           // how far a goal is, after its name
           "goals.progress",
           // the states of the fold that shows the rules of the highscores
+          // why a published result was refused, after "Refused:" in its row
+          "highscore.online.short.DAMAGED",
+          "highscore.online.short.TOO_LONG",
+          "highscore.online.short.IMPOSSIBLE_MOVE",
+          "highscore.online.short.VALUE_DIFFERS",
+          "highscore.online.short.WRONG_START",
+          "highscore.online.short.AIDED",
+          "highscore.online.short.OTHER_VERSION",
+          "highscore.online.short.TIMEOUT",
+          "highscore.online.short.CLOSED",
+          "highscore.online.short.UNKNOWN",
           "highscore.rules.expanded",
           "highscore.rules.collapsed",
           "goals.not_yet",

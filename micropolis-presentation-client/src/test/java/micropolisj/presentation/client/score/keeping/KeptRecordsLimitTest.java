@@ -17,6 +17,8 @@ import micropolisj.presentation.client.score.Submission;
 import micropolisj.presentation.client.score.SubmissionState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class KeptRecordsLimitTest {
 
@@ -71,6 +73,21 @@ class KeptRecordsLimitTest {
     full(publications).keep(entry(51), open(), publications);
 
     assertThat(missing()).containsExactly(3L);
+  }
+
+  @ParameterizedTest
+  @EnumSource(names = "UNCONFIRMED", mode = EnumSource.Mode.EXCLUDE)
+  void dropsOneOfWhichTheServerAnsweredBeforeOneItMayNotHave(SubmissionState state)
+      throws IOException {
+    List<Submission> publications = new ArrayList<>();
+    publications.add(published(1, SubmissionState.UNCONFIRMED));
+    for (int run = 2; run <= 50; run++) {
+      publications.add(published(run, state));
+    }
+
+    full(publications).keep(entry(51), open(), publications);
+
+    assertThat(missing()).containsExactly(2L);
   }
 
   @Test

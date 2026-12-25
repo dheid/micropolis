@@ -64,7 +64,7 @@ class HighscoreRemovalTest {
 
     model.removeMarked(NO);
 
-    assertThat(model.view().removalsAnswered()).isEqualTo(1);
+    assertThat(model.view().questionsAnswered()).isEqualTo(1);
   }
 
   @Test

@@ -11,6 +11,15 @@ public enum SubmissionState {
   @JsonEnumDefaultValue
   UNCONFIRMED,
 
-  /** The server took it. */
-  TAKEN
+  /** The server took it and has not said yet what became of it. */
+  TAKEN,
+
+  /** The run is in the public lists. */
+  LISTED,
+
+  /** The server does not list the run. */
+  REFUSED,
+
+  /** The server took it and, long after, says nothing about it any more. */
+  UNANSWERED
 }

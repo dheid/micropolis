@@ -5,6 +5,8 @@ import static micropolisj.presentation.client.score.ScoreSamples.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SubmissionsTest {
 
@@ -38,9 +40,32 @@ class SubmissionsTest {
   @Test
   void findsNoneThatTheServerHas() {
     Submissions submissions = new Submissions();
-    submissions.keep(SUBMISSION.taken());
+    submissions.keep(SUBMISSION.withState(SubmissionState.TAKEN));
 
     assertThat(submissions.unconfirmed(entry(1, 100))).isEmpty();
+  }
+
+  @Test
+  void findsAPublicationByItsId() {
+    Submissions submissions = new Submissions();
+    submissions.keep(SUBMISSION);
+
+    assertThat(submissions.find(SUBMISSION.id())).contains(SUBMISSION);
+  }
+
+  @Test
+  void listsThePublicationsOfAResultInEveryState() {
+    Submissions submissions = new Submissions();
+    submissions.keep(SUBMISSION.withState(SubmissionState.LISTED));
+
+    assertThat(submissions.allOf(entry(1, 100)))
+        .containsExactly(SUBMISSION.withState(SubmissionState.LISTED));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "a sentence.", "<b>"})
+  void dropsAReasonThatIsNoName(String reason) {
+    assertThat(SUBMISSION.withReason(reason).reason()).isNull();
   }
 
   @Test

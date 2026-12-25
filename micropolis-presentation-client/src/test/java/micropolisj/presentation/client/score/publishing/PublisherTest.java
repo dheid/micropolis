@@ -50,7 +50,9 @@ class PublisherTest {
                     List.of(),
                     100)),
             List.of());
-    publisher = new Publisher(scores, server, sender(""), new SecureRandom(), Runnable::run);
+    publisher =
+        new Publisher(
+            scores, server, sender(""), new SecureRandom(), Clock.systemUTC(), Runnable::run);
   }
 
   private PublishOutcome publish() {

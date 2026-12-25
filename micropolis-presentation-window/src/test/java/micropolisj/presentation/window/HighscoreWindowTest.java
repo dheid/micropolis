@@ -25,7 +25,8 @@ class HighscoreWindowTest {
   private HighscoreModel modelWithUnreadList() {
     KeptScores scores = new KeptScores(folder, Clock.systemUTC(), writer::add);
     City city = new City(new Random(1));
-    return HighscoreWindow.modelOf(city.getRun(), city.getEvaluation(), scores, Runnable::run);
+    return new HighscoreWindow(scores, /* shared= */ null)
+        .modelOf(city.getRun(), city.getEvaluation(), Runnable::run);
   }
 
   private void read() {
@@ -54,7 +55,8 @@ class HighscoreWindowTest {
     City city = new City(new Random(1));
 
     HighscoreModel model =
-        HighscoreWindow.modelOf(city.getRun(), city.getEvaluation(), scores, writer::add);
+        new HighscoreWindow(scores, /* shared= */ null)
+            .modelOf(city.getRun(), city.getEvaluation(), writer::add);
 
     assertThat(model.view().reading()).isFalse();
   }
@@ -63,13 +65,13 @@ class HighscoreWindowTest {
   void opensItsDialog() {
     DialogHost dialogs = new DialogHost();
 
-    HighscoreWindow.show(
-        dialogs,
-        InterfaceTheme.LIGHT,
-        1f,
-        modelWithUnreadList(),
-        spec -> CompletableFuture.completedStage(0),
-        new KeptScores(folder, Clock.systemUTC(), writer::add));
+    new HighscoreWindow(new KeptScores(folder, Clock.systemUTC(), writer::add), /* shared= */ null)
+        .show(
+            dialogs,
+            InterfaceTheme.LIGHT,
+            1f,
+            modelWithUnreadList(),
+            spec -> CompletableFuture.completedStage(0));
 
     assertThat(dialogs.dialogs()).hasSize(1);
   }
