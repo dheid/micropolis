@@ -101,6 +101,7 @@ class BuildListsFailureTest {
   void refusesADamagedSubmissionAndFinishesIt(String json) {
     Checker checker = new Checker(directory);
     checker.put(idOf(1) + ".submission.json", json);
+    checker.verdict(idOf(1), "{\"accepted\":false,\"reason\":\"DAMAGED\"}");
     checker.accept(Arrival.of10Years(3, 500));
 
     Lists lists = checker.build();

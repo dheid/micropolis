@@ -409,8 +409,10 @@ every six hours, but the [very first publish](#set-it-up) and the check of the s
 
 ### Set it up on a computer
 
-It needs bash, Docker, `flock` and `realpath`; everything else is in the image, which `check-scores.sh` builds from
-`checker/Dockerfile`. Make three empty folders that stay, outside the repository, and a [key](#keys):
+It needs bash, Docker, `flock`, `realpath`, tar and unzip, and a player JAR built from your checkout (`./gradlew
+shadowJar` in the root of the repository). Everything else is in the image, which `check-scores.sh` builds from
+`checker/Dockerfile` with the newest JAR of `build/libs`. Make three empty folders that stay, outside the repository,
+and a [key](#keys):
 
 ```bash
 mkdir -p ~/scores/runs ~/scores/verdicts ~/scores/entries
@@ -444,6 +446,8 @@ needs to write them). The key file is mounted into the courier only.
 | `MICROPOLIS_SCORE_PUBLISH_ALL`    | unset                                 | `1` to [store all lists again](#store-all-lists-again)              |
 | `MICROPOLIS_REPLAY_SECONDS`       | `540`                                 | Time of one replay; what is left waits (`replay.sh` without Docker) |
 | `MICROPOLIS_RUN_SECONDS`          | `75`                                  | Time of one run (`replay.sh` without Docker)                        |
+| `MICROPOLIS_CHECKER_JAR`          | newest JAR of `build/libs`            | The game for the image, which builds the lists                      |
+| `MICROPOLIS_CHECKER_GAME`         | `micropolis.jar` beside `courier.sh`  | The same for `courier.sh` outside the image                         |
 | `MICROPOLIS_CHECKER_IMAGE`        | built from `checker/`                 | Another image                                                       |
 | `MICROPOLIS_SCORE_DOCKER_NETWORK` | `bridge`                              | Network of the courier; `host` for a server on this computer        |
 | `MICROPOLIS_SCORE_WITHOUT_NNP`    | unset                                 | `1` leaves out `no-new-privileges`, see below                       |
@@ -462,16 +466,19 @@ runs wait. One check downloads at most three releases.
 Run the same command again. Every step can be repeated, wherever the check was cut off, and only one check runs at a
 time. What the message says:
 
-|                   Message                   |                                                                                                                                             |
-|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `work.php answered 403`                     | The server does not know the key, or a clock is wrong ([the clock](#signature))                                                             |
-| `store.php answered ...`                    | The server refused or could not keep a list; its error log names the place. The entries are saved, and the next check sends the files again |
-| `the list of the releases cannot be had`    | Runs of a version that is not there yet wait for the next check                                                                             |
-| `the game cannot be started, its runs wait` | The kept game or the image is broken: delete `runs/games` and build the image anew                                                          |
-| `<id>: DAMAGED`                             | The run ended its JVM twice without a verdict and is refused                                                                                |
-| `the lists cannot be built`                 | The line before says why: the key is not in PKCS #8 form, or the state is damaged                                                           |
-| `there are no entries`                      | Right at the first publish only. Otherwise the folder is wrong or not mounted: do not set the variable, find the entries                    |
-| `no state of the entries is complete`       | Put a copy of a `state-<n>.json` with its `.sha256` back into `entries`. A broken state beside a complete one is left aside by itself       |
+|                             Message                             |                                                                                                                                             |
+|-----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `work.php answered 403`                                         | The server does not know the key, or a clock is wrong ([the clock](#signature))                                                             |
+| `store.php answered ...`                                        | The server refused or could not keep a list; its error log names the place. The entries are saved, and the next check sends the files again |
+| `the list of the releases cannot be had`                        | Runs of a version that is not there yet wait for the next check                                                                             |
+| `the game cannot be started, its runs wait`                     | The kept game or the image is broken: delete `runs/games` and build the image anew                                                          |
+| `no game for the image: ...`                                    | Build the player JAR, or name one with `MICROPOLIS_CHECKER_JAR`                                                                             |
+| `there is no game to build the lists with`                      | `courier.sh` runs outside the image without `MICROPOLIS_CHECKER_GAME`                                                                       |
+| `<id>: the replay accepted a run that cannot be read here, ...` | The release of the run knows more than the image: [build a new one](#a-new-image)                                                           |
+| `<id>: DAMAGED`                                                 | The run ended its JVM twice without a verdict and is refused                                                                                |
+| `the lists cannot be built`                                     | The line before says why: the key is not in PKCS #8 form, or the state is damaged                                                           |
+| `there are no entries`                                          | Right at the first publish only. Otherwise the folder is wrong or not mounted: do not set the variable, find the entries                    |
+| `no state of the entries is complete`                           | Put a copy of a `state-<n>.json` with its `.sha256` back into `entries`. A broken state beside a complete one is left aside by itself       |
 
 ### Store all lists again
 
@@ -505,10 +512,10 @@ removed entry at once. The status of such an entry says `REMOVED`, so that the g
 `<project>-runs`, `-verdicts` and `-entries`, the service accounts `courier`, `replay` and `scheduler`, the secret
 `micropolis-score-key`, a network without a way to the internet, the image, the jobs `courier` and `replay`, the timer
 `micropolis-checker` and a budget. It can be run again at any time: it creates and repairs only what is missing or
-differs, asks before the first change (`--yes` does not ask) and changes nothing when all is in place. It does not notice
-a job or timer changed by hand. It needs bash, `gcloud`, Docker and jq on your computer. `MICROPOLIS_SCORE_SERVER` names
-another score server than the public one. Never run it for a project that holds anything else: it takes the roles of
-the default account of Compute Engine away.
+differs, asks before the first change (`--yes` does not ask) and changes nothing when all is in place. It does not
+notice a job or timer changed by hand. It needs bash, `gcloud`, Docker, jq, tar, unzip and a built player JAR on your
+computer. `MICROPOLIS_SCORE_SERVER` names another score server than the public one. Never run it for a project that
+holds anything else: it takes the roles of the default account of Compute Engine away.
 
 ### Set it up
 
@@ -548,14 +555,22 @@ that finds another one running ends at once.
 
 ### A new image
 
-After a change of the checker, or every few months for current base images:
+The image holds the scripts of the checker and the game that builds the lists. Build a new one
+
+- after a change of the checker (`checker/`) or of the building of the lists (`BuildLists` and what it reads and writes),
+- when a release brings something that the lists must read, such as a board, a scenario or a reason; until then its runs
+  wait, the log names them and after 48 hours the sign of life is `bad`,
+- every few months for current base images.
+
+A new release needs no new image for the replay, which downloads it. From the root of a checkout that you trust:
 
 ```bash
-checker/setup-cloud.sh <project> --new-image
+./gradlew shadowJar
+score-server/checker/setup-cloud.sh <project> --new-image
 ```
 
-It builds the image on your computer, pushes it and gives its digest to both jobs. Only the last two images are kept. A
-new release of the game needs no new image, because the courier downloads it.
+It takes the newest JAR of `build/libs`, or `MICROPOLIS_CHECKER_JAR`, builds the image on your computer, pushes it and
+gives its digest to both jobs. Only the last two images are kept.
 
 ### A new key
 
@@ -731,7 +746,7 @@ checker/test.sh ../build/libs/micropolis-*.jar
 ```
 
 The first command runs in the root of the repository, the second here; give it one JAR. It plays the releases from a
-folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, Java and Docker
+folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, a JDK and Docker
 (`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container).
 
 `checker/test-cloud.sh` tests `setup-cloud.sh` and `copy-entries.sh` against a fake `gcloud`, `cloud.sh` against a fake

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import micropolisj.presentation.client.score.online.RefusalReason;
 import micropolisj.presentation.client.score.online.StatusState;
 import org.jspecify.annotations.Nullable;
@@ -29,10 +30,11 @@ record StatusNote(
    */
   static final int MAX_REMOVED_NOTES = 5_000;
 
-  /** Whether another id that was never held may be noted as removed. */
-  static boolean hasRoomForUnheld(Collection<StatusNote> notes) {
-    return notes.stream().filter(note -> note.state == StatusState.REMOVED).count()
-        < MAX_REMOVED_NOTES;
+  /** Whether another id that was never held may be noted as removed, if a request is usable. */
+  static boolean hasRoomForUnheld(Collection<StatusNote> notes, List<RemovalRequest> requests) {
+    return !requests.isEmpty()
+        && notes.stream().filter(note -> note.state == StatusState.REMOVED).count()
+            < MAX_REMOVED_NOTES;
   }
 
   StatusNote {

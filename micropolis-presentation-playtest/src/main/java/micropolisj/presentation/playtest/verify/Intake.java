@@ -86,7 +86,7 @@ final class Intake {
       // ids are public, so another run must not touch a listed one or what is told about it
       finished.add(id);
     } else if (run.isEmpty()) {
-      decide(id, RefusalReason.DAMAGED);
+      takeUnreadable(id, arrivals);
     } else {
       keys.put(id, run.get().key());
       arrivals
@@ -95,12 +95,23 @@ final class Intake {
     }
   }
 
+  private void takeUnreadable(String id, Arrivals arrivals) {
+    UnreadRun run = arrivals.unread(id);
+    run.key().ifPresent(key -> keys.put(id, key));
+    RefusalReason reason = run.refusal(id);
+    if (reason == null) {
+      waiting.add(id);
+    } else {
+      note(id, StatusState.REFUSED, reason);
+    }
+  }
+
   private void settle(SubmittedRun run, Verdict verdict) {
     RefusalReason reason = verdict.reason();
     if (reason != null) {
-      decide(run.id(), reason);
+      note(run.id(), StatusState.REFUSED, reason);
     } else if (run.isTooLate()) {
-      decide(run.id(), RefusalReason.CLOSED);
+      note(run.id(), StatusState.REFUSED, RefusalReason.CLOSED);
     } else {
       Integer value = verdict.value();
       if (value != null) {
@@ -114,12 +125,8 @@ final class Intake {
       entryById.put(entry.id(), entry);
       note(entry.id(), StatusState.LISTED, /* reason= */ null);
     } else {
-      decide(entry.id(), RefusalReason.DUPLICATE);
+      note(entry.id(), StatusState.REFUSED, RefusalReason.DUPLICATE);
     }
-  }
-
-  private void decide(String id, RefusalReason reason) {
-    note(id, StatusState.REFUSED, reason);
   }
 
   private void note(String id, StatusState state, @Nullable RefusalReason reason) {
@@ -147,8 +154,8 @@ final class Intake {
     }
     if (fits
         || (key == null
-            && !requests.isEmpty()
-            && StatusNote.hasRoomForUnheld(statusById.values()))) {
+            && !waiting.contains(id)
+            && StatusNote.hasRoomForUnheld(statusById.values(), requests))) {
       note(id, StatusState.REMOVED, /* reason= */ null);
     }
     if (fits || !waiting.contains(id)) {

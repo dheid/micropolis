@@ -21,7 +21,6 @@ set -euo pipefail
 
 # the first release whose games can publish a run; change it only here
 readonly OLDEST_GAME=3.12.0
-readonly CHECKER_PACKAGE=micropolisj/presentation/playtest/verify
 readonly DOWNLOADS_A_FETCH=3
 # complete states of the entries that are kept
 readonly STATES_KEPT=10
@@ -198,7 +197,7 @@ older() { # <version> <than>
 downloads=0
 # keeps the game of a release: 0 kept, 2 there is none for good, 1 not now
 keep_game() { # <version>
-  local version=$1 name=micropolis-$1.jar target expected class status=0
+  local version=$1 name=micropolis-$1.jar target expected class
   [ "$downloads" -lt "$DOWNLOADS_A_FETCH" ] || return 1
   downloads=$((downloads + 1))
   download "/releases/download/v$version/SHA256SUMS" "$tmp/sums" 65536 || return 1
@@ -219,12 +218,9 @@ keep_game() { # <version>
   # a release without the programs of the checker is older than the checker takes
   unzip -l "$tmp/$name" >"$tmp/classes" || return 1
   for class in SplitRuns VerifyRuns BuildLists; do
-    grep -qF "$CHECKER_PACKAGE/$class.class" "$tmp/classes" || return 2
+    names_program "$tmp/classes" "$class" || return 2
   done
-  # music, pictures and native libraries are most of the game, and no replay needs them; 12: none there
-  zip -q -d "$tmp/$name" '*.mp3' '*.ogg' '*.wav' '*.png' '*.jpg' '*.gif' '*.ttf' '*.otf' '*.so' '*.dll' \
-    '*.dylib' '*.jnilib' || status=$?
-  [ "$status" = 0 ] || [ "$status" = 12 ] || return 1
+  strip_game "$tmp/$name" || return 1
   mkdir -p "$runs/games" || return 1
   target=$(game_jar "$runs" "$version")
   rm -rf "${target:?}" "${target:?}.sha256"
@@ -272,35 +268,6 @@ fetch_games() {
       done
     fi
   done
-}
-
-# the newest complete game in runs/games, or nothing
-newest_game() {
-  local file version newest=
-  for file in "$runs"/games/micropolis-*.jar; do
-    version=${file##*/micropolis-}
-    version=${version%.jar}
-    { [[ $version =~ ^$VERSION$ ]] && game_complete "$runs" "$version"; } || continue
-    if [ -z "$newest" ] || older "$newest" "$version"; then
-      newest=$version
-    fi
-  done
-  printf '%s\n' "$newest"
-}
-
-# the lists are built by a game, also when only a removal waits and no run brought one
-ensure_a_game() {
-  local version status
-  [ -z "$(newest_game)" ] || return 0
-  [ -n "$all" ] || compgen -G "$runs/*.json" >/dev/null || return 0
-  list_tags || return 0
-  sort -t . -k 1,1nr -k 2,2nr -k 3,3nr "$tmp/tags" >"$tmp/newest-first"
-  while read -r version; do
-    ! older "$version" "$OLDEST_GAME" || break
-    status=0
-    keep_game "$version" || status=$?
-    [ "$status" = 2 ] || break
-  done <"$tmp/newest-first"
 }
 
 state_numbers() { # the numbers of all files of the state, the highest first
@@ -529,25 +496,23 @@ drop_unused_verdicts() { # <ids that had a verdict>
 
 publish() {
   local game options
-  # without any run, for example after the runs were lost, the game has to be fetched for --all
-  [ -z "$all" ] || ensure_a_game
-  game=$(newest_game)
-  if [ -z "$game" ]; then
-    [ -z "$all" ] || die 'no release of the game to build the lists with'
-    ! compgen -G "$runs/*.json" >/dev/null || die 'no game in runs/games to build the lists with'
+  # the game of the image, never one that was downloaded: this part has the key
+  game=${MICROPOLIS_CHECKER_GAME:-$(dirname "$0")/micropolis.jar}
+  # before anything was ever fetched, the very first publish is still ahead
+  if [ -z "$all" ] && [ -z "$(state_numbers)" ] && ! compgen -G "$runs/games/*.jar" >/dev/null &&
+    ! compgen -G "$runs/*.json" >/dev/null; then
     say 'nothing to publish'
     return
   fi
+  [ -f "$game" ] || die 'there is no game to build the lists with'
   load_state
   load_removals
   remember_removals
   prepare_input
   options=("--submissions=$runs" "--verdicts=$verdicts" "--out=$tmp/out")
   [ -z "$INPUT" ] || options+=("--entries=$INPUT")
-  # read at once: a mounted bucket is slow to read in small pieces
-  cp "$(game_jar "$runs" "$game")" "$tmp/game.jar" || die 'the game cannot be read'
   list_verdicts "$tmp/judged"
-  java -XX:+UseSerialGC -XX:-UsePerfData -cp "$tmp/game.jar" \
+  java -XX:+UseSerialGC -XX:-UsePerfData -cp "$game" \
     micropolisj.presentation.playtest.verify.BuildLists "${options[@]}" || die 'the lists cannot be built'
   step built
   # first the state that knows that storing may end halfway, so that everything is sent again then
@@ -667,7 +632,6 @@ case $command in
     write_removals
     write_runs
     fetch_games
-    ensure_a_game
     step game-ready
     ;;
   publish) publish ;;

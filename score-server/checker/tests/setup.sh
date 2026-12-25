@@ -50,6 +50,8 @@ serve "$releases_port" "$work/releases.log" -t "$work/releases"
 export MICROPOLIS_SCORE_SERVER=http://127.0.0.1:$port
 export MICROPOLIS_SCORE_KEY=$work/checker.key
 export MICROPOLIS_RELEASES=http://127.0.0.1:$releases_port/micropolis
+# outside of the image, which holds it, the courier is given the game that builds the lists
+export MICROPOLIS_CHECKER_GAME=$jar
 
 runs=$work/runs verdicts=$work/verdicts entries=$work/entries lists=$app/public/lists
 mkdir "$runs" "$verdicts" "$entries"

@@ -67,12 +67,16 @@ The work is split, so that the part that reads data of strangers knows nothing w
 | Reads       | Submissions as opaque files, verdicts strictly        | The moves                                        |
 | Signing key | Yes, from the Secret Manager                          | No                                               |
 | Network     | Web space, releases of the game, Google               | Only the interfaces of Google, not the internet  |
+| Runs        | Only programs of its image                            | The releases of the game that it downloads       |
 | Storage     | All three buckets                                     | Reads `runs`, writes `verdicts`, never `entries` |
 
 - A run consists of data only; no code of a player is ever executed. The replay can write only the verdicts and its own
   memory, which is gone when it ends, and memory and time are limited.
 - Each job has a service account of its own with only these rights. No key of a service account is ever made or
   downloaded, and GitHub has no access to the project.
+- Nothing downloaded runs with the key. The courier builds the lists with the game in its image, which the maintainer
+  builds from the maintainer's own checkout, without music, sounds, pictures and native libraries. A release that the
+  courier downloads is only checked against its sum, listed and stripped there, and runs only in the replay.
 - The project is one of its own in the Google organization of the maintainer, apart from everything else in it. Signing
   in needs a second factor.
 - Everything is stored in Belgium (`europe-west1`).
@@ -99,8 +103,8 @@ A start is billed from its beginning to its end and at least for a minute. A sta
 courier, and the replay is not started. Starts by hand count too. What does not fit waits for the next start. A change of
 the timer or of a limit needs this calculation again. The free tier counts for the whole billing account, so other jobs on
 it would share it. Also free for the whole billing account are three timers of Cloud Scheduler, six versions of secrets
-and 0.5 GB of images; an image of the checker has about 80 MB. The storage of a few hundred megabytes may cost some cents
-a month, because free storage exists only in the USA. A [spend
+and 0.5 GB of images; an image of the checker has about 125 MB, compressed. The storage of a few hundred megabytes may
+cost some cents a month, because free storage exists only in the USA. A [spend
 cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps?hl=en) for Cloud Run and a budget with notices
 for the whole project are the second line; the cap acts with a delay.
 
@@ -224,8 +228,9 @@ arguments or the folder cannot be used or the program failed. The log names only
 
 Two programs of the player JAR, in the package of `VerifyRuns`, turn what the server holds into the lists. Both open no
 connection; fetching and storing is the work of the courier
-([score-server/README.md](../score-server/README.md#the-checker)), which runs `BuildLists` of the newest release that it
-keeps.
+([score-server/README.md](../score-server/README.md#the-checker)), which runs the `BuildLists` of the game in its image
+and never one of a release. So the image needs to be built anew when the lists have to read something new ([A new
+image](../score-server/README.md#a-new-image)).
 
 ```bash
 java -cp micropolis.jar micropolisj.presentation.playtest.verify.SplitRuns <submissions>
@@ -253,12 +258,14 @@ The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the na
 ### What BuildLists does
 
 1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. Of the
-   facts, no text goes into a list but the name of a city problem that the game knows. A damaged
-   submission is refused as `DAMAGED`. A run with no or a damaged verdict waits, and the courier deletes a damaged one, so that the run
-   is checked again. A submission with the id of an entry is
-   finished and changes neither the entry nor its status, because ids are public. A record that an entry of its board
-   holds already is refused as `DUPLICATE`, whatever id it comes under; the checker keeps a hash of the record for that,
-   which is in no list.
+   facts, no text goes into a list but the name of a city problem that the game knows. A submission that cannot be read
+   may be of a newer game than the image: the replay, which is the game of the run, says what becomes of it. A refused
+   one gets the reason of the replay; one that the replay accepts waits, the log asks for a new image and after 48 hours
+   the sign of life is `bad`. Without a verdict it waits for one, or is refused as `DAMAGED` if it names no game. A run
+   with no or a damaged verdict waits, and the courier deletes a damaged one, so that the run is checked again. A
+   submission with the id of an entry is finished and changes neither the entry nor its status, because ids are public.
+   A record that an entry of its board holds already is refused as `DUPLICATE`, whatever id it comes under; the checker
+   keeps a hash of the record for that, which is in no list.
 2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
    has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
    finished by a request that does not fit, because the server would delete it. The status of a removed run then says
@@ -508,6 +515,7 @@ groups, because they would need the age of players, children included.
 | An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                                                                                                                                                                              |
 | A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                                                                                                                                                                               |
 | All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                                                                                                                                                                                  |
+| A release of the game taken over                 | Nothing downloaded runs with the key; a release runs only in the replay                                            | Wrong verdicts for runs of that version, signed until somebody notices, and what code in the replay can do (above). The courier still reads the list of files of the archive and strips it                                                                                    |
 | The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space                                                                                                                                                           |
 | The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries and removals since the last copy                                                                                                                                                                                                                                      |
 | The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                                                                                                                                                                                   |
@@ -528,7 +536,8 @@ Read on 2026-12-24; read them again before the server opens.
 - **Google** ([free tier](https://docs.cloud.google.com/free/docs/free-cloud-features)): jobs like these are what Cloud
   Run is made for. A billing account with a means of payment is needed. Google can change the free tier with 30 days'
   notice.
-- **GitHub**: only tests the code and offers the releases that the checker downloads. It gets no data of players.
+- **GitHub**: tests the code, holds the source and offers the releases that the checker downloads. It gets no data of
+  players. What the maintainer's checkout holds goes into the next image.
 
 ## What the maintainer does
 

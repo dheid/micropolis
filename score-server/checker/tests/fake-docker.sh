@@ -7,7 +7,7 @@ echo "docker $*" >>"$state/calls"
 while [ "${1:-}" = --config ]; do shift 2; done
 case ${1:-} in
   login) cat >"$state/docker-password" ;;
-  build) ;;
+  build) tar -tf - >"$state/context" ;;
   push)
     pushes=$(cat "$state/pushes" 2>/dev/null || echo 0)
     echo $((pushes + 1)) >"$state/pushes"
