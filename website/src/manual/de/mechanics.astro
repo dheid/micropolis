@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     Keine Hilfen sind Rückgängig, automatisches Planieren, automatischer Haushalt, Pause, jede Geschwindigkeit, das Umschalten der Katastrophen, Prognosen, Hinweise, Schwachstellen, Stadtteile und Ziele. Einen älteren Spielstand zu laden zählt wie eine Zeitreise zurück. Bei jemandem, der nie speichert, kann das Spiel es nicht bemerken: Die Regel hilft ehrlichen Spielern und schützt nicht vor Betrug. Eine Stadt, die vor den Bestenlisten oder mit einer früheren Version des Spiels gegründet wurde, kommt in keine Liste.
+  </p>
+
+  <h3 id="online-lists">Online-Listen</h3>
+  <p>
+    Die Bestenlisten haben eine zweite Ansicht, <em>Alle Spieler</em>, mit den Ergebnissen aller Spieler. Sie ist anfangs aus: Drücke dort <em>Online-Listen anzeigen</em>, oder schalte <em>Online-Bestenlisten</em> in den Einstellungen ein. Die Listen werden dann geladen, wenn du sie ansiehst, nie von einem Timer.
+  </p>
+  <ul>
+    <li>Zeitraum: <em>Dieses Quartal</em>, <em>Diese Woche</em> oder <em>Gesamte Zeit</em>.</li>
+    <li>Gruppe: <em>Alle</em>, <em>Desktop</em>, <em>Android</em>, <em>Ein Land</em> oder eine Gruppe von Freunden, die einen geheimen Code teilt.</li>
+  </ul>
+  <p>
+    Zum Veröffentlichen eines Ergebnisses drückst du in seinen Details <em>Veröffentlichen…</em>. Das Fenster zeigt die Zeile, so wie andere sie sehen, und alles andere, was gesendet wird. Bis du dort <em>Veröffentlichen</em> drückst, wird nichts gesendet. Ergebnisse mit Hilfen kommen nie online. Auch die Züge des Laufs werden gesendet: Der Server spielt sie nach, und der Wert in der Liste stammt aus diesem Nachspielen, nicht aus dem, was das Spiel schickt.
+  </p>
+  <p>
+    <em>Top 5 %</em> heißt: Das Ergebnis gehört zu den besten 5 % der Liste. Der Anteil ist der Platz im Verhältnis zur Zahl der Einträge, auf ganze Prozent aufgerundet. Er wird ab 20 Einträgen angezeigt.
+  </p>
+  <p>
+    Ein veröffentlichtes Ergebnis wird in der Regel innerhalb eines Tages geprüft. Die Prüfung beweist, dass das Ergebnis aus seinen Zügen folgt, nach den Regeln des Spiels. Sie kann nicht zeigen, ob ein Mensch oder ein Programm gespielt hat.
+  </p>
+  <p>
+    Zum Entfernen eines veröffentlichten Ergebnisses drückst du in seinen Details <em>Aus dem Internet entfernen…</em>; es bleibt auf deinem Computer. <em>Alle meine veröffentlichten Ergebnisse entfernen…</em> in den Einstellungen entfernt alle auf einmal. Entfernte Einträge verschwinden meist innerhalb eines Tages aus den Listen. Was gesendet wird, wer es sieht und wie lange es bleibt, steht in der <a href={sitePath('/privacy/')}>Datenschutzerklärung</a>.
   </p>

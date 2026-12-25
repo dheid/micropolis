@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     Não contam como ajudas: Desfazer, demolição automática, orçamento automático, pausa, qualquer velocidade, alternar os desastres, previsões, dicas, pontos fracos, bairros e metas. Carregar um jogo salvo mais antigo conta como voltar no tempo. O jogo não consegue perceber isso em quem nunca salva: esta regra ajuda jogadores honestos e não protege contra trapaças. Uma cidade fundada antes de existirem os recordes, ou com uma versão anterior do jogo, não entra em nenhuma lista.
+  </p>
+
+  <h3 id="online-lists">Listas online</h3>
+  <p>
+    A janela de recordes tem uma segunda visão, <em>Todos os jogadores</em>, com os resultados de todos. No início ela está desligada: toque ali em <em>Mostrar listas online</em>, ou ligue <em>Placares online</em> nas configurações. As listas são carregadas quando você as consulta, nunca por um temporizador.
+  </p>
+  <ul>
+    <li>Período: <em>Este trimestre</em>, <em>Esta semana</em> ou <em>Desde sempre</em>.</li>
+    <li>Grupo: <em>Todos</em>, <em>Computador</em>, <em>Android</em>, <em>Um país</em> ou um grupo de amigos que compartilha um código secreto.</li>
+  </ul>
+  <p>
+    Para publicar um resultado, toque em <em>Publicar…</em> nos detalhes dele. A janela mostra a linha como os outros a verão, e tudo o mais que é enviado. Nada é enviado até você tocar em <em>Publicar</em> ali. Resultados com ajudas nunca ficam online. Os movimentos da partida também são enviados: o servidor os reproduz, e o valor na lista vem dessa reprodução, não do que o jogo envia.
+  </p>
+  <p>
+    <em>Top 5%</em> significa que o resultado está entre os 5% melhores da lista. A porcentagem é a posição em relação ao número de entradas, arredondada para cima até um percentual inteiro. Ela aparece a partir de 20 entradas.
+  </p>
+  <p>
+    Um resultado publicado é verificado normalmente em até um dia. A verificação prova que o resultado decorre dos seus movimentos, segundo as regras do jogo. Ela não consegue mostrar se foi uma pessoa ou um programa que jogou.
+  </p>
+  <p>
+    Para remover um resultado publicado, toque em <em>Remover da Internet…</em> nos detalhes dele; ele continua no seu computador. <em>Remover todos os meus resultados publicados…</em> nas configurações remove todos de uma vez. Um resultado removido costuma sair das listas em cerca de um dia. O que é enviado, quem vê e por quanto tempo é guardado está na <a href={sitePath('/privacy/')}>Política de privacidade</a>.
   </p>
