@@ -46,6 +46,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.rules;
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
+  exports micropolisj.presentation.client.score;
   exports micropolisj.presentation.client.secret;
   exports micropolisj.presentation.client.setting;
   exports micropolisj.presentation.client.status;
@@ -65,6 +66,10 @@ module micropolis.presentation.client {
 
   // Jackson reads the manifests of mods into records
   opens micropolisj.presentation.client.mod to
+      tools.jackson.databind;
+
+  // Jackson reads and writes the file of the local highscores
+  opens micropolisj.presentation.client.score to
       tools.jackson.databind;
 
   // Jackson reads the answer of GitHub into the records of the check

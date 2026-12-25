@@ -413,6 +413,17 @@ replace it.
 The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
 moments and their places among the moments.
 
+## Highscore file
+
+`scores.json` in the folder of the game (`~/.micropolis`) keeps the results of the player (`ScoreFile`). It is JSON:
+`version` (1) and `entries`, each with `runId`, `board` (`category`, `subject`, `mode`, `level` as `EASY`, `MEDIUM` or
+`HARD`, `aided`), `value`, `day` (ISO 8601), `cityName` and `course` (the points of every year).
+
+Later parts are added as further members, which must be optional, because older files do not have them; unknown
+members are ignored (and lost when an older game writes the file again). The version is raised only if an older game
+must not read the file. The file is untrusted input: more than 5 MiB are not read, and a file that is damaged, too
+large or of an unknown version is renamed to `scores.json.unreadable-<date>` and never overwritten.
+
 ## Loading and saving
 
 City files are untrusted input. The loader rejects files of any other size or with damaged sections, reads no more
