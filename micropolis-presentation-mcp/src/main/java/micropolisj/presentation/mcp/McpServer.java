@@ -1,0 +1,22 @@
+package micropolisj.presentation.mcp;
+
+import io.modelcontextprotocol.json.McpJsonDefaults;
+import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
+import io.modelcontextprotocol.spec.McpSchema.ServerCapabilities;
+
+/** Entry point of the MCP server: tools on stdout, one {@code Playtest} process behind them. */
+public final class McpServer {
+
+  private McpServer() {}
+
+  public static void main(String[] args) {
+    StdioServerTransportProvider transportProvider =
+        new StdioServerTransportProvider(McpJsonDefaults.getMapper());
+    // build() starts the stdio session; its non-daemon threads keep the JVM alive
+    io.modelcontextprotocol.server.McpServer.sync(transportProvider)
+        .serverInfo("micropolis", "1.0.0")
+        .capabilities(ServerCapabilities.builder().tools(true).build())
+        .tools(McpTools.specifications(new PlaytestBridge()))
+        .build();
+  }
+}

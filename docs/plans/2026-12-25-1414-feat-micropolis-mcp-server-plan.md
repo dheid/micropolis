@@ -1,11 +1,12 @@
 ---
+
 title: Micropolis MCP Server - Plan
 type: feat
 date: 2026-12-25
 artifact_contract: ce-unified-plan/v1
 product_contract_source: ce-plan-bootstrap
 execution: code
----
+---------------
 
 # Micropolis MCP Server - Plan
 
@@ -225,12 +226,12 @@ U1 (skeleton) → U2 (bridge) → U3 (core tools) → U4 (read tools) → U5 (di
 
 ## Verification Contract
 
-| Check | Command | Proves |
-|---|---|---|
-| MCP module | `./gradlew -p micropolis-presentation-mcp build` | U1–U4, coverage gate |
-| Playtest regression | `./gradlew -p micropolis-presentation-playtest build` | R7: engine unchanged |
-| Whole game | `./gradlew build` | Distribution wiring, architecture tests |
-| Determinism | `AE1` test in U3 | Same seed + tools → same city |
+|        Check        |                        Command                        |                 Proves                  |
+|---------------------|-------------------------------------------------------|-----------------------------------------|
+| MCP module          | `./gradlew -p micropolis-presentation-mcp build`      | U1–U4, coverage gate                    |
+| Playtest regression | `./gradlew -p micropolis-presentation-playtest build` | R7: engine unchanged                    |
+| Whole game          | `./gradlew build`                                     | Distribution wiring, architecture tests |
+| Determinism         | `AE1` test in U3                                      | Same seed + tools → same city           |
 
 ---
 
@@ -253,3 +254,4 @@ U1 (skeleton) → U2 (bridge) → U3 (core tools) → U4 (read tools) → U5 (di
 - `docs/PLAYTESTING.md` — command shapes, answers, exit codes, and the agent instructions this server replaces.
 - `docs/PLAYTEST_AGENT.md` — the current shell-pipe agent workflow.
 - Official MCP Java SDK 2.2.0 (2026-11-16): legacy server under `io.modelcontextprotocol.server`, modern stateless server under `io.modelcontextprotocol.modern.server`; `mcp` bundle = `mcp-core` + Jackson 3.
+

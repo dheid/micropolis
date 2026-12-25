@@ -42,6 +42,7 @@ include(
   "micropolis-sounds",
   "micropolis-presentation-client",
   "micropolis-presentation-playtest",
+  "micropolis-presentation-mcp",
   "micropolis-presentation-window",
   "micropolis-presentation-painter",
   "micropolis-presentation-compose",
