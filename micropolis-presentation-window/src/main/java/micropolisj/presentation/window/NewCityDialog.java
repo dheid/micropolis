@@ -63,19 +63,28 @@ final class NewCityDialog {
    */
   CompletionStage<Unit> show(boolean showCancelOption) {
     if (showCancelOption) {
-      return open(true);
+      return open(/* showCancelOption= */ true, () -> "");
     }
     // the first start: a living city shows behind the dialog and goes when the dialog closes
     title.show(
         settings.getOptions().effectsOn(),
         settings.getOptions().reducedMotion(),
         batterySaving.getAsBoolean());
-    return open(false).whenComplete((closed, error) -> title.hide());
+    return open(/* showCancelOption= */ false, () -> "")
+        .whenComplete((closed, error) -> title.hide());
   }
 
-  private CompletionStage<Unit> open(boolean showCancelOption) {
+  /**
+   * Asks what to play after a game that ended, under the {@code note} about it unless that is
+   * empty.
+   */
+  CompletionStage<Unit> showAfterGame(Supplier<String> note) {
+    return open(/* showCancelOption= */ true, note);
+  }
+
+  private CompletionStage<Unit> open(boolean showCancelOption, Supplier<String> note) {
     return showNewCityDialog(
-        host, preferences.currentTheme(), zoom, close -> parts(close, showCancelOption));
+        host, preferences.currentTheme(), zoom, note, close -> parts(close, showCancelOption));
   }
 
   private NewCityParts parts(Runnable close, boolean showCancelOption) {

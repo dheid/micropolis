@@ -199,6 +199,11 @@ can be switched off in the settings, under Comfort and Access.
 used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city saved by
 an earlier version of the game has no run and enters no list; the window says so when you play one.
 
+A result that is the first of its list or your new best opens a notice with the points or the time, how far that is from
+your best city before, and the next mark; its button opens the list at this board. Every result also writes a line into
+the messages, the only sign while notices are switched off or for a result that is no record. A lost scenario is not
+entered; the window that asks for the next city says what you reached.
+
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.

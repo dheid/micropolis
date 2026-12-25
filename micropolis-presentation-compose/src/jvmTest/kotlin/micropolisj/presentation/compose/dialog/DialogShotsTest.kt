@@ -174,7 +174,7 @@ class DialogShotsTest {
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
 
-    showNewCityDialog(host, THEME, 1f) {
+    showNewCityDialog(host, THEME, 1f, { "" }) {
       NewCityParts(
         chooser,
         true,

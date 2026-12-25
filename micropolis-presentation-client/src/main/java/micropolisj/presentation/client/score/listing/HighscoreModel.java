@@ -83,9 +83,7 @@ public final class HighscoreModel {
     List<ScoreEntry> entries = scores.entries(shown);
     String heading =
         HighscoreLabels.text(
-            HighscoreRows.isRace(shown.category())
-                ? "highscore.column.time"
-                : "highscore.column.points");
+            shown.category().isRace() ? "highscore.column.time" : "highscore.column.points");
     return new HighscoreView(
         /* reading= */ false,
         Arrays.stream(ScoreFilter.values())

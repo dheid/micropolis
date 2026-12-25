@@ -172,6 +172,7 @@ public final class ScoreKeeper implements CityListener {
     scores.save();
     OptionalInt best =
         before.isEmpty() ? OptionalInt.empty() : OptionalInt.of(before.getFirst().value());
-    listener.accept(new EnteredResult(entry, place + 1, best));
+    boolean ownBest = !before.isEmpty() && before.getFirst().runId() == run.id();
+    listener.accept(new EnteredResult(entry, place + 1, best, ownBest));
   }
 }

@@ -138,6 +138,16 @@ record CityViews(
         city.getCityEvents());
   }
 
+  /** The parts of the city that its results are read from. */
+  static WatchedRun watchedRun(City city, StatusBarModel status) {
+    return WatchedRun.ofParts(
+        city.getCityEvents(),
+        city.getRun(),
+        city.getEvaluation(),
+        city.getSimulation().time(),
+        status::getCityName);
+  }
+
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
     tutorial.cityReplaced();
@@ -153,13 +163,7 @@ record CityViews(
     messages.startCity(city.getSimulation().time()::getCityTime);
     // after the notice of the city before is closed, which would delay the first hint
     hints.follow(watched(city));
-    highscores.follow(
-        WatchedRun.ofParts(
-            city.getCityEvents(),
-            city.getRun(),
-            city.getEvaluation(),
-            city.getSimulation().time(),
-            status::getCityName));
+    highscores.follow(watchedRun(city, status));
     showStatus(city);
   }
 

@@ -93,7 +93,6 @@ import micropolisj.presentation.client.loop.PowerTickListener;
 import micropolisj.presentation.client.loop.SimulationListener;
 import micropolisj.presentation.client.loop.SimulationLoop;
 import micropolisj.presentation.client.loop.WindowReactions;
-import micropolisj.presentation.client.map.MapZoom;
 import micropolisj.presentation.client.map.PlayerViewReport;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.maplook.FireworkShow;
@@ -133,8 +132,10 @@ import micropolisj.presentation.client.report.ProblemReport;
 import micropolisj.presentation.client.report.SessionRecord;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
+import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.MoveRecorder;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
@@ -227,10 +228,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final ToolController tools;
   private final ToolOutcome strokes;
   private final MapControls controls;
-  private final MapZoom zoom;
   private final PlayerViewState playerView = new PlayerViewState();
   private final GameActions actions;
   private final ScenarioVerdict verdicts;
+  private final ResultAnnouncer results;
   private final SettingsActions preferences;
   private final CityFiles files;
   private final MenuState menuState;
@@ -316,6 +317,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             windowViews.getMiniMap(),
             sidePanel.getScenarioCard());
     CityViews.showBeside(sidePanel, windowViews.getMiniMap(), first);
+    results =
+        new ResultAnnouncer(
+            notificationBoard,
+            messages,
+            scores,
+            () -> CityViews.watchedRun(getPlayed(), status),
+            this::showHighscores,
+            EventQueue::invokeLater);
     views =
         new CityViews(
             map.getState(),
@@ -336,8 +345,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 map.getState(),
                 backgroundThread(),
                 EventQueue::invokeLater),
-            // nothing tells the player about a result yet
-            new ScoreKeeper(scores, Clock.system(ZoneId.systemDefault()), result -> {}));
+            new ScoreKeeper(scores, Clock.system(ZoneId.systemDefault()), results));
     language =
         new ShownLanguage(
             application::showLanguage,
@@ -440,7 +448,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             tool -> tool.getRule().map(getPlayed().getSettings().getOptions()::has).orElse(true),
             this::choosePieTool);
     controls.showOptions();
-    zoom = controls.getZoom();
     actions =
         new GameActions(
             () -> getPlayed().getSettings(),
@@ -451,7 +458,6 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             message -> messages.appendCityMessage(message, null),
             destructionPrompts,
             recording::note);
-    verdicts = new ScenarioVerdict(actions::setSpeed, () -> doNewCity(false));
     lessonEffects = LessonEffects.follow(tutorial, settings::getOptions, this::showEffects);
     music =
         BackgroundMusic.forGame(
@@ -487,7 +493,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new SettingsActions(
             settings,
             new SwingSettingsSurface(
-                () -> getPlayed().getSettings(), map.getState(), zoom, lessonEffects::lightChosen),
+                () -> getPlayed().getSettings(),
+                map.getState(),
+                controls.getZoom(),
+                lessonEffects::lightChosen),
             this::reloadOptions);
     RecentCities recent = new RecentCities(settings, this::showRecentCities);
     files =
@@ -525,7 +534,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     simulation,
                     changes)),
             recent,
-            zoom,
+            controls.getZoom(),
             openedWindows(),
             strokes,
             menuState,
@@ -568,6 +577,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             saving::isActive,
             tutorials,
             new MapMadeSound(sounds, () -> settings.getOptions().newCityMode()));
+    verdicts =
+        new ScenarioVerdict(
+            actions::setSpeed,
+            () -> simulation.pausedUntil(() -> newCity.showAfterGame(results.announceLoss())));
     placement = new WindowPlacement(settings, ScreensKt::usableScreens);
 
     // start things up
@@ -700,7 +713,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private GameKeys gameKeys(ErrorReporter errors) {
     ContentKeys content =
         new ContentKeys(
-            zoom::step,
+            controls.getZoom()::step,
             () -> {
               sounds.stopAll();
               if (!tools.cancelStroke()) {
@@ -722,6 +735,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     playerView.selectTool(tool);
     // the cursor takes the shape and the color of the new tool at once
     controls.getCursor().show();
+  }
+
+  private void showHighscores(HighscoreModel model) {
+    getSimulation()
+        .pausedUntil(() ->
+            HighscoreWindow.show(
+                application.getDialogs(), preferences.currentTheme(), interfaceZoom, model));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */
@@ -1020,16 +1040,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
       @Override
       public void highscores() {
-        simulation.pausedUntil(() ->
-            HighscoreWindow.show(
-                application.getDialogs(),
-                preferences.currentTheme(),
-                interfaceZoom,
-                HighscoreWindow.modelOf(
-                    getPlayed().getRun(),
-                    getPlayed().getEvaluation(),
-                    scores,
-                    EventQueue::invokeLater)));
+        showHighscores(
+            HighscoreWindow.modelOf(
+                getPlayed().getRun(),
+                getPlayed().getEvaluation(),
+                scores,
+                EventQueue::invokeLater));
       }
 
       @Override

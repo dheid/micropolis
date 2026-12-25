@@ -72,15 +72,21 @@ public fun NotificationScreen(
   }
 }
 
-/** Opens the page a notice offers, or else shows the player what the notice is about. */
+/**
+ * Shows the highscores or opens the page a notice offers, or else shows the player what the notice
+ * is about.
+ */
 @Composable
 private fun actionOf(
   board: NotificationBoard,
   shower: PlaceShower,
   notice: Notice,
 ): NotificationAction? {
+  if (board.isOfferingHighscores) {
+    return NotificationAction(guiText("highscore.show")) { board.buttonAction.run() }
+  }
   if (notice.link().isNotEmpty()) {
-    return NotificationAction(guiText("update.open"), board::openLink)
+    return NotificationAction(guiText("update.open")) { board.buttonAction.run() }
   }
   if (!PlaceShower.canShow(board.openMessage, notice.location())) {
     return null

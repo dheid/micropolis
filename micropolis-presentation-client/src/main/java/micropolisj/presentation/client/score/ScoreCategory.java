@@ -19,6 +19,11 @@ public enum ScoreCategory {
   /** The points after ten years on the map of the week. */
   WEEKLY;
 
+  /** Whether the value is a time, so that less is better. */
+  public boolean isRace() {
+    return this == RACE_TO_10_000 || this == RACE_TO_50_000 || this == RACE_TO_100_000;
+  }
+
   /**
    * Compares two values of this category: negative if the first is the better one, so that sorting
    * lists the best first. A race is better the shorter it is, points are better the more they are.

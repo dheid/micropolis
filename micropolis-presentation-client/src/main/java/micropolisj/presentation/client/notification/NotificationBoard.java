@@ -5,7 +5,8 @@ import static micropolisj.presentation.client.text.GuiStrings.STRINGS;
 import com.google.common.base.Preconditions;
 import java.net.URI;
 import java.text.MessageFormat;
-import java.util.function.BooleanSupplier;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import lombok.Getter;
@@ -22,6 +23,14 @@ import org.jspecify.annotations.Nullable;
  * city it is about. Call it on the UI thread only, like the views that listen to it.
  */
 public final class NotificationBoard {
+  /** The messages of the city about a mark that the highscores keep too. */
+  private static final Set<MicropolisMessage> MARKS =
+      EnumSet.of(
+          MicropolisMessage.POP_10K_REACHED,
+          MicropolisMessage.POP_50K_REACHED,
+          MicropolisMessage.POP_100K_REACHED,
+          MicropolisMessage.SCENARIO_WON);
+
   private MapSource city;
   private final Predicate<CityRule> rules;
 
@@ -29,7 +38,12 @@ public final class NotificationBoard {
   @Getter private @Nullable NotificationView view;
 
   private final Listeners listeners = new Listeners();
-  private BooleanSupplier linkOpener = () -> false;
+
+  /**
+   * What the button of the open notice does, opening its page or the highscores; it closes the
+   * notice, unless no browser starts. It does nothing for a notice without such a button.
+   */
+  @Getter private Runnable buttonAction = () -> {};
 
   /** Whether messages open notices. */
   @Getter private boolean opening = true;
@@ -49,6 +63,9 @@ public final class NotificationBoard {
 
   /** Whether the open notice is a hint. */
   @Getter private boolean hintOpen;
+
+  /** Whether the button of the open notice shows the highscores. */
+  @Getter private boolean offeringHighscores;
 
   public NotificationBoard(MapSource city, Predicate<CityRule> rules, Supplier<GameMode> mode) {
     this.city = Preconditions.checkNotNull(city);
@@ -78,6 +95,8 @@ public final class NotificationBoard {
       openMessage = message;
       rewording = () -> wording.noticeOf(message, place);
       hintOpen = false;
+      offeringHighscores = false;
+      buttonAction = () -> {};
       wording.opens(message, city.tiles());
       setView(wording.noticeOf(message, place));
       listeners.run();
@@ -98,6 +117,8 @@ public final class NotificationBoard {
     openMessage = shownAs;
     rewording = notice;
     hintOpen = true;
+    offeringHighscores = false;
+    buttonAction = () -> {};
     setView(notice.get());
     listeners.run();
     return true;
@@ -111,7 +132,13 @@ public final class NotificationBoard {
     openMessage = null;
     rewording = null;
     hintOpen = false;
-    linkOpener = () -> browser.test(URI.create(address));
+    offeringHighscores = false;
+    buttonAction =
+        () -> {
+          if (browser.test(URI.create(address))) {
+            dismiss();
+          }
+        };
     setView(
         new Notice(
             STRINGS.getString("update.notice_title"),
@@ -124,11 +151,31 @@ public final class NotificationBoard {
     listeners.run();
   }
 
-  /** Opens the page the notice offers and closes it; it stays open if no browser starts. */
-  public void openLink() {
-    if (view != null && linkOpener.getAsBoolean()) {
-      dismiss();
+  /**
+   * Opens the notice about a result of the highscores, whose button shows them, unless notices are
+   * off or the notice of a disaster is open. Below the congratulation on the mark that brought the
+   * result, so that neither hides the other.
+   */
+  public void announceResult(Supplier<Notice> words, Runnable showHighscores) {
+    if (!opening || (view != null && view.notice().kind() == NoticeKind.DISASTER)) {
+      return;
     }
+    Supplier<Notice> mark = rewording;
+    Supplier<Notice> worded =
+        mark != null && openMessage != null && MARKS.contains(openMessage)
+            ? () -> mark.get().followedBy(words.get())
+            : words;
+    openMessage = null;
+    rewording = worded;
+    hintOpen = false;
+    offeringHighscores = true;
+    buttonAction =
+        () -> {
+          showHighscores.run();
+          dismiss();
+        };
+    setView(worded.get());
+    listeners.run();
   }
 
   /** Words the open notice in the new language, and tells the views. */
@@ -162,10 +209,12 @@ public final class NotificationBoard {
 
   /** Closes the notification, if one is open. */
   public void dismiss() {
+    buttonAction = () -> {};
     view = null;
     openMessage = null;
     rewording = null;
     hintOpen = false;
+    offeringHighscores = false;
     listeners.run();
   }
 

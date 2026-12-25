@@ -63,6 +63,17 @@ class ScoreKeeperResultTest {
   }
 
   @Test
+  void tellsThatTheBestBeforeWasReachedByThisRunItself() {
+    FakeRunCity city = city();
+    city.tell(MicropolisMessage.POP_10K_REACHED);
+    city.setWeek(100);
+
+    city.tell(MicropolisMessage.POP_10K_REACHED);
+
+    assertThat(city.getEntered()).extracting(EnteredResult::ownBest).containsExactly(false, true);
+  }
+
+  @Test
   void tellsNothingForAResultThatIsNoBetter() {
     FakeRunCity city = city();
     city.tell(MicropolisMessage.POP_10K_REACHED);

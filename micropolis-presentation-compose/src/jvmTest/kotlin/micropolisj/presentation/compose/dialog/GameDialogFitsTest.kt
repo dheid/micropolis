@@ -51,7 +51,7 @@ class GameDialogFitsTest {
       ) {}
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
-    showNewCityDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE) {
+    showNewCityDialog(host, InterfaceTheme.LIGHT, LARGEST_INTERFACE_SIZE, { "" }) {
       NewCityParts(
         chooser,
         true,

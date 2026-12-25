@@ -98,7 +98,8 @@ public data class NewCityTexts(
  * ([busy]), the [manualAddress] shown where no browser starts, whether a cancel button is offered
  * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
  * ([selectedRecent]; none, as -1: the new map), and the [lessons] of the tutorial with the one that
- * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map.
+ * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map. A [note]
+ * that is not empty stands above the choices.
  */
 public data class NewCityView(
   val level: Int,
@@ -113,6 +114,7 @@ public data class NewCityView(
   val lessons: List<LessonRow> = emptyList(),
   val selectedLesson: Int = 0,
   val mapName: String = "",
+  val note: String = "",
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -164,6 +166,9 @@ public fun NewCityContent(
     onEscape = handlers.onDismiss,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
+    if (view.note.isNotEmpty()) {
+      Heading(view.note, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
     Row(
       Modifier.height(IntrinsicSize.Min),
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),

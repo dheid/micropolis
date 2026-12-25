@@ -86,12 +86,14 @@ public class NewCityParts(
 /**
  * Shows the "new city" dialog of [host] in the colors of [theme] at the interface size [zoom];
  * [create] gets what closes the dialog first, because the parts close it once a city is chosen. The
- * close button leaves like Escape, so it never quits the game. Completes once the dialog is closed.
+ * close button leaves like Escape, so it never quits the game. A [note] that is not empty, such as
+ * what a lost scenario reached, stands above the choices. Completes once the dialog is closed.
  */
 public fun showNewCityDialog(
   host: DialogHost,
   theme: InterfaceTheme,
   zoom: Float,
+  note: Supplier<String>,
   create: Function<Runnable, NewCityParts>,
 ): CompletionStage<Unit> {
   lateinit var parts: NewCityParts
@@ -100,14 +102,14 @@ public fun showNewCityDialog(
       dialogTitle("welcome.caption"),
       { parts.chooser.dismiss() },
     ) {
-      Themed(theme, zoom) { NewCityScreen(parts) }
+      Themed(theme, zoom) { NewCityScreen(parts, note::get) }
     }
   parts = create.apply { dialog.answer(Unit) }
   return dialog.answered
 }
 
 @Composable
-internal fun NewCityScreen(parts: NewCityParts) {
+internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
   val chooser = parts.chooser
   var shown by remember { mutableStateOf(chooser.getShownMap()) }
   var canGoPrevious by remember { mutableStateOf(chooser.hasPrevious()) }
@@ -160,6 +162,7 @@ internal fun NewCityScreen(parts: NewCityParts) {
       lessonRows,
       selectedLesson,
       mapName,
+      note(),
     )
   val handlers =
     NewCityHandlers(

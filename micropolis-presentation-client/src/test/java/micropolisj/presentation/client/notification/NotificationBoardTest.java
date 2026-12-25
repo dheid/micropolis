@@ -78,7 +78,7 @@ class NotificationBoardTest {
           opened.add(uri);
           return true;
         });
-    board.openLink();
+    board.getButtonAction().run();
 
     assertThat(opened).containsExactly(URI.create(ADDRESS));
   }
@@ -86,7 +86,7 @@ class NotificationBoardTest {
   @Test
   void keepsTheNoticeWhenNoBrowserStarts() {
     board.announceRelease(VERSION, ADDRESS, uri -> false);
-    board.openLink();
+    board.getButtonAction().run();
 
     assertThat(board.isShown()).isTrue();
   }

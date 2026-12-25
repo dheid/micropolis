@@ -40,7 +40,7 @@ final class HighscoreRows {
       rows.add(
           new HighscoreRow(
               rank,
-              isRace(category) ? value : LocalizedNumbers.number(entry.value()),
+              category.isRace() ? value : LocalizedNumbers.number(entry.value()),
               city,
               date,
               thisCity,
@@ -57,13 +57,6 @@ final class HighscoreRows {
     StandingTexts.next(standing, category).ifPresent(sentences::add);
     StandingTexts.share(standing).ifPresent(sentences::add);
     return sentences;
-  }
-
-  static boolean isRace(ScoreCategory category) {
-    return switch (category) {
-      case RACE_TO_10_000, RACE_TO_50_000, RACE_TO_100_000 -> true;
-      case AFTER_10_YEARS, AFTER_25_YEARS, AFTER_50_YEARS, SCENARIO, WEEKLY -> false;
-    };
   }
 
   private static List<Integer> values(List<ScoreEntry> entries) {

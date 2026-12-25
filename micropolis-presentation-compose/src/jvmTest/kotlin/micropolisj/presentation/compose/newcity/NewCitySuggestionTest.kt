@@ -36,6 +36,7 @@ class NewCitySuggestionTest {
   private fun ComposeUiTest.open(
     suggested: Boolean,
     selected: Int = 0,
+    note: String = "",
     map: Supplier<MapSource> = Supplier { city().mapSource },
   ) {
     val chooser =
@@ -61,7 +62,7 @@ class NewCitySuggestionTest {
       ) {
         0
       }
-    setContent { NewCityScreen(parts) }
+    setContent { NewCityScreen(parts) { note } }
   }
 
   private fun ComposeUiTest.press(label: String) =
@@ -106,6 +107,13 @@ class NewCitySuggestionTest {
     waitForIdle()
 
     assertThat(reader.get(5, TimeUnit.SECONDS)).isNotEqualTo(runOnIdle { Thread.currentThread() })
+  }
+
+  @Test
+  fun saysWhatTheLostScenarioReached() = runComposeUiTest {
+    open(suggested = false, note = "Scenario: Tokyo: You finished with 350 points.")
+
+    onNode(hasText("Scenario: Tokyo: You finished with 350 points.")).assertExists()
   }
 
   @Test

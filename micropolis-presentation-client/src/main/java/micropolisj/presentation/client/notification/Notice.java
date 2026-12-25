@@ -35,6 +35,13 @@ public record Notice(
     location = copyOf(location);
   }
 
+  /** This notice with the words of {@code next} below its own. */
+  Notice followedBy(Notice next) {
+    String heading = next.lead.isEmpty() ? next.title : next.title + " – " + next.lead;
+    String both = detail + "\n\n" + heading + "\n" + next.detail;
+    return new Notice(title, lead, both, cause, kind, location, link);
+  }
+
   @Override
   public @Nullable CityLocation location() {
     return copyOf(location);

@@ -9,7 +9,7 @@ import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /** The names of the choices and of their options. */
-final class HighscoreLabels {
+public final class HighscoreLabels {
 
   private HighscoreLabels() {}
 
@@ -48,7 +48,8 @@ final class HighscoreLabels {
     };
   }
 
-  private static String category(ScoreBoard board) {
+  /** The name of what the board measures, with the scenario or the week it is for. */
+  public static String category(ScoreBoard board) {
     String key = "highscore.category." + board.category();
     // a scenario of a later version keeps the key it has in the file
     return switch (board.category()) {
