@@ -5,9 +5,9 @@
 #   courier.sh fetch|publish|alive <runs> <verdicts> <entries>
 #   courier.sh publish --all <runs> <verdicts> <entries>
 #
-# publish --all builds and stores every list anew from the entries. alive checks the server, once a day while
-# all is right, looks for runs that have waited too long and stores the signed lists/alive.json with the time
-# and the result, good or bad.
+# publish --all builds and stores every list anew from the entries. alive checks the server and sends it the
+# encrypted backup of the entries, once a day while all is right, looks for runs that have waited too long and
+# stores the signed lists/alive.json with the time and the result, good or bad.
 #
 # MICROPOLIS_SCORE_SERVER      address of the score server (https, or http on this computer)
 # MICROPOLIS_SCORE_KEY         file of the private key
@@ -83,9 +83,9 @@ get() {
 
 last_time=0
 # a signed request of the score server (README.md, "The requests of the checker")
-request() { # <method> <script with query> <answer> <largest size> [<file with the body>]
+request() { # <method> <script with query> <answer> <largest size> [<file with the body> [<its type>]]
   local method=$1 script=$2 answer=$3 limit=$4 body=${5:-/dev/null} time signature data=()
-  [ -z "${5:-}" ] || data=(-H 'Content-Type: application/json' --data-binary "@$5")
+  [ -z "${5:-}" ] || data=(-H "Content-Type: ${6:-application/json}" --data-binary "@$5")
   # not date +%s%3N, which some versions print without its leading zeros
   time=$(date +%s%N | cut -c 1-13)
   [ "$time" -gt "$last_time" ] || time=$((last_time + 1))
@@ -577,6 +577,39 @@ check_installation() {
   timeout "$CHECK_SECONDS" bash "$script" "${arguments[@]}" >&2
 }
 
+# The backup of the entries for the case that this folder is lost: the newest complete state, the removals and
+# the key, encrypted for the owner of the key entries/backup-key.asc. The server keeps one, in place of the one
+# before, and can read none.
+backup() {
+  local key=$entries/backup-key.asc file
+  plain_file "$key" || {
+    say 'daily check: no backup-key.asc in the entries, no backup is made'
+    return 0
+  }
+  newest_state
+  [ -n "$STATE" ] || return 0
+  STATUS=
+  mkdir -m 700 "$tmp/gnupg"
+  {
+    printf '%s\n' backup-key.asc "${STATE##*/}" "$(basename "$STATE" .json).sha256"
+    for file in "$entries"/removed-*; do
+      if [[ ${file##*/} =~ ^removed-[0-9]{4}(-[0-9]{2}){2}-$ID$ ]]; then echo "${file##*/}"; fi
+    done
+  } >"$tmp/backup.names"
+  if ! tar -C "$entries" -cf - -T "$tmp/backup.names" |
+    gpg --homedir "$tmp/gnupg" --batch --quiet --yes --trust-model always --recipient-file "$key" \
+      --output "$tmp/backup.gpg" --encrypt; then
+    say 'FINDING  the backup of the entries cannot be encrypted for backup-key.asc'
+    return 1
+  fi
+  if ! request POST backup.php "$tmp/stored" 10000 "$tmp/backup.gpg" application/octet-stream ||
+    [ "$STATUS" != 204 ]; then
+    say "FINDING  the backup of the entries is not kept: backup.php answered ${STATUS:-nothing}"
+    return 1
+  fi
+  say "daily check: backup of $(wc -c <"$tmp/backup.gpg") bytes"
+}
+
 # The replay may start and fail every time, or give what the lists do not take: then runs pile up. A run
 # that is still here after publishing is not decided, whatever lies beside it. Costs no request, so every
 # start looks.
@@ -612,6 +645,7 @@ alive() {
     result=good
     check_installation || result=bad
     check_lists || result=bad
+    backup || result=bad
     say "daily check: $result"
     echo "$today $result" >"$entries/daily-check"
   fi

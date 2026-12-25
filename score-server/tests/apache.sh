@@ -65,6 +65,7 @@ PHP
   refused 'a POST without the header' 403 -d 'a=b' "$base/submit.php"
   refused 'a removal without the header' 403 -d 'a=b' "$base/delete.php"
   refused 'a change without a signature' 403 -d '{}' "$base/store.php"
+  refused 'a backup without a signature' 403 -d 'x' "$base/backup.php"
   head -c 1500001 /dev/zero | tr '\0' a >"$work/large"
   refused 'a run that is too large' 413 -H 'X-Micropolis-Score: 1' --data-binary "@$work/large" "$base/submit.php"
   refused 'a run without length that is too large' 413 -H 'X-Micropolis-Score: 1' -H 'Transfer-Encoding: chunked' \
@@ -73,12 +74,13 @@ PHP
   refused 'a removal that is too large' 413 -H 'X-Micropolis-Score: 1' --data-binary "@$work/small" "$base/delete.php"
   head -c 6000001 /dev/zero | tr '\0' a >"$work/large"
   refused 'a change that is too large' 413 -H 'X-Scores-Signature: AAAA' --data-binary "@$work/large" "$base/store.php"
+  refused 'a backup that is too large' 413 -H 'X-Scores-Signature: AAAA' --data-binary "@$work/large" "$base/backup.php"
   for method in PUT DELETE PATCH OPTIONS PROPFIND; do
     refused "$method" 405 -X "$method" "$base/submit.php"
   done
   refused 'PUT to a list' 405 -X PUT -d x "$base/lists/a/summary.json"
   refused 'a POST to a list' 405 -X POST -H 'X-Micropolis-Score: 1' "$base/lists/a/summary.json"
-  for path in state/ state/limits.json src/ src/State.php config.php scores-public.pem '' index.php \
+  for path in state/ state/limits.json state/entries.gpg src/ src/State.php config.php scores-public.pem '' index.php \
     submit.php/x work.php.bak .user.ini nothing 'lists/../config.php' lists/ lists/a/ lists/a/y.php \
     lists/a/x.php.json lists/a/x.phtml lists/a/.hidden.json lists/a/summary.json.bak lists/a/x.php/summary.json; do
     refused "/$path" 404 "$base/$path"
@@ -107,7 +109,11 @@ PHP
   check 'and its change' 204 "$(of -H "X-Scores-Time: $time" -H 'Content-Type: application/json' \
     -H "X-Scores-Signature: $(signature "$work/checker.key" POST store.php "$time" "$work/apache.change")" \
     --data-binary "@$work/apache.change" "$base/store.php")"
-  check 'runs these scripts' '/submit.php /delete.php /work.php /store.php' "$(started)"
+  time=$(now)
+  check 'and its backup' 204 "$(of -H "X-Scores-Time: $time" -H 'Content-Type: application/octet-stream' \
+    -H "X-Scores-Signature: $(signature "$work/checker.key" POST backup.php "$time" "$work/apache.change")" \
+    --data-binary "@$work/apache.change" "$base/backup.php")"
+  check 'runs these scripts' '/submit.php /delete.php /work.php /store.php /backup.php' "$(started)"
 
   check_sites "$(address 80)" "$(address 443)" "$(address 8443)"
   check_daily "$(address 80)" "$(address 443)"

@@ -54,9 +54,6 @@ case $command in
   'services enable '*)
     printf '%s\n' "${words[@]:2}" >>"$state/apis"
     ;;
-  'storage rsync '*)
-    cp -R "$state/objects-${words[2]#gs://}/." "${words[3]}"
-    ;;
   'storage buckets describe '*)
     have "bucket-${last#gs://}"
     cat "$state/bucket-${last#gs://}"

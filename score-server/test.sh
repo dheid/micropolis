@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests the score server from outside: copies it into a temporary folder, starts it in PHP's own web
 # server on a free port of this computer, sends requests with curl and checks the status and the files.
-# Needs PHP with OpenSSL, curl, git, jq, openssl, unzip and zip; the checks against Apache need docker too. The checks of
+# Needs PHP with OpenSSL, curl, git, gpg, jq, openssl, unzip and zip; the checks against Apache need docker too. The checks of
 # each topic are in tests/.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -144,6 +144,8 @@ apache=$!
 . "$source_folder/tests/fetch.sh"
 # shellcheck source=tests/store.sh
 . "$source_folder/tests/store.sh"
+# shellcheck source=tests/backup.sh
+. "$source_folder/tests/backup.sh"
 # shellcheck source=tests/limits.sh
 . "$source_folder/tests/limits.sh"
 # shellcheck source=tests/room.sh
