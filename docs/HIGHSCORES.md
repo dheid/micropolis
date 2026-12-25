@@ -1,9 +1,13 @@
 # Online highscores: privacy and security
 
 How results get from the game into a public list, which data that takes, and what protects it
-([#188](https://github.com/dheid/micropolis/issues/188)). **Nothing of this exists yet.** The issues of the milestone
-[Highscores](https://github.com/dheid/micropolis/milestone/19) build it after the maintainer approved this document, and
-a change that contradicts it changes this document first. The local highscores need none of it and work offline.
+([#188](https://github.com/dheid/micropolis/issues/188)). The issues of the milestone
+[Highscores](https://github.com/dheid/micropolis/milestone/19) build it as the maintainer approved it here, and a change
+that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
+[check of a run](#the-check-of-a-run) and the part of the web space that takes runs and requests for removal
+([score-server/README.md](../score-server/README.md)), which is not installed; publishing from the game, the lists, the
+requests of the checker, its jobs, the limits against floods and the switch `state/closed` are still to come. The local
+highscores need none of it and work offline.
 
 ## Goals
 
@@ -37,8 +41,8 @@ The server is an application of its own in `score-server/` (maintainer decision 
   the lists and cannot make a list that the game accepts.
 - It accepts requests of the checker only with a signature over method, script, time and content. The time may differ by
   at most 300 seconds and must be later than that of the last request, so a recorded request is worthless.
-- Every field must match a full pattern before anything else happens. File names are made only from checked ids, files
-  of the checker always end in `.json` and stay below `lists/`, and no script is ever executed there.
+- Every field must match a full pattern before anything else happens. File names are made only from checked ids and
+  hashes, files of the checker always end in `.json` and stay below `lists/`, and no script is ever executed there.
 - Code that turns data into commands does not occur: no `eval`, `unserialize`, `exec`, `include` with a variable, upload
   field or request to another server. A test looks for them.
 - `open_basedir` is narrowed to the folder of the server first. Other sites may share the web space and its system user,
@@ -214,6 +218,13 @@ others, so all of it is treated as personal data.
 | State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                        |
 | `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                   |
 | Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next request |
+
+The server and the lists write a **board** as a path, `<category>/<subject>/<mode>/<level>`: the names of
+`ScoreCategory`, `GameMode` and the level (`easy`, `medium`, `hard`) in small letters with `-` for `_`. The subject is
+the scenario in the same spelling (`san-francisco`) for `scenario`, the week (`2027-w03`) for `weekly` and `none` for all
+others, for example `after-10-years/none/modern/medium`, `race-to-100-000/none/classic/hard`,
+`scenario/san-francisco/modern/easy` and `weekly/2026-w52/modern/medium`. Results with aids are never sent, so the path
+does not name them.
 
 "The operator" includes the companies that work for them: the host in Germany for the web space, Google in Belgium for
 the checker. The web server of the host may log requests with their address, as it does for every web page; the scripts

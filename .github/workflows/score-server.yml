@@ -1,0 +1,33 @@
+name: Score server
+
+# Tests the PHP scripts that take published highscores (score-server/README.md). Not a required check, so a paths
+# filter is fine; it runs only when the server changes. PHP is part of the runner image.
+
+on:
+  pull_request:
+    paths:
+      - 'score-server/**'
+      - '.github/workflows/score-server.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Score server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the scripts
+        run: |
+          shellcheck score-server/test.sh
+          find score-server -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - name: Run the test
+        run: score-server/test.sh

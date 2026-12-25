@@ -51,6 +51,7 @@ safer or faster – never worse in any of these dimensions.
   [website/DESIGN.md](website/DESIGN.md)
 - **Report server**: `report-server/` (PHP, outside the Gradle modules) files the problem reports players send as issues of a private repository; released
   games depend on its address and request format ([report-server/README.md](report-server/README.md))
+- **Score server**: `score-server/` (PHP, outside the Gradle modules) takes published highscores and shares no file with the report server ([score-server/README.md](score-server/README.md))
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
