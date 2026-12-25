@@ -260,6 +260,7 @@ micropolisj
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
     │   ├── score.online  the files of the online lists and their signature (ListSignature, ListKeys, the records of a list and of a run's status)
+    │   ├── score.profile what a player shows of themselves in the online lists: the name by lot, as words of the language (PublicName), and the country, both in the settings (ScoreProfile)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
     │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
@@ -308,7 +309,7 @@ micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
 ├── sounds/               sound effects of the classic mode, which the modern mode plays where it has none of its own (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
-└── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
+└── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, ScoreNames, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-presentation-window/src/main/resources
 └── (the game icon `micropolism*.png` in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)

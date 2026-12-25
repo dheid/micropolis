@@ -3,12 +3,10 @@ package micropolisj.presentation.playtest.verify;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.base.Splitter;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
-import java.util.List;
 import java.util.regex.Pattern;
 import micropolisj.presentation.client.score.BoardPath;
 import micropolisj.presentation.client.score.ScoreBoard;
@@ -52,8 +50,6 @@ record SubmittedRun(
   private static final Pattern VERSION =
       Pattern.compile("(?:(?:0|[1-9][0-9]{0,3})\\.){2}(?:0|[1-9][0-9]{0,3})");
 
-  private static final Pattern NAME = Pattern.compile("(?:[0-9]{1,3}-){2}[0-9]{4}");
-
   private static final Pattern COUNTRY = Pattern.compile("[A-Z]{2}");
 
   private static final Pattern DAY = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
@@ -64,7 +60,7 @@ record SubmittedRun(
     checkArgument(VERSION.matcher(game).matches(), "game");
     checkArgument(BoardPath.read(board).isPresent(), "board");
     checkArgument(value >= 0, "value");
-    checkArgument(NAME.matcher(name).matches(), "name");
+    checkArgument(ListedName.fromWireForm(name).isPresent(), "name");
     checkArgument(country == null || COUNTRY.matcher(country).matches(), "country");
     checkArgument(group == null || HASH.matcher(group).matches(), "group");
     checkArgument(DAY.matcher(day).matches(), "day");
@@ -103,11 +99,7 @@ record SubmittedRun(
   }
 
   ListedName publicName() {
-    List<String> parts = Splitter.on('-').splitToList(name);
-    return new ListedName(
-        Integer.parseInt(parts.get(0)),
-        Integer.parseInt(parts.get(1)),
-        Integer.parseInt(parts.get(2)));
+    return ListedName.fromWireForm(name).orElseThrow();
   }
 
   LocalDate submittedOn() {

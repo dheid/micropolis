@@ -22,9 +22,10 @@ Adding a language needs no Java knowledge – only a text editor and a pull requ
 3. Translate the values (right of the `=`), never the keys. Keep placeholders such as `{0}` and
    HTML tags as they are. Prefer short, plain
    wording: text must stay readable in the game. Files are UTF-8, so umlauts and accents can be typed directly.
-   There are five bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
-   `CityStrings` (budget, evaluation), `StatusMessages` and `CityNames`, the parts of the names of generated cities.
-   Do not translate those: write parts that make names of towns in your language, as the comment in the file explains.
+   There are six bundles: `GuiStrings` (menus, dialogs), `CityMessages` (news ticker),
+   `CityStrings` (budget, evaluation), `StatusMessages`, `CityNames`, the parts of the names of generated cities, and `ScoreNames`, the words of the public
+   names in the online lists. Do not translate the last two: write parts that make names of towns in your language, and
+   friendly words that fit together in every pair, as the comments in the files explain.
 4. Try it: `./gradlew shadowJar` ([setup](../CONTRIBUTING.md#2-set-up-your-machine)), then `java -Duser.language=it -jar build/libs/micropolis-*.jar` (or choose the language in
    the settings, which wins over `-Duser.language`).
    Fonts come from the system, the game ships none, so check that your script is drawn and not shown as empty boxes.
