@@ -392,8 +392,8 @@ The lists lie in `public/lists/`, which the web server reads (folders `0755`, fi
 ([#190](https://github.com/dheid/micropolis/issues/190)). What it proves and why it is split in two is in
 [docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address). It runs
 [in the cloud](#the-checker-in-the-cloud) as two jobs of Google Cloud Run, or with the same image
-[on a computer](#set-it-up-on-a-computer) with Docker. **It is not set up in the cloud yet**, and the script that does it
-has only run against a fake `gcloud`.
+[on a computer](#set-it-up-on-a-computer) with Docker. **It is set up in the cloud since 2026-12-25** and starts
+every six hours, but the [very first publish](#set-it-up) and the check of the speed wait until the server opens.
 
 |        Script        |                                         What it does                                          |
 |----------------------|-----------------------------------------------------------------------------------------------|

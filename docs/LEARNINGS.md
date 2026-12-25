@@ -749,6 +749,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-25 – The names of the online lists come from words of the game: words for weather have slang meanings and names of crafts can be names of castes – have a word read by a native speaker before it is added.
 - 2026-12-25 – Files that `docker exec` creates have the umask 022 on GitHub and none with the Docker snap, so PHP could not append to a file of root there – run such commands with `-u www-data`.
 - 2026-12-25 – Writing 10,000 small files takes about 10 s on the Windows runner – prepare them in `@BeforeEach`, which `@Timeout` on a test does not count.
+- 2026-12-25 – Google wants 6 to 30 characters for the id of a service account, and the fake `gcloud` accepted `timer`, so the first real run stopped halfway – a fake refuses what the real service refuses; after a failure in the middle `setup-cloud.sh` can simply run again.
 
 ## Tools for agents
 
