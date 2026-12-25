@@ -365,6 +365,19 @@ Java port, so the package is called `micropolisj`. Setup, once:
 
 Without the secret the release is published without the AUR upload and the run shows a warning.
 
+**Open Build Service** ([`packaging/obs/`](packaging/obs/micropolis-java.spec), the `zypper` repository for openSUSE
+Tumbleweed; it installs the release JAR, because OBS builds without network). No job publishes it. Upload, once:
+
+- Create an account on [build.opensuse.org](https://build.opensuse.org/) and add the repository *openSUSE Tumbleweed*
+  to your home project `home:<user>`.
+- `osc co home:<user>`, `osc mkpac micropolis-java` in the checkout, copy `micropolis-java.spec` and `_service` into
+  the new folder, `osc add` both and `osc ci`. OBS fetches the JAR and the source archive itself (`download_files`).
+
+After a release, set `Version:` in the spec here, copy it to the checkout, run `osc service manualrun` (it fetches the
+sources, so a wrong address shows before the upload; do not add the files) and `osc ci`. Factory, the official
+repository, is out of reach, because it wants every dependency built from a package of its own
+([#691](https://github.com/dheid/micropolis/issues/691)).
+
 **MacPorts** ([`packaging/macports/games/micropolis-java/Portfile`](packaging/macports/games/micropolis-java/Portfile),
 installs the release JAR, because MacPorts has no network while it builds). No job publishes it. Submission, once, on
 a Mac:

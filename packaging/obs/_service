@@ -1,0 +1,4 @@
+<services>
+  <!-- OBS has no network while it builds: download_files fetches the Source URLs of the spec before -->
+  <service name="download_files"/>
+</services>
