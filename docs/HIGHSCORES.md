@@ -252,7 +252,8 @@ The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the na
 
 ### What BuildLists does
 
-1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. A damaged
+1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. Of the
+   facts, no text goes into a list but the name of a city problem that the game knows. A damaged
    submission is refused as `DAMAGED`. A run with no or a damaged verdict waits, and the courier deletes a damaged one, so that the run
    is checked again. A submission with the id of an entry is
    finished and changes neither the entry nor its status, because ids are public. A record that an entry of its board
