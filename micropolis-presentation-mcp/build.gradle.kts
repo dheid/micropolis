@@ -7,6 +7,7 @@ plugins {
 }
 
 dependencies {
+  api(libs.guava)
   api(libs.jackson.databind)
   api(libs.mcp.sdk)
   implementation(project(":micropolis-presentation-playtest"))

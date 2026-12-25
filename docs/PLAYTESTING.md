@@ -8,7 +8,8 @@ printf '%s\n' '{"command":"new","seed":42}' '{"command":"step","steps":480}' \
   | java -cp build/libs/micropolis-*.jar micropolisj.presentation.playtest.Playtest
 ```
 
-An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md).
+An AI agent that playtests follows [PLAYTEST_AGENT.md](PLAYTEST_AGENT.md). An AI agent that plays
+through the [Model Context Protocol](MCP.md) uses the MCP server instead of piping JSON Lines by hand.
 
 ## Data exchange
 

@@ -17,9 +17,8 @@ class McpToolsTest {
     try (PlaytestBridge bridge = new PlaytestBridge()) {
       List<SyncToolSpecification> tools = McpTools.specifications(bridge);
       call(tools, "new_city", Map.of("seed", 42L));
-      call(tools, "step", Map.of("steps", 768L));
-      CallToolResult observed = call(tools, "observe", Map.of());
-      assertThat(observed.isError()).isFalse();
+      CallToolResult stepped = call(tools, "step", Map.of("steps", 768L));
+      assertThat(stepped.structuredContent().toString()).contains("steps=768");
     }
   }
 

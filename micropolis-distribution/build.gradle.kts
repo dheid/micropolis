@@ -8,6 +8,18 @@ plugins {
   `jacoco-report-aggregation`
 }
 
+// the MCP SDK pulls older Jackson transitively; the repo's Jackson 3.3.1 wins
+configurations.configureEach {
+  resolutionStrategy {
+    force(
+      "tools.jackson.core:jackson-databind:3.3.1",
+      "tools.jackson.core:jackson-core:3.3.1",
+      "tools.jackson.dataformat:jackson-dataformat-yaml:3.3.1",
+      "com.fasterxml.jackson.core:jackson-annotations:2.23",
+    )
+  }
+}
+
 dependencies {
   api(project(":micropolis-presentation-painter"))
   api(project(":micropolis-presentation-client"))
@@ -15,6 +27,7 @@ dependencies {
   api(project(":micropolis-foundation"))
   api(project(":micropolis-presentation-window"))
   api(project(":micropolis-presentation-playtest"))
+  api(project(":micropolis-presentation-mcp"))
   // only here, so that a new piece of music makes no test result of another module useless
   runtimeOnly(project(":micropolis-music"))
   runtimeOnly(project(":micropolis-sounds"))

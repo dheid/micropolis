@@ -1,5 +1,7 @@
 package micropolisj.presentation.mcp;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
@@ -23,6 +25,7 @@ public final class McpTools {
   private static final String FILE = "file";
   private static final String TOOL_NAME = "tool";
   private static final String TYPE = "type";
+  private static final String STEPS = "steps";
 
   private McpTools() {}
 
@@ -58,13 +61,13 @@ public final class McpTools {
             bridge,
             "step",
             "Advance the simulation by the given number of steps (16 steps = one week, 768 = one year).",
-            schema(Map.of("steps", integer()), "steps"),
-            request -> command(request, "step", "steps")),
+            schema(Map.of(STEPS, integer()), STEPS),
+            McpTools::stepCommand),
         tool(
             bridge,
             "observe",
             "Read the city status: date, funds, population, demand, tax, score, problems.",
-            schema(Map.of(), ""),
+            schema(Map.of()),
             request -> "{\"command\":\"status\",\"full\":true}"),
         tool(
             bridge,
@@ -94,9 +97,7 @@ public final class McpTools {
             bridge,
             "map_summary",
             "Read the whole map, or a section when x, y, width and height are given.",
-            schema(
-                Map.of("x", integer(), "y", integer(), "width", integer(), "height", integer()),
-                ""),
+            schema(Map.of("x", integer(), "y", integer(), "width", integer(), "height", integer())),
             request -> command(request, "map", "x", "y", "width", "height")),
         tool(
             bridge,
@@ -166,6 +167,16 @@ public final class McpTools {
         node.put(member, text);
       }
     }
+    return JSON.writeValueAsString(node);
+  }
+
+  // a step without "stops":[] ends early on the first warning
+  private static String stepCommand(CallToolRequest request) {
+    ObjectNode node = JSON.createObjectNode();
+    node.put("command", "step");
+    Number steps = (Number) checkNotNull(request.arguments().get(STEPS));
+    node.put(STEPS, steps.intValue());
+    node.set("stops", JSON.createArrayNode());
     return JSON.writeValueAsString(node);
   }
 
