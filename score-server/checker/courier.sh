@@ -368,8 +368,8 @@ remember_removals() {
   done
 }
 
-# Sets INPUT to the state to build from: without the removed entries, whose status says so. For --all it also counts every file
-# that any kept state knows as unknown, so that each is stored or removed.
+# Sets INPUT to the state to build from: without the removed entries, whose status says so. For --all it also
+# counts every file that any kept state knows as unknown, so that each is stored or removed.
 prepare_input() {
   local number
   INPUT=$STATE

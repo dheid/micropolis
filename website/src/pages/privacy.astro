@@ -70,8 +70,9 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
       <tr><td>A fingerprint (SHA-256) of the group code, only if you publish for a group of friends</td><td>Lists of your group</td><td>Whoever knows the group code, and the operator</td><td>Until the entry is removed</td></tr>
       <tr><td>A fingerprint (SHA-256) of the deletion key</td><td>Proves who may remove the entry</td><td>The operator</td><td>Until the entry is removed</td></tr>
       <tr><td>The moves of the run, without names, file paths or time of day</td><td>The check replays them to work out the result</td><td>The operator; the check runs in Belgium</td><td>After the check, at the latest after 30 days</td></tr>
+      <tr><td>A fingerprint (SHA-256) of the moves; the moves cannot be worked out from it</td><td>The same run is listed only once</td><td>The operator</td><td>Until the entry is removed</td></tr>
       <tr><td>The form version</td><td>Tells the server how to read the rest</td><td>Nobody, it is not kept</td><td>Not kept</td></tr>
-      <tr><td>The state of the check: listed, refused with its reason, or still being checked</td><td>Shows what became of the result</td><td>Whoever knows the entry number</td><td>30 days</td></tr>
+      <tr><td>The state of the check: listed, removed, refused with its reason, or still being checked</td><td>Shows what became of the result</td><td>Whoever knows the entry number</td><td>30 days</td></tr>
       <tr><td>The deletion key itself, only when you remove a result</td><td>Proves that you may remove it</td><td>The operator</td><td>Deleted after the removal</td></tr>
       <tr><td>The address of your computer, with each request</td><td>Limit against floods; the server keeps only a hash of it with a random key</td><td>Nobody</td><td>About an hour</td></tr>
     </tbody>

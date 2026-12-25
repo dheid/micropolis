@@ -307,9 +307,9 @@ A board has its lists in `<board>/<span>/<group>/`:
 - `page-<n>.json`: 100 `entries` each with `rank`, `id`, `name`, `value`, `day`, `platform`, `country`, `version` and
   `facts`.
 
-`status/<id>.json` says for 30 days whether a run is `LISTED`, `REFUSED`, then with `reason`, or `REMOVED`. Every file holds its
-own `path` and `updated`, the time of the run that changed it, and unchanged files are not written again. A list has no
-largest size: it grows with the entries, and so does the number of spans.
+`status/<id>.json` says for 30 days whether a run is `LISTED`, `REFUSED`, then with `reason`, or `REMOVED`. Every file
+holds its own `path` and `updated`, the time of the run that changed it, and unchanged files are not written again. A
+list has no largest size: it grows with the entries, and so does the number of spans.
 
 ### Signature
 
@@ -471,7 +471,7 @@ others, so all of it is treated as personal data.
 | `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                     |
 | `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days |
 | `protocol`               | Form of the request                                      | Nobody, it is not kept               | At once                            |
-| State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                      |
+| State of the check       | "In the list", "removed" or "refused" with the reason    | Whoever knows the id                 | After 30 days                      |
 | `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                 |
 | Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next write |
 
