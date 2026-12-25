@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # The options of the JVM of the game, in one place for every launcher: package.sh (jpackage: the installers, the
-# portable app image, the AppImage and the snap) and the wrapper of the AUR package (packaging/aur/micropolisj)
-# source it, so that all packages start the game alike (docs/SUSTAINABILITY.md, "JVM options").
+# portable app image, the AppImage and the snap), the wrappers of the AUR and OBS packages (packaging/aur, obs) and
+# the launcher of the Flatpak (packaging/flatpak) source it, so that all packages start the game alike
+# (docs/SUSTAINABILITY.md, "JVM options").
 
 # jvm_options <class archive>: prints the options of the JVM, one per line.
 #   -Xmx1g                                       the largest heap the game needs (large maps)

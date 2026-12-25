@@ -1,0 +1,59 @@
+# The Flatpak of Micropolis for Flathub (CONTRIBUTING.md section 6). It packs the JAR of a GitHub release with
+# a Java runtime of its own, because Flathub builds without network and an offline Gradle build would be a
+# project of its own. The desktop entry, the AppStream metadata, the icons and the JVM options come from the
+# source archive of the same tag.
+id: io.github.dheid.micropolis
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.openjdk25
+command: micropolis-java
+
+finish-args:
+  # no wayland socket and no fallback-x11: the windows of the game are AWT windows, which need an X server, so
+  # Wayland sessions show them through XWayland
+  - --socket=x11
+  - --share=ipc
+  - --device=dri
+  # Java Sound plays through ALSA, which the runtime routes to this socket
+  - --socket=pulseaudio
+  # only what the player starts or switches on: problem reports, the check for updates and the online highscores
+  - --share=network
+  # cities: the file dialog of the game runs inside the sandbox instead of asking a portal
+  - --filesystem=xdg-documents
+  # autosaves, mods, highscores and the archive of loaded classes (micropolis.home)
+  - --persist=.micropolis
+  # the settings (Java preferences)
+  - --persist=.java
+
+modules:
+  - name: openjdk
+    buildsystem: simple
+    build-commands:
+      - /usr/lib/sdk/openjdk25/install.sh
+
+  - name: micropolis-java
+    buildsystem: simple
+    build-commands:
+      - bash install.sh
+    sources:
+      - type: archive
+        url: https://github.com/dheid/micropolis/archive/refs/tags/v3.12.0.tar.gz
+        sha256: db6ede26dac604659cd859abd45875725af276883bdf04e8ad7c9fe0ce5e0256
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/dheid/micropolis/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: '"https://github.com/dheid/micropolis/archive/refs/tags/\(.tag_name).tar.gz"'
+      - type: file
+        url: https://github.com/dheid/micropolis/releases/download/v3.12.0/micropolis-3.12.0.jar
+        sha256: b7fe38105fdf71e4335578de0d88ffce920680156ae2868772d2ad315c54d073
+        dest-filename: micropolis.jar
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/dheid/micropolis/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "micropolis-" + $version + ".jar") | .browser_download_url
+      - type: file
+        path: install.sh

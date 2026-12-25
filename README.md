@@ -132,7 +132,7 @@ chmod +x Micropolis-*-x86_64.AppImage
 ```
 
 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and tools built on it update it to the newest
-release. The portable archive is started with `Micropolis/bin/Micropolis`.
+release. The portable archive is started with `Micropolis/bin/Micropolis`. The AppImage is also listed on [AppImageHub](https://appimage.github.io/Micropolis/).
 
 **Install with Homebrew** (macOS on Apple Silicon, Linux), so that `brew upgrade` brings each new release:
 

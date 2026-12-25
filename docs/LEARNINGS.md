@@ -739,11 +739,16 @@ a general rule, and delete it once it is fixed or no longer true.
   while the smoke test listed the denial as a harmless probe – look for the cause before adding to `JVM_PROBES`. To try code in the
   confinement of an installed snap without `sudo`, copy the classes to `~/snap/<name>/common` and run
   `snap run --shell <name> -c '…'`; the plug `network` lets the JDK use only IPv4, because it hides `/proc/net/if_inet6`.
+- 2026-12-26 – On a system without any font the game starts with a black window ("Could not load font"), because Java and Compose
+  depend on none – a package that uses the Java of the system must require a font (`packaging/obs`); the `PKGBUILD` names none yet.
+- 2026-12-26 – `org.flatpak.Builder` cannot see `/tmp`: started there, `flathub-build` writes `builddir`, `repo` and
+  `.flatpak-builder` into the home folder – build in a folder below it. It also sets `SOURCE_DATE_EPOCH` itself, so
+  `packaging/flatpak/install.sh` takes the release date from the time of a file of the source archive.
 
 ## The score server and its checker
 
 - 2026-12-25 – The coreutils of Ubuntu in Rust drop leading zeros in `date +%s%3N`, and their `timeout -s KILL` exits with 124 instead of 137 – use `date +%s%N | cut -c 1-13` and accept both codes.
-- 2026-12-25 – The Docker snap has a `/tmp` of its own and starts nothing with `no-new-privileges` – mount folders below the home directory.
+- 2026-12-25 – The Docker snap has a `/tmp` of its own, sees no hidden folders of the home directory (so no worktree in `.claude/`) and starts nothing with `no-new-privileges` – mount other folders below the home directory, or pipe `tar` into `docker exec -i`.
 - 2026-12-25 – PHP inside a shell script passes ShellCheck when it is fed to `php --` through a quoted here-document.
 - 2026-12-25 – PHP's `is_link()` says no for a link that leaves `open_basedir` – look at the resolved path too.
 - 2026-12-25 – A test that a duplicate or unknown field is refused must stay within the allowed number of fields, or it sees the refusal for the number.

@@ -352,8 +352,8 @@ The first table of the baseline is older than these changes.
 ## JVM options
 
 Every launcher starts the game with the options of [`packaging/jvm-options.sh`](../packaging/jvm-options.sh), which
-`package.sh` (installers, portable archive, AppImage, snap) and the wrapper of the AUR package source, so that all
-packages start alike ([#927](https://github.com/dheid/micropolis/issues/927)). Besides the heap
+`package.sh` (installers, portable archive, AppImage, snap), the wrappers of the AUR and OBS packages and the launcher
+of the Flatpak source, so that all packages start alike ([#927](https://github.com/dheid/micropolis/issues/927)). Besides the heap
 (`-Xmx1g`) it holds `-XX:+AutoCreateSharedArchive` with
 `-XX:SharedArchiveFile=~/.micropolis/micropolis.jsa` (in the snap `${SNAP_USER_DATA}/.micropolis/`): the first run
 writes the classes it loaded to that file when it ends, and later runs map them instead of loading, linking and

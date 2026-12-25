@@ -48,6 +48,22 @@ The snap (`snap/snapcraft.yaml`) goes through the Snap Store's own review tools 
 `packaging/smoke-test.sh <file.snap>` checks what the App Center shows (`packaging/check-metadata.sh`), installs it,
 starts it, opens About, which draws its title with Compose, and checks that Skiko unpacked its library into the data of the snap, that AppArmor denied the profile of the game nothing but the probes of the JVM and the JDK (`JVM_PROBES` in the script; a denied socket is none of them, so a missing plug `network` fails the test without a request to a server) and that no process stays after it was stopped. snapd removes all its files on `snap remove`.
 
+### The Flatpak for Flathub
+
+No workflow builds `packaging/flatpak/` and it is not published yet ([#692](https://github.com/dheid/micropolis/issues/692)).
+Checked by hand on 2026-12-26 with the files of the release 3.12.0 and the runtime 26.08, on Ubuntu with an NVIDIA
+driver ([commands](../CONTRIBUTING.md#6-releases-maintainers)):
+
+- it builds and installs, and `flatpak-builder-lint` reports nothing for the manifest and the repository,
+- it starts on a virtual X server, where Skiko draws in software, a city can be founded and run, the file dialog for
+  saving opens, and **Quit** ends every process of the game,
+- settings, autosaves, the archive of loaded classes and Skiko's library land in `~/.var/app/io.github.dheid.micropolis`,
+- Java Sound opens the default output and reaches the sound server of the desktop.
+
+Not checked: a real Wayland or X11 desktop (GPU drawing, icon and name of the window), what one hears, saving and
+loading a city through the file dialog, links that open in the browser, and saving power and pausing behind the lock
+screen in the sandbox.
+
 ## What a person has to check
 
 A runner cannot sleep, so these checks need a real machine (Windows 11, macOS on Apple Silicon, a GNOME Linux

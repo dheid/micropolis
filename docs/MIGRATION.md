@@ -136,7 +136,8 @@ More, found while working, are in [LEARNINGS.md](LEARNINGS.md#compose-and-its-te
   `org.jetbrains.compose.runtime`; copying JARs into one folder by file name loses one (`NoClassDefFoundError:
   SaveableStateRegistry`), which matters for the player JAR and for jpackage.
 - **Skiko's library folder**: Skiko unpacks its library to `~/.skiko`, in the snap to `${SNAP_USER_DATA}/.skiko`
-  through `skiko.data.path`, because the home interface hides hidden folders.
+  through `skiko.data.path`, because the home interface hides hidden folders, and in the Flatpak to the cache folder of
+  the app, because the sandbox drops `~/.skiko` when the game ends.
 - **Checking a composable change**: one call builds everything the change touches, for example `./gradlew
   :micropolis-presentation-compose:build :micropolis-presentation-window:build :micropolis-distribution:build`;
   `-p <module>` before each task name only prints the Gradle help.
