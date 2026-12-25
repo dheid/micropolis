@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
  * The city was saved and opened again, or a saved run went on.
  *
  * @param seed the new seed that chance follows from then on
- * @param citySha256 the SHA-256 of the bytes of the city file that was opened, as 64 hex digits
+ * @param citySha256 the SHA-256 of the city that was opened, in the form that {@code ReplayForm}
+ *     gives it, as 64 hex digits
  */
 public record ReloadMove(long seed, String citySha256) implements PlayerMove {
 
@@ -20,8 +21,10 @@ public record ReloadMove(long seed, String citySha256) implements PlayerMove {
     checkArgument(SHA_256_HEX.matcher(citySha256).matches(), "no SHA-256: %s", citySha256);
   }
 
-  /** The move of opening the city file of these bytes. */
-  public static ReloadMove opening(long seed, byte[] cityFile) {
-    return new ReloadMove(seed, Hashing.sha256().hashBytes(cityFile).toString());
+  /**
+   * The move of having opened a city of this form; the seed is planted after the city was opened.
+   */
+  public static ReloadMove opening(long seed, byte[] cityForm) {
+    return new ReloadMove(seed, Hashing.sha256().hashBytes(cityForm).toString());
   }
 }

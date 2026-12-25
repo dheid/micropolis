@@ -5,8 +5,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import micropolisj.gameplay.tool.MicropolisTool;
 
 /**
- * One stroke of a tool that was applied. These are all that a stroke is made from: begin it at the
- * start, drag it to the end and set it straight or not.
+ * One stroke of a tool that was applied, whatever came of it, because even a stroke that fails may
+ * draw from chance. These are all that a stroke is made from: begin it at the start, drag it to the
+ * end and set it straight or not.
  *
  * @param tool the tool of the stroke
  * @param startX the column where the stroke began

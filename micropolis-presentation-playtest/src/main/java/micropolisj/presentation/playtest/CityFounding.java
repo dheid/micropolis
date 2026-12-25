@@ -11,10 +11,10 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.InvalidTerrainSketchException;
 import micropolisj.gameplay.generation.MapGenerator;
 import micropolisj.gameplay.generation.TerrainSketch;
+import micropolisj.gameplay.replay.RunFoundings;
 import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameLevel;
-import micropolisj.presentation.client.persistence.NewRuns;
 import micropolisj.presentation.client.scenario.ShippedScenario;
 import micropolisj.presentation.playtest.protocol.CommandException;
 
@@ -29,7 +29,7 @@ final class CityFounding {
     new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
         .generateNewCity(seed);
     setUp(founded, difficulty);
-    NewRuns.begin(founded, RunStart.NEW_MAP, seed, seed);
+    RunFoundings.begin(founded, RunStart.NEW_MAP, seed, seed);
     return founded;
   }
 
@@ -43,7 +43,7 @@ final class CityFounding {
     city.getRun()
         .getState()
         .filter(run -> run.start() == RunStart.NEW_MAP && run.startWeek() == week)
-        .ifPresent(run -> NewRuns.begin(city, run.start(), run.seed(), run.id()));
+        .ifPresent(run -> RunFoundings.begin(city, run.start(), run.seed(), run.id()));
   }
 
   /** An empty city on the terrain of a sketch file. */

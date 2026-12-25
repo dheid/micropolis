@@ -102,6 +102,11 @@ It proves that these moves reach this result with this version of the game. It d
 program chose the moves. That cannot be excluded without spying on players, so the rules and the page about privacy say
 it openly. Results with aids and results of different modes or levels have boards of their own or stay local.
 
+The replay (`micropolisj.gameplay.replay`) founds the city as the game does, makes the moves at their frames and computes
+the run itself. It refuses a move that no player can make or that the city does not offer at that moment, a run of more than 60 years and a city opened again that is
+not the one the moves lead to. The hash of that city leaves out the goals, the header with a name and the run, so that a
+record holds none of them.
+
 ## Data
 
 All data belongs to a random id, not to an account. The game asks for no name, email address or age, and there is no

@@ -34,7 +34,7 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `goal`, `run`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
-the hub that builds the city from all layers and is in none; `build`, `checkpoint`, `move` and `simulation` are ports
+the hub that builds the city from all layers and is in none; `build`, `checkpoint`, `move`, `replay` and `simulation` are ports
 that only front ends use.
 
 A checkpoint (`CityCheckpoints`) restores a city exactly, which a city file does not. Every part with state that the
@@ -204,6 +204,7 @@ micropolisj
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── run               the run of a city for the highscores: how it started and population, rating and points of every year (CityRun, RunState, RunYear)
 │   ├── move              the moves of a player as values for the replay of a run (PlayerMove, MoveLog)
+│   ├── replay            founds the city of a recorded run again and plays its moves (RunReplayer, RunRecord, ReplayForm)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── state, checkpoint   Checkpointed and CityCheckpoints: the exact copy of a running city, which a city file is not
 │   ├── build             version and commit of the game (BuildInfo)

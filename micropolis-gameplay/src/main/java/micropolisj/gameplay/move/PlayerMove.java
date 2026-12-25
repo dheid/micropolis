@@ -15,4 +15,5 @@ public sealed interface PlayerMove
         DisasterMove,
         KeywordMove,
         CaptureMove,
+        DisasterCaptureMove,
         ReloadMove {}

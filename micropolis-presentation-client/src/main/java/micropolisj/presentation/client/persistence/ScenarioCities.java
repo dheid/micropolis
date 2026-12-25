@@ -7,6 +7,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.replay.RunFoundings;
 import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.prompt.ScenarioChooser;
@@ -56,7 +57,7 @@ public final class ScenarioCities {
     ShippedScenario.startIn(city.getStorage(), scenario);
     long seed = numbers.getAsLong();
     city.getRun().plant(seed);
-    NewRuns.begin(city, RunStart.SCENARIO, seed, numbers.getAsLong());
+    RunFoundings.begin(city, RunStart.SCENARIO, seed, numbers.getAsLong());
     play.accept(city, scenario);
   }
 }

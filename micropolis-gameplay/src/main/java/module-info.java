@@ -16,6 +16,7 @@ module micropolis.gameplay {
   exports micropolisj.gameplay.goal;
   exports micropolisj.gameplay.move;
   exports micropolisj.gameplay.persistence;
+  exports micropolisj.gameplay.replay;
   exports micropolisj.gameplay.run;
   exports micropolisj.gameplay.scenario;
   exports micropolisj.gameplay.setting;

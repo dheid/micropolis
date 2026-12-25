@@ -56,8 +56,12 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.title.TitleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",
           "micropolisj.presentation.client.persistence.CityReader",
-          // begins the run of a founded city or a started scenario
-          "micropolisj.presentation.client.persistence.NewRuns",
+          // found a city again and make the moves of its player
+          "micropolisj.gameplay.replay.MoveEffects",
+          "micropolisj.gameplay.replay.ReplayForm",
+          "micropolisj.gameplay.replay.ReplayedCity",
+          "micropolisj.gameplay.replay.RunFoundings",
+          "micropolisj.gameplay.replay.RunReplayer",
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
           "micropolisj.presentation.painter.ComposeCityPainter",

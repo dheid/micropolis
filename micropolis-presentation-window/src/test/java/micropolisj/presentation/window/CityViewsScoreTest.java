@@ -8,8 +8,8 @@ import java.nio.file.Path;
 import java.util.Random;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.event.MicropolisMessage;
+import micropolisj.gameplay.replay.RunFoundings;
 import micropolisj.gameplay.run.RunStart;
-import micropolisj.presentation.client.persistence.NewRuns;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
 import org.jspecify.annotations.NullMarked;
@@ -24,7 +24,7 @@ class CityViewsScoreTest {
   @Test
   void entersWhatTheShownCityReaches() {
     City city = new City(new Random(1));
-    NewRuns.begin(city, RunStart.NEW_MAP, 1, 2);
+    RunFoundings.begin(city, RunStart.NEW_MAP, 1, 2);
     viewsOf(
             new City(new Random(2)),
             new UserSettings(new FakePreferenceStore()),

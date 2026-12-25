@@ -13,6 +13,12 @@ import micropolisj.foundation.map.CityRect;
  * game.
  */
 public final class ToolHistory {
+  /**
+   * How many strokes a player can take back, enough for a slip and small in memory; a replay keeps
+   * to it as the game does.
+   */
+  public static final int UNDO_LIMIT = 50;
+
   private final int limit;
   private final Deque<ToolEdit> done = new ArrayDeque<>();
   private final Deque<ToolEdit> undone = new ArrayDeque<>();

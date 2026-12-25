@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.replay.RunFoundings;
 import micropolisj.gameplay.run.RunStart;
-import micropolisj.presentation.client.persistence.NewRuns;
 import micropolisj.testing.ReleaseProbe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,7 +42,7 @@ class ScoreKeeperCityTest {
 
   private static City foundedCity() {
     City city = new City(new Random(1));
-    NewRuns.begin(city, RunStart.NEW_MAP, 1, 2);
+    RunFoundings.begin(city, RunStart.NEW_MAP, 1, 2);
     return city;
   }
 

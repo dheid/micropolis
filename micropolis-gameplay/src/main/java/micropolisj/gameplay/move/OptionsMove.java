@@ -10,7 +10,8 @@ import micropolisj.gameplay.setting.Speed;
 
 /**
  * The options changed; these are all options after the change. The balancing values are not among
- * them, because a run that changed one cannot be replayed.
+ * them, because a run that changed one cannot be replayed. A reload keeps the options that the city
+ * file stores and forgets the others, so that whatever the game sets then is noted as such a move.
  *
  * @param autoBulldoze whether tools clear the ground by themselves
  * @param autoBudget whether the budget is paid without asking

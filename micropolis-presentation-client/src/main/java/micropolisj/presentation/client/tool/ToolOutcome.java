@@ -24,9 +24,6 @@ import micropolisj.presentation.client.prompt.DemolitionWarning;
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class ToolOutcome {
-  /** How many strokes the player can take back; enough for a slip, small in memory. */
-  private static final int UNDO_LIMIT = 50;
-
   private final Supplier<ToolTarget> target;
   private final Supplier<CityMap> map;
   private final ToolFeedback effects;
@@ -37,7 +34,7 @@ public final class ToolOutcome {
   /** What the player is told before a large building or a landmark is bulldozed. */
   private final Function<ToolStroke, DemolitionWarning> warnings;
 
-  private final ToolHistory history = new ToolHistory(UNDO_LIMIT);
+  private final ToolHistory history = new ToolHistory(ToolHistory.UNDO_LIMIT);
 
   public void query(CityLocation location) {
     if (map.get().testBounds(location.getX(), location.getY())) {
