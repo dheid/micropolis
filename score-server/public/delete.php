@@ -13,6 +13,7 @@ use Micropolis\Score\Form;
 use Micropolis\Score\Removal;
 use Micropolis\Score\State;
 
+require __DIR__ . '/../src/AtomicFile.php';
 require __DIR__ . '/../src/Endpoint.php';
 require __DIR__ . '/../src/Fields.php';
 require __DIR__ . '/../src/Form.php';

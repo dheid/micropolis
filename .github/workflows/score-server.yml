@@ -1,7 +1,7 @@
 name: Score server
 
 # Tests the PHP scripts that take published highscores (score-server/README.md). Not a required check, so a paths
-# filter is fine; it runs only when the server changes. PHP is part of the runner image.
+# filter is fine; it runs only when the server changes. PHP, jq and openssl are part of the runner image.
 
 on:
   pull_request:
@@ -27,7 +27,8 @@ jobs:
           persist-credentials: false
       - name: Check the scripts
         run: |
-          shellcheck score-server/test.sh
+          # -a: also the parts of the test that test.sh sources
+          shellcheck -a score-server/test.sh
           find score-server -name '*.php' -print0 | xargs -0 -n 1 php -l
       - name: Run the test
         run: score-server/test.sh

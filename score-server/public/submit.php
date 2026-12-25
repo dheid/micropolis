@@ -12,6 +12,7 @@ use Micropolis\Score\Form;
 use Micropolis\Score\State;
 use Micropolis\Score\Submission;
 
+require __DIR__ . '/../src/AtomicFile.php';
 require __DIR__ . '/../src/Endpoint.php';
 require __DIR__ . '/../src/Fields.php';
 require __DIR__ . '/../src/Form.php';
