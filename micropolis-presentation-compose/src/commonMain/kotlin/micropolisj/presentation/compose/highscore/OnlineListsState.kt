@@ -15,6 +15,7 @@ package micropolisj.presentation.compose.highscore
  * @property rows the rows of the list
  * @property selected the index of the marked row
  * @property details the facts of the marked row, while there are rows
+ * @property myGroup the button that opens the group of friends, `null` for none
  */
 public class OnlineListsState(
   public val on: Boolean,
@@ -29,4 +30,5 @@ public class OnlineListsState(
   public val rows: List<HighscoreRowState>,
   public val selected: Int,
   public val details: OnlineDetailsState?,
+  public val myGroup: String? = null,
 )

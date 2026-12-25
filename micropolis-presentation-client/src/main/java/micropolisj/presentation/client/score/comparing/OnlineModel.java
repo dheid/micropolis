@@ -5,6 +5,7 @@ import static micropolisj.presentation.client.score.comparing.Wording.text;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import lombok.Getter;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.listing.ScoreFilter;
@@ -25,11 +26,23 @@ public final class OnlineModel {
 
   private final ShownList shown;
 
+  /** The group of friends of the player, as its dialog shows and changes it. */
+  @Getter private final GroupModel group;
+
   public OnlineModel(OnlineSources sources) {
     this.sources = sources;
     board = new ChosenBoard(sources);
-    filters = new ListFilters(sources, board);
+    ChosenGroup chosenGroup = new ChosenGroup(sources);
+    filters = new ListFilters(sources, board, chosenGroup);
     shown = new ShownList(sources);
+    group =
+        new GroupModel(
+            sources.profile(),
+            sources.newCodes(),
+            () -> {
+              chosenGroup.dropLeftGroup();
+              shown.follow(filters.request());
+            });
   }
 
   /** Takes over the board of the local list, without asking for its list yet. */

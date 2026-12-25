@@ -63,7 +63,7 @@ public record ScoreParcel(
         profile.name().wireForm(),
         sender.platform().name().toLowerCase(Locale.ROOT),
         profile.country().orElse(null),
-        /* group= */ null,
+        profile.groupHash().orElse(null),
         base64(checkNotNull(record.moves())));
   }
 

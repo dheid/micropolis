@@ -10,4 +10,13 @@ import micropolisj.presentation.client.score.profile.ShownProfile;
  * @param gameVersion the version of this game
  * @param platform what it runs on
  */
-public record Sender(ShownProfile profile, String gameVersion, Platform platform) {}
+public record Sender(ShownProfile profile, String gameVersion, Platform platform) {
+
+  /** This sender with the profile as it is now, which later changes leave alone. */
+  Sender asPressed() {
+    return new Sender(
+        new PressedProfile(profile.name(), profile.country(), profile.groupHash()),
+        gameVersion,
+        platform);
+  }
+}

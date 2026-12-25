@@ -6,8 +6,10 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.BooleanSupplier;
 import micropolisj.presentation.client.score.comparing.SettingsSwitch;
+import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
 import org.junit.jupiter.api.Test;
@@ -25,7 +27,7 @@ class OnlineViewsTest {
           return Optional.of(new SilentReader());
         },
         new FakePreferenceStore(),
-        Optional::empty,
+        new ScoreProfile(new FakePreferenceStore(), new Random(1)),
         Clock.systemUTC());
   }
 
@@ -35,7 +37,7 @@ class OnlineViewsTest {
         new OnlineViews(
             online -> Optional.empty(),
             new FakePreferenceStore(),
-            Optional::empty,
+            new ScoreProfile(new FakePreferenceStore(), new Random(1)),
             Clock.systemUTC());
 
     assertThat(views.open(new SettingsSwitch(settings), Optional::empty)).isEmpty();

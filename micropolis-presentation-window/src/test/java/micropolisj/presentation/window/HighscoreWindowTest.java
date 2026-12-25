@@ -17,6 +17,7 @@ import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
+import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.dialog.DialogHost;
@@ -97,7 +98,7 @@ class HighscoreWindowTest {
               return Optional.of(new SilentReader());
             },
             new FakePreferenceStore(),
-            Optional::empty,
+            new ScoreProfile(new FakePreferenceStore(), new Random(1)),
             Clock.systemUTC());
 
     new HighscoreWindow(

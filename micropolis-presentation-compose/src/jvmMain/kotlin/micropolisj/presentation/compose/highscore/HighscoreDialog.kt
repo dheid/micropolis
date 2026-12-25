@@ -30,6 +30,7 @@ import micropolisj.presentation.compose.choice.SegmentedChoice
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.DialogHost
+import micropolisj.presentation.compose.group.askGroup
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.report.copyText
@@ -56,7 +57,14 @@ public fun showHighscores(
   online: OnlineModel? = null,
 ): CompletionStage<Unit> =
   host.askThemed("highscore.title", theme, zoom, Unit) { answer ->
-    HighscoreScreen(model, removal, publish = publish, withdrawal = withdrawal, online = online) {
+    HighscoreScreen(
+      model,
+      removal,
+      publish = publish,
+      withdrawal = withdrawal,
+      online = online,
+      group = { online?.let { askGroup(host, theme, zoom, it.group) } },
+    ) {
       answer(Unit)
     }
   }
@@ -74,6 +82,7 @@ internal fun HighscoreScreen(
   publish: (ScoreEntry) -> CompletionStage<Unit> = NOT_PUBLISHED,
   withdrawal: ConfirmedWithdrawal? = null,
   online: OnlineModel? = null,
+  group: () -> Unit = {},
   onClose: () -> Unit,
 ) {
   val view by
@@ -98,7 +107,7 @@ internal fun HighscoreScreen(
       }
     }
     if (everyone && online != null) {
-      AllPlayersView(online)
+      AllPlayersView(online, group)
     } else {
       MyResults(model, view, state, removal, copy, publish, withdrawal)
     }

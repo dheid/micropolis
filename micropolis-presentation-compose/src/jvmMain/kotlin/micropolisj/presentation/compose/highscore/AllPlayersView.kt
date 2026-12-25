@@ -14,7 +14,7 @@ import micropolisj.presentation.compose.rememberModelState
 
 /** The view of all players, as [model] decides it. */
 @Composable
-internal fun AllPlayersView(model: OnlineModel) {
+internal fun AllPlayersView(model: OnlineModel, onGroup: () -> Unit) {
   val view by
     rememberModelState(model, OnlineModel::view) { listed, changed ->
       val leave = listed.subscribe { changed() }
@@ -27,6 +27,7 @@ internal fun AllPlayersView(model: OnlineModel) {
     onChoose = { choice, option -> model.choose(view.choices()[choice].filter(), option) },
     onChooseCountry = model::chooseCountry,
     onSelect = model::select,
+    onGroup = onGroup,
   )
 }
 
@@ -79,6 +80,7 @@ private fun listsState(view: OnlineView): OnlineListsState =
         )
       }
       .orElse(null),
+    guiText("highscore.group.button"),
   )
 
 @Composable

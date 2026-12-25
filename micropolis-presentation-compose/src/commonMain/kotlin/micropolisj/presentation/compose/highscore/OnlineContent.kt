@@ -38,7 +38,7 @@ private val FACTS_WIDTH = 340.dp
  * The online lists of all players: before the player allows loading them, what that means and the
  * button that does; then the choices, where the own result stands, how old the list is and the
  * rows, with the facts of the marked one. [onChoose] is given the index of a choice and of its new
- * option.
+ * option, and [onGroup] opens the group of friends.
  */
 @Composable
 public fun OnlineContent(
@@ -47,6 +47,7 @@ public fun OnlineContent(
   onChoose: (Int, Int) -> Unit,
   onChooseCountry: (String) -> Unit,
   onSelect: (Int) -> Unit,
+  onGroup: () -> Unit = {},
 ) {
   val choices = remember { FocusRequester() }
   var switched by remember { mutableStateOf(false) }
@@ -64,11 +65,13 @@ public fun OnlineContent(
           onSwitchOn()
         }
       )
+      MyGroup(state.myGroup, onGroup)
     } else {
       Box(Modifier.focusRequester(choices).focusGroup()) {
         HighscoreChoices(state.choices, onChoose)
       }
       state.country?.let { Country(it, onChooseCountry) }
+      MyGroup(state.myGroup, onGroup)
       state.aidsNote?.let { Text(it, style = MicropolisTheme.type.body) }
       Sentences(state)
       BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -86,6 +89,12 @@ public fun OnlineContent(
       }
     }
   }
+}
+
+/** Starting a group sends nothing, so it is offered before the lists are allowed too. */
+@Composable
+private fun MyGroup(label: String?, onGroup: () -> Unit) {
+  label?.let { SecondaryButton(DialogAction(it, onGroup)) }
 }
 
 @Composable

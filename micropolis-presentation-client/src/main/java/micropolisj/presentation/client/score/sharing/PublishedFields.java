@@ -7,6 +7,7 @@ import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import micropolisj.presentation.client.score.RunFacts;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -64,8 +65,12 @@ record PublishedFields(ScoreEntry entry, Sender sender, Locale locale) {
   }
 
   /** What is sent and not published. */
-  static List<ShownField> alsoSent() {
-    return List.of(secret("moves", "moves"), secret("key", "secret"), secret("id", "id"));
+  List<ShownField> alsoSent() {
+    Stream<ShownField> always =
+        Stream.of(secret("moves", "moves"), secret("key", "secret"), secret("id", "id"));
+    return Stream.concat(
+            always, sender.profile().groupHash().map(hash -> secret("group", "group")).stream())
+        .toList();
   }
 
   private static ShownField secret(String field, String topic) {

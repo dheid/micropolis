@@ -11,4 +11,7 @@ public interface ShownProfile {
 
   /** The chosen country as its ISO 3166 code. */
   Optional<String> country();
+
+  /** The SHA-256 of the code of the group of friends, if the player is in one. */
+  Optional<String> groupHash();
 }

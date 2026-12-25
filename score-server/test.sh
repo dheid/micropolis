@@ -97,7 +97,8 @@ files() { find "$app" -type f ! -name '*.php' | wc -l | tr -d ' '; }
 id=8f14e45f-ceea-467f-a0e6-1b2c3d4e5f60
 secret=$(printf 'a%.0s' {1..64})
 key=$(printf '%s' "$secret" | sha256sum | cut -d ' ' -f 1)
-group=$(printf 'group' | sha256sum | cut -d ' ' -f 1)
+# the SHA-256 of a group code as the game sends it, in capitals without hyphens (GroupCodeTest)
+group=$(printf '0123456789ABCDEFP' | sha256sum | cut -d ' ' -f 1)
 
 # the fields of a right submission, in the order of the README
 names=(protocol id key game board value name platform country group moves)

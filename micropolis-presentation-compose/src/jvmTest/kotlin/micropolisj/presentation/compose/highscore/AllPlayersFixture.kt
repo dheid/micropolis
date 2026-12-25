@@ -4,11 +4,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Optional
+import java.util.Random
 import java.util.function.Consumer
 import micropolisj.presentation.client.score.LocalScores
 import micropolisj.presentation.client.score.RunFacts
@@ -19,6 +21,8 @@ import micropolisj.presentation.client.score.comparing.OnlineSources
 import micropolisj.presentation.client.score.online.ListRow
 import micropolisj.presentation.client.score.online.ListedName
 import micropolisj.presentation.client.score.online.Platform
+import micropolisj.presentation.client.score.profile.GroupCode
+import micropolisj.presentation.client.score.profile.ScoreProfile
 import micropolisj.presentation.client.score.reading.BoardRequest
 import micropolisj.presentation.client.score.reading.BoardView
 import micropolisj.presentation.client.score.reading.ListProblem
@@ -60,6 +64,9 @@ internal class AllPlayers(var on: Boolean = true) {
   private val scores =
     LocalScores().also { it.add(result(board(ScoreCategory.AFTER_10_YEARS), OWN_RUN, 500)) }
 
+  private val preferences = FakePreferenceStore()
+  val profile = ScoreProfile(preferences, Random(1))
+
   val model =
     OnlineModel(
       OnlineSources(
@@ -71,10 +78,11 @@ internal class AllPlayers(var on: Boolean = true) {
             on = true
           }
         },
-        FakePreferenceStore(),
-        { Optional.empty() },
+        preferences,
+        profile,
         { Optional.of(scores) },
         Clock.fixed(NOW, ZoneOffset.UTC),
+        { GroupCode.create(SecureRandom()) },
       )
     )
 }
@@ -146,12 +154,17 @@ internal fun offline(): BoardView =
   )
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.showBothViews(players: AllPlayers, onClose: () -> Unit = {}) {
+internal fun ComposeUiTest.showBothViews(
+  players: AllPlayers,
+  onGroup: () -> Unit = {},
+  onClose: () -> Unit = {},
+) {
   setContent {
     HighscoreScreen(
       highscores(result(board(ScoreCategory.AFTER_10_YEARS), OWN_RUN, 500)),
       KEEPS,
       online = players.model,
+      group = onGroup,
       onClose = onClose,
     )
   }

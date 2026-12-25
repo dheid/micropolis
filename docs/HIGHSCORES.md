@@ -398,9 +398,18 @@ either. A game built without a key has no lists.
 The setting is off at first: until then the view says what is loaded from where and offers the button that switches it
 on; the settings have the same switch. Nothing is asked while the own results are shown or by a timer, and a change of a
 choice asks for one list. The player chooses the time span (quarter, week, all time) and the group (everybody, desktop,
-Android, a country), which the game keeps; the country chosen for reading never changes the one that is published.
+Android, a country and, for its members, the group of friends), which the game keeps; the country chosen for reading
+never changes the one that is published.
 Results with aids are never in the online lists. The own result is the best one without aids of the local list on the
 board.
+
+**A group of friends.** **My Group…** in that view starts, joins and leaves one group at a time, none of which sends
+anything (`GroupModel`). The game makes the code (`GroupCode`): 80 random bits and a check character in Crockford's
+Base32, written in groups of four; any other text is refused before a request. The code is kept in the settings so that
+it can be shown, and only the SHA-256 of its 17 characters, capitals without hyphens, leaves the computer: as the field
+`group` of a result published while in the group, and as the folder of its list when that list is looked at. A result
+that waits for another request keeps the group of the press. Leaving forgets the code and removes nothing that was
+published.
 
 **The request** is a `GET` of `lists/<board>/<span>/<group>/<file>` without parameters, cookies or anything that tells
 players apart; redirects are not followed. It waits 5 seconds for the connection and 10 seconds for the file, and reads

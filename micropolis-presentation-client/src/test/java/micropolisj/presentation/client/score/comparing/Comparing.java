@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.score.comparing;
 
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -7,6 +8,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,8 +20,9 @@ import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.Submission;
 import micropolisj.presentation.client.score.SubmissionState;
+import micropolisj.presentation.client.score.profile.GroupCode;
+import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
-import org.jspecify.annotations.Nullable;
 
 /** A view of the online lists with fakes around it, and the lists they answer with. */
 final class Comparing {
@@ -36,7 +39,11 @@ final class Comparing {
   @Getter private final FakePreferenceStore preferences = new FakePreferenceStore();
   @Getter private final LocalScores scores = new LocalScores();
   @Getter @Setter private boolean on = true;
-  @Setter private @Nullable String profileCountry;
+  @Getter private final ScoreProfile profile = new ScoreProfile(preferences, new Random(1));
+
+  void setProfileCountry(String code) {
+    profile.chooseCountry(code);
+  }
 
   /** A view as the window makes it, with what is kept in the preferences by now. */
   OnlineModel model() {
@@ -55,9 +62,10 @@ final class Comparing {
               }
             },
             preferences,
-            () -> Optional.ofNullable(profileCountry),
+            profile,
             () -> Optional.of(scores),
-            Clock.fixed(NOW, ZoneOffset.UTC)));
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            () -> GroupCode.create(new SecureRandom())));
   }
 
   /** A view that is in sight. */

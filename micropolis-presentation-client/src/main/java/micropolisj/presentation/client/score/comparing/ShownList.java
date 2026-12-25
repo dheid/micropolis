@@ -83,6 +83,15 @@ final class ShownList {
     listeners.forEach(Runnable::run);
   }
 
+  /** Asks only if it is another list, so that nothing is sent for what changes no list. */
+  void follow(Optional<BoardRequest> next) {
+    if (Objects.equals(next.orElse(null), request)) {
+      listeners.forEach(Runnable::run);
+    } else {
+      ask(next);
+    }
+  }
+
   void select(int row) {
     if (list != null && row >= 0 && row < list.rows().size()) {
       marked = entryId(list.rows().get(row));

@@ -44,14 +44,31 @@ public final class Publisher {
    * interface, and not again before it is done.
    */
   public CompletionStage<PublishOutcome> publish(ScoreEntry entry) {
-    return scores.getRecords().read(entry).thenComposeAsync(record -> send(entry, record), ui);
+    return publish(entry, senderNow());
   }
 
-  private CompletionStage<PublishOutcome> send(ScoreEntry entry, KeptRecord record) {
+  /**
+   * Sends the result with the name, country and group of an earlier moment, as for a result that
+   * had to wait for another one.
+   */
+  public CompletionStage<PublishOutcome> publish(ScoreEntry entry, Sender pressed) {
+    return scores
+        .getRecords()
+        .read(entry)
+        .thenComposeAsync(record -> send(entry, record, pressed), ui);
+  }
+
+  /** Who publishes, with the profile as it is now. */
+  public Sender senderNow() {
+    return sender.asPressed();
+  }
+
+  private CompletionStage<PublishOutcome> send(
+      ScoreEntry entry, KeptRecord record, Sender pressed) {
     Submissions submissions = scores.list().getSubmissions();
     Optional<Submission> open = submissions.unconfirmed(entry);
     Submission submission = open.orElseGet(() -> newSubmission(entry));
-    return switch (ScoreParcel.pack(entry, record, sender, submission)) {
+    return switch (ScoreParcel.pack(entry, record, pressed, submission)) {
       case NotSent reason -> CompletableFuture.completedFuture(reason);
       case ScoreParcel parcel -> {
         Submission sent = submission.withSent(today());

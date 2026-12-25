@@ -14,6 +14,8 @@ import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.comparing.OnlineModel;
 import micropolisj.presentation.client.score.comparing.OnlineSetting;
 import micropolisj.presentation.client.score.comparing.OnlineSources;
+import micropolisj.presentation.client.score.profile.GroupCode;
+import micropolisj.presentation.client.score.profile.GroupMembership;
 import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.score.reading.ListReader;
 import micropolisj.presentation.client.score.reading.OnlineBoard;
@@ -25,13 +27,13 @@ import micropolisj.presentation.client.setting.PreferenceStore;
  * @param readers a reader of its own for each window, which asks only while the supplier says so;
  *     empty in a game without a key of the score server
  * @param preferences keeps the choices of the view
- * @param country the country of the player, if they chose one
+ * @param profile the country of the player, if they chose one, and their group of friends
  * @param clock tells the day and the time zone of the player
  */
 record OnlineViews(
     Function<BooleanSupplier, Optional<ListReader>> readers,
     PreferenceStore preferences,
-    Supplier<Optional<String>> country,
+    GroupMembership profile,
     Clock clock) {
 
   /**
@@ -55,7 +57,7 @@ record OnlineViews(
                     EventQueue::invokeLater)
                 .map(ListReader.class::cast),
         preferences,
-        profile::country,
+        profile,
         clock);
   }
 
@@ -69,6 +71,13 @@ record OnlineViews(
         .apply(setting::isOn)
         .map(reader ->
             new OnlineModel(
-                new OnlineSources(reader, setting, preferences, country, scores, clock)));
+                new OnlineSources(
+                    reader,
+                    setting,
+                    preferences,
+                    profile,
+                    scores,
+                    clock,
+                    () -> GroupCode.create(new SecureRandom()))));
   }
 }

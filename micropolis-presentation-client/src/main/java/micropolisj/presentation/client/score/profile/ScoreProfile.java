@@ -12,12 +12,14 @@ import micropolisj.presentation.client.setting.PreferenceStore;
 
 /**
  * What a player shows of themselves in the online lists, kept in the settings: a name by lot and,
- * if they choose one, a country. The language of the system says nothing about the country.
+ * if they choose them, a country and a group of friends. The language of the system says nothing
+ * about the country.
  */
 @RequiredArgsConstructor
-public final class ScoreProfile implements ShownProfile {
+public final class ScoreProfile implements ShownProfile, GroupMembership {
   private static final String NAME_KEY = "score.name";
   private static final String COUNTRY_KEY = "score.country";
+  private static final String GROUP_KEY = "score.group";
   private static final Set<String> COUNTRIES = Set.of(Locale.getISOCountries());
 
   private final PreferenceStore preferences;
@@ -53,6 +55,26 @@ public final class ScoreProfile implements ShownProfile {
 
   public void clearCountry() {
     preferences.forget(COUNTRY_KEY);
+  }
+
+  @Override
+  public Optional<GroupCode> group() {
+    return GroupCode.read(preferences.get(GROUP_KEY, ""));
+  }
+
+  @Override
+  public void joinGroup(GroupCode code) {
+    preferences.store(GROUP_KEY, code.getCharacters());
+  }
+
+  @Override
+  public void leaveGroup() {
+    preferences.forget(GROUP_KEY);
+  }
+
+  @Override
+  public Optional<String> groupHash() {
+    return group().map(GroupCode::hash);
   }
 
   private Optional<ListedName> storedName() {

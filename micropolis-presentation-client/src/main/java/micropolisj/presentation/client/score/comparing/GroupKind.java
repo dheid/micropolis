@@ -10,7 +10,8 @@ enum GroupKind {
   EVERYONE("everyone"),
   DESKTOP("desktop"),
   ANDROID("android"),
-  COUNTRY("country");
+  COUNTRY("country"),
+  FRIENDS("friends");
 
   /** The name under which it is stored. */
   @Getter(AccessLevel.PACKAGE)

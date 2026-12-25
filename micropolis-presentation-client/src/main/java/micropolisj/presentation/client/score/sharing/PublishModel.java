@@ -62,7 +62,7 @@ public final class PublishModel {
         fields.shown(
             countries.get(chosen).name(), LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC)),
         fields.facts(),
-        PublishedFields.alsoSent(),
+        fields.alsoSent(),
         countries,
         chosen,
         status(),

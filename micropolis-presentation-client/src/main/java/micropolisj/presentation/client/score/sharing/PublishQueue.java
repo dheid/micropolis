@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.publishing.PublishOutcome;
 import micropolisj.presentation.client.score.publishing.Publisher;
+import micropolisj.presentation.client.score.publishing.Sender;
 import micropolisj.presentation.client.score.publishing.ServerAnswer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,12 +49,14 @@ final class PublishQueue {
       return running;
     }
     CompletableFuture<PublishOutcome> result = new CompletableFuture<>();
+    // what the player saw as they pressed, however long the result has to wait
+    Sender pressed = publisher.senderNow();
     CompletionStage<PublishOutcome> before = last;
     last = result;
     sending.put(entry, result);
     changed.run();
     before
-        .thenComposeAsync(nothing -> publisher.publish(entry), ui)
+        .thenComposeAsync(nothing -> publisher.publish(entry, pressed), ui)
         .exceptionally(e -> {
           LOG.warn("Cannot publish a result", e);
           return ServerAnswer.TRY_LATER;

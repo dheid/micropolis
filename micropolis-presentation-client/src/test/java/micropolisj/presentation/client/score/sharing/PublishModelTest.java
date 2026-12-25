@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.stream.Stream;
 import micropolisj.presentation.client.score.listing.DetailRow;
+import micropolisj.presentation.client.score.profile.GroupCode;
 import micropolisj.presentation.client.score.publishing.ScoreParcel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class PublishModelTest {
   /** A guard: a new field of the parcel must be named by the dialog. */
   @Test
   void namesEveryFieldThatIsSent() {
+    sharing.getProfile().joinGroup(GroupCode.read("0123-4567-89AB-CDEF-P").orElseThrow());
     PublishView view = model.view();
 
     assertThat(
@@ -46,8 +48,6 @@ class PublishModelTest {
         .containsAll(
             Arrays.stream(ScoreParcel.class.getRecordComponents())
                 .map(RecordComponent::getName)
-                // the game sends no group yet
-                .filter(name -> !"group".equals(name))
                 .toList());
   }
 
