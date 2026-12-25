@@ -1,0 +1,78 @@
+---
+import Page from '../layouts/Page.astro';
+import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
+import { latestRelease } from '../lib/release.mjs';
+
+const release = await latestRelease();
+const releaseDay = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(release.publishedAt));
+---
+
+<Page title="Versions of Micropolis" description="Which version of Micropolis should you play? The maintained versions for Windows, macOS, Linux, the browser and Android, compared, and where they come from.">
+  <p>
+    Several projects carry the name Micropolis. They all come from the same city simulation of 1989, whose source code became free software in 2008.
+    This page says which one fits you.
+  </p>
+
+  <h2 id="which-version-should-i-play">Which version should I play?</h2>
+  <ul>
+    <li><strong>On Windows, macOS or Linux:</strong> the version of this site, with <a href={sitePath('/#download')}>installers for all three</a>.</li>
+    <li><strong>In the browser, without installing anything:</strong> <a href="https://micropolisweb.com">micropolisweb.com</a>, by Don Hopkins, who persuaded Electronic Arts to release the source code, or <a href="https://graememcc.github.io/micropolisJS/">micropolisJS</a>.</li>
+    <li><strong>On an Android phone or tablet:</strong> <a href="https://f-droid.org/packages/io.github.ds17f.andropolis/">Andropolis</a>. The version of this site has no Android app yet.</li>
+  </ul>
+
+  <h2 id="the-versions-compared">The versions compared</h2>
+  <p>As of December 2026. All of them are free software.</p>
+  <table>
+    <thead>
+      <tr><th scope="col">Version</th><th scope="col">Runs on</th><th scope="col">State</th><th scope="col">Good to know</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href={REPOSITORY_URL}>Micropolis (this site)</a></th>
+        <td>Windows, macOS, Linux</td>
+        <td>Maintained; version {release.version} of {releaseDay}</td>
+        <td>Continues the Java version. Classic mode with the original look and rules, and a modern mode with new graphics, sounds and buildings; ten languages.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/SimHacker/MicropolisCore">MicropolisCore</a></th>
+        <td>Browser</td>
+        <td>Maintained</td>
+        <td>The original simulation as a C++ engine, compiled to WebAssembly. The base to choose for a program of your own.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/ds17f/andropolis">Andropolis</a></th>
+        <td>Android 7 or newer</td>
+        <td>Maintained; version 0.1.7 of September 2026</td>
+        <td>The engine of MicropolisCore with touch controls.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/graememcc/micropolisJS">micropolisJS</a></th>
+        <td>Browser</td>
+        <td>Last change in July 2025</td>
+        <td>A port to JavaScript.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/SimHacker/micropolis">micropolis</a></th>
+        <td>Linux and other Unix systems</td>
+        <td>Kept mainly for history, says its own page</td>
+        <td>The original C source with its Tcl/Tk window. Ubuntu ships it as the package <code>micropolis</code>; the package of this site is called <code>micropolis-java</code>.</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/jason17055/micropolis-java">MicropolisJ</a></th>
+        <td>Any system with Java</td>
+        <td>Last change in 2018</td>
+        <td>The Java port by Jason Long that this version continues. Downloads called 1.x are usually this one.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Is something wrong or missing here? <a href={`${REPOSITORY_URL}/issues/new/choose`}>Tell us</a>, also when it is your project.</p>
+
+  <h2 id="where-does-micropolis-come-from">Where does Micropolis come from?</h2>
+  <p>
+    Will Wright created the original city simulation, which Maxis published in 1989; <em>Micropolis</em> was its working title. In 2008
+    Electronic Arts released the source code under the GNU GPL for the One Laptop per Child project, at the suggestion of Don Hopkins, and
+    the free game took the old working title as its name. Jason Long ported it to Java, and this project has continued that port since 2020.
+    It is not affiliated with Electronic Arts or Maxis. The longer story is in the
+    <a href={`${REPOSITORY_URL}/blob/main/docs/HISTORY.md`}>history of Micropolis</a>.
+  </p>
+</Page>

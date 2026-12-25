@@ -1,9 +1,34 @@
 ---
 import Page from '../layouts/Page.astro';
 import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
+import { latestRelease } from '../lib/release.mjs';
+
+const release = await latestRelease();
 ---
 
-<Page title="Frequently asked questions" description="Short answers about Micropolis: requirements, Java, disasters, scenarios, overlays, languages, saved cities and data.">
+<Page title="Frequently asked questions" description="Short answers about Micropolis: what it is, whether it is maintained, requirements, Java, disasters, scenarios, overlays, languages, saved cities and data.">
+  <h2 id="what-is-micropolis">What is Micropolis?</h2>
+  <p>
+    A free city-building game: you zone land, build roads and power lines, set the taxes and deal with what your citizens and a few
+    disasters make of it. It is based on the source code of the classic city simulation of 1989, which became free software in
+    2008; see <a href={sitePath('/versions/#where-does-micropolis-come-from')}>where it comes from</a>.
+  </p>
+
+  <h2 id="is-micropolis-still-maintained">Is Micropolis still maintained?</h2>
+  <p>
+    Yes. This version is developed actively; the latest release is {release.version}, and the <a href={sitePath('/news/')}>news</a> list what
+    each one brought. Some other versions are no longer developed, see the <a href={sitePath('/versions/')}>versions of Micropolis</a>.
+  </p>
+
+  <h2 id="is-it-really-free">Is it really free?</h2>
+  <p>Yes. It costs nothing, has no ads and no purchases, and its source code is open under the GNU GPL 3.</p>
+
+  <h2 id="does-it-play-like-the-original">Does it play like the original?</h2>
+  <p>
+    In the classic mode, yes: it keeps the look and the rules of the original. The modern mode adds new graphics, sounds, buildings and
+    rules, and most of them have a switch of their own. A new city starts in the modern mode; the classic mode is one switch away.
+  </p>
+
   <h2 id="what-do-i-need-to-run-micropolis">What do I need to run Micropolis?</h2>
   <p>A 64-bit computer with a graphical desktop and a screen of at least 1280 × 800 pixels. The details are on <a href={sitePath('/install/')}>Install and play</a>.</p>
 
