@@ -2,7 +2,6 @@ package micropolisj.presentation.playtest.verify;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -17,8 +16,10 @@ import java.util.stream.Stream;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.online.ListContent;
+import micropolisj.presentation.client.score.online.ListGroup;
 import micropolisj.presentation.client.score.online.ListPage;
 import micropolisj.presentation.client.score.online.ListRow;
+import micropolisj.presentation.client.score.online.ListSpan;
 import micropolisj.presentation.client.score.online.ListSummary;
 import micropolisj.presentation.client.score.online.PageRange;
 import micropolisj.presentation.client.score.online.RunStatus;
@@ -32,9 +33,6 @@ final class ListBuilder {
   private static final int PAGE = 100;
 
   private static final int PERCENT = 100;
-
-  /** A group is named after the first digits of the hash of its code. */
-  private static final int GROUP_DIGITS = 32;
 
   private final Map<String, Function<Instant, ListContent>> files = new LinkedHashMap<>();
 
@@ -64,32 +62,19 @@ final class ListBuilder {
     Stream<String> spans =
         board.category() == ScoreCategory.WEEKLY
             ? Stream.of(board.subject().toLowerCase(Locale.ROOT))
-            : Stream.of("all", quarter(day), week(day));
+            : Stream.of(ListSpan.values()).map(span -> span.pathPart(day));
     return spans.flatMap(
-        span -> groupsOf(entry).map(group -> entry.board() + "/" + span + "/" + group));
+        span -> groupsOf(entry).map(group -> entry.board() + "/" + span + "/" + group.pathPart()));
   }
 
-  private static Stream<String> groupsOf(ListedEntry entry) {
+  private static Stream<ListGroup> groupsOf(ListedEntry entry) {
     String country = entry.country();
     String group = entry.group();
     return Stream.of(
-            "everyone",
-            "platform-" + entry.platform().name().toLowerCase(Locale.ROOT),
-            country == null ? "" : "country-" + country.toLowerCase(Locale.ROOT),
-            group == null ? "" : "group-" + group.substring(0, GROUP_DIGITS))
-        .filter(name -> !name.isEmpty());
-  }
-
-  private static String quarter(LocalDate day) {
-    return day.getYear() + "-q" + day.get(IsoFields.QUARTER_OF_YEAR);
-  }
-
-  private static String week(LocalDate day) {
-    return String.format(
-        Locale.ROOT,
-        "%04d-w%02d",
-        day.get(IsoFields.WEEK_BASED_YEAR),
-        day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
+            Stream.of(ListGroup.everyone(), ListGroup.platform(entry.platform())),
+            Stream.ofNullable(country).map(ListGroup::country),
+            Stream.ofNullable(group).map(ListGroup::friends))
+        .flatMap(Function.identity());
   }
 
   private void addList(String list, List<ListedEntry> entries) {

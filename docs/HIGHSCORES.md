@@ -8,8 +8,9 @@ that contradicts this document changes it first. **Nothing is online yet.** Of t
 runs and requests for removal and answers the requests of the checker, and the scripts of the checker, which run on a
 computer with Docker ([score-server/README.md](../score-server/README.md#the-checker)). Neither is installed, and there
 is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a key,
-and shows nothing of it without one. Showing the lists and the jobs of the checker in the cloud are still to come. The
-local highscores need none of it and work offline.
+and shows nothing of it without one. It can also [read the lists](#what-the-game-reads), but no window shows them yet;
+that window and the jobs of the checker in the cloud are still to come. The local highscores need none of it and work
+offline.
 
 ## Goals
 
@@ -369,6 +370,36 @@ other publications on that board that are not better (`OnePerBoard`), and a new 
 Nothing is removed before the better result is in the list, so a refused one removes nothing. A request that fails is
 made again the next time the window is shown. These removals become `REMOVING` too; such a publication is neither asked
 again nor counted as the listed one.
+
+## What the game reads
+
+The client package `score.reading` reads the lists for one window at a time (`OnlineBoard`); it draws nothing. It asks
+only while the setting `online_scores` is on and the window is open, and while the setting is off it shows no copy
+either. A game built without a key has no lists.
+
+**The request** is a `GET` of `lists/<board>/<span>/<group>/<file>` without parameters, cookies or anything that tells
+players apart; redirects are not followed. It waits 5 seconds for the connection and 10 seconds for the file, and reads
+at most 256 KiB. Only the summary, the first page and the page with the value of the own result are asked for, and the
+next page where the rows around that result cross the border of a page, or where equal values go on and the own
+publication is not yet found (at most four more).
+
+**Which file counts**: it is signed with one of the two keys, names its own path, holds only values a list can hold
+(`ListFiles`), and its `updated` is not older than that of the copy, so that nobody can bring back an older list. A
+country that Java does not know is left out of its row, because the server takes any two capital letters and one such
+entry must not hide a whole page. An `updated` in the future is taken as it is: only the holder of a key can make one,
+and the copy that then refuses the real lists is gone after 14 days.
+
+**The copies** are kept in the folder `online-lists` of the game, as received and checked again when read. One that is
+younger than five minutes is not asked for again. Another is shown at once with its date and replaced when the server
+has answered; if that fails, it stays, with the reason. A file the server does not have (`404`) is an empty list, and
+its copy is deleted, because the last entry may have been removed. For the same reason no copy older than 14 days is
+shown or kept. All copies together take at most 5 MB, the oldest go first.
+
+**The own result** is found by the id of its publications, and otherwise stands where its value would; equal values
+share the best rank, as in the local list. The files of a list may come from different runs of the checker. Then the
+pages say which rank a row has, the summary says how many entries there are, the share of the own result follows from
+its place and that number, and the percentiles of the summary count only while the page with the value is missing. A
+share is told from 20 entries on.
 
 ## Data
 

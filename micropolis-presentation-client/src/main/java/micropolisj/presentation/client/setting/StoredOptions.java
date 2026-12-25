@@ -36,6 +36,8 @@ public final class StoredOptions {
 
   private static final String RESUME_KEY = "resume_last_city";
 
+  private static final String ONLINE_SCORES_KEY = "online_scores";
+
   private static final String PRAISE_KEY = "praise";
 
   private static final String EXPLANATIONS_KEY = "explanations";
@@ -96,6 +98,7 @@ public final class StoredOptions {
         preferences.getBoolean(PIE_MENU_KEY, defaults.pieMenu()),
         preferences.getBoolean(TOOL_PREVIEW_KEY, defaults.toolPreview()),
         preferences.getBoolean(UPDATE_CHECK_KEY, defaults.updateCheck()),
+        preferences.getBoolean(ONLINE_SCORES_KEY, defaults.onlineScores()),
         preferences.getBoolean(CITY_CLASS_PROGRESS_KEY, defaults.cityClassProgress()),
         preferences.getBoolean(MINI_MAP_VEHICLES_KEY, defaults.miniMapVehicles()),
         preferences.getBoolean(COMPARE_BEST_CITY_KEY, defaults.compareWithBestCity()),
@@ -179,6 +182,7 @@ public final class StoredOptions {
     preferences.storeBoolean(PIE_MENU_KEY, options.pieMenu());
     preferences.storeBoolean(TOOL_PREVIEW_KEY, options.toolPreview());
     preferences.storeBoolean(UPDATE_CHECK_KEY, options.updateCheck());
+    preferences.storeBoolean(ONLINE_SCORES_KEY, options.onlineScores());
     preferences.storeBoolean(CITY_CLASS_PROGRESS_KEY, options.cityClassProgress());
     preferences.storeBoolean(MINI_MAP_VEHICLES_KEY, options.miniMapVehicles());
     preferences.storeBoolean(COMPARE_BEST_CITY_KEY, options.compareWithBestCity());

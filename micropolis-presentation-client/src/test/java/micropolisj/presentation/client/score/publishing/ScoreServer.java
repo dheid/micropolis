@@ -19,6 +19,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import lombok.Getter;
 import lombok.Setter;
+import micropolisj.presentation.client.score.server.ScoreAddress;
 
 /** A score server inside the test, on the loopback interface. */
 final class ScoreServer implements AutoCloseable {
@@ -70,7 +71,7 @@ final class ScoreServer implements AutoCloseable {
   /** The service of the game, sent to this server. */
   HttpScoreService service(PublicKey... keys) {
     Properties system = new Properties();
-    system.setProperty(HttpScoreService.ADDRESS_PROPERTY, address());
+    system.setProperty(ScoreAddress.PROPERTY, address());
     return HttpScoreService.ofGame(system, List.of(keys), Runnable::run);
   }
 

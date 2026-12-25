@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.score.online;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import micropolisj.presentation.client.score.RunFacts;
 import org.jspecify.annotations.Nullable;
@@ -20,12 +21,12 @@ import org.jspecify.annotations.Nullable;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ListRow(
-    int rank,
-    String id,
-    ListedName name,
-    int value,
-    LocalDate day,
-    Platform platform,
+    @JsonProperty(required = true) int rank,
+    @JsonProperty(required = true) String id,
+    @JsonProperty(required = true) ListedName name,
+    @JsonProperty(required = true) int value,
+    @JsonProperty(required = true) LocalDate day,
+    @JsonProperty(required = true) Platform platform,
     @Nullable String country,
-    String version,
+    @JsonProperty(required = true) String version,
     @Nullable RunFacts facts) {}

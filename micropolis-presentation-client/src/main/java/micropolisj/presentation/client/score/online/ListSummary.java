@@ -1,5 +1,6 @@
 package micropolisj.presentation.client.score.online;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Instant;
 import java.util.List;
 
@@ -11,7 +12,11 @@ import java.util.List;
  * @param pages the first and the last value of each page
  */
 public record ListSummary(
-    String path, Instant updated, int count, List<Integer> percentiles, List<PageRange> pages)
+    @JsonProperty(required = true) String path,
+    @JsonProperty(required = true) Instant updated,
+    @JsonProperty(required = true) int count,
+    @JsonProperty(required = true) List<Integer> percentiles,
+    @JsonProperty(required = true) List<PageRange> pages)
     implements ListContent {
 
   /** Keeps copies of the values. */

@@ -1,10 +1,8 @@
 package micropolisj.presentation.client.score.publishing;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import com.google.common.net.InetAddresses;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -22,6 +20,8 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
+import micropolisj.presentation.client.score.server.ScoreAddress;
+import micropolisj.presentation.client.score.server.ScoreConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,12 +32,7 @@ import org.slf4j.LoggerFactory;
 @EqualsAndHashCode
 public final class HttpScoreService implements ScoreService {
 
-  /** The system property with the address of another server, for trying one out. */
-  static final String ADDRESS_PROPERTY = "micropolis.scoreServer";
-
   private static final Logger LOG = LoggerFactory.getLogger(HttpScoreService.class);
-
-  private static final String SERVER = "https://micropolis-scores.daniel-heid.de/";
 
   private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
@@ -46,14 +41,13 @@ public final class HttpScoreService implements ScoreService {
 
   private static final Pattern ID = Pattern.compile("[0-9a-f-]{36}");
 
-  private final URI address;
+  private final ScoreAddress address;
   private final Duration timeout;
   private final List<PublicKey> keys;
   private final Executor executor;
 
   HttpScoreService(URI address, Duration timeout, Collection<PublicKey> keys, Executor executor) {
-    checkArgument(isSafe(address), "neither HTTPS nor this computer: %s", address);
-    this.address = address;
+    this.address = new ScoreAddress(address);
     this.timeout = timeout;
     this.keys = List.copyOf(keys);
     this.executor = executor;
@@ -67,8 +61,7 @@ public final class HttpScoreService implements ScoreService {
    */
   public static HttpScoreService ofGame(
       Properties system, Collection<PublicKey> keys, Executor executor) {
-    URI address = URI.create(system.getProperty(ADDRESS_PROPERTY, SERVER));
-    return new HttpScoreService(address, TIMEOUT, keys, executor);
+    return new HttpScoreService(ScoreAddress.ofGame(system).uri(), TIMEOUT, keys, executor);
   }
 
   @Override
@@ -145,17 +138,5 @@ public final class HttpScoreService implements ScoreService {
       // still be taken another time, and its key must be kept
       default -> ServerAnswer.TRY_LATER;
     };
-  }
-
-  private static boolean isSafe(URI address) {
-    String host = address.getHost();
-    if (host == null) {
-      return false;
-    }
-    boolean local =
-        "localhost".equals(host)
-            || (InetAddresses.isUriInetAddress(host)
-                && InetAddresses.forUriString(host).isLoopbackAddress());
-    return "https".equals(address.getScheme()) || (local && "http".equals(address.getScheme()));
   }
 }

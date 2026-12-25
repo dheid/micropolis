@@ -540,6 +540,9 @@ Beside the file, the folder `scores` holds the records of the runs that can stil
 and an empty `<run id>-<category>.closed` says that its log was closed; the category is written like
 `after-10-years`. At most 50 records are kept ([HIGHSCORES.md](HIGHSCORES.md#what-the-game-keeps-and-sends)).
 
+The folder `online-lists` holds copies of the [online lists](HIGHSCORES.md#what-the-game-reads) as they were received,
+in the folders of the server; it can be deleted at any time.
+
 Later parts are added as further members, which must be optional, because older files do not have them; unknown
 members are ignored (and lost when an older game writes the file again). The version is raised only if an older game
 must not read the file. The file is untrusted input: more than 5 MiB are not read, and a file that is damaged, too

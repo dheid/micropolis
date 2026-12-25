@@ -56,6 +56,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.online;
   exports micropolisj.presentation.client.score.profile;
   exports micropolisj.presentation.client.score.publishing;
+  exports micropolisj.presentation.client.score.reading;
   exports micropolisj.presentation.client.score.recording;
   exports micropolisj.presentation.client.score.sector;
   exports micropolisj.presentation.client.score.sharing;
