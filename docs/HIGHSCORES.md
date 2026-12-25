@@ -112,7 +112,9 @@ player to change a city, or to make it draw from chance, needs a move of its own
 replay of such a run gives another city. The options need no call, because the recorder reads them from the city, and
 it closes the log by itself when the city goes back in time. The budget window gets the budget through
 `MoveRecorder.noting`, the key word runs through `notingKeyword`, and `TimeTravel` notes every checkpoint it captures of
-the played city, because a capture draws a new seed. Whoever only looks at a copy of the city, as the building preview
+the played city, because a capture draws a new seed. The moves are kept next to
+the city file and go on when it is opened again (`KeptMoves`, [SAVE_FORMAT.md](SAVE_FORMAT.md#moves-file)); the number
+of the simulation (`SimulationVersion`), not the version of the game, decides whether they still can. Whoever only looks at a copy of the city, as the building preview
 does, uses `CityCheckpoints.captureForCopy`, which draws nothing.
 
 ## Data

@@ -447,6 +447,59 @@ replace it.
 The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
 moments and their places among the moments.
 
+## Moves file
+
+The moves of the run of a city (`MoveFile`) let a run that was saved and closed still be replayed from its first week.
+The game names the file like the city file, with the ending `.moves` added, writes it with every save and autosave and
+deletes it when the city has no run or its log is closed. It may be deleted at any time; the city stays as it is. It
+holds no name, path or time of day.
+
+|   Size   |                                  Content                                  |
+|----------|---------------------------------------------------------------------------|
+| 4 bytes  | Signature, the ASCII text `MPMV`                                          |
+| 2 bytes  | Format version, unsigned, 1                                               |
+| 32 bytes | SHA-256 of the city file the moves belong to; another city ignores them   |
+| …        | The run as `MoveCodec` writes it, which is what a submitted run holds too |
+
+The run is compressed with DEFLATE (zlib format), at most 1 MiB compressed and 10 MiB unpacked. A *number* below is
+written in seven bits to a byte, the lowest first, with the highest bit set on all but the last byte; a *signed number*
+n is the number 2n for n ≥ 0 and -2n - 1 below. Unpacked it holds:
+
+|              Size               |                                 Content                                  |
+|---------------------------------|--------------------------------------------------------------------------|
+| 1 byte                          | Layout of the content, 1                                                 |
+| number                          | Number of the simulation (`SimulationVersion`)                           |
+| number                          | How the run started (`RunStart`)                                         |
+| 1 byte                          | Classic number of the scenario, 0 without one                            |
+| 8 + 8 bytes                     | Seed and id of the run                                                   |
+| 1 + 1 bytes                     | Difficulty and mode at the start                                         |
+| 8 bytes                         | Rules of the modern mode at the start, the bits of the `MODE` section    |
+| number                          | Frames the simulation ran after the last move                            |
+| number                          | Count of the moves, 200,000 at most                                      |
+| number, 1 byte, … for each move | Frames since the move before, the kind of the move and what the kind has |
+
+| Kind |                                      Move and what follows                                      |
+|------|-------------------------------------------------------------------------------------------------|
+| 1    | Tool: its number, start column and row and the way to the end (signed numbers), 1 byte straight |
+| 2, 3 | Undo, redo                                                                                      |
+| 4    | Options: auto bulldoze, auto budget, auto go, speed, no disasters, level, mode, rules (8 bytes) |
+| 5    | Rates: tax rate (signed number), funding of roads, police and fire (64-bit floating point)      |
+| 6    | Loan: the amount (signed number)                                                                |
+| 7    | Disaster: its number                                                                            |
+| 8    | Key word                                                                                        |
+| 9    | Checkpoint captured                                                                             |
+| 10   | Checkpoint captured before a disaster                                                           |
+| 11   | City opened again: the seed (64 bits) and the 32 bytes of the SHA-256 of the opened city        |
+
+The numbers of tools, speeds and disasters are those of the lists in `MoveCodes`; new values are added at their end,
+and no number is ever changed or used again. A file with anything else, beyond these limits or longer than the 60 years
+that a replay follows is refused as a whole.
+
+The log of a run goes on when its city is opened, if the file belongs to the city, has the number of this simulation
+and starts like the run that the city file holds. The number of the simulation rises only when old records give another
+result, so another version of the game alone closes nothing. Otherwise, and after the city went back to an earlier
+moment, the run goes on for the local list, but it can no longer be replayed.
+
 ## Highscore file
 
 `scores.json` in the folder of the game (`~/.micropolis`) keeps the results of the player (`ScoreFile`). It is JSON:

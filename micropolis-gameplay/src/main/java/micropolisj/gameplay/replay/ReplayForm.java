@@ -1,8 +1,12 @@
 package micropolisj.gameplay.replay;
 
 import com.google.common.hash.Hashing;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
+import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.move.ReloadMove;
 import micropolisj.gameplay.persistence.CityFile;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
@@ -41,5 +45,18 @@ public final class ReplayForm {
         city.getHistory(),
         city.getCityMap().getTiles(),
         (x, y) -> ToolEffect.isDozeableAt(target, x, y));
+  }
+
+  /**
+   * The reopening of a city file with the new seed, computed in a city of its own, so that nothing
+   * that the game does to the city it plays changes it.
+   *
+   * @throws IOException if the bytes are no city that this game can open
+   */
+  public static Reopening reopening(byte[] cityFile, long seed) throws IOException {
+    City opened = new City(new Random(0));
+    opened.getStorage().open(new ByteArrayInputStream(cityFile));
+    return new Reopening(
+        ReloadMove.opening(seed, bytesOf(opened)), opened.getSettings().getOptions());
   }
 }

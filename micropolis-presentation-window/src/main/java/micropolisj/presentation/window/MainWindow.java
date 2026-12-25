@@ -136,6 +136,7 @@ import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
+import micropolisj.presentation.client.score.recording.KeptMoves;
 import micropolisj.presentation.client.score.recording.MoveRecorder;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
@@ -258,6 +259,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final LessonEffects lessonEffects;
   private final TileAnimation tileAnimation = new TileAnimation();
   private final MoveRecorder recording = new MoveRecorder();
+  private final KeptMoves keptMoves = new KeptMoves(recording, new SecureRandom()::nextLong);
   private final ShownSwitches switches;
   private final SessionRecord session = new SessionRecord(InstantSource.system());
   private final ShownLanguage language;
@@ -353,7 +355,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
     history =
         new PlayedHistory(
-            this::getPlayed, () -> settings.getOptions().checkpoint(), recording::note);
+            this::getPlayed, () -> settings.getOptions().checkpoint(), recording::note, keptMoves);
     autosave =
         new Autosave(
             () -> AutosaveFolder.ofPlayer(System.getProperties()),
@@ -910,7 +912,11 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     crowd.cityReplaced();
     views.show(city);
     recording.follow(
-        city.getCityEvents(), city.getRun(), city.getSettings(), city.getSimulation().time());
+        city.getCityEvents(),
+        city.getRun(),
+        city.getSettings(),
+        city.getSimulation().time(),
+        city.getEvaluation().getScenario());
     reloadOptions();
   }
 

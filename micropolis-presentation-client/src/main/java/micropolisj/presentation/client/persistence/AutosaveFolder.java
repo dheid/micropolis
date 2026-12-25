@@ -37,17 +37,21 @@ public final class AutosaveFolder {
     for (int number = KEPT - 1; number >= 1; number--) {
       if (Files.exists(slot(number))) {
         move(slot(number), slot(number + 1));
-        Path earlier = KeptTimeline.fileOf(slot(number));
-        Path later = KeptTimeline.fileOf(slot(number + 1));
-        if (Files.exists(earlier)) {
-          move(earlier, later);
-        } else {
-          Files.deleteIfExists(later);
-        }
+        moveCompanions(slot(number), slot(number + 1));
       }
     }
     move(incoming, slot(1));
     timeline.keepNextTo(slot(1));
+  }
+
+  private static void moveCompanions(Path from, Path to) throws IOException {
+    for (CompanionFile companion : CompanionFile.values()) {
+      if (Files.exists(companion.nextTo(from))) {
+        move(companion.nextTo(from), companion.nextTo(to));
+      } else {
+        Files.deleteIfExists(companion.nextTo(to));
+      }
+    }
   }
 
   private static void move(Path from, Path to) throws IOException {

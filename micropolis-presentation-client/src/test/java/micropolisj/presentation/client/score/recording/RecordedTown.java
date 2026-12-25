@@ -70,7 +70,11 @@ final class RecordedTown {
 
   static void follow(MoveRecorder recorder, City city) {
     recorder.follow(
-        city.getCityEvents(), city.getRun(), city.getSettings(), city.getSimulation().time());
+        city.getCityEvents(),
+        city.getRun(),
+        city.getSettings(),
+        city.getSimulation().time(),
+        city.getEvaluation().getScenario());
   }
 
   /** Lets the recorder watch the city from now on. */
