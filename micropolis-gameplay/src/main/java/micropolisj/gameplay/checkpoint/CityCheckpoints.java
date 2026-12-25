@@ -126,7 +126,10 @@ public final class CityCheckpoints {
     return new CityCheckpoint(seed, storage.capture(), StateLayout.CURRENT, cursor.written());
   }
 
-  /** Replaces the city with the one of the checkpoint and tells the listeners. */
+  /**
+   * Replaces the city with the one of the checkpoint and tells the listeners. A run notes that the
+   * city went back.
+   */
   public void restore(CityCheckpoint checkpoint) {
     CityRecord values = checkpoint.values();
     // the header belongs to the file the city was loaded from, not to a moment
@@ -135,6 +138,7 @@ public final class CityCheckpoints {
     states.forEach(state -> state.sync(cursor));
     checkArgument(cursor.isAtEnd(), "the checkpoint holds more than the city");
     seedableRandom().setSeed(checkpoint.randomSeed());
+    parts.getRun().wentBack(parts.getClock().getLastCollectedWeek());
 
     parts.getMapEvents().wholeMapChanged();
     parts.getMapEvents().overlaysChanged();

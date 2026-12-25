@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.goal.ChosenGoals;
 import micropolisj.gameplay.persistence.CityRecord;
 import micropolisj.gameplay.persistence.ClassicHeader;
+import micropolisj.gameplay.run.AidWatch;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.setting.Speed;
@@ -26,6 +27,9 @@ import micropolisj.gameplay.setting.Tuning;
 public final class CitySettings {
 
   private final CityEvents events;
+
+  /** Is told about the changes that may be aids of a run. */
+  private final AidWatch aidWatch;
 
   @Getter private CityOptions options = CityOptions.initial();
 
@@ -56,16 +60,16 @@ public final class CitySettings {
   }
 
   public void setGameLevel(int newLevel) {
-    change(options.withGameLevel(newLevel));
+    choose(options.withGameLevel(newLevel));
   }
 
   public void setMode(GameMode newMode) {
-    change(options.withMode(newMode).withRules(newMode.startingRules()));
+    choose(options.withMode(newMode).withRules(newMode.startingRules()));
   }
 
   /** Changes the balancing values; they count in the modern mode only. */
   public void setTuning(Tuning newTuning) {
-    change(options.withTuning(newTuning));
+    choose(options.withTuning(newTuning));
   }
 
   /** The balancing values that count now; ask each time, as for {@link #has}. */
@@ -82,7 +86,7 @@ public final class CitySettings {
     } else {
       rules.remove(rule);
     }
-    change(options.withRules(rules));
+    choose(options.withRules(rules));
   }
 
   /**
@@ -100,6 +104,12 @@ public final class CitySettings {
     options = options.restoredFrom(city);
     fileHeader = city.fileHeader();
     goals.restore(city.goals());
+  }
+
+  /** A change that may be an aid of a run. */
+  private void choose(CityOptions changed) {
+    aidWatch.choicesChanged(changed.gameLevel(), changed.mode(), changed.rules(), changed.tuning());
+    change(changed);
   }
 
   private void change(CityOptions changed) {

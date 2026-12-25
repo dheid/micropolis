@@ -5,14 +5,18 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.random.RandomGenerator;
+import micropolisj.gameplay.setting.CityRule;
+import micropolisj.gameplay.setting.GameMode;
+import micropolisj.gameplay.setting.Tuning;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The run of a city, if it has one: sample cities, lessons and the files of earlier games have
  * none. It only remembers and never changes the result of the simulation.
  */
-public final class CityRun {
+public final class CityRun implements AidWatch {
 
   private final RandomGenerator random;
 
@@ -43,6 +47,37 @@ public final class CityRun {
     }
   }
 
+  @Override
+  public void fundsKeywordUsed() {
+    note(RunAid.FUNDS_KEYWORD);
+  }
+
+  @Override
+  public void choicesChanged(int level, GameMode mode, Set<CityRule> rules, Tuning tuning) {
+    if (state == null) {
+      return;
+    }
+    if (level < state.level()) {
+      note(RunAid.EASIER_LEVEL);
+    }
+    if (state.differsFrom(mode, rules) || !Tuning.DEFAULT.equals(tuning)) {
+      note(RunAid.CHANGED_RULES);
+    }
+  }
+
+  /**
+   * Notes that the city was brought back to an earlier moment: the run keeps its aids and drops the
+   * years that had not been closed by then.
+   *
+   * @param closedWeek the last week whose evaluation had happened at that moment
+   */
+  public void wentBack(int closedWeek) {
+    if (state != null) {
+      state = state.until(closedWeek);
+      note(RunAid.WENT_BACK);
+    }
+  }
+
   /**
    * Sets the seed of the generator of the city, so that the seed alone gives everything that
    * follows. Only a {@link Random} takes a seed.
@@ -50,5 +85,11 @@ public final class CityRun {
   public void plant(long seed) {
     checkState(random instanceof Random, "only a java.util.Random takes a seed");
     ((Random) random).setSeed(seed);
+  }
+
+  private void note(RunAid aid) {
+    if (state != null) {
+      state = state.withAid(aid);
+    }
   }
 }
