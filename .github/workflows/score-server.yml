@@ -1,14 +1,16 @@
 name: Score server
 
-# Tests the PHP scripts that take published highscores (score-server/README.md). Not a required check, so a paths
-# filter is fine; it runs only when the server changes. PHP, jq, openssl and docker are part of the runner image; the test
-# pulls one image, pinned by digest (score-server/tests/apache.sh), to check .htaccess against Apache.
+# Tests the PHP scripts that take published highscores and the checker that replays them (score-server/README.md). Not
+# a required check, so a paths filter is fine; it runs only when one of the two changes. PHP, jq, openssl and docker are
+# part of the runner image; the tests pull images pinned by digest (score-server/tests/apache.sh to check .htaccess
+# against Apache, score-server/checker/Dockerfile).
 
 on:
   pull_request:
     paths:
       - 'score-server/**'
       - '.github/workflows/score-server.yml'
+      - 'micropolis-presentation-playtest/src/**/verify/**'
 
 permissions:
   contents: read
@@ -33,3 +35,23 @@ jobs:
           find score-server -name '*.php' -print0 | xargs -0 -n 1 php -l
       - name: Run the test
         run: score-server/test.sh
+
+  checker:
+    name: Score checker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java-gradle
+      - name: Check the scripts
+        run: shellcheck -a score-server/checker/*.sh
+      - name: Build the game and record a run
+        env:
+          RECORD_CHECKER_RUN: '1'
+        run: >-
+          ./gradlew :micropolis-distribution:shadowJar
+          :micropolis-presentation-playtest:test --tests '*CheckerRunRecorderTest' --rerun
+      - name: Run the test
+        run: score-server/checker/test.sh build/libs/micropolis-*.jar

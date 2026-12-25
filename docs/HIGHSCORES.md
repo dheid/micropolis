@@ -4,11 +4,12 @@ How results get from the game into a public list, which data that takes, and wha
 ([#188](https://github.com/dheid/micropolis/issues/188)). The issues of the milestone
 [Highscores](https://github.com/dheid/micropolis/milestone/19) build it as the maintainer approved it here, and a change
 that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
-[check of a run](#the-check-of-a-run), the [building of the lists](#the-lists) and the part of the web space that takes
-runs and requests for removal and answers the requests of the checker
-([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet. The game can
-[publish a result](#what-the-game-keeps-and-sends) once it is built with such a key, and shows nothing of it without
-one. Showing the lists, the courier and the jobs of the checker are still to come. The local highscores need none of it and work offline.
+[check of a run](#the-check-of-a-run), the [building of the lists](#the-lists), the part of the web space that takes
+runs and requests for removal and answers the requests of the checker, and the scripts of the checker, which run on a
+computer with Docker ([score-server/README.md](../score-server/README.md#the-checker)). Neither is installed, and there
+is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a key,
+and shows nothing of it without one. Showing the lists and the jobs of the checker in the cloud are still to come. The
+local highscores need none of it and work offline.
 
 ## Goals
 
@@ -183,17 +184,17 @@ because the checker knows only its own. Nothing of the submission is copied.
 {"accepted":false,"reason":"VALUE_DIFFERS"}
 ```
 
-|      Reason       |                                                     The run                                                      |
-|-------------------|------------------------------------------------------------------------------------------------------------------|
-| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way            |
-| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                       |
-| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                       |
-| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                       |
-| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come |
-| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                         |
-| `OTHER_VERSION`   | Another simulation number than the checker's                                                                     |
-| `TIMEOUT`         | The replay took more than two minutes                                                                            |
-| `CLOSED`          | A map of the week that was sent more than seven days after its week; only `BuildLists` gives this                |
+|      Reason       |                                                                            The run                                                                             |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way; the checker also refuses a run that ended its JVM twice |
+| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                                                                     |
+| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                                                                     |
+| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                                                                     |
+| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come                                               |
+| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                                                                       |
+| `OTHER_VERSION`   | Another simulation number than the checker's; the courier also refuses a version that is no release or too old                                                 |
+| `TIMEOUT`         | The replay took more than two minutes                                                                                                                          |
+| `CLOSED`          | A map of the week that was sent more than seven days after its week; only `BuildLists` gives this                                                              |
 
 With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
 to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
@@ -203,7 +204,9 @@ arguments or the folder cannot be used or the program failed. The log names only
 ## The lists
 
 Two programs of the player JAR, in the package of `VerifyRuns`, turn what the server holds into the lists. Both open no
-connection; fetching and storing is the work of the courier ([#190](https://github.com/dheid/micropolis/issues/190)).
+connection; fetching and storing is the work of the courier
+([score-server/README.md](../score-server/README.md#the-checker)), which runs `BuildLists` of the newest release that it
+keeps.
 
 ```bash
 java -cp micropolis.jar micropolisj.presentation.playtest.verify.SplitRuns <submissions>
@@ -253,7 +256,8 @@ The courier first saves `entries.pending.json` as the file of all entries, then 
 `remove.json`, then saves `entries.json`, then deletes the submissions, records and **verdicts** of the ids in
 `done.json`, and only then reports these ids to the server. The other way round an id would be free on the server while
 its old verdict is still there, and another run sent with this id would be listed with it. Only the courier keeps these
-files; a run without `--entries` starts with no entry, so a file that cannot be fetched must end the courier instead. The exit code of `BuildLists` is 0 if everything is
+files, each state of the entries under a new number with its SHA-256 in a second file, so that a half written one is never
+read; a run without `--entries` starts with no entry, so a state that cannot be read ends the courier instead. The exit code of `BuildLists` is 0 if everything is
 written and 1 if the arguments, a folder, the key or the file of entries cannot be used; then nothing is written and the
 file stays as it is. `SplitRuns` ends with 0, also if it left out a damaged submission, and with 1 if the argument or
 the folder cannot be used.

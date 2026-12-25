@@ -49,3 +49,10 @@ updates:
           uv-all:
               patterns:
                   - "*"
+
+    # the Java runtime of the score checker, pinned by digest
+    - package-ecosystem: "docker"
+      directory: "/score-server/checker"
+      schedule:
+          interval: "weekly"
+      open-pull-requests-limit: 10

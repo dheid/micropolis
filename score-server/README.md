@@ -229,8 +229,8 @@ one as `scores-public-spare.pem`, both in this folder. The game checks the lists
 checker. Each pair is made once, outside the repository:
 
 ```bash
-openssl ecparam -name prime256v1 -genkey -noout -out scores-private.pem
-openssl ec -in scores-private.pem -pubout -out scores-public.pem
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out scores-private.pem
+openssl pkey -in scores-private.pem -pubout -out scores-public.pem
 ```
 
 Only the public files are committed and uploaded. The private key of the checker goes where the checker reads it and
@@ -259,6 +259,99 @@ of the owner by one with a wrong key. A repeated request keeps the file it has.
 
 The lists lie in `public/lists/`, which the web server reads (folders `0755`, files `0644`).
 
+## The checker
+
+`checker/` plays the waiting runs again with the released game, builds and signs the lists and stores them on the server
+([#190](https://github.com/dheid/micropolis/issues/190)). What it proves and why it is split in two is in
+[docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address). Its jobs in the cloud
+([#1608](https://github.com/dheid/micropolis/issues/1608)) are still to come; until then it runs on a computer with
+Docker.
+
+|        Script        |                                         What it does                                          |
+|----------------------|-----------------------------------------------------------------------------------------------|
+| `check-scores.sh`    | One check: fetch, replay, publish, each in a container of the same image                      |
+| `courier.sh fetch`   | Fetches runs and requests for removal, and the releases that the runs need                    |
+| `replay.sh`          | Replays each run in its own JVM and writes its verdict; no network, no key                    |
+| `courier.sh publish` | Builds the lists, saves the entries, stores the lists and finishes what is done on the server |
+
+### Set it up on a computer
+
+It needs bash, Docker, `flock` and `realpath`; everything else is in the image, which `check-scores.sh` builds from
+`checker/Dockerfile`. Make three empty folders that stay, outside the repository, and a [key](#keys):
+
+```bash
+mkdir -p ~/scores/runs ~/scores/verdicts ~/scores/entries
+export MICROPOLIS_SCORE_SERVER=https://micropolis-scores.daniel-heid.de
+export MICROPOLIS_SCORE_KEY=~/scores/scores-private.pem
+MICROPOLIS_SCORE_FIRST_START=1 checker/check-scores.sh ~/scores/runs ~/scores/verdicts ~/scores/entries
+```
+
+`MICROPOLIS_SCORE_FIRST_START=1` allows to start without any entries. Set it only until the first check that had
+something to publish has written `entries/state-1.json`, never later: everywhere else missing entries end the courier,
+because publishing from nothing would empty all lists.
+
+|   Folder   |                                              Content                                              |                If it is lost                |
+|------------|---------------------------------------------------------------------------------------------------|---------------------------------------------|
+| `runs`     | Waiting submissions and requests for removal as fetched; `games/` with the releases without media | Everything is fetched again                 |
+| `verdicts` | `<id>.verdict.json`, and `<id>.started` with the number of tries of a run without verdict         | The runs are replayed again                 |
+| `entries`  | `state-<n>.json`, all entries, and `state-<n>.sha256`, written after it; the newest ten are kept  | **All entries are lost**: keep a copy of it |
+
+The user that runs `check-scores.sh` owns the folders, and the containers use its user id (as root, 10001, which then
+needs to write them). The key file is mounted into the courier only.
+
+|             Variable              |                Default                |                               Meaning                               |
+|-----------------------------------|---------------------------------------|---------------------------------------------------------------------|
+| `MICROPOLIS_SCORE_SERVER`         | none                                  | The score server; `http` only for this computer                     |
+| `MICROPOLIS_SCORE_KEY`            | none                                  | File of the private key, PEM with `BEGIN PRIVATE KEY`               |
+| `MICROPOLIS_RELEASES`             | `https://github.com/dheid/micropolis` | The repository whose releases replay the runs                       |
+| `MICROPOLIS_SCORE_FIRST_START`    | unset                                 | `1` for the very first publish                                      |
+| `MICROPOLIS_REPLAY_SECONDS`       | `540`                                 | Time of one replay; what is left waits (`replay.sh` without Docker) |
+| `MICROPOLIS_RUN_SECONDS`          | `150`                                 | Time of one run (`replay.sh` without Docker)                        |
+| `MICROPOLIS_CHECKER_IMAGE`        | built from `checker/`                 | Another image                                                       |
+| `MICROPOLIS_SCORE_DOCKER_NETWORK` | `bridge`                              | Network of the courier; `host` for a server on this computer        |
+| `MICROPOLIS_SCORE_WITHOUT_NNP`    | unset                                 | `1` leaves out `no-new-privileges`, see below                       |
+
+Docker installed as a snap starts no container with `no-new-privileges` ("operation not permitted"). Install Docker as
+a package if possible; else set `MICROPOLIS_SCORE_WITHOUT_NNP=1`. The image holds no program with a setuid bit, and the
+containers have no capabilities, so the replay stays confined. A snap also sees only folders below the home directory.
+
+The replay has a container with no network, a read-only file system, limits of memory and processes and no key; it reads
+`runs` and writes `verdicts`. The oldest version of the game that is accepted is `OLDEST_GAME` in `courier.sh`. A run of
+an older version or of one that is no release is refused as `OTHER_VERSION`; while a release cannot be downloaded, its
+runs wait. One check downloads at most three releases.
+
+### After a failure
+
+Run the same command again. Every step can be repeated, wherever the check was cut off, and only one check runs at a
+time. What the message says:
+
+|                   Message                   |                                                                                                                                             |
+|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `work.php answered 403`                     | The server does not know the key, or a clock is wrong ([the clock](#signature))                                                             |
+| `store.php answered ...`                    | The server refused or could not keep a list; its error log names the place. The entries are saved, and the next check sends the files again |
+| `the list of the releases cannot be had`    | Runs of a version that is not there yet wait for the next check                                                                             |
+| `the game cannot be started, its runs wait` | The kept game or the image is broken: delete `runs/games` and build the image anew                                                          |
+| `<id>: DAMAGED`                             | The run ended its JVM twice without a verdict and is refused                                                                                |
+| `the lists cannot be built`                 | The line before says why: the key is not in PKCS #8 form, or the state is damaged                                                           |
+| `there are no entries`                      | Right at the first publish only. Otherwise the folder is wrong or not mounted: do not set the variable, find the entries                    |
+| `no state of the entries is complete`       | Put a copy of a `state-<n>.json` with its `.sha256` back into `entries`. A broken state beside a complete one is left aside by itself       |
+
+To go back to an earlier state, move the newer `state-*` files away. Entries that came after it are lost, and lists that
+are only known to the newer state stay on the server.
+
+### A new key
+
+Point `MICROPOLIS_SCORE_KEY` to the file of the new key ([Keys](#keys) says in which order to replace it). Unchanged
+lists keep their old signature, so before the next check make a state that counts every file on the server as unknown,
+in the folder of the entries:
+
+```bash
+# sign every list again
+n=$(ls | sed -n 's/^state-\([0-9]*\)\.json$/\1/p' | sort -n | tail -n 1)
+jq -c '.published |= map_values("")' "state-$n.json" >"state-$((n + 1)).json"
+sha256sum <"state-$((n + 1)).json" >"state-$((n + 1)).sha256"
+```
+
 ## Test it
 
 ```bash
@@ -284,6 +377,20 @@ behind it, and unsigned requests of a checker), and asks for a list again and ag
 processors (2026-12-25) the junk was answered within 0.15 s and each list within 5 ms. A first burst into a new container
 took 5 s, in which a list waited up to 4 s: Apache starts its processes one after the other, which a server in use has
 done. All junk came from one address, so it measures refusals, not a flood from many senders.
+
+### Test of the checker
+
+The checker has its own test, because it needs the player JAR and a run that the current code records:
+
+```bash
+RECORD_CHECKER_RUN=1 ./gradlew shadowJar :micropolis-presentation-playtest:test --tests '*CheckerRunRecorderTest' --rerun
+checker/test.sh ../build/libs/micropolis-*.jar
+```
+
+The first command runs in the root of the repository, the second here; give it one JAR. It plays the releases from a
+folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, Java and Docker
+(`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container). CI runs both tests
+(`.github/workflows/score-server.yml`).
 
 ## To check after the installation
 
