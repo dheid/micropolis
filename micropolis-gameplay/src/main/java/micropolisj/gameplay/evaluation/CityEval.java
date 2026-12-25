@@ -149,6 +149,11 @@ public final class CityEval implements EvaluationView, Checkpointed {
     scenario.countDownToJudgement(this::standing);
   }
 
+  /** The averages of the last map scan, which the evaluation reads. */
+  public CityAverages getAverages() {
+    return city.averages();
+  }
+
   /** The numbers the goal of a scenario is judged by, as they stand today. */
   public CityStanding standing() {
     CityAverages averages = city.averages();
