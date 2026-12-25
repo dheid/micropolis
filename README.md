@@ -196,10 +196,11 @@ this version cannot read is kept as `town.cty.history.unreadable`. Time travel
 can be switched off in the settings, under Comfort and Access.
 
 **Game → Highscores…** (Ctrl+Shift+0) shows your best results by category, game mode, difficulty and whether aids were
-used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city saved by
-an earlier version of the game has no run and enters no list; the window says so when you play one. Beside the list the
-marked result shows its city at that time, the aids used and a chart of its points by year against the best of the list;
-**Remove From the List…** takes a result off after a question.
+used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city founded
+before the highscores existed, or by an earlier version of the game, enters no list. **How is this counted?** above the
+list explains the points, the categories and the aids. Beside the list the marked result shows its city at that time,
+the aids used and a chart of its points by year against the best of the list; **Remove From the List…** takes a result
+off after a question.
 
 A result that is the first of its list or your new best opens a notice with the points or the time, how far that is from
 your best city before, and the next mark; its button opens the list at this board. Every result also writes a line into

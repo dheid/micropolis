@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.FoldedPart
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -42,6 +43,7 @@ public fun HighscoreContent(
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
     if (state.choices.isNotEmpty()) HighscoreChoices(state.choices, onChoose)
+    HighscoreRulesFold(state.rules)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
       val details = state.details
       if (details != null && maxWidth >= BESIDE_FROM) {
@@ -63,6 +65,16 @@ public fun HighscoreContent(
         style = MicropolisTheme.type.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+    }
+  }
+}
+
+/** The link that unfolds the rules, and under it their sentences, one on each line. */
+@Composable
+private fun HighscoreRulesFold(rules: HighscoreRulesState) {
+  FoldedPart(rules.link, rules.expanded, rules.collapsed) {
+    Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
+      rules.sentences.forEach { Text(it, style = MicropolisTheme.type.body) }
     }
   }
 }

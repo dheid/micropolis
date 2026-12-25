@@ -12,6 +12,7 @@ package micropolisj.presentation.compose.highscore
  * @property note why the city being played enters no list, if it does not
  * @property details the story of the marked row, while there is one
  * @property removalsAnswered how often the question whether to remove a result was answered
+ * @property rules the rules of the highscores, which the link above the list unfolds
  */
 public class HighscoreState(
   public val texts: HighscoreTexts,
@@ -23,4 +24,5 @@ public class HighscoreState(
   public val note: String?,
   public val details: HighscoreDetailsState?,
   public val removalsAnswered: Int,
+  public val rules: HighscoreRulesState,
 )

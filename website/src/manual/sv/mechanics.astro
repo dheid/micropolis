@@ -23,6 +23,7 @@ const manual = (path) => manualPath(lang, path);
       <li><a href="#economy">Ekonomi: skatter, penganivåer och budget</a></li>
       <li><a href="#evaluation">Utvärdering och stadsklasser</a></li>
       <li><a href="#the-goal">Målet och scenarierna</a></li>
+      <li><a href="#highscores">Topplistor</a></li>
     </ul>
   </nav>
 
@@ -232,4 +233,33 @@ const manual = (path) => manualPath(lang, path);
   </table>
   <p>
     Trafik och brott avser genomsnitten över hela staden som trafik- och brottskartorna bygger på. Ett scenario kan sparas och fortsättas som vilken annan stad som helst. Originalet meddelar ingenting när ett scenario startar; slå på <em>Visa scenariots mål</em> i menyn Alternativ för att se dess namn och mål i meddelanderutan. I det moderna läget visar sidopanelen dessutom ett kort med målet, dagens värde mot gränsen och tiden kvar till domen; med <em>Visa scenariots mål</em> påslaget har även en klassisk stad kortet.
+  </p>
+
+  <h2 id="highscores">Topplistor</h2>
+  <p>
+    Topplistorna sparar de bästa resultaten för dina städer på den här datorn, med en lista för varje mått. Tabellen anger vad varje lista mäter.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Lista</th><th>Det som räknas</th><th>Bättre</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Efter 10 år</td><td>poäng vid slutet av år 10</td><td>fler poäng</td></tr>
+      <tr><td>Efter 25 år</td><td>poäng vid slutet av år 25</td><td>fler poäng</td></tr>
+      <tr><td>Efter 50 år</td><td>poäng vid slutet av år 50</td><td>fler poäng</td></tr>
+      <tr><td>Kapplöpning till 10 000 invånare</td><td>veckor tills staden har 10 000 invånare</td><td>färre veckor</td></tr>
+      <tr><td>Kapplöpning till 50 000 invånare</td><td>veckor tills staden har 50 000 invånare</td><td>färre veckor</td></tr>
+      <tr><td>Kapplöpning till 100 000 invånare</td><td>veckor tills staden har 100 000 invånare</td><td>färre veckor</td></tr>
+      <tr><td>Scenario</td><td>poäng i ett vunnet scenario</td><td>fler poäng</td></tr>
+      <tr><td>Veckans karta</td><td>poäng efter 10 år på veckans karta</td><td>fler poäng</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Dina poäng vid årets slut är invånarna gånger stadspoängen, delat med 1 000: 5 000 invånare med en stadspoäng på 600 ger 3 000 poäng. Under åren, i scenarierna och på veckans karta (efter 10 år) räknas poäng, och mer är bättre; i ett lopp räknas veckor, och färre är bättre.
+  </p>
+  <p>
+    Ett annat spelläge, en annan svårighetsgrad och användningen av hjälpmedel har var sin egen lista. Som hjälpmedel räknas: Använde pengakoden, Gick tillbaka i tiden, Sänkte svårighetsgraden, Ändrade regler, Använde moddar. Ändrade regler betyder ett annat spelläge, eller en regel eller ett balansvärde som ändrar simuleringen.
+  </p>
+  <p>
+    Dessa räknas inte som hjälpmedel: Ångra, autoschaktning, autobudget, paus, alla hastigheter, att ändra katastroferna, prognoser, tips, svaga punkter, stadsdelar och mål. Att ladda en äldre sparfil räknas som att resa tillbaka i tiden. Spelet kan inte märka det hos den som aldrig sparar: regeln hjälper ärliga spelare och skyddar inte mot fusk. En stad som grundades före topplistorna, eller med en tidigare version av spelet, kommer inte med i någon lista.
   </p>

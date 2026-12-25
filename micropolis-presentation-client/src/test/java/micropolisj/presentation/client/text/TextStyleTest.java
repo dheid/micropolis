@@ -60,6 +60,9 @@ class TextStyleTest {
           "main.progress_reached",
           // how far a goal is, after its name
           "goals.progress",
+          // the states of the fold that shows the rules of the highscores
+          "highscore.rules.expanded",
+          "highscore.rules.collapsed",
           "goals.not_yet",
           "goals.reached",
           // the trend of a measure, after its name and value

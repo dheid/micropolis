@@ -23,6 +23,7 @@ const manual = (path) => manualPath(lang, path);
       <li><a href="#economy">Économie : impôts, financement et budget</a></li>
       <li><a href="#evaluation">Évaluation et classes de ville</a></li>
       <li><a href="#the-goal">L'objectif et les scénarios</a></li>
+      <li><a href="#highscores">Records</a></li>
     </ul>
   </nav>
 
@@ -232,4 +233,33 @@ const manual = (path) => manualPath(lang, path);
   </table>
   <p>
     Circulation et criminalité désignent les moyennes sur toute la ville sur lesquelles reposent les calques de trafic et de criminalité. Un scénario peut être sauvegardé et poursuivi comme n'importe quelle autre ville. L'original n'annonce rien au début d'un scénario ; activez <em>Afficher l'objectif du scénario</em> dans le menu Options pour voir son nom et son objectif dans le volet des messages. En mode moderne, le panneau latéral affiche aussi une carte avec l'objectif, la valeur du jour face au seuil et le temps qui reste avant le verdict ; avec <em>Afficher l'objectif du scénario</em> activé, une ville classique a aussi la carte.
+  </p>
+
+  <h2 id="highscores">Records</h2>
+  <p>
+    Les records gardent sur cet ordinateur les meilleurs résultats de vos villes, un tableau par mesure. Le tableau indique ce que chaque tableau mesure.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Tableau</th><th>Ce qui compte</th><th>Mieux</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Après 10 ans</td><td>points à la fin de l’année 10</td><td>plus de points</td></tr>
+      <tr><td>Après 25 ans</td><td>points à la fin de l’année 25</td><td>plus de points</td></tr>
+      <tr><td>Après 50 ans</td><td>points à la fin de l’année 50</td><td>plus de points</td></tr>
+      <tr><td>Course aux 10 000 habitants</td><td>semaines jusqu’à 10 000 habitants</td><td>moins de semaines</td></tr>
+      <tr><td>Course aux 50 000 habitants</td><td>semaines jusqu’à 50 000 habitants</td><td>moins de semaines</td></tr>
+      <tr><td>Course aux 100 000 habitants</td><td>semaines jusqu’à 100 000 habitants</td><td>moins de semaines</td></tr>
+      <tr><td>Scénario</td><td>points d’un scénario gagné</td><td>plus de points</td></tr>
+      <tr><td>Carte de la semaine</td><td>points après 10 ans sur la carte de la semaine</td><td>plus de points</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Vos points de fin d’année sont les habitants multipliés par le score de la ville, divisés par 1 000 : 5 000 habitants avec un score de ville de 600 font 3 000 points. Les catégories des années, des scénarios et de la carte de la semaine (après 10 ans) comptent des points, et plus il y en a, mieux c’est ; une course compte des semaines, et moins il y en a, mieux c’est.
+  </p>
+  <p>
+    Un autre mode de jeu, une autre difficulté et l’usage des aides ont chacun leurs propres listes. Comptent comme aides : Mot-clé pour l’argent utilisé, Retour dans le temps, Difficulté abaissée, Règles modifiées, Mods utilisés. Des règles modifiées signifie un autre mode de jeu, ou une règle ou une valeur d’équilibrage qui modifie la simulation.
+  </p>
+  <p>
+    Ne comptent pas comme aides : Annuler, bulldozer automatique, budget automatique, pause, toute vitesse, activer ou couper les désastres, prévisions, conseils, points faibles, quartiers et objectifs. Charger une sauvegarde plus ancienne compte comme un retour dans le temps. Le jeu ne peut pas le remarquer chez un joueur qui ne sauvegarde jamais : cette règle aide les joueurs honnêtes et ne protège pas contre la triche. Une ville fondée avant l’existence des meilleurs scores, ou avec une version antérieure du jeu, n’entre dans aucune liste.
   </p>

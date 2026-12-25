@@ -7,6 +7,7 @@ import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.score.listing.CourseChart
 import micropolisj.presentation.client.score.listing.HighscoreModel
+import micropolisj.presentation.client.score.listing.HighscoreRules
 import micropolisj.presentation.client.score.listing.HighscoreView
 import micropolisj.presentation.client.score.listing.ResultDetails
 import micropolisj.presentation.client.score.listing.ResultRemoval
@@ -115,6 +116,12 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
       }
       .orElse(null),
     view.removalsAnswered(),
+    HighscoreRulesState(
+      guiText("highscore.rules.link"),
+      guiText("highscore.rules.expanded"),
+      guiText("highscore.rules.collapsed"),
+      HighscoreRules.sentences(),
+    ),
   )
 }
 
