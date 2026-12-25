@@ -4,6 +4,7 @@ import java.io.UncheckedIOException;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import micropolisj.presentation.client.score.online.RefusalReason;
 
 /**
  * Keeps a failure while one record is checked from ending the others. The checker is the last line

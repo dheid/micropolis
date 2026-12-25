@@ -16,14 +16,19 @@ import micropolisj.gameplay.replay.RunReplayer;
 import micropolisj.gameplay.replay.SavedRun;
 import micropolisj.gameplay.replay.SimulationVersion;
 import micropolisj.presentation.client.scenario.ShippedScenario;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import tools.jackson.core.JacksonException;
 
 /** Checks one submitted run. */
 @RequiredArgsConstructor
 final class RecordCheck {
 
-  /** How long one record may take. */
-  private static final Duration LIMIT = Duration.ofMinutes(2);
+  /**
+   * How long one record may take. Sixty years of the largest sample cities took less than four
+   * seconds on one core, so an honest run has ten times the time it needs, while a flood of runs
+   * that use all of it holds up the others for days instead of weeks.
+   */
+  private static final Duration LIMIT = Duration.ofSeconds(45);
 
   private final SubmissionFolder folder;
 
@@ -54,7 +59,7 @@ final class RecordCheck {
     try {
       submission = Submission.parse(json);
       saved = MoveCodec.decode(moves);
-    } catch (JacksonException e) {
+    } catch (JacksonException | IllegalArgumentException e) {
       return refused(RefusalReason.DAMAGED);
     } catch (CityFileFormatException e) {
       return refused(

@@ -87,7 +87,7 @@ expect; sources are in [Quality requirements from stores](#quality-requirements-
   really work are claimed; supported input devices and system requirements are named.
 - **Languages**: every language offered is complete (`BundleCompletenessTest`).
 - **Display**: windows and dialogs fit on 1280 × 800.
-- **Privacy**: no data collection, no advertisements, no rating prompts (network rules in AGENTS.md section 8). Sharing that the
+- **Privacy**: no data leaves the computer unasked, no advertisements, no rating prompts (network rules in AGENTS.md section 8). Sharing that the
   player explicitly starts or opts into (highscores, problem reports, update checks) is allowed; README says so as soon
   as such a feature exists.
 

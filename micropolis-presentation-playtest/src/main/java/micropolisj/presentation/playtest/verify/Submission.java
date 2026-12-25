@@ -4,11 +4,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import micropolisj.presentation.client.score.ScoreBoard;
-import tools.jackson.core.StreamReadFeature;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.cfg.EnumFeature;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * What a player says about a submitted run.
@@ -22,18 +17,6 @@ record Submission(
   /** A submission is a few hundred bytes. */
   static final int MAX_BYTES = 4096;
 
-  private static final JsonMapper STRICT =
-      JsonMapper.builder()
-          .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-          .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-          .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-          .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
-          .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
-          .enable(EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
-          .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-          .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-          .build();
-
   Submission {
     checkNotNull(board);
   }
@@ -42,8 +25,9 @@ record Submission(
    * The submission of the bytes.
    *
    * @throws tools.jackson.core.JacksonException if they are none
+   * @throws IllegalArgumentException if they are {@code null}
    */
   static Submission parse(byte[] json) {
-    return checkNotNull(STRICT.readValue(json, Submission.class), "no submission");
+    return StrictJson.read(json, Submission.class);
   }
 }

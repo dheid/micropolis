@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     Ne comptent pas comme aides : Annuler, bulldozer automatique, budget automatique, pause, toute vitesse, activer ou couper les désastres, prévisions, conseils, points faibles, quartiers et objectifs. Charger une sauvegarde plus ancienne compte comme un retour dans le temps. Le jeu ne peut pas le remarquer chez un joueur qui ne sauvegarde jamais : cette règle aide les joueurs honnêtes et ne protège pas contre la triche. Une ville fondée avant l’existence des meilleurs scores, ou avec une version antérieure du jeu, n’entre dans aucune liste.
+  </p>
+
+  <h3 id="online-lists">Listes en ligne</h3>
+  <p>
+    La fenêtre des records a une deuxième vue, <em>Tous les joueurs</em>, avec les résultats de tout le monde. Elle est désactivée au début : appuyez-y sur <em>Afficher les listes en ligne</em>, ou activez <em>Classements en ligne</em> dans les paramètres. Les listes sont chargées quand vous les consultez, jamais par une minuterie.
+  </p>
+  <ul>
+    <li>Période : <em>Ce trimestre</em>, <em>Cette semaine</em> ou <em>Depuis toujours</em>.</li>
+    <li>Groupe : <em>Tout le monde</em>, <em>Ordinateur</em>, <em>Android</em>, <em>Un pays</em>, ou un groupe d’amis qui partage un code secret.</li>
+  </ul>
+  <p>
+    Pour publier un résultat, appuyez sur <em>Publier…</em> dans ses détails. La fenêtre montre la ligne telle que les autres la verront, ainsi que tout ce qui est envoyé. Rien n’est envoyé avant que vous appuyiez sur <em>Publier</em> dans cette fenêtre. Les résultats avec des aides ne sont jamais en ligne. Les coups de la partie sont aussi envoyés : le serveur les rejoue, et la valeur de la liste vient de ce rejeu, pas de ce que le jeu envoie.
+  </p>
+  <p>
+    <em>Top 5 %</em> signifie que le résultat fait partie des 5 % meilleurs de la liste. Le pourcentage est la place rapportée au nombre d’entrées, arrondi au pour-cent supérieur.
+  </p>
+  <p>
+    Un résultat publié est vérifié en un jour environ. La vérification prouve que le résultat découle de ses coups, selon les règles du jeu. Elle ne peut pas montrer si une personne ou un programme a joué.
+  </p>
+  <p>
+    Pour retirer un résultat publié, appuyez sur <em>Retirer d’Internet…</em> dans ses détails ; il reste sur votre ordinateur. <em>Retirer tous mes résultats publiés…</em> dans les paramètres les retire tous à la fois. Un résultat retiré quitte en général les listes en un jour. Ce qui est envoyé, qui le voit et pendant combien de temps est indiqué dans la <a href={sitePath('/privacy/')}>Politique de confidentialité</a>.
   </p>

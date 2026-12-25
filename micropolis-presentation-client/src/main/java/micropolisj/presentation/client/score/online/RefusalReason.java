@@ -1,9 +1,9 @@
-package micropolisj.presentation.playtest.verify;
+package micropolisj.presentation.client.score.online;
 
 import micropolisj.gameplay.replay.ReplayProblem;
 
-/** Why a submitted run is refused; {@code docs/HIGHSCORES.md} explains each one. */
-enum RefusalReason {
+/** Why a submitted run is not in the lists; {@code docs/HIGHSCORES.md} explains each one. */
+public enum RefusalReason {
   /** A file is missing or cannot be read, or the check of the record failed. */
   DAMAGED,
   /** The record is larger or lasts longer than the game follows one. */
@@ -19,9 +19,11 @@ enum RefusalReason {
   /** The run was played with another simulation number. */
   OTHER_VERSION,
   /** The replay took more than two minutes. */
-  TIMEOUT;
+  TIMEOUT,
+  /** The list of a map of the week was already closed when the run arrived. */
+  CLOSED;
 
-  static RefusalReason from(ReplayProblem problem) {
+  public static RefusalReason from(ReplayProblem problem) {
     return switch (problem) {
       case TOO_LONG -> TOO_LONG;
       case INVALID_MOVE, DIVERGED -> IMPOSSIBLE_MOVE;

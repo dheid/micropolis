@@ -254,20 +254,27 @@ micropolisj
     │   ├── mod           ModFolderReader, ModManifestReader: a mod folder and its manifest as checked values (ModFolder, ModManifest) or a list of ModProblem
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── score         the highscores without network: what compares with what (ScoreBoard of a ScoreCategory), the results of the player (ScoreEntry, LocalScores), their file (ScoreFile, `scores.json`) and bytes as typed text with a check character (CheckedBase32)
-    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) and keeps the one list of the game and its file (KeptScores)
+    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) keeps the one list of the game and its file (KeptScores) and the record of each result at its mark (KeptRecords)
     │   ├── score.sector  holds the run being played against the best ones (BestCityWatch): the row of the evaluation and the line about five years that beat them
     │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
+    │   ├── score.comparing the view of all players in that window: its choices, rows, sentences and facts (OnlineModel) and the switch between it and the own results (HighscoreViews)
+    │   ├── score.online  the files of the online lists, their signature and their folders (ListSignature, ListKeys, ListFiles, ListSpan, ListGroup, the records of a list and of a run's status)
+    │   ├── score.profile what a player shows of themselves in the online lists: the name by lot, as words of the language (PublicName), and the country, both in the settings (ScoreProfile)
+    │   ├── score.publishing sends a result to the score server: what is sent or why not (ScoreParcel, NotSent), the deletion key kept before the request (Publisher) and HTTP with the signed status of a run (HttpScoreService)
+    │   ├── score.reading reads the online lists and says where the own result stands (OnlineBoard, BoardView), with the copies of what was read last (`online-lists`)
+    │   ├── score.server  the address of the score server and one request to it, for publishing and reading
+    │   ├── score.sharing what the window of the highscores says and asks about the online lists (SharedResults): the states of the published results, one result per player and board (OnePerBoard), removal from the server (Unpublishing, Withdrawal, RemoveAllModel) and the dialog that publishes one (PublishModel)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
-    │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
+    │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal, from the Internet too (ResultRemoval, ConfirmedWithdrawal)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
     │   ├── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway and which way they lean), WoodEdges (which piece a tile of a wood shows beside its neighbors), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it), ZoomOutSampling (how many points per axis the tile shader averages for tiles smaller on the screen than in their picture, and how large an averaged copy is), PixelAverage (makes a picture smaller by the mean of its light), FrameBlend and StepClock (which loops blend into their next image, and how far a map is into the step it is in) (sub-package of maplook, which is full)
     │   └── title         the title screen behind the welcome dialog: TitleCity (the sample city Berlin), TitleTour (the slow closed path of the view, `TILES_PER_SECOND` = 0.5), TitleDrift (when the view drifts: GPU, no reduced motion, no battery saving, watched)
     ├── window            micropolis-presentation-window: front end; MainWindow wires the parts into a `GameWindow`, on screen the Compose application (`GameApplication`), the controllers next to it
     │                     hold the logic (MapControls …); JavaPreferenceStore (the `java.util.prefs` adapter of PreferenceStore)
     ├── compose           micropolis-presentation-compose: a package per part of the window (about, budget, demand, evaluation, film (MapFilm, the map drawn without a window on a time of its own), graph, map, messages,
-    │                     minimap, newcity, notification, prompt, report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
+    │                     minimap, newcity, notification, prompt, publish (what publishing a highscore sends), report, rules, settings, sidepanel, status, tools, window …) and the shared parts: dialog
     │                     (DialogButtons, Dialogs), choice (SegmentedChoice, ChoiceList, MapFrame), focus (focusRing, KeyboardFocusIndication),
     │                     selection, card (MapCard, CardTitle, the rows of its table, BesidePlace: the cards that the query and the forecast open beside a place), theme (the tokens of MicropolisTheme), tooltip, motion (the glow of fires: FirePicture, the shader, the clock of its flicker; the heat haze: HeatPicture, HeatHazeEffect, the post effect over the hot tiles in the screen pixels of the view, and HeatHazeLoop, which keeps its look up to date and puts it among the effects only while a hot tile is in view; FrameCountingSource, which makes the map draw the bounce anew with each step of the dust),
     │                     light (LightAtlases: the tiles in the light of each phase of the day; MapLights: all added lights in one pass; the light of the night: LightPicture, NIGHT_LIGHT_SHADER and the `LIGHT_SAMPLING` that the reflection in the water reads too),
@@ -287,8 +294,9 @@ micropolisj
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
-    │   ├── verify        `VerifyRuns`, the check of submitted runs (docs/HIGHSCORES.md), which shares only the
-    │   │                 protocol's JSON mapper with the session
+    │   ├── verify        the checker of the online highscores (docs/HIGHSCORES.md): `SplitRuns`, `VerifyRuns`, the
+    │   │                 check of submitted runs, and `BuildLists`, the signed lists; it shares only the protocol's
+    │   │                 JSON mapper with the session
     │   ├── picture       what the painter is asked to draw (`CityPainter`, `FilmStudio`), the only exported playtest package
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)
@@ -306,7 +314,7 @@ micropolis-presentation-client/src/main/resources
 ├── cities/               the sample cities of the original (SOURCE.md there)
 ├── scenarios/            the cities of the scenarios of the original (SOURCE.md there)
 ├── sounds/               sound effects of the classic mode, which the modern mode plays where it has none of its own (the `tool-*.wav` files are taken over unchanged from `micropolis-activity/res/sounds/` of [SimHacker/micropolis](https://github.com/SimHacker/micropolis), GPL-3.0 with additional terms, and play when a tool is selected; the chalk and eraser icons `icchlk*` and `icersr*` in the foundation are the `.xpm` files of `micropolis-activity/images/`, converted to PNG, under the same license)
-└── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
+└── strings/              ResourceBundles: CityMessages, CityNames, CityStrings, GuiStrings, ScoreNames, StatusMessages (en, bn, de, es, fr, hi, ja, pt_BR, sv, zh_CN)
 micropolis-presentation-window/src/main/resources
 └── (the game icon `micropolism*.png` in the root)
 micropolis-gameplay/src/main/resources-filtered/  build.properties: version and commit hash, filled in by the build (`BuildInfo`)

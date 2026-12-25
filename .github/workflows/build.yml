@@ -5,7 +5,8 @@ name: Java CI
 # each that saves its outputs, which the next push and the Linux and Windows jobs of pull requests restore, so that
 # they only run what a change affects; a nightly run builds everything anew (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
-# A change of only documentation, the website or .claude skips the expensive steps but still reports the required checks.
+# A change of only documentation, the website, the score server or .claude skips the expensive steps but still reports the
+# required checks.
 # Formatting, PMD and SpotBugs run once, in the job "Static analysis" next to the builds; the job "Android check" checks
 # foundation, gameplay and client with Android lint and D8, and
 # the compose module with Android lint.

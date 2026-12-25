@@ -60,6 +60,10 @@ public final class SettingsModel {
     options = options.withAmbienceVolume(percent);
   }
 
+  public void setOnlineScores(boolean on) {
+    options = options.withOnlineScores(on);
+  }
+
   public void setMusic(boolean on) {
     options = options.withMusic(on);
   }

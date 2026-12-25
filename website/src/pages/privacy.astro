@@ -19,7 +19,7 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
     address. We do not see these logs and do not receive any other data.
   </p>
   <h2>The game</h2>
-  <p>The game works offline and transfers no information to other systems unless you ask it to (for example with <em>Help → Check for Updates</em>, which asks GitHub for the latest release and sends nothing but the name of the game), see the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.</p>
+  <p>The game works offline. It transfers information to other systems only when you ask it to: with a problem report that you send, with <em>Help → Check for Updates</em> (which asks GitHub for the latest release and sends nothing but the name of the game), with the check at start that you allow in the settings, and with the online highscore lists, which stay off until you switch them on. The lists are described below. See also the <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.</p>
   <h2>Problem reports from the game</h2>
   <p>
     <em>Help → Report a Problem</em> sends something only when you press <em>Send</em>, and shows it before under <em>What Is Sent</em>:
@@ -44,6 +44,53 @@ import { OPERATOR_URL, sitePath } from '../../site.config.mjs';
     address. To have a report deleted, write to the operator.
   </p>
   <p>The GitHub form, the other way to report a problem, is public and belongs to GitHub.</p>
+  <h2>Online highscore lists</h2>
+  <p>
+    The game can show the results of all players, and it can send one of your results to these lists. Both are your decision. The lists are never loaded by a timer, and the game never asks you to publish a result. The lists come from <code>micropolis-scores.daniel-heid.de</code>.
+  </p>
+  <ul>
+    <li><strong>Reading the lists</strong> is off at first. Switch it on in the highscores window under <em>All Players</em> with <em>Show Online Lists</em>, or with <em>Online Highscore Lists</em> in the settings. Then the game asks the server for a list when you look at it. The server sees the address of your computer and which part of the lists you look at, such as the time span and the group. Nothing else about you is sent.</li>
+    <li>When the highscores window opens and you have published results that are not answered yet, the game asks the server what became of each of them. The request contains the entry number of that result.</li>
+    <li><strong>Publishing a result</strong> is a decision for each result. Press <em>Publish…</em> in the details of a result. The dialog then shows the row as others will see it, with a public name drawn by lot and your country if you choose one, and everything else that is sent. Nothing is sent before you press <em>Publish</em>. Results with aids are never published.</li>
+  </ul>
+  <p>When you publish a result, the following is sent. Nothing else is.</p>
+  <table>
+    <thead>
+      <tr><th>What is sent</th><th>Why</th><th>Who sees it</th><th>How long it is kept</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Entry number: a random number that belongs to this one result</td><td>Finds the entry again</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>Public name: a made-up name drawn by lot from words of the game</td><td>Shows the result without your name</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>The result: its value and its list, such as points after 10 years, a race, a scenario or the map of the week, with mode and difficulty</td><td>The result itself</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>The day the server takes the result</td><td>Lists of a week or a quarter</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>The version of the game</td><td>Shows which release sent the result</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>Computer or Android</td><td>Separate lists for each</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>Your country, only if you choose one</td><td>Lists of a country</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>Facts about the city at the result, such as population, city score and tax rate; the check works them out from the moves</td><td>Shows how the result was reached</td><td>Everybody</td><td>Until the entry is removed</td></tr>
+      <tr><td>A fingerprint (SHA-256) of the group code, only if you publish for a group of friends</td><td>Lists of your group</td><td>Whoever knows the group code, and the operator</td><td>Until the entry is removed</td></tr>
+      <tr><td>A fingerprint (SHA-256) of the deletion key</td><td>Proves who may remove the entry</td><td>The operator</td><td>Until the entry is removed</td></tr>
+      <tr><td>The moves of the run, without names, file paths or time of day</td><td>The check replays them to work out the result</td><td>The operator; the check runs in Belgium</td><td>After the check, at the latest after 30 days</td></tr>
+      <tr><td>The form version</td><td>Tells the server how to read the rest</td><td>Nobody, it is not kept</td><td>Not kept</td></tr>
+      <tr><td>The state of the check: listed, refused with its reason, or still being checked</td><td>Shows what became of the result</td><td>Whoever knows the entry number</td><td>30 days</td></tr>
+      <tr><td>The deletion key itself, only when you remove a result</td><td>Proves that you may remove it</td><td>The operator</td><td>Deleted after the removal</td></tr>
+      <tr><td>The address of your computer, with each request</td><td>Limit against floods; the server keeps only a hash of it with a random key</td><td>Nobody</td><td>About an hour</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Groups: you can compare results with everybody, with computers or Android, with one country, or with a group of friends. A group has a secret code of 17 letters and digits, which the game makes; whoever has the code can read the list of the group. Only a fingerprint (SHA-256) of the code is sent. A result belongs to the group you were in when you published it, and leaving a group does not remove the results you published.
+  </p>
+  <p>
+    The check replays the moves of the run and proves that the result follows from them under the rules of the game. It cannot tell whether a person or a program played. A published result is usually checked within about a day.
+  </p>
+  <p>
+    The web server of the operator may log each request with the address of the sender, as it does for every web page. The programs of the server log no address. Two companies work for the operator: a host in Germany runs the web space where the results and lists are stored, and Google in Belgium runs the check of the moves.
+  </p>
+  <p>
+    To remove a published result, press <em>Remove From the Internet…</em> in its details. The result stays on your computer. <em>Remove All My Published Results…</em> in the settings removes all of them at once. When you remove a result from your own list and it is published, the game asks whether to remove it from the Internet too: <em>Remove Both</em>, <em>Only Here</em> (the result stays public, and the game keeps its deletion key), or cancel. A removed result usually leaves the lists within about a day. The backups keep it for 14 days at most.
+  </p>
+  <p>
+    If the game can no longer remove a result, for example after you moved to another computer, write to the operator (see Operator below) with the entry number and the deletion key. <em>Copy the Key</em> in the details of a published result copies both as one line, so that you can keep it. If you have lost the key, name the entry number.
+  </p>
   <h2>Operator</h2>
   <p>The privacy policy of the operator is at <a href={`${OPERATOR_URL}/datenschutzerklaerung/`}>www.daniel-heid.de/datenschutzerklaerung</a>.</p>
 </Page>

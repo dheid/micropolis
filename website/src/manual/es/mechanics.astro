@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     No son ayudas: Deshacer, demolición automática, presupuesto automático, pausa, cualquier velocidad, activar o desactivar las catástrofes, previsiones, consejos, puntos débiles, barrios y objetivos. Cargar una partida anterior cuenta como volver atrás en el tiempo. El juego no puede notarlo en quien nunca guarda: esta regla ayuda a los jugadores honrados y no protege contra las trampas. Una ciudad fundada antes de que existieran las mejores puntuaciones, o con una versión anterior del juego, no entra en ninguna lista.
+  </p>
+
+  <h3 id="online-lists">Listas en línea</h3>
+  <p>
+    La ventana de las puntuaciones tiene una segunda vista, <em>Todos los jugadores</em>, con los resultados de todos. Al principio está desactivada: pulsa <em>Mostrar las listas en línea</em> allí, o activa <em>Clasificaciones en línea</em> en los ajustes. Las listas se cargan cuando las miras, nunca con un temporizador.
+  </p>
+  <ul>
+    <li>Periodo: <em>Este trimestre</em>, <em>Esta semana</em> o <em>Siempre</em>.</li>
+    <li>Grupo: <em>Todos</em>, <em>Escritorio</em>, <em>Android</em>, <em>Un país</em> o un grupo de amigos que comparte un código secreto.</li>
+  </ul>
+  <p>
+    Para publicar un resultado, pulsa <em>Publicar…</em> en sus detalles. La ventana muestra la fila tal como la ven los demás y todo lo demás que se envía. No se envía nada hasta que pulsas <em>Publicar</em> allí. Los resultados con ayudas nunca salen en las listas en línea. También se envían los movimientos de la partida: el servidor los repite, y el valor de la lista procede de esa repetición, no de lo que envía el juego.
+  </p>
+  <p>
+    <em>Top 5 %</em> significa que el resultado está entre el 5 % mejor de la lista. El porcentaje es el puesto en relación con el número de entradas, redondeado hacia arriba a un porcentaje entero. Se muestra a partir de 20 entradas.
+  </p>
+  <p>
+    Un resultado publicado se comprueba normalmente en un día. La comprobación demuestra que el resultado se deduce de sus movimientos según las reglas del juego. No puede mostrar si jugó una persona o un programa.
+  </p>
+  <p>
+    Para retirar un resultado publicado, pulsa <em>Retirar de Internet…</em> en sus detalles; sigue en tu equipo. <em>Retirar todos mis resultados publicados…</em> en los ajustes los retira todos a la vez. Un resultado retirado suele salir de las listas en un día. Lo que se envía, quién lo ve y cuánto tiempo se guarda está en la <a href={sitePath('/privacy/')}>Política de privacidad</a>.
   </p>

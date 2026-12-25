@@ -163,6 +163,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-25 – A zone tool dragged from row y covers y - 1 to y + 1, and a coal plant at (x, y) covers x - 1 to x + 2 and y - 1 to
   y + 2; zones that overlap give `UH_OH` – leave a road between them in scripts.
 - 2026-12-25 – A test that starts a disaster directly must note a `DisasterMove`, or the replay of its run gives another city.
+- 2026-12-25 – `ScoreKeeper` hears of a closed year only with the next census, and a year of a test is 1,536 frames – run a little past the year, and count frames when a time limit is tested with a ticking clock.
 
 ## Compose and its tests
 
@@ -482,6 +483,12 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-25 – The coordinates of `ImageComposeScene` are pixels, not dp.
 - 2026-12-25 – Labels of menus end with a letter in parentheses in ja, zh_CN, hi and bn – take it off with `MenuKeySuffix` before
   showing such a text outside a menu.
+- 2026-12-25 – `TextStyleTest` takes an English text without a full stop for a label and wants title case – add parts of sentences to its `FRAGMENTS`.
+- 2026-12-25 – A Compose UI test that pastes presses Meta on macOS and Ctrl elsewhere, and exact pixel colors differ on macOS – choose the key by system and compare colors with a tolerance.
+- 2026-12-25 – `bringIntoView` scrolls every scrolling ancestor, so a list that arrives late can scroll its dialog away – scroll only the inner state.
+- 2026-12-25 – `focusRequester` with `focusRing` on a `Text` does nothing without `focusable()`, and the initial focus of `DialogButtons` beats one asked for in a `LaunchedEffect`.
+- 2026-12-25 – A new parameter with a default before a trailing lambda changes the Java overloads of a `@JvmOverloads` function – add it at the place that keeps the calls of Java, or change them too.
+- 2026-12-25 – `GuiStrings.STRINGS` keeps the locale of its first load – pictures in another language need a test run of their own.
 
 ## Coverage gates
 
@@ -623,6 +630,11 @@ a general rule, and delete it once it is fixed or no longer true.
   them one object instead of three.
 - 2026-12-25 – A placeholder of a text must be the same in all ten languages, and a Jazzer `@FuzzTest` with a `String` gets `null`
   unless it has Jazzer's own `@NotNull`.
+- 2026-12-25 – PMD counts calls whose name starts with `check`, `verify` or `assert` as assertions, and `DoNotUseThreads` flags `Executors.newVirtualThreadPerTaskExecutor` too.
+- 2026-12-25 – SpotBugs `EI_EXPOSE_REP` also flags a record that holds a `SecureRandom` or a class with `clear…` methods – pass a `Supplier` or a narrow interface.
+- 2026-12-25 – The architecture tests of the window module refuse a class without a platform API and any system clock outside `MainWindow` – logic goes to the client, the clock is passed in.
+- 2026-12-25 – Jackson's `FAIL_ON_MISSING_CREATOR_PROPERTIES` also demands `@Nullable` members – mark the required ones with `@JsonProperty(required = true)` instead.
+- 2026-12-25 – `Files.walk` throws `UncheckedIOException` while it is read, and the read timeout of `HttpURLConnection` counts for each read, not for the answer – catch the first and limit the whole answer separately.
 
 ## Performance
 
@@ -721,6 +733,23 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-25 – The website builds without network after `node scripts/generate-pictures.mjs --placeholders` with
   `MICROPOLIS_RELEASE_JSON=$PWD/tests/fixtures/release.json npm run build`; headless Chrome shows a blank page for
   `file://` – serve `dist` over HTTP.
+- 2026-12-25 – Every page of the manual must have the skeleton of the English one – add a section in all ten languages at once.
+
+## The score server and its checker
+
+- 2026-12-25 – The coreutils of Ubuntu in Rust drop leading zeros in `date +%s%3N`, and their `timeout -s KILL` exits with 124 instead of 137 – use `date +%s%N | cut -c 1-13` and accept both codes.
+- 2026-12-25 – The Docker snap has a `/tmp` of its own and starts nothing with `no-new-privileges` – mount folders below the home directory.
+- 2026-12-25 – PHP inside a shell script passes ShellCheck when it is fed to `php --` through a quoted here-document.
+- 2026-12-25 – PHP's `is_link()` says no for a link that leaves `open_basedir` – look at the resolved path too.
+- 2026-12-25 – A test that a duplicate or unknown field is refused must stay within the allowed number of fields, or it sees the refusal for the number.
+- 2026-12-25 – A held lock lets `curl` wait for good – give every request of a script `-m`.
+- 2026-12-25 – One `php:apache` container with virtual hosts by name can test many broken copies of the server at once; old TLS needs a port of its own and `SECLEVEL=0`. Dependabot does not update the digest of that image in `score-server/tests/apache.sh`.
+- 2026-12-25 – A mounted bucket needs the options for uid and gid and `metadata-cache-ttl-secs=0`, and a JAR is copied to `/tmp` before it starts.
+- 2026-12-25 – `<Dockerfile>.dockerignore` next to the Dockerfile lets the build context be the parent folder.
+- 2026-12-25 – The names of the online lists come from words of the game: words for weather have slang meanings and names of crafts can be names of castes – have a word read by a native speaker before it is added.
+- 2026-12-25 – Files that `docker exec` creates have the umask 022 on GitHub and none with the Docker snap, so PHP could not append to a file of root there – run such commands with `-u www-data`.
+- 2026-12-25 – Writing 10,000 small files takes about 10 s on the Windows runner – prepare them in `@BeforeEach`, which `@Timeout` on a test does not count.
+- 2026-12-25 – Google wants 6 to 30 characters for the id of a service account, and the fake `gcloud` accepted `timer`, so the first real run stopped halfway – a fake refuses what the real service refuses; after a failure in the middle `setup-cloud.sh` can simply run again.
 
 ## Tools for agents
 
@@ -861,3 +890,7 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-24 – A comparison of two outputs said "the same" because both were empty – check that there is something to compare.
 - 2026-12-24 – `gh issue view --comments` prints only the comments – read the body without that option.
 - 2026-12-24 – A row wider than its table in `docs/LIBRARIES.md` makes Spotless rewrite every row – keep new cells short.
+- 2026-12-25 – A running game breaks when a build replaces its JAR – play-check with a copy of the JAR.
+- 2026-12-25 – The scratchpad is shared by all agents of a session – name files with `mktemp`.
+- 2026-12-25 – The hook refuses the whole command when a `gradle.sh` call in it is piped, and `rm "$folder/…"` without `${folder:?}`.
+- 2026-12-25 – The hook against pushes of merged branches reads `HEAD` in the start folder of the session, not after a `cd` – name the branch in `git push origin <branch>`.

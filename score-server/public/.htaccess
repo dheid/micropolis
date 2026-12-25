@@ -1,0 +1,42 @@
+# Refuses what no script needs to see, before PHP starts (README.md). The scripts check method,
+# header and size again, so nothing they promise depends on this file.
+
+RewriteEngine On
+
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$
+RewriteRule ^ - [R=405,L]
+
+# the five scripts and the lists, by their names; all else is not there
+RewriteRule !^((submit|delete|work|run|store)\.php$|lists/([a-z0-9-]+/)*[a-z0-9-]+\.json$) - [R=404,L]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteRule !^(submit|delete|store)\.php$ - [R=405,L]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteCond %{HTTP:X-Micropolis-Score} !=1
+RewriteRule ^(submit|delete)\.php$ - [F]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteCond %{HTTP:X-Scores-Signature} =""
+RewriteRule ^store\.php$ - [F]
+
+<Files "submit.php">
+    LimitRequestBody 1500000
+</Files>
+<Files "delete.php">
+    LimitRequestBody 2048
+</Files>
+<Files "store.php">
+    LimitRequestBody 6000000
+</Files>
+
+# refusals too, so that check-installation.sh sees these headers before there is any list
+Header always set X-Content-Type-Options "nosniff"
+# a browser that came over HTTPS stays there, for this name alone; only for a day, so that a mistake of the
+# installation, for example a wrong certificate, is forgotten by the next
+Header always set Strict-Transport-Security "max-age=86400" "expr=%{HTTPS} == 'on'"
+
+# the only *.json below this folder are the lists
+<FilesMatch "\.json$">
+    Header set Cache-Control "public, max-age=300"
+</FilesMatch>

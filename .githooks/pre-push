@@ -6,7 +6,7 @@
 # formatting locally and would hide the drift. Install it with .githooks/install.sh; the Claude Code hook
 # .claude/hooks/check-format-before-push.sh runs this script too. A push that only deletes branches, and a
 # push without Gradle at hand, are let through, because the hook must not block work. A branch that changes
-# only Python scripts runs nothing, with Markdown only the format check. Skip it once with
+# only Python scripts or the score server runs nothing, with Markdown only the format check. Skip it once with
 # `git push --no-verify`.
 set -uo pipefail
 
@@ -24,12 +24,13 @@ fi
 cd "$(git rev-parse --show-toplevel)" || exit 0
 [[ -x ./gradlew ]] || exit 0
 
-# Python scripts need no Gradle task (AGENTS.md, section 3); with an unknown base everything is checked
+# Python scripts and the score server need no Gradle task (AGENTS.md, section 3; the client packs only the
+# public keys, score-server/*.pem); with an unknown base everything is checked
 needs_format=true
 needs_compile=true
 if base=$(git merge-base origin/main HEAD 2>/dev/null) && changed=$(git diff --name-only --no-renames "$base" HEAD) &&
   [[ -n "$changed" ]]; then
-  other=$(grep -vE '\.pyi?$|^(pyproject\.toml|uv\.lock)$|^tools/tests/' <<<"$changed")
+  other=$(grep -vE '\.pyi?$|^(pyproject\.toml|uv\.lock)$|^tools/tests/|^score-server/([^/]+/|[^/]*\.(php|sh)$|\.[^/]+$)|^\.github/workflows/score-(server|checker)\.yml$' <<<"$changed")
   [[ -n "$other" ]] || needs_format=false
   # Markdown is formatted, but never compiled
   grep -qvE '\.md$' <<<"${other:-none.md}" || needs_compile=false

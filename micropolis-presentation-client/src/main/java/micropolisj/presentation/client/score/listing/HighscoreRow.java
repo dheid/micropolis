@@ -11,4 +11,10 @@ package micropolisj.presentation.client.score.listing;
  * @param spoken the row as one sentence for a screen reader
  */
 public record HighscoreRow(
-    String rank, String value, String city, String date, boolean thisCity, String spoken) {}
+    String rank,
+    String value,
+    String city,
+    String date,
+    boolean thisCity,
+    String online,
+    String spoken) {}

@@ -1,6 +1,7 @@
 *.bat           text eol=crlf
 
 gradlew         text eol=lf
+*.pem           text eol=lf
 *.jar           binary
 *.checkpoint    binary
 *.mp3           binary

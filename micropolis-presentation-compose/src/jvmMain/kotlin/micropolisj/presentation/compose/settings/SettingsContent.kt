@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.score.sharing.RemoveAllModel
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SectionWidth
 import micropolisj.presentation.client.settingspanel.SettingsModel
@@ -41,6 +42,7 @@ private val AROUND_SECTIONS = 116.dp
  * that Enter saves. [onPreview] gets the options after each change, so that the music can be heard
  * as it will be; whoever shows the form restores it if nothing is saved. [onEffectsSample] gets the
  * volume of the sound effects when the player lets go of its slider, so that it can be heard.
+ * [removeAll] removes all published results, in a game that can publish them.
  */
 @Composable
 public fun SettingsContent(
@@ -51,6 +53,7 @@ public fun SettingsContent(
   onShowHintsAgain: () -> Unit = {},
   onPreview: (GameOptions) -> Unit = {},
   onEffectsSample: (Int) -> Unit = {},
+  removeAll: RemoveAllModel? = null,
 ) {
   val model = remember { SettingsModel(options) }
   var shown by remember { mutableStateOf(options) }
@@ -128,6 +131,7 @@ public fun SettingsContent(
                   hintsAgain,
                   change,
                   sample,
+                  removeAll,
                 )
               }
             }

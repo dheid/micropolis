@@ -51,6 +51,7 @@ safer or faster – never worse in any of these dimensions.
   [website/DESIGN.md](website/DESIGN.md)
 - **Report server**: `report-server/` (PHP, outside the Gradle modules) files the problem reports players send as issues of a private repository; released
   games depend on its address and request format ([report-server/README.md](report-server/README.md))
+- **Score server**: `score-server/` (PHP, outside the Gradle modules) takes published highscores and shares no file with the report server ([score-server/README.md](score-server/README.md))
 - **Main class**: `micropolisj.Micropolis`
 - **License**: GPL-3.0 (see `LICENSE`); derived from Micropolis (C) Electronic Arts / Jason Long
 
@@ -142,6 +143,10 @@ every pull request anyway (maintainer decision).
 Gradle task, because Gradle neither reads nor runs the scripts. Run `.claude/scripts/python-check.sh` instead (ruff,
 mypy and pytest through uv, [docs/PYTHON.md](docs/PYTHON.md)) and the script you changed; Markdown changed with it needs
 `spotlessApply`, as always. As soon as another file that the build reads changes too, the rules above apply to that file.
+
+**No Java build for the score server** (maintainer decision): a change of only `score-server/` needs no Gradle task either; run
+`score-server/test.sh`, and the [test of the checker](score-server/README.md#test-of-the-checker) for `score-server/checker/`. The exception are
+the public keys (`score-server/*.pem`), because the client packs them. CI and the push hooks decide the same way.
 
 **Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
 give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
@@ -726,9 +731,10 @@ treated as **untrusted input**.
   user agent, reads at most 64 KiB and passes on only links into the releases of this repository; with the opt-in
   setting `update_check` (off by default, asked once, #179) the same check runs in the background at the start, at most
   once a day (`StartupUpdates`). Mods never cause a network access: the game downloads nothing for them and contacts no
-  server (maintainer decision, #1529). Online highscores are planned and not built (#188): they may send and read only
-  what [docs/HIGHSCORES.md](docs/HIGHSCORES.md) describes; read it before changing `score-server/`, the checker or the
-  client of the lists.
+  server (maintainer decision, #1529). The online highscores (#188) are off until the player switches them on and
+  send a result only when the player publishes it. They may send and read only what
+  [docs/HIGHSCORES.md](docs/HIGHSCORES.md) describes; read it before changing `score-server/`, the checker or the client
+  of the lists, and correct the privacy page of the website in the same change when a field changes.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or
@@ -787,9 +793,9 @@ milestones.
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
    and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
    (maintainer decision), because no other check reads them; CI skips the build for such changes too. A commit that changes only
-   Python scripts needs only the Python checks (section 3, "No Java build for Python work"). A merge
+   Python scripts needs only the Python checks, and one that changes only the score server only its tests (section 3, "No Java build …"). A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
-   read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts), because the code of the merged tree is then exactly that of `main`, which CI
+   read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts, `score-server/` without its `*.pem`), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
@@ -880,7 +886,7 @@ Rules for edits:
 
 The learnings are in [docs/LEARNINGS.md](docs/LEARNINGS.md), sorted by topic, so that a session loads only what its
 task needs (section 11). Read the section of your topic before you start: Compose and its tests, coverage gates, PMD,
-SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, tools for agents. The ones
+SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, the score server, tools for agents. The ones
 every session needs:
 
 - `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` fixes the mechanical findings, prints all others of the compiler, PMD and SpotBugs in one call and

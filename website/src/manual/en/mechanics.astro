@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     Undo, auto-bulldoze, auto-budget, pausing, any speed, switching disasters, forecasts, hints, weak points, districts and goals are no aids. Loading an older save counts as going back in time. The game cannot notice it for a player who never saves: this rule helps honest players and is no protection against cheating. A city founded before the highscores existed, or by an earlier version of the game, enters no list.
+  </p>
+
+  <h3 id="online-lists">Online lists</h3>
+  <p>
+    The highscores window has a second view, <em>All Players</em>, with the results of all players. It is off at first: press <em>Show Online Lists</em> there, or switch on <em>Online Highscore Lists</em> in the settings. The lists are then loaded when you look at them, never by a timer.
+  </p>
+  <ul>
+    <li>Time span: <em>This Quarter</em>, <em>This Week</em> or <em>All Time</em>.</li>
+    <li>Group: <em>Everybody</em>, <em>Desktop</em>, <em>Android</em>, <em>A Country</em>, or a group of friends that shares a secret code.</li>
+  </ul>
+  <p>
+    To publish a result, press <em>Publish…</em> in its details. The dialog shows the row as others will see it, and everything else that is sent. Nothing is sent until you press <em>Publish</em> there. Results with aids are never online. The moves of the run are sent too: the server replays them, and the value in the list comes from that replay, not from what the game sends.
+  </p>
+  <p>
+    <em>Top 5%</em> means that the result is among the best 5% of the list. The percentage is the place as a share of the number of entries, rounded up to a whole percent. It is shown from 20 entries on.
+  </p>
+  <p>
+    A published result is checked within about a day. The check proves that the result follows from its moves under the rules of the game. It cannot show whether a person or a program played.
+  </p>
+  <p>
+    To remove a published result, press <em>Remove From the Internet…</em> in its details; it stays on your computer. <em>Remove All My Published Results…</em> in the settings removes all of them at once. A removed result usually leaves the lists within about a day. What is sent, who sees it and how long it is kept is on the <a href={sitePath('/privacy/')}>privacy</a> page.
   </p>

@@ -42,6 +42,7 @@ class UserSettingsTest {
           /* pieMenu= */ false,
           /* toolPreview= */ true,
           /* updateCheck= */ true,
+          /* onlineScores= */ true,
           /* cityClassProgress= */ true,
           /* miniMapVehicles= */ true,
           /* compareWithBestCity= */ true,

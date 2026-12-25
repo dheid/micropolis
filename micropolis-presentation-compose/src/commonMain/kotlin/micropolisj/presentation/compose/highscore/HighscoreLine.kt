@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -57,13 +58,20 @@ internal fun HighscoreLine(
   columns: HighscoreColumns,
   selected: Boolean,
   focus: FocusRequester,
+  follows: Boolean,
   onSelect: () -> Unit,
 ) {
+  if (row.gap) {
+    LeftOut(row.spoken)
+    return
+  }
   val scheme = MaterialTheme.colorScheme
   val view = remember { BringIntoViewRequester() }
-  // the list opens with the marked row in view, once the row has its place
+  // a list that follows opens with the marked row in view, once the row has its place
   var placed by remember { mutableStateOf(false) }
-  LaunchedEffect(selected, placed) { if (selected && placed) view.bringIntoView() }
+  LaunchedEffect(selected, placed, follows) {
+    if (follows && selected && placed) view.bringIntoView()
+  }
   val bar = scheme.onSurface
   Row(
     Modifier.fillMaxWidth()
@@ -107,11 +115,25 @@ internal fun HighscoreLine(
       Modifier.weight(1f),
       horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     ) {
-      Text(row.city, style = style)
-      if (row.thisCity) {
-        Text(thisCity, style = MicropolisTheme.type.caption)
+      Text(row.city, Modifier.alignByBaseline(), style = style)
+      if (row.thisCity && thisCity.isNotEmpty()) {
+        Text(thisCity, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
+      }
+      if (row.online.isNotEmpty()) {
+        Text(row.online, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
       }
     }
     Text(row.date, Modifier.width(columns.date), style = style, textAlign = TextAlign.End)
   }
+}
+
+/** Where rows of a long list are left out, which a screen reader says in words. */
+@Composable
+private fun LeftOut(spoken: String) {
+  Text(
+    "⋯",
+    Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
+    textAlign = TextAlign.Center,
+    style = MicropolisTheme.type.value,
+  )
 }

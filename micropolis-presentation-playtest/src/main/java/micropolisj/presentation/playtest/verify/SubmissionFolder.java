@@ -26,10 +26,19 @@ final class SubmissionFolder {
 
   static final String MOVES = ".moves";
 
-  private static final String VERDICT = ".verdict.json";
+  static final String VERDICT = ".verdict.json";
+
+  /** A submission as the server stores it. */
+  static final String SUBMITTED_RUN = ".submission.json";
+
+  static final String REMOVAL = ".removal.json";
+
+  static final Pattern ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
+  private static final Pattern REMOVAL_NAME = Pattern.compile(ID.pattern() + "\\.[0-9a-f]{64}");
 
   private static final Pattern SUBMITTED =
-      Pattern.compile("([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\\.(?:json|moves)");
+      Pattern.compile("(" + ID.pattern() + ")\\.(?:json|moves)");
 
   private final Path folder;
 
@@ -51,6 +60,38 @@ final class SubmissionFolder {
   }
 
   /**
+   * The ids of the regular files that are named {@code <id><ending>}, in their order.
+   *
+   * @throws IOException if the folder cannot be read
+   */
+  List<String> ids(String ending) throws IOException {
+    return stems(ending).filter(stem -> ID.matcher(stem).matches()).toList();
+  }
+
+  /**
+   * The names without {@value #REMOVAL} of the requests for removal, each {@code <id>.<SHA-256 of
+   * its secret>}, as the server names them.
+   *
+   * @throws IOException if the folder cannot be read
+   */
+  List<String> removalNames() throws IOException {
+    return stems(REMOVAL).filter(stem -> REMOVAL_NAME.matcher(stem).matches()).toList();
+  }
+
+  private Stream<String> stems(String ending) throws IOException {
+    try (Stream<Path> files = Files.list(folder)) {
+      return files
+          .filter(SubmissionFolder::isRegular)
+          .map(file -> String.valueOf(file.getFileName()))
+          .filter(name -> name.endsWith(ending))
+          .map(name -> name.substring(0, name.length() - ending.length()))
+          .sorted()
+          .toList()
+          .stream();
+    }
+  }
+
+  /**
    * The bytes of a file of a run, at most one more than the limit, so that the caller sees that it
    * is too large; empty if there is no regular file of this name.
    *
@@ -68,9 +109,13 @@ final class SubmissionFolder {
     }
   }
 
+  /** Writes a file of a run so that it is there as a whole or not at all. */
+  void write(String id, String ending, byte[] content) throws IOException {
+    AtomicFile.write(folder.resolve(id + ending), out -> out.write(content));
+  }
+
   void write(String id, Verdict verdict) throws IOException {
-    byte[] content = verdict.toJson();
-    AtomicFile.write(folder.resolve(id + VERDICT), out -> out.write(content));
+    write(id, VERDICT, verdict.toJson());
   }
 
   private static boolean isRegular(Path file) {

@@ -1,0 +1,37 @@
+name: Score server
+
+# Tests the PHP scripts that take published highscores (score-server/README.md) without building the game; the checker,
+# whose test needs the game, has a workflow of its own (score-checker.yml). Not a required check, so a paths filter is
+# fine. PHP, jq, openssl and docker are part of the runner image; the test pulls images pinned by digest
+# (score-server/tests/apache.sh to check .htaccess against Apache). The server is updated by hand (maintainer decision,
+# score-server/README.md, "Update to a new version"), so no login of the web space is stored here.
+
+on:
+  pull_request:
+    paths:
+      - 'score-server/**'
+      - '.github/workflows/score-server.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Score server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the scripts
+        run: |
+          # -a: also the parts of the test that test.sh sources
+          shellcheck -a score-server/*.sh
+          find score-server -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - name: Run the test
+        run: score-server/test.sh

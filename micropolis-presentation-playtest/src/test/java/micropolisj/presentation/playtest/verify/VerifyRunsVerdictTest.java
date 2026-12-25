@@ -23,6 +23,7 @@ import micropolisj.gameplay.replay.MoveCodec;
 import micropolisj.gameplay.replay.RunRecord;
 import micropolisj.gameplay.replay.SavedRun;
 import micropolisj.gameplay.replay.SimulationVersion;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

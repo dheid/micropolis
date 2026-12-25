@@ -20,16 +20,17 @@ private const val COLLAPSED = "  ▸"
 /**
  * A part of a dialog that most players do not need: a button with the [label] unfolds [content]
  * below it and folds it again. Screen readers hear the state as [expandedState] or
- * [collapsedState].
+ * [collapsedState]. It starts open if [unfolded].
  */
 @Composable
 internal fun FoldedPart(
   label: String,
   expandedState: String,
   collapsedState: String,
+  unfolded: Boolean = false,
   content: @Composable () -> Unit,
 ) {
-  var shown by remember { mutableStateOf(false) }
+  var shown by remember { mutableStateOf(unfolded) }
   TextButton(
     onClick = clicking { shown = !shown },
     // the desktop hands no state description to screen readers

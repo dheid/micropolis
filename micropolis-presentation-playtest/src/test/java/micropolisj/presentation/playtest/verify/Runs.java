@@ -48,6 +48,14 @@ final class Runs {
         .toArray(LoggedMove[]::new);
   }
 
+  /** Makes the strokes of {@link #town} with the hand, which notes them. */
+  static void build(PlayerHand hand) {
+    for (LoggedMove logged : town()) {
+      ToolMove move = (ToolMove) logged.move();
+      hand.stroke(move.tool(), move.startX(), move.startY(), move.endX(), move.endY());
+    }
+  }
+
   static LoggedMove stroke(MicropolisTool tool, int x, int y) {
     return stroke(tool, x, y, x, y);
   }

@@ -149,8 +149,8 @@ gear there when it is started from the JAR or the portable archive without the `
 AppImage, unless a tool such as AppImageLauncher added it to the menu.
 
 Micropolis is played with mouse and keyboard; as in the original, the funds open the budget and the demand gauge the
-evaluation. It works offline and collects no data; only a problem report that you read and send yourself
-and **Help → Check for Updates** (a request to GitHub that sends nothing but the name of the game) leave your computer. The
+evaluation. It works offline. Only what you send or switch on leaves your computer: a problem report that you read and send yourself,
+**Help → Check for Updates** (a request to GitHub that sends nothing but the name of the game), and the online highscore lists, which are off until you switch them on ([privacy](https://micropolis.daniel-heid.de/privacy/)). The
 game asks once whether it may also look for a newer version when it starts (**Settings → Check for Updates at Start**,
 off until you allow it): at most one request a day, in the background, with the same content; GitHub sees your internet
 address. A newer version is announced once in the side panel with a button to its page, and offline stays silent. Curious mayors may stumble over
@@ -220,6 +220,8 @@ the whole message, and shows the same map with its difficulty, mode, category an
 the modern mode, the evaluation shows what is still missing to the target instead of the comparison with your best city
 (**Compare With My Best City** switches it off too), and a notice tells you once when you reach it. Results with aids
 and results of scenarios or of the map of the week cannot be passed on.
+
+**Online lists** of all players are off until you switch them on, and a result is published only when you press **Publish…** for it. What is sent, who sees it and how to remove a result is on the [privacy page](https://micropolis.daniel-heid.de/privacy/).
 
 **Map of the Week** in the start window shows the same new map to everybody for one week, with a fixed difficulty and in
 the modern mode; your points after ten years enter the list of that week, and the window shows your best result on it

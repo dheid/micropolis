@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -73,8 +74,12 @@ public final class ScoreFile {
           .forEach(scores.getChallenges()::keep);
       partOf(content, SeenRunDocument.class, SeenRunDocument::runs)
           .forEach(run -> scores.getSeenRuns().keep(run.runId(), run.years()));
+      partOf(content, SubmissionDocument.class, ScoreFile::publicationsOf)
+          .forEach(scores.getSubmissions()::keep);
     } catch (IOException | JacksonException e) {
-      LOG.warn("Cannot read the highscores in {}", file, e);
+      if (LOG.isWarnEnabled()) {
+        LOG.warn("Cannot read the highscores in {}: {}", file, e.getClass().getSimpleName());
+      }
       setAside(file);
     }
     return scores;
@@ -96,7 +101,11 @@ public final class ScoreFile {
     byte[] content =
         JSON.writeValueAsBytes(
             new ScoreDocument(
-                VERSION, entries, scores.getChallenges().all(), scores.getSeenRuns().all()));
+                VERSION,
+                entries,
+                scores.getChallenges().all(),
+                scores.getSeenRuns().all(),
+                scores.getSubmissions().all()));
     if (content.length > MAX_BYTES) {
       throw new IOException("Too many results for the file: " + file);
     }
@@ -129,8 +138,30 @@ public final class ScoreFile {
     try {
       return part.apply(JSON.readValue(content, document));
     } catch (JacksonException e) {
-      LOG.warn("Cannot read a part of the highscores: {}", document, e);
+      if (LOG.isWarnEnabled()) {
+        LOG.warn(
+            "Cannot read a part of the highscores: {}, {}", document, e.getClass().getSimpleName());
+      }
       return List.of();
+    }
+  }
+
+  private static List<Submission> publicationsOf(SubmissionDocument document) {
+    List<Object> members = document.submissions();
+    return members == null
+        ? List.of()
+        : members.stream().flatMap(member -> publicationOf(member).stream()).toList();
+  }
+
+  private static Optional<Submission> publicationOf(Object member) {
+    try {
+      return Optional.of(JSON.convertValue(member, Submission.class));
+    } catch (JacksonException | IllegalArgumentException e) {
+      // the message can quote the deletion key, so only the kind of the damage is logged
+      if (LOG.isWarnEnabled()) {
+        LOG.warn("Cannot read a publication of the highscores: {}", e.getClass().getSimpleName());
+      }
+      return Optional.empty();
     }
   }
 
@@ -142,10 +173,14 @@ public final class ScoreFile {
     }
     try {
       Files.move(file, kept);
-      LOG.warn("Kept the highscores that cannot be read as {}", kept);
+      if (LOG.isWarnEnabled()) {
+        LOG.warn("Kept the highscores that cannot be read as {}", kept);
+      }
     } catch (IOException e) {
       blocked = true;
-      LOG.warn("Cannot keep the highscores that cannot be read as {}", kept, e);
+      if (LOG.isWarnEnabled()) {
+        LOG.warn("Cannot keep the highscores that cannot be read as {}", kept, e);
+      }
     }
   }
 }

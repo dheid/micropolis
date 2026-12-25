@@ -29,6 +29,9 @@ dependencies {
   implementation(libs.jna)
   // decodes the MP3 of the music in pure Java (docs/LIBRARIES.md)
   implementation(libs.jlayer)
+  // javac reads the Jackson annotations of the client's records that the window passes on
+  compileOnly(libs.jackson.databind)
+  testCompileOnly(libs.jackson.databind)
   testImplementation(project(":micropolis-testing"))
   testImplementation(testFixtures(project(":micropolis-foundation")))
   testImplementation(testFixtures(project(":micropolis-presentation-client")))

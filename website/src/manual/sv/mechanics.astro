@@ -1,5 +1,6 @@
 ---
 import { manualPath } from '../../lib/manual.mjs';
+import { sitePath } from '../../../site.config.mjs';
 import ToolIcon from '../../components/ToolIcon.astro';
 import Shot from '../../components/Shot.astro';
 const { lang } = Astro.props;
@@ -262,4 +263,25 @@ const manual = (path) => manualPath(lang, path);
   </p>
   <p>
     Dessa räknas inte som hjälpmedel: Ångra, autoschaktning, autobudget, paus, alla hastigheter, att ändra katastroferna, prognoser, tips, svaga punkter, stadsdelar och mål. Att ladda en äldre sparfil räknas som att resa tillbaka i tiden. Spelet kan inte märka det hos den som aldrig sparar: regeln hjälper ärliga spelare och skyddar inte mot fusk. En stad som grundades före topplistorna, eller med en tidigare version av spelet, kommer inte med i någon lista.
+  </p>
+
+  <h3 id="online-lists">Listor på nätet</h3>
+  <p>
+    Topplistorna har en andra vy, <em>Alla spelare</em>, med resultaten för alla spelare. Den är avslagen från början: tryck där på <em>Visa listorna på nätet</em>, eller slå på <em>Topplistor på nätet</em> i inställningarna. Listorna hämtas när du tittar på dem, aldrig av en timer.
+  </p>
+  <ul>
+    <li>Tidsperiod: <em>Det här kvartalet</em>, <em>Den här veckan</em> eller <em>Genom tiderna</em>.</li>
+    <li>Grupp: <em>Alla</em>, <em>Dator</em>, <em>Android</em>, <em>Ett land</em> eller en grupp vänner som delar en hemlig kod.</li>
+  </ul>
+  <p>
+    Om du vill publicera ett resultat trycker du på <em>Publicera…</em> i dess detaljer. Dialogrutan visar raden så som andra ser den, och allt annat som skickas. Inget skickas förrän du trycker på <em>Publicera</em> där. Resultat med hjälpmedel publiceras aldrig på nätet. Spelets drag skickas också: servern spelar upp dem igen, och värdet i listan kommer från den uppspelningen, inte från det spelet skickar.
+  </p>
+  <p>
+    <em>Topp 5 %</em> betyder att resultatet är bland de bästa 5 % i listan. Procenten är platsen i förhållande till antalet poster, avrundad uppåt till hela procent. Den visas från 20 poster och uppåt.
+  </p>
+  <p>
+    Ett publicerat resultat kontrolleras vanligtvis inom ett dygn. Kontrollen visar att resultatet följer av dess drag enligt spelets regler. Den kan inte visa om en person eller ett program spelade.
+  </p>
+  <p>
+    Om du vill ta bort ett publicerat resultat trycker du på <em>Ta bort från internet…</em> i dess detaljer; det finns kvar på din dator. <em>Ta bort alla mina publicerade resultat…</em> i inställningarna tar bort alla på en gång. Borttagna resultat försvinner oftast från listorna inom ett dygn. Vad som skickas, vem som ser det och hur länge det sparas finns i <a href={sitePath('/privacy/')}>integritetspolicyn</a>.
   </p>

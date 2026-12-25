@@ -522,6 +522,27 @@ closed fewer years gets the aid `WENT_BACK`, as after time travel. It is a help 
 a player who never saves, deletes the file or opens a file of the same year goes unnoticed. A damaged `seenRuns` member
 is dropped without losing the results.
 
+`submissions` holds the results that were sent to the online highscores and is left out while there is none. Each has
+`runId`, `board`, `value`, `id` (the UUID of the publication), `deletionKey` (64 hex digits, which lets the player
+remove the run again) and `state`: `UNCONFIRMED` (not known whether it arrived), `TAKEN` (the server has it), `LISTED`,
+`REFUSED`, `UNANSWERED` (no answer can be expected any more) or `REMOVING` (the server took the request to remove it;
+the publication is dropped once the status of the run is gone); an unknown state is read as `UNCONFIRMED`. `sent` is the
+day it was last sent, the request to remove it included, or, for one that had none, first found waiting, in UTC as
+`2026-12-25`, and `reason` the refusal reason of a `REFUSED` one as the checker names it; both are left out where there
+is none, and a `reason` that is no name of capital letters and underscores is dropped. A game from before the states
+`LISTED`, `REFUSED`, `UNANSWERED` or `REMOVING` reads them as `UNCONFIRMED`, keeps the deletion key and drops `sent` and
+`reason` when it writes the file; it may then send the same publication again, under the same `id`, which makes no
+second entry. They stay when their result leaves `entries`. A damaged one is dropped alone, without its neighbors or the
+results. An older game that writes the file drops the member and with it the deletion keys.
+
+Beside the file, the folder `scores` holds the records of the runs that can still be sent:
+`<run id>-<category>.moves` is the record at the moment the result entered the list, in the format of the moves of a run,
+and an empty `<run id>-<category>.closed` says that its log was closed; the category is written like
+`after-10-years`. At most 50 records are kept ([HIGHSCORES.md](HIGHSCORES.md#what-the-game-keeps-and-sends)).
+
+The folder `online-lists` holds copies of the [online lists](HIGHSCORES.md#what-the-game-reads) as they were received,
+in the folders of the server; it can be deleted at any time.
+
 Later parts are added as further members, which must be optional, because older files do not have them; unknown
 members are ignored (and lost when an older game writes the file again). The version is raised only if an older game
 must not read the file. The file is untrusted input: more than 5 MiB are not read, and a file that is damaged, too

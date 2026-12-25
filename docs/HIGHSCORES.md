@@ -1,9 +1,15 @@
 # Online highscores: privacy and security
 
 How results get from the game into a public list, which data that takes, and what protects it
-([#188](https://github.com/dheid/micropolis/issues/188)). **Nothing of this exists yet.** The issues of the milestone
-[Highscores](https://github.com/dheid/micropolis/milestone/19) build it after the maintainer approved this document, and
-a change that contradicts it changes this document first. The local highscores need none of it and work offline.
+([#188](https://github.com/dheid/micropolis/issues/188)). The issues of the milestone
+[Highscores](https://github.com/dheid/micropolis/milestone/19) build it as the maintainer approved it here, and a change
+that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
+[check of a run](#the-check-of-a-run), the [building of the lists](#the-lists), the part of the web space that takes
+runs and requests for removal and answers the requests of the checker, and the scripts of the checker, which run on a
+computer with Docker or [in the cloud](../score-server/README.md#the-checker-in-the-cloud). Neither is installed, and
+there is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a
+key, and shows nothing of it without one. It also [reads the lists](#what-the-game-reads) and shows them in the window
+of the highscores. The local highscores need none of it and work offline.
 
 ## Goals
 
@@ -35,12 +41,15 @@ The server is an application of its own in `score-server/` (maintainer decision 
 
 - **It holds no secret.** It knows only the public key of the checker. Whoever breaks in finds no password or token of
   the lists and cannot make a list that the game accepts.
-- It accepts requests of the checker only with a signature over method, script, time and content. The time may differ by
-  at most 300 seconds and must be later than that of the last request, so a recorded request is worthless.
-- Every field must match a full pattern before anything else happens. File names are made only from checked ids, files
-  of the checker always end in `.json` and stay below `lists/`, and no script is ever executed there.
+- It accepts requests of the checker only with a signature over method, script with its query, time and content. The time
+  may differ by at most 300 seconds and must be later than that of the last request, so a recorded request is worthless.
+- Every field must match a full pattern before anything else happens. File names are made only from checked ids and
+  hashes, files of the checker always end in `.json` and stay below `lists/`, and no script is ever executed there.
 - Code that turns data into commands does not occur: no `eval`, `unserialize`, `exec`, `include` with a variable, upload
   field or request to another server. A test looks for them.
+- It refuses a flood cheaply and fills no disk: [limits](../score-server/README.md#limits) for each sender, for a day, for
+  what waits and for the size of the files, and a switch that closes publishing. Nothing that the checker signed is
+  refused by them.
 - `open_basedir` is narrowed to the folder of the server first. Other sites may share the web space and its system user,
   so this is one more wall and not the only one; that is why nothing worth stealing lies there.
 
@@ -57,23 +66,41 @@ The work is split, so that the part that reads data of strangers knows nothing w
 | Does        | Fetches runs, builds and signs the lists, stores them | Plays the moves again and writes verdicts        |
 | Reads       | Submissions as opaque files, verdicts strictly        | The moves                                        |
 | Signing key | Yes, from the Secret Manager                          | No                                               |
-| Network     | Web space, releases of the game, Google               | Only the storage of Google, not the internet     |
+| Network     | Web space, releases of the game, Google               | Only the interfaces of Google, not the internet  |
 | Storage     | All three buckets                                     | Reads `runs`, writes `verdicts`, never `entries` |
 
-- A run consists of data only; no code of a player is ever executed. The file system of the replay is read-only except
-  for its verdicts, and memory and time are limited.
+- A run consists of data only; no code of a player is ever executed. The replay can write only the verdicts and its own
+  memory, which is gone when it ends, and memory and time are limited.
 - Each job has a service account of its own with only these rights. No key of a service account is ever made or
   downloaded, and GitHub has no access to the project.
 - The project is one of its own in the Google organization of the maintainer, apart from everything else in it. Signing
   in needs a second factor.
 - Everything is stored in Belgium (`europe-west1`).
+- The buckets are mounted as folders, without a cache of what is in them. Runs and verdicts are deleted after 30 days,
+  the games that the courier keeps are not.
+- The courier gets 2 GiB and 15 minutes, the replay 1 GiB and 10 minutes, both 1 vCPU, one task and no repetition. The
+  replay ends by itself after 540 seconds, and the courier publishes what was decided even if the replay fails. A courier
+  that finds another one running ends, because a mounted bucket knows no lock.
 - A run is usually checked within a day. The dialog says so, and nobody has to wait for it to go on playing.
+- [Setting it up, running and ending it](../score-server/README.md#the-checker-in-the-cloud) is in the README of the
+  server.
 
 **Costs**: the [free tier](https://cloud.google.com/run/pricing) has 240,000 vCPU-seconds and 450,000 GiB-seconds of
-jobs a month. The limits of the jobs are chosen so that even a flood stays below: four starts a day with at most 10
-minutes of replay and 15 minutes of courier are 180,000 vCPU-seconds in 30 days. What does not fit waits for the next
-start. The free tier counts for the whole billing account, so other jobs on it would share it. The storage of a few
-hundred megabytes may cost some cents a month, because free storage exists only in the USA. A [spend
+jobs a month (read on 2026-12-25; it is taken off at the prices of the cheapest regions, to which Belgium belongs). The
+limits of the jobs are chosen so that even a flood stays below:
+
+|                            |        vCPU-seconds        |            GiB-seconds             |
+|----------------------------|----------------------------|------------------------------------|
+| A day, four starts at most | 4 × (15 + 10) × 60 = 6,000 | 4 × (15 × 2 + 10 × 1) × 60 = 9,600 |
+| 30 days (31 days)          | **180,000** (186,000)      | **288,000** (297,600)              |
+| Free a month               | 240,000                    | 450,000                            |
+
+A start is billed from its beginning to its end and at least for a minute. A start with nothing to do takes only the
+courier, and the replay is not started. Starts by hand count too. What does not fit waits for the next start. A change of
+the timer or of a limit needs this calculation again. The free tier counts for the whole billing account, so other jobs on
+it would share it. Also free for the whole billing account are three timers of Cloud Scheduler, six versions of secrets
+and 0.5 GB of images; an image of the checker has about 80 MB. The storage of a few hundred megabytes may cost some cents
+a month, because free storage exists only in the USA. A [spend
 cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps?hl=en) for Cloud Run and a budget with notices
 for the whole project are the second line; the cap acts with a delay.
 
@@ -175,21 +202,238 @@ because the checker knows only its own. Nothing of the submission is copied.
 {"accepted":false,"reason":"VALUE_DIFFERS"}
 ```
 
-|      Reason       |                                                     The run                                                      |
-|-------------------|------------------------------------------------------------------------------------------------------------------|
-| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way            |
-| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                       |
-| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                       |
-| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                       |
-| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come |
-| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                         |
-| `OTHER_VERSION`   | Another simulation number than the checker's                                                                     |
-| `TIMEOUT`         | The replay took more than two minutes                                                                            |
+|      Reason       |                                                                            The run                                                                             |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way; the checker also refuses a run that ended its JVM twice |
+| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                                                                     |
+| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                                                                     |
+| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                                                                     |
+| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come                                               |
+| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                                                                       |
+| `OTHER_VERSION`   | Another simulation number than the checker's; the courier also refuses a version that is no release or too old                                                 |
+| `TIMEOUT`         | The replay took more than 45 seconds                                                                                                                           |
+| `CLOSED`          | A map of the week that was sent more than seven days after its week; only `BuildLists` gives this                                                              |
 
 With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
 to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
 verdict is never computed again. The exit code is 0 if every run has a verdict, 2 if runs are left and 1 if the
 arguments or the folder cannot be used or the program failed. The log names only ids and reasons.
+
+## The lists
+
+Two programs of the player JAR, in the package of `VerifyRuns`, turn what the server holds into the lists. Both open no
+connection; fetching and storing is the work of the courier
+([score-server/README.md](../score-server/README.md#the-checker)), which runs `BuildLists` of the newest release that it
+keeps.
+
+```bash
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.SplitRuns <submissions>
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.VerifyRuns <submissions>
+MICROPOLIS_SCORE_KEY=<key file> java -cp micropolis.jar micropolisj.presentation.playtest.verify.BuildLists \
+  --submissions=<submissions> [--verdicts=<verdicts>] [--entries=<entries.json>] --out=<empty folder>
+```
+
+The folder of submissions holds what the courier fetched, under these names. Other files and symbolic links are left
+alone.
+
+- `<id>.submission.json`: a run as the server stores it. It has the fields `id`, `key` (SHA-256 of the deletion key),
+  `game`, `board`, `value`, `name` (`<adjective>-<noun>-<number>`), `platform`, `country` and `group` (both may be
+  missing), `day` (of the server, `yyyy-mm-dd`) and `moves` (Base64 with the URL alphabet).
+- `<id>.<SHA-256 of the secret>.removal.json`: a request for removal with `id` and `secret`.
+
+`SplitRuns` writes `<id>.json` and `<id>.moves` of each usable submission for `VerifyRuns`, which puts its verdicts into
+the same folder. `--verdicts` names another folder of them. Both programs read a submission with the same parser, so the
+board that is replayed is the board that is listed.
+
+The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the names in lower case with `_` written as
+`-`, for example `after-10-years/none/modern/medium`, `race-to-100-000/none/classic/hard`,
+`scenario/san-francisco/modern/easy` or `weekly/2026-w52/modern/medium` (`BoardPath` of the client).
+
+### What BuildLists does
+
+1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. A damaged
+   submission is refused as `DAMAGED`. A run with no or a damaged verdict waits. A submission with the id of an entry is
+   finished and changes neither the entry nor its status, because ids are public.
+2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
+   has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
+   finished by a request that does not fit, because the server would delete it.
+3. Orders each board by points from the highest, races from the shortest; equal values by the earlier day, and on one
+   day the run that came in first.
+
+The output folder gets:
+
+|          File          |                                                        Content                                                        |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `lists/...`            | Only the signed files that changed                                                                                    |
+| `remove.json`          | JSON array of the paths that the server has to delete                                                                 |
+| `done.json`            | JSON array of the ids whose submission or request is finished                                                         |
+| `entries.pending.json` | All entries, for the case that storing fails: it counts every file that was to change as unknown, so it is sent again |
+| `entries.json`         | All entries, statuses and the hashes of the files on the server, for the case that storing worked. It is written last |
+
+The courier first saves `entries.pending.json` as the file of all entries, then stores `lists/` and removes the paths of
+`remove.json`, then saves `entries.json`, then deletes the submissions, records and **verdicts** of the ids in
+`done.json`, and only then reports these ids to the server. The other way round an id would be free on the server while
+its old verdict is still there, and another run sent with this id would be listed with it. Only the courier keeps these
+files, each state of the entries under a new number with its SHA-256 in a second file, so that a half written one is never
+read; a run without `--entries` starts with no entry, so a state that cannot be read ends the courier instead. The exit code of `BuildLists` is 0 if everything is
+written and 1 if the arguments, a folder, the key or the file of entries cannot be used; then nothing is written and the
+file stays as it is. `SplitRuns` ends with 0, also if it left out a damaged submission, and with 1 if the argument or
+the folder cannot be used.
+
+### The files on the server
+
+A board has its lists in `<board>/<span>/<group>/`:
+
+- **Span**: `all`, the quarter (`2027-q1`) and the week (`2027-w03`) of the day of submission. A map of the week has
+  only its own week.
+- **Group**: `everyone`, `platform-desktop` or `platform-android`, `country-de` and `group-<first 32 digits of the hash
+  of the code>`.
+- `summary.json`: `count`, `percentiles` (101 values, at 0 to 100 percent of the list from the best one, nearest rank)
+  and `pages` (first and last value of each).
+- `page-<n>.json`: 100 `entries` each with `rank`, `id`, `name`, `value`, `day`, `platform`, `country`, `version` and
+  `facts`.
+
+`status/<id>.json` says for 30 days whether a run is `LISTED` or `REFUSED`, then with `reason`. Every file holds its
+own `path` and `updated`, the time of the run that changed it, and unchanged files are not written again. A list has no
+largest size: it grows with the entries, and so does the number of spans.
+
+### Signature
+
+A file on the server is `{"content": "<JSON as text>", "signature": "<Base64>"}`. The signature is ECDSA P-256 with
+SHA-256 in DER form over the line `micropolis-scores-list`, a line feed and the content in UTF-8 (`ListSignature`,
+client package `score.online`). A reader takes the content only if one of its public keys fits and `path` is the one it
+asked for.
+
+`MICROPOLIS_SCORE_KEY` names a file with the private key in PEM form (PKCS #8, `BEGIN PRIVATE KEY`); it is never an
+argument and never logged. Make a pair with:
+
+```bash
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out scores-key.pem
+openssl pkey -in scores-key.pem -pubout -out scores-key.pub.pem
+```
+
+## What the game keeps and sends
+
+The client package `score.publishing` sends and `score.sharing` decides what the window of the highscores says and
+asks. No call happens at the start of the game or by itself, and the game never asks or hints that a result could be
+published. A removal is only sent after a press of the player, or for a worse result of the same board (below).
+
+**No key, no publishing.** The build copies `scores-public.pem` and `scores-public-spare.pem` from `score-server/` into
+the game, where there is one copy of them in the repository (`OnlineKeys`). Without a readable key there is no button,
+no state and no request; a damaged file counts as missing and is named in the log.
+
+**The dialog.** **Publish…** in the details of a result shows the row as others will see it, with another name by lot
+and the country (at first not stated) to choose, then what is sent besides, as in the table [Data](#data), and a link to
+the privacy policy. Nothing is sent before **Publish**, which is neither preselected nor reached by Enter or Escape.
+Where a result cannot be published, a sentence says why instead of the button. A result that is waiting, listed or
+refused is not offered again, because a second publication would make a second entry.
+
+**The record.** When a result enters a list, the game writes the record of the run as it stands to
+`scores/<run id>-<category>.moves` in its folder (`RecordAtMark`, `KeptRecords`), because the city goes on changing and
+only this file still gives the value of the entry. A run whose log was closed gets an empty
+`scores/<run id>-<category>.closed` instead. Results with aids get neither. Both files go when their entry leaves the
+list. At most 50 records are kept: the oldest one that was never sent goes first, then the oldest of which the server
+has answered or will not answer any more, then the oldest of which the answer is not known or still to come.
+
+**No parcel** is made, and the reason told (`NotSent`), for a city with mods (`MODS`; nothing marks a city with them
+yet), a result with aids, a run with a closed log, a result without a record (every result from before this was built),
+a game that is not a release (`x.y.z`), a record larger than 1 MiB, and if the deletion key cannot be written to disk.
+
+**Sending** (`Publisher`, `HttpScoreService`). Each publication gets a new random id and a new deletion key of 32 random
+bytes as 64 hex digits; the field `key` is the SHA-256 of that text. Both are written to `scores.json`
+([format](SAVE_FORMAT.md#highscore-file)) **before** the request leaves, so that a run that may be on the server can
+always be taken back. The publication is `UNCONFIRMED` until the server answers `204`, then `TAKEN`. Sending the same
+result again while it is unconfirmed uses the same id and key. They are forgotten only when the server refuses the first
+attempt. They stay when the entry is removed or pushed out of its list, because the run may still be on the server.
+
+`204` answers `TAKEN`, `400`, `403`, `405` and `413` answer `REFUSED`, no connection or no answer in 30 seconds
+`OFFLINE`, and everything else, redirects included, `TRY_LATER`. The status of a run is read from
+`lists/status/<id>.json` and shown only if its signature is right; no file there means that it is being checked.
+
+The address is `https://micropolis-scores.daniel-heid.de/`; the system property `micropolis.scoreServer` names another
+one, which must use HTTPS unless it is this computer. No redirect is followed, the user agent is always `Micropolis`,
+and the log holds neither keys nor names.
+
+**States.** `scores.json` holds the state of each publication ([format](SAVE_FORMAT.md#highscore-file)) and the day it
+was sent. When the window of the highscores is shown, the game asks for the state of those without a final answer, one
+after the other and at most 20 at a time, the oldest first; without any such publication it asks nothing. A final answer
+is written down, because the server keeps a status for only 30 days: `LISTED`, `REFUSED` with its reason, or, 35 days
+after sending without either, `UNANSWERED` ("no longer known"). An unconfirmed one older than that is not asked any more.
+
+**Taking back.** **Remove From the Internet…** is offered for a result that is listed, taken and being checked, of which
+it is not known whether it arrived, or that is "no longer known", not for a refused one. A question names the result and
+says that the local one stays. When the server answers `204`, the publication becomes `REMOVING` ("being removed"), and
+`sent` is the day of this request; on any other answer nothing changes and a sentence says why. The id and the key stay in
+`scores.json` until the signed status of the run is gone (`404`), asked like the other states, and only then is the
+publication forgotten. That is safe: the server keeps every request for removal until the checker has dealt with it, so
+the game needs the key no longer, even where the status was already gone before. While the status still says listed, the
+row keeps saying "being removed"; after 35 days the button is offered again. After the publication is forgotten the
+result can be published again, with a new id and key, if its record still exists. A result is not offered for publishing
+while a better or equal one of the player on the same board is listed or being checked, because it would be removed again,
+and a sentence says why. One request runs at a time, and the buttons are off meanwhile.
+
+**Removing from the local list** a result that is published asks with three answers: remove both, only here, or cancel,
+which is preselected. "Only here" keeps the publication and its key in `scores.json`, so **Remove All My Published
+Results…** still reaches it. That button is in the settings next to the update check, is shown only while there is
+something to remove, asks with the number, sends the requests one after the other (it stops when the server cannot be
+reached) and says how many are being removed and how many failed.
+
+**The key on paper.** **Copy the Key** copies one line with the id and the deletion key, with which the entry can still
+be removed from another computer, by writing to the address in the privacy policy. The key is never shown on the screen
+and never logged.
+
+**One result per player and board.** Once a publication is listed, the game asks the server to remove the player's
+other publications on that board that are not better (`OnePerBoard`), and a new one that is worse than a listed one.
+Nothing is removed before the better result is in the list, so a refused one removes nothing. A request that fails is
+made again the next time the window is shown. These removals become `REMOVING` too; such a publication is neither asked
+again nor counted as the listed one.
+
+## What the game reads
+
+The client package `score.reading` reads the lists for one window at a time (`OnlineBoard`); it draws nothing. It asks
+only while the setting `online_scores` is on and the window is open, and while the setting is off it shows no copy
+either. A game built without a key has no lists.
+
+**The window** of the highscores has a second view, **All Players** (`score.comparing`), and opens with the own results.
+The setting is off at first: until then the view says what is loaded from where and offers the button that switches it
+on; the settings have the same switch. Nothing is asked while the own results are shown or by a timer, and a change of a
+choice asks for one list. The player chooses the time span (quarter, week, all time) and the group (everybody, desktop,
+Android, a country and, for its members, the group of friends), which the game keeps; the country chosen for reading
+never changes the one that is published.
+Results with aids are never in the online lists. The own result is the best one without aids of the local list on the
+board.
+
+**A group of friends.** **My Group…** in that view starts, joins and leaves one group at a time, none of which sends
+anything (`GroupModel`). The game makes the code (`GroupCode`): 80 random bits and a check character in Crockford's
+Base32, written in groups of four; any other text is refused before a request. The code is kept in the settings so that
+it can be shown, and only the SHA-256 of its 17 characters, capitals without hyphens, leaves the computer: as the field
+`group` of a result published while in the group, and as the folder of its list when that list is looked at. A result
+that waits for another request keeps the group of the press. Leaving forgets the code and removes nothing that was
+published.
+
+**The request** is a `GET` of `lists/<board>/<span>/<group>/<file>` without parameters, cookies or anything that tells
+players apart; redirects are not followed. It waits 5 seconds for the connection and 10 seconds for the file, and reads
+at most 256 KiB. Only the summary, the first page and the page with the value of the own result are asked for, and the
+next page where the rows around that result cross the border of a page, or where equal values go on and the own
+publication is not yet found (at most four more).
+
+**Which file counts**: it is signed with one of the two keys, names its own path, holds only values a list can hold
+(`ListFiles`), and its `updated` is not older than that of the copy, so that nobody can bring back an older list. A
+country that Java does not know is left out of its row, because the server takes any two capital letters and one such
+entry must not hide a whole page. An `updated` in the future is taken as it is: only the holder of a key can make one,
+and the copy that then refuses the real lists is gone after 14 days.
+
+**The copies** are kept in the folder `online-lists` of the game, as received and checked again when read. One that is
+younger than five minutes is not asked for again. Another is shown at once with its date and replaced when the server
+has answered; if that fails, it stays, with the reason. A file the server does not have (`404`) is an empty list, and
+its copy is deleted, because the last entry may have been removed. For the same reason no copy older than 14 days is
+shown or kept. All copies together take at most 5 MB, the oldest go first.
+
+**The own result** is found by the id of its publications, and otherwise stands where its value would; equal values
+share the best rank, as in the local list. The files of a list may come from different runs of the checker. Then the
+pages say which rank a row has, the summary says how many entries there are, the share of the own result follows from
+its place and that number, and the percentiles of the summary count only while the page with the value is missing. A
+share is told from 20 entries on.
 
 ## Data
 
@@ -197,29 +441,36 @@ All data belongs to a random id, not to an account. The game asks for no name, e
 free text that somebody would have to moderate. A stable public name can still tell results of one player apart from
 others, so all of it is treated as personal data.
 
-|           Data           |                         What for                         |             Who sees it              |               Deleted                |
-|--------------------------|----------------------------------------------------------|--------------------------------------|--------------------------------------|
-| `id`, random             | Finds the entry again                                    | Everybody                            | With the entry                       |
-| `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                       |
-| `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                       |
-| Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                       |
-| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                       |
-| `platform`               | List for desktop or Android                              | Everybody                            | With the entry                       |
-| `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                       |
-| Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                       |
-| `group`, optional        | SHA-256 of the code of a group of friends                | Whoever knows the code; the operator | With the entry                       |
-| `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                       |
-| `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days   |
-| `protocol`               | Form of the request                                      | Nobody, it is not kept               | At once                              |
-| State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                        |
-| `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                   |
-| Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next request |
+|           Data           |                         What for                         |             Who sees it              |              Deleted               |
+|--------------------------|----------------------------------------------------------|--------------------------------------|------------------------------------|
+| `id`, random             | Finds the entry again                                    | Everybody                            | With the entry                     |
+| `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                     |
+| `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                     |
+| Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                     |
+| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                     |
+| `platform`               | List for desktop or Android                              | Everybody                            | With the entry                     |
+| `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                     |
+| Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                     |
+| `group`, optional        | SHA-256 of the code of a group of friends                | Whoever knows the code; the operator | With the entry                     |
+| `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                     |
+| `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days |
+| `protocol`               | Form of the request                                      | Nobody, it is not kept               | At once                            |
+| State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                      |
+| `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                 |
+| Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next write |
+
+The server and the lists write a **board** as a path, `<category>/<subject>/<mode>/<level>`: the names of
+`ScoreCategory`, `GameMode` and the level (`easy`, `medium`, `hard`) in small letters with `-` for `_`. The subject is
+the scenario in the same spelling (`san-francisco`) for `scenario`, the week (`2027-w03`) for `weekly` and `none` for all
+others, for example `after-10-years/none/modern/medium`, `race-to-100-000/none/classic/hard`,
+`scenario/san-francisco/modern/easy` and `weekly/2026-w52/modern/medium`. Results with aids are never sent, so the path
+does not name them.
 
 "The operator" includes the companies that work for them: the host in Germany for the web space, Google in Belgium for
 the checker. The web server of the host may log requests with their address, as it does for every web page; the scripts
 log none. The moves contain no names, no paths and no time of day. City names stay on the player's computer.
 
-**Deleting**: the game keeps the deletion key and offers **Remove from the internet** for each published result. A run
+**Deleting**: the game keeps the deletion key and offers **Remove From the Internet…** for each published result. A run
 that still waits is deleted at once. An entry leaves the lists with the next run of the checker, usually within a day,
 and the backups after 14 days. Whoever lost the key writes to the operator and names the id.
 
@@ -231,25 +482,27 @@ groups, because they would need the age of players, children included.
 
 ## Threats and answers
 
-|                      Threat                      |                                                       Answer                                                       |                                                       What remains                                                        |
-|--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| A changed value                                  | The value comes from the replay                                                                                    | Nothing known                                                                                                             |
-| A program that plays                             | None; the rules say it                                                                                             | Such results can be in the lists                                                                                          |
-| A hostile run (huge, endless, damaged)           | Limits before memory is allocated, strict reading, fuzz tests, two minutes per run, a job without key and internet | With a hole in the JVM: wrong verdicts and a look at the runs that wait. They would be signed until somebody notices      |
-| Forged or repeated requests of the checker       | Signature, time, order                                                                                             | Nothing without the private key                                                                                           |
-| A hole in the scripts                            | Little code, strict patterns, no dangerous functions, a review before opening                                      | Submissions could be read or lost; other sites of the web space are at risk                                               |
-| A break-in through another site of the web space | No secret in the folder, lists are signed                                                                          | Waiting runs, deletion keys sent meanwhile and group hashes could be read; lists could vanish until they are stored again |
-| A changed or an old list                         | Signature, path and time inside the signed content                                                                 | A game that never saw a newer list cannot tell that one is old; it shows the date                                         |
-| Flood from one sender                            | 20 submissions an hour for each address, or for each /64 with IPv6                                                 | Players behind the same address share the limit                                                                           |
-| Flood from many senders                          | Refusal before PHP starts, 1,000 submissions a day, 500 waiting                                                    | **Publishing can be blocked for a while**; the lists stay readable                                                        |
-| An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                          |
-| A full disk                                      | 200 MB for everything that waits, then refusal                                                                     | As with a flood                                                                                                           |
-| All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                              |
-| The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space       |
-| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries since the last copy                                                                                               |
-| The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                               |
-| Costs driven up by a flood                       | Fixed starts, limits of time, no repetition, a spend cap                                                           | Some cents until the cap acts                                                                                             |
-| The account of the host taken over               | Sign-in with a second factor                                                                                       | The attacker could take the server away or read what is sent, but not sign                                                |
+|                      Threat                      |                                                       Answer                                                       |                                                                                                                                 What remains                                                                                                                                  |
+|--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A changed value                                  | The value comes from the replay                                                                                    | Nothing known                                                                                                                                                                                                                                                                 |
+| A program that plays                             | None; the rules say it                                                                                             | Such results can be in the lists                                                                                                                                                                                                                                              |
+| A hostile run (huge, endless, damaged)           | Limits before memory is allocated, strict reading, fuzz tests, 45 seconds per run, a job without key and internet  | With a hole in the JVM: wrong verdicts and a look at the runs that wait. They would be signed until somebody notices                                                                                                                                                          |
+| Code running in the replay in the cloud          | No key, no entries, no internet; the network has no NAT                                                            | The metadata server gives it the token of the `replay` account for up to an hour: read the waiting runs, forge, change or delete verdicts. It can reach all interfaces of Google and resolve names, so it could carry runs or the token out that way                          |
+| Hundreds of runs that need the full 45 seconds   | 500 waiting runs at most; runs that were never tried come first                                                    | A replay does about eleven such runs a start, forty-four a day, so **honest runs behind them can wait for about eleven days**; a sender who fills the queue again and again can hold them up beyond the 30 days for which a run is kept, without anyone knowing who sent them |
+| Forged or repeated requests of the checker       | Signature, time, order                                                                                             | Nothing without the private key                                                                                                                                                                                                                                               |
+| A hole in the scripts                            | Little code, strict patterns, no dangerous functions, a review before opening                                      | Submissions could be read or lost; other sites of the web space are at risk                                                                                                                                                                                                   |
+| A break-in through another site of the web space | No secret in the folder, lists are signed                                                                          | Waiting runs, deletion keys sent meanwhile and group hashes could be read; lists could vanish until they are stored again                                                                                                                                                     |
+| A changed or an old list                         | Signature, path and time inside the signed content                                                                 | A game that never saw a newer list cannot tell that one is old; it shows the date                                                                                                                                                                                             |
+| Flood from one sender                            | 20 submissions and 60 other requests an hour for each address, or for each /64 with IPv6                           | Players behind the same address share the limit                                                                                                                                                                                                                               |
+| Flood from many senders                          | Refusal before PHP starts where Apache can, 1,000 submissions a day, 500 waiting, 2,000 requests for removal       | **Publishing can be blocked for a while**, and with many addresses a removal too; the lists stay readable                                                                                                                                                                     |
+| An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                                                                                                                                                                              |
+| A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                                                                                                                                                                               |
+| All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                                                                                                                                                                                  |
+| The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space                                                                                                                                                           |
+| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries and removals since the last copy                                                                                                                                                                                                                                      |
+| The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                                                                                                                                                                                   |
+| Costs driven up by a flood                       | Fixed starts, limits of time, no repetition, a spend cap                                                           | Some cents until the cap acts                                                                                                                                                                                                                                                 |
+| The account of the host taken over               | Sign-in with a second factor                                                                                       | The attacker could take the server away or read what is sent, but not sign                                                                                                                                                                                                    |
 
 Nobody can promise that a server is never attacked successfully. The design makes sure that it is not worth it: there is
 nothing to steal that opens another door, nothing to forge, and nothing that cannot be stored again.
@@ -271,23 +524,32 @@ Read on 2026-12-24; read them again before the server opens.
 
 Before the server opens:
 
+- Create the project and the billing account at Google, run `setup-cloud.sh`, add the signing key to the secret, create
+  the spend cap and start the checker once ([README](../score-server/README.md#set-it-up)). No agent does this, because
+  it needs the sign-in and the means of payment of the maintainer.
 - Turn on sign-in with a second factor for the host, Google and GitHub, switch off every access to the web space that is
   not used, and keep all software on it up to date.
 - Check that the contracts with the host and with Google cover processing of personal data, name both on the [privacy
   page](https://micropolis.daniel-heid.de/privacy/) and bring it up to date
   ([#1600](https://github.com/dheid/micropolis/issues/1600)).
-- Install the server and run the check from outside ([#1603](https://github.com/dheid/micropolis/issues/1603)). No DNS
-  entry, mailbox or other site is touched, and there is no automatic upload, because a login in GitHub would open the
-  whole web space.
+- [Install the server](../score-server/README.md#install-it) from the ZIP of `package.sh` and run the [check from
+  outside](../score-server/README.md#check-it-from-outside) until it is green
+  ([#1603](https://github.com/dheid/micropolis/issues/1603)). No DNS entry, mailbox or other site is touched, and there
+  is no automatic upload (maintainer decision of 2026-12-25), because a login in GitHub would open the whole web space.
+- Set up [the watcher](../score-server/README.md#the-watcher), which mails when the checker's
+  [daily check](../score-server/README.md#the-daily-check-and-the-sign-of-life) finds something or no sign of life
+  arrives, and try it.
 - Open it only after the security review ([#1605](https://github.com/dheid/micropolis/issues/1605)).
 
 From then on, honestly counted:
 
-- look at the e-mail that says that the checker failed or did not run;
+- look at the e-mail of the watcher, then at the log of the checker;
+- upload a new version of the server after a change of its files, and check it from outside;
 - answer players who lost their deletion key;
 - rebuild the container of the checker with current base images every few months, and renew what the daily check reports
   as expiring;
-- save a copy of the entries every week, which replaces the one before, so that no copy gets older than 14 days;
+- make the [weekly copy](../score-server/README.md#the-weekly-copy) of the entries, which replaces the one before, so
+  that no copy gets older than 14 days;
 - replace the key if it may have been seen.
 
 **A web space of its own** would end the shared system user and keep an attack away from the other sites. It is the best
@@ -295,8 +557,8 @@ single improvement, costs a second contract and can follow at any time: only the
 
 ## Switching off
 
-- `state/closed` on the web space refuses submissions at once; the lists stay.
-- Pausing the timer stops the checker; runs wait for up to 30 days.
+- The file `state/closed` on the web space refuses submissions and requests for removal at once; the lists stay.
+- [Pausing the timer](../score-server/README.md#pause) stops the checker; runs wait for up to 30 days.
 - Switching off the subdomain ends everything online. The game shows the lists it read last, then its local list.
 - To end it for good: switch off the subdomain, delete the folder, delete the project at Google and the copies of the
   entries, and remove the switch from the game with the next release.

@@ -172,6 +172,7 @@ internal fun SecondaryButton(action: DialogAction) {
   OutlinedButton(
     clicking(action.onClick),
     Modifier.buttonFocusRing(),
+    enabled = action.enabled,
     shape = MicropolisTheme.shapes.button,
     colors =
       if (action.destructive)

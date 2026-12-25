@@ -1,0 +1,50 @@
+name: Score checker
+
+# Tests the checker that replays published highscores (score-server/README.md, "The checker"). Its test needs the game
+# and a run recorded with it, so it is apart from score-server.yml, whose changes need no Java. Not a required check, so a
+# paths filter is fine. The image of the checker is pinned by digest (score-server/checker/Dockerfile).
+
+on:
+  pull_request:
+    paths:
+      - 'score-server/checker/**'
+      # part of the image of the checker
+      - 'score-server/check-installation.sh'
+      - '.github/workflows/score-checker.yml'
+      - 'micropolis-presentation-playtest/src/**/verify/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checker:
+    name: Score checker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java-gradle
+        with:
+          # what main built is restored, so a change of only the scripts compiles no Java
+          build-logic-cache: true
+          game-cache: read
+          game-cache-name: build
+      - name: Check the scripts
+        run: shellcheck -a score-server/checker/*.sh score-server/checker/tests/fake-*.sh
+      # against fakes of gcloud and of the APIs: the runner's own gcloud is out of the reach of the scripts
+      - name: Test the jobs of the cloud
+        run: score-server/checker/test-cloud.sh
+      - name: Build the game and record a run
+        env:
+          RECORD_CHECKER_RUN: '1'
+        run: >-
+          ./gradlew :micropolis-distribution:shadowJar
+          :micropolis-presentation-playtest:test --tests '*CheckerRunRecorderTest' --rerun
+      - name: Run the test
+        run: score-server/checker/test.sh build/libs/micropolis-*.jar

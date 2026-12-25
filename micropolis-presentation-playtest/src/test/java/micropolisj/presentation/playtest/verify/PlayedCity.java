@@ -2,6 +2,7 @@ package micropolisj.presentation.playtest.verify;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.Random;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -78,6 +79,11 @@ final class PlayedCity {
   /** The moves of the run as the recorder holds them now. */
   RunRecord record() {
     return recorder.getRecord().orElseThrow();
+  }
+
+  /** The record as the game asks for it, empty if the log is closed. */
+  Optional<RunRecord> recordIfKept() {
+    return recorder.getRecord();
   }
 
   private int closedYears() {

@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import java.io.File
+import java.nio.file.Path
 import java.time.Instant
 import java.util.Locale
 import java.util.Random
@@ -36,11 +37,15 @@ import micropolisj.presentation.compose.newcity.challengeOffer
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.prompt.askPrompt
+import micropolisj.presentation.compose.publish.HeldServer
+import micropolisj.presentation.compose.publish.askPublish
+import micropolisj.presentation.compose.publish.publishing
 import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 private val SHOTS = File("build/reports/compose-shots")
 private val THEME = InterfaceTheme.LIGHT
@@ -59,6 +64,8 @@ private val SCREEN = DpSize(SCREEN_WIDTH.dp, SCREEN_HEIGHT.dp)
  */
 class DialogShotsTest {
   private val host = DialogHost()
+
+  @TempDir lateinit var folder: Path
 
   /** Draws the dialog opened last and returns the number of colors in its picture. */
   @OptIn(ExperimentalComposeUiApi::class)
@@ -197,5 +204,12 @@ class DialogShotsTest {
     }
 
     assertThat(shoot("new-city")).isGreaterThan(1)
+  }
+
+  @Test
+  fun drawsThePublishDialog() {
+    askPublish(host, THEME, 1f, publishing(folder, HeldServer())) {}
+
+    assertThat(shoot("publish")).isGreaterThan(1)
   }
 }

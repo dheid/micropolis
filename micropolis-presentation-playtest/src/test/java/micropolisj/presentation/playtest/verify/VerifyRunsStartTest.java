@@ -18,6 +18,7 @@ import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.CityRule;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import micropolisj.presentation.client.score.weekly.WeeklyMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

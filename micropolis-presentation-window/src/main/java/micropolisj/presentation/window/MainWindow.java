@@ -136,6 +136,7 @@ import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.KeptSeenRuns;
+import micropolisj.presentation.client.score.keeping.RecordAtMark;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.KeptMoves;
@@ -255,6 +256,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       new KeptScores(
           PlayerFolder.find(System.getProperties()), Clock.system(ZoneId.systemDefault()), writer);
 
+  private final HighscoreWindow highscoreWindow =
+      new HighscoreWindow(
+          scores,
+          OnlineLists.ofGame(scores, backgroundThread(), Clock.systemUTC()),
+          OnlineViews.ofGame(Clock.system(ZoneId.systemDefault())));
+
   private final KeptSeenRuns seenRuns = new KeptSeenRuns(scores, EventQueue::invokeLater);
 
   private final PlayedHistory history;
@@ -356,7 +363,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new ScoreKeeper(
                 scores,
                 Clock.system(ZoneId.systemDefault()),
-                results,
+                new RecordAtMark(scores, recording::getRecord).andThen(results),
                 new BestCityWatch(
                     task -> scores.whenRead(task, EventQueue::invokeLater),
                     messages,
@@ -593,6 +600,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     interfaceZoom,
                     GameMode.CLASSIC,
                     background,
+                    volume -> {},
+                    highscoreWindow.removalOfAll(promptDialog),
                     preferences::apply),
             interfaceZoom,
             application.getTitleScreen(),
@@ -763,13 +772,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void showHighscores(HighscoreModel model) {
     getSimulation()
         .pausedUntil(() ->
-            HighscoreWindow.show(
+            highscoreWindow.show(
                 application.getDialogs(),
                 preferences.currentTheme(),
                 interfaceZoom,
                 model,
                 promptDialog,
-                scores));
+                settings));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */
@@ -1040,6 +1049,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 getPlayed().getSettings().getOptions().mode(),
                 background,
                 sounds::playSample,
+                highscoreWindow.removalOfAll(promptDialog),
                 preferences::apply));
       }
 
@@ -1073,11 +1083,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       @Override
       public void highscores() {
         showHighscores(
-            HighscoreWindow.modelOf(
-                getPlayed().getRun(),
-                getPlayed().getEvaluation(),
-                scores,
-                EventQueue::invokeLater));
+            highscoreWindow.modelOf(
+                getPlayed().getRun(), getPlayed().getEvaluation(), EventQueue::invokeLater));
       }
 
       @Override

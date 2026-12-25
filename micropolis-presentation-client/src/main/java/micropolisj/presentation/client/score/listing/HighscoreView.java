@@ -14,8 +14,9 @@ import java.util.Optional;
  * @param standing the sentences about the marked row
  * @param note why the city being played enters no list, if it does not
  * @param details the story of the marked result, empty without results
- * @param removalsAnswered how often the player has answered the question whether to remove a
- *     result, after which the list takes the focus again
+ * @param questionsAnswered how often the player has answered a question about a result, whether to
+ *     remove or to publish it, after which the list takes the focus again
+ * @param online what the online lists say about the marked result, empty without an online part
  */
 public record HighscoreView(
     boolean reading,
@@ -26,7 +27,8 @@ public record HighscoreView(
     List<String> standing,
     Optional<String> note,
     Optional<ResultDetails> details,
-    int removalsAnswered) {
+    int questionsAnswered,
+    Optional<OnlineNote> online) {
 
   /** Keeps copies of the lists. */
   public HighscoreView {

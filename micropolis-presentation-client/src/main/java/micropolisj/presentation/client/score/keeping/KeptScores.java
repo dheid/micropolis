@@ -9,6 +9,8 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import lombok.Getter;
 import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -30,6 +32,9 @@ public final class KeptScores implements ScoreList {
 
   private final ScoreFile file;
 
+  /** The records of the runs of the results. */
+  @Getter private final KeptRecords records;
+
   private final Executor writer;
 
   private final CompletableFuture<LocalScores> read;
@@ -44,6 +49,7 @@ public final class KeptScores implements ScoreList {
   public KeptScores(Path folder, Clock clock, Executor writer) {
     file = new ScoreFile(folder, clock);
     this.writer = writer;
+    records = new KeptRecords(folder, writer);
     read = CompletableFuture.supplyAsync(file::read, writer);
   }
 
@@ -59,7 +65,10 @@ public final class KeptScores implements ScoreList {
 
   @Override
   public void add(ScoreEntry entry) {
+    ScoreBoard board = entry.board();
+    List<ScoreEntry> before = entries(board);
     list().add(entry);
+    before.stream().filter(old -> !entries(board).contains(old)).forEach(records::forget);
   }
 
   /**
@@ -83,19 +92,19 @@ public final class KeptScores implements ScoreList {
    * @return completes after the task, also after one that failed
    */
   public CompletionStage<@Nullable Void> onceRead(Consumer<LocalScores> task, Executor ui) {
+    Function<LocalScores, @Nullable Void> run =
+        list -> {
+          task.accept(list);
+          return null;
+        };
     CompletionStage<@Nullable Void> done =
         read.isDone()
-            ? read.<@Nullable Void>thenApply(list -> run(task, list))
-            : read.<@Nullable Void>thenApplyAsync(list -> run(task, list), ui);
+            ? read.<@Nullable Void>thenApply(run)
+            : read.<@Nullable Void>thenApplyAsync(run, ui);
     return done.exceptionally(e -> {
       LOG.warn("Cannot use the highscores", e);
       return null;
     });
-  }
-
-  private static @Nullable Void run(Consumer<LocalScores> task, LocalScores list) {
-    task.accept(list);
-    return null;
   }
 
   /** Writes the list as it is now, later. */
@@ -105,9 +114,19 @@ public final class KeptScores implements ScoreList {
     writer.execute(() -> write(snapshot));
   }
 
+  /**
+   * Writes the list as it is now, later, and says whether that worked, for what must be on disk
+   * before anything else happens.
+   */
+  public CompletionStage<Boolean> saveAndTell() {
+    LocalScores snapshot = list().copy();
+    return CompletableFuture.supplyAsync(() -> write(snapshot), writer);
+  }
+
   /** Forgets the result and writes the list, later. */
   public void remove(ScoreEntry entry) {
     list().remove(entry);
+    records.forget(entry);
     save();
   }
 
@@ -122,11 +141,13 @@ public final class KeptScores implements ScoreList {
         .join();
   }
 
-  private void write(LocalScores scores) {
+  private boolean write(LocalScores scores) {
     try {
       file.write(scores);
+      return true;
     } catch (IOException e) {
       LOG.warn("Cannot write the highscores", e);
+      return false;
     }
   }
 }
