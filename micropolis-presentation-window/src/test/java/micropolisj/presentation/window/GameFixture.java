@@ -66,7 +66,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           prompts,
           simulation,
           changes,
-          new PlayedHistory(this::city, () -> true));
+          new PlayedHistory(this::city, () -> true, move -> {}));
   private final GameActions actions =
       new GameActions(
           () -> city().getSettings(),

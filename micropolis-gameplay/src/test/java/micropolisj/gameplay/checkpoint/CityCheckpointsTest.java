@@ -48,6 +48,16 @@ class CityCheckpointsTest {
   }
 
   @Test
+  void aCheckpointForACopyLeavesTheChanceOfTheCityAsItWas() {
+    City looked = BusyCities.town();
+
+    looked.getStorage().getCheckpoints().captureForCopy();
+
+    assertThat(looked.getStorage().getCheckpoints().capture())
+        .isEqualTo(BusyCities.town().getStorage().getCheckpoints().capture());
+  }
+
+  @Test
   void restoringTellsTheViewsThatTheWholeMapChanged() {
     City city = BusyCities.town();
     CityCheckpoint checkpoint = city.getStorage().getCheckpoints().capture();

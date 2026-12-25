@@ -6,10 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.move.PlayerMove;
 import micropolisj.presentation.client.persistence.KeptTimeline;
 import micropolisj.presentation.client.persistence.TimelineStore;
 import org.jspecify.annotations.Nullable;
@@ -27,6 +29,10 @@ public final class PlayedHistory implements TimelineStore {
 
   private final Supplier<City> city;
   private final BooleanSupplier enabled;
+
+  /** Is told of every capture of the played city, which a replay has to repeat. */
+  private final Consumer<PlayerMove> notes;
+
   private WeakReference<@Nullable City> keptCity = new WeakReference<>(null);
   private @Nullable TimeTravel kept;
 
@@ -120,6 +126,7 @@ public final class PlayedHistory implements TimelineStore {
             played.getStorage().getCheckpoints(),
             played.getSimulation().time(),
             played.getPopulation(),
+            notes,
             timeline);
     keptCity = new WeakReference<>(played);
     kept = travel;

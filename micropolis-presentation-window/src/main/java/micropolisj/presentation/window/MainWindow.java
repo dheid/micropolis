@@ -343,7 +343,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             application::showLanguage,
             List.of(messages::textsChanged, notificationBoard::languageChanged, this::retext));
 
-    history = new PlayedHistory(this::getPlayed, () -> settings.getOptions().checkpoint());
+    history =
+        new PlayedHistory(
+            this::getPlayed, () -> settings.getOptions().checkpoint(), recording::note);
     autosave =
         new Autosave(
             () -> AutosaveFolder.ofPlayer(System.getProperties()),
@@ -401,7 +403,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                                 settings.getOptions().interpolation(), on))));
     played = new PlayedCity(first, simulation, this, this, this::showCity, this::showName);
     secrets = new Secrets(settings, this::announceSecret);
-    secretFinder = new SecretFinder(secrets::found, () -> getPlayed().getFundCheat().run());
+    secretFinder =
+        new SecretFinder(
+            secrets::found, recording.notingKeyword(() -> getPlayed().getFundCheat().run()));
     crowd =
         new CrowdReactions(
             sounds,
@@ -856,7 +860,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         application.getDialogs(),
         () ->
             BudgetForm.from(
-                getPlayed().getBudget(), getPlayed().getBudgetNumbers(), getPlayed().getSettings()),
+                recording.noting(getPlayed().getBudget()),
+                getPlayed().getBudgetNumbers(),
+                getPlayed().getSettings()),
         this::currentTheme,
         interfaceZoom,
         views.tutorial(),

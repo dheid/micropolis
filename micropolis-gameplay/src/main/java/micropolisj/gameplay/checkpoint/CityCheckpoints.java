@@ -121,6 +121,19 @@ public final class CityCheckpoints {
     Random random = seedableRandom();
     long seed = random.nextLong();
     random.setSeed(seed);
+    return checkpoint(seed);
+  }
+
+  /**
+   * The city as it is now for a copy that is only looked at, such as a forecast: the chance of this
+   * city is left alone, so that looking changes nothing. The copy therefore does not live through
+   * what this city will, and the same city in the same week gives the same checkpoint.
+   */
+  public CityCheckpoint captureForCopy() {
+    return checkpoint(parts.getClock().getCityTime());
+  }
+
+  private CityCheckpoint checkpoint(long seed) {
     StateCursor cursor = StateCursor.writing();
     states.forEach(state -> state.sync(cursor));
     return new CityCheckpoint(seed, storage.capture(), StateLayout.CURRENT, cursor.written());

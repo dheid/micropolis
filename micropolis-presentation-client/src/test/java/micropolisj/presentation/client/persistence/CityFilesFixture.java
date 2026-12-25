@@ -35,7 +35,7 @@ final class CityFilesFixture {
 
   CityFilesFixture(Path dir) {
     this.dir = dir;
-    this.timelines = new PlayedHistory(host::city, () -> true);
+    this.timelines = new PlayedHistory(host::city, () -> true, move -> {});
     Autosave autosave =
         new Autosave(
             () -> new AutosaveFolder(dir),

@@ -66,7 +66,8 @@ class NewCityChoiceContinueTest {
         pause,
         new UnsavedChanges(),
         new CityMemories(
-            new RecentCities(settings, () -> {}), new PlayedHistory(host::city, () -> true)),
+            new RecentCities(settings, () -> {}),
+            new PlayedHistory(host::city, () -> true, move -> {})),
         autosave,
         () -> new City(new Random(3)),
         new ScenarioStarts(() -> completedStage(Optional.empty()), () -> 1L),

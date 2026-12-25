@@ -62,7 +62,7 @@ record CityViews(
     PreviewMode previews =
         new PreviewMode(
             () -> settings.getOptions().isPreviewOn(played.get().getSettings().getOptions().mode()),
-            () -> played.get().getStorage().getCheckpoints().capture(),
+            () -> played.get().getStorage().getCheckpoints().captureForCopy(),
             new ToolForecast(background),
             ui);
     OneCard.between(previews, map.getQuery());

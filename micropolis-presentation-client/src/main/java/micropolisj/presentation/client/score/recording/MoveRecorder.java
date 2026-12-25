@@ -5,13 +5,16 @@ import micropolisj.foundation.map.CityLocation;
 import micropolisj.gameplay.CityListener;
 import micropolisj.gameplay.CityOptions;
 import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.BudgetControl;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.event.Sound;
 import micropolisj.gameplay.move.CloseReason;
+import micropolisj.gameplay.move.KeywordMove;
 import micropolisj.gameplay.move.MoveLog;
 import micropolisj.gameplay.move.OptionsMove;
 import micropolisj.gameplay.move.PlayerMove;
 import micropolisj.gameplay.run.CityRun;
+import micropolisj.gameplay.run.RunAid;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.setting.Tuning;
 import micropolisj.gameplay.simulation.SimulationTime;
@@ -20,10 +23,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps the log of the moves made in the played city. What the player does is told with {@link
- * #note}, except for the options, which it reads from the city, so that no way of changing them can
- * be forgotten. A city without a run gets no log, and the log of a run that did not begin while the
- * city was watched, one of a loaded file, is closed from the start, because its moves are unknown.
- * It is used on the thread that changes the city.
+ * #note}, except for the options and for going back in time, which it reads from the city, so that
+ * no way of doing them can be forgotten. A city without a run gets no log, and the log of a run
+ * that did not begin while the city was watched, one of a loaded file, is closed from the start,
+ * because its moves are unknown. It is used on the thread that changes the city.
  */
 public final class MoveRecorder implements CityListener {
 
@@ -76,6 +79,22 @@ public final class MoveRecorder implements CityListener {
     }
   }
 
+  /** The budget for the budget window of the played city, which notes what it changes. */
+  public BudgetControl noting(BudgetControl budget) {
+    return new NotedBudget(budget, this::note);
+  }
+
+  /**
+   * The key word of the played city, which is noted each time it is used, before it runs, because
+   * the earthquake it can bring comes after it in the log.
+   */
+  public Runnable notingKeyword(Runnable keyword) {
+    return () -> {
+      note(new KeywordMove());
+      keyword.run();
+    };
+  }
+
   /** The log of the watched city, empty for a city without a run. */
   public Optional<MoveLog> getLog() {
     return Optional.ofNullable(log);
@@ -107,9 +126,18 @@ public final class MoveRecorder implements CityListener {
     // no move makes a sound
   }
 
+  /**
+   * The moves say what the player did about the funds. A city that is brought back to an earlier
+   * moment tells of its funds too, and its run then names that aid, which ends the log: the moves
+   * no longer lead to the city.
+   */
   @Override
   public void fundsChanged() {
-    // the moves say what the player did about the funds
+    if (followed != null
+        && log != null
+        && followed.run().get().filter(run -> run.aids().contains(RunAid.WENT_BACK)).isPresent()) {
+      log.close(CloseReason.WENT_BACK);
+    }
   }
 
   /** A replay gives a new city the level, mode and rules of its run, and leaves the rest. */

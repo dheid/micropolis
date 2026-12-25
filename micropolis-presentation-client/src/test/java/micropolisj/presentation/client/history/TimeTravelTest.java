@@ -2,8 +2,13 @@ package micropolisj.presentation.client.history;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.move.CaptureMove;
+import micropolisj.gameplay.move.DisasterCaptureMove;
+import micropolisj.gameplay.move.PlayerMove;
 import org.junit.jupiter.api.Test;
 
 class TimeTravelTest {
@@ -11,9 +16,13 @@ class TimeTravelTest {
   private static final int FRAMES_PER_YEAR = 48 * 16 * 2;
 
   private final City city = new City(new Random(1));
+  private final List<PlayerMove> noted = new ArrayList<>();
   private final TimeTravel travel =
       new TimeTravel(
-          city.getStorage().getCheckpoints(), city.getSimulation().time(), city.getPopulation());
+          city.getStorage().getCheckpoints(),
+          city.getSimulation().time(),
+          city.getPopulation(),
+          noted::add);
 
   private void play(int frames) {
     for (int i = 0; i < frames; i++) {
@@ -47,6 +56,15 @@ class TimeTravelTest {
   }
 
   @Test
+  void notesEveryCaptureOfThePlayedCity() {
+    play(1);
+
+    travel.disasterStarting();
+
+    assertThat(noted).containsExactly(new CaptureMove(), new DisasterCaptureMove());
+  }
+
+  @Test
   void bringsTheCityBackToTheChosenMoment() {
     play(2 * FRAMES_PER_YEAR);
     Moment chosen = travel.getTimeline().current().moments().get(1);
@@ -64,6 +82,7 @@ class TimeTravelTest {
             city.getStorage().getCheckpoints(),
             city.getSimulation().time(),
             city.getPopulation(),
+            noted::add,
             travel.getTimeline());
 
     reopened.stepped();

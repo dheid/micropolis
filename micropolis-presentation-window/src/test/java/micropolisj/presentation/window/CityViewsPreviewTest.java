@@ -21,22 +21,35 @@ import org.junit.jupiter.api.Test;
 
 /** The preview of a building belongs to the city it was asked in. */
 class CityViewsPreviewTest {
-  private City city = new City(new Random(1));
+  private final Random chance = new Random(1);
+  private City city = new City(chance);
   private final Queue<Runnable> work = new ArrayDeque<>();
   private final UserSettings settings = new UserSettings(new FakePreferenceStore());
   private final CityViews views = viewsOf(city, settings, () -> city, work::add);
 
   @BeforeEach
   void preview() {
-    for (int x = 0; x < city.getCityMap().getWidth(); x++) {
-      for (int y = 0; y < city.getCityMap().getHeight(); y++) {
-        city.getCityMap().setTile(x, y, (char) 0);
-      }
-    }
-    city.getSettings().setMode(GameMode.MODERN);
-    city.getBudget().setTotalFunds(10_000);
+    prepare(city);
     settings.setOptions(settings.getOptions().withToolPreview(true));
     views.previews().takes(MicropolisTool.POLICE.beginStroke(city.getToolTarget(), 10, 10));
+  }
+
+  private static void prepare(City prepared) {
+    for (int x = 0; x < prepared.getCityMap().getWidth(); x++) {
+      for (int y = 0; y < prepared.getCityMap().getHeight(); y++) {
+        prepared.getCityMap().setTile(x, y, (char) 0);
+      }
+    }
+    prepared.getSettings().setMode(GameMode.MODERN);
+    prepared.getBudget().setTotalFunds(10_000);
+  }
+
+  @Test
+  void leavesTheChanceOfThePlayedCityAsItWas() {
+    Random untouched = new Random(1);
+    prepare(new City(untouched));
+
+    assertThat(chance.nextLong()).isEqualTo(untouched.nextLong());
   }
 
   @Test

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class TimeTravelPicturesTest {
 
   private final City city = new City(new Random(1));
-  private final PlayedHistory history = new PlayedHistory(() -> city, () -> true);
+  private final PlayedHistory history = new PlayedHistory(() -> city, () -> true, move -> {});
   private final List<TimeTravelView> shown = new ArrayList<>();
 
   private GraphicsSet offeredSet(GameMode mode) {
