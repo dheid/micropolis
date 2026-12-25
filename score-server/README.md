@@ -5,9 +5,9 @@ checker fetches them ([#1593](https://github.com/dheid/micropolis/issues/1593)).
 what protects it is in [docs/HIGHSCORES.md](../docs/HIGHSCORES.md). It is PHP without libraries for ordinary web space
 and shares no file with the [report server](../report-server/README.md), so that a change of one cannot open the other.
 
-**It is installed since 2026-12-25 and [closed](#the-switch)** until the security review
-([#1605](https://github.com/dheid/micropolis/issues/1605)). [Install it](#install-it) says how, and a script
-[checks it from outside](#check-it-from-outside).
+**It is installed since 2026-12-25 and open since the release of 3.12.0**, after the security review
+([#1605](https://github.com/dheid/micropolis/issues/1605)); [the switch](#the-switch) closes it. [Install
+it](#install-it) says how it was set up, and a script [checks it from outside](#check-it-from-outside).
 
 ## What it needs
 
