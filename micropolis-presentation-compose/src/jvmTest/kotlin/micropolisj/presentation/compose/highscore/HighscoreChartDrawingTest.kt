@@ -15,6 +15,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -22,6 +23,7 @@ private const val WIDTH = 300
 private const val HEIGHT = 150
 private const val COLUMNS = 12
 private const val CHART = "chart"
+private const val SMOOTHING = 0.1f
 
 @OptIn(ExperimentalTestApi::class)
 class HighscoreChartDrawingTest {
@@ -29,7 +31,7 @@ class HighscoreChartDrawingTest {
   fun showsTheBestAlsoWhereItRunsAlongTheResult() {
     val course = listOf(0, 50, 100)
 
-    assertThat(columnColors(course, course) { 20 }).contains(Color.Blue)
+    assertThat(columnColors(course, course) { 20 }).anyMatch { it.isNearly(Color.Blue) }
   }
 
   @Test
@@ -40,8 +42,12 @@ class HighscoreChartDrawingTest {
         (WIDTH - gutter) / 4 + COLUMNS
       }
 
-    assertThat(colors).contains(Color.Red)
+    assertThat(colors).anyMatch { it.isNearly(Color.Red) }
   }
+
+  /** The edges of a thin line are smoothed differently on each system. */
+  private fun Color.isNearly(other: Color): Boolean =
+    abs(red - other.red) < SMOOTHING && abs(blue - other.blue) < SMOOTHING && alpha > 1 - SMOOTHING
 
   /** The colors of some columns of the chart, from the one that [left] chooses on. */
   private fun columnColors(own: List<Int>, best: List<Int>, left: (Int) -> Int): List<Color> {

@@ -22,6 +22,10 @@ import org.junit.jupiter.api.Test
 
 private const val REFUSAL = "That is not a code."
 
+// Compose pastes with the key of the system the test runs on
+private val PASTE_MODIFIER =
+  if (System.getProperty("os.name").startsWith("Mac")) Key.MetaLeft else Key.CtrlLeft
+
 /** The window that asks for a challenge code, used with the keyboard only. */
 @OptIn(ExperimentalTestApi::class)
 class ChallengeCodeContentTest {
@@ -78,7 +82,7 @@ class ChallengeCodeContentTest {
       }
     }
 
-    field().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.V) } }
+    field().performKeyInput { withKeyDown(PASTE_MODIFIER) { pressKey(Key.V) } }
     waitForIdle()
     press(Key.Enter)
 
