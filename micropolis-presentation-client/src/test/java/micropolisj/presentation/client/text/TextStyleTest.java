@@ -62,6 +62,13 @@ class TextStyleTest {
           "goals.progress",
           "goals.not_yet",
           "goals.reached",
+          // what a result of the highscores means: a value and the short lines about its place
+          "highscore.points",
+          "highscore.weeks",
+          "highscore.years",
+          "highscore.next",
+          "highscore.best",
+          "highscore.share",
           // the lines of the card of a scenario below its goal, and the parts of the time left
           "scenarios.card.needed.FEWER_THAN",
           "scenarios.card.needed.MORE_THAN",
