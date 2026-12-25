@@ -71,6 +71,7 @@ class TextStyleTest {
           "highscore.online.short.OTHER_VERSION",
           "highscore.online.short.TIMEOUT",
           "highscore.online.short.CLOSED",
+          "highscore.online.short.DUPLICATE",
           "highscore.online.short.UNKNOWN",
           "highscore.rules.expanded",
           "highscore.rules.collapsed",

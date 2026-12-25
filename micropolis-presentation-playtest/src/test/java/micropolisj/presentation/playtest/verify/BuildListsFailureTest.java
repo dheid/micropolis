@@ -73,7 +73,8 @@ class BuildListsFailureTest {
   }
 
   static Stream<String> submissions() {
-    String good = Arrival.of10Years(1, 500).json();
+    Arrival arrival = Arrival.of10Years(1, 500);
+    String good = arrival.json();
     return Stream.of(
         "",
         "null",
@@ -89,8 +90,8 @@ class BuildListsFailureTest {
         good.replace("2027-01-05", "2027-02-30"),
         good.replace("2027-01-05", "+12027-01-05"),
         good.replace("3.11.0", "3.11"),
-        good.replace("AAECAwQ", "AAECA"),
-        good.replace("AAECAwQ", "A".repeat(1_500_000)),
+        good.replace(arrival.moves(), "AAECA"),
+        good.replace(arrival.moves(), "A".repeat(1_500_000)),
         good.replace("}", ",\"extra\":1}"),
         good.replace("}", "}{}"));
   }
@@ -100,6 +101,7 @@ class BuildListsFailureTest {
   void refusesADamagedSubmissionAndFinishesIt(String json) {
     Checker checker = new Checker(directory);
     checker.put(idOf(1) + ".submission.json", json);
+    checker.verdict(idOf(1), "{\"accepted\":false,\"reason\":\"DAMAGED\"}");
     checker.accept(Arrival.of10Years(3, 500));
 
     Lists lists = checker.build();

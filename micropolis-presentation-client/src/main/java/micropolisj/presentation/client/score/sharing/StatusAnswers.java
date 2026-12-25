@@ -67,11 +67,11 @@ final class StatusAnswers {
   }
 
   /**
-   * A removed run has no status any more. The server keeps the request until the checker has dealt
-   * with it, so the key is not needed after that.
+   * Only the checker can say that a removal is done. A status that is missing says nothing, as the
+   * server drops each after some time and may lose the request before the checker has seen it.
    */
   private void noteRemoval(Submission removed, RunCheck check) {
-    if (check.state() == CheckState.BEING_CHECKED) {
+    if (check.state() == CheckState.REMOVED) {
       scores.list().getSubmissions().forget(removed);
       scores.save();
     }
@@ -81,7 +81,7 @@ final class StatusAnswers {
     return switch (check.state()) {
       case LISTED -> Optional.of(submission.withState(SubmissionState.LISTED));
       case REFUSED -> Optional.of(refused(submission, check.reason()));
-      case BEING_CHECKED -> stillWaiting(submission);
+      case BEING_CHECKED, REMOVED -> stillWaiting(submission);
       case UNKNOWN, OFFLINE -> Optional.empty();
     };
   }

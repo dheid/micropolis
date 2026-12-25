@@ -41,7 +41,7 @@ class SplitRunsTest {
         Base64.getUrlEncoder()
             .withoutPadding()
             .encodeToString(MoveCodec.encode(new SavedRun(SimulationVersion.CURRENT, record)));
-    return Arrival.of10Years(1, value).withBoard(BOARD).json().replace("AAECAwQ", moves);
+    return Arrival.of10Years(1, value).withBoard(BOARD).withMoves(moves).json();
   }
 
   private int split() {
@@ -67,7 +67,8 @@ class SplitRunsTest {
 
   @Test
   void writesTheMovesAsTheirBytes() throws IOException {
-    new Checker(directory).put(idOf(1) + SUBMISSION, Arrival.of10Years(1, 1554).json());
+    Arrival arrival = Arrival.of10Years(1, 1554).withMoves("AAECAwQ");
+    new Checker(directory).put(idOf(1) + SUBMISSION, arrival.json());
 
     split();
 

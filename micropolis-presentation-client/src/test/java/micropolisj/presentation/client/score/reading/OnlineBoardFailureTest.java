@@ -66,7 +66,7 @@ class OnlineBoardFailureTest {
     boards.getServer().remove(SUMMARY);
     boards.show(null);
 
-    assertThat(folder.resolve(SUMMARY).resolveSibling("").toFile().list()).isNullOrEmpty();
+    assertThat(folder.resolve(SUMMARY)).doesNotExist();
   }
 
   @Test

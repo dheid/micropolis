@@ -33,6 +33,9 @@ final class Intake {
 
   private final Set<String> finished = new TreeSet<>();
 
+  /** The board and record of each entry, also of one that is removed in this run. */
+  private final Set<List<String>> listedRuns = new HashSet<>();
+
   /** The keys of the runs that came in without an entry of their id. */
   private final Map<String, String> keys = new HashMap<>();
 
@@ -44,6 +47,7 @@ final class Intake {
   Intake(CheckerState state, LocalDate today) {
     this.today = today;
     state.entries().forEach(entry -> entryById.put(entry.id(), entry));
+    state.entries().forEach(entry -> listedRuns.add(entry.runAndBoard()));
     state.statuses().stream()
         .filter(note -> today.isBefore(note.day().plusDays(STATUS_DAYS)))
         .forEach(note -> statusById.put(note.id(), note));
@@ -82,7 +86,7 @@ final class Intake {
       // ids are public, so another run must not touch a listed one or what is told about it
       finished.add(id);
     } else if (run.isEmpty()) {
-      decide(id, RefusalReason.DAMAGED);
+      takeUnreadable(id, arrivals);
     } else {
       keys.put(id, run.get().key());
       arrivals
@@ -91,23 +95,38 @@ final class Intake {
     }
   }
 
+  private void takeUnreadable(String id, Arrivals arrivals) {
+    UnreadRun run = arrivals.unread(id);
+    run.key().ifPresent(key -> keys.put(id, key));
+    RefusalReason reason = run.refusal(id);
+    if (reason == null) {
+      waiting.add(id);
+    } else {
+      note(id, StatusState.REFUSED, reason);
+    }
+  }
+
   private void settle(SubmittedRun run, Verdict verdict) {
     RefusalReason reason = verdict.reason();
     if (reason != null) {
-      decide(run.id(), reason);
+      note(run.id(), StatusState.REFUSED, reason);
     } else if (run.isTooLate()) {
-      decide(run.id(), RefusalReason.CLOSED);
+      note(run.id(), StatusState.REFUSED, RefusalReason.CLOSED);
     } else {
       Integer value = verdict.value();
       if (value != null) {
-        entryById.put(run.id(), ListedEntry.listed(run, value, verdict.facts()));
-        note(run.id(), StatusState.LISTED, /* reason= */ null);
+        list(ListedEntry.listed(run, value, verdict.facts()));
       }
     }
   }
 
-  private void decide(String id, RefusalReason reason) {
-    note(id, StatusState.REFUSED, reason);
+  private void list(ListedEntry entry) {
+    if (listedRuns.add(entry.runAndBoard())) {
+      entryById.put(entry.id(), entry);
+      note(entry.id(), StatusState.LISTED, /* reason= */ null);
+    } else {
+      note(entry.id(), StatusState.REFUSED, RefusalReason.DUPLICATE);
+    }
   }
 
   private void note(String id, StatusState state, @Nullable RefusalReason reason) {
@@ -121,7 +140,9 @@ final class Intake {
   /**
    * Removes what is known of an id if one of its requests has the key of the entry or, without an
    * entry, of the run that just came in. The requests are finished, except that a wrong one must
-   * not finish a run that still waits for its verdict.
+   * not finish a run that still waits for its verdict. The status then says that the run is
+   * removed, which alone lets the game forget its deletion key; it says so too of an id of which
+   * nothing is held, as far as the limit allows.
    */
   private void remove(String id, List<RemovalRequest> requests) {
     ListedEntry entry = entryById.get(id);
@@ -129,8 +150,13 @@ final class Intake {
     boolean fits = key != null && requests.stream().anyMatch(request -> request.fits(key));
     if (fits) {
       entryById.remove(id);
-      statusById.remove(id);
       LOG.log(Level.INFO, id + ": removed");
+    }
+    if (fits
+        || (key == null
+            && !waiting.contains(id)
+            && StatusNote.hasRoomForUnheld(statusById.values(), requests))) {
+      note(id, StatusState.REMOVED, /* reason= */ null);
     }
     if (fits || !waiting.contains(id)) {
       finished.add(id);

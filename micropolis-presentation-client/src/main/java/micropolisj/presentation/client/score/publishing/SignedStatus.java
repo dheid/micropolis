@@ -4,7 +4,6 @@ import java.security.PublicKey;
 import java.util.Collection;
 import micropolisj.presentation.client.score.online.ListSignature;
 import micropolisj.presentation.client.score.online.RunStatus;
-import micropolisj.presentation.client.score.online.StatusState;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -30,9 +29,11 @@ final class SignedStatus {
       if (status.state() == null) {
         return new RunCheck(CheckState.UNKNOWN, null);
       }
-      return status.state() == StatusState.LISTED
-          ? new RunCheck(CheckState.LISTED, null)
-          : new RunCheck(CheckState.REFUSED, status.reason());
+      return switch (status.state()) {
+        case LISTED -> new RunCheck(CheckState.LISTED, null);
+        case REFUSED -> new RunCheck(CheckState.REFUSED, status.reason());
+        case REMOVED -> new RunCheck(CheckState.REMOVED, null);
+      };
     } catch (JacksonException e) {
       return new RunCheck(CheckState.UNKNOWN, null);
     }

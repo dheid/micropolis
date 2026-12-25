@@ -11,9 +11,17 @@ new_project() {
   : >"$FAKE_STATE/secret-version-1"
   : >"$FAKE_STATE/calls"
 }
+# a player JAR, as far as the script looks into it, and one without the program that builds the lists
+package=micropolisj/presentation/playtest/verify
+mkdir -p "$work/jar/$package"
+: >"$work/jar/$package/BuildLists.class"
+: >"$work/jar/$package/VerifyRuns.class"
+(cd "$work/jar" && zip -q "$work/game.jar" "$package/BuildLists.class" && zip -q "$work/other.jar" "$package/VerifyRuns.class")
+game=$work/game.jar
+
 setup() { # <arguments...>: the output goes to setup.log, the status is printed
   local result=0
-  env -i PATH="$bin" HOME="$work" FAKE_STATE="$FAKE_STATE" bash "$here/setup-cloud.sh" "$@" \
+  env -i PATH="$bin" HOME="$work" FAKE_STATE="$FAKE_STATE" MICROPOLIS_CHECKER_JAR="$game" bash "$here/setup-cloud.sh" "$@" \
     >"$work/setup.log" 2>&1 </dev/null || result=$?
   echo "$result"
 }
@@ -37,6 +45,16 @@ check 'an invalid project id is refused' 1 "$(setup 'My Project' --yes)"
 check 'without a yes nothing happens' 1 "$(setup "$project")"
 check 'and nothing is changed' 0 "$(changes)"
 check 'and it has said what it would do' 1 "$(grep -c 'This creates in the project' "$work/setup.log" || true)"
+
+new_project
+game=$work/none.jar
+check 'without a game for the image the script ends' 1 "$(setup "$project" --yes)"
+check 'before anything is changed' 0 "$(changes)"
+check 'and says what is missing' 1 "$(grep -c 'no game for the image' "$work/setup.log" || true)"
+game=$work/other.jar
+check 'a game that cannot build the lists is refused' 1 "$(setup "$project" --yes)"
+check 'before anything is changed' 0 "$(changes)"
+game=$work/game.jar
 
 new_project
 # a new project gives its default account a role
@@ -79,8 +97,9 @@ check 'replaced entries are kept as old versions' true "$(jq -c '.versioning.ena
 check 'and deleted ones can be brought back for 7 days' '"604800"' \
   "$(jq -c '.softDeletePolicy.retentionDurationSeconds' "$FAKE_STATE/bucket-$project-entries")"
 check 'the other buckets keep no versions' null "$(jq -c '.versioning' "$FAKE_STATE/bucket-$project-runs")"
-check 'the image is built from the folder that holds the check of the server' 1 \
-  "$(count_calls "^docker build .* -f $here/Dockerfile .*$here/\.\.\$")"
+check 'the image is built from a stream of files' 1 "$(count_calls '^docker build .* -f checker/Dockerfile -$')"
+check 'with the check of the server and the game' 2 \
+  "$(grep -cxE 'check-installation\.sh|game\.jar' "$FAKE_STATE/context" || true)"
 
 check 'the courier uses the runs' storage.objectUser "$(roles "bucket-$project-runs" courier)"
 check 'the courier uses the verdicts' storage.objectUser "$(roles "bucket-$project-verdicts" courier)"

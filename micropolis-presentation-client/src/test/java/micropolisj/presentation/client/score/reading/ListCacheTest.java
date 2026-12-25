@@ -56,7 +56,7 @@ class ListCacheTest {
   @Test
   void forgetsAFile() {
     ListCache cache = cacheWith(PATH);
-    cache.forget(PATH);
+    cache.forget(PATH, null);
 
     assertThat(folder.resolve(PATH)).doesNotExist();
   }

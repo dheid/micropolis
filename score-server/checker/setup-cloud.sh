@@ -10,12 +10,15 @@
 # --key-version  version of the secret that the courier uses; without it the one it uses now, at first 1
 #
 # MICROPOLIS_SCORE_SERVER  address of the score server (https://micropolis-scores.daniel-heid.de)
+# MICROPOLIS_CHECKER_JAR   player JAR whose stripped copy goes into the image (the newest in build/libs)
 #
-# Needs bash, gcloud (signed in as an owner of the project), docker and jq.
+# Needs bash, gcloud (signed in as an owner of the project), docker, jq, tar and unzip.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=common.sh
 . "$here/common.sh"
+# shellcheck source=image.sh
+. "$here/image.sh"
 
 readonly REGION=europe-west1
 readonly SECRET=micropolis-score-key
@@ -93,6 +96,16 @@ exists() { gc "$@" >/dev/null 2>&1; } # <describe command...>
 
 number=$(gc projects describe "$project" '--format=value(projectNumber)' 2>/dev/null) && [ -n "$number" ] ||
   die "there is no project $project, or you cannot see it; create it and its billing account yourself"
+
+# the game for a new image is looked at before anything is changed
+registry=$REGION-docker.pkg.dev
+image=$registry/$project/$REPOSITORY/checker
+digest=$(gc artifacts docker images describe "$image:latest" '--format=value(image_summary.digest)' \
+  2>/dev/null) || digest=
+jar=
+if [ -z "$digest" ] || [ -n "$new_image" ]; then
+  jar=$(checker_jar "$here/..")
+fi
 
 enabled=$(gc services list --enabled '--format=value(config.name)')
 missing=()
@@ -222,16 +235,10 @@ if ! jq -e '.cleanupPolicyDryRun != true and .cleanupPolicies["keep-two"].mostRe
 fi
 
 # The image is built here and pushed, so that no other service builds it and needs rights.
-registry=$REGION-docker.pkg.dev
-image=$registry/$project/$REPOSITORY/checker
-digest=$(gc artifacts docker images describe "$image:latest" '--format=value(image_summary.digest)' \
-  2>/dev/null) || digest=
 if [ -z "$digest" ] || [ -n "$new_image" ]; then
   agree
   # one manifest an image, so that "the last two" are two images
-  # from the folder above, which holds check-installation.sh
-  BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker build --platform linux/amd64 -t "$image:latest" \
-    -f "$here/Dockerfile" "$here/.." >&2
+  BUILDX_NO_DEFAULT_ATTESTATIONS=1 build_image "$here/.." "$jar" --platform linux/amd64 -t "$image:latest" >&2
   # its own folder for the sign-in, removed at the end; in the home folder, where a snap of Docker sees it
   push_config=$(mktemp -d "$HOME/micropolis-push.XXXXXX")
   gc auth print-access-token |

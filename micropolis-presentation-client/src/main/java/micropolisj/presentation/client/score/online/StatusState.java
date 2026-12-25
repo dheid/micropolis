@@ -5,5 +5,7 @@ public enum StatusState {
   /** It is in the lists. */
   LISTED,
   /** It is not taken. */
-  REFUSED
+  REFUSED,
+  /** Its removal is done: neither an entry nor a waiting run is left of it. */
+  REMOVED
 }

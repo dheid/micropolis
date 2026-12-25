@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.SubmissionState;
 import micropolisj.presentation.client.score.listing.OnlineNote;
+import micropolisj.presentation.client.score.publishing.CheckState;
+import micropolisj.presentation.client.score.publishing.RunCheck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -33,6 +35,7 @@ class UnpublishingAgainTest {
   void offersToPublishAgainOnceItIsGone() {
     ScoreEntry entry = sharing.published(1, 100, SubmissionState.REMOVING);
 
+    sharing.getServer().setOtherwise(new RunCheck(CheckState.REMOVED, null));
     sharing.refresh();
 
     assertThat(note(entry).publishable()).isTrue();

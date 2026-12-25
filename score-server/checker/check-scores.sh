@@ -5,6 +5,7 @@
 #
 # The variables of courier.sh and replay.sh apply; the key file is mounted into the courier only.
 # MICROPOLIS_CHECKER_IMAGE         use this image instead of building the one of this folder
+# MICROPOLIS_CHECKER_JAR           player JAR for the image that is built (the newest in build/libs)
 # MICROPOLIS_SCORE_DOCKER_NETWORK  network of the courier (bridge); host for a server on this computer
 # MICROPOLIS_SCORE_WITHOUT_NNP     1 leaves out no-new-privileges, only for Docker installed as a snap
 # MICROPOLIS_SCORE_PUBLISH_ALL     1 builds and stores every list anew
@@ -14,6 +15,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 . "$here/common.sh"
 # shellcheck source=sandbox.sh
 . "$here/sandbox.sh"
+# shellcheck source=image.sh
+. "$here/image.sh"
 
 [ $# -eq 3 ] || die 'usage: check-scores.sh <runs> <verdicts> <entries>'
 for folder in "$@"; do
@@ -30,7 +33,8 @@ flock -n 9 || die 'another check is running'
 image=${MICROPOLIS_CHECKER_IMAGE:-}
 if [ -z "$image" ]; then
   image=micropolis-score-checker
-  docker build -q -t "$image" -f "$here/Dockerfile" "$here/.." >/dev/null
+  jar=$(checker_jar "$here/..")
+  build_image "$here/.." "$jar" -q -t "$image" >/dev/null
 fi
 
 replay_sandbox "$runs" "$verdicts"
