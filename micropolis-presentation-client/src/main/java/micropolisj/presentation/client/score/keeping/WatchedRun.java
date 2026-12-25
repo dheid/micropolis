@@ -1,16 +1,21 @@
 package micropolisj.presentation.client.score.keeping;
 
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
+import micropolisj.gameplay.CitySettings;
+import micropolisj.gameplay.economy.CityBudget;
 import micropolisj.gameplay.evaluation.CityEval;
 import micropolisj.gameplay.run.CityRun;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.run.RunYear;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.simulation.SimulationTime;
+import micropolisj.gameplay.statistics.Chronicle;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.score.RunFacts;
 
 /**
  * The parts of a city that its results are read from.
@@ -21,6 +26,7 @@ import micropolisj.gameplay.view.CityEventSource;
  * @param points the points of the last evaluation
  * @param scenario the scenario being played, empty for an ordinary city
  * @param cityName the name of the city
+ * @param facts what the city is like, for the run as it stands
  */
 public record WatchedRun(
     CityEventSource events,
@@ -28,7 +34,8 @@ public record WatchedRun(
     IntSupplier week,
     LongSupplier points,
     Supplier<Optional<Scenario>> scenario,
-    Supplier<String> cityName) {
+    Supplier<String> cityName,
+    Function<RunState, RunFacts> facts) {
 
   /** The parts of a city. */
   public static WatchedRun ofParts(
@@ -36,13 +43,17 @@ public record WatchedRun(
       CityRun run,
       CityEval evaluation,
       SimulationTime time,
-      Supplier<String> cityName) {
+      Supplier<String> cityName,
+      Chronicle chronicle,
+      CityBudget budget,
+      CitySettings settings) {
     return new WatchedRun(
         events,
         run::getState,
         time::getCityTime,
         () -> new RunYear(evaluation.getCityPop(), evaluation.getCityScore()).points(),
         evaluation.getScenario()::getScenario,
-        cityName);
+        cityName,
+        new CityStory(evaluation, chronicle, budget, settings)::factsOf);
   }
 }

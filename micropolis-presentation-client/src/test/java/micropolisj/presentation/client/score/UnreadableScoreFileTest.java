@@ -99,7 +99,7 @@ class UnreadableScoreFileTest {
         folder.resolve(SCORES_JSON),
         ENTRY
             .replace("\"version\":1", "\"seen\":[1],\"version\":1")
-            .replace("\"runId\":1", "\"facts\":{\"a\":1},\"runId\":1"));
+            .replace("\"runId\":1", "\"later\":{\"a\":1},\"runId\":1"));
 
     assertThat(file().read().entries(TEN_YEARS)).containsExactly(entry(1, 100));
   }

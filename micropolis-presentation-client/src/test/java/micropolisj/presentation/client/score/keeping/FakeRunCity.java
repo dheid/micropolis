@@ -22,6 +22,7 @@ import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.CityEventSource;
+import micropolisj.presentation.client.score.RunFacts;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -65,7 +66,10 @@ final class FakeRunCity implements CityEventSource {
             () -> week,
             () -> points,
             () -> Optional.ofNullable(scenario),
-            () -> "Springfield"));
+            () -> "Springfield",
+            state ->
+                new RunFacts(
+                    null, null, null, null, null, null, null, null, null, state.aids(), null)));
     return this;
   }
 

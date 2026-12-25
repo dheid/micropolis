@@ -37,7 +37,10 @@ class ScoreKeeperCityTest {
             city.getRun(),
             city.getEvaluation(),
             city.getSimulation().time(),
-            () -> "Springfield"));
+            () -> "Springfield",
+            city.getHistory().getChronicle(),
+            city.getBudget(),
+            city.getSettings()));
   }
 
   private static City foundedCity() {

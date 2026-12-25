@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Set;
 import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.score.RunFacts;
 import micropolisj.presentation.client.score.RunOrigin;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
@@ -38,7 +40,9 @@ class ScoreKeeperYearsTest {
                 FakeRunCity.DAY,
                 "Springfield",
                 Collections.nCopies(10, 1000),
-                new RunOrigin(RunStart.NEW_MAP, 99)));
+                new RunOrigin(RunStart.NEW_MAP, 99),
+                new RunFacts(
+                    null, null, null, null, null, null, null, null, null, Set.of(), null)));
   }
 
   @ParameterizedTest

@@ -452,7 +452,11 @@ moments and their places among the moments.
 `scores.json` in the folder of the game (`~/.micropolis`) keeps the results of the player (`ScoreFile`). It is JSON:
 `version` (1) and `entries`, each with `runId`, `board` (`category`, `subject`, `mode`, `level` as `EASY`, `MEDIUM` or
 `HARD`, `aided`), `value`, `day` (ISO 8601), `cityName`, `course` (the points of every year) and, optionally,
-`origin` (`start`, the name of how the run began, and its `seed`).
+`origin` (`start`, the name of how the run began, and its `seed`) and `facts`, what the city was like when the result
+was reached (`RunFacts`): `population`, `rating` (0 to 1000), `approval` (percent), `funds`, `debt`, `taxRate`
+(percent), `disasters` (those the chronicle noted since the start of the run, so at least that many), `disastersOn`,
+`worstProblem` (name, such as `TRAFFIC`), `aids` (names, such as `WENT_BACK`; unknown ones are ignored) and
+`gameVersion`. Each member of `facts` is optional.
 
 Later parts are added as further members, which must be optional, because older files do not have them; unknown
 members are ignored (and lost when an older game writes the file again). The version is raised only if an older game

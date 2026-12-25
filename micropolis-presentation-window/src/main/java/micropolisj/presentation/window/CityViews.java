@@ -145,7 +145,10 @@ record CityViews(
         city.getRun(),
         city.getEvaluation(),
         city.getSimulation().time(),
-        status::getCityName);
+        status::getCityName,
+        city.getHistory().getChronicle(),
+        city.getBudget(),
+        city.getSettings());
   }
 
   /** Shows another city; afterwards none of the views keeps the previous one alive. */

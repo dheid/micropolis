@@ -161,7 +161,8 @@ public final class ScoreKeeper implements CityListener {
             LocalDate.now(clock),
             watched == null ? "" : watched.cityName().get(),
             years.stream().map(year -> Ints.saturatedCast(year.points())).toList(),
-            new RunOrigin(run.start(), run.seed()));
+            new RunOrigin(run.start(), run.seed()),
+            watched == null ? null : watched.facts().apply(run));
     LocalScores list = scores.list();
     List<ScoreEntry> before = list.entries(board);
     list.add(entry);

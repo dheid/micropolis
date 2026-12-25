@@ -23,6 +23,7 @@ import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.Notice;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.score.RunFacts;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.keeping.EnteredResult;
 import micropolisj.presentation.client.score.keeping.KeptScores;
@@ -74,7 +75,8 @@ final class AnnouncerFixture {
         () -> 0,
         () -> points,
         () -> Optional.ofNullable(scenario),
-        () -> "Springfield");
+        () -> "Springfield",
+        state -> new RunFacts(null, null, null, null, null, null, null, null, null, null, null));
   }
 
   /** The open notice. */

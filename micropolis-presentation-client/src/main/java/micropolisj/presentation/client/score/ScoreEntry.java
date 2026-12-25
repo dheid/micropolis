@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
  * @param cityName the name of the city
  * @param course the points of every year so far, the oldest first, for comparisons
  * @param origin where the run began, {@code null} for results of a file without it
+ * @param facts what the city was like, {@code null} for results of a file without it
  */
 public record ScoreEntry(
     @JsonProperty(required = true) long runId,
@@ -28,7 +29,8 @@ public record ScoreEntry(
     LocalDate day,
     String cityName,
     List<Integer> course,
-    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunOrigin origin) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunOrigin origin,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunFacts facts) {
 
   /** As long as the name of a file can be. */
   private static final int MAX_NAME_LENGTH = 255;
@@ -44,6 +46,18 @@ public record ScoreEntry(
       String cityName,
       List<Integer> course) {
     this(runId, board, value, day, cityName, course, /* origin= */ null);
+  }
+
+  /** A result of which nobody knows what the city was like. */
+  public ScoreEntry(
+      long runId,
+      ScoreBoard board,
+      int value,
+      LocalDate day,
+      String cityName,
+      List<Integer> course,
+      @Nullable RunOrigin origin) {
+    this(runId, board, value, day, cityName, course, origin, /* facts= */ null);
   }
 
   /** Refuses values that no result has and keeps a copy of the course. */
