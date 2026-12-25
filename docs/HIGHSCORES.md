@@ -140,6 +140,15 @@ the city file and go on when it is opened again (`KeptMoves`, [SAVE_FORMAT.md](S
 of the simulation (`SimulationVersion`), not the version of the game, decides whether they still can. Whoever only looks at a copy of the city, as the building preview
 does, uses `CityCheckpoints.captureForCopy`, which draws nothing.
 
+The stored runs of `micropolis-presentation-playtest` (`src/test/resources/runs`) guard that a change of the
+simulation does not silently change old results: `StoredRunsTest` replays a ten-year town and a won scenario with two
+reloads and compares the city and the points with `expected.properties`, and checks that the records hold the number
+of `SimulationVersion.CURRENT`. A change that gives other results fails with a message that says what to do. If the
+change was not meant, undo it. If it was, raise `SimulationVersion.CURRENT` by one and record the runs anew with
+`RECORD_RUNS=1 ./gradlew -p micropolis-presentation-playtest test --tests '*RunRecorderTest' --rerun`, which writes
+the records and the expected values into that folder and never runs in a normal build. The pull request then says that
+runs under way can no longer be published and that earlier results are not comparable.
+
 ## The check of a run
 
 `micropolisj.presentation.playtest.verify.VerifyRuns` of the player JAR replays submitted runs. It needs no network, no
