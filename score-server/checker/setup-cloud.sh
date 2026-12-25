@@ -262,7 +262,8 @@ deploy() { # <job> <more labels or nothing> <options...>
 volume() { # <mount path> <bucket> [readonly=true]
   echo "--add-volume=mount-path=$1,type=cloud-storage,bucket=$2,${3:+$3,}mount-options=$MOUNT_OPTIONS"
 }
-common=("--image=$image@$digest" --tasks=1 --max-retries=0 --cpu=1 --clear-volumes)
+common=("--image=$image@$digest" --tasks=1 --max-retries=0 --cpu=1 --clear-volumes
+  --clear-volume-mounts)
 
 # the replay stops by itself after 540 seconds, before the limit
 deploy replay '' "${common[@]}" "--service-account=$(email replay)" --memory=1Gi --task-timeout=10m \
