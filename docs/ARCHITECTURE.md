@@ -252,6 +252,7 @@ micropolisj
     │   ├── mod           ModFolderReader, ModManifestReader: a mod folder and its manifest as checked values (ModFolder, ModManifest) or a list of ModProblem
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── score         the highscores without network: what compares with what (ScoreBoard of a ScoreCategory), the results of the player (ScoreEntry, LocalScores), their file (ScoreFile, `scores.json`) and bytes as typed text with a check character (CheckedBase32)
+    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) and keeps the one list of the game and its file (KeptScores)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys

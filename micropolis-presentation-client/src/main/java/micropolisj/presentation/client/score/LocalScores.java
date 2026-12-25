@@ -36,6 +36,13 @@ public final class LocalScores {
     }
   }
 
+  /** The same results in a list of their own, which later changes of this one leave alone. */
+  public LocalScores copy() {
+    LocalScores copy = new LocalScores();
+    byBoard.values().forEach(entries -> entries.forEach(copy::add));
+    return copy;
+  }
+
   /** The results of the board, the best first. */
   public List<ScoreEntry> entries(ScoreBoard board) {
     return List.copyOf(byBoard.getOrDefault(board, List.of()));

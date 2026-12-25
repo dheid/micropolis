@@ -1,0 +1,73 @@
+package micropolisj.presentation.client.score.keeping;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import micropolisj.presentation.client.score.LocalScores;
+import micropolisj.presentation.client.score.ScoreFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The list of the player, one for the whole game, and its file. Only the thread of the user
+ * interface may use it; the file is read and written on the writer.
+ */
+public final class KeptScores {
+
+  private static final Logger LOG = LoggerFactory.getLogger(KeptScores.class);
+
+  /** A disk that hangs must not keep the game from closing. */
+  private static final int FINISH_SECONDS = 5;
+
+  private final ScoreFile file;
+
+  private final Executor writer;
+
+  private final CompletableFuture<LocalScores> read;
+
+  /**
+   * Starts reading the file.
+   *
+   * @param folder the folder of the game
+   * @param clock dates a file that cannot be read and is set aside
+   * @param writer runs one task after the other, away from the user interface
+   */
+  public KeptScores(Path folder, Clock clock, Executor writer) {
+    file = new ScoreFile(folder, clock);
+    this.writer = writer;
+    read = CompletableFuture.supplyAsync(file::read, writer);
+  }
+
+  /** The results of the player; waits for the file if it is not read yet. */
+  public LocalScores list() {
+    return read.join();
+  }
+
+  /** Writes the list as it is now, later. */
+  public void save() {
+    LocalScores snapshot = list().copy();
+    writer.execute(() -> write(snapshot));
+  }
+
+  /** Waits until everything given to the writer is done, before the game ends. */
+  public void finish() {
+    CompletableFuture.runAsync(() -> {}, writer)
+        .orTimeout(FINISH_SECONDS, TimeUnit.SECONDS)
+        .exceptionally(e -> {
+          LOG.warn("The highscores may not have been written", e);
+          return null;
+        })
+        .join();
+  }
+
+  private void write(LocalScores scores) {
+    try {
+      file.write(scores);
+    } catch (IOException e) {
+      LOG.warn("Cannot write the highscores", e);
+    }
+  }
+}

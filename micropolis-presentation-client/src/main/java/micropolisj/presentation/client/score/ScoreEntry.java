@@ -3,10 +3,12 @@ package micropolisj.presentation.client.score;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.List;
 import micropolisj.gameplay.run.RunState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The result of a run on one board. It comes from a file too, so every value is checked.
@@ -17,6 +19,7 @@ import micropolisj.gameplay.run.RunState;
  * @param day the day the result was reached
  * @param cityName the name of the city
  * @param course the points of every year so far, the oldest first, for comparisons
+ * @param origin where the run began, {@code null} for results of a file without it
  */
 public record ScoreEntry(
     @JsonProperty(required = true) long runId,
@@ -24,12 +27,24 @@ public record ScoreEntry(
     @JsonProperty(required = true) int value,
     LocalDate day,
     String cityName,
-    List<Integer> course) {
+    List<Integer> course,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunOrigin origin) {
 
   /** As long as the name of a file can be. */
   private static final int MAX_NAME_LENGTH = 255;
 
   private static final int MAX_YEAR = 9999;
+
+  /** A result of which nobody knows where the run began. */
+  public ScoreEntry(
+      long runId,
+      ScoreBoard board,
+      int value,
+      LocalDate day,
+      String cityName,
+      List<Integer> course) {
+    this(runId, board, value, day, cityName, course, /* origin= */ null);
+  }
 
   /** Refuses values that no result has and keeps a copy of the course. */
   public ScoreEntry {

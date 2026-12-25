@@ -1,13 +1,11 @@
 package micropolisj.presentation.window;
 
 import java.util.concurrent.Executor;
-import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.CityRule;
-import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.forecast.OneCard;
 import micropolisj.presentation.client.forecast.PreviewMode;
@@ -21,6 +19,8 @@ import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.scenario.ScenarioCardBoard;
+import micropolisj.presentation.client.score.keeping.ScoreKeeper;
+import micropolisj.presentation.client.score.keeping.WatchedRun;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
@@ -43,7 +43,8 @@ record CityViews(
     TileAnimation animation,
     Tutorial tutorial,
     Hints hints,
-    PreviewMode previews) {
+    PreviewMode previews,
+    ScoreKeeper highscores) {
 
   /**
    * Forecasts buildings before they are built, if the player wants that, and shows the forecast on
@@ -88,9 +89,11 @@ record CityViews(
    * months apart.
    */
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
-    IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
-    miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
-    miniMap.getSearches().setCityTime(cityTime);
+    miniMap
+        .getYearStart()
+        .follow(
+            city.getMapSource(), city.getCityEvents(), city.getSimulation().time()::getCityTime);
+    miniMap.getSearches().setCityTime(city.getSimulation().time()::getCityTime);
     miniMap
         .getSearches()
         .setRailsCountAsRoads(
@@ -147,10 +150,16 @@ record CityViews(
     graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     notification.showCity(shown);
-    SimulationTime time = city.getSimulation().time();
-    messages.startCity(time::getCityTime);
+    messages.startCity(city.getSimulation().time()::getCityTime);
     // after the notice of the city before is closed, which would delay the first hint
     hints.follow(watched(city));
+    highscores.follow(
+        WatchedRun.ofParts(
+            city.getCityEvents(),
+            city.getRun(),
+            city.getEvaluation(),
+            city.getSimulation().time(),
+            status::getCityName));
     showStatus(city);
   }
 

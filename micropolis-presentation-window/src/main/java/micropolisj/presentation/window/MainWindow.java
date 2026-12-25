@@ -26,6 +26,7 @@ import java.awt.EventQueue;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.InstantSource;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -116,6 +117,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.PlayerFolder;
 import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.photo.PhotoSaving;
@@ -131,6 +133,8 @@ import micropolisj.presentation.client.report.ProblemReport;
 import micropolisj.presentation.client.report.SessionRecord;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.score.keeping.KeptScores;
+import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.GameOptions;
@@ -236,6 +240,15 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final Secrets secrets;
   private final SecretFinder secretFinder;
   private final Autosave autosave;
+
+  // the autosave and the highscores take turns, so no write overtakes another one
+  private final Executor writer = backgroundThread();
+
+  /** The highscores of the player, one list for the whole game. */
+  private final KeptScores scores =
+      new KeptScores(
+          PlayerFolder.find(System.getProperties()), Clock.system(ZoneId.systemDefault()), writer);
+
   private final PlayedHistory history;
   private final PlayedCity played;
   private final NewCityDialog newCity;
@@ -320,7 +333,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 settings,
                 map.getState(),
                 backgroundThread(),
-                EventQueue::invokeLater));
+                EventQueue::invokeLater),
+            // nothing tells the player about a result yet
+            new ScoreKeeper(scores, Clock.system(ZoneId.systemDefault()), result -> {}));
     language =
         new ShownLanguage(
             application::showLanguage,
@@ -331,7 +346,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
         new Autosave(
             () -> AutosaveFolder.ofPlayer(System.getProperties()),
             InstantSource.system(),
-            backgroundThread(),
+            writer,
             () -> getPlayed().getStorage(),
             history::snapshot,
             () -> settings.getOptions().autosave());
@@ -710,6 +725,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private void closeWindow() {
     placement.persist(application.getArea().bounds(), application.getArea().isMaximized());
     music.close();
+    scores.finish();
     application.close();
   }
 
