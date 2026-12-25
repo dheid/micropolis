@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -30,14 +31,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import micropolisj.presentation.compose.focus.focusRing
 import micropolisj.presentation.compose.theme.MicropolisTheme
+
+/** The height of a row whose texts need one line. */
+internal val ROW_HEIGHT: Dp = 28.dp
 
 private val ROW_SHAPE = RoundedCornerShape(6.dp)
 
@@ -59,6 +66,7 @@ internal fun HighscoreLine(
   selected: Boolean,
   focus: FocusRequester,
   follows: Boolean,
+  onMarkedPlaced: (IntRange) -> Unit,
   onSelect: () -> Unit,
 ) {
   if (row.gap) {
@@ -68,16 +76,23 @@ internal fun HighscoreLine(
   val scheme = MaterialTheme.colorScheme
   val view = remember { BringIntoViewRequester() }
   // a list that follows opens with the marked row in view, once the row has its place
-  var placed by remember { mutableStateOf(false) }
-  LaunchedEffect(selected, placed, follows) {
-    if (follows && selected && placed) view.bringIntoView()
+  var place by remember { mutableStateOf<IntRange?>(null) }
+  LaunchedEffect(selected, place, follows) {
+    val here = place
+    if (selected && here != null) {
+      onMarkedPlaced(here)
+      if (follows) view.bringIntoView()
+    }
   }
   val bar = scheme.onSurface
   Row(
     Modifier.fillMaxWidth()
       .bringIntoViewRequester(view)
-      .onPlaced { placed = true }
-      .defaultMinSize(minHeight = MicropolisTheme.sizes.target)
+      .onPlaced {
+        val top = it.positionInParent().y.roundToInt()
+        place = top..top + it.size.height
+      }
+      .defaultMinSize(minHeight = ROW_HEIGHT)
       .focusRing()
       .background(
         if (selected) scheme.primary.copy(alpha = SELECTED_TINT) else Color.Transparent,
@@ -95,10 +110,7 @@ internal fun HighscoreLine(
       .focusProperties { canFocus = selected }
       .semantics(mergeDescendants = true) { contentDescription = row.spoken }
       .selectable(selected, onClick = onSelect)
-      .padding(
-        horizontal = MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs,
-        vertical = MicropolisTheme.spacing.xs,
-      ),
+      .padding(horizontal = MicropolisTheme.spacing.s + MicropolisTheme.spacing.xs),
     horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
     verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -119,10 +131,11 @@ internal fun HighscoreLine(
       if (row.thisCity && thisCity.isNotEmpty()) {
         Text(thisCity, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
       }
-      if (row.online.isNotEmpty()) {
+      if (row.online.isNotEmpty() && columns.online == 0.dp) {
         Text(row.online, Modifier.alignByBaseline(), style = MicropolisTheme.type.caption)
       }
     }
+    if (columns.online > 0.dp) Text(row.online, Modifier.width(columns.online), style = style)
     Text(row.date, Modifier.width(columns.date), style = style, textAlign = TextAlign.End)
   }
 }
@@ -132,7 +145,7 @@ internal fun HighscoreLine(
 private fun LeftOut(spoken: String) {
   Text(
     "⋯",
-    Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
+    Modifier.fillMaxWidth().height(ROW_HEIGHT).clearAndSetSemantics { contentDescription = spoken },
     textAlign = TextAlign.Center,
     style = MicropolisTheme.type.value,
   )

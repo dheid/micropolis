@@ -18,10 +18,12 @@ public enum RefusalReason {
   AIDED,
   /** The run was played with another simulation number. */
   OTHER_VERSION,
-  /** The replay took more than two minutes. */
+  /** The replay took more than 45 seconds. */
   TIMEOUT,
   /** The list of a map of the week was already closed when the run arrived. */
-  CLOSED;
+  CLOSED,
+  /** The list holds this run already. */
+  DUPLICATE;
 
   public static RefusalReason from(ReplayProblem problem) {
     return switch (problem) {

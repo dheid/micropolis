@@ -67,7 +67,7 @@ public final class PublishModel {
         chosen,
         status(),
         open,
-        open);
+        !open && !shared.isSending(entry));
   }
 
   /** Takes another public name, which later publications show too. */

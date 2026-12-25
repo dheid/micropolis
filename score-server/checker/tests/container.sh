@@ -6,7 +6,9 @@ if [ "${MICROPOLIS_SKIP_CONTAINER:-}" = 1 ]; then
 else
   image=micropolis-score-checker-test
   quietly() { local log=$1; shift; if "$@" >"$log" 2>&1; then echo 0; else echo 1; fi; } # <log> <command...>
-  check 'the image builds' 0 "$(quietly "$work/build.log" docker build -t $image -f "$here/Dockerfile" "$here/..")"
+  # shellcheck source=score-server/checker/image.sh
+  . "$here/image.sh"
+  check 'the image builds' 0 "$(quietly "$work/build.log" build_image "$here/.." "$jar" -t $image)"
   privileges='NoNewPrivs: 1'
   if ! docker run --rm --security-opt no-new-privileges --entrypoint /bin/true $image >/dev/null 2>&1; then
     echo 'note  this Docker starts nothing with no-new-privileges (a snap): the sandbox is tested without it'

@@ -31,7 +31,7 @@ check() { # <name> <expected> <actual>
 bin=$work/bin
 mkdir "$bin"
 for program in bash env cat cp mv rm mkdir ls sed grep sort head tail cut tr wc jq curl date sleep mktemp \
-  dirname basename sha256sum chmod ln cmp realpath awk; do
+  dirname basename sha256sum chmod ln cmp realpath awk tar unzip; do
   ln -s "$(command -v "$program")" "$bin/$program"
 done
 ln -s "$here/tests/fake-gcloud.sh" "$bin/gcloud"

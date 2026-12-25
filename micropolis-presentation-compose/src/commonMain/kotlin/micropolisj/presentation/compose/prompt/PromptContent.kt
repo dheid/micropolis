@@ -23,10 +23,8 @@ import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.FoldedPart
+import micropolisj.presentation.compose.dialog.LocalDialogDensity
 import micropolisj.presentation.compose.theme.MicropolisTheme
-
-// the width of a question, so that its message wraps into lines of a readable length
-private val WIDTH = 440.dp
 
 // low enough that the buttons stay in view on a small screen at a large interface size
 private val DETAILS_HEIGHT = 140.dp
@@ -64,7 +62,7 @@ public fun PromptContent(
     secondary = actions.filterIndexed { index, _ -> index > 0 && index != defaultButton },
     onEscape = { onAnswer(cancelButton) },
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
-    width = WIDTH,
+    width = LocalDialogDensity.current.questionWidth,
   ) {
     Message(icon, promptMessageOf(message))
     if (details.isNotEmpty()) {

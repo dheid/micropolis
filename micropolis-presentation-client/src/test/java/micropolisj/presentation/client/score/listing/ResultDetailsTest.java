@@ -14,7 +14,7 @@ import micropolisj.presentation.client.score.ScoreEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** What the panel beside the list says about the marked result. */
+/** What the card below the list says about the marked result. */
 class ResultDetailsTest {
 
   @BeforeEach
@@ -39,25 +39,29 @@ class ResultDetailsTest {
   void tellsTheFactsInAFixedOrder() {
     assertThat(detailsOf(Facts.full(3, Set.of())).rows())
         .containsExactly(
-            new DetailRow("Date", "Dec 25, 2026"),
             new DetailRow("Population", "12,000"),
             new DetailRow("City Score", "640"),
             new DetailRow("Approval", "55%"),
+            new DetailRow("Disasters", "At Least 3"),
             new DetailRow("Funds", "$3,000"),
             new DetailRow("Debt", "$0"),
             new DetailRow("Tax Rate", "7%"),
-            new DetailRow("Worst Problem", "Traffic"),
-            new DetailRow("Disasters", "At Least 3"),
-            new DetailRow("Difficulty", "Medium"),
-            new DetailRow("Game Mode", "Modern"),
-            new DetailRow("Game Version", "3.11.0"));
+            new DetailRow("Worst Problem", "Traffic"));
+  }
+
+  @Test
+  void namesTheVersionOfTheGame() {
+    assertThat(detailsOf(Facts.full(3, Set.of())).version()).isEqualTo("Version 3.11.0");
+  }
+
+  @Test
+  void namesNoVersionThatAnOlderResultDoesNotKnow() {
+    assertThat(details(entry(TEN_YEARS, 1, 900, 25)).version()).isEmpty();
   }
 
   @Test
   void leavesOutWhatAnOlderResultDoesNotKnow() {
-    assertThat(details(entry(TEN_YEARS, 1, 900, 25)).rows())
-        .extracting(DetailRow::label)
-        .containsExactly("Date", "Difficulty", "Game Mode");
+    assertThat(details(entry(TEN_YEARS, 1, 900, 25)).rows()).isEmpty();
   }
 
   @Test

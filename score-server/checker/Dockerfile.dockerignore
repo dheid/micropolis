@@ -1,4 +1,0 @@
-# the build context is score-server/: only the scripts of the image
-*
-!check-installation.sh
-!checker/*.sh

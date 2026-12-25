@@ -11,6 +11,7 @@ import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.weekly.WeeklyTexts;
 import micropolisj.presentation.client.text.GuiStrings;
 import micropolisj.presentation.client.text.MenuKeySuffix;
+import org.jspecify.annotations.Nullable;
 
 /** The names of the choices and of their options. */
 public final class HighscoreLabels {
@@ -80,5 +81,10 @@ public final class HighscoreLabels {
         .map(Scenario::getTitle)
         .findFirst()
         .orElse(key);
+  }
+
+  /** The version of the game in words, empty for one that is not known. */
+  public static String version(@Nullable String number) {
+    return number == null ? "" : text("highscore.detail.version.number", number);
   }
 }

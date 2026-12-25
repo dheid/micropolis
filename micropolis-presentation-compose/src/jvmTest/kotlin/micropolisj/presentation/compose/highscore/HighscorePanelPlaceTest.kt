@@ -16,7 +16,7 @@ import micropolisj.presentation.compose.dialog.showOnASmallScreen
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-/** Where the panel stands on a screen of 1280 x 800. */
+/** Where the card of the marked result stands on a screen of 1280 x 800. */
 @OptIn(ExperimentalTestApi::class)
 class HighscorePanelPlaceTest {
   private fun ComposeUiTest.showAt(zoom: Float) {
@@ -28,19 +28,19 @@ class HighscorePanelPlaceTest {
 
   private fun ComposeUiTest.row() = onNodeWithContentDescription("Place 1", substring = true)
 
-  // the button at the foot of the panel
-  private fun ComposeUiTest.panel() = onNodeWithText("Retirer de la liste…")
+  // the button at the foot of the card
+  private fun ComposeUiTest.card() = onNodeWithText("Retirer de la liste…")
 
   // where a node lies, also while it is scrolled out of view
   private fun SemanticsNodeInteraction.place() =
     fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
 
   @Test
-  fun standsBesideTheListWhereThereIsRoom() = runComposeUiTest {
+  fun standsBelowTheListSoThatTheWindowStaysNarrow() = runComposeUiTest {
     Locale.setDefault(Locale.US)
     showAt(1f)
 
-    assertThat(panel().place().left).isGreaterThan(row().place().right)
+    assertThat(card().place().top).isGreaterThanOrEqualTo(row().place().bottom)
   }
 
   @Test
@@ -48,6 +48,6 @@ class HighscorePanelPlaceTest {
     Locale.setDefault(Locale.US)
     showAt(LARGEST_INTERFACE_SIZE)
 
-    assertThat(panel().place().top).isGreaterThanOrEqualTo(row().place().bottom)
+    assertThat(card().place().top).isGreaterThanOrEqualTo(row().place().bottom)
   }
 }

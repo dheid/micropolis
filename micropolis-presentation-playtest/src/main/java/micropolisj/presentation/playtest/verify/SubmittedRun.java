@@ -3,6 +3,7 @@ package micropolisj.presentation.playtest.verify;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.hash.Hashing;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -112,5 +113,9 @@ record SubmittedRun(
 
   byte[] decodedMoves() {
     return Base64.getUrlDecoder().decode(moves);
+  }
+
+  String movesHash() {
+    return Hashing.sha256().hashBytes(decodedMoves()).toString();
   }
 }

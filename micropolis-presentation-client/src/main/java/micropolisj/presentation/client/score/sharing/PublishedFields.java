@@ -65,16 +65,15 @@ record PublishedFields(ScoreEntry entry, Sender sender, Locale locale) {
   }
 
   /** What is sent and not published. */
-  List<ShownField> alsoSent() {
-    Stream<ShownField> always =
-        Stream.of(secret("moves", "moves"), secret("key", "secret"), secret("id", "id"));
-    return Stream.concat(
-            always, sender.profile().groupHash().map(hash -> secret("group", "group")).stream())
-        .toList();
+  List<AlsoSent> alsoSent() {
+    Stream<AlsoSent> always = Stream.of(sent("moves", "moves"), sent("key", "id", "key"));
+    Stream<AlsoSent> group =
+        sender.profile().groupHash().map(hash -> sent("group", "group")).stream();
+    return Stream.concat(always, group).toList();
   }
 
-  private static ShownField secret(String field, String topic) {
-    return field(field, topic, text("highscore.publish." + topic + ".value"));
+  private static AlsoSent sent(String topic, String... fields) {
+    return new AlsoSent(List.of(fields), text("highscore.publish.also." + topic));
   }
 
   private static ShownField field(String field, String topic, String value) {

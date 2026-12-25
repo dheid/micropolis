@@ -50,6 +50,8 @@ serve "$releases_port" "$work/releases.log" -t "$work/releases"
 export MICROPOLIS_SCORE_SERVER=http://127.0.0.1:$port
 export MICROPOLIS_SCORE_KEY=$work/checker.key
 export MICROPOLIS_RELEASES=http://127.0.0.1:$releases_port/micropolis
+# outside of the image, which holds it, the courier is given the game that builds the lists
+export MICROPOLIS_CHECKER_GAME=$jar
 
 runs=$work/runs verdicts=$work/verdicts entries=$work/entries lists=$app/public/lists
 mkdir "$runs" "$verdicts" "$entries"
@@ -62,7 +64,17 @@ cycle() { courier fetch && replay && courier publish; }
 status() { local result=0; "$@" || result=$?; echo "$result"; } # <command...>
 
 value=$(cat "$record/town.value")
-moves=$(basenc --base64url -w 0 "$record/town.moves" | tr -d '=')
+encoded() { basenc --base64url -w 0 "$record/$1.moves" | tr -d '='; } # <name>
+moves=$(encoded town)
+# a record of its own for each run that the tests send, as a list takes one only once
+moves_of() { # <number>
+  local longer=$(($1 % 16))
+  if [ "$longer" = 0 ]; then
+    echo "$moves"
+  else
+    encoded "town-$longer"
+  fi
+}
 board=after-10-years/none/modern/easy
 list=$lists/$board/all/everyone
 
@@ -76,7 +88,7 @@ submit() { # <number> <game> <value> [<moves>]
   run=$(run_id "$1")
   key=$(secret_of "$(secret_of "$run")")
   printf 'protocol=1&id=%s&key=%s&game=%s&board=%s&value=%s&name=12-63-4821&platform=desktop&moves=%s' \
-    "$run" "$key" "$2" "$board" "$3" "${4:-$moves}" >"$work/body"
+    "$run" "$key" "$2" "$board" "$3" "${4:-$(moves_of "$1")}" >"$work/body"
   post submit.php "$(cat "$work/body")"
 }
 ask_removal() { # <number>

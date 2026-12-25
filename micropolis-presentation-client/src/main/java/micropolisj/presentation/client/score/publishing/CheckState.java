@@ -11,6 +11,9 @@ public enum CheckState {
   /** The run is not taken. */
   REFUSED,
 
+  /** The removal of the run is done. */
+  REMOVED,
+
   /** The answer is none that the game can trust. */
   UNKNOWN,
 

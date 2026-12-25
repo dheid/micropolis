@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -37,7 +38,7 @@ class GroupDialogTest {
   }
 
   private fun ComposeUiTest.join(typed: String) {
-    onNodeWithText("Group Code").performTextInput(typed)
+    onNode(hasSetTextAction()).performTextInput(typed)
     onNodeWithText("Join Group").performClick()
     waitForIdle()
   }
@@ -74,9 +75,9 @@ class GroupDialogTest {
   @Test
   fun joinsWithEnterInTheFieldInsteadOfClosing() = runComposeUiTest {
     open()
-    onNodeWithText("Group Code").performTextInput("0123456789abcdefp")
+    onNode(hasSetTextAction()).performTextInput("0123456789abcdefp")
 
-    onNodeWithText("0123456789abcdefp").performKeyInput { pressKey(Key.Enter) }
+    onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
     waitForIdle()
 
     assertThat(players.profile.group().map { it.written() } to closed)
@@ -93,11 +94,12 @@ class GroupDialogTest {
   }
 
   @Test
-  fun saysWhoSeesTheListAndWhatIsSent() = runComposeUiTest {
+  fun unfoldsWhatIsSent() = runComposeUiTest {
     open()
 
-    onNodeWithText("Whoever has the code of the group sees its list.", substring = true)
-      .assertIsDisplayed()
+    onNodeWithText("What Is Sent and What Stays Here").performClick()
+
+    onNodeWithText("Only its fingerprint is sent", substring = true).assertIsDisplayed()
   }
 
   @Test

@@ -46,13 +46,13 @@ class BuildListsRequestTest {
   }
 
   @Test
-  void leavesNothingOfARefusedRunThatIsRemovedInTheSameRun() {
+  void listsNothingOfARefusedRunThatIsRemovedInTheSameRun() {
     Checker checker = new Checker(directory);
     checker.arrive(Arrival.of10Years(1, 500));
     checker.verdict(idOf(1), "{\"accepted\":false,\"reason\":\"AIDED\"}");
     checker.remove(idOf(1), SECRET);
 
-    assertThat(checker.build().written()).isEmpty();
+    assertThat(checker.build().written()).containsExactly("status/" + idOf(1) + ".json");
   }
 
   @Test

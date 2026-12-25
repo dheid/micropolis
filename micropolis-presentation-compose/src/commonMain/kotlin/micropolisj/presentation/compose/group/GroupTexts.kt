@@ -5,6 +5,9 @@ package micropolisj.presentation.compose.group
  *
  * @property intro what a group is and who sees its list
  * @property notes what is sent, what leaving does and how the group works without publishing
+ * @property fold the button that unfolds the notes
+ * @property expanded how a screen reader hears that they are unfolded
+ * @property collapsed how it hears that they are folded
  * @property start the button that makes a group
  * @property enter the name of the field for the code of a group
  * @property join the button that joins it
@@ -20,6 +23,9 @@ package micropolisj.presentation.compose.group
 public class GroupTexts(
   public val intro: String,
   public val notes: List<String>,
+  public val fold: String,
+  public val expanded: String,
+  public val collapsed: String,
   public val start: String,
   public val enter: String,
   public val join: String,

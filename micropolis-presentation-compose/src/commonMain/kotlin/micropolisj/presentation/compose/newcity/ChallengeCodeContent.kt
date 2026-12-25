@@ -1,9 +1,7 @@
 package micropolisj.presentation.compose.newcity
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,15 +11,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.CompactDialog
+import micropolisj.presentation.compose.dialog.CompactField
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
-import micropolisj.presentation.compose.theme.MicropolisTheme
+import micropolisj.presentation.compose.dialog.LiveText
 
-private val WIDTH = 480.dp
+private val WIDTH = 440.dp
 
 // a whole message of a friend fits; anything longer is not one
 private const val MAX_LENGTH = 2000
@@ -46,37 +43,32 @@ public fun ChallengeCodeContent(
   onShow: (String) -> String,
   onCancel: () -> Unit,
 ) {
-  var entered by remember { mutableStateOf("") }
-  var refusal by remember { mutableStateOf("") }
+  val entered = rememberTextFieldState()
+  val text = entered.text.toString()
+  // the text that was refused, with the reason; a changed one is not refused yet
+  var refused by remember { mutableStateOf("" to "") }
+  val refusal = if (refused.first == text) refused.second else ""
   val field = remember { FocusRequester() }
-  DialogButtons(
-    primary =
-      DialogAction(texts.show) {
-        refusal = onShow(entered)
-        if (refusal.isNotEmpty()) field.requestFocus()
-      },
-    cancel = DialogAction(texts.cancel, onCancel),
-    width = WIDTH,
-  ) {
-    OutlinedTextField(
-      entered,
-      {
-        entered = it.take(MAX_LENGTH)
-        refusal = ""
-      },
-      Modifier.fillMaxWidth().focusRequester(field),
-      label = { Text(texts.label) },
-      isError = refusal.isNotEmpty(),
-      singleLine = true,
-    )
-    // there with no text too, because a screen reader only reads out changes of a region it knows
-    Text(
-      refusal,
-      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-      color = MaterialTheme.colorScheme.error,
-      style = MicropolisTheme.type.body,
-    )
-    // after the dialog has focused its button
-    LaunchedEffect(Unit) { field.requestFocus() }
+  CompactDialog {
+    DialogButtons(
+      primary =
+        DialogAction(texts.show) {
+          refused = text to onShow(text)
+          if (refused.second.isNotEmpty()) field.requestFocus()
+        },
+      cancel = DialogAction(texts.cancel, onCancel),
+      width = WIDTH,
+    ) {
+      CompactField(
+        texts.label,
+        entered,
+        Modifier.focusRequester(field),
+        problem = refusal,
+        input = { if (length > MAX_LENGTH) replace(MAX_LENGTH, length, "") },
+      )
+      LiveText(refusal, color = MaterialTheme.colorScheme.error)
+      // after the dialog has focused its button
+      LaunchedEffect(Unit) { field.requestFocus() }
+    }
   }
 }

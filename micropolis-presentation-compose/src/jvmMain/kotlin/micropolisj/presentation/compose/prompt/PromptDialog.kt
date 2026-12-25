@@ -1,10 +1,12 @@
 package micropolisj.presentation.compose.prompt
 
+import androidx.compose.runtime.Composable
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.prompt.PromptKind
 import micropolisj.presentation.client.prompt.PromptSpec
 import micropolisj.presentation.compose.Themed
+import micropolisj.presentation.compose.dialog.CompactDialog
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.guiText
 
@@ -23,19 +25,22 @@ public fun askPrompt(
 ): CompletionStage<Int> {
   return host.ask(spec.title(), spec.cancelButton()) { answer ->
     Themed(theme, zoom) {
-      PromptContent(
-        spec.message(),
-        spec.details(),
-        showDetailsLabel,
-        guiText("prompt.details_expanded"),
-        guiText("prompt.details_collapsed"),
-        spec.buttons(),
-        spec.defaultButton(),
-        spec.cancelButton(),
-        answer,
-        iconOf(spec.kind()),
-        spec.destructiveButton(),
-      )
+      val question: @Composable () -> Unit = {
+        PromptContent(
+          spec.message(),
+          spec.details(),
+          showDetailsLabel,
+          guiText("prompt.details_expanded"),
+          guiText("prompt.details_collapsed"),
+          spec.buttons(),
+          spec.defaultButton(),
+          spec.cancelButton(),
+          answer,
+          iconOf(spec.kind()),
+          spec.destructiveButton(),
+        )
+      }
+      if (spec.compact()) CompactDialog(question) else question()
     }
   }
 }

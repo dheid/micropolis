@@ -28,38 +28,28 @@ final class Facts {
       return Optional.of(listed(entry));
     }
     String title = Rows.unlistedName(Optional.ofNullable(request.own()));
-    return own.map(result -> new OnlineDetails(title, local(result)));
+    return own.map(result -> new OnlineDetails(title, List.of(city(result)), local(result)));
   }
 
   private static OnlineDetails listed(ListRow entry) {
-    List<DetailRow> rows = new ArrayList<>();
+    List<String> about = new ArrayList<>();
     String country = Rows.country(Optional.ofNullable(entry.country()));
     if (!country.isEmpty()) {
-      rows.add(new DetailRow(text("highscore.publish.country"), country));
+      about.add(country);
     }
-    rows.add(new DetailRow(text("highscore.column.date"), HighscoreLabels.day(entry.day())));
-    rows.add(
-        new DetailRow(
-            text("highscore.detail.platform"),
-            text("highscore.online.group." + entry.platform().name())));
-    rows.add(new DetailRow(text("highscore.detail.version"), entry.version()));
+    about.add(text("highscore.online.group." + entry.platform().name()));
+    about.add(HighscoreLabels.version(entry.version()));
     RunFacts facts = entry.facts();
-    if (facts != null) {
-      rows.addAll(ResultStory.cityRows(facts));
-    }
     String title = PublicName.text(entry.name(), LocalizedNumbers.gameLocale());
-    return new OnlineDetails(title, rows);
+    return new OnlineDetails(title, about, facts == null ? List.of() : ResultStory.cityRows(facts));
   }
 
   private static List<DetailRow> local(ScoreEntry result) {
-    List<DetailRow> rows = new ArrayList<>();
-    String city = result.cityName().isEmpty() ? text("highscore.unnamed") : result.cityName();
-    rows.add(new DetailRow(text("highscore.column.city"), city));
-    rows.add(new DetailRow(text("highscore.column.date"), HighscoreLabels.day(result.day())));
     RunFacts facts = result.facts();
-    if (facts != null) {
-      rows.addAll(ResultStory.cityRows(facts));
-    }
-    return rows;
+    return facts == null ? List.of() : ResultStory.cityRows(facts);
+  }
+
+  private static String city(ScoreEntry result) {
+    return result.cityName().isEmpty() ? text("highscore.unnamed") : result.cityName();
   }
 }

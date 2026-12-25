@@ -108,7 +108,7 @@ check_waiting_runs() {
   check 'a fresh one is good' '0 good' "$(daily right.test) $(said)"
   waiting_run 49
   echo '{"accepted":true}' >"$verdict"
-  check 'and an old one with a verdict' '0 good' "$(daily right.test) $(said)"
+  check 'a verdict does not hide an old run that is still not in the lists' '0 bad' "$(daily right.test) $(said)"
   rm "${verdict:?}" "${run:?}.submission.json" "${run:?}.fetched"
 }
 
@@ -116,7 +116,18 @@ check_waiting_runs() {
 check_image() {
   echo '# the check in the image of the checker'
   local image=micropolis-score-checker-daily-test hole status
-  if ! docker build -q -t "$image" -f "$source_folder/checker/Dockerfile" "$source_folder" >"$work/image.log" 2>&1; then
+  # the check needs no game: one that only names the program that the image wants
+  local package=micropolisj/presentation/playtest/verify
+  mkdir -p "$work/jar/$package" && : >"$work/jar/$package/BuildLists.class"
+  (cd "$work/jar" && zip -q "$work/game.jar" "$package/BuildLists.class")
+  if ! (
+    # shellcheck source=score-server/checker/common.sh
+    . "$source_folder/checker/common.sh"
+    # shellcheck source=score-server/checker/image.sh
+    . "$source_folder/checker/image.sh"
+    jar=$(MICROPOLIS_CHECKER_JAR=$work/game.jar checker_jar "$source_folder")
+    build_image "$source_folder" "$jar" -q -t "$image"
+  ) >"$work/image.log" 2>&1; then
     cat "$work/image.log"
     check 'the image builds' yes no
     return

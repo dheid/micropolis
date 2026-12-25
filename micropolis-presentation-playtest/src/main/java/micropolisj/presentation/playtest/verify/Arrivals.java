@@ -48,6 +48,18 @@ final class Arrivals {
     }
   }
 
+  /** What can still be said of a submission that is no usable {@link SubmittedRun}. */
+  UnreadRun unread(String id) {
+    Optional<byte[]> file = submissions.read(id, SUBMITTED_RUN, SubmittedRun.MAX_BYTES);
+    Optional<SubmissionHead> head;
+    try {
+      head = file.map(SubmissionHead::parse);
+    } catch (JacksonException | IllegalArgumentException e) {
+      head = Optional.empty();
+    }
+    return new UnreadRun(head, verdict(id));
+  }
+
   /** The verdict of a run; empty if there is no usable one, so that the run is checked again. */
   Optional<Verdict> verdict(String id) {
     Optional<byte[]> file = verdicts.read(id, VERDICT, Verdict.MAX_BYTES);

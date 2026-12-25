@@ -44,7 +44,9 @@ class PublishModelTest {
     PublishView view = model.view();
 
     assertThat(
-            Stream.concat(view.shown().stream(), view.alsoSent().stream()).map(ShownField::field))
+            Stream.concat(
+                view.shown().stream().map(ShownField::field),
+                view.alsoSent().stream().flatMap(sent -> sent.fields().stream())))
         .containsAll(
             Arrays.stream(ScoreParcel.class.getRecordComponents())
                 .map(RecordComponent::getName)
@@ -64,10 +66,10 @@ class PublishModelTest {
             "Population",
             "City Score",
             "Approval",
+            "Disasters",
             "Funds",
             "Debt",
             "Tax Rate",
-            "Disasters",
             "Random Disasters",
             "Aids");
   }

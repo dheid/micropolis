@@ -62,6 +62,16 @@ a_run
 printf '{"accepted":true}' >"$folders/verdicts/$run.verdict.json"
 check 'a run with a verdict is no work' 'courier fetch courier publish courier alive ' "$(cloud >/dev/null; steps)"
 
+# what BuildLists would not take for a verdict keeps no run from being checked
+padding=$(printf '%5000s' '')
+for wrong in '{"accepted":1}' '{"accepted":null}' "{\"accepted\":true,\"value\":5$padding}"; do
+  new_start
+  a_run
+  printf '%s' "$wrong" >"$folders/verdicts/$run.verdict.json"
+  check "a run beside ${wrong:0:20}, ${#wrong} bytes, is work" 'courier fetch start courier publish courier alive ' \
+    "$(cloud >/dev/null; steps)"
+done
+
 new_start
 a_run
 echo "$folders/verdicts/$run.verdict.json" >"$FAKE_API/verdicts"

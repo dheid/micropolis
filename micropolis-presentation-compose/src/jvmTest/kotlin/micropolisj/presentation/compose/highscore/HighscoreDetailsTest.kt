@@ -38,6 +38,10 @@ class HighscoreDetailsTest {
   private fun ComposeUiTest.shown(text: String) =
     onNodeWithText(text, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
 
+  // the lines of the chart, as a screen reader hears them
+  private fun ComposeUiTest.says(text: String) =
+    onNodeWithContentDescription(text, substring = true).performScrollTo().assertIsDisplayed()
+
   @Test
   fun showsAFactWithItsValue() = runComposeUiTest {
     show(told(OWN_RUN, 700, listOf(10, 700)))
@@ -56,7 +60,7 @@ class HighscoreDetailsTest {
   fun saysTheCourseInWords() = runComposeUiTest {
     show(told(OWN_RUN, 700, listOf(10, 700)))
 
-    shown("Best: 10 points in year 1, 700 points in year 2.")
+    says("Best: 10 points in year 1, 700 points in year 2.")
   }
 
   @Test
@@ -75,6 +79,6 @@ class HighscoreDetailsTest {
 
     onNodeWithContentDescription("Place 1:", substring = true).performClick()
 
-    shown("Best: 900 points in year 1.")
+    says("Best: 900 points in year 1.")
   }
 }

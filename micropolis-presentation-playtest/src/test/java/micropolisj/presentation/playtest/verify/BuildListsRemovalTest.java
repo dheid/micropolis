@@ -32,8 +32,8 @@ class BuildListsRemovalTest {
 
     int lists = 9;
 
-    // a page and a summary of each list, and the status
-    assertThat(checker.build().removed()).hasSize(lists * 2 + 1);
+    // a page and a summary of each list; the status stays and says that the run is removed
+    assertThat(checker.build().removed()).hasSize(lists * 2);
   }
 
   @Test
@@ -44,7 +44,7 @@ class BuildListsRemovalTest {
     Lists lists = checker.build();
 
     assertThat(Files.readString(lists.out().resolve("entries.json"), UTF_8))
-        .doesNotContain(idOf(1));
+        .doesNotContain("\"DE\"");
   }
 
   @Test
@@ -81,7 +81,7 @@ class BuildListsRemovalTest {
 
     Lists lists = checker.build();
 
-    assertThat(lists.written()).isEmpty();
+    assertThat(lists.written()).containsExactly("status/" + idOf(1) + ".json");
   }
 
   @Test

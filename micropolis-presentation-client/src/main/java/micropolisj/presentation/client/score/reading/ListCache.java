@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.AtomicFile;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,6 +89,7 @@ final class ListCache {
         Files.createDirectories(file.resolveSibling(""));
         AtomicFile.write(file, out -> out.write(content));
         Files.setLastModifiedTime(file, FileTime.from(clock.instant()));
+        delete(DroppedTime.file(file));
         sweep();
       } catch (IOException | UncheckedIOException e) {
         LOG.warn("Cannot keep a copy of a list", e);
@@ -97,10 +99,32 @@ final class ListCache {
     }
   }
 
-  void forget(String path) {
+  /**
+   * Drops the copy of a file that the server has no longer.
+   *
+   * @param updated when the dropped copy was written, so that no older file is taken after it,
+   *     {@code null} if there was no copy
+   */
+  void forget(String path, @Nullable Instant updated) {
     lock.lock();
     try {
-      delete(file(path));
+      Path file = file(path);
+      delete(file);
+      if (updated != null) {
+        DroppedTime.keep(file, updated, clock.instant());
+      }
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /** When the copy that was dropped was written, as long as that is kept. */
+  Optional<Instant> droppedTime(String path) {
+    lock.lock();
+    try {
+      return DroppedTime.read(file(path))
+          .filter(dropped -> !isOld(dropped.at()))
+          .map(DroppedTime::updated);
     } finally {
       lock.unlock();
     }

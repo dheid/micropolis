@@ -1,6 +1,8 @@
 package micropolisj.presentation.compose.highscore
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
@@ -28,7 +30,7 @@ private const val REMOVE = "Remove From the Internet…"
 private const val COPY = "Copy the Key"
 private const val LINE = "entry 1, key 2"
 
-/** The buttons of the details that take a published result back. */
+/** The menu of the details with what takes a published result back. */
 @OptIn(ExperimentalTestApi::class)
 class HighscoreUnpublishTest {
 
@@ -71,11 +73,17 @@ class HighscoreUnpublishTest {
     return HighscoreModel(runningCity(), Optional.empty(), online).also { it.show(scores) }
   }
 
+  /** An entry of the menu, which is opened for it. */
+  private fun ComposeUiTest.more(entry: String): SemanticsNodeInteraction {
+    onNodeWithText("More").performScrollTo().performClick()
+    return onNodeWithText(entry)
+  }
+
   @Test
   fun removesTheMarkedResultFromTheInternet() = runComposeUiTest {
     setContent { HighscoreScreen(model(), KEEPS, withdrawal = withdrawal) {} }
 
-    onNodeWithText(REMOVE).performScrollTo().performClick()
+    more(REMOVE).performClick()
 
     assertThat(removed).containsExactly(entry)
   }
@@ -85,7 +93,7 @@ class HighscoreUnpublishTest {
     val copied = mutableListOf<String>()
     setContent { HighscoreScreen(model(), KEEPS, { copied.add(it) }, withdrawal = withdrawal) {} }
 
-    onNodeWithText(COPY).performScrollTo().performClick()
+    more(COPY).performClick()
 
     assertThat(copied).containsExactly(LINE)
   }
@@ -94,23 +102,25 @@ class HighscoreUnpublishTest {
   fun confirmsTheCopy() = runComposeUiTest {
     setContent { HighscoreScreen(model(), KEEPS, {}, withdrawal = withdrawal) {} }
 
-    onNodeWithText(COPY).performScrollTo().performClick()
+    more(COPY).performClick()
 
-    onNodeWithText("Copied.").assertExists()
+    onNodeWithText("Copied.", substring = true).assertExists()
   }
 
   @Test
   fun neverShowsTheKey() = runComposeUiTest {
     setContent { HighscoreScreen(model(), KEEPS, {}, withdrawal = withdrawal) {} }
 
-    onNodeWithText(COPY).performScrollTo().performClick()
+    more(COPY).performClick()
 
     onAllNodesWithText(LINE, substring = true).assertCountEquals(0)
   }
 
   @Test
-  fun saysWhatTheKeyIsFor() = runComposeUiTest {
-    setContent { HighscoreScreen(model(), KEEPS, withdrawal = withdrawal) {} }
+  fun saysWhatTheKeyIsForOnceItIsCopied() = runComposeUiTest {
+    setContent { HighscoreScreen(model(), KEEPS, {}, withdrawal = withdrawal) {} }
+
+    more(COPY).performClick()
 
     onNodeWithText("privacy policy", substring = true).assertExists()
   }
@@ -119,6 +129,6 @@ class HighscoreUnpublishTest {
   fun switchesTheButtonOffWhileARequestRuns() = runComposeUiTest {
     setContent { HighscoreScreen(model(busy = true), KEEPS, withdrawal = withdrawal) {} }
 
-    onNodeWithText(REMOVE).assertIsNotEnabled()
+    more(REMOVE).assertIsNotEnabled()
   }
 }
