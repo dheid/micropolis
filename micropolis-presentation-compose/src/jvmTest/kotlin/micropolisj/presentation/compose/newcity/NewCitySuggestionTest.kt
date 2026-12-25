@@ -60,6 +60,7 @@ class NewCitySuggestionTest {
         { done },
         { false },
         weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }

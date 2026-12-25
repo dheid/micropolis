@@ -3,7 +3,9 @@ package micropolisj.presentation.client.score.announcing;
 import com.google.common.primitives.Ints;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.Executor;
@@ -16,6 +18,7 @@ import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.score.ChallengeTarget;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -95,10 +98,19 @@ public final class ResultAnnouncer implements Consumer<EnteredResult> {
     // the years before the races, however the city told them
     results.sort(Comparator.comparing(result -> result.entry().board().category()));
     results.forEach(this::write);
-    List<EnteredResult> news = results.stream().filter(ResultWording::isNews).toList();
+    ChallengeJudge judge = new ChallengeJudge(scores);
+    Map<EnteredResult, ChallengeTarget> reached = new LinkedHashMap<>();
+    results.forEach(
+        result -> judge.reached(result).ifPresent(target -> reached.put(result, target)));
+    reached.forEach((result, target) ->
+        messages.explain(null, () -> ResultWording.challengeLine(result, target), null));
+    List<EnteredResult> news =
+        results.stream()
+            .filter(result -> reached.containsKey(result) || ResultWording.isNews(result))
+            .toList();
     if (!news.isEmpty()) {
       ScoreBoard board = news.getFirst().entry().board();
-      notices.announceResult(() -> ResultWording.notice(news), () -> show(board));
+      notices.announceResult(() -> ResultWording.notice(news, reached), () -> show(board));
     }
   }
 

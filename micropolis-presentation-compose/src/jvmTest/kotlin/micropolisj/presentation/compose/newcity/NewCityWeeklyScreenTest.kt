@@ -42,6 +42,7 @@ class NewCityWeeklyScreenTest {
         { done },
         { false },
         weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }

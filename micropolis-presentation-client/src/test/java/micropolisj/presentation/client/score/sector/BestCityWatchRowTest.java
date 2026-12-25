@@ -18,7 +18,7 @@ class BestCityWatchRowTest {
 
     city.followed(100, 300);
 
-    assertThat(city.getRow().lead()).contains(new Lead(100));
+    assertThat(city.getRow().line()).contains(new Lead(100));
   }
 
   @Test
@@ -27,7 +27,7 @@ class BestCityWatchRowTest {
 
     city.followed(100).close(50);
 
-    assertThat(city.getRow().lead()).contains(new Lead(-150));
+    assertThat(city.getRow().line()).contains(new Lead(-150));
   }
 
   @Test
@@ -36,7 +36,7 @@ class BestCityWatchRowTest {
 
     city.followed(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).close(12);
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 
   @Test
@@ -47,7 +47,7 @@ class BestCityWatchRowTest {
 
     city.changeOptions();
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 
   @Test
@@ -56,7 +56,7 @@ class BestCityWatchRowTest {
 
     city.follow();
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 
   @Test
@@ -67,6 +67,6 @@ class BestCityWatchRowTest {
     new BestCityWatchRowTest().city.follow();
     city.followed();
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 }

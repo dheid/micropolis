@@ -511,6 +511,10 @@ was reached (`RunFacts`): `population`, `rating` (0 to 1000), `approval` (percen
 `worstProblem` (name, such as `TRAFFIC`), `aids` (names, such as `WENT_BACK`; unknown ones are ignored) and
 `gameVersion`. Each member of `facts` is optional.
 
+Beside `entries`, `challenges` holds the targets of the challenges of a friend that the player took up, at most for the
+last 200 runs and left out while there is none. Each has `runId`, `category`, `target` (points or weeks) and `told`
+(the player was told that it is reached). A damaged `challenges` member is dropped without losing the results.
+
 Later parts are added as further members, which must be optional, because older files do not have them; unknown
 members are ignored (and lost when an older game writes the file again). The version is raised only if an older game
 must not read the file. The file is untrusted input: more than 5 MiB are not read, and a file that is damaged, too

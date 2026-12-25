@@ -13,7 +13,7 @@ import micropolisj.presentation.client.text.GuiStrings;
  *
  * @param points the difference
  */
-public record Lead(int points) {
+public record Lead(int points) implements RowText {
 
   /**
    * The lead of a course over the best one of the others in its last year. The best course is one
@@ -40,6 +40,7 @@ public record Lead(int points) {
   }
 
   /** The difference in words, so that ahead and behind need no color. */
+  @Override
   public String text() {
     if (points == 0) {
       return GuiStrings.STRINGS.getString("highscore.lead.level");

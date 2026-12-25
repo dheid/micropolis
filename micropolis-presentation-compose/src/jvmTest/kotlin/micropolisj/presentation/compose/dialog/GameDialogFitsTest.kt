@@ -21,6 +21,7 @@ import micropolisj.presentation.compose.goal.showGoalsDialog
 import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
+import micropolisj.presentation.compose.newcity.challengeOffer
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.rules.showRulesDialog
@@ -66,6 +67,7 @@ class GameDialogFitsTest {
         { done },
         { false },
         weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }

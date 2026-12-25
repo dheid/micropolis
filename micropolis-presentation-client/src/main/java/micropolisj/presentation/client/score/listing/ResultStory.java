@@ -32,7 +32,8 @@ final class ResultStory {
         HighscoreLabels.cityName(entry),
         rows(entry),
         aids(entry),
-        CourseCharts.drawn(entries, row));
+        CourseCharts.drawn(entries, row),
+        ChallengeMessages.challenging(entry));
   }
 
   private static List<DetailRow> rows(ScoreEntry entry) {

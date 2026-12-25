@@ -39,9 +39,14 @@ final class RivalCourses {
         && board.aided() == run.hasAids();
   }
 
+  // a challenge is played on an ordinary map
+  private static RunStart sameAs(RunStart start) {
+    return start == RunStart.CHALLENGE ? RunStart.NEW_MAP : start;
+  }
+
   private static boolean isSameStart(ScoreEntry entry, RunState run, Optional<String> scenario) {
     RunOrigin origin = entry.origin();
-    if (origin == null || origin.start() != run.start()) {
+    if (origin == null || sameAs(origin.start()) != sameAs(run.start())) {
       return false;
     }
     if (run.start() == RunStart.SCENARIO) {

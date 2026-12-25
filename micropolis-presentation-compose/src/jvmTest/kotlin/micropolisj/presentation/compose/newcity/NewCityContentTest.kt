@@ -59,6 +59,10 @@ internal val TEXTS =
     weeklyHint = "The same map for everybody",
     weeklyBack = "Back to New Maps",
     weeklyBackHint = "Your map is kept",
+    challenge = "Enter a Challenge Code…",
+    challengeHint = "Play a Friend’s Map and Beat It",
+    challengeCaption = "A Friend’s Challenge",
+    challengeFixed = "A Challenge Is Played on Its Own Map",
     weeklyFixed = "The same for everybody",
   )
 

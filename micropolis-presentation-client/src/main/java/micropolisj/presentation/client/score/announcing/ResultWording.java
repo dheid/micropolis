@@ -1,10 +1,12 @@
 package micropolisj.presentation.client.score.announcing;
 
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import micropolisj.presentation.client.notification.Notice;
 import micropolisj.presentation.client.notification.NoticeKind;
+import micropolisj.presentation.client.score.ChallengeTarget;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.keeping.EnteredResult;
@@ -60,6 +62,43 @@ final class ResultWording {
                         result, BoardTexts.ofBoard(result.entry().board(), sentence(result)), "\n"))
                 .collect(Collectors.joining(PARAGRAPH));
     return new Notice(title(news), lead, detail, "", NoticeKind.MILESTONE, null, "");
+  }
+
+  /** The notice about the news of one moment, in other words if a challenge was reached. */
+  static Notice notice(List<EnteredResult> news, Map<EnteredResult, ChallengeTarget> reached) {
+    Notice usual = notice(news);
+    if (reached.isEmpty()) {
+      return usual;
+    }
+    String detail =
+        reached.entrySet().stream()
+            .map(met -> challenge(met.getKey(), met.getValue()))
+            .collect(Collectors.joining(PARAGRAPH));
+    return new Notice(
+        BoardTexts.text("highscore.challenge.reached"),
+        BoardTexts.name(reached.keySet().iterator().next().entry().board()),
+        detail,
+        "",
+        NoticeKind.MILESTONE,
+        null,
+        "");
+  }
+
+  /** The line of the messages about a challenge that was reached. */
+  static String challengeLine(EnteredResult result, ChallengeTarget target) {
+    return BoardTexts.text(
+        "highscore.news.line",
+        BoardTexts.text("highscore.challenge.reached"),
+        BoardTexts.name(result.entry().board()),
+        challenge(result, target));
+  }
+
+  private static String challenge(EnteredResult result, ChallengeTarget target) {
+    ScoreCategory category = target.category();
+    return BoardTexts.text(
+        "highscore.challenge.reached.detail",
+        StandingTexts.value(result.entry().value(), category),
+        StandingTexts.value(target.target(), category));
   }
 
   /**

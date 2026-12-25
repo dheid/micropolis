@@ -1,7 +1,5 @@
 package micropolisj.presentation.client.bestcity;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -18,23 +16,23 @@ public final class BestCityRow {
   /** Whether the player wants the comparison. */
   @Getter private boolean on = true;
 
-  private Optional<Lead> newest = Optional.empty();
+  private Optional<RowText> newest = Optional.empty();
 
   public void setOn(boolean shown) {
-    Optional<Lead> before = lead();
+    Optional<RowText> before = line();
     on = shown;
     tellIfOtherThan(before);
   }
 
   /** Takes up how the city being played compares now. */
-  public void show(Optional<Lead> lead) {
-    Optional<Lead> before = lead();
-    newest = checkNotNull(lead);
+  public void show(Optional<? extends RowText> line) {
+    Optional<RowText> before = line();
+    newest = line.map(RowText.class::cast);
     tellIfOtherThan(before);
   }
 
   /** What the row says, empty for no row. */
-  public Optional<Lead> lead() {
+  public Optional<RowText> line() {
     return on ? newest : Optional.empty();
   }
 
@@ -44,8 +42,8 @@ public final class BestCityRow {
     return () -> listeners.remove(listener);
   }
 
-  private void tellIfOtherThan(Optional<Lead> before) {
-    if (!before.equals(lead())) {
+  private void tellIfOtherThan(Optional<RowText> before) {
+    if (!before.equals(line())) {
       List.copyOf(listeners).forEach(Runnable::run);
     }
   }

@@ -1,5 +1,7 @@
 package micropolisj.presentation.client.score;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.IOException;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -10,8 +12,14 @@ import org.jspecify.annotations.Nullable;
  *
  * @param version the version of the format; raised only if an older game must not read the file
  * @param entries the results of the player
+ * @param challenges the targets of accepted challenges, which {@link ChallengeDocument} reads, so
+ *     that a damaged one costs no result
  */
-record ScoreDocument(@Nullable Integer version, @Nullable List<ScoreEntry> entries) {
+@JsonIgnoreProperties(value = "challenges", allowGetters = true)
+record ScoreDocument(
+    @Nullable Integer version,
+    @Nullable List<ScoreEntry> entries,
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) @Nullable List<ChallengeTarget> challenges) {
 
   /**
    * The entries, if a game that knows the formats up to the given version can read them.

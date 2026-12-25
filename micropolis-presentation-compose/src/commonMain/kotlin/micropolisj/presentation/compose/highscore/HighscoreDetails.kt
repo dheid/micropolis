@@ -11,8 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import micropolisj.presentation.compose.dialog.DialogAction
@@ -24,10 +30,13 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 internal fun HighscoreDetails(
   state: HighscoreDetailsState,
   onRemove: () -> Unit,
+  onCopy: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scheme = MaterialTheme.colorScheme
   val shape = MicropolisTheme.shapes.surface
+  // the confirmation belongs to what was copied, so another result starts without it
+  var copied by remember(state.challenge?.text) { mutableStateOf(false) }
   Column(
     modifier
       .background(scheme.surfaceContainerLowest, shape)
@@ -42,8 +51,28 @@ internal fun HighscoreDetails(
       state.aids.forEach { Text(it, style = MicropolisTheme.type.body) }
     }
     state.chart?.let { HighscoreChart(it) }
+    // above the buttons, so that it is in sight where the list ends with them; there with no text
+    // too, because a screen reader only reads out changes of a region it knows
+    state.challenge?.let {
+      Text(
+        if (copied) it.copied else "",
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MicropolisTheme.type.caption,
+        // room for the whole line from the start, so that the button stays under the pointer
+        minLines = 2,
+      )
+    }
     // wraps, so that another button finds room beside this one
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s)) {
+      state.challenge?.let { challenge ->
+        SecondaryButton(
+          DialogAction(challenge.button) {
+            onCopy(challenge.text)
+            copied = true
+          }
+        )
+      }
+      // the destructive button comes last
       SecondaryButton(DialogAction(state.remove, destructive = true, onClick = onRemove))
     }
   }

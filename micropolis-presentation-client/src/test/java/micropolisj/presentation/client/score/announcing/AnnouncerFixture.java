@@ -12,18 +12,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Random;
-import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
-import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameMode;
+import micropolisj.presentation.client.notification.MessageLine;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.Notice;
 import micropolisj.presentation.client.notification.NotificationBoard;
-import micropolisj.presentation.client.score.RunFacts;
+import micropolisj.presentation.client.score.ChallengeTarget;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.keeping.EnteredResult;
 import micropolisj.presentation.client.score.keeping.KeptScores;
@@ -65,10 +64,7 @@ final class AnnouncerFixture {
   }
 
   private WatchedRun watched() {
-    Optional<RunState> run =
-        Optional.ofNullable(scenario)
-            .map(played ->
-                new RunState(7, RunStart.SCENARIO, 1, 0, 1, GameMode.MODERN, Set.of(), List.of()));
+    Optional<RunState> run = Optional.ofNullable(scenario).map(Results::scenarioRun);
     return new WatchedRun(
         city.getCityEvents(),
         () -> run,
@@ -76,7 +72,7 @@ final class AnnouncerFixture {
         () -> points,
         () -> Optional.ofNullable(scenario),
         () -> "Springfield",
-        state -> new RunFacts(null, null, null, null, null, null, null, null, null, null, null),
+        state -> Results.noFacts(),
         () -> GameMode.MODERN);
   }
 
@@ -104,6 +100,22 @@ final class AnnouncerFixture {
   EnteredResult kept(EnteredResult result) {
     scores.list().add(result.entry());
     return result;
+  }
+
+  /** Keeps the target of a challenge. */
+  void challenge(ChallengeTarget target) {
+    scores.list().getChallenges().keep(target);
+    scores.save();
+  }
+
+  /** The keeper enters the result, tells of it and the user interface gets its turn. */
+  void announce(EnteredResult result) {
+    announcer.accept(kept(result));
+    turn();
+  }
+
+  List<String> lines() {
+    return messages.lines().stream().map(MessageLine::text).toList();
   }
 
   void lose(Scenario played, long reached) {

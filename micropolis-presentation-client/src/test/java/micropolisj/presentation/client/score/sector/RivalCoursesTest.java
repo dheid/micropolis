@@ -74,7 +74,7 @@ class RivalCoursesTest {
   void leavesOutOtherStarts() {
     scores.add(rival(1, 10));
 
-    assertThat(rivalsOf(RunStart.CHALLENGE, "")).isEmpty();
+    assertThat(rivalsOf(RunStart.WEEKLY, "")).isEmpty();
   }
 
   @Test

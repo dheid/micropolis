@@ -132,6 +132,7 @@ import micropolisj.presentation.client.report.ProblemReport;
 import micropolisj.presentation.client.report.SessionRecord;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import micropolisj.presentation.client.scenario.ScenarioVerdict;
+import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
@@ -139,7 +140,6 @@ import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.KeptMoves;
 import micropolisj.presentation.client.score.recording.MoveRecorder;
 import micropolisj.presentation.client.score.sector.BestCityWatch;
-import micropolisj.presentation.client.score.weekly.WeeklyOffers;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
 import micropolisj.presentation.client.setting.GameOptions;
@@ -589,7 +589,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             saving::isActive,
             tutorials,
             new MapMadeSound(sounds, () -> settings.getOptions().newCityMode()),
-            new WeeklyOffers(Clock.systemUTC(), scores, EventQueue::invokeLater));
+            new FixedMapOffers(Clock.systemUTC(), scores, EventQueue::invokeLater));
     verdicts =
         new ScenarioVerdict(
             actions::setSpeed,

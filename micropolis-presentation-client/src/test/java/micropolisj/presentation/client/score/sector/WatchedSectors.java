@@ -35,10 +35,16 @@ final class WatchedSectors implements CityEventSource {
   private final BestCityWatch watch;
   private final List<CityListener> listeners = new ArrayList<>();
   private final List<Integer> points = new ArrayList<>();
+
+  @Setter(AccessLevel.PACKAGE)
   private @Nullable RunState run;
 
   @Setter(AccessLevel.PACKAGE)
   private GameMode mode = GameMode.MODERN;
+
+  /** The city time. */
+  @Setter(AccessLevel.PACKAGE)
+  private int week;
 
   /** A city watched against a list that is read at once. */
   WatchedSectors() {
@@ -64,7 +70,7 @@ final class WatchedSectors implements CityEventSource {
         new WatchedRun(
             this,
             () -> Optional.ofNullable(run),
-            () -> 0,
+            () -> week,
             () -> 0L,
             Optional::empty,
             () -> "Springfield",

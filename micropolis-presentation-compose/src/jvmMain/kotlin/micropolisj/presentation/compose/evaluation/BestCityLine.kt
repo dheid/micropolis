@@ -10,8 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import micropolisj.presentation.client.bestcity.BestCityRow
-import micropolisj.presentation.client.bestcity.Lead
-import micropolisj.presentation.compose.guiText
+import micropolisj.presentation.client.bestcity.RowText
 import micropolisj.presentation.compose.rememberModelState
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
@@ -21,13 +20,13 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
  */
 @Composable
 internal fun BestCityLine(row: BestCityRow) {
-  val lead by rememberModelState(row, { it.lead().orElse(null) }, ::listenTo)
+  val lead by rememberModelState(row, { it.line().orElse(null) }, ::listenTo)
   lead?.let { BestCityText(it) }
 }
 
 @Composable
-private fun BestCityText(lead: Lead) {
-  val label = guiText("highscore.lead.label")
+private fun BestCityText(lead: RowText) {
+  val label = lead.label()
   val text = lead.text()
   Column(
     Modifier.fillMaxWidth().testTag("evaluation.bestCity").clearAndSetSemantics {

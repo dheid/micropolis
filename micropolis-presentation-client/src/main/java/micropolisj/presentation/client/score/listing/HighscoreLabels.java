@@ -9,6 +9,7 @@ import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.weekly.WeeklyTexts;
 import micropolisj.presentation.client.text.GuiStrings;
+import micropolisj.presentation.client.text.MenuKeySuffix;
 
 /** The names of the choices and of their options. */
 public final class HighscoreLabels {
@@ -32,7 +33,8 @@ public final class HighscoreLabels {
   static String text(String key, Object... arguments) {
     String pattern = GuiStrings.STRINGS.getString(key);
     // only a text with placeholders is a pattern; in any other one an apostrophe stays
-    return arguments.length == 0 ? pattern : MessageFormat.format(pattern, arguments);
+    String worded = arguments.length == 0 ? pattern : MessageFormat.format(pattern, arguments);
+    return key.startsWith("menu.") ? MenuKeySuffix.removedFrom(worded) : worded;
   }
 
   private static String label(ScoreFilter filter) {

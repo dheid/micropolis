@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import java.nio.file.Path
 import java.time.Clock
 import java.util.Locale
+import java.util.Optional
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.function.Function
 import java.util.function.IntSupplier
@@ -28,6 +30,8 @@ import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.client.newcity.RecentCityPreview
 import micropolisj.presentation.client.newcity.SavedTimeText
+import micropolisj.presentation.client.score.accepting.ChallengeOffer
+import micropolisj.presentation.client.score.challenge.ChallengeCode
 import micropolisj.presentation.client.score.weekly.WeeklyOffer
 import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
@@ -82,6 +86,7 @@ public class NewCityParts(
   public val resume: Function<String, CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
   public val weekly: WeeklyOffer,
+  public val challenge: ChallengeOffer,
   public val difficulty: IntSupplier,
 )
 
@@ -104,14 +109,22 @@ public fun showNewCityDialog(
       dialogTitle("welcome.caption"),
       { parts.chooser.dismiss() },
     ) {
-      Themed(theme, zoom) { NewCityScreen(parts, note::get) }
+      Themed(theme, zoom) {
+        NewCityScreen(parts, { showChallengeCode(host, theme, zoom) }, note::get)
+      }
     }
   parts = create.apply { dialog.answer(Unit) }
   return dialog.answered
 }
 
 @Composable
-internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
+internal fun NewCityScreen(
+  parts: NewCityParts,
+  askCode: () -> CompletionStage<Optional<ChallengeCode>> = {
+    CompletableFuture.completedStage(Optional.empty())
+  },
+  note: () -> String = { "" },
+) {
   val chooser = parts.chooser
   var shown by remember { mutableStateOf(chooser.getShownMap()) }
   var canGoPrevious by remember { mutableStateOf(chooser.hasPrevious()) }
@@ -152,6 +165,7 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
   }
 
   val week = remember { ShownWeek(chooser, parts.weekly, scope, ::refresh) }
+  val challenge = remember { ShownChallenge(chooser, parts.challenge, scope, ::refresh) }
   val view =
     NewCityView(
       level,
@@ -167,9 +181,10 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
       selectedLesson,
       mapName,
       note(),
-      week.asked,
-      week.sentence,
+      week.asked || challenge.asked,
+      if (challenge.asked) challenge.sentence else week.sentence,
       week.best,
+      challenge.asked,
     )
   val handlers =
     NewCityHandlers(
@@ -220,14 +235,29 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
       onDismiss = chooser::dismiss,
       onSelectRecent = {
         week.leave()
+        challenge.leave()
         selectedRecent = it
       },
       onToggleWeekly = {
         if (week.asked) {
           week.leave()
         } else {
+          challenge.leave()
           selectedRecent = NEW_MAP_ENTRY
           week.show()
+        }
+      },
+      onToggleChallenge = {
+        if (challenge.asked) {
+          challenge.leave()
+        } else {
+          askCode().thenAccept { code ->
+            if (code.isPresent) {
+              week.leave()
+              selectedRecent = NEW_MAP_ENTRY
+              challenge.show(code.get())
+            }
+          }
         }
       },
       onStartTutorial = { lessons[selectedLesson].start.run() },
@@ -295,6 +325,10 @@ private fun newCityTexts(): NewCityTexts {
     weeklyBack = guiText("welcome.weekly_back"),
     weeklyBackHint = guiText("welcome.weekly_back_hint"),
     weeklyFixed = guiText("welcome.weekly_fixed"),
+    challenge = guiText("welcome.challenge"),
+    challengeHint = guiText("welcome.challenge_hint"),
+    challengeCaption = guiText("welcome.challenge_caption"),
+    challengeFixed = guiText("welcome.challenge_fixed"),
     mapNumber = { number ->
       formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
     },

@@ -60,6 +60,7 @@ class NewCityWeeklyPendingTest {
         { done },
         { false },
         weekly,
+        challengeOffer(),
       ) {
         0
       }

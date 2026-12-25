@@ -8,15 +8,13 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.standing.StandingTexts;
+import micropolisj.presentation.client.text.MenuKeySuffix;
 
 /** The texts about the map of a week, in one language. */
 @RequiredArgsConstructor
 public final class WeeklyTexts {
 
   private static final Pattern WEEK_NAME = Pattern.compile("(\\d{4})-W(\\d{2})");
-
-  /** Some languages give the word of a difficulty the letter of its menu key, such as (M). */
-  private static final Pattern MENU_KEY = Pattern.compile("\\s*\\([A-Z]\\)$");
 
   private final ResourceBundle texts;
   private final Locale locale;
@@ -34,8 +32,7 @@ public final class WeeklyTexts {
 
   /** What is the same for everybody who plays the map of the week. */
   public String sentence(String week, int level) {
-    String difficulty =
-        MENU_KEY.matcher(texts.getString("menu.difficulty." + level)).replaceFirst("");
+    String difficulty = MenuKeySuffix.removedFrom(texts.getString("menu.difficulty." + level));
     return format("welcome.weekly_sentence", week(week), difficulty.toLowerCase(locale));
   }
 

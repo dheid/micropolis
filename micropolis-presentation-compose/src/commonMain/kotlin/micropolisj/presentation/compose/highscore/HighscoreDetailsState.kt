@@ -9,6 +9,7 @@ package micropolisj.presentation.compose.highscore
  * @property aids the aids in words
  * @property chart the course of the points, if the result has one
  * @property remove the label of the button that removes the result
+ * @property challenge how to pass the result on to a friend, if a friend can play it
  */
 public class HighscoreDetailsState(
   public val city: String,
@@ -17,4 +18,5 @@ public class HighscoreDetailsState(
   public val aids: List<String>,
   public val chart: HighscoreChartState?,
   public val remove: String,
+  public val challenge: HighscoreChallengeState? = null,
 )

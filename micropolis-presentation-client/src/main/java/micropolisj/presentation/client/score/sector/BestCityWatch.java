@@ -15,6 +15,7 @@ import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.client.bestcity.BestCityRow;
 import micropolisj.presentation.client.bestcity.Lead;
+import micropolisj.presentation.client.bestcity.RowText;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.keeping.WatchedRun;
@@ -100,10 +101,17 @@ public final class BestCityWatch implements Consumer<WatchedRun> {
   }
 
   private void showLead(WatchedRun city, @Nullable RunState run) {
-    row.show(
-        run == null || city.mode().get() != GameMode.MODERN
-            ? Optional.empty()
-            : Lead.over(points(run), rivals(city, run)));
+    if (run == null || city.mode().get() != GameMode.MODERN) {
+      row.show(Optional.empty());
+      return;
+    }
+    Optional<RowText> target =
+        known == null ? Optional.empty() : OpenTarget.row(known, run, city.week().getAsInt());
+    if (target.isPresent()) {
+      row.show(target);
+    } else {
+      row.show(Lead.over(points(run), rivals(city, run)));
+    }
   }
 
   private List<List<Integer>> rivals(WatchedRun city, RunState run) {

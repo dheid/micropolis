@@ -66,7 +66,9 @@ public final class ScoreFile {
       return scores;
     }
     try {
-      entriesOf(file).forEach(scores::add);
+      byte[] content = contentOf(file);
+      entriesOf(content).forEach(scores::add);
+      targetsOf(content).forEach(scores.getChallenges()::keep);
     } catch (IOException | JacksonException e) {
       LOG.warn("Cannot read the highscores in {}", file, e);
       setAside(file);
@@ -87,7 +89,8 @@ public final class ScoreFile {
     }
     List<ScoreEntry> entries =
         scores.boards().stream().flatMap(board -> scores.entries(board).stream()).toList();
-    byte[] content = JSON.writeValueAsBytes(new ScoreDocument(VERSION, entries));
+    byte[] content =
+        JSON.writeValueAsBytes(new ScoreDocument(VERSION, entries, scores.getChallenges().all()));
     if (content.length > MAX_BYTES) {
       throw new IOException("Too many results for the file: " + file);
     }
@@ -95,7 +98,7 @@ public final class ScoreFile {
     AtomicFile.write(file, out -> out.write(content));
   }
 
-  private static List<ScoreEntry> entriesOf(Path file) throws IOException {
+  private static byte[] contentOf(Path file) throws IOException {
     byte[] content;
     try (InputStream in = Files.newInputStream(file)) {
       content = ByteStreams.toByteArray(ByteStreams.limit(in, MAX_BYTES + 1L));
@@ -103,11 +106,25 @@ public final class ScoreFile {
     if (content.length > MAX_BYTES) {
       throw new IOException("The file is larger than " + MAX_BYTES + " bytes");
     }
+    return content;
+  }
+
+  private static List<ScoreEntry> entriesOf(byte[] content) throws IOException {
     ScoreDocument document = JSON.readValue(content, ScoreDocument.class);
     if (document == null) {
       throw new IOException("The file holds no highscores");
     }
     return document.entriesUpTo(VERSION);
+  }
+
+  /** The targets of the file, none if they cannot be read. */
+  private static List<ChallengeTarget> targetsOf(byte[] content) {
+    try {
+      return JSON.readValue(content, ChallengeDocument.class).targets();
+    } catch (JacksonException e) {
+      LOG.warn("Cannot read the targets of the challenges", e);
+      return List.of();
+    }
   }
 
   private void setAside(Path file) {

@@ -104,6 +104,10 @@ public data class NewCityTexts(
   val weeklyBack: String,
   val weeklyBackHint: String,
   val weeklyFixed: String,
+  val challenge: String,
+  val challengeHint: String,
+  val challengeCaption: String,
+  val challengeFixed: String,
 )
 
 /**
@@ -113,9 +117,10 @@ public data class NewCityTexts(
  * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
  * ([selectedRecent]; none, as -1: the new map), and the [lessons] of the tutorial with the one that
  * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map. A [note]
- * that is not empty stands above the choices. While [mapFixed], the map of the week is shown or on
- * its way, so that there is no other map and no other difficulty to choose; its [sentence] says
- * what is fixed, and [best] what the player reached on it.
+ * that is not empty stands above the choices. While [mapFixed], the map of the week or, if
+ * [challenge], of a challenge is shown or on its way, so that there is no other map and no other
+ * difficulty to choose; its [sentence] says what is fixed, and [best] what the player reached on
+ * it.
  */
 public data class NewCityView(
   val level: Int,
@@ -134,6 +139,7 @@ public data class NewCityView(
   val mapFixed: Boolean = false,
   val sentence: String = "",
   val best: String = "",
+  val challenge: Boolean = false,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -154,6 +160,7 @@ public data class NewCityHandlers(
   val onStartTutorial: () -> Unit = {},
   val onSelectLesson: (Int) -> Unit = {},
   val onToggleWeekly: () -> Unit = {},
+  val onToggleChallenge: () -> Unit = {},
 )
 
 /**
@@ -249,7 +256,11 @@ private fun NewMapSide(
       caption = {
         // a new number is read out after a press on an arrow
         Caption(
-          if (view.mapFixed) texts.weekly else texts.mapNumber(view.mapNumber),
+          when {
+            view.challenge -> texts.challengeCaption
+            view.mapFixed -> texts.weekly
+            else -> texts.mapNumber(view.mapNumber)
+          },
           Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         view.shares?.let { MapSharesLegend(it, texts) }
@@ -261,7 +272,7 @@ private fun NewMapSide(
         ArrowButton(
           ArrowDirection.PREVIOUS,
           texts.previous,
-          if (view.mapFixed) texts.weeklyFixed
+          if (view.mapFixed) fixedReason(view, texts)
           else texts.firstMap.takeUnless { view.canGoPrevious },
           handlers.onPrevious,
           Modifier.align(Alignment.CenterStart),
@@ -269,7 +280,7 @@ private fun NewMapSide(
         ArrowButton(
           ArrowDirection.NEXT,
           texts.next,
-          if (view.mapFixed) texts.weeklyFixed else texts.generatingMap.takeIf { view.busy },
+          if (view.mapFixed) fixedReason(view, texts) else texts.generatingMap.takeIf { view.busy },
           handlers.onNext,
           Modifier.align(Alignment.CenterEnd),
         )
@@ -293,10 +304,13 @@ private fun NewMapSide(
   }
 }
 
+private fun fixedReason(view: NewCityView, texts: NewCityTexts) =
+  if (view.challenge) texts.challengeFixed else texts.weeklyFixed
+
 /**
- * What is fixed on the map of the week and what the player reached on it, below the difficulty, so
- * that nothing above moves. It is there with no text too, because a screen reader only reads out
- * the changes of a region that it knows.
+ * What is fixed on the map of the week or of a challenge and what the player reached on it, below
+ * the difficulty, so that nothing above moves. It is there with no text too, because a screen
+ * reader only reads out the changes of a region that it knows.
  */
 @Composable
 private fun WeekNote(sentence: String, best: String) {
@@ -395,7 +409,19 @@ private fun ChoiceColumn(
     OpenButton(OpenIcon.FOLDER, texts.load, texts.loadHint, handlers.onLoad)
     OpenButton(OpenIcon.CITIES, texts.samples, texts.samplesHint, handlers.onSamples)
     OpenButton(OpenIcon.FLAG, texts.scenarios, texts.scenariosHint, handlers.onScenarios)
-    WeeklyButton(view.mapFixed, texts, handlers.onToggleWeekly)
+    val weekShown = view.mapFixed && !view.challenge
+    FixedMapButton(
+      OpenIcon.CALENDAR,
+      if (weekShown) texts.weeklyBack else texts.weekly,
+      if (weekShown) texts.weeklyBackHint else texts.weeklyHint,
+      handlers.onToggleWeekly,
+    )
+    FixedMapButton(
+      OpenIcon.TARGET,
+      if (view.challenge) texts.weeklyBack else texts.challenge,
+      if (view.challenge) texts.weeklyBackHint else texts.challengeHint,
+      handlers.onToggleChallenge,
+    )
     Spacer(Modifier.weight(1f))
     Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       LinkButton(
@@ -412,16 +438,16 @@ private fun ChoiceColumn(
 }
 
 /**
- * Shows the map of the week, or leads back from it. It takes the focus when pressed, because the
- * arrows and the difficulty turn disabled and one of them may have had it.
+ * Shows a map that is played as it is, or leads back from it. It takes the focus when pressed,
+ * because the arrows and the difficulty turn disabled and one of them may have had it.
  */
 @Composable
-private fun WeeklyButton(shown: Boolean, texts: NewCityTexts, onToggle: () -> Unit) {
+private fun FixedMapButton(icon: OpenIcon, text: String, hint: String, onToggle: () -> Unit) {
   val focus = remember { FocusRequester() }
   OpenButton(
-    OpenIcon.CALENDAR,
-    if (shown) texts.weeklyBack else texts.weekly,
-    if (shown) texts.weeklyBackHint else texts.weeklyHint,
+    icon,
+    text,
+    hint,
     {
       focus.requestFocus()
       onToggle()

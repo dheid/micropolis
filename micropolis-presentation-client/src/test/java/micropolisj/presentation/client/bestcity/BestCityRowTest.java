@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 class BestCityRowTest {
 
   private final BestCityRow row = new BestCityRow();
-  private final List<Optional<Lead>> told = new ArrayList<>();
+  private final List<Optional<RowText>> told = new ArrayList<>();
 
   private Runnable listen() {
-    return row.subscribe(() -> told.add(row.lead()));
+    return row.subscribe(() -> told.add(row.line()));
   }
 
   @Test

@@ -212,6 +212,13 @@ the comparison disappears. At the end of every five years a line in the messages
 your other cities. Both count cities with the same start, mode, difficulty and use of aids, and **Compare With My Best
 City** in the settings switches them off.
 
+**Challenge a Friend**, beside the story of a result in the highscores, copies a short message with the result and a code;
+send it to a friend yourself, the game sends nothing. **Enter a Challenge Code…** in the start window takes the code, or
+the whole message, and shows the same map with its difficulty, mode, category and the result to beat. While you play in
+the modern mode, the evaluation shows what is still missing to the target instead of the comparison with your best city
+(**Compare With My Best City** switches it off too), and a notice tells you once when you reach it. Results with aids
+and results of scenarios or of the map of the week cannot be passed on.
+
 **Map of the Week** in the start window shows the same new map to everybody for one week, with a fixed difficulty and in
 the modern mode; your points after ten years enter the list of that week, and the window shows your best result on it
 without aids. It needs no network, because the map follows from the date.

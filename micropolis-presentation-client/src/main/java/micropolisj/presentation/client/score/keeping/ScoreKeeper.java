@@ -1,6 +1,8 @@
 package micropolisj.presentation.client.score.keeping;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import com.google.common.primitives.Ints;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -9,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -36,15 +39,13 @@ import org.jspecify.annotations.Nullable;
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class ScoreKeeper implements CityListener {
 
-  private static final Map<ScoreCategory, Integer> YEAR_MARKS =
-      ImmutableMap.of(
-          ScoreCategory.AFTER_10_YEARS, 10,
-          ScoreCategory.AFTER_25_YEARS, 25,
-          ScoreCategory.AFTER_50_YEARS, 50);
+  private static final Set<ScoreCategory> YEAR_MARKS =
+      Sets.immutableEnumSet(
+          ScoreCategory.AFTER_10_YEARS, ScoreCategory.AFTER_25_YEARS, ScoreCategory.AFTER_50_YEARS);
 
   /** A run on the map of a week ends for its board after ten years. */
-  private static final Map<ScoreCategory, Integer> WEEKLY_MARKS =
-      ImmutableMap.of(ScoreCategory.WEEKLY, 10);
+  private static final Set<ScoreCategory> WEEKLY_MARKS =
+      Sets.immutableEnumSet(ScoreCategory.WEEKLY);
 
   private static final Map<MicropolisMessage, ScoreCategory> RACES =
       ImmutableMap.of(
@@ -157,9 +158,10 @@ public final class ScoreKeeper implements CityListener {
     }
     Optional<String> week =
         WeeklyRuns.weekOf(run, clock.instant().atOffset(ZoneOffset.UTC).toLocalDate());
-    Map<ScoreCategory, Integer> marks =
-        week.isPresent() ? WEEKLY_MARKS : isOnAnOrdinaryMap(run) ? YEAR_MARKS : ImmutableMap.of();
-    marks.forEach((category, years) -> {
+    Set<ScoreCategory> marks =
+        week.isPresent() ? WEEKLY_MARKS : isOnAnOrdinaryMap(run) ? YEAR_MARKS : ImmutableSet.of();
+    marks.forEach(category -> {
+      int years = category.getYears();
       if (before.years().size() < years && run.years().size() >= years) {
         List<RunYear> played = run.years().subList(0, years);
         int points = Ints.saturatedCast(played.getLast().points());

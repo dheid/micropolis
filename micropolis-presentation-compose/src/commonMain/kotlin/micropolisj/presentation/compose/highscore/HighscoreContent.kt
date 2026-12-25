@@ -35,6 +35,7 @@ public fun HighscoreContent(
   onChoose: (Int, Int) -> Unit,
   onSelect: (Int) -> Unit,
   onRemove: () -> Unit,
+  onCopy: (String) -> Unit = {},
 ) {
   Column(
     Modifier.fillMaxWidth(),
@@ -46,12 +47,12 @@ public fun HighscoreContent(
       if (details != null && maxWidth >= BESIDE_FROM) {
         Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l)) {
           Column(Modifier.weight(1f)) { Results(state, onSelect) }
-          HighscoreDetails(details, onRemove, Modifier.width(PANEL_WIDTH))
+          HighscoreDetails(details, onRemove, onCopy, Modifier.width(PANEL_WIDTH))
         }
       } else {
         Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
           Results(state, onSelect)
-          details?.let { HighscoreDetails(it, onRemove, Modifier.fillMaxWidth()) }
+          details?.let { HighscoreDetails(it, onRemove, onCopy, Modifier.fillMaxWidth()) }
         }
       }
     }

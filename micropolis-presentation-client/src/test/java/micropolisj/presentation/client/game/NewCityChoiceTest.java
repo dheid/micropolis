@@ -91,7 +91,7 @@ class NewCityChoiceTest {
     settings.rememberDifficulty(0);
     city.getSettings().setGameLevel(2);
 
-    choice.playWeekly(city, "Lakeview");
+    choice.playFixed(city, "Lakeview");
 
     assertThat(settings.getOptions().difficulty()).isZero();
   }

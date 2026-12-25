@@ -38,6 +38,12 @@ internal enum class OpenIcon(vararg lines: FloatArray) {
     floatArrayOf(4f, 11f, 20f, 11f),
     floatArrayOf(8f, 3f, 8f, 8f),
     floatArrayOf(16f, 3f, 16f, 8f),
+  ),
+
+  /** A target: the challenge of a friend. */
+  TARGET(
+    floatArrayOf(12f, 4f, 20f, 12f, 12f, 20f, 4f, 12f, 12f, 4f),
+    floatArrayOf(12f, 9f, 15f, 12f, 12f, 15f, 9f, 12f, 12f, 9f),
   );
 
   val lines: List<FloatArray> = lines.toList()

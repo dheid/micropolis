@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import lombok.Getter;
 
 /** The results of the player, the best of each board first. */
 public final class LocalScores {
@@ -13,6 +14,9 @@ public final class LocalScores {
   private static final int MAX_PER_BOARD = 100;
 
   private final Map<ScoreBoard, List<ScoreEntry>> byBoard = new LinkedHashMap<>();
+
+  /** What the runs of accepted challenges are played to reach. */
+  @Getter private final ChallengeTargets challenges = new ChallengeTargets();
 
   /**
    * Takes up a result. A run is on a board once, with its better value, and a board keeps its best
@@ -40,6 +44,7 @@ public final class LocalScores {
   public LocalScores copy() {
     LocalScores copy = new LocalScores();
     byBoard.values().forEach(entries -> entries.forEach(copy::add));
+    challenges.all().forEach(copy.challenges::keep);
     return copy;
   }
 

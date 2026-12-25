@@ -17,6 +17,7 @@ import micropolisj.presentation.compose.dialog.DialogButtons
 import micropolisj.presentation.compose.dialog.DialogHost
 import micropolisj.presentation.compose.guiText
 import micropolisj.presentation.compose.rememberModelState
+import micropolisj.presentation.compose.report.copyText
 
 // room for the four columns with a long city name
 private val DIALOG_WIDTH = 640.dp
@@ -41,7 +42,12 @@ public fun showHighscores(
 
 /** The highscores of [model] above the button that closes them. */
 @Composable
-internal fun HighscoreScreen(model: HighscoreModel, removal: ResultRemoval, onClose: () -> Unit) {
+internal fun HighscoreScreen(
+  model: HighscoreModel,
+  removal: ResultRemoval,
+  copy: (String) -> Unit = ::copyText,
+  onClose: () -> Unit,
+) {
   val view by
     rememberModelState(model, HighscoreModel::view) { listed, changed ->
       val leave = listed.subscribe { changed() }
@@ -58,6 +64,7 @@ internal fun HighscoreScreen(model: HighscoreModel, removal: ResultRemoval, onCl
       onChoose = { choice, option -> model.choose(view.choices()[choice].filter(), option) },
       onSelect = model::select,
       onRemove = { model.removeMarked(removal) },
+      onCopy = copy,
     )
   }
 }
@@ -67,6 +74,8 @@ internal fun HighscoreScreen(model: HighscoreModel, removal: ResultRemoval, onCl
 private fun highscoreState(view: HighscoreView): HighscoreState {
   val aids = guiText("highscore.filter.aids")
   val remove = guiText("highscore.remove")
+  val challenge = guiText("highscore.challenge.button")
+  val copied = guiText("highscore.challenge.copied")
   return HighscoreState(
     HighscoreTexts(
       guiText("highscore.list"),
@@ -98,12 +107,23 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
     view.standing(),
     if (!view.reading() && view.rows().isEmpty()) guiText("highscore.empty") else null,
     view.note().orElse(null),
-    view.details().map { detailsState(it, aids, remove) }.orElse(null),
+    view
+      .details()
+      .map { details ->
+        val passedOn = details.challenge().map { HighscoreChallengeState(challenge, it, copied) }
+        detailsState(details, aids, remove, passedOn.orElse(null))
+      }
+      .orElse(null),
     view.removalsAnswered(),
   )
 }
 
-private fun detailsState(details: ResultDetails, aids: String, remove: String) =
+private fun detailsState(
+  details: ResultDetails,
+  aids: String,
+  remove: String,
+  challenge: HighscoreChallengeState?,
+) =
   HighscoreDetailsState(
     details.city(),
     details.rows().map { HighscoreDetailState(it.label(), it.value()) },
@@ -111,6 +131,7 @@ private fun detailsState(details: ResultDetails, aids: String, remove: String) =
     details.aids(),
     details.chart().map { chartState(it) }.orElse(null),
     remove,
+    challenge,
   )
 
 private fun chartState(chart: CourseChart) =

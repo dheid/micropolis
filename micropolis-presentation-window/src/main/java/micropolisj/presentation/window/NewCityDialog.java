@@ -28,7 +28,7 @@ import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.newcity.NewCityChooser;
 import micropolisj.presentation.client.persistence.CityFiles;
-import micropolisj.presentation.client.score.weekly.WeeklyOffers;
+import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -56,7 +56,7 @@ final class NewCityDialog {
   private final BooleanSupplier batterySaving;
   private final TutorialCities tutorials;
   private final Runnable mapMade;
-  private final WeeklyOffers weeklyOffers;
+  private final FixedMapOffers fixedMaps;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -126,7 +126,8 @@ final class NewCityDialog {
             : recentCities(settings.getRecentCities(), new DiskCityFileTimes()),
         choice::continueCity,
         address -> new DesktopBrowser().open(URI.create(address)),
-        weeklyOffers.openNow(cities, choice::playWeekly, new SecureRandom()::nextLong),
+        fixedMaps.weekly(cities, choice::playFixed, new SecureRandom()::nextLong),
+        fixedMaps.challenge(cities, choice::playFixed, new SecureRandom()::nextLong),
         () -> settings.getOptions().difficulty());
   }
 }

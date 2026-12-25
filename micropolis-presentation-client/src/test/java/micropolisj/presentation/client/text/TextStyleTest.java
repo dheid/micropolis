@@ -22,7 +22,7 @@ class TextStyleTest {
   private static final Set<String> OPEN_A_DIALOG =
       Set.of("menu.game.settings", "menu.options.mode.rules", "menu.options.goals");
 
-  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX");
+  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX", "MPC");
 
   private static final Set<String> MINOR_WORDS =
       Set.of("a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to");
@@ -82,6 +82,10 @@ class TextStyleTest {
           "highscore.lead.behind",
           "highscore.lead.level",
           "highscore.sector_record",
+          // the row of a challenge in the place of the comparison
+          "highscore.challenge.row.points",
+          "highscore.challenge.row.enough",
+          "highscore.challenge.row.weeks",
           // the own best below the map of the week in the "new city" window
           "welcome.weekly_best",
           // the lines of the card of a scenario below its goal, and the parts of the time left

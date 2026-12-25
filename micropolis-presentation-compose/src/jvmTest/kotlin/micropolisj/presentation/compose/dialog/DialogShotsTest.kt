@@ -32,6 +32,7 @@ import micropolisj.presentation.compose.chooseScenario
 import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
+import micropolisj.presentation.compose.newcity.challengeOffer
 import micropolisj.presentation.compose.newcity.showNewCityDialog
 import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.prompt.askPrompt
@@ -189,6 +190,7 @@ class DialogShotsTest {
         { done },
         { false },
         weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }

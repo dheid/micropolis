@@ -22,7 +22,7 @@ class BestCityWatchReadingTest {
   void followsACityBeforeTheListIsRead() {
     city.followed(300);
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 
   @Test
@@ -31,7 +31,7 @@ class BestCityWatchReadingTest {
 
     list.answer(0);
 
-    assertThat(city.getRow().lead()).contains(new Lead(200));
+    assertThat(city.getRow().line()).contains(new Lead(200));
   }
 
   @Test
@@ -48,6 +48,6 @@ class BestCityWatchReadingTest {
 
     list.answer(0);
 
-    assertThat(city.getRow().lead()).isEmpty();
+    assertThat(city.getRow().line()).isEmpty();
   }
 }
