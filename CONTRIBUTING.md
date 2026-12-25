@@ -351,6 +351,27 @@ current user.
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
 expire (one year by default); renew them in time.
 
+**Flathub** ([`packaging/flatpak`](packaging/flatpak), [#712](https://github.com/dheid/micropolis/issues/712); not
+submitted yet, [#692](https://github.com/dheid/micropolis/issues/692)). The manifest installs the release JAR with the
+Java runtime of the OpenJDK extension, because Flathub builds without network. After acceptance the copy in the
+repository `flathub/io.github.dheid.micropolis` is the one that counts. Releases then arrive there as a pull request of
+Flathub's bot, which reads the `x-checker-data` of the manifest; the maintainer merges it, so no job or secret here.
+Build and check locally on Linux (a few GB of downloads):
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.flatpak.Builder
+manifest="$PWD/packaging/flatpak/io.github.dheid.micropolis.yml"
+mkdir -p ../flatpak-build && cd ../flatpak-build
+flatpak run --command=flathub-build org.flatpak.Builder --install "$manifest"
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest "$manifest"
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
+flatpak run io.github.dheid.micropolis
+```
+
+`flathub-build` installs the runtimes and builds as Flathub does, with the screenshots mirrored, without which the
+check of the repository fails. If it stops at `rofiles-fuse`, add `--disable-rofiles-fuse`.
+
 **Arch User Repository** ([`packaging/aur/micropolisj/PKGBUILD`](packaging/aur/micropolisj/PKGBUILD), built
 from the source archive of the release tag). The name `micropolis-java` is held there by a package of another, older
 Java port, so the package is called `micropolisj`. Setup, once:

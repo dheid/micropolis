@@ -69,7 +69,9 @@ Required for every new or changed piece of UI, so that more people can play; thr
 ### Store quality rules
 
 The desktop game is published in the Snap Store, from which the Ubuntu App Center installs it (maintainer
-decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`); where the Android app is
+decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`). Flathub is its second store
+([#712](https://github.com/dheid/micropolis/issues/712); `packaging/flatpak/`), where it is not published yet
+([#692](https://github.com/dheid/micropolis/issues/692)); where the Android app is
 published is open ([#586](https://github.com/dheid/micropolis/issues/586)). The quality requirements of stores and console
 certification that make sense for the game apply to every change, because they describe what players may
 expect; sources are in [Quality requirements from stores](#quality-requirements-from-stores).
@@ -92,9 +94,9 @@ expect; sources are in [Quality requirements from stores](#quality-requirements-
   as such a feature exists.
 
 Do not add store SDKs or requirements that only serve a listing (age ratings, achievements, controller
-certification) without a maintainer decision; the Android app will bring the requirements of its store with it. The snap is the only sandboxed
-package: what it needs from the game (no hidden folders in the home folder) stays a setting of the package, which the
-game reads like any other system property (`AutosaveFolder`).
+certification) without a maintainer decision; the Android app will bring the requirements of its store with it. The snap and the Flatpak are the sandboxed
+packages: what they need from the game (another place for hidden folders, for Skiko's library) stays a setting of the
+package, which the game reads like any other system property (`AutosaveFolder`).
 
 ### Desktop convention rules
 
@@ -587,7 +589,7 @@ stay within the palette, resolution and style of the original; the modern mode h
 
 ## Quality requirements from stores
 
-So far Micropolis is published only in the Snap Store. The rules of the other stores are a useful checklist of what players may
+So far Micropolis is published only in the Snap Store; the Flatpak for Flathub is prepared. The rules of the other stores are a useful checklist of what players may
 expect from a program. The binding list is in [Store quality rules](#store-quality-rules); this is where it comes from.
 
 |                                                       Source                                                        |                                                           Taken over                                                            |
@@ -599,4 +601,4 @@ expect from a program. The binding list is in [Store quality rules](#store-quali
 | Console certification (Xbox Requirements; PlayStation TRC and Nintendo Lotcheck are confidential and were not read) | Only the common subjects: stability through sleep and resume, safe saving, understandable errors                                |
 
 Not taken over, because they only serve a store listing or other devices: controller support, age ratings,
-achievements, sandboxing, store packaging and updates (except the snap), mobile rules.
+achievements, sandboxing, store packaging and updates (except the snap and the Flatpak), mobile rules.
