@@ -24,6 +24,8 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.rememberDialogState
 import java.awt.EventQueue
 import kotlin.math.ceil
+import micropolisj.presentation.client.setting.ScreenArea
+import micropolisj.presentation.compose.window.usableArea
 
 // the title bar of the system, which the window of a dialog adds to its content
 private val TITLE_BAR = 32.dp
@@ -88,6 +90,16 @@ private class ContentFit(private val frame: java.awt.Window) {
       ceil(content.width / density).toInt() + insets.left + insets.right,
       ceil(content.height / density).toInt() + insets.top + insets.bottom,
     )
+    keepOnScreen()
+  }
+
+  /** A window grows to the right and down, which can take its buttons off the screen. */
+  private fun keepOnScreen() {
+    // a window that is not shown yet has no place
+    if (!frame.isShowing) return
+    val now = ScreenArea(frame.x, frame.y, frame.width, frame.height)
+    val shown = usableArea(frame.graphicsConfiguration).keepInside(now)
+    if (shown != now) frame.setLocation(shown.x(), shown.y())
   }
 }
 

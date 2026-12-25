@@ -30,7 +30,7 @@ final class HighscoreWindow {
   static HighscoreModel modelOf(CityRun run, CityEval evaluation, KeptScores scores, Executor ui) {
     HighscoreModel model =
         new HighscoreModel(new RunningCity(run.getState(), evaluation.getScenario().getScenario()));
-    scores.whenRead(model::show, ui);
+    scores.onceRead(model::show, ui);
     return model;
   }
 

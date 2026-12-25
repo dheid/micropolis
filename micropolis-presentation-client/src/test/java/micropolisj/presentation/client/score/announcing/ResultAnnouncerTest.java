@@ -85,4 +85,17 @@ class ResultAnnouncerTest {
         .extracting(choice -> choice.options().get(choice.chosen()))
         .isEqualTo("Race to 10,000 Residents");
   }
+
+  @Test
+  void opensTheWindowWithItsListAtOnce() {
+    AnnouncerFixture game = fixture();
+    game.getAnnouncer().accept(game.kept(Results.first(AFTER_10_YEARS, 35)));
+    game.turn();
+
+    game.getBoard().getButtonAction().run();
+
+    assertThat(game.getOpened())
+        .singleElement()
+        .matches(model -> !model.view().reading(), "shows the list");
+  }
 }

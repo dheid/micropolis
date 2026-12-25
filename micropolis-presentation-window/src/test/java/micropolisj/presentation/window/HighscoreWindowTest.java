@@ -49,6 +49,17 @@ class HighscoreWindowTest {
   }
 
   @Test
+  void opensWithAListThatWasReadBefore() {
+    KeptScores scores = new KeptScores(folder, Clock.systemUTC(), Runnable::run);
+    City city = new City(new Random(1));
+
+    HighscoreModel model =
+        HighscoreWindow.modelOf(city.getRun(), city.getEvaluation(), scores, writer::add);
+
+    assertThat(model.view().reading()).isFalse();
+  }
+
+  @Test
   void opensItsDialog() {
     DialogHost dialogs = new DialogHost();
 

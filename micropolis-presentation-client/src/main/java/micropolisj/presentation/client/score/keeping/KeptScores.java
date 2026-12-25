@@ -77,11 +77,12 @@ public final class KeptScores implements ScoreList {
 
   /**
    * Hands the list to the task at once if the file is read, and otherwise once it is, on the thread
-   * of the user interface, without waiting for it.
+   * of the user interface, without waiting for it. A window that opens with the list so has its
+   * final size at once and opens in the middle of the screen.
    *
    * @return completes after the task, also after one that failed
    */
-  CompletionStage<@Nullable Void> onceRead(Consumer<LocalScores> task, Executor ui) {
+  public CompletionStage<@Nullable Void> onceRead(Consumer<LocalScores> task, Executor ui) {
     CompletionStage<@Nullable Void> done =
         read.isDone()
             ? read.<@Nullable Void>thenApply(list -> run(task, list))

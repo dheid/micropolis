@@ -34,4 +34,31 @@ class ScreenAreaTest {
   void doesNotContainAnAreaStartingBefore() {
     assertThat(SCREEN.contains(new ScreenArea(-1, 0, 100, 100))).isFalse();
   }
+
+  @Test
+  void leavesAnAreaInsideWhereItIs() {
+    ScreenArea inside = new ScreenArea(100, 50, 1200, 800);
+
+    assertThat(SCREEN.keepInside(inside)).isEqualTo(inside);
+  }
+
+  @Test
+  void movesAnAreaReachingOverTheRightAndTheBottomBackInside() {
+    assertThat(SCREEN.keepInside(new ScreenArea(1000, 500, 1040, 900)))
+        .isEqualTo(new ScreenArea(880, 180, 1040, 900));
+  }
+
+  @Test
+  void movesAnAreaStartingBeforeAnotherScreenOntoIt() {
+    ScreenArea second = new ScreenArea(1920, 30, 1280, 770);
+
+    assertThat(second.keepInside(new ScreenArea(1900, 0, 640, 400)))
+        .isEqualTo(new ScreenArea(1920, 30, 640, 400));
+  }
+
+  @Test
+  void showsTheUpperLeftCornerOfAnAreaThatIsTooLarge() {
+    assertThat(SCREEN.keepInside(new ScreenArea(300, 200, 2000, 1200)))
+        .isEqualTo(new ScreenArea(0, 0, 2000, 1200));
+  }
 }

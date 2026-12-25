@@ -130,7 +130,7 @@ public final class ResultAnnouncer implements Consumer<EnteredResult> {
     HighscoreModel model =
         new HighscoreModel(
             new RunningCity(played.run().get(), played.scenario().get()), Optional.of(board));
-    scores.whenRead(model::show, ui);
+    scores.onceRead(model::show, ui);
     window.accept(model);
   }
 }

@@ -21,4 +21,21 @@ public record ScreenArea(int x, int y, int width, int height) {
         && (long) other.x + other.width <= (long) x + width
         && (long) other.y + other.height <= (long) y + height;
   }
+
+  /**
+   * The other area moved by as little as possible so that this one shows it; one that is too large
+   * shows its upper left corner.
+   */
+  public ScreenArea keepInside(ScreenArea other) {
+    return new ScreenArea(
+        inside(other.x, other.width, x, width),
+        inside(other.y, other.height, y, height),
+        other.width,
+        other.height);
+  }
+
+  /** The start moved so that the length lies in the room, or at the start of a room too small. */
+  private static int inside(int start, int length, int roomStart, int room) {
+    return Math.max(roomStart, Math.min(start, roomStart + room - length));
+  }
 }
