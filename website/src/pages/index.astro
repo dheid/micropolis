@@ -1,12 +1,15 @@
 ---
 import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { REPOSITORY_URL, SITE_URL, sitePath } from '../../site.config.mjs';
+import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
 import { readmeSection } from '../lib/readme.mjs';
 import { latestNews } from '../lib/news.mjs';
 import { latestRelease } from '../lib/release.mjs';
+import { LANGUAGES } from '../lib/manual.mjs';
+import { gameData } from '../lib/structuredData.mjs';
 import * as pictures from '../lib/pictures.mjs';
 import { MODERN_TOOL_ICONS } from '../lib/toolIcons.mjs';
+import windowPicture from '../screenshots/window.webp';
 import waterStill from '../clips/water-still.webp';
 import waterVideo from '../clips/water.mp4';
 import fireStill from '../clips/fire-still.webp';
@@ -148,19 +151,8 @@ const gallery = [
   { picture: pictures.galleryGraphs, caption: 'The history of your city', alt: 'Graphs of population, funds and other values over the years' },
 ];
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Micropolis',
-  description,
-  applicationCategory: 'GameApplication',
-  operatingSystem: 'Windows, macOS, Linux',
-  softwareVersion: release.version,
-  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-  url: SITE_URL,
-  downloadUrl: release.systems[0].files[0].url,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-};
+const windowScreenshot = await getImage({ src: windowPicture, format: 'webp', width: windowPicture.width });
+const structuredData = gameData({ description, release, languages: LANGUAGES, screenshot: windowScreenshot.src });
 ---
 
 <Base title="Micropolis – a free city simulation" description={description} structuredData={structuredData} isStartPage>
