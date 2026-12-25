@@ -727,9 +727,10 @@ treated as **untrusted input**.
   user agent, reads at most 64 KiB and passes on only links into the releases of this repository; with the opt-in
   setting `update_check` (off by default, asked once, #179) the same check runs in the background at the start, at most
   once a day (`StartupUpdates`). Mods never cause a network access: the game downloads nothing for them and contacts no
-  server (maintainer decision, #1529). Online highscores are planned and not built (#188): they may send and read only
-  what [docs/HIGHSCORES.md](docs/HIGHSCORES.md) describes; read it before changing `score-server/`, the checker or the
-  client of the lists.
+  server (maintainer decision, #1529). The online highscores (#188) are off until the player switches them on and
+  send a result only when the player publishes it. They may send and read only what
+  [docs/HIGHSCORES.md](docs/HIGHSCORES.md) describes; read it before changing `score-server/`, the checker or the client
+  of the lists, and correct the privacy page of the website in the same change when a field changes.
 - Dependencies: keep them current (Dependabot; minor/patch updates are auto-merged once CI is green, so CI must stay
   meaningful); no SNAPSHOT or unpinned versions; check licenses for GPL compatibility.
 - No secrets, tokens, personal data or absolute local paths in code, tests, resources or

@@ -44,7 +44,7 @@ record PublishedFields(ScoreEntry entry, Sender sender, Locale locale) {
         field("name", "name", PublicName.text(sender.profile().name(), locale)),
         field("country", "country", country),
         field("day", "day", day(today)),
-        field("platform", "platform", text("highscore.publish.platform." + sender.platform())),
+        field("platform", "platform", text("highscore.online.group." + sender.platform())),
         new ShownField("game", text("highscore.detail.version"), sender.gameVersion()));
   }
 
