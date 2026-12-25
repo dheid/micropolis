@@ -12,6 +12,7 @@ import static micropolisj.presentation.client.newcity.RecentCityOffer.recentCiti
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
 
 import java.net.URI;
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BooleanSupplier;
@@ -94,7 +95,11 @@ final class NewCityDialog {
             !showCancelOption);
     NewCityChooser chooser =
         new NewCityChooser(
-            new GeneratedMaps(cities, () -> settings.getOptions().newCityMode(), choice::play),
+            new GeneratedMaps(
+                cities,
+                () -> settings.getOptions().newCityMode(),
+                choice::play,
+                new SecureRandom()::nextLong),
             settings.getOptions().difficulty(),
             showCancelOption,
             close);

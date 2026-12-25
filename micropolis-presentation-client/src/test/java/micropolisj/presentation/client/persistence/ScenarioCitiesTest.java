@@ -24,7 +24,8 @@ class ScenarioCitiesTest {
         pause,
         () -> completedStage(mayDiscard),
         (city, scenario) -> played.add(scenario),
-        () -> completedStage(picked));
+        () -> completedStage(picked),
+        () -> 1L);
   }
 
   @Test
@@ -45,7 +46,8 @@ class ScenarioCitiesTest {
             pause,
             () -> completedStage(true),
             (city, scenario) -> cities.add(city),
-            () -> completedStage(picked))
+            () -> completedStage(picked),
+            () -> 1L)
         .load();
 
     assertThat(cities)

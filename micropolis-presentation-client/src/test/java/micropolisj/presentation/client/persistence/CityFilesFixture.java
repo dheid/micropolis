@@ -54,7 +54,7 @@ final class CityFilesFixture {
             new CityMemories(recent, timelines),
             autosave,
             () -> new City(new Random(3)),
-            noScenario,
+            new ScenarioStarts(noScenario, () -> 1L),
             new ScenarioAnnouncer(() -> true, announced::add));
   }
 

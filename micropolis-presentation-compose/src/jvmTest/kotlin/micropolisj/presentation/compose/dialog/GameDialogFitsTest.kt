@@ -45,7 +45,7 @@ class GameDialogFitsTest {
   fun theNewCityChoiceFits() = runComposeUiTest {
     val chooser =
       NewCityChooser(
-        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }),
+        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }, { SEED }),
         0,
         true,
       ) {}

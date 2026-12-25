@@ -10,7 +10,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.persistence.AtomicFile;
-import micropolisj.presentation.client.prompt.ScenarioChooser;
 import micropolisj.presentation.client.prompt.UserPrompts;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
 import org.slf4j.Logger;
@@ -46,7 +45,7 @@ public final class CityFiles {
       CityMemories memories,
       Autosave autosave,
       Supplier<City> cities,
-      ScenarioChooser scenarioChooser,
+      ScenarioStarts starts,
       ScenarioAnnouncer announcer) {
     this.game = game;
     this.prompts = prompts;
@@ -72,7 +71,8 @@ public final class CityFiles {
               started(city, CityOrigin.ofName(scenario.getTitle()));
               announcer.announce(scenario);
             },
-            scenarioChooser);
+            starts.chooser(),
+            starts.numbers());
   }
 
   /** Makes the game show a city that has nothing to lose yet. */

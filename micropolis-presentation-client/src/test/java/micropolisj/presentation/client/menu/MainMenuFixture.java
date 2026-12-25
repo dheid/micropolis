@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
@@ -76,7 +75,7 @@ final class MainMenuFixture {
             new CityMemories(recent, TimelineFixtures.store(host)),
             autosave,
             () -> new City(new Random(2)),
-            () -> completedStage(Optional.empty()),
+            NoScenarios.starts(),
             new ScenarioAnnouncer(() -> true, message -> {}));
     menu =
         new MainMenu(

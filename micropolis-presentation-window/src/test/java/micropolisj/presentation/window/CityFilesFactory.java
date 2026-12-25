@@ -11,6 +11,7 @@ import micropolisj.presentation.client.persistence.CityFileNames;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityMemories;
+import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.UserPrompts;
@@ -41,9 +42,11 @@ final class CityFilesFactory {
         new CityMemories(
             new RecentCities(settings, () -> {}), new PlayedHistory(host::city, () -> true)),
         autosave,
-        () -> new City(new Random(2)),
-        // the scenario list is opened by its own tests, not through this fixture
-        () -> completedStage(Optional.empty()),
+        () ->
+            new City(
+                new Random(2)), // the scenario list is opened by its own tests and not through this
+        // fixture
+        new ScenarioStarts(() -> completedStage(Optional.empty()), () -> 1L),
         new ScenarioAnnouncer(() -> false, text -> {}));
   }
 }

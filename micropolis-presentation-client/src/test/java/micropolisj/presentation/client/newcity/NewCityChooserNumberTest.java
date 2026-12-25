@@ -13,7 +13,7 @@ class NewCityChooserNumberTest {
   private static NewCityChooser chooser() {
     GeneratedMaps maps =
         new GeneratedMaps(
-            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {});
+            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {}, () -> 1L);
     return new NewCityChooser(maps, GameLevel.MIN_LEVEL, /* showCancelOption= */ true, () -> {});
   }
 

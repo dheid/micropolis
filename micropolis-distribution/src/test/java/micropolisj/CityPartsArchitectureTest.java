@@ -56,6 +56,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.title.TitleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",
           "micropolisj.presentation.client.persistence.CityReader",
+          // begins the run of a founded city or a started scenario
+          "micropolisj.presentation.client.persistence.NewRuns",
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
           "micropolisj.presentation.painter.ComposeCityPainter",

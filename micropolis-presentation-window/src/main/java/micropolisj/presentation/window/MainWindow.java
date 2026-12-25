@@ -23,6 +23,7 @@ import static micropolisj.presentation.compose.rules.RulesDialogKt.showRulesDial
 import static micropolisj.presentation.compose.settings.SettingsDialogKt.showSettingsDialog;
 
 import java.awt.EventQueue;
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.InstantSource;
 import java.util.List;
@@ -113,6 +114,7 @@ import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityOrigin;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.photo.PhotoSaving;
 import micropolisj.presentation.client.power.BatterySaving;
@@ -464,7 +466,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             new CityMemories(recent, history),
             autosave,
             cities,
-            () -> ScenarioDialog.choose(dialogs, this::currentTheme, interfaceZoom),
+            new ScenarioStarts(
+                () -> ScenarioDialog.choose(dialogs, this::currentTheme, interfaceZoom),
+                new SecureRandom()::nextLong),
             new ScenarioAnnouncer(
                 () -> settings.getOptions().announceScenario(), messages::append));
     menuState =
