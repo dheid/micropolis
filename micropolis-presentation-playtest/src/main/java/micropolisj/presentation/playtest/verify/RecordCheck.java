@@ -16,6 +16,7 @@ import micropolisj.gameplay.replay.RunReplayer;
 import micropolisj.gameplay.replay.SavedRun;
 import micropolisj.gameplay.replay.SimulationVersion;
 import micropolisj.presentation.client.scenario.ShippedScenario;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import tools.jackson.core.JacksonException;
 
 /** Checks one submitted run. */
@@ -54,7 +55,7 @@ final class RecordCheck {
     try {
       submission = Submission.parse(json);
       saved = MoveCodec.decode(moves);
-    } catch (JacksonException e) {
+    } catch (JacksonException | IllegalArgumentException e) {
       return refused(RefusalReason.DAMAGED);
     } catch (CityFileFormatException e) {
       return refused(

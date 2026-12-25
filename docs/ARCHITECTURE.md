@@ -259,6 +259,7 @@ micropolisj
     │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
+    │   ├── score.online  the files of the online lists and their signature (ListSignature, ListKeys, the records of a list and of a run's status)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
     │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
@@ -287,8 +288,9 @@ micropolisj
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
-    │   ├── verify        `VerifyRuns`, the check of submitted runs (docs/HIGHSCORES.md), which shares only the
-    │   │                 protocol's JSON mapper with the session
+    │   ├── verify        the checker of the online highscores (docs/HIGHSCORES.md): `SplitRuns`, `VerifyRuns`, the
+    │   │                 check of submitted runs, and `BuildLists`, the signed lists; it shares only the protocol's
+    │   │                 JSON mapper with the session
     │   ├── picture       what the painter is asked to draw (`CityPainter`, `FilmStudio`), the only exported playtest package
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)

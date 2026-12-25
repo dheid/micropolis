@@ -189,11 +189,102 @@ because the checker knows only its own. Nothing of the submission is copied.
 | `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                         |
 | `OTHER_VERSION`   | Another simulation number than the checker's                                                                     |
 | `TIMEOUT`         | The replay took more than two minutes                                                                            |
+| `CLOSED`          | A map of the week that was sent more than seven days after its week; only `BuildLists` gives this                |
 
 With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
 to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
 verdict is never computed again. The exit code is 0 if every run has a verdict, 2 if runs are left and 1 if the
 arguments or the folder cannot be used or the program failed. The log names only ids and reasons.
+
+## The lists
+
+Two programs of the player JAR, in the package of `VerifyRuns`, turn what the server holds into the lists. Both open no
+connection; fetching and storing is the work of the courier ([#190](https://github.com/dheid/micropolis/issues/190)).
+
+```bash
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.SplitRuns <submissions>
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.VerifyRuns <submissions>
+MICROPOLIS_SCORE_KEY=<key file> java -cp micropolis.jar micropolisj.presentation.playtest.verify.BuildLists \
+  --submissions=<submissions> [--verdicts=<verdicts>] [--entries=<entries.json>] --out=<empty folder>
+```
+
+The folder of submissions holds what the courier fetched, under these names. Other files and symbolic links are left
+alone.
+
+- `<id>.submission.json`: a run as the server stores it. It has the fields `id`, `key` (SHA-256 of the deletion key),
+  `game`, `board`, `value`, `name` (`<adjective>-<noun>-<number>`), `platform`, `country` and `group` (both may be
+  missing), `day` (of the server, `yyyy-mm-dd`) and `moves` (Base64 with the URL alphabet).
+- `<id>.<SHA-256 of the secret>.removal.json`: a request for removal with `id` and `secret`.
+
+`SplitRuns` writes `<id>.json` and `<id>.moves` of each usable submission for `VerifyRuns`, which puts its verdicts into
+the same folder. `--verdicts` names another folder of them. Both programs read a submission with the same parser, so the
+board that is replayed is the board that is listed.
+
+The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the names in lower case with `_` written as
+`-`, for example `after-10-years/none/modern/medium`, `race-to-100-000/none/classic/hard`,
+`scenario/san-francisco/modern/easy` or `weekly/2026-w52/modern/medium` (`BoardPath` of the client).
+
+### What BuildLists does
+
+1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. A damaged
+   submission is refused as `DAMAGED`. A run with no or a damaged verdict waits. A submission with the id of an entry is
+   finished and changes neither the entry nor its status, because ids are public.
+2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
+   has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
+   finished by a request that does not fit, because the server would delete it.
+3. Orders each board by points from the highest, races from the shortest; equal values by the earlier day, and on one
+   day the run that came in first.
+
+The output folder gets:
+
+|          File          |                                                        Content                                                        |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `lists/...`            | Only the signed files that changed                                                                                    |
+| `remove.json`          | JSON array of the paths that the server has to delete                                                                 |
+| `done.json`            | JSON array of the ids whose submission or request is finished                                                         |
+| `entries.pending.json` | All entries, for the case that storing fails: it counts every file that was to change as unknown, so it is sent again |
+| `entries.json`         | All entries, statuses and the hashes of the files on the server, for the case that storing worked. It is written last |
+
+The courier first saves `entries.pending.json` as the file of all entries, then stores `lists/` and removes the paths of
+`remove.json`, then saves `entries.json`, then deletes the submissions, records and **verdicts** of the ids in
+`done.json`, and only then reports these ids to the server. The other way round an id would be free on the server while
+its old verdict is still there, and another run sent with this id would be listed with it. Only the courier keeps these
+files; a run without `--entries` starts with no entry, so a file that cannot be fetched must end the courier instead. The exit code of `BuildLists` is 0 if everything is
+written and 1 if the arguments, a folder, the key or the file of entries cannot be used; then nothing is written and the
+file stays as it is. `SplitRuns` ends with 0, also if it left out a damaged submission, and with 1 if the argument or
+the folder cannot be used.
+
+### The files on the server
+
+A board has its lists in `<board>/<span>/<group>/`:
+
+- **Span**: `all`, the quarter (`2027-q1`) and the week (`2027-w03`) of the day of submission. A map of the week has
+  only its own week.
+- **Group**: `everyone`, `platform-desktop` or `platform-android`, `country-de` and `group-<first 32 digits of the hash
+  of the code>`.
+- `summary.json`: `count`, `percentiles` (101 values, at 0 to 100 percent of the list from the best one, nearest rank)
+  and `pages` (first and last value of each).
+- `page-<n>.json`: 100 `entries` each with `rank`, `id`, `name`, `value`, `day`, `platform`, `country`, `version` and
+  `facts`.
+
+`status/<id>.json` says for 30 days whether a run is `LISTED` or `REFUSED`, then with `reason`. Every file holds its
+own `path` and `updated`, the time of the run that changed it, and unchanged files are not written again. A list has no
+largest size: it grows with the entries, and so does the number of spans.
+
+### Signature
+
+A file on the server is `{"content": "<JSON as text>", "signature": "<Base64>"}`. The signature is ECDSA P-256 with
+SHA-256 in DER form over the line `micropolis-scores-list`, a line feed and the content in UTF-8 (`ListSignature`,
+client package `score.online`). A reader takes the content only if one of its public keys fits and `path` is the one it
+asked for.
+
+`MICROPOLIS_SCORE_KEY` names a file with the private key in PEM form (PKCS #8, `BEGIN PRIVATE KEY`); it is never an
+argument and never logged. Make a pair with:
+
+```bash
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out scores-key.pem
+openssl pkey -in scores-key.pem -pubout -out scores-key.pub.pem
+```
 
 ## Data
 

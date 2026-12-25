@@ -53,6 +53,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.challenge;
   exports micropolisj.presentation.client.score.keeping;
   exports micropolisj.presentation.client.score.listing;
+  exports micropolisj.presentation.client.score.online;
   exports micropolisj.presentation.client.score.recording;
   exports micropolisj.presentation.client.score.sector;
   exports micropolisj.presentation.client.score.standing;
@@ -80,6 +81,10 @@ module micropolis.presentation.client {
 
   // Jackson reads and writes the file of the local highscores
   opens micropolisj.presentation.client.score to
+      tools.jackson.databind;
+
+  // Jackson reads and writes the files of the online lists
+  opens micropolisj.presentation.client.score.online to
       tools.jackson.databind;
 
   // Jackson reads the answer of GitHub into the records of the check

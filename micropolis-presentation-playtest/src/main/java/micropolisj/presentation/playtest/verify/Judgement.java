@@ -10,6 +10,7 @@ import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.score.RunFacts;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import micropolisj.presentation.client.score.weekly.WeeklyMap;
 import micropolisj.presentation.client.score.weekly.WeeklyRuns;
 import org.jspecify.annotations.Nullable;

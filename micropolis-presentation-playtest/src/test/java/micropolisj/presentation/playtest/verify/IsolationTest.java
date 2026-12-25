@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import org.junit.jupiter.api.Test;
 
 class IsolationTest {

@@ -11,6 +11,7 @@ import micropolisj.gameplay.replay.MoveCodec;
 import micropolisj.gameplay.replay.RunRecord;
 import micropolisj.gameplay.replay.SavedRun;
 import micropolisj.gameplay.replay.SimulationVersion;
+import micropolisj.presentation.client.score.online.RefusalReason;
 
 /** A folder of submitted runs as the checker is given it. */
 @RequiredArgsConstructor

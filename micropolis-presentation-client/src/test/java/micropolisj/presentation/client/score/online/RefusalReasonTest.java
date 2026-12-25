@@ -1,4 +1,4 @@
-package micropolisj.presentation.playtest.verify;
+package micropolisj.presentation.client.score.online;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
