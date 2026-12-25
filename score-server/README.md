@@ -769,4 +769,6 @@ folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip,
 `checker/test-cloud.sh` tests `setup-cloud.sh` and `copy-entries.sh` against a fake `gcloud`, `cloud.sh` against a fake
 of the APIs of Google, and `watch.gs` under Node with fakes (left out without Node, but not in CI). It needs no JAR, only
 PHP, curl, jq and gpg, and the scripts it tests see no other programs than those of one folder,
-so that no real `gcloud` can be reached. CI runs all three tests (`.github/workflows/score-server.yml`).
+so that no real `gcloud` can be reached. CI runs both
+tests of the checker only when it changes (`.github/workflows/score-checker.yml`), because the first one needs the game;
+`test.sh` above runs for every change of this folder (`.github/workflows/score-server.yml`) and needs no Java.

@@ -1,8 +1,9 @@
 name: Detect code changes
 description: >-
   Tells whether a change needs the build, so that pull requests and merges that change only
-  documentation, the website, the Python scripts (python.yml checks them) or the files of the agents
-  (.claude) skip the expensive steps but still report the required checks. Anything that is not
+  documentation, the website, the Python scripts (python.yml checks them), the score server
+  (score-server.yml and score-checker.yml) or the files of the agents (.claude) skip the expensive
+  steps but still report the required checks. Anything that is not
   clearly one of them counts as code, also when the lookup fails, and the nightly run always builds.
   On main the job needs the permission actions: read.
 
@@ -41,7 +42,8 @@ runs:
           fi
         }
         # The probes tools/*.java are code. The music and sound files are in the player JAR, so they are too.
-        no_code='^(docs/|website/|\.claude/|tools/tests/|\.github/(ISSUE_TEMPLATE/|CODEOWNERS$|workflows/(website|python)\.yml$)|LICENSE$|pyproject\.toml$|uv\.lock$)|\.(md|pyi?)$'
+        # Of score-server/ the build reads only the public keys (*.pem beside the README), which the client packs.
+        no_code='^(docs/|website/|\.claude/|tools/tests/|score-server/([^/]+/|[^/]*\.(php|sh)$|\.[^/]+$)|\.github/(ISSUE_TEMPLATE/|CODEOWNERS$|workflows/(website|python|score-server|score-checker)\.yml$)|LICENSE$|pyproject\.toml$|uv\.lock$)|\.(md|pyi?)$'
         code=true
         if files=$(changed_files) && [ -n "$files" ] && ! grep -qvE "$no_code" <<< "$files"; then
           code=false

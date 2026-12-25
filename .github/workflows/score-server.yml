@@ -1,9 +1,9 @@
 name: Score server
 
-# Tests the PHP scripts that take published highscores and the checker that replays them (score-server/README.md). Not
-# a required check, so a paths filter is fine; it runs only when one of the two changes. PHP, jq, openssl and docker are
-# part of the runner image; the tests pull images pinned by digest (score-server/tests/apache.sh to check .htaccess
-# against Apache, score-server/tests/deploy.sh for an FTP server, score-server/checker/Dockerfile).
+# Tests the PHP scripts that take published highscores (score-server/README.md) without building the game; the checker,
+# whose test needs the game, has a workflow of its own (score-checker.yml). Not a required check, so a paths filter is
+# fine. PHP, jq, openssl and docker are part of the runner image; the test pulls images pinned by digest
+# (score-server/tests/apache.sh to check .htaccess against Apache, score-server/tests/deploy.sh for an FTP server).
 # A push to main that changes a file of the server puts it on the web space after the test (score-server/README.md,
 # "Update by GitHub Actions"). The login is in the environment score-server, which only main may use; without it the
 # job says so and does nothing. The checker in the cloud is not updated, because GitHub has no access to its project.
@@ -23,7 +23,6 @@ on:
     paths:
       - 'score-server/**'
       - '.github/workflows/score-server.yml'
-      - 'micropolis-presentation-playtest/src/**/verify/**'
 
 permissions:
   contents: read
@@ -80,27 +79,3 @@ jobs:
       - name: Check the server from outside
         if: steps.upload.outputs.done == 'true'
         run: score-server/check-installation.sh https://micropolis-scores.daniel-heid.de
-
-  checker:
-    name: Score checker
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-java-gradle
-      - name: Check the scripts
-        run: shellcheck -a score-server/checker/*.sh score-server/checker/tests/fake-*.sh
-      # against fakes of gcloud and of the APIs: the runner's own gcloud is out of the reach of the scripts
-      - name: Test the jobs of the cloud
-        run: score-server/checker/test-cloud.sh
-      - name: Build the game and record a run
-        env:
-          RECORD_CHECKER_RUN: '1'
-        run: >-
-          ./gradlew :micropolis-distribution:shadowJar
-          :micropolis-presentation-playtest:test --tests '*CheckerRunRecorderTest' --rerun
-      - name: Run the test
-        run: score-server/checker/test.sh build/libs/micropolis-*.jar

@@ -144,6 +144,10 @@ Gradle task, because Gradle neither reads nor runs the scripts. Run `.claude/scr
 mypy and pytest through uv, [docs/PYTHON.md](docs/PYTHON.md)) and the script you changed; Markdown changed with it needs
 `spotlessApply`, as always. As soon as another file that the build reads changes too, the rules above apply to that file.
 
+**No Java build for the score server** (maintainer decision): a change of only `score-server/` needs no Gradle task either; run
+`score-server/test.sh`, and the [test of the checker](score-server/README.md#test-of-the-checker) for `score-server/checker/`. The exception are
+the public keys (`score-server/*.pem`), because the client packs them. CI and the push hooks decide the same way.
+
 **Few Gradle calls**, because each one costs its start again (several seconds, about half a minute with a cold daemon):
 give all tasks to one call (`./gradlew :micropolis-gameplay:build :micropolis-presentation-client:build`; Gradle runs
 them in parallel) and never run `spotlessApply` before a build, which formats by itself.
@@ -789,9 +793,9 @@ milestones.
 7. **Check everything the change affects before every commit** (section 3, "Choosing the checks"), merge commits
    and small fixes included, because `test --tests` skips the coverage gates, PMD and SpotBugs, so CI turns red. A commit that changes only Markdown files (`*.md`, `docs/`) or `.claude/` needs only `./gradlew spotlessApply`
    (maintainer decision), because no other check reads them; CI skips the build for such changes too. A commit that changes only
-   Python scripts needs only the Python checks (section 3, "No Java build for Python work"). A merge
+   Python scripts needs only the Python checks, and one that changes only the score server only its tests (section 3, "No Java build …"). A merge
    of `main` into a branch needs no checks either if the branch itself changes only files the Gradle build does not
-   read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts), because the code of the merged tree is then exactly that of `main`, which CI
+   read (Markdown, `docs/`, `.claude/`, `.github/`, Python scripts, `score-server/` without its `*.pem`), because the code of the merged tree is then exactly that of `main`, which CI
    already verified (maintainer decision); once the branch changes code, the combination is new and needs the checks
    of everything the branch and the merge touch.
 8. **Commit** with a [Conventional Commits](https://www.conventionalcommits.org) subject in
