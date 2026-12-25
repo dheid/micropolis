@@ -238,6 +238,7 @@ micropolisj
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
     │   ├── forecast      ToolForecast: what a tool would change, from pairs of copies of the city with and without it, run side by side on an injected Executor (ForecastOutcome, Difference); PreviewMode: takes the finished stroke of a building from the ToolController (`StrokePreview`), forecasts it and builds it on demand (PreviewState, PreviewedTools: which tools); ForecastRows: the rows of its card; OneCard: the card of a query and that of a forecast close each other
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
+    │   ├── bestcity      the row of the evaluation that compares the city with the best one (BestCityRow, Lead)
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
     │   ├── goal          GoalBoard: the goals of free play as texts, the chosen ones with their progress for the side panel (GoalRow) and all of them for the dialog (GoalChoice)
@@ -254,6 +255,7 @@ micropolisj
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
     │   ├── score         the highscores without network: what compares with what (ScoreBoard of a ScoreCategory), the results of the player (ScoreEntry, LocalScores), their file (ScoreFile, `scores.json`) and bytes as typed text with a check character (CheckedBase32)
     │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) and keeps the one list of the game and its file (KeptScores)
+    │   ├── score.sector  holds the run being played against the best ones (BestCityWatch): the row of the evaluation and the line about five years that beat them
     │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)

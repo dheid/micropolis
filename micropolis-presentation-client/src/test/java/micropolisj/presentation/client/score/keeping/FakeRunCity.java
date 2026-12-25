@@ -73,7 +73,8 @@ final class FakeRunCity implements CityEventSource {
             () -> "Springfield",
             state ->
                 new RunFacts(
-                    null, null, null, null, null, null, null, null, null, state.aids(), null)));
+                    null, null, null, null, null, null, null, null, null, state.aids(), null),
+            () -> GameMode.MODERN));
     return this;
   }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
+import micropolisj.presentation.client.bestcity.BestCityRow
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.MeasuredCity
 import micropolisj.presentation.client.goal.GoalBoard
@@ -47,6 +48,9 @@ public class SidePanel(
 ) : Appearance {
   /** How the card of a running scenario is shown, which outlives the cities. */
   public val scenarioCard: ScenarioCardDisplay = ScenarioCardDisplay()
+
+  /** The row that compares the city with the best one, which outlives the cities. */
+  public val bestCity: BestCityRow = BestCityRow()
 
   private val state = views.sidePanel
   private val shower = PlaceShower(views.miniMap)
@@ -103,7 +107,7 @@ public class SidePanel(
   ) {
     val section = measures.of(city)
     val choice = ShownMeasures(section) { measures.choose(section, currentTheme, currentZoom) }
-    shown = ShownCity(model, events, chronicle, goals, scenario, choice)
+    shown = ShownCity(model, events, chronicle, goals, scenario, choice, bestCity)
   }
 
   /** Unfolds the evaluation, if it is folded. */
@@ -129,4 +133,5 @@ internal class ShownCity(
   val goals: GoalBoard? = null,
   val scenario: ScenarioCardBoard? = null,
   val measures: ShownMeasures? = null,
+  val bestCity: BestCityRow? = null,
 )

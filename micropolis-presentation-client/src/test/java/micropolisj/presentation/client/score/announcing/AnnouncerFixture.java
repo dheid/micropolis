@@ -76,7 +76,8 @@ final class AnnouncerFixture {
         () -> points,
         () -> Optional.ofNullable(scenario),
         () -> "Springfield",
-        state -> new RunFacts(null, null, null, null, null, null, null, null, null, null, null));
+        state -> new RunFacts(null, null, null, null, null, null, null, null, null, null, null),
+        () -> GameMode.MODERN);
   }
 
   /** The open notice. */

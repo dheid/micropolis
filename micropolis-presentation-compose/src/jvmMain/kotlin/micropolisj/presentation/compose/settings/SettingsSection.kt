@@ -143,6 +143,9 @@ private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) ->
     change { setDifficulty(it) }
   }
   SwitchRow("settings.undo", options.undo()) { change { setUndo(it) } }
+  SwitchRow("settings.compare_best_city", options.compareWithBestCity()) {
+    change { setCompareWithBestCity(it) }
+  }
   SwitchRow("settings.autosave", options.autosave()) { change { setAutosave(it) } }
   SwitchRow("settings.resume_last_city", options.resumeLastCity()) {
     change { setResumeLastCity(it) }

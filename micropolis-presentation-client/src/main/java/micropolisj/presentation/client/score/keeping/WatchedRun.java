@@ -12,6 +12,7 @@ import micropolisj.gameplay.run.CityRun;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.run.RunYear;
 import micropolisj.gameplay.scenario.Scenario;
+import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.gameplay.statistics.Chronicle;
 import micropolisj.gameplay.view.CityEventSource;
@@ -27,6 +28,7 @@ import micropolisj.presentation.client.score.RunFacts;
  * @param scenario the scenario being played, empty for an ordinary city
  * @param cityName the name of the city
  * @param facts what the city is like, for the run as it stands
+ * @param mode the mode the city is played in now
  */
 public record WatchedRun(
     CityEventSource events,
@@ -35,7 +37,8 @@ public record WatchedRun(
     LongSupplier points,
     Supplier<Optional<Scenario>> scenario,
     Supplier<String> cityName,
-    Function<RunState, RunFacts> facts) {
+    Function<RunState, RunFacts> facts,
+    Supplier<GameMode> mode) {
 
   /** The parts of a city. */
   public static WatchedRun ofParts(
@@ -54,6 +57,7 @@ public record WatchedRun(
         () -> new RunYear(evaluation.getCityPop(), evaluation.getCityScore()).points(),
         evaluation.getScenario()::getScenario,
         cityName,
-        new CityStory(evaluation, chronicle, budget, settings)::factsOf);
+        new CityStory(evaluation, chronicle, budget, settings)::factsOf,
+        () -> settings.getOptions().mode());
   }
 }

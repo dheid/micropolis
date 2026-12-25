@@ -206,6 +206,12 @@ your best city before, and the next mark; its button opens the list at this boar
 the messages, the only sign while notices are switched off or for a result that is no record. A lost scenario is not
 entered; the window that asks for the next city says what you reached.
 
+In the modern mode the evaluation compares the city you play with your best one: how many points you are ahead or behind
+at the same age. The best one is the city that reached the most points; once your city is older than that one ever got,
+the comparison disappears. At the end of every five years a line in the messages says when the points gained in them beat those of
+your other cities. Both count cities with the same start, mode, difficulty and use of aids, and **Compare With My Best
+City** in the settings switches them off.
+
 **Map of the Week** in the start window shows the same new map to everybody for one week, with a fixed difficulty and in
 the modern mode; your points after ten years enter the list of that week, and the window shows your best result on it
 without aids. It needs no network, because the map follows from the date.

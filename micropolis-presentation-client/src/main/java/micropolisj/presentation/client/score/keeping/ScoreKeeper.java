@@ -60,10 +60,18 @@ public final class ScoreKeeper implements CityListener {
   /** Hears of each result that entered the list. */
   private final Consumer<EnteredResult> listener;
 
+  /** Hears of each city that is followed, after the keeper, so that it sees what was entered. */
+  private final Consumer<WatchedRun> alsoFollows;
+
   private @Nullable WatchedRun watched;
 
   /** The run as it was when the keeper last looked. */
   private @Nullable RunState seen;
+
+  /** A keeper that alone watches the cities. */
+  public ScoreKeeper(ScoreList scores, Clock clock, Consumer<EnteredResult> listener) {
+    this(scores, clock, listener, city -> {});
+  }
 
   /** Watches this city instead of the one before. */
   public void follow(WatchedRun city) {
@@ -73,6 +81,7 @@ public final class ScoreKeeper implements CityListener {
     watched = city;
     seen = city.run().get().orElse(null);
     city.events().subscribe(this);
+    alsoFollows.accept(city);
   }
 
   @Override

@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -18,6 +19,7 @@ import java.util.function.Supplier
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.bestcity.Lead
 import micropolisj.presentation.client.evaluation.ChosenMeasures
 import micropolisj.presentation.client.evaluation.CityMeasure
 import micropolisj.presentation.client.evaluation.EvaluationModel
@@ -89,6 +91,16 @@ class SidePanelMeasuresTest {
     onNodeWithText("Choose What Matters to You…").performClick()
 
     assertThat(host.dialogs()).hasSize(1)
+  }
+
+  @Test
+  fun showsTheComparisonWithTheBestCityInTheEvaluation() = runComposeUiTest {
+    give(city)
+    show()
+
+    runOnIdle { panel.bestCity.show(Optional.of(Lead(5))) }
+
+    onNodeWithContentDescription("Compared with your best city: 5 points ahead").assertExists()
   }
 
   @Test

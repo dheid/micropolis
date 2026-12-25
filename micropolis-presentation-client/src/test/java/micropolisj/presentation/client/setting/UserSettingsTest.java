@@ -44,6 +44,7 @@ class UserSettingsTest {
           /* updateCheck= */ true,
           /* cityClassProgress= */ true,
           /* miniMapVehicles= */ true,
+          /* compareWithBestCity= */ true,
           GameMode.MODERN,
           /* switchedOff= */ Set.of(DisplaySwitch.MESSAGES),
           EffectQuality.CUSTOM,

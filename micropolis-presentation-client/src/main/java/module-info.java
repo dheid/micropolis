@@ -12,6 +12,7 @@ module micropolis.presentation.client {
 
   exports micropolisj.presentation.client.ambience;
   exports micropolisj.presentation.client.audio;
+  exports micropolisj.presentation.client.bestcity;
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.chalk;
   exports micropolisj.presentation.client.chronicle;
@@ -52,6 +53,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.keeping;
   exports micropolisj.presentation.client.score.listing;
   exports micropolisj.presentation.client.score.recording;
+  exports micropolisj.presentation.client.score.sector;
   exports micropolisj.presentation.client.score.standing;
   exports micropolisj.presentation.client.score.weekly;
   exports micropolisj.presentation.client.secret;

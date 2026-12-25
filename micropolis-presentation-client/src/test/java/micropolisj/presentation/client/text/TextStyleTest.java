@@ -76,6 +76,12 @@ class TextStyleTest {
           "highscore.share",
           "highscore.this_city",
           "highscore.row_this_city",
+          // the sentence of the comparison with the best city, and the message about five years
+          "highscore.lead.label",
+          "highscore.lead.ahead",
+          "highscore.lead.behind",
+          "highscore.lead.level",
+          "highscore.sector_record",
           // the own best below the map of the week in the "new city" window
           "welcome.weekly_best",
           // the lines of the card of a scenario below its goal, and the parts of the time left

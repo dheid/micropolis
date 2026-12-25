@@ -138,6 +138,7 @@ import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.KeptMoves;
 import micropolisj.presentation.client.score.recording.MoveRecorder;
+import micropolisj.presentation.client.score.sector.BestCityWatch;
 import micropolisj.presentation.client.score.weekly.WeeklyOffers;
 import micropolisj.presentation.client.secret.SecretFinder;
 import micropolisj.presentation.client.secret.Secrets;
@@ -318,7 +319,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             messages,
             notificationBoard,
             windowViews.getMiniMap(),
-            sidePanel.getScenarioCard());
+            sidePanel.getScenarioCard(),
+            sidePanel.getBestCity());
     CityViews.showBeside(sidePanel, windowViews.getMiniMap(), first);
     results =
         new ResultAnnouncer(
@@ -348,7 +350,14 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 map.getState(),
                 backgroundThread(),
                 EventQueue::invokeLater),
-            new ScoreKeeper(scores, Clock.system(ZoneId.systemDefault()), results));
+            new ScoreKeeper(
+                scores,
+                Clock.system(ZoneId.systemDefault()),
+                results,
+                new BestCityWatch(
+                    task -> scores.whenRead(task, EventQueue::invokeLater),
+                    messages,
+                    sidePanel.getBestCity())));
     language =
         new ShownLanguage(
             application::showLanguage,

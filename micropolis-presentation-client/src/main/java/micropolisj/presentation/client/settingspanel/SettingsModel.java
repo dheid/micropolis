@@ -89,6 +89,10 @@ public final class SettingsModel {
     options = options.withMiniMapVehicles(on);
   }
 
+  public void setCompareWithBestCity(boolean on) {
+    options = options.withCompareWithBestCity(on);
+  }
+
   public void setToolSounds(boolean on) {
     options = options.withToolSounds(on);
   }

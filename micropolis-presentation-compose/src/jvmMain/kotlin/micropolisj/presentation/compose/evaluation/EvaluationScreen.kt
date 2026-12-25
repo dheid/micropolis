@@ -23,6 +23,7 @@ import micropolisj.gameplay.CityListener
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.event.Sound
 import micropolisj.gameplay.view.CityEventSource
+import micropolisj.presentation.client.bestcity.BestCityRow
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.ProblemRow
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -47,6 +48,7 @@ internal fun EvaluationScreen(
   model: EvaluationModel,
   events: CityEventSource,
   measures: ShownMeasures? = null,
+  bestCity: BestCityRow? = null,
 ) {
   val reading by rememberReading(model, events)
   Column(
@@ -54,6 +56,7 @@ internal fun EvaluationScreen(
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
   ) {
     measures?.let { YourMeasures(it) }
+    bestCity?.let { BestCityLine(it) }
     Heading(guiText("public-opinion"))
     Text(guiText("public-opinion-1"))
     OpinionBar(reading.yesShare, reading.hasOpinion)
