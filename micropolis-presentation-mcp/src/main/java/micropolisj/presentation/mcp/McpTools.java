@@ -150,7 +150,7 @@ public final class McpTools {
 
   private static CallToolResult result(PlaytestBridge bridge, String commandJson) {
     JsonNode answer = JSON.readTree(bridge.send(commandJson));
-    JsonNode problem = answer.path("problem");
+    JsonNode problem = answer.path("error");
     JsonNode resultNode = answer.path("result");
     return CallToolResult.builder()
         .content(List.of(TextContent.builder(summary(problem, resultNode)).build()))

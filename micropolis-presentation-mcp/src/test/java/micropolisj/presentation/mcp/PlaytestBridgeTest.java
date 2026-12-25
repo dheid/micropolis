@@ -16,7 +16,7 @@ class PlaytestBridgeTest {
   void newCityReturnsAnAnswer() {
     try (PlaytestBridge bridge = new PlaytestBridge()) {
       JsonNode answer = JSON.readTree(bridge.send("{\"command\":\"new\",\"seed\":42}"));
-      assertThat(answer.path("problem").isMissingNode()).isTrue();
+      assertThat(answer.path("error").isMissingNode()).isTrue();
     }
   }
 
@@ -37,7 +37,7 @@ class PlaytestBridgeTest {
     try {
       bridge.close();
       JsonNode answer = JSON.readTree(bridge.send("{\"command\":\"new\",\"seed\":7}"));
-      assertThat(answer.path("problem").isMissingNode()).isTrue();
+      assertThat(answer.path("error").isMissingNode()).isTrue();
     } finally {
       bridge.close();
     }

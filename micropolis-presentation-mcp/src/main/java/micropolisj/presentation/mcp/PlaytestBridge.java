@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,8 @@ import org.jspecify.annotations.Nullable;
 public final class PlaytestBridge implements AutoCloseable {
 
   private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
-  private static final int MAX_STEPS = 1_000_000;
-  private static final int MAX_COMMANDS = 10_000;
+  private static final int MAX_STEPS = 10_000_000;
+  private static final int MAX_COMMANDS = 100_000;
 
   private final Duration timeout;
   private final ReentrantLock lock = new ReentrantLock();
@@ -121,8 +122,21 @@ public final class PlaytestBridge implements AutoCloseable {
   }
 
   private void destroy() {
+    if (channel != null) {
+      channel.stdin().close();
+      try {
+        channel.stdout().close();
+      } catch (IOException ignored) {
+        // the process is being destroyed anyway
+      }
+    }
     if (process != null) {
-      process.destroy();
+      process.destroyForcibly();
+      try {
+        process.waitFor(1, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
       process = null;
     }
     channel = null;

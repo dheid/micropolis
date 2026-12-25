@@ -12,11 +12,13 @@ public final class McpServer {
   public static void main(String[] args) {
     StdioServerTransportProvider transportProvider =
         new StdioServerTransportProvider(McpJsonDefaults.getMapper());
+    PlaytestBridge bridge = new PlaytestBridge();
+    Runtime.getRuntime().addShutdownHook(new Thread(bridge::close));
     // build() starts the stdio session; its non-daemon threads keep the JVM alive
     io.modelcontextprotocol.server.McpServer.sync(transportProvider)
         .serverInfo("micropolis", "1.0.0")
         .capabilities(ServerCapabilities.builder().tools(true).build())
-        .tools(McpTools.specifications(new PlaytestBridge()))
+        .tools(McpTools.specifications(bridge))
         .build();
   }
 }

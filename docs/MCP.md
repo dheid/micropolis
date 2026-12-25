@@ -24,7 +24,7 @@ process is restarted transparently on the next tool call.
   "mcpServers": {
     "micropolis": {
       "command": "java",
-      "args": ["-cp", "/path/to/micropolis-*.jar", "micropolisj.presentation.mcp.McpServer"]
+      "args": ["-cp", "/path/to/micropolis-3.11.0.jar", "micropolisj.presentation.mcp.McpServer"]
     }
   }
 }
@@ -48,7 +48,7 @@ process is restarted transparently on the next tool call.
 | `load_city`    | `load`           | Load a city from a file                                                                    |
 
 Every tool returns the `Playtest` answer verbatim as structured JSON plus a short text summary, so
-rejections (`problem`) and findings are visible, not just success.
+rejections (`error`) and findings are visible, not just success.
 
 ## Limits
 
