@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.12.0](https://github.com/dheid/micropolis/compare/v3.11.0...v3.12.0) (2026-12-25)
+
+
+### Features
+
+* add local highscores, a map of the week and challenge codes ([#1621](https://github.com/dheid/micropolis/issues/1621)) ([6dc411e](https://github.com/dheid/micropolis/commit/6dc411e55576720a0f379c48e6818097bf663248))
+* add musical signals for milestones and scenarios ([#1619](https://github.com/dheid/micropolis/issues/1619)) ([c600da6](https://github.com/dheid/micropolis/commit/c600da66244f23a1884b579c416887560618a46f))
+* add online highscore lists ([#1622](https://github.com/dheid/micropolis/issues/1622)) ([6f8fd5b](https://github.com/dheid/micropolis/commit/6f8fd5b9f6d02a114514a772e611152316548049))
+* add optional goals for free play in the modern mode ([#1616](https://github.com/dheid/micropolis/issues/1616)) ([ca8b4ef](https://github.com/dheid/micropolis/commit/ca8b4efe0708b310e8c33a2cb5b0bf43546cf3fd))
+* add wind, districts, forecasts and weak points to the modern mode ([#1620](https://github.com/dheid/micropolis/issues/1620)) ([692bfcf](https://github.com/dheid/micropolis/commit/692bfcf6bf0f61a4ab400223ecd92da52e7c6f87))
+* make the highscore dialogs compact ([#1628](https://github.com/dheid/micropolis/issues/1628)) ([123a453](https://github.com/dheid/micropolis/commit/123a453a0ce1d92849f899d5b145a1ac3a428c4a))
+* reward new city classes with decorative landmarks ([#1618](https://github.com/dheid/micropolis/issues/1618)) ([c4fc09e](https://github.com/dheid/micropolis/commit/c4fc09efdb182220822d8e7fb97fc7320b94269d))
+
+
+### Bug Fixes
+
+* close the findings of the highscore security review ([#1626](https://github.com/dheid/micropolis/issues/1626)) ([5f5d4a1](https://github.com/dheid/micropolis/commit/5f5d4a16d26a868a08f3461d3ac8718e86fd64c9))
+* let a new image of the score checker reach the courier ([#1627](https://github.com/dheid/micropolis/issues/1627)) ([ea745c2](https://github.com/dheid/micropolis/commit/ea745c214c4c5947d691dae584b3fc0584426f26))
+
 ## [3.11.0](https://github.com/dheid/micropolis/compare/v3.10.0...v3.11.0) (2026-12-24)
 
 
