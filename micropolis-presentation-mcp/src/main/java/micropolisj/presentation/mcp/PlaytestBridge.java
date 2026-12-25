@@ -6,6 +6,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
@@ -128,10 +129,8 @@ public final class PlaytestBridge implements AutoCloseable {
   }
 
   private static String javaExecutable() {
-    String javaHome = System.getProperty("java.home");
-    return javaHome
-        + (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")
-            ? "\\bin\\java.exe"
-            : "/bin/java");
+    boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+    return Path.of(System.getProperty("java.home"), "bin", windows ? "java.exe" : "java")
+        .toString();
   }
 }

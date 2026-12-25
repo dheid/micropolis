@@ -25,6 +25,9 @@ public final class McpTools {
   private static final String FILE = "file";
   private static final String TOOL_NAME = "tool";
   private static final String TYPE = "type";
+  private static final String INTEGER = "integer";
+  private static final String STRING = "string";
+  private static final String BOOLEAN = "boolean";
   private static final String STEPS = "steps";
 
   private McpTools() {}
@@ -36,13 +39,13 @@ public final class McpTools {
             bridge,
             "new_city",
             "Found a new city with the given seed.",
-            schema(Map.of(SEED, integer(), "difficulty", string()), SEED),
+            schema(Map.of(SEED, schemaType(INTEGER), "difficulty", schemaType(STRING)), SEED),
             request -> command(request, "new", SEED, "difficulty")),
         tool(
             bridge,
             "terrain_city",
             "Found a city on a terrain sketch file with the given seed.",
-            schema(Map.of(SEED, integer(), FILE, string()), SEED, FILE),
+            schema(Map.of(SEED, schemaType(INTEGER), FILE, schemaType(STRING)), SEED, FILE),
             request -> command(request, "terrain", SEED, FILE)),
         tool(
             bridge,
@@ -51,8 +54,16 @@ public final class McpTools {
                 + "Give toX/toY for a drag.",
             schema(
                 Map.of(
-                    TOOL_NAME, string(), "x", integer(), "y", integer(), "toX", integer(), "toY",
-                    integer()),
+                    TOOL_NAME,
+                    schemaType(STRING),
+                    "x",
+                    schemaType(INTEGER),
+                    "y",
+                    schemaType(INTEGER),
+                    "toX",
+                    schemaType(INTEGER),
+                    "toY",
+                    schemaType(INTEGER)),
                 TOOL_NAME,
                 "x",
                 "y"),
@@ -61,7 +72,7 @@ public final class McpTools {
             bridge,
             "step",
             "Advance the simulation by the given number of steps (16 steps = one week, 768 = one year).",
-            schema(Map.of(STEPS, integer()), STEPS),
+            schema(Map.of(STEPS, schemaType(INTEGER)), STEPS),
             McpTools::stepCommand),
         tool(
             bridge,
@@ -73,43 +84,55 @@ public final class McpTools {
             bridge,
             "set_funds",
             "Set the funds of a terrain city.",
-            schema(Map.of("amount", integer()), "amount"),
+            schema(Map.of("amount", schemaType(INTEGER)), "amount"),
             request -> command(request, "funds", "amount")),
         tool(
             bridge,
             "set_tax",
             "Set the tax percent.",
-            schema(Map.of("percent", integer()), "percent"),
+            schema(Map.of("percent", schemaType(INTEGER)), "percent"),
             request -> command(request, "tax", "percent")),
         tool(
             bridge,
             "set_option",
             "Enable or disable a city option such as MODERN_MODE.",
-            schema(Map.of("option", string(), "enabled", bool()), "option", "enabled"),
+            schema(
+                Map.of("option", schemaType(STRING), "enabled", schemaType(BOOLEAN)),
+                "option",
+                "enabled"),
             request -> command(request, "set", "option", "enabled")),
         tool(
             bridge,
             "query",
             "Read one tile of the map.",
-            schema(Map.of("x", integer(), "y", integer()), "x", "y"),
+            schema(Map.of("x", schemaType(INTEGER), "y", schemaType(INTEGER)), "x", "y"),
             request -> command(request, "query", "x", "y")),
         tool(
             bridge,
             "map_summary",
             "Read the whole map, or a section when x, y, width and height are given.",
-            schema(Map.of("x", integer(), "y", integer(), "width", integer(), "height", integer())),
+            schema(
+                Map.of(
+                    "x",
+                    schemaType(INTEGER),
+                    "y",
+                    schemaType(INTEGER),
+                    "width",
+                    schemaType(INTEGER),
+                    "height",
+                    schemaType(INTEGER))),
             request -> command(request, "map", "x", "y", "width", "height")),
         tool(
             bridge,
             "save_city",
             "Save the city to a file.",
-            schema(Map.of(FILE, string()), FILE),
+            schema(Map.of(FILE, schemaType(STRING)), FILE),
             request -> command(request, "save", FILE)),
         tool(
             bridge,
             "load_city",
             "Load a city from a file with the given seed.",
-            schema(Map.of(SEED, integer(), FILE, string()), SEED, FILE),
+            schema(Map.of(SEED, schemaType(INTEGER), FILE, schemaType(STRING)), SEED, FILE),
             request -> command(request, "load", SEED, FILE)));
   }
 
@@ -150,12 +173,11 @@ public final class McpTools {
           resultNode.path("population").asInt());
     }
     String text = resultNode.toString();
-    return text.length() > SUMMARY_LIMIT ? text.substring(0, SUMMARY_LIMIT) : text;
+    return text.substring(0, Math.min(text.length(), SUMMARY_LIMIT));
   }
 
   private static String command(CallToolRequest request, String name, String... members) {
-    ObjectNode node = JSON.createObjectNode();
-    node.put("command", name);
+    ObjectNode node = baseNode(name);
     Map<String, Object> arguments = request.arguments();
     for (String member : members) {
       Object value = arguments.get(member);
@@ -172,8 +194,7 @@ public final class McpTools {
 
   // a step without "stops":[] ends early on the first warning
   private static String stepCommand(CallToolRequest request) {
-    ObjectNode node = JSON.createObjectNode();
-    node.put("command", "step");
+    ObjectNode node = baseNode("step");
     Number steps = (Number) checkNotNull(request.arguments().get(STEPS));
     node.put(STEPS, steps.intValue());
     node.set("stops", JSON.createArrayNode());
@@ -191,15 +212,13 @@ public final class McpTools {
     return schema;
   }
 
-  private static Map<String, Object> integer() {
-    return Map.of(TYPE, "integer");
+  private static Map<String, Object> schemaType(String typeName) {
+    return Map.of(TYPE, typeName);
   }
 
-  private static Map<String, Object> string() {
-    return Map.of(TYPE, "string");
-  }
-
-  private static Map<String, Object> bool() {
-    return Map.of(TYPE, "boolean");
+  private static ObjectNode baseNode(String name) {
+    ObjectNode node = JSON.createObjectNode();
+    node.put("command", name);
+    return node;
   }
 }
