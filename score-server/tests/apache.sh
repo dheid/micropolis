@@ -39,13 +39,17 @@ test_apache() { # fails with the number of failed checks
 PHP
   printf 'auto_prepend_file=/var/www/started.php\npost_max_size=8M\n' >"$stage/test.ini"
 
-  docker create --name "$apache_name" -p 127.0.0.1::80 "$apache_image" sh -c \
+  prepare_sites
+
+  docker create --name "$apache_name" -p 127.0.0.1::80 -p 127.0.0.1::443 -p 127.0.0.1::8443 "$apache_image" sh -c \
     'cp /var/www/test.ini /usr/local/etc/php/conf.d/ && chown -R www-data: /var/www &&
-      a2enmod rewrite headers >/dev/null && exec apache2-foreground' >/dev/null
+      a2enmod rewrite headers ssl >/dev/null && cp /var/www/sites.conf /etc/apache2/sites-enabled/zz-sites.conf &&
+      exec apache2-foreground' >/dev/null
   # through a pipe, as docker may see other folders than this shell
   tar -C "$stage" -cf - . | docker cp - "$apache_name:/var/www"
   docker start "$apache_name" >/dev/null
-  base="http://$(docker port "$apache_name" 80/tcp | head -n 1)"
+  address() { docker port "$apache_name" "$1/tcp" | head -n 1; }
+  base="http://$(address 80)"
   curl -s -o /dev/null --retry 30 --retry-all-errors --retry-delay 1 "$base/lists/a/summary.json"
 
   of() { curl -s -o "$work/apache.answer" -w '%{http_code}' --path-as-is "$@"; }
@@ -90,6 +94,7 @@ PHP
     "$(grep -iE '^(cache-control|x-content-type-options):' "$work/headers" | tr -d '\r' | sort | xargs)"
   check 'and its header alone' 200 "$(of -I "$base/lists/a/summary.json")"
   check 'starts no script for a list' '' "$(started)"
+  check 'asks no browser to remember HTTPS when it came without' '' "$(grep -i '^strict' "$work/headers" || true)"
 
   check 'Apache passes a run on' 204 "$(of -H 'X-Micropolis-Score: 1' -d "$(body)" "$base/submit.php")"
   check 'and a removal' 204 "$(of -H 'X-Micropolis-Score: 1' -d "id=$id&secret=$secret" "$base/delete.php")"
@@ -103,6 +108,7 @@ PHP
     --data-binary "@$work/apache.change" "$base/store.php")"
   check 'runs these scripts' '/submit.php /delete.php /work.php /store.php' "$(started)"
 
+  check_sites "$(address 80)" "$(address 443)" "$(address 8443)"
   if [ "${SCORE_LOAD:-}" = 1 ]; then load_test "$base"; fi
   stop_apache
   return "$failures"

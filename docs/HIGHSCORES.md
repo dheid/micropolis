@@ -515,14 +515,16 @@ Before the server opens:
 - Check that the contracts with the host and with Google cover processing of personal data, name both on the [privacy
   page](https://micropolis.daniel-heid.de/privacy/) and bring it up to date
   ([#1600](https://github.com/dheid/micropolis/issues/1600)).
-- Install the server and run the check from outside ([#1603](https://github.com/dheid/micropolis/issues/1603)). No DNS
-  entry, mailbox or other site is touched, and there is no automatic upload, because a login in GitHub would open the
-  whole web space.
+- [Install the server](../score-server/README.md#install-it) from the ZIP of `package.sh` and run the [check from
+  outside](../score-server/README.md#check-it-from-outside) until it is green
+  ([#1603](https://github.com/dheid/micropolis/issues/1603)). No DNS entry, mailbox or other site is touched, and there
+  is no automatic upload, because a login in GitHub would open the whole web space.
 - Open it only after the security review ([#1605](https://github.com/dheid/micropolis/issues/1605)).
 
 From then on, honestly counted:
 
 - look at the e-mail that says that the checker failed or did not run;
+- upload a new version of the server after a change of its files, and check it from outside;
 - answer players who lost their deletion key;
 - rebuild the container of the checker with current base images every few months, and renew what the daily check reports
   as expiring;

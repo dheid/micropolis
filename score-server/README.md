@@ -5,8 +5,8 @@ checker fetches them ([#1593](https://github.com/dheid/micropolis/issues/1593)).
 what protects it is in [docs/HIGHSCORES.md](../docs/HIGHSCORES.md). It is PHP without libraries for ordinary web space
 and shares no file with the [report server](../report-server/README.md), so that a change of one cannot open the other.
 
-**It is not installed anywhere yet.** The installation ([#1603](https://github.com/dheid/micropolis/issues/1603)) is
-still to come, and with it the [checks from outside](#to-check-after-the-installation).
+**It is not installed anywhere yet.** [Install it](#install-it) says how, and a script
+[checks it from outside](#check-it-from-outside).
 
 ## What it needs
 
@@ -15,6 +15,119 @@ the [public keys](#keys) lie beside it. `post_max_size` must be at least `6M`, a
 include this folder, to which each script narrows it first. PHP writes `state/` and `public/lists/`. It needs no
 configuration; `config.php` beside `public/` may change the [limits](#limits). Apache reads `public/.htaccess`, which
 needs `mod_rewrite`, `mod_headers` and `AllowOverride All`, and PHP as CGI or FastCGI reads `public/.user.ini`.
+
+## Install it
+
+Once, by hand, in the panel of the web space; the names there can differ a little. There is no automatic upload, because
+a login of the web space in GitHub would open every site on it. **Touch no DNS entry, no mailbox and no other site**: the
+name of the server already leads to the web space, and its e-mail and other sites depend on the rest.
+
+1. Make the [keys](#keys) and commit the two public ones.
+2. Build the file to upload from the committed files, and keep the SHA-256 that it prints:
+
+   ```bash
+   score-server/package.sh ~/score-server.zip
+   ```
+
+   It holds `public/`, `src/`, `config.example.php` and the public keys, and no test, state or configuration. Without a
+   committed key it stops; `--without-key` before the file name makes it all the same, but such a server refuses the
+   checker.
+
+3. Create the subdomain `micropolis-scores` with the folder **`micropolis-scores/public`** as its document root, so that
+   the folders beside `public/` cannot be reached.
+
+4. Get a certificate for **this one name**: no wildcard (that needs DNS entries), no `www`, nothing for mail, and let it
+   renew by itself.
+
+5. In the hosting settings of the subdomain:
+
+   - permanent redirect from HTTP to HTTPS **on**;
+   - **PHP 8.5** as a FastCGI application **served by Apache**, so that `.htaccess` and `.user.ini` count;
+   - the support for CGI, FastCGI and SSI scripts of your own **off**;
+   - HSTS of the panel **off**: `.htaccess` sends it for this name alone, for one day, so that a mistake such as a wrong
+     certificate is forgotten by the next.
+6. In the PHP settings of the subdomain: `display_errors` **off**, `post_max_size` at least `8M`, and `open_basedir`, if
+   set, with `{WEBSPACEROOT}` (with the document root alone the scripts cannot reach `src/`).
+7. Web statistics **off**.
+8. In the file manager, upload the ZIP into `micropolis-scores/`, the folder above `public/`, and extract it there. See
+   that `public/.htaccess` and `public/.user.ini` are there (they may be hidden), then delete the ZIP.
+9. Run the [check](#check-it-from-outside) from your own computer, and repeat until it is green. PHP may need five minutes
+   to read a new `.user.ini`.
+10. Do the [checks by hand](#by-hand), and decide about [nginx](#nginx-and-the-lists).
+
+## Check it from outside
+
+```bash
+score-server/check-installation.sh https://micropolis-scores.daniel-heid.de
+```
+
+It needs bash, curl, openssl and coreutils, and only reads: `GET` requests and requests that the server must refuse.
+Of the [limits](#limits) of your address it uses **2 of the 60** other requests an hour (`work.php` and `run.php` without
+a signature) and none of the 20 submissions, so it can run every day and by hand too. It looks at:
+
+- the redirect to HTTPS, the certificate (for this name, at least 14 more days) and that TLS 1.0 and 1.1 are refused;
+- that nothing beside `public/` and nothing but the scripts and lists is given out, in several spellings, and no list of
+  files;
+- the refusals of each script: method, header, signature and size;
+- that no answer names the version of PHP, sets a cookie or shows the text of an error;
+- the headers `X-Content-Type-Options`, `Strict-Transport-Security` and, of a list, `Cache-Control`;
+- the clock of the server.
+
+Each finding is a line `FINDING` that says what is open and what to do. A line `skipped` says what could not be seen: a
+list that does not exist yet (name another one with `--list status/<id>.json`, a path below `lists/`), the size limits
+and the answer to a `GET` of a [closed](#the-switch) server, or an openssl that cannot offer old TLS. The exit status is
+`0` if all is right, `1` with findings and `2` if the server cannot be reached or the call is wrong. `--ca-file`,
+`--http-at` and `--https-at` are for the tests.
+
+### By hand
+
+These need a change of the server or a second connection:
+
+- **The address**: this sends 21 requests that keep nothing. 20 answer `400` and the last one `429`:
+
+  ```bash
+  for i in $(seq 21); do curl -s -o /dev/null -w '%{http_code}\n' -H 'X-Micropolis-Score: 1' -d junk=1 \
+    https://micropolis-scores.daniel-heid.de/submit.php; done
+  ```
+
+  Then send one from another connection (the computer on the network of a phone): it must answer `400`. If it answers
+  `429` too, a proxy in front hides the addresses, all players share one limit, and the server must not be opened like
+  this. From the first connection, `-H 'X-Forwarded-For: 203.0.113.7'` must not lift the limit. It ends after an hour.
+
+- **Nothing in `lists/` runs**: put a file `x.php` with `<?php echo 'run';` and a copy of it named `x.php.json` into
+  `public/lists/`, run the check, which must stay green, and remove both.
+
+- **The switch**: create `state/closed`; a request as above now answers `503`. Delete the file again.
+
+`enable_post_data_reading` is off by `.user.ini`, which cannot be seen from outside; it holds with PHP as FastCGI.
+
+### nginx and the lists
+
+Many web spaces have nginx in front of Apache, which can give out files itself, past `.htaccess`. To try it: put a file
+`public/lists/try/summary.json` with `{}` there, switch on in the panel that nginx gives out `json` files itself, and run
+the check with `--list try/summary.json`, with the two `x.php` files above in place. If it stays green, the setting may
+stay; if it names a missing header or a file that is given out, switch it off. Remove the files you made.
+
+## Update to a new version
+
+1. Build the ZIP of the new commit with `package.sh`.
+2. In `micropolis-scores/`, delete `src/` and the `.php` files of `public/`, then upload and extract the ZIP. **`state/`,
+   `config.php` and `public/lists/` must stay**: the ZIP holds none of them.
+3. Run the [check](#check-it-from-outside).
+
+## In an emergency
+
+1. **Close** publishing and removing: create `state/closed` ([the switch](#the-switch)). The lists stay readable, and the
+   checker keeps working.
+2. **Switch the subdomain off** in the panel if the server itself may be broken into. The game shows the lists it read
+   last, then its local list; runs that waited stay in `state/`.
+3. **Replace the key** if the checker's key may have been seen ([Keys](#keys), [in the cloud](#a-new-key)).
+4. **Read the logs** in the panel: the access log of the web server (it holds addresses) and the error log of PHP, where
+   the scripts name only the kind of a failure and its place. Those of the checker are [in the
+   cloud](#the-checker-in-the-cloud).
+5. **Store all lists again**, after deleted or changed files: a state made as under [A new key on a
+   computer](#a-new-key-on-a-computer) makes the next check send every file. One command for it is still to come
+   ([#1604](https://github.com/dheid/micropolis/issues/1604)).
 
 ## The requests of the game
 
@@ -469,11 +582,14 @@ off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
 
 The test copies the server into a temporary folder, makes its own keys there, starts the server in PHP's own web server on
 a free port of this computer and sends it requests with curl, right and hostile ones. Its parts are in `tests/`. It needs
-PHP with OpenSSL, curl, jq and openssl. `shellcheck -a test.sh` checks all of its parts.
+PHP with OpenSSL, curl, git, jq, openssl and unzip. It builds the ZIP of `package.sh` from a repository it makes.
+`shellcheck -a *.sh` checks all of its parts.
 
 PHP's own web server reads no `.htaccess`, so the test also runs the server in Apache, in a container of an image that
-[tests/apache.sh](tests/apache.sh) pins by digest, bound to this computer alone. Without docker this part is skipped,
-and the test says so; in CI that is a failure. Nothing else is reached.
+[tests/apache.sh](tests/apache.sh) pins by digest, bound to this computer alone. The same container runs
+`check-installation.sh` over HTTPS with a certificate authority of the test, against the server and against copies with
+one hole each ([tests/installation.sh](tests/installation.sh)). Without docker this part is skipped, and the test says
+so; in CI that is a failure. Nothing else is reached.
 
 ### Load test
 
@@ -503,19 +619,3 @@ folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip,
 `checker/test-cloud.sh` tests `setup-cloud.sh` against a fake `gcloud` and `cloud.sh` against a fake of the APIs of
 Google. It needs no JAR, only PHP, curl and jq, and the scripts it tests see no other programs than those of one folder,
 so that no real `gcloud` can be reached. CI runs all three tests (`.github/workflows/score-server.yml`).
-
-## To check after the installation
-
-`.htaccess` behaves as the web space lets it, and a server in front may answer on its own. From another computer:
-
-- Each of these is refused and answers nothing of a file: `state/`, `state/limits.json`, `src/State.php`, `config.php`,
-  `scores-public.pem`, `.htaccess`, `.user.ini`, `PUT submit.php`, a `POST` without its header, and a body above the
-  limit of each script.
-- A list answers with `Cache-Control: public, max-age=300` and `X-Content-Type-Options: nosniff`. A file `x.php` and
-  one `x.php.json` put into `lists/` by hand are neither executed nor given out. Remove them afterwards.
-- **The address**: send 21 submissions from one connection, then one from another (a phone without the Wi-Fi). The 21st
-  gets `429` and the other one `204`. If the other one gets `429` too, a proxy in front hides the addresses, all players
-  share one limit, and the server must not be opened like this. A header such as `X-Forwarded-For` must not lift the limit.
-- PHP has `enable_post_data_reading` off (from `.user.ini`), so that it takes no body apart before the script runs.
-- The clock is right, and `state/closed` closes and opens the server.
-

@@ -31,7 +31,7 @@ jobs:
       - name: Check the scripts
         run: |
           # -a: also the parts of the test that test.sh sources
-          shellcheck -a score-server/test.sh
+          shellcheck -a score-server/*.sh
           find score-server -name '*.php' -print0 | xargs -0 -n 1 php -l
       - name: Run the test
         run: score-server/test.sh
