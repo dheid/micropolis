@@ -141,14 +141,28 @@ a general rule, and delete it once it is fixed or no longer true.
   cities – switch it off in those tests, and write the checkpoints of the lessons again if it changes pollution or fire.
 - 2026-12-24 – `evaluationChanged` also fires on loading and on time travel – a turn of the year is an evaluation in
   another year than the one noted at `wholeMapChanged`.
-- 2026-12-24 – `CityCheckpoints.capture` reseeds the played city, so a forecast changes the later random events of the
-  city – capture only when the player asks for it.
+- 2026-12-25 – `CityCheckpoints.capture` reseeds the played city, so every capture changes its later random events and
+  must be noted as a move – whoever only looks at a copy (forecast, building preview) uses `captureForCopy`.
 - 2026-12-24 – The advisor runs before the scan of the land value, so counts of that scan are fresh only from the week
   after the turn of the year.
 - 2026-12-24 – JGraphT recurses once per tile in `BiconnectivityInspector`, which overflows the normal stack on a large
   network, and `BlockCutpointGraph` hashes whole blocks – find blocks through `GraphBlocks` (a thread with a deep stack).
 - 2026-12-24 – In a playtest a tool that cannot build answers `UH_OH`, which is no error, so a sweep counts that run too;
   the answer of `help` is limited to 2500 characters.
+- 2026-12-25 – Jackson's `FAIL_ON_NULL_FOR_PRIMITIVES` does not catch a record member that is missing – mark it
+  `@JsonProperty(required = true)`.
+- 2026-12-25 – `@JsonProperty(access = READ_ONLY)` did not keep a damaged optional member from spoiling the whole file – leave it out
+  with `@JsonIgnoreProperties(value = …, allowGetters = true)` and read it by itself, as `ScoreDocument` does; its test
+  must assert that the file still exists, because the results are taken up before the optional part is read.
+- 2026-12-25 – `CityRun.plant` sets the seed of the generator, which `kotlin.random.Random.asJavaRandom()` refuses – give a city a
+  `java.util.Random`.
+- 2026-12-25 – A year closes in the last step of its week, after `evaluationChanged` – a listener sees it only at the next event of
+  the census or the demand.
+- 2026-12-25 – Overlays are not part of the hash of the city, only the map and the score are, so a changed display value keeps
+  `StoredRunsTest` green – break a value the simulation reads to see that a guard works.
+- 2026-12-25 – A zone tool dragged from row y covers y - 1 to y + 1, and a coal plant at (x, y) covers x - 1 to x + 2 and y - 1 to
+  y + 2; zones that overlap give `UH_OH` – leave a road between them in scripts.
+- 2026-12-25 – A test that starts a disaster directly must note a `DisasterMove`, or the replay of its run gives another city.
 
 ## Compose and its tests
 
@@ -457,6 +471,17 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-24 – `commonMain` of the Compose module sees foundation, gameplay and client only on the desktop, and `build`
   does not compile its Android target – after a change there run `:micropolis-presentation-compose:compileAndroidMain`
   and pass plain values from `jvmMain` (`WindTexts`).
+- 2026-12-25 – A dialog window is centered for the size it opens with and grows to the right and down, so a dialog that loads its
+  content later hung off the screen, which no headless test showed – hand over what is known before it opens
+  (`KeptScores.onceRead`), and try a new dialog in the running game twice, from every place that opens it.
+- 2026-12-25 – Nodes with `clearAndSetSemantics` are not found by their text – a test that a row is gone must look for the content
+  description, or it is green for nothing.
+- 2026-12-25 – `performScrollTo` hides that something lies below the fold – assert first what is displayed without scrolling.
+- 2026-12-25 – A composable that waits with `withFrameNanos` hangs in tests – use `onPlaced` to act once something has its place.
+- 2026-12-25 – Kotlin with `-Werror` refuses the constructor `Locale(String)` – use `Locale.forLanguageTag`.
+- 2026-12-25 – The coordinates of `ImageComposeScene` are pixels, not dp.
+- 2026-12-25 – Labels of menus end with a letter in parentheses in ja, zh_CN, hi and bn – take it off with `MenuKeySuffix` before
+  showing such a text outside a menu.
 
 ## Coverage gates
 
@@ -584,6 +609,20 @@ a general rule, and delete it once it is fixed or no longer true.
   suppliers of the few values (`ScenarioCardModel`).
 - 2026-12-24 – `BundleCompletenessTest` compares the placeholders of all languages, so a plural pattern needs the same
   branches in each of them, also where the language has no plural.
+- 2026-12-25 – `UnitTestContainsTooManyAsserts` also counts `checkNotNull` and methods called `verify…` or `check…` – name helpers of
+  a test differently.
+- 2026-12-25 – `DoNotUseThreads` also flags `FutureTask` – `CompletableFuture.supplyAsync(task, Runnable::run)` does the same.
+- 2026-12-25 – `DataClass` flags a class that holds only constants – put them where they are used.
+- 2026-12-25 – Client packages must not form cycles, which only distribution checks – run `quick-check.sh --arch` right after adding a
+  package.
+- 2026-12-25 – Classes of the client may not take a `City` (`CityPartsArchitectureTest`), and in the window module only `MainWindow`
+  may read the clock – take the parts and a `Clock` instead.
+- 2026-12-25 – `Stream.iterate` with a predicate needs Android API level 34 – write a loop in the foundation, gameplay and client
+  modules.
+- 2026-12-25 – `CityViews` (29), `NewCityDialog` of the window module and `TutorialWindow` (test) are at the import limit of PMD – hand
+  them one object instead of three.
+- 2026-12-25 – A placeholder of a text must be the same in all ten languages, and a Jazzer `@FuzzTest` with a `String` gets `null`
+  unless it has Jazzer's own `@NotNull`.
 
 ## Performance
 
@@ -679,6 +718,9 @@ a general rule, and delete it once it is fixed or no longer true.
 - 2026-12-24 – The first run of an installed game ends seconds later than all others, because the JVM writes the class archive
   then (`packaging/jvm-options.sh`), so a check after a fixed 2 s failed by chance – wait for the end of a process with a
   limit, and measure an end with the JVM options of the package, not with `java -jar` alone.
+- 2026-12-25 – The website builds without network after `node scripts/generate-pictures.mjs --placeholders` with
+  `MICROPOLIS_RELEASE_JSON=$PWD/tests/fixtures/release.json npm run build`; headless Chrome shows a blank page for
+  `file://` – serve `dist` over HTTP.
 
 ## Tools for agents
 
