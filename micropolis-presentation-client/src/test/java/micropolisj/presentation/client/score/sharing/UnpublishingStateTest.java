@@ -54,8 +54,20 @@ class UnpublishingStateTest {
   }
 
   @Test
-  void forgetsItOnceTheStatusIsGone() {
+  void keepsTheKeyWhileThereIsNoStatus() {
     sharing.published(1, 100, SubmissionState.REMOVING);
+
+    sharing.refresh();
+
+    assertThat(sharing.written())
+        .extracting(Submission::state)
+        .containsExactly(SubmissionState.REMOVING);
+  }
+
+  @Test
+  void forgetsItOnceTheCheckerSaysItIsRemoved() {
+    sharing.published(1, 100, SubmissionState.REMOVING);
+    sharing.getServer().setOtherwise(new RunCheck(CheckState.REMOVED, null));
 
     sharing.refresh();
 

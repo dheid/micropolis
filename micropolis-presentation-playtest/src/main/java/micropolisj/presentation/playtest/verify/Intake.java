@@ -133,7 +133,9 @@ final class Intake {
   /**
    * Removes what is known of an id if one of its requests has the key of the entry or, without an
    * entry, of the run that just came in. The requests are finished, except that a wrong one must
-   * not finish a run that still waits for its verdict.
+   * not finish a run that still waits for its verdict. The status then says that the run is
+   * removed, which alone lets the game forget its deletion key; it says so too of an id of which
+   * nothing is held, as far as the limit allows.
    */
   private void remove(String id, List<RemovalRequest> requests) {
     ListedEntry entry = entryById.get(id);
@@ -141,8 +143,13 @@ final class Intake {
     boolean fits = key != null && requests.stream().anyMatch(request -> request.fits(key));
     if (fits) {
       entryById.remove(id);
-      statusById.remove(id);
       LOG.log(Level.INFO, id + ": removed");
+    }
+    if (fits
+        || (key == null
+            && !requests.isEmpty()
+            && StatusNote.hasRoomForUnheld(statusById.values()))) {
+      note(id, StatusState.REMOVED, /* reason= */ null);
     }
     if (fits || !waiting.contains(id)) {
       finished.add(id);

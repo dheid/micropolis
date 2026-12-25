@@ -3,7 +3,13 @@
 
 # the files of the server that name a run, and the states of the entries
 lists_with() { grep -rl "$(run_id "$1")" "$lists" 2>/dev/null | wc -l | tr -d ' '; } # <number>
-states_with() { grep -l "$(run_id "$1")" "$entries"/state-*.json | wc -l | tr -d ' '; } # <number>
+states_with() { # <number> : the states that hold the entry
+  local state found=0
+  for state in "$entries"/state-*.json; do
+    [ -z "$(jq -r --arg id "$(run_id "$1")" '.entries[] | select(.id == $id) | .id' "$state")" ] || found=$((found + 1))
+  done
+  echo "$found"
+}
 marks() { count "$entries" "removed-*-$(run_id "$1")"; } # <number>
 
 submit 40 3.12.0 "$value"
@@ -33,7 +39,8 @@ sha256sum <"$work/old-state.json" >"$entries/state-$((number + 1)).sha256"
 check 'the old version has the removed entries' '1 1' "$(grep -c "$(run_id 40)" "$work/old-state.json") $(grep -c \
   "$(run_id 41)" "$work/old-state.json")"
 check 'storing all from an old version' 0 "$(status courier publish --all)"
-check 'leaves no removed entry in any list' '0 0' "$(lists_with 40) $(lists_with 41)"
+check 'leaves no removed entry in any list, only the status' '1 1' "$(lists_with 40) $(lists_with 41)"
+check 'which says that it is removed' 'REMOVED REMOVED' "$(told 40) $(told 41)"
 check 'nor a file that only a newer version knew' 0 "$(lists_with 42)"
 check 'and no kept state holds them' '0 0' "$(states_with 40) $(states_with 41)"
 check 'while the older entries are listed' yes "$([ -s "$list/page-1.json" ] && echo yes || echo no)"

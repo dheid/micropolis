@@ -46,7 +46,7 @@ final class ListShelf {
       ListFile<T> file, ListAnswer answer, @Nullable T copy, @Nullable Instant readAt) {
     if (answer.isMissing()) {
       // the last entry may have been removed at the wish of its player
-      cache.forget(file.path());
+      cache.forget(file.path(), copy == null ? null : copy.updated());
       return new Shelved<>(
           /* content= */ null,
           clock.instant(),
@@ -63,7 +63,8 @@ final class ListShelf {
     if (latest == null) {
       return old(copy, readAt, ListProblem.DAMAGED);
     }
-    if (copy != null && latest.updated().isBefore(copy.updated())) {
+    Instant newest = copy == null ? cache.droppedTime(file.path()).orElse(null) : copy.updated();
+    if (newest != null && latest.updated().isBefore(newest)) {
       return old(copy, readAt, ListProblem.OUTDATED);
     }
     cache.keep(file.path(), bytes);

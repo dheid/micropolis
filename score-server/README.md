@@ -496,7 +496,7 @@ gcloud run jobs execute courier --region=europe-west1 --project=<project> --wait
 The courier remembers the id and the day of each entry that a player removed, for 15 days, and leaves these out of
 whatever it builds from. So an [old version](#bring-back-an-old-version) does not bring them back, as long as the
 `removed-*` files stay: **never replace or delete them** when you restore. It also deletes the older states that hold a
-removed entry at once.
+removed entry at once. The status of such an entry says `REMOVED`, so that the game can forget its deletion key.
 
 ## The checker in the cloud
 

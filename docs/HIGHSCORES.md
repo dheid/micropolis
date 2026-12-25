@@ -261,7 +261,9 @@ The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the na
    which is in no list.
 2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
    has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
-   finished by a request that does not fit, because the server would delete it.
+   finished by a request that does not fit, because the server would delete it. The status of a removed run then says
+   `REMOVED`, and so does that of an id of which the checker holds nothing; because anyone can ask to remove any id, at
+   most 5,000 of those are noted at a time.
 3. Orders each board by points from the highest, races from the shortest; equal values by the earlier day, and on one
    day the run that came in first.
 
@@ -298,7 +300,7 @@ A board has its lists in `<board>/<span>/<group>/`:
 - `page-<n>.json`: 100 `entries` each with `rank`, `id`, `name`, `value`, `day`, `platform`, `country`, `version` and
   `facts`.
 
-`status/<id>.json` says for 30 days whether a run is `LISTED` or `REFUSED`, then with `reason`. Every file holds its
+`status/<id>.json` says for 30 days whether a run is `LISTED`, `REFUSED`, then with `reason`, or `REMOVED`. Every file holds its
 own `path` and `updated`, the time of the run that changed it, and unchanged files are not written again. A list has no
 largest size: it grows with the entries, and so does the number of spans.
 
@@ -369,9 +371,9 @@ after sending without either, `UNANSWERED` ("no longer known"). An unconfirmed o
 it is not known whether it arrived, or that is "no longer known", not for a refused one. A question names the result and
 says that the local one stays. When the server answers `204`, the publication becomes `REMOVING` ("being removed"), and
 `sent` is the day of this request; on any other answer nothing changes and a sentence says why. The id and the key stay in
-`scores.json` until the signed status of the run is gone (`404`), asked like the other states, and only then is the
-publication forgotten. That is safe: the server keeps every request for removal until the checker has dealt with it, so
-the game needs the key no longer, even where the status was already gone before. While the status still says listed, the
+`scores.json` until the signed status of the run says `REMOVED`, asked like the other states, and only then is the
+publication forgotten. A status that is missing (`404`) says nothing: the server drops each after 30 days, and may lose
+a request before the checker has seen it, so the game keeps the key. While the status still says listed, the
 row keeps saying "being removed"; after 35 days the button is offered again. After the publication is forgotten the
 result can be published again, with a new id and key, if its record still exists. A result is not offered for publishing
 while a better or equal one of the player on the same board is listed or being checked, because it would be removed again,
@@ -431,7 +433,8 @@ and the copy that then refuses the real lists is gone after 14 days.
 **The copies** are kept in the folder `online-lists` of the game, as received and checked again when read. One that is
 younger than five minutes is not asked for again. Another is shown at once with its date and replaced when the server
 has answered; if that fails, it stays, with the reason. A file the server does not have (`404`) is an empty list, and
-its copy is deleted, because the last entry may have been removed. For the same reason no copy older than 14 days is
+its copy is deleted, because the last entry may have been removed; only when that copy was written is kept, as long as
+a copy would be, so that no older list is taken afterwards. For the same reason no copy older than 14 days is
 shown or kept. All copies together take at most 5 MB, the oldest go first.
 
 **The own result** is found by the id of its publications, and otherwise stands where its value would; equal values

@@ -50,6 +50,6 @@ check 'no name or moves in the log' 0 "$(grep -cE "12-63-4821|${moves:0:40}" "$w
 ask_removal 1
 check 'the cycle of a removal' 0 "$(status cycle)"
 check 'a removed run leaves its list' gone "$([ -e "$list/page-1.json" ] && content "$list/page-1.json" .entries || echo gone)"
-check 'and has no status' missing "$(told 1)"
+check 'and its status says so' REMOVED "$(told 1)"
 check 'the request is finished' 0 "$(waiting)"
 check 'no file of the request is left' 0 "$(count "$runs" '*')"

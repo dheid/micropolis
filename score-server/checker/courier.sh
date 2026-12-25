@@ -401,7 +401,7 @@ remember_removals() {
   done
 }
 
-# Sets INPUT to the state to build from: without the removed entries. For --all it also counts every file
+# Sets INPUT to the state to build from: without the removed entries, whose status says so. For --all it also counts every file
 # that any kept state knows as unknown, so that each is stored or removed.
 prepare_input() {
   local number
@@ -416,7 +416,7 @@ prepare_input() {
   jq -c --rawfile removed "$tmp/removed" --slurpfile published "$tmp/published" --arg all "$all" '
     (reduce ($removed | split("\n")[]) as $id ({}; .[$id] = true)) as $gone |
     .entries |= map(select($gone[.id] | not)) |
-    .statuses |= map(select($gone[.id] | not)) |
+    .statuses |= map(if $gone[.id] then .state = "REMOVED" | del(.reason) else . end) |
     if $all == "" then . else .published = (reduce $published[] as $path ({}; .[$path] = "")) end' \
     "$STATE" >"$tmp/entries.input.json" || die 'the state of the entries is damaged'
   INPUT=$tmp/entries.input.json
@@ -424,10 +424,14 @@ prepare_input() {
 
 # the older states that still hold a removed entry go at once, not only when newer ones have replaced them
 drop_removed() {
-  local number
+  local number state
   [ -s "$tmp/removed" ] || return 0
   for number in $(state_numbers | tail -n +2); do
-    ! grep -qsFf "$tmp/removed" "$entries/state-$number.json" ||
+    state=$entries/state-$number.json
+    grep -qsFf "$tmp/removed" "$state" || continue
+    # the id stays in the status that says it is removed; a state that cannot be read goes too
+    [ "$(jq -r --rawfile removed "$tmp/removed" \
+      '($removed | split("\n")) as $gone | any(.entries[].id; IN($gone[]))' "$state" 2>/dev/null)" = false ] ||
       rm -f "${entries:?}/state-${number:?}.json" "${entries:?}/state-${number:?}.sha256"
   done
 }
