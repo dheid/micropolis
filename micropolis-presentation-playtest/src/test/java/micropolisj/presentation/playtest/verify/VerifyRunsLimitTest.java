@@ -10,13 +10,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
+import micropolisj.presentation.client.score.online.RefusalReason;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** How long the whole check may work, and the exit codes. */
 class VerifyRunsLimitTest {
 
-  /** The clock of the check moves 5 ms with every question, so a second is 200 frames. */
+  /** The clock of the check moves 2 ms with every question, so a second is 500 frames. */
   private static final String ONE_SECOND = "--max-seconds=1";
 
   @TempDir private Path directory;
@@ -40,6 +41,17 @@ class VerifyRunsLimitTest {
     folder.runCheck(ONE_SECOND);
 
     assertThat(folder.verdict(FIRST) + folder.verdict(SECOND)).isEmpty();
+  }
+
+  @Test
+  void refusesARunThatNeedsMoreThanFortyFiveSeconds() throws IOException {
+    Submissions folder = new Submissions(directory);
+    // 20 years of 1,536 frames are 61 seconds of this clock
+    folder.add(FIRST, tenYears(0), newMap(20 * YEAR));
+
+    folder.runCheck();
+
+    assertThat(folder.verdict(FIRST)).contains(RefusalReason.TIMEOUT.name());
   }
 
   @Test

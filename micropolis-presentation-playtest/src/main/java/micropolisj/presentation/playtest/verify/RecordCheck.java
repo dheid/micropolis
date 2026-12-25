@@ -23,8 +23,12 @@ import tools.jackson.core.JacksonException;
 @RequiredArgsConstructor
 final class RecordCheck {
 
-  /** How long one record may take. */
-  private static final Duration LIMIT = Duration.ofMinutes(2);
+  /**
+   * How long one record may take. Sixty years of the largest sample cities took less than four
+   * seconds on one core, so an honest run has ten times the time it needs, while a flood of runs
+   * that use all of it holds up the others for days instead of weeks.
+   */
+  private static final Duration LIMIT = Duration.ofSeconds(45);
 
   private final SubmissionFolder folder;
 

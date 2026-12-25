@@ -48,7 +48,7 @@ check 'and takes more of them' yes "$([ "$(marked | wc -l)" -gt "$(wc -l <<<"$fi
 
 # a mounted bucket is slow to read many times: the game is copied into the folder of the replay
 rm -rf "${made:?}"/*
-FAKE_JARS=$work/jars fake_replay crash 30 150 || true
+FAKE_JARS=$work/jars fake_replay crash 30 75 || true
 check 'the replay plays a copy of the game in its own folder' "$work/tmp" \
   "$(sed -E 's|/tmp\.[^/]+/game\.jar$||' "$work/jars" | sort -u)"
 
@@ -57,11 +57,11 @@ find "$slow" -name '*.submission.json' ! -name "*$(run_id 100)*" -delete
 started() { cat "$made/$(run_id 100).started" 2>/dev/null || echo none; }
 verdict() { jq -c . "$made/$(run_id 100).verdict.json" 2>/dev/null || echo none; }
 
-fake_replay hang 3 150 || true
+fake_replay hang 3 75 || true
 check 'the end of the whole replay is not the fault of the run' '0 none' "$(started) $(verdict)"
-fake_replay broken 30 150 || true
+fake_replay broken 30 75 || true
 check 'a game that does not start refuses no run' '0 none' "$(started) $(verdict)"
-fake_replay crash 30 150 || true
+fake_replay crash 30 75 || true
 check 'a run that ends the JVM once is tried again' '1 none' "$(started) $(verdict)"
-fake_replay crash 30 150 || true
+fake_replay crash 30 75 || true
 check 'a run that ends the JVM twice is refused' '{"accepted":false,"reason":"DAMAGED"}' "$(verdict)"

@@ -97,7 +97,7 @@ class SplitRunsTest {
     Checker checker = new Checker(directory);
     checker.put(idOf(1) + SUBMISSION, submissionOf(points, record));
     split();
-    VerifyRuns.run(new String[] {arrivals().toString()}, new TickingClock(Duration.ofMillis(5)));
+    VerifyRuns.run(new String[] {arrivals().toString()}, new TickingClock(Duration.ofMillis(2)));
 
     assertThat(checker.build().rows(BOARD + "/all/everyone", 1))
         .extracting(ListRow::value)

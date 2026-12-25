@@ -429,7 +429,7 @@ needs to write them). The key file is mounted into the courier only.
 | `MICROPOLIS_SCORE_FIRST_START`    | unset                                 | `1` for the very first publish                                      |
 | `MICROPOLIS_SCORE_PUBLISH_ALL`    | unset                                 | `1` to [store all lists again](#store-all-lists-again)              |
 | `MICROPOLIS_REPLAY_SECONDS`       | `540`                                 | Time of one replay; what is left waits (`replay.sh` without Docker) |
-| `MICROPOLIS_RUN_SECONDS`          | `150`                                 | Time of one run (`replay.sh` without Docker)                        |
+| `MICROPOLIS_RUN_SECONDS`          | `75`                                  | Time of one run (`replay.sh` without Docker)                        |
 | `MICROPOLIS_CHECKER_IMAGE`        | built from `checker/`                 | Another image                                                       |
 | `MICROPOLIS_SCORE_DOCKER_NETWORK` | `bridge`                              | Network of the courier; `host` for a server on this computer        |
 | `MICROPOLIS_SCORE_WITHOUT_NNP`    | unset                                 | `1` leaves out `no-new-privileges`, see below                       |
@@ -523,6 +523,10 @@ the default account of Compute Engine away.
 8. Try that the replay reaches nothing it must not ([#1608](https://github.com/dheid/micropolis/issues/1608)): from a test
    job with the network and the account of `replay`, a connection to the internet, reading the secret and listing
    `<project>-entries` must fail. Delete the test job.
+9. See that this processor is fast enough: publish the result of the largest city you have, start the courier by hand and
+   look at the log of the job `replay`. Its last line names the seconds of the whole start. The game refuses a run after
+   45 seconds (`TIMEOUT`), and an honest one should need less than 15. If not, raise `LIMIT` in `RecordCheck` and
+   `MICROPOLIS_RUN_SECONDS` before the server opens, because the limit is part of each release of the game.
 
 The log of each start is in the console under **Cloud Run, Jobs**; the messages are those of [After a
 failure](#after-a-failure). A start by hand is `gcloud run jobs execute courier` as above, without the variable. A courier

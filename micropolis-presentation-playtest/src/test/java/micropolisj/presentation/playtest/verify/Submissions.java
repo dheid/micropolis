@@ -52,12 +52,12 @@ final class Submissions {
     Files.write(folder.resolve(id + ".moves"), moves);
   }
 
-  /** Runs the check with a clock that takes five milliseconds for each question. */
+  /** Runs the check with a clock that takes two milliseconds for each question. */
   int runCheck(String... options) {
     String[] args = new String[options.length + 1];
     System.arraycopy(options, 0, args, 0, options.length);
     args[options.length] = folder.toString();
-    return VerifyRuns.run(args, new TickingClock(Duration.ofMillis(5)));
+    return VerifyRuns.run(args, new TickingClock(Duration.ofMillis(2)));
   }
 
   /** The verdict file, or an empty string if there is none. */

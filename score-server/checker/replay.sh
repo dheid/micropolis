@@ -6,7 +6,7 @@
 #
 # It ends by itself; what is left waits for the next start.
 # MICROPOLIS_REPLAY_SECONDS  how long it may work (540)
-# MICROPOLIS_RUN_SECONDS     how long one run may take (150); the game itself stops after 120
+# MICROPOLIS_RUN_SECONDS     how long one run may take (75); the game itself stops after 45
 # MICROPOLIS_JAVA            the Java command (java)
 set -euo pipefail
 # shellcheck source=common.sh
@@ -21,7 +21,7 @@ runs=$1 verdicts=$2
 [ -d "$runs" ] || die "no such folder: $runs"
 [ -d "$verdicts" ] || die "no such folder: $verdicts"
 window=${MICROPOLIS_REPLAY_SECONDS:-540}
-run_limit=${MICROPOLIS_RUN_SECONDS:-150}
+run_limit=${MICROPOLIS_RUN_SECONDS:-75}
 java=${MICROPOLIS_JAVA:-java}
 
 work=$(mktemp -d)
