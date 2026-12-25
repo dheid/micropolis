@@ -735,6 +735,10 @@ a general rule, and delete it once it is fixed or no longer true.
   `file://` – serve `dist` over HTTP.
 - 2026-12-25 – Every page of the manual must have the skeleton of the English one – add a section in all ten languages at once.
 - 2026-12-25 – Neither the build of the client nor `build` of the other modules finds a JDK call that Android 15 lacks, such as `Files.writeString`; only `:micropolis-android-check:build` does – run it with every change of foundation, gameplay or client.
+- 2026-12-26 – The snap had no plug `network` up to 3.12.0, so AppArmor denied every socket and the game said "could not reach GitHub",
+  while the smoke test listed the denial as a harmless probe – look for the cause before adding to `JVM_PROBES`. To try code in the
+  confinement of an installed snap without `sudo`, copy the classes to `~/snap/<name>/common` and run
+  `snap run --shell <name> -c '…'`; the plug `network` lets the JDK use only IPv4, because it hides `/proc/net/if_inet6`.
 
 ## The score server and its checker
 
