@@ -9,6 +9,8 @@ public final class McpServer {
 
   private McpServer() {}
 
+  // the shutdown hook closes the bridge when the client ends the session
+  @SuppressWarnings({"PMD.CloseResource", "PMD.DoNotUseThreads"})
   public static void main(String[] args) {
     StdioServerTransportProvider transportProvider =
         new StdioServerTransportProvider(McpJsonDefaults.getMapper());

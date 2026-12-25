@@ -121,6 +121,7 @@ public final class PlaytestBridge implements AutoCloseable {
     return line.get();
   }
 
+  @SuppressWarnings("PMD.DoNotUseThreads") // restoring the interrupt flag after waitFor
   private void destroy() {
     if (channel != null) {
       channel.stdin().close();
