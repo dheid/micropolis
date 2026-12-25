@@ -5,6 +5,11 @@
 cat >"$work/jvm" <<'JVM'
 #!/usr/bin/env bash
 folder=${!#}
+previous=
+for argument; do
+  [ "$previous" != -cp ] || echo "$argument" >>"${FAKE_JARS:-/dev/null}"
+  previous=$argument
+done
 [ "${FAKE_JVM:-}" != broken ] || exit 1
 [ -n "$(ls -A "$folder")" ] || exit 0
 case "$*" in *SplitRuns*) exit 0 ;; esac
@@ -40,6 +45,12 @@ fake_replay hang 6 2 || true
 check 'the next start goes on with other runs' "$(wc -l <<<"$first")" \
   "$(comm -12 <(echo "$first") <(marked) | wc -l)"
 check 'and takes more of them' yes "$([ "$(marked | wc -l)" -gt "$(wc -l <<<"$first")" ] && echo yes || echo no)"
+
+# a mounted bucket is slow to read many times: the game is copied into the folder of the replay
+rm -rf "${made:?}"/*
+FAKE_JARS=$work/jars fake_replay crash 30 150 || true
+check 'the replay plays a copy of the game in its own folder' "$work/tmp" \
+  "$(sed -E 's|/tmp\.[^/]+/game\.jar$||' "$work/jars" | sort -u)"
 
 rm -rf "${made:?}"/*
 find "$slow" -name '*.submission.json' ! -name "*$(run_id 100)*" -delete

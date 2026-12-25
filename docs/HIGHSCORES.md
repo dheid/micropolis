@@ -6,11 +6,10 @@ How results get from the game into a public list, which data that takes, and wha
 that contradicts this document changes it first. **Nothing is online yet.** Of the way of a score there are the
 [check of a run](#the-check-of-a-run), the [building of the lists](#the-lists), the part of the web space that takes
 runs and requests for removal and answers the requests of the checker, and the scripts of the checker, which run on a
-computer with Docker ([score-server/README.md](../score-server/README.md#the-checker)). Neither is installed, and there
-is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a key,
-and shows nothing of it without one. It can also [read the lists](#what-the-game-reads), but no window shows them yet;
-that window and the jobs of the checker in the cloud are still to come. The local highscores need none of it and work
-offline.
+computer with Docker or [in the cloud](../score-server/README.md#the-checker-in-the-cloud). Neither is installed, and
+there is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a
+key, and shows nothing of it without one. It can also [read the lists](#what-the-game-reads), but no window shows them
+yet; that window is still to come. The local highscores need none of it and work offline.
 
 ## Goals
 
@@ -67,23 +66,41 @@ The work is split, so that the part that reads data of strangers knows nothing w
 | Does        | Fetches runs, builds and signs the lists, stores them | Plays the moves again and writes verdicts        |
 | Reads       | Submissions as opaque files, verdicts strictly        | The moves                                        |
 | Signing key | Yes, from the Secret Manager                          | No                                               |
-| Network     | Web space, releases of the game, Google               | Only the storage of Google, not the internet     |
+| Network     | Web space, releases of the game, Google               | Only the interfaces of Google, not the internet  |
 | Storage     | All three buckets                                     | Reads `runs`, writes `verdicts`, never `entries` |
 
-- A run consists of data only; no code of a player is ever executed. The file system of the replay is read-only except
-  for its verdicts, and memory and time are limited.
+- A run consists of data only; no code of a player is ever executed. The replay can write only the verdicts and its own
+  memory, which is gone when it ends, and memory and time are limited.
 - Each job has a service account of its own with only these rights. No key of a service account is ever made or
   downloaded, and GitHub has no access to the project.
 - The project is one of its own in the Google organization of the maintainer, apart from everything else in it. Signing
   in needs a second factor.
 - Everything is stored in Belgium (`europe-west1`).
+- The buckets are mounted as folders, without a cache of what is in them. Runs and verdicts are deleted after 30 days,
+  the games that the courier keeps are not.
+- The courier gets 2 GiB and 15 minutes, the replay 1 GiB and 10 minutes, both 1 vCPU, one task and no repetition. The
+  replay ends by itself after 540 seconds, and the courier publishes what was decided even if the replay fails. A courier
+  that finds another one running ends, because a mounted bucket knows no lock.
 - A run is usually checked within a day. The dialog says so, and nobody has to wait for it to go on playing.
+- [Setting it up, running and ending it](../score-server/README.md#the-checker-in-the-cloud) is in the README of the
+  server.
 
 **Costs**: the [free tier](https://cloud.google.com/run/pricing) has 240,000 vCPU-seconds and 450,000 GiB-seconds of
-jobs a month. The limits of the jobs are chosen so that even a flood stays below: four starts a day with at most 10
-minutes of replay and 15 minutes of courier are 180,000 vCPU-seconds in 30 days. What does not fit waits for the next
-start. The free tier counts for the whole billing account, so other jobs on it would share it. The storage of a few
-hundred megabytes may cost some cents a month, because free storage exists only in the USA. A [spend
+jobs a month (read on 2026-12-25; it is taken off at the prices of the cheapest regions, to which Belgium belongs). The
+limits of the jobs are chosen so that even a flood stays below:
+
+|                            |        vCPU-seconds        |            GiB-seconds             |
+|----------------------------|----------------------------|------------------------------------|
+| A day, four starts at most | 4 × (15 + 10) × 60 = 6,000 | 4 × (15 × 2 + 10 × 1) × 60 = 9,600 |
+| 30 days (31 days)          | **180,000** (186,000)      | **288,000** (297,600)              |
+| Free a month               | 240,000                    | 450,000                            |
+
+A start is billed from its beginning to its end and at least for a minute. A start with nothing to do takes only the
+courier, and the replay is not started. Starts by hand count too. What does not fit waits for the next start. A change of
+the timer or of a limit needs this calculation again. The free tier counts for the whole billing account, so other jobs on
+it would share it. Also free for the whole billing account are three timers of Cloud Scheduler, six versions of secrets
+and 0.5 GB of images; an image of the checker has about 80 MB. The storage of a few hundred megabytes may cost some cents
+a month, because free storage exists only in the USA. A [spend
 cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps?hl=en) for Cloud Run and a budget with notices
 for the whole project are the second line; the cap acts with a delay.
 
@@ -448,25 +465,27 @@ groups, because they would need the age of players, children included.
 
 ## Threats and answers
 
-|                      Threat                      |                                                       Answer                                                       |                                                       What remains                                                        |
-|--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| A changed value                                  | The value comes from the replay                                                                                    | Nothing known                                                                                                             |
-| A program that plays                             | None; the rules say it                                                                                             | Such results can be in the lists                                                                                          |
-| A hostile run (huge, endless, damaged)           | Limits before memory is allocated, strict reading, fuzz tests, two minutes per run, a job without key and internet | With a hole in the JVM: wrong verdicts and a look at the runs that wait. They would be signed until somebody notices      |
-| Forged or repeated requests of the checker       | Signature, time, order                                                                                             | Nothing without the private key                                                                                           |
-| A hole in the scripts                            | Little code, strict patterns, no dangerous functions, a review before opening                                      | Submissions could be read or lost; other sites of the web space are at risk                                               |
-| A break-in through another site of the web space | No secret in the folder, lists are signed                                                                          | Waiting runs, deletion keys sent meanwhile and group hashes could be read; lists could vanish until they are stored again |
-| A changed or an old list                         | Signature, path and time inside the signed content                                                                 | A game that never saw a newer list cannot tell that one is old; it shows the date                                         |
-| Flood from one sender                            | 20 submissions and 60 other requests an hour for each address, or for each /64 with IPv6                           | Players behind the same address share the limit                                                                           |
-| Flood from many senders                          | Refusal before PHP starts where Apache can, 1,000 submissions a day, 500 waiting, 2,000 requests for removal       | **Publishing can be blocked for a while**, and with many addresses a removal too; the lists stay readable                 |
-| An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                          |
-| A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                           |
-| All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                              |
-| The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space       |
-| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries since the last copy                                                                                               |
-| The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                               |
-| Costs driven up by a flood                       | Fixed starts, limits of time, no repetition, a spend cap                                                           | Some cents until the cap acts                                                                                             |
-| The account of the host taken over               | Sign-in with a second factor                                                                                       | The attacker could take the server away or read what is sent, but not sign                                                |
+|                      Threat                      |                                                       Answer                                                       |                                                                                                                     What remains                                                                                                                     |
+|--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A changed value                                  | The value comes from the replay                                                                                    | Nothing known                                                                                                                                                                                                                                        |
+| A program that plays                             | None; the rules say it                                                                                             | Such results can be in the lists                                                                                                                                                                                                                     |
+| A hostile run (huge, endless, damaged)           | Limits before memory is allocated, strict reading, fuzz tests, two minutes per run, a job without key and internet | With a hole in the JVM: wrong verdicts and a look at the runs that wait. They would be signed until somebody notices                                                                                                                                 |
+| Code running in the replay in the cloud          | No key, no entries, no internet; the network has no NAT                                                            | The metadata server gives it the token of the `replay` account for up to an hour: read the waiting runs, forge, change or delete verdicts. It can reach all interfaces of Google and resolve names, so it could carry runs or the token out that way |
+| Hundreds of runs that need the full two minutes  | 500 waiting runs at most; runs that were never tried come first                                                    | A replay does about four such runs a start, sixteen a day, so **honest runs behind them wait for weeks**, longer than the 30 days for which a run is kept, without anyone knowing who sent them                                                      |
+| Forged or repeated requests of the checker       | Signature, time, order                                                                                             | Nothing without the private key                                                                                                                                                                                                                      |
+| A hole in the scripts                            | Little code, strict patterns, no dangerous functions, a review before opening                                      | Submissions could be read or lost; other sites of the web space are at risk                                                                                                                                                                          |
+| A break-in through another site of the web space | No secret in the folder, lists are signed                                                                          | Waiting runs, deletion keys sent meanwhile and group hashes could be read; lists could vanish until they are stored again                                                                                                                            |
+| A changed or an old list                         | Signature, path and time inside the signed content                                                                 | A game that never saw a newer list cannot tell that one is old; it shows the date                                                                                                                                                                    |
+| Flood from one sender                            | 20 submissions and 60 other requests an hour for each address, or for each /64 with IPv6                           | Players behind the same address share the limit                                                                                                                                                                                                      |
+| Flood from many senders                          | Refusal before PHP starts where Apache can, 1,000 submissions a day, 500 waiting, 2,000 requests for removal       | **Publishing can be blocked for a while**, and with many addresses a removal too; the lists stay readable                                                                                                                                            |
+| An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                                                                                                                                                     |
+| A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                                                                                                                                                      |
+| All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                                                                                                                                                         |
+| The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space                                                                                                                                  |
+| The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries since the last copy                                                                                                                                                                                                                          |
+| The Google account taken over                    | Second factor, a project of its own, an administrator account that is not used every day                           | The attacker could sign lists until the second key replaces the first, and read all entries                                                                                                                                                          |
+| Costs driven up by a flood                       | Fixed starts, limits of time, no repetition, a spend cap                                                           | Some cents until the cap acts                                                                                                                                                                                                                        |
+| The account of the host taken over               | Sign-in with a second factor                                                                                       | The attacker could take the server away or read what is sent, but not sign                                                                                                                                                                           |
 
 Nobody can promise that a server is never attacked successfully. The design makes sure that it is not worth it: there is
 nothing to steal that opens another door, nothing to forge, and nothing that cannot be stored again.
@@ -488,6 +507,9 @@ Read on 2026-12-24; read them again before the server opens.
 
 Before the server opens:
 
+- Create the project and the billing account at Google, run `setup-cloud.sh`, add the signing key to the secret, create
+  the spend cap and start the checker once ([README](../score-server/README.md#set-it-up)). No agent does this, because
+  it needs the sign-in and the means of payment of the maintainer.
 - Turn on sign-in with a second factor for the host, Google and GitHub, switch off every access to the web space that is
   not used, and keep all software on it up to date.
 - Check that the contracts with the host and with Google cover processing of personal data, name both on the [privacy
@@ -513,7 +535,7 @@ single improvement, costs a second contract and can follow at any time: only the
 ## Switching off
 
 - The file `state/closed` on the web space refuses submissions and requests for removal at once; the lists stay.
-- Pausing the timer stops the checker; runs wait for up to 30 days.
+- [Pausing the timer](../score-server/README.md#pause) stops the checker; runs wait for up to 30 days.
 - Switching off the subdomain ends everything online. The game shows the lists it read last, then its local list.
 - To end it for good: switch off the subdomain, delete the folder, delete the project at Google and the copies of the
   entries, and remove the switch from the game with the next release.

@@ -14,6 +14,12 @@ plain_file() { [ -f "$1" ] && [ ! -L "$1" ]; }
 
 is_run_name() { [[ $1 =~ ^($ID)\.submission\.json$ ]]; }
 
+# a verdict in $verdicts that was written as a whole
+settled() { # <id>
+  local verdict=${verdicts:?}/$1.verdict.json
+  plain_file "$verdict" && jq -e 'has("accepted")' "$verdict" >/dev/null 2>&1
+}
+
 # the version of the game that a submission names, or nothing
 game_of() { # <submission>
   local game

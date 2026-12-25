@@ -42,16 +42,29 @@ jvm() { # <seconds> <game> <program> <arguments...>
 # how timeout ends a JVM that it killed: 137, or 124 with uutils
 killed() { [ "$1" = 137 ] || [ "$1" = 124 ]; }
 
+# The game is played from a copy in $work, checked with its sum: the folder of the runs may be a mounted
+# bucket, which is slow to read in small pieces. One copy at a time, as $work is in memory there.
+game=$work/game.jar
+copied=
+copy_game() { # <version>
+  local jar
+  [ "$copied" != "$1" ] || return 0
+  copied=
+  jar=$(game_jar "$runs" "$1")
+  rm -f "$game"
+  plain_file "$jar" && plain_file "$jar.sha256" && cp "$jar" "$game" &&
+    [ "$(sha256sum <"$game")" = "$(cat "$jar.sha256")" ] || return 1
+  copied=$1
+}
+
 # whether a game starts at all, tried once: a broken setup must not refuse any run
 declare -A starts=()
 game_starts() { # <version>
-  local jar
   if [ -z "${starts[$1]:-}" ]; then
-    jar=$(game_jar "$runs" "$1")
     mkdir -p "$work/empty"
     starts[$1]=no
-    if game_complete "$runs" "$1" && jvm "$(left)" "$jar" SplitRuns "$work/empty" &&
-      jvm "$(left)" "$jar" VerifyRuns "$work/empty"; then
+    if copy_game "$1" && jvm "$(left)" "$game" SplitRuns "$work/empty" &&
+      jvm "$(left)" "$game" VerifyRuns "$work/empty"; then
       starts[$1]=yes
     else
       say "$1: the game cannot be started, its runs wait"
@@ -60,10 +73,6 @@ game_starts() { # <version>
   [ "${starts[$1]}" = yes ]
 }
 
-# a verdict that was written as a whole
-settled() { # <id>
-  plain_file "$verdicts/$1.verdict.json" && jq -e 'has("accepted")' "$verdicts/$1.verdict.json" >/dev/null 2>&1
-}
 tries_of() { # <id>
   local tries=0
   if plain_file "$verdicts/$1.started"; then
@@ -88,8 +97,8 @@ damaged() { # <id>
 }
 
 check_run() { # <id> <version>
-  local id=$1 folder=$work/run jar tries slice rest verdict status=0 started=$SECONDS
-  jar=$(game_jar "$runs" "$2")
+  local id=$1 folder=$work/run tries slice rest verdict status=0 started=$SECONDS
+  copy_game "$2" || return 0
   tries=$(tries_of "$id")
   if [ "$tries" -ge "$TRIES" ]; then
     damaged "$id"
@@ -102,11 +111,11 @@ check_run() { # <id> <version>
   rm -rf "${work:?}/run"
   mkdir "$folder"
   cp "$runs/$id.submission.json" "$folder/"
-  jvm "$slice" "$jar" SplitRuns "$folder" || status=$?
+  jvm "$slice" "$game" SplitRuns "$folder" || status=$?
   if [ "$status" = 0 ]; then
     rest=$((slice - (SECONDS - started)))
     # the game stops by itself a little before it would be killed
-    jvm "$rest" "$jar" VerifyRuns "--max-seconds=$((rest > 3 ? rest - 2 : 1))" "$folder" || status=$?
+    jvm "$rest" "$game" VerifyRuns "--max-seconds=$((rest > 3 ? rest - 2 : 1))" "$folder" || status=$?
   fi
   verdict=$folder/$id.verdict.json
   if plain_file "$verdict" && [ "$(wc -c <"$verdict")" -le 4096 ]; then

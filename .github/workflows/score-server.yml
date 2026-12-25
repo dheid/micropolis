@@ -46,7 +46,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-java-gradle
       - name: Check the scripts
-        run: shellcheck -a score-server/checker/*.sh
+        run: shellcheck -a score-server/checker/*.sh score-server/checker/tests/fake-*.sh
+      # against fakes of gcloud and of the APIs: the runner's own gcloud is out of the reach of the scripts
+      - name: Test the jobs of the cloud
+        run: score-server/checker/test-cloud.sh
       - name: Build the game and record a run
         env:
           RECORD_CHECKER_RUN: '1'

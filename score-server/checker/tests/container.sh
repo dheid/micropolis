@@ -26,6 +26,24 @@ else
     "$(bash "$here/check-scores.sh" "$runs" "$verdicts" "$entries" 2>&1 || true)"
   exec 8<&-
 
+  # the courier as the job in the cloud starts it, against the fake of its API
+  api=$work/api
+  mkdir "$api"
+  api_port=$(free_port)
+  FAKE_API=$api serve "$api_port" "$work/api.log" "$here/tests/fake-api.php"
+  printf '[{"name":"x/courier-own","createTime":"2026-12-25T10:00:00Z"}]' >"$api/courier.json"
+  submit 31 3.12.0 "$value"
+  # shellcheck source=score-server/checker/sandbox.sh
+  . "$here/sandbox.sh"
+  courier_sandbox "$runs" "$verdicts" "$entries" "$work/checker.key" host
+  check 'the image runs the courier of the cloud' 0 "$(quietly "$work/cloud.log" docker run --rm \
+    "${sandbox[@]}" -e MICROPOLIS_SCORE_SERVER -e MICROPOLIS_RELEASES -e CLOUD_RUN_JOB=courier \
+    -e CLOUD_RUN_EXECUTION=courier-own -e MICROPOLIS_POLL_SECONDS=1 \
+    -e "MICROPOLIS_METADATA=http://127.0.0.1:$api_port" -e "MICROPOLIS_RUN_API=http://127.0.0.1:$api_port" \
+    $image cloud /runs /verdicts /entries)"
+  cat "$work/cloud.log" >>"$work/courier.log"
+  check 'which starts the replay for the waiting run' 1 "$(grep -c 'POST .*replay:run' "$api/calls" || true)"
+
   cat >"$work/probe.sh" <<'PROBE'
 try() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 echo "interfaces $(ls /sys/class/net | tr '\n' ' ')"

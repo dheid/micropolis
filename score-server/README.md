@@ -263,9 +263,10 @@ The lists lie in `public/lists/`, which the web server reads (folders `0755`, fi
 
 `checker/` plays the waiting runs again with the released game, builds and signs the lists and stores them on the server
 ([#190](https://github.com/dheid/micropolis/issues/190)). What it proves and why it is split in two is in
-[docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address). Its jobs in the cloud
-([#1608](https://github.com/dheid/micropolis/issues/1608)) are still to come; until then it runs on a computer with
-Docker.
+[docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address). It runs
+[in the cloud](#the-checker-in-the-cloud) as two jobs of Google Cloud Run, or with the same image
+[on a computer](#set-it-up-on-a-computer) with Docker. **It is not set up in the cloud yet**, and the script that does it
+has only run against a fake `gcloud`.
 
 |        Script        |                                         What it does                                          |
 |----------------------|-----------------------------------------------------------------------------------------------|
@@ -273,6 +274,8 @@ Docker.
 | `courier.sh fetch`   | Fetches runs and requests for removal, and the releases that the runs need                    |
 | `replay.sh`          | Replays each run in its own JVM and writes its verdict; no network, no key                    |
 | `courier.sh publish` | Builds the lists, saves the entries, stores the lists and finishes what is done on the server |
+| `cloud.sh`           | The courier in the cloud: fetch, start the replay job, wait for it, publish                   |
+| `setup-cloud.sh`     | Creates everything in a Google Cloud project                                                  |
 
 ### Set it up on a computer
 
@@ -339,7 +342,7 @@ time. What the message says:
 To go back to an earlier state, move the newer `state-*` files away. Entries that came after it are lost, and lists that
 are only known to the newer state stay on the server.
 
-### A new key
+### A new key on a computer
 
 Point `MICROPOLIS_SCORE_KEY` to the file of the new key ([Keys](#keys) says in which order to replace it). Unchanged
 lists keep their old signature, so before the next check make a state that counts every file on the server as unknown,
@@ -351,6 +354,112 @@ n=$(ls | sed -n 's/^state-\([0-9]*\)\.json$/\1/p' | sort -n | tail -n 1)
 jq -c '.published |= map_values("")' "state-$n.json" >"state-$((n + 1)).json"
 sha256sum <"state-$((n + 1)).json" >"state-$((n + 1)).sha256"
 ```
+
+## The checker in the cloud
+
+`checker/setup-cloud.sh <project>` creates in `europe-west1` what
+[docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address) describes: the buckets
+`<project>-runs`, `-verdicts` and `-entries`, the service accounts `courier`, `replay` and `timer`, the secret
+`micropolis-score-key`, a network without a way to the internet, the image, the jobs `courier` and `replay`, the timer
+`micropolis-checker` and a budget. It can be run again at any time: it creates and repairs only what is missing or
+differs, asks before the first change (`--yes` does not ask) and changes nothing when all is in place. It does not notice
+a job or timer changed by hand. It needs bash, `gcloud`, Docker and jq on your computer. `MICROPOLIS_SCORE_SERVER` names
+another score server than the public one. Never run it for a project that holds anything else: it takes the roles of
+the default account of Compute Engine away.
+
+### Set it up
+
+1. In the Google Cloud console, create a project of its own in your organization and link a billing account to it. Turn on
+   sign-in with a second factor. Keep the names of project, organization and accounts out of the repository.
+2. Sign in with `gcloud auth login`, as an owner of the project who may create budgets on the billing account.
+3. Run `checker/setup-cloud.sh <project>`. Without a signing key it sets up everything but the courier and the timer.
+4. Add the key yourself, from its file. It must be in PKCS #8 form (`BEGIN PRIVATE KEY`, [Keys](#keys)). The script
+   never reads it, and it is never an argument of a command:
+
+   ```bash
+   gcloud secrets versions add micropolis-score-key --data-file=scores-private.pem --project=<project>
+   ```
+5. Run `checker/setup-cloud.sh <project>` again: now the courier and the timer are created.
+6. In the console under **Billing, Budgets & alerts**, create a
+   [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) of 1 euro a month for Cloud Run of
+   this project; `gcloud` cannot. Create the budget there too if the script says that it could not.
+7. **The very first publish**: submit a test run, then start the courier once by hand with the variable that allows to
+   start without entries. Never set it again, because publishing from nothing would empty all lists. Until this start,
+   the starts of the timer that find a run end with `there are no entries`, which does no harm.
+
+   ```bash
+   gcloud run jobs execute courier --region=europe-west1 --project=<project> --wait \
+     --update-env-vars=MICROPOLIS_SCORE_FIRST_START=1
+   ```
+8. Try that the replay reaches nothing it must not ([#1608](https://github.com/dheid/micropolis/issues/1608)): from a test
+   job with the network and the account of `replay`, a connection to the internet, reading the secret and listing
+   `<project>-entries` must fail. Delete the test job.
+
+The log of each start is in the console under **Cloud Run, Jobs**; the messages are those of [After a
+failure](#after-a-failure). A start by hand is `gcloud run jobs execute courier` as above, without the variable. A courier
+that finds another one running ends at once.
+
+### A new image
+
+After a change of the checker, or every few months for current base images:
+
+```bash
+checker/setup-cloud.sh <project> --new-image
+```
+
+It builds the image on your computer, pushes it and gives its digest to both jobs. Only the last two images are kept. A
+new release of the game needs no new image, because the courier downloads it.
+
+### A new key
+
+The order in which keys replace each other is in [Keys](#keys). Add the new one as a new version of the secret, give its
+number to the courier, and make the courier sign every list again with the recipe under [A new
+key](#a-new-key-on-a-computer), on a copy of the entries, while the timer is paused:
+
+```bash
+gcloud secrets versions add micropolis-score-key --data-file=new-private.pem --project=<project>
+checker/setup-cloud.sh <project> --key-version 2
+gcloud storage rsync --recursive gs://<project>-entries entries
+# here, in the folder entries: the recipe below
+gcloud storage rsync --recursive entries gs://<project>-entries
+```
+
+Later runs of the script keep the version that the courier uses. Destroy the old version with
+`gcloud secrets versions destroy 1 --secret=micropolis-score-key`: six versions are free.
+
+### Pause
+
+```bash
+gcloud scheduler jobs pause micropolis-checker --location=europe-west1 --project=<project>
+gcloud scheduler jobs resume micropolis-checker --location=europe-west1 --project=<project>
+```
+
+Runs wait on the server for up to 30 days.
+
+### Move to a computer and back
+
+The computer works on the same three folders. Pause the timer, wait until no job runs, and copy the buckets into empty
+folders:
+
+```bash
+for f in runs verdicts entries; do mkdir -p ~/scores/$f && gcloud storage rsync --recursive gs://<project>-$f ~/scores/$f; done
+```
+
+Then check [on the computer](#set-it-up-on-a-computer), without `MICROPOLIS_SCORE_FIRST_START`, with a copy of the key.
+Back, before the timer is resumed, what was finished on the computer has to leave the buckets too; the entries are only
+added to:
+
+```bash
+for f in runs verdicts; do gcloud storage rsync --recursive --delete-unmatched-destination-objects ~/scores/$f gs://<project>-$f; done
+gcloud storage rsync --recursive ~/scores/entries gs://<project>-entries
+```
+
+### Delete everything
+
+Copy the entries first if you want to keep them. `gcloud projects delete <project>` removes the buckets, the secret, the
+jobs, the timer, the network and the images; Google keeps a deleted project for 30 days. Delete the budget and the spend
+cap under **Billing**, and your copies of the entries and keys. [Switching
+off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
 
 ## Test it
 
@@ -389,8 +498,11 @@ checker/test.sh ../build/libs/micropolis-*.jar
 
 The first command runs in the root of the repository, the second here; give it one JAR. It plays the releases from a
 folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, Java and Docker
-(`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container). CI runs both tests
-(`.github/workflows/score-server.yml`).
+(`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container).
+
+`checker/test-cloud.sh` tests `setup-cloud.sh` against a fake `gcloud` and `cloud.sh` against a fake of the APIs of
+Google. It needs no JAR, only PHP, curl and jq, and the scripts it tests see no other programs than those of one folder,
+so that no real `gcloud` can be reached. CI runs all three tests (`.github/workflows/score-server.yml`).
 
 ## To check after the installation
 

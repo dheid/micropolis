@@ -200,13 +200,15 @@ keep_game() { # <version>
   rm -rf "${target:?}" "${target:?}.sha256"
   cp "$tmp/$name" "$target" || return 1
   sha256sum <"$tmp/$name" >"$target.sha256" || return 1
+  # $tmp may be in memory, and the next download needs the room
+  rm -f "${tmp:?}/${name:?}"
   say "$version: the game is kept"
 }
 
 # the games of the runs that have no verdict yet; a run of a version that has none gets its verdict
 fetch_games() {
   local file name id version status
-  local -A waiting=()
+  local -A waiting=() complete=()
   for file in "$runs"/*.submission.json; do
     name=${file##*/}
     { is_run_name "$name" && plain_file "$file"; } || continue
@@ -217,9 +219,14 @@ fetch_games() {
     [ -n "$version" ] || continue
     if older "$version" "$OLDEST_GAME"; then
       refuse_version "$id"
-    elif ! game_complete "$runs" "$version"; then
-      waiting[$version]+=" $id"
+      continue
     fi
+    # each game once: its sum reads all of it, and there may be hundreds of runs
+    if [ -z "${complete[$version]:-}" ]; then
+      complete[$version]=no
+      ! game_complete "$runs" "$version" || complete[$version]=yes
+    fi
+    [ "${complete[$version]}" = yes ] || waiting[$version]+=" $id"
   done
   [ ${#waiting[@]} -gt 0 ] || return 0
   list_tags || return 0
@@ -396,7 +403,9 @@ publish() {
   load_state
   options=("--submissions=$runs" "--verdicts=$verdicts" "--out=$tmp/out")
   [ -z "$STATE" ] || options+=("--entries=$STATE")
-  java -XX:+UseSerialGC -XX:-UsePerfData -cp "$(game_jar "$runs" "$game")" \
+  # read at once: a mounted bucket is slow to read in small pieces
+  cp "$(game_jar "$runs" "$game")" "$tmp/game.jar" || die 'the game cannot be read'
+  java -XX:+UseSerialGC -XX:-UsePerfData -cp "$tmp/game.jar" \
     micropolisj.presentation.playtest.verify.BuildLists "${options[@]}" || die 'the lists cannot be built'
   step built
   # first the state that knows that storing may end halfway, so that everything is sent again then

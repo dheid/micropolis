@@ -6,7 +6,7 @@ FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b37
 RUN apk add --no-cache bash coreutils curl jq openssl unzip zip && adduser -D -H -u 10001 checker && \
     find / -xdev -type f -perm /6000 -exec chmod a-s {} +
 
-COPY common.sh courier.sh replay.sh entrypoint.sh /opt/checker/
+COPY common.sh courier.sh replay.sh cloud.sh entrypoint.sh /opt/checker/
 
 USER 10001:10001
 ENTRYPOINT ["/opt/checker/entrypoint.sh"]
