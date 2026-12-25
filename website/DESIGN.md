@@ -45,6 +45,12 @@ game (AGENTS.md, section 8). The task is [issue #4](https://github.com/dheid/mic
   neither copied nor shipped with the game. Astro's HTML compression drops a line
   break between text and an inline element (`<a>`, `<em>`, `<kbd>`) and glues the words together, so such an element stays
   on the line of the word before it.
+- **Versions**: `/versions/` compares the versions of Micropolis fairly, also where another one fits better (browser, Android),
+  because players and assistants otherwise find old downloads and call the game discontinued. The states are checked by hand and
+  carry their month; the origin is told in short there and in full in [docs/HISTORY.md](../docs/HISTORY.md). The commercial title is
+  not used, because the terms of the GPL release forbid it to derivatives. It is linked from the FAQ and the footer.
+- **Structured data**: `src/lib/structuredData.mjs` describes the game for search engines (schema.org); its download is the section
+  with all systems.
 - **Address**: `https://micropolis.daniel-heid.de` (maintainer decision), set once in `site.config.mjs`, and every internal link goes through `sitePath()`. Section 4 of the
   [Micropolis Public Name License](../MicropolisPublicNameLicense.md) says the name must not be used in domain names or
   subdomains, which is why the issue ruled a custom domain out; the maintainer decided otherwise and carries that risk.

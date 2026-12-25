@@ -485,8 +485,8 @@ npm run build           # writes dist/
                         # without network, with the made-up release of tests/fixtures/release.json:
                         #   MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build
 npm run check-links     # internal links and fragments, and no word glued to a link or code element
-npm test                # the manual translations match, the release fixture has a file for every download, the news are short
-                        # and the check for glued words finds them
+npm test                # the manual translations match, the release fixture has a file for every download, the news are short,
+                        # the check for glued words finds them and the structured data fits every system
 npm run preview         # serves dist/ at http://localhost:4321
 ```
 
