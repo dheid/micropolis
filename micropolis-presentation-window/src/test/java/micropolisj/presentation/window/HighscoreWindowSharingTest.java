@@ -17,6 +17,7 @@ import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.online.Platform;
 import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.score.publishing.Sender;
+import micropolisj.presentation.client.score.sharing.RemoveAllModel;
 import micropolisj.presentation.client.score.sharing.SharedResults;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.compose.dialog.DialogHost;
@@ -79,5 +80,12 @@ class HighscoreWindowSharingTest {
         spec -> CompletableFuture.completedStage(0));
 
     assertThat(requests).containsExactly("status");
+  }
+
+  @Test
+  void offersTheSettingsToRemoveWhatIsPublished() {
+    RemoveAllModel removal = window().removalOfAll(spec -> CompletableFuture.completedStage(0));
+
+    assertThat(removal).extracting(model -> model.view().shown()).isEqualTo(true);
   }
 }

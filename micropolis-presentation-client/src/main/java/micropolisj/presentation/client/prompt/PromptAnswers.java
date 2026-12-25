@@ -31,6 +31,15 @@ public final class PromptAnswers {
     };
   }
 
+  /** The answer to the question of {@link HighscoreSpecs#removalOfPublished}. */
+  public static RemovalChoice removalChoice(int button) {
+    return switch (button) {
+      case 0 -> RemovalChoice.BOTH;
+      case 1 -> RemovalChoice.ONLY_HERE;
+      default -> RemovalChoice.CANCEL;
+    };
+  }
+
   /** The action of a confirmation is its first button. */
   public static boolean isConfirmed(int button) {
     return button == 0;

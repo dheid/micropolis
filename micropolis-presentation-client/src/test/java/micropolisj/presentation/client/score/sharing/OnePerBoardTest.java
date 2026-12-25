@@ -52,6 +52,20 @@ class OnePerBoardTest {
   }
 
   @Test
+  void asksNotAgainForOneThatIsBeingRemoved() {
+    Submission worse = sent(1, 100, SubmissionState.REMOVING);
+
+    assertThat(OnePerBoard.owed(List.of(worse, listed(2, 200)))).isEmpty();
+  }
+
+  @Test
+  void countsNoneThatIsBeingRemovedAsTheListedOne() {
+    Submission better = sent(1, 200, SubmissionState.REMOVING);
+
+    assertThat(OnePerBoard.owed(List.of(better, listed(2, 100)))).isEmpty();
+  }
+
+  @Test
   void keepsOneOfTwoEqualOnes() {
     Submission second = listed(2, 100);
 

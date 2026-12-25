@@ -17,6 +17,7 @@ final class ResultNotes {
   private final PublishQueue queue;
   private final StatusRound statusRound;
   private final Unsendable unsendable;
+  private final Unpublishing unpublishing;
 
   /** The state in a few words, empty for a result that was never sent. */
   Optional<String> word(ScoreEntry entry) {
@@ -33,26 +34,49 @@ final class ResultNotes {
    */
   Optional<OnlineNote> detail(ScoreEntry entry, Runnable looked) {
     if (queue.isSending(entry)) {
-      return Optional.of(closed(SharingTexts.text("highscore.online.state.sending")));
+      return Optional.of(
+          note(
+              SharingTexts.text("highscore.online.state.sending"),
+              /* publishable= */ false,
+              /* removable= */ false));
     }
     Optional<Submission> publication = publication(entry);
+    Optional<String> failed = unpublishing.failure(entry).map(SharingTexts::notRemoved);
+    boolean removable = unpublishing.isPublished(entry);
     if (publication.map(Submission::state).orElse(SubmissionState.UNCONFIRMED)
         != SubmissionState.UNCONFIRMED) {
       Submission kept = publication.orElseThrow();
-      return Optional.of(closed(SharingTexts.sentence(kept, statusRound.isUnasked(kept.id()))));
+      String sentence = SharingTexts.sentence(kept, statusRound.isUnasked(kept.id()));
+      return Optional.of(note(failed.orElse(sentence), /* publishable= */ false, removable));
     }
     String unconfirmed =
         publication.map(kept -> SharingTexts.sentence(kept, /* isUnasked= */ false)).orElse("");
     return unsendable
         .reason(entry, looked)
-        .map(reason ->
-            reason
-                .map(why -> closed(SharingTexts.notSent(why)))
-                .orElseGet(() -> new OnlineNote(unconfirmed, /* publishable= */ true)));
+        .map(reason -> {
+          Optional<String> closed = reason.map(SharingTexts::notSent).or(() -> betterOne(entry));
+          return note(failed.orElse(closed.orElse(unconfirmed)), closed.isEmpty(), removable);
+        });
   }
 
-  private static OnlineNote closed(String sentence) {
-    return new OnlineNote(sentence, /* publishable= */ false);
+  /** Why a result is not offered that would only be removed again. */
+  private Optional<String> betterOne(ScoreEntry entry) {
+    return scores.list().getSubmissions().all().stream()
+            .anyMatch(submission -> isNoWorse(submission, entry))
+        ? Optional.of(SharingTexts.text("highscore.online.better"))
+        : Optional.empty();
+  }
+
+  private static boolean isNoWorse(Submission submission, ScoreEntry entry) {
+    return (submission.state() == SubmissionState.LISTED
+            || submission.state() == SubmissionState.TAKEN)
+        && submission.board().equals(entry.board())
+        && entry.board().category().compare(submission.value(), entry.value()) <= 0;
+  }
+
+  private OnlineNote note(String sentence, boolean publishable, boolean removable) {
+    boolean busy = unpublishing.isBusy();
+    return new OnlineNote(sentence, publishable && !busy, removable, busy);
   }
 
   /** The publication that says most about the result. */

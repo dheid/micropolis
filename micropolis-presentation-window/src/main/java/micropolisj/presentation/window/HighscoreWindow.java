@@ -15,9 +15,11 @@ import micropolisj.presentation.client.prompt.PromptDialog;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.listing.ConfirmedRemoval;
+import micropolisj.presentation.client.score.listing.ConfirmedWithdrawal;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.listing.NoOnlineResults;
 import micropolisj.presentation.client.score.listing.RunningCity;
+import micropolisj.presentation.client.score.sharing.RemoveAllModel;
 import micropolisj.presentation.client.score.sharing.SharedResults;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.highscore.HighscoreDialogKt;
@@ -52,6 +54,11 @@ final class HighscoreWindow {
     return model;
   }
 
+  /** Removes all published results, in a game with the online part. */
+  @Nullable RemoveAllModel removalOfAll(PromptDialog prompts) {
+    return shared == null ? null : shared.getUnpublishing().removalOfAll(prompts);
+  }
+
   /**
    * Opens the window and asks for the state of the published results.
    *
@@ -67,9 +74,18 @@ final class HighscoreWindow {
       // the window shows each state as it arrives, so nothing waits for the end of the round
       shared.refresh();
     }
-    ConfirmedRemoval removal = ConfirmedRemoval.from(prompts, scores);
+    ConfirmedRemoval removal =
+        shared == null
+            ? ConfirmedRemoval.from(prompts, scores)
+            : ConfirmedRemoval.from(prompts, scores, shared.getUnpublishing());
     return HighscoreDialogKt.showHighscores(
-        dialogs, theme, zoom, model, removal, entry -> publish(dialogs, theme, zoom, entry));
+        dialogs,
+        theme,
+        zoom,
+        model,
+        removal,
+        entry -> publish(dialogs, theme, zoom, entry),
+        shared == null ? null : new ConfirmedWithdrawal(prompts, shared.getUnpublishing()));
   }
 
   /** Opens the dialog that publishes a result; only a game with the online part offers it. */

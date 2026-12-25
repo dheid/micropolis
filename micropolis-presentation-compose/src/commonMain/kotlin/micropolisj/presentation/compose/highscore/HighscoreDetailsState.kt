@@ -12,6 +12,8 @@ package micropolisj.presentation.compose.highscore
  * @property challenge how to pass the result on to a friend, if a friend can play it
  * @property online what is to be said about publishing it, empty for nothing
  * @property publish the label of the button that publishes it, if that is possible
+ * @property published how to take it back, if it is on the Internet
+ * @property busy whether a request is under way, during which nothing else can be asked
  */
 public class HighscoreDetailsState(
   public val city: String,
@@ -23,4 +25,6 @@ public class HighscoreDetailsState(
   public val challenge: HighscoreChallengeState? = null,
   public val online: String = "",
   public val publish: String? = null,
+  public val published: HighscorePublishedState? = null,
+  public val busy: Boolean = false,
 )

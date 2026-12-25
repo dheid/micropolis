@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.score.sharing.RemoveAllModel
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.settingspanel.SettingsChoices
 import micropolisj.presentation.client.settingspanel.SettingsModel
@@ -67,9 +68,10 @@ internal enum class SettingsSection(val key: String) {
     hintsAgain: HintsAgain,
     change: (SettingsModel.() -> Unit) -> Unit,
     onEffectsSample: () -> Unit,
+    removeAll: RemoveAllModel?,
   ) {
     when (this) {
-      GAME -> GameRows(options, change)
+      GAME -> GameRows(options, change, removeAll)
       DISPLAY -> DisplayRows(options, smooth, change)
       COMFORT -> ComfortRows(options, hintsAgain, change)
       AUDIO -> AudioRows(options, change, onEffectsSample)
@@ -133,7 +135,11 @@ private fun SectionItem(text: String, chosen: Boolean, onChoose: () -> Unit) {
 }
 
 @Composable
-private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) -> Unit) {
+private fun GameRows(
+  options: GameOptions,
+  change: (SettingsModel.() -> Unit) -> Unit,
+  removeAll: RemoveAllModel?,
+) {
   SegmentedRow(
     "settings.difficulty",
     options.difficulty(),
@@ -154,6 +160,7 @@ private fun GameRows(options: GameOptions, change: (SettingsModel.() -> Unit) ->
     change { setPauseInBackground(it) }
   }
   SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
+  removeAll?.let { RemoveAllRow(it) }
 }
 
 @Composable

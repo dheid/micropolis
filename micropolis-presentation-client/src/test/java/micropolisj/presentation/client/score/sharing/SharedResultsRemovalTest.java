@@ -47,10 +47,12 @@ class SharedResultsRemovalTest {
   }
 
   @Test
-  void forgetsWhatTheServerRemoves() {
+  void keepsWhatTheServerRemovesAsBeingRemoved() {
     listTheSecond();
 
-    assertThat(sharing.written()).extracting(Submission::id).containsExactly(idOf(2));
+    assertThat(sharing.written())
+        .extracting(Submission::state)
+        .containsExactly(SubmissionState.REMOVING, SubmissionState.LISTED);
   }
 
   @Test

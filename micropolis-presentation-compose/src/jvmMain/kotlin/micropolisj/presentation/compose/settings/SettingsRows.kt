@@ -125,7 +125,12 @@ internal fun SliderRow(
  * was pressed, which a screen reader says at once. The button stays, so that it keeps the focus.
  */
 @Composable
-internal fun ActionRow(key: String, pending: String?, onClick: () -> Unit) {
+internal fun ActionRow(
+  key: String,
+  pending: String?,
+  enabled: Boolean = true,
+  onClick: () -> Unit,
+) {
   Row(
     Modifier.fillMaxWidth().defaultMinSize(minHeight = ROW_MIN_HEIGHT),
     verticalAlignment = Alignment.CenterVertically,
@@ -148,6 +153,7 @@ internal fun ActionRow(key: String, pending: String?, onClick: () -> Unit) {
       Modifier.defaultMinSize(minWidth = CONTROL_WIDTH)
         .heightIn(min = MicropolisTheme.sizes.control)
         .focusRing(),
+      enabled = enabled,
       shape = MicropolisTheme.shapes.control,
     ) {
       Text(guiText(key), style = MicropolisTheme.type.label)

@@ -294,7 +294,7 @@ openssl pkey -in scores-key.pem -pubout -out scores-key.pub.pem
 
 The client package `score.publishing` sends and `score.sharing` decides what the window of the highscores says and
 asks. No call happens at the start of the game or by itself, and the game never asks or hints that a result could be
-published.
+published. A removal is only sent after a press of the player, or for a worse result of the same board (below).
 
 **No key, no publishing.** The build copies `scores-public.pem` and `scores-public-spare.pem` from `score-server/` into
 the game, where there is one copy of them in the repository (`OnlineKeys`). Without a readable key there is no button,
@@ -338,10 +338,33 @@ after the other and at most 20 at a time, the oldest first; without any such pub
 is written down, because the server keeps a status for only 30 days: `LISTED`, `REFUSED` with its reason, or, 35 days
 after sending without either, `UNANSWERED` ("no longer known"). An unconfirmed one older than that is not asked any more.
 
+**Taking back.** **Remove From the Internet…** is offered for a result that is listed, taken and being checked, of which
+it is not known whether it arrived, or that is "no longer known", not for a refused one. A question names the result and
+says that the local one stays. When the server answers `204`, the publication becomes `REMOVING` ("being removed"), and
+`sent` is the day of this request; on any other answer nothing changes and a sentence says why. The id and the key stay in
+`scores.json` until the signed status of the run is gone (`404`), asked like the other states, and only then is the
+publication forgotten. That is safe: the server keeps every request for removal until the checker has dealt with it, so
+the game needs the key no longer, even where the status was already gone before. While the status still says listed, the
+row keeps saying "being removed"; after 35 days the button is offered again. After the publication is forgotten the
+result can be published again, with a new id and key, if its record still exists. A result is not offered for publishing
+while a better or equal one of the player on the same board is listed or being checked, because it would be removed again,
+and a sentence says why. One request runs at a time, and the buttons are off meanwhile.
+
+**Removing from the local list** a result that is published asks with three answers: remove both, only here, or cancel,
+which is preselected. "Only here" keeps the publication and its key in `scores.json`, so **Remove All My Published
+Results…** still reaches it. That button is in the settings next to the update check, is shown only while there is
+something to remove, asks with the number, sends the requests one after the other (it stops when the server cannot be
+reached) and says how many are being removed and how many failed.
+
+**The key on paper.** **Copy the Key** copies one line with the id and the deletion key, with which the entry can still
+be removed from another computer, by writing to the address in the privacy policy. The key is never shown on the screen
+and never logged.
+
 **One result per player and board.** Once a publication is listed, the game asks the server to remove the player's
 other publications on that board that are not better (`OnePerBoard`), and a new one that is worse than a listed one.
 Nothing is removed before the better result is in the list, so a refused one removes nothing. A request that fails is
-made again the next time the window is shown.
+made again the next time the window is shown. These removals become `REMOVING` too; such a publication is neither asked
+again nor counted as the listed one.
 
 ## Data
 
@@ -378,7 +401,7 @@ does not name them.
 the checker. The web server of the host may log requests with their address, as it does for every web page; the scripts
 log none. The moves contain no names, no paths and no time of day. City names stay on the player's computer.
 
-**Deleting**: the game keeps the deletion key and offers **Remove from the internet** for each published result. A run
+**Deleting**: the game keeps the deletion key and offers **Remove From the Internet…** for each published result. A run
 that still waits is deleted at once. An entry leaves the lists with the next run of the checker, usually within a day,
 and the backups after 14 days. Whoever lost the key writes to the operator and names the id.
 

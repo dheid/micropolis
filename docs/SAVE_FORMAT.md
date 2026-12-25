@@ -523,14 +523,16 @@ a player who never saves, deletes the file or opens a file of the same year goes
 is dropped without losing the results.
 
 `submissions` holds the results that were sent to the online highscores and is left out while there is none. Each has
-`runId`, `board`, `value`, `id` (the UUID of the publication), `deletionKey` (64 hex digits, which lets the player remove
-the run again) and `state`: `UNCONFIRMED` (not known whether it arrived), `TAKEN` (the server has it), `LISTED`,
-`REFUSED` or `UNANSWERED` (no answer can be expected any more); an unknown state is read as `UNCONFIRMED`. `sent` is the
-day it was last sent, or, for one that had none, first found waiting, in UTC as `2026-12-25`, and `reason` the refusal
-reason of a `REFUSED` one as the checker names it; both are left out where there is none, and a `reason` that is no name
-of capital letters and underscores is dropped. A game from before the last three states reads them as `UNCONFIRMED`,
-keeps the deletion key and drops `sent` and `reason` when it writes the file; it may then send the same publication
-again, under the same `id`, which makes no second entry. They stay when their result leaves `entries`. A damaged one is dropped alone, without its neighbors or the
+`runId`, `board`, `value`, `id` (the UUID of the publication), `deletionKey` (64 hex digits, which lets the player
+remove the run again) and `state`: `UNCONFIRMED` (not known whether it arrived), `TAKEN` (the server has it), `LISTED`,
+`REFUSED`, `UNANSWERED` (no answer can be expected any more) or `REMOVING` (the server took the request to remove it;
+the publication is dropped once the status of the run is gone); an unknown state is read as `UNCONFIRMED`. `sent` is the
+day it was last sent, the request to remove it included, or, for one that had none, first found waiting, in UTC as
+`2026-12-25`, and `reason` the refusal reason of a `REFUSED` one as the checker names it; both are left out where there
+is none, and a `reason` that is no name of capital letters and underscores is dropped. A game from before the states
+`LISTED`, `REFUSED`, `UNANSWERED` or `REMOVING` reads them as `UNCONFIRMED`, keeps the deletion key and drops `sent` and
+`reason` when it writes the file; it may then send the same publication again, under the same `id`, which makes no
+second entry. They stay when their result leaves `entries`. A damaged one is dropped alone, without its neighbors or the
 results. An older game that writes the file drops the member and with it the deletion keys.
 
 Beside the file, the folder `scores` holds the records of the runs that can still be sent:

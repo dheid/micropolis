@@ -21,5 +21,11 @@ public enum SubmissionState {
   REFUSED,
 
   /** The server took it and, long after, says nothing about it any more. */
-  UNANSWERED
+  UNANSWERED,
+
+  /**
+   * The server took the request to remove it. The key is kept until the signed status of the run is
+   * gone.
+   */
+  REMOVING
 }

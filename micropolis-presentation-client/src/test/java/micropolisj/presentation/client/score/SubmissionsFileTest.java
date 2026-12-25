@@ -88,7 +88,7 @@ class SubmissionsFileTest {
 
   @Test
   void takesAStateOfANewerGameForUnconfirmedSoThatTheKeyStays() throws IOException {
-    assertThat(readBack("[" + KEPT.formatted(ID, SECRET, "REMOVING") + "]").getSubmissions().all())
+    assertThat(readBack("[" + KEPT.formatted(ID, SECRET, "WITHDRAWN") + "]").getSubmissions().all())
         .containsExactly(SUBMISSION);
   }
 

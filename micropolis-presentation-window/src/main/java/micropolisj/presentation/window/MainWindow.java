@@ -598,6 +598,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                     interfaceZoom,
                     GameMode.CLASSIC,
                     background,
+                    volume -> {},
+                    highscoreWindow.removalOfAll(promptDialog),
                     preferences::apply),
             interfaceZoom,
             application.getTitleScreen(),
@@ -1044,6 +1046,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 getPlayed().getSettings().getOptions().mode(),
                 background,
                 sounds::playSample,
+                highscoreWindow.removalOfAll(promptDialog),
                 preferences::apply));
       }
 

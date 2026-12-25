@@ -5,6 +5,7 @@ import java.util.concurrent.CompletionStage
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.function.Consumer
 import micropolisj.gameplay.setting.GameMode
+import micropolisj.presentation.client.score.sharing.RemoveAllModel
 import micropolisj.presentation.client.setting.GameOptions
 import micropolisj.presentation.client.setting.SettingsChoice
 import micropolisj.presentation.compose.askThemed
@@ -17,8 +18,8 @@ import micropolisj.presentation.compose.dialog.DialogHost
  * chosen: the game shows it at once. [cityMode] is the mode of the city shown now, which decides
  * whether the effects of the modern mode can be switched. [onPreview] hears each change before it
  * is saved, and gets [current] again if the dialog is closed without saving. [onEffectsSample] gets
- * the volume of the effects the player has just chosen, to play a sample of it. Completes once the
- * dialog is closed.
+ * the volume of the effects the player has just chosen, to play a sample of it. [removeAll] removes
+ * all published results. Completes once the dialog is closed.
  */
 @JvmOverloads
 public fun showSettingsDialog(
@@ -28,6 +29,7 @@ public fun showSettingsDialog(
   cityMode: GameMode = GameMode.CLASSIC,
   onPreview: Consumer<GameOptions> = Consumer {},
   onEffectsSample: Consumer<Int> = Consumer {},
+  removeAll: RemoveAllModel? = null,
   onSave: Consumer<SettingsChoice>,
 ): CompletionStage<Unit> {
   val saved = AtomicBoolean()
@@ -45,6 +47,7 @@ public fun showSettingsDialog(
         onShowHintsAgain = { hintsAgain.set(true) },
         onPreview = onPreview::accept,
         onEffectsSample = onEffectsSample::accept,
+        removeAll = removeAll,
       )
     }
   // Cancel, Escape and the close button of the window give up what was only tried out

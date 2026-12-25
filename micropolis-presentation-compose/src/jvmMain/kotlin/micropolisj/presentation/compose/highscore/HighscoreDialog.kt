@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.presentation.client.score.ScoreEntry
+import micropolisj.presentation.client.score.listing.ConfirmedWithdrawal
 import micropolisj.presentation.client.score.listing.CourseChart
 import micropolisj.presentation.client.score.listing.HighscoreModel
 import micropolisj.presentation.client.score.listing.HighscoreRules
@@ -39,9 +40,10 @@ public fun showHighscores(
   model: HighscoreModel,
   removal: ResultRemoval,
   publish: (ScoreEntry) -> CompletionStage<Unit> = NOT_PUBLISHED,
+  withdrawal: ConfirmedWithdrawal? = null,
 ): CompletionStage<Unit> =
   host.askThemed("highscore.title", theme, zoom, Unit) { answer ->
-    HighscoreScreen(model, removal, publish = publish) { answer(Unit) }
+    HighscoreScreen(model, removal, publish = publish, withdrawal = withdrawal) { answer(Unit) }
   }
 
 private val NOT_PUBLISHED: (ScoreEntry) -> CompletionStage<Unit> = {
@@ -55,6 +57,7 @@ internal fun HighscoreScreen(
   removal: ResultRemoval,
   copy: (String) -> Unit = ::copyText,
   publish: (ScoreEntry) -> CompletionStage<Unit> = NOT_PUBLISHED,
+  withdrawal: ConfirmedWithdrawal? = null,
   onClose: () -> Unit,
 ) {
   val view by
@@ -63,7 +66,7 @@ internal fun HighscoreScreen(
       val detach = { leave.run() }
       detach
     }
-  val state = highscoreState(view)
+  val state = highscoreState(view, withdrawal != null)
   DialogButtons(
     DialogAction(guiText("highscore.close"), onClick = onClose),
     width = if (state.details == null) DIALOG_WIDTH else WIDE_DIALOG_WIDTH,
@@ -77,18 +80,33 @@ internal fun HighscoreScreen(
       onPublish = {
         model.marked().ifPresent { publish(it).thenRun { model.questionAnswered() } }
       },
+      onUnpublish = {
+        model.marked().ifPresent { entry ->
+          withdrawal?.remove(entry)?.thenRun { model.questionAnswered() }
+        }
+      },
+      onCopyKey = {
+        model.marked().ifPresent { entry -> withdrawal?.keyLine(entry)?.ifPresent(copy) }
+      },
     )
   }
 }
 
 /** What the model shows, with the fixed texts of the window. */
 @Composable
-private fun highscoreState(view: HighscoreView): HighscoreState {
+private fun highscoreState(view: HighscoreView, canWithdraw: Boolean): HighscoreState {
   val aids = guiText("highscore.filter.aids")
   val remove = guiText("highscore.remove")
   val challenge = guiText("highscore.challenge.button")
   val copied = guiText("highscore.challenge.copied")
   val publishButton = guiText("highscore.publish.button")
+  val published =
+    HighscorePublishedState(
+      guiText("highscore.unpublish.button"),
+      guiText("highscore.unpublish.key"),
+      guiText("highscore.unpublish.key.hint"),
+      guiText("highscore.unpublish.key.copied"),
+    )
   return HighscoreState(
     HighscoreTexts(
       guiText("highscore.list"),
@@ -133,6 +151,8 @@ private fun highscoreState(view: HighscoreView): HighscoreState {
           passedOn.orElse(null),
           online?.sentence().orEmpty(),
           if (online?.publishable() == true) publishButton else null,
+          if (canWithdraw && online?.removable() == true) published else null,
+          online?.busy() == true,
         )
       }
       .orElse(null),
@@ -153,6 +173,8 @@ private fun detailsState(
   challenge: HighscoreChallengeState?,
   online: String,
   publish: String?,
+  published: HighscorePublishedState?,
+  busy: Boolean,
 ) =
   HighscoreDetailsState(
     details.city(),
@@ -164,6 +186,8 @@ private fun detailsState(
     challenge,
     online,
     publish,
+    published,
+    busy,
   )
 
 private fun chartState(chart: CourseChart) =

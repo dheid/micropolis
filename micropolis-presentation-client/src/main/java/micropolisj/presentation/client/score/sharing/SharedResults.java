@@ -1,14 +1,12 @@
 package micropolisj.presentation.client.score.sharing;
 
-import java.security.SecureRandom;
 import java.time.Clock;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.keeping.KeptScores;
@@ -16,7 +14,6 @@ import micropolisj.presentation.client.score.listing.OnlineNote;
 import micropolisj.presentation.client.score.listing.OnlineResults;
 import micropolisj.presentation.client.score.profile.ScoreProfile;
 import micropolisj.presentation.client.score.publishing.PublishOutcome;
-import micropolisj.presentation.client.score.publishing.Publisher;
 import micropolisj.presentation.client.score.publishing.ScoreService;
 import micropolisj.presentation.client.score.publishing.Sender;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +25,7 @@ import org.slf4j.LoggerFactory;
  * by itself: only {@link #refresh()} and a publication do. Only the thread of the user interface
  * may use it.
  */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class SharedResults implements OnlineResults {
 
   private static final Logger LOG = LoggerFactory.getLogger(SharedResults.class);
@@ -43,7 +40,10 @@ public final class SharedResults implements OnlineResults {
   private final Unsendable unsendable;
   private final ResultNotes notes;
 
-  private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+  /** Takes published results back. */
+  @Getter private final Unpublishing unpublishing;
+
+  private final ChangeListeners changes;
 
   private CompletableFuture<@Nullable Void> round = CompletableFuture.completedFuture(null);
 
@@ -60,21 +60,7 @@ public final class SharedResults implements OnlineResults {
       Sender sender,
       Clock clock,
       Executor ui) {
-    Publisher publisher = new Publisher(scores, service, sender, new SecureRandom(), clock, ui);
-    PublishQueue queue = new PublishQueue(publisher, ui);
-    StatusRound statusRound =
-        new StatusRound(scores, service, new Withdrawal(scores, service, ui), clock, ui);
-    Unsendable unsendable = new Unsendable(scores.getRecords(), sender.gameVersion(), ui);
-    return new SharedResults(
-        scores,
-        profile,
-        sender,
-        clock,
-        ui,
-        queue,
-        statusRound,
-        unsendable,
-        new ResultNotes(scores, queue, statusRound, unsendable));
+    return SharingParts.assemble(scores, service, profile, sender, clock, ui);
   }
 
   @Override
@@ -84,13 +70,12 @@ public final class SharedResults implements OnlineResults {
 
   @Override
   public Optional<OnlineNote> detail(ScoreEntry entry) {
-    return notes.detail(entry, this::changed);
+    return notes.detail(entry, changes);
   }
 
   @Override
   public Runnable subscribe(Runnable listener) {
-    listeners.add(listener);
-    return () -> listeners.remove(listener);
+    return changes.subscribe(listener);
   }
 
   /**
@@ -102,11 +87,12 @@ public final class SharedResults implements OnlineResults {
   public CompletionStage<@Nullable Void> refresh() {
     if (round.isDone()) {
       unsendable.clear();
+      unpublishing.clear();
       CompletableFuture<@Nullable Void> done = new CompletableFuture<>();
       round = done;
       scores
           .onceRead(list -> {}, ui)
-          .thenComposeAsync(nothing -> statusRound.run(this::changed), ui)
+          .thenComposeAsync(nothing -> statusRound.run(changes), ui)
           .whenComplete((nothing, failure) -> {
             if (failure != null) {
               LOG.warn("Cannot ask about the published results", failure);
@@ -128,10 +114,6 @@ public final class SharedResults implements OnlineResults {
   }
 
   CompletionStage<PublishOutcome> send(ScoreEntry entry) {
-    return queue.send(entry, this::changed);
-  }
-
-  private void changed() {
-    listeners.forEach(Runnable::run);
+    return queue.send(entry, changes);
   }
 }

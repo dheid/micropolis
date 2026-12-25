@@ -56,6 +56,10 @@ final class SharingTexts {
     };
   }
 
+  static String notRemoved(ServerAnswer answer) {
+    return text("highscore.unpublish.answer." + answer.name());
+  }
+
   /** The name of the reason, or that this game does not know it. */
   private static String reason(Submission submission) {
     return Arrays.stream(RefusalReason.values())

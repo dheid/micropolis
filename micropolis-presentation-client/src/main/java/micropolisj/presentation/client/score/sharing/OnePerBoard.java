@@ -42,10 +42,15 @@ final class OnePerBoard {
     if (listed == null || submission.equals(listed) || compare(submission, listed) < 0) {
       return false;
     }
-    return switch (submission.state()) {
+    return mayBeInTheList(submission.state());
+  }
+
+  private static boolean mayBeInTheList(SubmissionState state) {
+    return switch (state) {
       // one that was never answered may be in the list, or still waiting
       case LISTED, TAKEN, UNANSWERED -> true;
-      case UNCONFIRMED, REFUSED -> false;
+      // one that is being removed was asked for already
+      case UNCONFIRMED, REFUSED, REMOVING -> false;
     };
   }
 }
