@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests the score server from outside: copies it into a temporary folder, starts it in PHP's own web
 # server on a free port of this computer, sends requests with curl and checks the status and the files.
-# Needs PHP with OpenSSL, curl, git, jq, openssl and unzip; the checks against Apache and an FTP server need docker too. The checks of
+# Needs PHP with OpenSSL, curl, git, jq, openssl and unzip; the checks against Apache need docker too. The checks of
 # each topic are in tests/.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,7 +20,7 @@ stop() {
     server=
   fi
 }
-trap 'stop; stop_apache; stop_ftp; chmod -R u+w "$work"; rm -rf "$work"' EXIT
+trap 'stop; stop_apache; chmod -R u+w "$work"; rm -rf "$work"' EXIT
 
 # shellcheck source=tests/apache.sh
 . "$source_folder/tests/apache.sh"
@@ -28,8 +28,6 @@ trap 'stop; stop_apache; stop_ftp; chmod -R u+w "$work"; rm -rf "$work"' EXIT
 . "$source_folder/tests/installation.sh"
 # shellcheck source=tests/daily.sh
 . "$source_folder/tests/daily.sh"
-# shellcheck source=tests/deploy.sh
-. "$source_folder/tests/deploy.sh"
 
 free_port() {
   php <<'PHP'
@@ -156,8 +154,6 @@ apache=$!
 . "$source_folder/tests/cleaning.sh"
 # shellcheck source=tests/package.sh
 . "$source_folder/tests/package.sh"
-test_deploy "$work/one.zip" >"$work/deploy.out" 2>&1 &
-deploy=$!
 # shellcheck source=tests/code.sh
 . "$source_folder/tests/code.sh"
 
@@ -165,9 +161,5 @@ apache_status=0
 wait "$apache" || apache_status=$?
 cat "$work/apache.out"
 failures=$((failures + apache_status))
-deploy_status=0
-wait "$deploy" || deploy_status=$?
-cat "$work/deploy.out"
-failures=$((failures + deploy_status))
 
 [ "$failures" -eq 0 ] || { tail -n 20 "$work/log"; echo "$failures checks failed"; exit 1; }

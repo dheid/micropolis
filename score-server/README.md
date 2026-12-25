@@ -19,8 +19,8 @@ needs `mod_rewrite`, `mod_headers` and `AllowOverride All`, and PHP as CGI or Fa
 
 ## Install it
 
-Once, by hand, in the panel of the web space; the names there can differ a little. Later changes are uploaded [by GitHub
-Actions](#update-by-github-actions). **Touch no DNS entry, no mailbox and no other site**: the
+Once, by hand, in the panel of the web space; the names there can differ a little. Later changes are [uploaded by hand
+too](#update-to-a-new-version). **Touch no DNS entry, no mailbox and no other site**: the
 name of the server already leads to the web space, and its e-mail and other sites depend on the rest.
 
 1. Make the [keys](#keys) and commit the two public ones.
@@ -54,7 +54,7 @@ name of the server already leads to the web space, and its e-mail and other site
    `exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec,mail`.
 
    A panel may offer only fixed values. Then take the one with the whole web space, because each script narrows it to its
-   folder first, but do not set up the [upload by GitHub Actions](#update-by-github-actions).
+   folder first.
 
 7. Web statistics **off**.
 
@@ -121,50 +121,8 @@ stay; if it names a missing header or a file that is given out, switch it off. R
 
 ## Update to a new version
 
-### Update by GitHub Actions
-
-Every push to `main` that changes a file of the server runs the job **Update the score server** of
-`.github/workflows/score-server.yml` (maintainer decision of 2026-12-25): after the test, `deploy.sh` uploads the ZIP of
-`package.sh` over FTP with TLS and then runs the [check from outside](#check-it-from-outside). **Actions, Score server, Run
-workflow** does the same by hand. Until the login below exists, the job warns and does nothing. The [checker in the
-cloud](#a-new-image) is not updated this way, because GitHub has no access to its project.
-
-All files are uploaded into `incoming/` beside the old ones and then renamed in one go, so a broken connection leaves the
-old server in place. `state/`, `config.php` and `public/lists/` stay. The file `deployed` notes the commit and the files,
-so that the next upload can remove those that are gone. To go back to an earlier version, revert the commit on `main`.
-
-Set it up once, after the [installation](#install-it):
-
-1. In the panel, create an **FTP account of its own whose home is the folder `micropolis-scores`**, not the login of the
-   web space, which would open every site and the mailboxes. Give it a long random password that is used nowhere else.
-   `deploy.sh` refuses an account whose folder holds anything but the score server. If the panel can refuse FTP without
-   TLS, let it.
-2. Set `open_basedir` and `disable_functions` as in step 6 of the installation. Whoever has the login can put PHP there,
-   and these two settings keep it away from the other sites. **If the panel does not let you set both, stop here** and
-   [update by hand](#update-by-hand), or give the server a web space of its own: the login would open every site that
-   shares its system user.
-3. Create the environment `score-server`, which only `main` may use. Do this **before** the first push, or GitHub creates
-   one without this rule:
-
-   ```bash
-   gh api -X PUT repos/dheid/micropolis/environments/score-server \
-     -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
-   gh api -X POST repos/dheid/micropolis/environments/score-server/deployment-branch-policies -f name=main
-   ```
-4. Add the login; each command asks for the value, so that it is in no history. The host is the name for which the FTP
-   server has its certificate:
-
-   ```bash
-   gh secret set MICROPOLIS_DEPLOY_HOST --repo dheid/micropolis --env score-server
-   gh secret set MICROPOLIS_DEPLOY_USER --repo dheid/micropolis --env score-server
-   gh secret set MICROPOLIS_DEPLOY_PASSWORD --repo dheid/micropolis --env score-server
-   ```
-5. Start the workflow by hand and see that it is green.
-
-If the login may have been seen, change the password in the panel first and the secret afterwards. To stop the uploads,
-delete the FTP account.
-
-### Update by hand
+By hand (maintainer decision of 2026-12-25), because PHP cannot be kept away from the other sites of the web space there: a
+login for uploads in GitHub would open all of them. A web space of its own would change that.
 
 1. Build the ZIP of the new commit with `package.sh`.
 2. In `micropolis-scores/`, delete `src/` and the `.php` files of `public/`, then upload and extract the ZIP. **`state/`,
@@ -747,8 +705,7 @@ PHP's own web server reads no `.htaccess`, so the test also runs the server in A
 [tests/apache.sh](tests/apache.sh) pins by digest, bound to this computer alone. The same container runs
 `check-installation.sh` over HTTPS with a certificate authority of the test, against the server and against copies with
 one hole each ([tests/installation.sh](tests/installation.sh)), and the daily check of the courier, also inside the image
-of the checker ([tests/daily.sh](tests/daily.sh)). A second container is an FTP server with TLS, to which `deploy.sh`
-uploads ([tests/deploy.sh](tests/deploy.sh)). Without docker these parts are skipped, and the test says so; in CI that
+of the checker ([tests/daily.sh](tests/daily.sh)). Without docker these parts are skipped, and the test says so; in CI that
 is a failure. Nothing else is reached but what builds the image.
 
 ### Load test
