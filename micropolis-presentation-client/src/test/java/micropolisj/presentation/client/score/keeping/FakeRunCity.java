@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -19,6 +20,7 @@ import micropolisj.gameplay.event.MicropolisMessage;
 import micropolisj.gameplay.run.RunAid;
 import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.run.RunState;
+import micropolisj.gameplay.run.RunYear;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.gameplay.view.CityEventSource;
@@ -79,6 +81,21 @@ final class FakeRunCity implements CityEventSource {
     return this;
   }
 
+  /** A city with a run on a map of a week that has closed this many years. */
+  FakeRunCity playingWeek(long seed, int level, int years) {
+    run =
+        new RunState(
+            5,
+            RunStart.WEEKLY,
+            seed,
+            10,
+            level,
+            GameMode.MODERN,
+            Set.of(),
+            Collections.nCopies(years, new RunYear(2000, 500)));
+    return this;
+  }
+
   FakeRunCity playingScenario(Scenario played) {
     scenario = played;
     return playing(RunStart.SCENARIO, 0);
@@ -87,7 +104,18 @@ final class FakeRunCity implements CityEventSource {
   /** The run now has this many years, and the city tells that it was evaluated. */
   void closeYears(int years) {
     RunState now = checkNotNull(run);
-    run = FakeRuns.state(now.start(), years, now.aids());
+    run =
+        new RunState(
+            now.id(),
+            now.start(),
+            now.seed(),
+            now.startWeek(),
+            now.level(),
+            now.mode(),
+            now.rules(),
+            Collections.nCopies(years, new RunYear(2000, 500)),
+            now.aids(),
+            now.laterAids());
     listeners.forEach(CityListener::evaluationChanged);
   }
 
@@ -100,8 +128,10 @@ final class FakeRunCity implements CityEventSource {
     listeners.forEach(listener -> listener.cityMessage(message, null));
   }
 
+  /** The entries of a board of the level that the city plays. */
   List<ScoreEntry> entries(ScoreCategory category, String subject, boolean aided) {
-    return scores.list().entries(new ScoreBoard(category, subject, GameMode.MODERN, 1, aided));
+    int level = run == null ? 1 : run.level();
+    return scores.list().entries(new ScoreBoard(category, subject, GameMode.MODERN, level, aided));
   }
 
   @Override

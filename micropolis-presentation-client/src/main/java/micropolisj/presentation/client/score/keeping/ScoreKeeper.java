@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.Ints;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,12 +25,14 @@ import micropolisj.presentation.client.score.RunOrigin;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
 import micropolisj.presentation.client.score.ScoreEntry;
+import micropolisj.presentation.client.score.weekly.WeeklyRuns;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Watches the city being played and puts what its run reaches into the list: the points after 10,
- * 25 and 50 years, the weeks to a population and the points of a won scenario. Only what happens
- * while it watches counts, so that loading a city enters nothing again.
+ * 25 and 50 years, the weeks to a population and the points of a won scenario. A run on the map of
+ * a week gives only its points after ten years, on the board of that week. Only what happens while
+ * it watches counts, so that loading a city enters nothing again.
  */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class ScoreKeeper implements CityListener {
@@ -39,6 +42,10 @@ public final class ScoreKeeper implements CityListener {
           ScoreCategory.AFTER_10_YEARS, 10,
           ScoreCategory.AFTER_25_YEARS, 25,
           ScoreCategory.AFTER_50_YEARS, 50);
+
+  /** A run on the map of a week ends for its board after ten years. */
+  private static final Map<ScoreCategory, Integer> WEEKLY_MARKS =
+      ImmutableMap.of(ScoreCategory.WEEKLY, 10);
 
   private static final Map<MicropolisMessage, ScoreCategory> RACES =
       ImmutableMap.of(
@@ -134,14 +141,21 @@ public final class ScoreKeeper implements CityListener {
     RunState before = seen;
     RunState run = watched.run().get().orElse(null);
     seen = run;
-    if (before == null || run == null || before.id() != run.id() || !isOnAnOrdinaryMap(run)) {
+    if (before == null
+        || run == null
+        || before.id() != run.id()
+        || before.years().size() >= run.years().size()) {
       return;
     }
-    YEAR_MARKS.forEach((category, years) -> {
+    Optional<String> week =
+        WeeklyRuns.weekOf(run, clock.instant().atOffset(ZoneOffset.UTC).toLocalDate());
+    Map<ScoreCategory, Integer> marks =
+        week.isPresent() ? WEEKLY_MARKS : isOnAnOrdinaryMap(run) ? YEAR_MARKS : ImmutableMap.of();
+    marks.forEach((category, years) -> {
       if (before.years().size() < years && run.years().size() >= years) {
         List<RunYear> played = run.years().subList(0, years);
         int points = Ints.saturatedCast(played.getLast().points());
-        enter(run, category, "", points, played);
+        enter(run, category, week.orElse(""), points, played);
       }
     });
   }

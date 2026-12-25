@@ -64,6 +64,10 @@ class CityPartsArchitectureTest {
           "micropolisj.gameplay.replay.RunReplayer",
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
+          // founds a city for each try of a week to measure its land
+          "micropolisj.presentation.client.score.weekly.WeeklyMap",
+          // founds the city of the map of the week
+          "micropolisj.presentation.client.score.weekly.WeeklyCities",
           "micropolisj.presentation.painter.ComposeCityPainter",
           "micropolisj.presentation.painter.ComposeFilm",
           "micropolisj.presentation.painter.ComposeFilmStudio",

@@ -96,6 +96,28 @@ public repository.
 - The game and the server know **two** public keys. The private key of the second is kept offline, apart from the
   checker. If the first is stolen or lost, the second takes over without locking out older versions of the game.
 
+## The map of the week
+
+Every week has one map that is the same on every computer, so that its results can be compared without a network. All
+of it follows from the date.
+
+- **Week**: the ISO 8601 week of the current date in UTC, written as `2027-W03` (week-based year, then the week with
+  two digits). It begins on Monday at 00:00 UTC. The first week is `2026-W52`.
+- **Seed**: take the SHA-256 digest of the UTF-8 text `micropolis-weekly-<week>-<try>`, for example
+  `micropolis-weekly-2027-W03-0`, where `<try>` is a decimal number from 0 to 19 without leading zeros. The seed is the
+  first eight bytes of the digest, read as a signed big-endian 64-bit integer.
+- **Try**: the first try, counting up from 0, whose generated map has at most 45 % water, the share rounded to a whole
+  percent (`TerrainShares`). If none of the 20 tries has, the seed of try 19 is taken. Checking this takes the map
+  generator of the game.
+- **Difficulty**: the week number modulo 3 (0 easy, 1 medium, 2 hard).
+- **Rules**: the modern mode with its starting rules; disasters are off at the founding, and the player may switch them
+  on.
+
+A run on such a map has the start `WEEKLY`. It enters one result, the points at the end of its tenth year, on the board
+of its week, also when it is finished weeks later. The city file does not store the week: the game finds it by comparing
+the seed of the run with the seeds of all tries of each week from the current one back to the first. A run whose seed
+belongs to no week, or whose difficulty or mode is not the one of its week, enters no board.
+
 ## What the replay proves
 
 It proves that these moves reach this result with this version of the game. It does **not** prove who played, or that no

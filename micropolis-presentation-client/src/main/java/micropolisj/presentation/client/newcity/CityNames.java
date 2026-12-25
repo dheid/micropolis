@@ -14,14 +14,15 @@ import micropolisj.foundation.map.TileView;
  * CityNames} bundle. The name follows from the terrain and the language alone, so that a map keeps
  * its name while the player browses, and the random numbers of the simulation stay as they are.
  */
-final class CityNames {
+public final class CityNames {
   private static final String BUNDLE = "strings.CityNames";
   private static final Splitter PARTS = Splitter.on(',').trimResults();
   private static final int HASH_FACTOR = 31;
 
   private CityNames() {}
 
-  static String forMap(TileView tiles, Locale locale) {
+  /** The name of the city on this map in the language of the locale. */
+  public static String forMap(TileView tiles, Locale locale) {
     ResourceBundle parts = ResourceBundle.getBundle(BUNDLE, locale);
     String landscape = Landscape.ofTiles(tiles).name().toLowerCase(Locale.ROOT);
     RandomGenerator choice = new Random(hash(tiles));
