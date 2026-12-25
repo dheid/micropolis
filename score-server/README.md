@@ -384,8 +384,8 @@ with `503`; delete it to open them. The lists stay readable, and the checker kee
 
 The checker signs its requests with its private key; the server knows the public one as `scores-public.pem` and a spare
 one as `scores-public-spare.pem`, both in this folder. The game checks the lists with the same two keys
-([docs/HIGHSCORES.md](../docs/HIGHSCORES.md#keys)). **Neither file exists yet**, so the server refuses every request of a
-checker. Each pair is made once, outside the repository:
+([docs/HIGHSCORES.md](../docs/HIGHSCORES.md#keys)). Without them the server refuses every
+request of a checker. Each pair is made once, outside the repository:
 
 ```bash
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out scores-private.pem
