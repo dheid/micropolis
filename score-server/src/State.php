@@ -6,10 +6,13 @@ namespace Micropolis\Score;
 
 /**
  * The files of the server, in state/ and out of reach of the web: the runs and the requests for removal
- * that wait for the checker. Only the account of PHP may read them, and a file appears as a whole or not at all.
+ * that wait for the checker, and the backup of its entries. Only the account of PHP may read them, and a file appears as a whole or not at all.
  */
 final class State
 {
+    // what fits into a request of PHP with the post_max_size of 6M that README.md asks for
+    public const MAX_BACKUP = 6_000_000;
+
     // the room that a small file takes on a disk; counted so for requests for removal, which need no look
     private const BLOCK = 4_096;
     private const KEPT_SECONDS = 30 * 86_400;
@@ -190,6 +193,19 @@ final class State
 
             return true;
         });
+    }
+
+    /**
+     * Keeps the backup of the entries in place of the one before. It is encrypted for the operator, so
+     * nothing here can look into it, and no script gives it out.
+     */
+    public function keepBackup(string $encrypted): void
+    {
+        // the checker never means nothing: this would only lose the one before
+        if ($encrypted === '') {
+            throw new Refusal(400);
+        }
+        AtomicFile::write("$this->folder/entries.gpg", $encrypted, 0600, 0700);
     }
 
     /** Runs a task while no other request keeps a file. */

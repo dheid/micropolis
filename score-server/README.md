@@ -187,11 +187,12 @@ sender and store it only as a [keyed hash](#limits); the web server itself may l
 
 ## The requests of the checker
 
-|                       Request                       |                  What it does                   |     Answer      |
-|-----------------------------------------------------|-------------------------------------------------|-----------------|
-| `GET work.php`                                      | Tells what waits                                | `200` with JSON |
-| `GET run.php?id=<id>`                               | Gives one waiting run                           | `200` with JSON |
-| `POST store.php` (`Content-Type: application/json`) | Stores and removes lists, finishes what is done | `204`           |
+|                           Request                            |                  What it does                   |     Answer      |
+|--------------------------------------------------------------|-------------------------------------------------|-----------------|
+| `GET work.php`                                               | Tells what waits                                | `200` with JSON |
+| `GET run.php?id=<id>`                                        | Gives one waiting run                           | `200` with JSON |
+| `POST store.php` (`Content-Type: application/json`)          | Stores and removes lists, finishes what is done | `204`           |
+| `POST backup.php` (`Content-Type: application/octet-stream`) | Keeps the backup of the entries                 | `204`           |
 
 ### Signature
 
@@ -292,6 +293,11 @@ At most 6,000,000 bytes, with exactly these members; each may be empty:
 - `done.removals` deletes just the request with this id and secret (`printf %s "$secret" | sha256sum`). A request with
   another secret, or one that came after `work.php`, stays.
 
+### `backup.php`
+
+The body is the encrypted [backup of the entries](#the-backup-of-the-entries), 1 to 6,000,000 bytes. It replaces the
+one before as a whole. No script gives it out.
+
 ### With the programs of the lists
 
 `SplitRuns`, `VerifyRuns` and `BuildLists` work on files ([docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-lists)). Save
@@ -303,8 +309,8 @@ fetch has no file and so stays. Take these hashes before the files are deleted, 
 
 ### Answers to the checker
 
-`400` for a wrong query or change, `403` for a missing or wrong signature, time or repetition, and while there is no
-public key, `404` for no such run, `405` for the wrong method, `413` for a body that is too large (a `GET` has none),
+`400` for a wrong query or change or an empty backup, `403` for a missing or wrong signature, time or repetition, and
+while there is no public key, `404` for no such run, `405` for the wrong method, `413` for a body that is too large (a `GET` has none),
 `429` instead of `403` for a sender that [failed too often](#limits) and `503` as above. Refusals have no content.
 
 ## Limits
@@ -331,8 +337,8 @@ with `503`.
   an hour later drops it, and a new key is made once nobody is remembered.
 - **The checker is never refused for what others do.** A request with a right signature passes whatever was counted. Only
   requests without one count, for their sender. So that a stranger with a right time and a wrong signature cannot make
-  `store.php` read and hash 6 MB again and again, the body is not read for a sender that failed `requestsPerHour` times,
-  except for an address from which a signed request was accepted within the hour. The checker asks `work.php`, which
+  `store.php` or `backup.php` read and hash 6 MB again and again, the body is not read for a sender that failed
+  `requestsPerHour` times, except for an address from which a signed request was accepted within the hour. The checker asks `work.php`, which
   has no body, before it stores, so its address is such a one.
 - **Requests for removal**: the last quarter of `removalRequests` takes only the first three requests that a sender
   makes within an hour, so that a few addresses cannot fill all of them. A request with the right key of a run that still
@@ -380,6 +386,7 @@ temporary name and renamed, so that it is there as a whole or not at all.
 | `deletions/<id>.<hash>.json` | A request for removal: `id` and `secret`; `<hash>` is the SHA-256 of the secret                                                 |
 | `last-request`               | The time of the last accepted request of the checker; `request.lock` guards it                                                  |
 | `limits.json`                | The [count](#limits) of the requests; `limits.lock` guards it, `state.lock` the runs and requests                               |
+| `entries.gpg`                | The encrypted [backup of the entries](#the-backup-of-the-entries); `stateBytes` does not count it                               |
 | `closed`                     | Not made by the server: the [switch](#the-switch)                                                                               |
 
 A request has a file for each secret, so that somebody who only knows the id, which is public, cannot replace the request
@@ -396,17 +403,16 @@ The lists lie in `public/lists/`, which the web server reads (folders `0755`, fi
 [on a computer](#set-it-up-on-a-computer) with Docker. **It is set up in the cloud since 2026-12-25** and starts
 every six hours; the [very first publish](#set-it-up) and the check of the speed were made that day.
 
-|        Script        |                                         What it does                                          |
-|----------------------|-----------------------------------------------------------------------------------------------|
-| `check-scores.sh`    | One check: fetch, replay, publish, each in a container of the same image                      |
-| `courier.sh fetch`   | Fetches runs and requests for removal, and the releases that the runs need                    |
-| `replay.sh`          | Replays each run in its own JVM and writes its verdict; no network, no key                    |
-| `courier.sh publish` | Builds the lists, saves the entries, stores the lists and finishes what is done on the server |
-| `courier.sh alive`   | Makes the [daily check](#the-daily-check-and-the-sign-of-life) and stores the sign of life    |
-| `cloud.sh`           | The courier in the cloud: fetch, start the replay job, wait for it, publish, alive            |
-| `setup-cloud.sh`     | Creates everything in a Google Cloud project                                                  |
-| `copy-entries.sh`    | Makes the [weekly copy](#the-weekly-copy) of the entries                                      |
-| `watch.gs`           | [The watcher](#the-watcher), which runs in Google Apps Script                                 |
+|        Script        |                                                             What it does                                                             |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| `check-scores.sh`    | One check: fetch, replay, publish, each in a container of the same image                                                             |
+| `courier.sh fetch`   | Fetches runs and requests for removal, and the releases that the runs need                                                           |
+| `replay.sh`          | Replays each run in its own JVM and writes its verdict; no network, no key                                                           |
+| `courier.sh publish` | Builds the lists, saves the entries, stores the lists and finishes what is done on the server                                        |
+| `courier.sh alive`   | Makes the [daily check](#the-daily-check-and-the-sign-of-life) and the [backup](#the-backup-of-the-entries), stores the sign of life |
+| `cloud.sh`           | The courier in the cloud: fetch, start the replay job, wait for it, publish, alive                                                   |
+| `setup-cloud.sh`     | Creates everything in a Google Cloud project                                                                                         |
+| `watch.gs`           | [The watcher](#the-watcher), which runs in Google Apps Script                                                                        |
 
 ### Set it up on a computer
 
@@ -426,14 +432,15 @@ MICROPOLIS_SCORE_FIRST_START=1 checker/check-scores.sh ~/scores/runs ~/scores/ve
 something to publish has written `entries/state-1.json`, never later: everywhere else missing entries end the courier,
 because publishing from nothing would empty all lists.
 
-|   Folder   |                                              Content                                              |                If it is lost                |
-|------------|---------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `runs`     | Waiting submissions and requests for removal as fetched; `games/` with the releases without media | Everything is fetched again                 |
-| `verdicts` | `<id>.verdict.json`, and `<id>.started` with the number of tries of a run without verdict         | The runs are replayed again                 |
-| `entries`  | `state-<n>.json`, all entries, and `state-<n>.sha256`, written after it; the newest ten are kept  | **All entries are lost**: keep a copy of it |
+|   Folder   |                                              Content                                              |                                 If it is lost                                  |
+|------------|---------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `runs`     | Waiting submissions and requests for removal as fetched; `games/` with the releases without media | Everything is fetched again                                                    |
+| `verdicts` | `<id>.verdict.json`, and `<id>.started` with the number of tries of a run without verdict         | The runs are replayed again                                                    |
+| `entries`  | `state-<n>.json`, all entries, and `state-<n>.sha256`, written after it; the newest ten are kept  | **All entries are lost** but those of the [backup](#the-backup-of-the-entries) |
 
 Beside the states, `entries` holds `daily-check`, the day and result of the last check of the server, and a file
-`removed-<day>-<id>` for each [removed entry](#removed-entries-stay-removed).
+`removed-<day>-<id>` for each [removed entry](#removed-entries-stay-removed). `backup-key.asc` is yours to put there: the
+public key of the [backup](#the-backup-of-the-entries).
 
 The user that runs `check-scores.sh` owns the folders, and the containers use its user id (as root, 10001, which then
 needs to write them). The key file is mounted into the courier only.
@@ -622,6 +629,7 @@ and `good` or `bad`. It does not if the replay job cannot be started. The word i
 - the check of the server: [`check-installation.sh`](#check-it-from-outside), and the signature of ten published lists
   chosen by chance. The first start of a day (UTC) makes it. One that said `bad` is made again at each later start until
   it says `good`, so that a short failure of the network does not last for the day.
+- the [backup of the entries](#the-backup-of-the-entries), made after that check.
 - every start: a run that was fetched more than 48 hours ago and is neither listed nor refused, so the replay fails or
   cannot keep up.
   The courier notes the time in `runs/<id>.fetched`.
@@ -670,26 +678,35 @@ Then [store all lists again](#store-all-lists-again), resume the timer and delet
 no longer listed may still be among the deleted ones: `gcloud storage ls --soft-deleted --long` shows them, and
 `gcloud storage restore "gs://<project>-entries/state-12.json#<generation>"` brings one back.
 
-### The weekly copy
+### The backup of the entries
 
-Versions do not help if the project or the account is lost. Once a week, make an encrypted copy of the entries on your
-computer; it replaces the copy before. It needs `gcloud`, `gpg` and `tar`, and takes the fingerprint of your own GPG key,
-whose private half you keep elsewhere too:
+Versions do not help if the project or the account is lost. So the first start of a day, after the
+[daily check](#the-daily-check-and-the-sign-of-life), sends an encrypted backup of the newest entries and the removals to
+the score server, which another company runs. It replaces the one before and lies in `state/entries.gpg`, out of reach of
+the web. The checker only knows a public GPG key, so neither the host nor somebody who breaks into the web space can read
+it. If the backup cannot be made or kept, the sign of life is `bad`.
+
+Set it up once, after the server has `backup.php`, with your own GPG key, whose private half you keep elsewhere than on one
+computer. Without `backup-key.asc` no backup is made, and the log says so.
 
 ```bash
-checker/copy-entries.sh <project> ~/scores-entries.gpg <fingerprint>
+gpg --armor --export-options export-minimal --export <fingerprint> >backup-key.asc
+gcloud storage cp backup-key.asc "gs://<project>-entries/"
 ```
 
-After the loss, set up a new project, unpack the copy, upload it before the first start of the courier and
-[store all lists again](#store-all-lists-again):
+After the loss, download `state/entries.gpg` in the file manager of the web space, set up a new project, unpack the
+backup, upload it before the first start of the courier and [store all lists again](#store-all-lists-again):
 
 ```bash
-mkdir entries && gpg --decrypt ~/scores-entries.gpg | tar -x -C entries
+mkdir entries && gpg --decrypt entries.gpg | tar -x -C entries
 gcloud storage cp entries/* "gs://<project>-entries/"
 ```
 
-What the copy does not know is lost: entries published after it stay on the server only as single files, to be deleted by
-hand, and **an entry that was removed after the copy was made comes back**.
+What the backup does not know is lost: entries published after it stay on the server only as single files, to be deleted
+by hand, and an entry that was removed after it was made comes back. Try once a year that you can decrypt it.
+
+The server takes at most 6 MB, which is enough for about 40,000 entries (measured with made-up ones). A larger one is
+refused with `413`, and the sign of life is `bad`.
 
 ### How long a removed entry stays in backups
 
@@ -698,15 +715,16 @@ Google's soft delete for 7 more. Google applies such rules with up to about a da
 are yours to do:
 
 - the checker runs: a request for removal waits while it does not;
-- you keep no copy older than 14 days: the weekly copy replaces the one before, and if you stop making copies, delete
-  the last one. The same holds for folders that you copied to [a computer](#move-to-a-computer-and-back).
+- you keep no copy older than 14 days: the [backup](#the-backup-of-the-entries) is replaced every day, but if you stop the
+  checker, delete the last one, `state/entries.gpg`. The same holds for folders that you copied to
+  [a computer](#move-to-a-computer-and-back).
 
 ### Delete everything
 
 Copy the entries first if you want to keep them. `gcloud projects delete <project>` removes the buckets, the secret, the
 jobs, the timer, the network and the images; Google keeps a deleted project for 30 days. Delete the budget and the spend
-cap under **Billing**, [the watcher](#the-watcher), and your copies of the entries and keys. [Switching
-off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
+cap under **Billing**, [the watcher](#the-watcher), `state/entries.gpg` on the server, and your copies of the entries and
+keys. [Switching off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
 
 ## Test it
 
@@ -716,7 +734,7 @@ off](../docs/HIGHSCORES.md#switching-off) says what else ends the online lists.
 
 The test copies the server into a temporary folder, makes its own keys there, starts the server in PHP's own web server on
 a free port of this computer and sends it requests with curl, right and hostile ones. Its parts are in `tests/`. It needs
-PHP with OpenSSL, curl, git, jq, openssl and unzip. It builds the ZIP of `package.sh` from a repository it makes.
+PHP with OpenSSL, curl, git, gpg, jq, openssl and unzip. It builds the ZIP of `package.sh` from a repository it makes.
 `shellcheck -a *.sh` checks all of its parts.
 
 PHP's own web server reads no `.htaccess`, so the test also runs the server in Apache, in a container of an image that
@@ -751,9 +769,9 @@ The first command runs in the root of the repository, the second here; give it o
 folder, contacts no other computer and needs PHP, curl, jq, openssl, zip, unzip, a JDK and Docker
 (`MICROPOLIS_SKIP_CONTAINER=1` leaves out the checks of the container).
 
-`checker/test-cloud.sh` tests `setup-cloud.sh` and `copy-entries.sh` against a fake `gcloud`, `cloud.sh` against a fake
+`checker/test-cloud.sh` tests `setup-cloud.sh` against a fake `gcloud`, `cloud.sh` against a fake
 of the APIs of Google, and `watch.gs` under Node with fakes (left out without Node, but not in CI). It needs no JAR, only
-PHP, curl, jq and gpg, and the scripts it tests see no other programs than those of one folder,
+PHP, curl and jq, and the scripts it tests see no other programs than those of one folder,
 so that no real `gcloud` can be reached. CI runs both
 tests of the checker only when it changes (`.github/workflows/score-checker.yml`), because the first one needs the game;
 `test.sh` above runs for every change of this folder (`.github/workflows/score-server.yml`) and needs no Java.

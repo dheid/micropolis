@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests what runs the checker in the cloud (../README.md, "The checker in the cloud"): setup-cloud.sh and
-# copy-entries.sh against a fake gcloud, cloud.sh against a fake metadata server and Cloud Run API, and the
-# watcher watch.gs under Node with fakes. Nothing but this computer is contacted and no real gcloud can be
-# reached: the scripts see only the programs of one folder. Needs PHP, curl, jq and gpg, and no JAR; Node for
+# Tests what runs the checker in the cloud (../README.md, "The checker in the cloud"): setup-cloud.sh against
+# a fake gcloud, cloud.sh against a fake metadata server and Cloud Run API, and the watcher watch.gs under
+# Node with fakes. Nothing but this computer is contacted and no real gcloud can be
+# reached: the scripts see only the programs of one folder. Needs PHP, curl and jq, and no JAR; Node for
 # the watcher. The checks of each script are in tests/.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -45,8 +45,6 @@ ln -s "$here/tests/fake-docker.sh" "$bin/docker"
 . "$here/tests/provision.sh"
 # shellcheck source=tests/cloud.sh
 . "$here/tests/cloud.sh"
-# shellcheck source=tests/copy.sh
-. "$here/tests/copy.sh"
 # shellcheck source=tests/watch.sh
 . "$here/tests/watch.sh"
 

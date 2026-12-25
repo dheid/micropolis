@@ -89,6 +89,7 @@ check_daily() { # <address of port 80> <address of port 443>
   check 'and good at the next start that reaches it' '0 good' "$(daily right.test) $(said)"
 
   check_waiting_runs
+  check_backup
   check_image
 }
 
@@ -110,6 +111,68 @@ check_waiting_runs() {
   echo '{"accepted":true}' >"$verdict"
   check 'a verdict does not hide an old run that is still not in the lists' '0 bad' "$(daily right.test) $(said)"
   rm "${verdict:?}" "${run:?}.submission.json" "${run:?}.fetched"
+}
+
+# the backup of the entries, for a GPG key of the test alone
+backup_home() { GNUPGHOME=$work/gnupg "$@"; }
+kept_backup() { docker exec "$apache_name" cat /var/www/state/entries.gpg 2>/dev/null; }
+# the names in the backup that the server has, or nothing
+backed_up() {
+  rm -rf "${work:?}/unpacked"
+  mkdir "$work/unpacked"
+  kept_backup | backup_home gpg --batch --quiet --decrypt 2>>"$work/gpg.log" | tar -C "$work/unpacked" -xf - 2>/dev/null
+  (cd "$work/unpacked" && find . -type f | sort | xargs)
+}
+
+check_backup() {
+  local entries=$work/daily/entries removed before
+  removed='removed-2026-01-01-00000000-0000-4000-8000-000000000001'
+  echo '# the backup of the entries'
+  mkdir -m 700 "$work/gnupg"
+  backup_home gpg --batch --quiet --passphrase '' --quick-generate-key backup@example.org default default 1d \
+    >"$work/gpg.log" 2>&1
+  # that of apache.sh
+  docker exec "$apache_name" rm -f /var/www/state/entries.gpg
+  new_day
+  check 'without a key there is no backup, which is good' '0 good' "$(daily right.test) $(said)"
+  check 'and the log says so' yes "$(logged 'no backup-key.asc')"
+  check 'nothing is kept then' '' "$(kept_backup)"
+
+  backup_home gpg --batch --armor --export backup@example.org >"$entries/backup-key.asc"
+  : >"$entries/$removed"
+  check 'a later start of the day makes no backup' '0 good ' "$(daily right.test) $(said) $(kept_backup)"
+  new_day
+  check 'the first one makes it' '0 good' "$(daily right.test) $(said)"
+  check 'with the newest state, the removals and the key' \
+    "./backup-key.asc ./$removed ./state-1.json ./state-1.sha256" "$(backed_up)"
+  check 'as they are' yes "$(cmp -s "$entries/state-1.json" "$work/unpacked/state-1.json" && echo yes || echo no)"
+  check 'and nothing of it in plain text' 0 "$(kept_backup | grep -ac published || true)"
+
+  cp "$entries/state-1.json" "$entries/state-2.json"
+  sum_of "$entries/state-2.json" >"$entries/state-2.sha256"
+  echo half >"$entries/state-3.json"
+  rm "${entries:?}/${removed:?}"
+  new_day
+  daily right.test >/dev/null
+  check 'the next day replaces it with the newest complete state' \
+    './backup-key.asc ./state-2.json ./state-2.sha256' "$(backed_up)"
+
+  before=$(kept_backup | sha256sum)
+  mv "$entries/backup-key.asc" "$work/backup-key.asc"
+  echo 'no key' >"$entries/backup-key.asc"
+  new_day
+  check 'a key that is none is bad' '0 bad' "$(daily right.test) $(said)"
+  check 'and named in the log' yes "$(logged 'FINDING .*backup')"
+  check 'the backup before stays' "$before" "$(kept_backup | sha256sum)"
+  mv "$work/backup-key.asc" "$entries/backup-key.asc"
+  docker exec "$apache_name" mv /var/www/html/backup.php /var/www/backup.away
+  check 'a server that does not take it is bad' '0 bad' "$(daily right.test) $(said)"
+  check 'and its answer is in the log' yes "$(logged 'FINDING .*backup.php answered 404')"
+  docker exec "$apache_name" mv /var/www/backup.away /var/www/html/backup.php
+  check 'it is made at the next start that can' '0 good' "$(daily right.test) $(said)"
+  # what is left is for the courier of the image
+  docker exec "$apache_name" rm /var/www/state/entries.gpg
+  new_day
 }
 
 # the same script in the image of the checker, which has busybox for sed and grep
@@ -155,4 +218,6 @@ check_image() {
      MICROPOLIS_SCORE_CHECK_ARGS="--ca-file stage/tls/ca.pem --http-at 127.0.0.1:80 --https-at 127.0.0.1:443 right.test" \
      /opt/checker/entrypoint.sh courier alive daily/runs daily/verdicts daily/entries' >"$work/image.alive" 2>&1
     said)"
+  check 'and makes the backup' './backup-key.asc ./state-2.json ./state-2.sha256' "$(backed_up)"
+  backup_home gpgconf --kill all
 }

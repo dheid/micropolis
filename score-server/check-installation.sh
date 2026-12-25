@@ -209,7 +209,7 @@ for path in '' lists/ state/ src/; do
     fi
   fi
 done
-for path in state/limits.json state/last-request src/State.php src/Settings.php config.php config.example.php \
+for path in state/limits.json state/last-request state/entries.gpg src/State.php src/Settings.php config.php config.example.php \
   scores-public.pem scores-public-spare.pem .htaccess .user.ini .git/HEAD .git/config lists/.htaccess index.php \
   lists/x.php lists/x.php.json submit.php/x submit.php~ submit.php.bak work.php.bak; do
   hidden "$path"
@@ -249,6 +249,7 @@ refuses() { # <expected status, as a pattern> <path> <what was sent> [<curl argu
 refuses 403 submit.php 'a POST without its header' -d a=b
 refuses 403 delete.php 'a POST without its header' -d a=b
 refuses '403|429' store.php 'a POST without a signature' -H 'Content-Type: application/json' -d '{}'
+refuses '403|429' backup.php 'a POST without a signature' -d x
 # these two count against the limit of other requests of this address
 refuses '403|429' work.php 'a GET without a signature'
 # the headers of that answer, so that no further request counts
@@ -267,6 +268,7 @@ closed_or_wrong_method() { # <script>
 closed_or_wrong_method submit.php
 closed_or_wrong_method delete.php
 refuses 405 store.php 'a GET'
+refuses 405 backup.php 'a GET'
 refuses 405 submit.php 'a PUT' -X PUT
 refuses 405 work.php 'a POST' -d a=b
 refuses 405 run.php 'a POST' -d a=b
@@ -277,7 +279,7 @@ too_large() { # <script> <size> <curl arguments>...
   shift 2
   head -c "$size" /dev/zero >"$tmp/large"
   ask "$script" -H 'Expect: 100-continue' --expect100-timeout 10 --data-binary "@$tmp/large" "$@" || return 0
-  if [ "$status" = 503 ] && [ "$script" != store.php ]; then
+  if [ "$status" = 503 ] && [[ $script != @(store|backup).php ]]; then
     skipped "$script answers 503, the server is closed: its limit of size is not checked"
   elif [ "$status" != 413 ]; then
     finding "$script answers $status to a body above its limit, not 413: check that Apache reads .htaccess and that nothing in front changes the answer."
@@ -286,7 +288,9 @@ too_large() { # <script> <size> <curl arguments>...
 too_large submit.php 1500001 -H 'X-Micropolis-Score: 1'
 too_large delete.php 2049 -H 'X-Micropolis-Score: 1'
 # a time and a signature of the right form: the size is refused before the signature is looked at
-too_large store.php 6000001 -H "X-Scores-Time: $(date +%s)000" -H 'X-Scores-Signature: AAAA'
+for path in store.php backup.php; do
+  too_large "$path" 6000001 -H "X-Scores-Time: $(date +%s)000" -H 'X-Scores-Signature: AAAA'
+done
 
 if ask "lists/$list"; then
   case $status in
