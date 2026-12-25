@@ -26,7 +26,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
   parks, with the original tools and their costs.
 - **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
   complain about and, in the modern mode, how each problem changed since last year and what else costs the
-  city score the most.
+  city score the most. In both modes you can choose up to three measures of your own (population, crime,
+  traffic, land value, pollution or funds) that it shows first, with their trend since last year.
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.

@@ -123,7 +123,7 @@ internal fun SidePanelScreen(
           evaluation?.let { EvaluationScore(it.model, it.events) }
         }
         if (!view.evaluationFolded) {
-          evaluation?.let { EvaluationScreen(it.model, it.events) }
+          evaluation?.let { EvaluationScreen(it.model, it.events, it.measures) }
         }
       }
       evaluation?.scenario?.let { ScenarioGoalCard(it) }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.Random
 import micropolisj.gameplay.City
+import micropolisj.presentation.client.evaluation.CityMeasure
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -53,5 +54,17 @@ class EvaluationScreenTest {
     show()
 
     onNodeWithText(GuiStrings.STRINGS.getString("stats-game-level")).assertDoesNotExist()
+  }
+
+  @Test
+  fun showsEachChosenMeasureWithItsTrendWord() = runComposeUiTest {
+    val harness = MeasuresHarness()
+    harness.chosen.choose(CityMeasure.CRIME)
+    harness.chosen.choose(CityMeasure.TRAFFIC)
+    harness.aYearLater(crimeThen = 30, trafficThen = 40)
+    harness.aYearLater(crimeThen = 35, trafficThen = 20)
+    harness.show(this)
+
+    assertThat(measureRows()).containsExactly("Crime 35 worse", "Traffic 20 better")
   }
 }

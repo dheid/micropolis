@@ -62,6 +62,11 @@ class TextStyleTest {
           "goals.progress",
           "goals.not_yet",
           "goals.reached",
+          // the trend of a measure, after its name and value
+          "measures.trend.BETTER",
+          "measures.trend.WORSE",
+          "measures.trend.UNCHANGED",
+          "measures.trend.UNKNOWN",
           // what a result of the highscores means: a value and the short lines about its place
           "highscore.points",
           "highscore.weeks",

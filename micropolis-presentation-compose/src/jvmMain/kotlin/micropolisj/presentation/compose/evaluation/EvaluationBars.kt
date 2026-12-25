@@ -15,12 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +31,6 @@ import micropolisj.presentation.client.evaluation.ProblemRow
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
 private const val PERCENT = 100f
-private const val ARROW_STROKES = 6f
 
 // the share of a problem reads as a warning, the "no" votes as a faint one
 private const val PROBLEM_ALPHA = 0.6f
@@ -140,17 +136,6 @@ private fun Change(change: ProblemChange) {
       }
     }
   }
-}
-
-private fun DrawScope.drawArrow(color: Color, up: Boolean) {
-  val tip = if (up) 0f else size.height
-  val tail = size.height - tip
-  val middle = size.width / 2
-  val head = if (up) size.height / 2 else -size.height / 2
-  val stroke = size.width / ARROW_STROKES
-  drawLine(color, Offset(middle, tail), Offset(middle, tip), stroke, StrokeCap.Round)
-  drawLine(color, Offset(0f, tip + head), Offset(middle, tip), stroke, StrokeCap.Round)
-  drawLine(color, Offset(size.width, tip + head), Offset(middle, tip), stroke, StrokeCap.Round)
 }
 
 @Composable

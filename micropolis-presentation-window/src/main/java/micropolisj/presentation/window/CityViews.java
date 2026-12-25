@@ -83,8 +83,9 @@ record CityViews(
   }
 
   /**
-   * Shows the evaluation, the chronicle, the scenario and the goals of the city in the side panel
-   * and lets its small map remember how each year of the city starts and tell its months apart.
+   * Shows the evaluation, the chronicle, the scenario, the goals and the measures of the city in
+   * the side panel and lets its small map remember how each year of the city starts and tell its
+   * months apart.
    */
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
     IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
@@ -99,7 +100,12 @@ record CityViews(
         city.getCityEvents(),
         city.getHistory().getChronicle(),
         goals(city),
-        scenarioCard(panel, city));
+        scenarioCard(panel, city),
+        Measures.partsOf(
+            city.getSimulation().time(),
+            city.getEvaluation(),
+            city.getBudget(),
+            city.getCityEvents()));
   }
 
   /** The card of the scenario of a city, for the side panel, shown as that panel shows it. */

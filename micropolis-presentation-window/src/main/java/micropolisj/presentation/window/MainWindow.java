@@ -37,6 +37,8 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import kotlin.Unit;
+import lombok.AccessLevel;
+import lombok.Getter;
 import micropolisj.foundation.map.CityLocation;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.timing.SuspendableScheduler;
@@ -200,7 +202,10 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final DialogDestructionPrompts destructionPrompts;
   private final ToolPalettePanel palette;
   private final StatusBar statusBar;
+
+  @Getter(AccessLevel.PRIVATE)
   private final SimulationLoop simulation;
+
   private final UnsavedChanges changes = new UnsavedChanges();
   private final MixedSoundOutput effects = new MixedSoundOutput();
   private final CitySounds sounds;
@@ -282,7 +287,12 @@ public final class MainWindow implements CityListener, EarthquakeListener {
     WindowViews windowViews = MiniMaps.forMap(shown, map.getState());
     sidePanel =
         new SidePanel(
-            windowViews, messages, notificationBoard, settings.getOptions().theme(), interfaceZoom);
+            windowViews,
+            messages,
+            notificationBoard,
+            settings.getOptions().theme(),
+            interfaceZoom,
+            Measures.ofPlayer(dialogs, question -> getSimulation().pausedUntil(question)));
     switches =
         new ShownSwitches(
             tileAnimation,
