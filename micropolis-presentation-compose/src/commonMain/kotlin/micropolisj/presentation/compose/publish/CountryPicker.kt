@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,14 +32,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-// about five countries, so that the rest of the dialog stays in sight
+// about five countries; always the same, so that nothing moves while the player types
 private val LIST_HEIGHT = 200.dp
 
 private const val CHOSEN = "✓ "
 
 /**
  * A search field above the matching countries. The arrow keys choose the previous or next match, so
- * that the keyboard need not walk through every country; a click chooses one too.
+ * that the keyboard need not walk through every country; a click chooses one too. [onDone] is
+ * called once that is over, by Enter or a click.
  */
 @Composable
 internal fun CountryPicker(
@@ -48,7 +49,7 @@ internal fun CountryPicker(
   country: String,
   searchLabel: String,
   noMatch: String,
-  editable: Boolean = true,
+  onDone: () -> Unit,
   onChoose: (String) -> Unit,
 ) {
   var query by remember { mutableStateOf("") }
@@ -68,19 +69,21 @@ internal fun CountryPicker(
       query,
       { query = it },
       Modifier.fillMaxWidth().focusRequester(field).onPreviewKeyEvent { event ->
+        val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        if (enter && event.type == KeyEventType.KeyUp) onDone()
         val down = event.key == Key.DirectionDown
         val arrow = down || event.key == Key.DirectionUp
         if (arrow && event.type == KeyEventType.KeyDown) step(if (down) 1 else -1)
-        arrow
+        arrow || enter
       },
-      enabled = editable,
       label = { Text(searchLabel) },
       singleLine = true,
     )
     if (matches.isEmpty()) {
-      Text(noMatch, style = MicropolisTheme.type.body)
+      Text(noMatch, Modifier.height(LIST_HEIGHT), style = MicropolisTheme.type.body)
+      return@Column
     }
-    LazyColumn(Modifier.fillMaxWidth().heightIn(max = LIST_HEIGHT), list) {
+    LazyColumn(Modifier.fillMaxWidth().height(LIST_HEIGHT), list) {
       items(matches, key = { it.code }) { offered ->
         val selected = offered.code == country
         Text(
@@ -93,7 +96,10 @@ internal fun CountryPicker(
             )
             // the arrow keys of the search field choose; 250 tab stops would help nobody
             .focusProperties { canFocus = false }
-            .selectable(selected, enabled = editable) { onChoose(offered.code) }
+            .selectable(selected) {
+              onChoose(offered.code)
+              onDone()
+            }
             .padding(MicropolisTheme.spacing.s),
           fontWeight = if (selected) FontWeight.Bold else null,
           style = MicropolisTheme.type.body,

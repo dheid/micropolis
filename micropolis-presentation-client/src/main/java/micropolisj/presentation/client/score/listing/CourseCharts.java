@@ -1,11 +1,9 @@
 package micropolisj.presentation.client.score.listing;
 
-import com.google.common.collect.Iterables;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import micropolisj.presentation.client.score.ScoreEntry;
-import micropolisj.presentation.client.text.LocalizedNumbers;
 
 /** The chart of the course of a result beside that of the best of its board. */
 final class CourseCharts {
@@ -28,18 +26,12 @@ final class CourseCharts {
     if (!best.isEmpty()) {
       sentences.add(sentence(bestName, best));
     }
-    int top = 0;
-    for (int points : Iterables.concat(own, best)) {
-      top = Math.max(top, points);
-    }
     return Optional.of(
         new CourseChart(
             HighscoreLabels.text("highscore.chart.title"),
             own,
             best,
-            ownName,
             bestName,
-            LocalizedNumbers.number(top),
             year(1),
             year(Math.max(own.size(), best.size())),
             sentences));

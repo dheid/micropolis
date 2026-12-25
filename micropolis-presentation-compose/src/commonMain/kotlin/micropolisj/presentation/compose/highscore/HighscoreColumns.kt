@@ -7,10 +7,20 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
+// the word of a refused result gives the reason, which wraps
+private val WIDEST_ONLINE = 180.dp
+
 /** The widths of the columns that are as wide as their widest text; the city takes the rest. */
-internal class HighscoreColumns(val rank: Dp, val value: Dp, val date: Dp)
+internal class HighscoreColumns(
+  val rank: Dp,
+  val value: Dp,
+  /** Zero for a list that has no such column. */
+  val online: Dp,
+  val date: Dp,
+)
 
 @Composable
 internal fun highscoreColumns(
@@ -32,6 +42,8 @@ internal fun highscoreColumns(
     HighscoreColumns(
       widest(texts.rank, rows.map { it.rank }, cell),
       widest(texts.value, rows.map { it.value }, strong),
+      if (texts.online.isEmpty() || rows.all { it.online.isEmpty() }) 0.dp
+      else minOf(WIDEST_ONLINE, widest(texts.online, rows.map { it.online }, cell)),
       widest(texts.date, rows.map { it.date }, cell),
     )
   }

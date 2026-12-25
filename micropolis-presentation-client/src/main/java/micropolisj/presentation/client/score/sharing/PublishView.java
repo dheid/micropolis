@@ -12,18 +12,18 @@ import micropolisj.presentation.client.score.listing.DetailRow;
  * @param countries the countries to choose from
  * @param country the index of the chosen one
  * @param status what happened and what to do next, empty before anything did
- * @param canPublish whether "Publish" can be pressed
- * @param editable whether name and country can still be changed
+ * @param canPublish whether "Publish" can be pressed, and name and country can still be changed
+ * @param settled whether nothing is left to decide, so that only the status matters
  */
 public record PublishView(
     List<ShownField> shown,
     List<DetailRow> facts,
-    List<ShownField> alsoSent,
+    List<AlsoSent> alsoSent,
     List<CountryChoice> countries,
     int country,
     String status,
     boolean canPublish,
-    boolean editable) {
+    boolean settled) {
 
   /** Keeps copies of the lists. */
   public PublishView {

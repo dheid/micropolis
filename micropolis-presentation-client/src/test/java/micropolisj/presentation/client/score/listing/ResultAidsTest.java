@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Set;
 import micropolisj.gameplay.run.RunAid;
 import micropolisj.presentation.client.score.RunFacts;
-import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,14 +45,7 @@ class ResultAidsTest {
   }
 
   @Test
-  void saysThatThereWereNoAids() {
-    assertThat(aidsOf(entry(TEN_YEARS, 1, 900, 25))).containsExactly("Without Aids");
-  }
-
-  @Test
-  void saysWithAidsWhereTheirNamesAreUnknown() {
-    ScoreBoard aided = Results.CLASSIC_TEN_YEARS;
-
-    assertThat(aidsOf(entry(aided, 1, 900, 25))).containsExactly("With Aids");
+  void leavesAResultWithoutAidsToTheChoiceAboveTheList() {
+    assertThat(aidsOf(entry(TEN_YEARS, 1, 900, 25))).isEmpty();
   }
 }

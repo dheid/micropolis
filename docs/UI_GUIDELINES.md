@@ -447,7 +447,11 @@ destructive primary action gets no default button (see [Dialogs](#dialogs)).
 
 **Margins and spacing.** Use the same window margin on all four sides of every window and dialog: 16 px (two grid
 units) at 100 % scaling, scaled with the UI; dialogs set their content in by 24 px and put their buttons into a
-footer bar of the panel color below a divider (`DialogButtons`). Inside, 8 px between related controls and 16 px
+footer bar of the panel color below a divider (`DialogButtons`). A dialog that shows much at once, or opens over such a
+one, is wrapped in `CompactDialog` (the highscores and the dialogs around them): 16 px margin, buttons as high as the
+other controls and a lower footer, but the same text size. It leaves out what most players do not need: a menu shows its
+choice without a label beside it, which a screen reader still hears (`MenuButton`), a `FoldedPart` holds the details, and
+a dialog whose question is answered shows only the answer. Inside, 8 px between related controls and 16 px
 between groups. These values are the tokens of `MicropolisTheme` (package `compose.theme`), so that all
 dialogs share the same rhythm and a change of the design is made in one place; a composable reads them instead of
 defining its own constant for a role the theme names:
@@ -457,7 +461,7 @@ defining its own constant for a role the theme names:
 | `spacing.xs`              | 4 dp            | between a label and its value, an icon and its text   |
 | `spacing.s`               | 8 dp            | between related controls, rows of a table             |
 | `spacing.m`               | 16 dp           | window margin, between groups                         |
-| `spacing.l`               | 24 dp           | between sections, the margin of a dialog              |
+| `spacing.l`               | 24 dp           | between sections, the margin of a roomy dialog        |
 | `spacing.apart`           | 32 dp           | the cancel slot of a dialog's button row              |
 | `sizes.target`            | 24 dp           | smallest pointer target (WCAG 2.5.8), dividers        |
 | `sizes.control`           | 32 dp           | height of compact controls and of menu items          |

@@ -67,7 +67,7 @@ class AllPlayersInputTest {
 
     row(2).performScrollTo().performClick()
 
-    onNodeWithText("Played On").assertExists()
+    onNodeWithText("Germany · Android · Version 3.12.0").assertExists()
   }
 
   @Test
@@ -82,6 +82,7 @@ class AllPlayersInputTest {
   fun asksAgainForAnotherSpan() = runComposeUiTest {
     showAllPlayers(players, withOwnRow())
 
+    onNodeWithContentDescription("Time Span: This Quarter").performClick()
     onNodeWithText("This Week").performClick()
     waitForIdle()
 
@@ -112,6 +113,17 @@ class AllPlayersInputTest {
     press(Key.Escape)
 
     assertThat(closed).isTrue()
+  }
+
+  @Test
+  fun goesOnWithTheChoicesAfterTheButtonOfTheOptIn() = runComposeUiTest {
+    players.on = false
+    showAllPlayers(players)
+    onNodeWithText("Show Online Lists").requestFocus()
+
+    press(Key.Enter)
+
+    onNodeWithContentDescription("Category: After 10 Years").assertIsFocused()
   }
 
   @Test

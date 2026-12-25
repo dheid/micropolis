@@ -16,10 +16,12 @@ public final class HighscoreSpecs {
 
   /** Asks before the result of the named city is taken off the list. */
   public PromptSpec removal(String cityName) {
-    return specs.confirmation(
-        strings.getString("highscore.remove.title"),
-        MessageFormat.format(strings.getString("highscore.remove.query"), cityName),
-        strings.getString("highscore.remove.action"));
+    return specs
+        .confirmation(
+            strings.getString("highscore.remove.title"),
+            MessageFormat.format(strings.getString("highscore.remove.query"), cityName),
+            strings.getString("highscore.remove.action"))
+        .withCompact(/* compact= */ true);
   }
 
   /** Before a published result leaves the list; cancelling is preselected. */
@@ -35,14 +37,17 @@ public final class HighscoreSpecs {
         2,
         2,
         PromptKind.WARNING,
-        0);
+        0,
+        /* compact= */ true);
   }
 
   public PromptSpec unpublishing(String cityName) {
-    return specs.confirmation(
-        strings.getString("highscore.unpublish.title"),
-        MessageFormat.format(strings.getString("highscore.unpublish.query"), cityName),
-        strings.getString("highscore.unpublish.action"));
+    return specs
+        .confirmation(
+            strings.getString("highscore.unpublish.title"),
+            MessageFormat.format(strings.getString("highscore.unpublish.query"), cityName),
+            strings.getString("highscore.unpublish.action"))
+        .withCompact(/* compact= */ true);
   }
 
   public PromptSpec unpublishingAll(int count) {

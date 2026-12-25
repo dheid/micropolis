@@ -2,15 +2,12 @@ package micropolisj.presentation.compose.highscore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,118 +28,100 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import micropolisj.presentation.compose.choice.SegmentedChoice
-import micropolisj.presentation.compose.focus.focusRing
-import micropolisj.presentation.compose.sound.clicking
-import micropolisj.presentation.compose.sound.clickingWith
+import micropolisj.presentation.compose.dialog.MenuButton
+import micropolisj.presentation.compose.dialog.MenuEntry
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-/** The choices above the list, each below its name, side by side as far as there is room. */
+/**
+ * The choices above the list as menus in one row, as far as there is room, and [others] behind
+ * them. Each shows what is chosen; its name is said to a screen reader. [onMore] is called for the
+ * last entry of a menu that offers more than its options.
+ */
 @Composable
-internal fun HighscoreChoices(choices: List<HighscoreChoiceState>, onChoose: (Int, Int) -> Unit) {
+internal fun HighscoreChoices(
+  choices: List<HighscoreChoiceState>,
+  onChoose: (Int, Int) -> Unit,
+  onMore: () -> Unit = {},
+  others: @Composable () -> Unit = {},
+) {
   FlowRow(
     Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
   ) {
     choices.forEachIndexed { index, choice ->
-      Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
-        // each control names itself to a screen reader
-        Text(
-          choice.label,
-          Modifier.clearAndSetSemantics {},
-          style = MicropolisTheme.type.label,
-        )
-        if (choice.options.size == 1) {
-          OnlyOption(choice)
-        } else if (choice.inMenu) {
-          MenuChoice(choice) { onChoose(index, it) }
-        } else {
-          SegmentedChoice(
-            choice.options.indices.toList(),
-            choice.chosen,
-            { choice.options[it] },
-            choice.label,
-          ) {
-            onChoose(index, it)
-          }
+      if (choice.options.size == 1 && choice.more == null) {
+        OnlyOption(choice)
+      } else {
+        MenuButton(choice.options[choice.chosen], choice.spoken()) { close ->
+          MenuOptions(
+            choice,
+            onChoose = {
+              close()
+              onChoose(index, it)
+            },
+            onMore = {
+              close()
+              onMore()
+            },
+          )
         }
       }
     }
+    others()
   }
 }
+
+private fun HighscoreChoiceState.spoken() = "$label: ${options[chosen]}"
 
 /** What a choice with one option shows: its value as text, for there is nothing to choose. */
 @Composable
 private fun OnlyOption(choice: HighscoreChoiceState) {
-  val value = choice.options.single()
   Box(
-    Modifier.heightIn(min = MicropolisTheme.sizes.control).clearAndSetSemantics {
-      contentDescription = "${choice.label}: $value"
-    },
+    Modifier.heightIn(min = MicropolisTheme.sizes.control)
+      .padding(horizontal = MicropolisTheme.spacing.s)
+      .clearAndSetSemantics { contentDescription = choice.spoken() },
     contentAlignment = Alignment.CenterStart,
   ) {
-    Text(value, style = MicropolisTheme.type.body)
+    Text(choice.options.single(), style = MicropolisTheme.type.body)
   }
 }
 
-/** A button that shows the chosen option and opens the menu of all. */
+/** The entries of the open menu; the arrow keys move the focus through them. */
 @Composable
-private fun MenuChoice(choice: HighscoreChoiceState, onChoose: (Int) -> Unit) {
-  var expanded by remember { mutableStateOf(false) }
-  val chosen = choice.options[choice.chosen]
-  Box {
-    OutlinedButton(
-      onClick = clicking { expanded = true },
-      Modifier.heightIn(min = MicropolisTheme.sizes.control).focusRing().semantics {
-        contentDescription = "${choice.label}: $chosen"
-      },
-      shape = MicropolisTheme.shapes.control,
-    ) {
-      Text(chosen, style = MicropolisTheme.type.label)
-      Spacer(Modifier.width(MicropolisTheme.spacing.s))
-      // a downward triangle, which shows that a menu opens
-      Text("▾", Modifier.clearAndSetSemantics {}, style = MicropolisTheme.type.label)
-    }
-    DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-      MenuOptions(choice) { index ->
-        expanded = false
-        onChoose(index)
-      }
-    }
-  }
-}
-
-/** The options of the open menu; the arrow keys move the focus through them. */
-@Composable
-private fun MenuOptions(choice: HighscoreChoiceState, onChoose: (Int) -> Unit) {
-  val requesters = remember(choice.options.size) { List(choice.options.size) { FocusRequester() } }
+private fun MenuOptions(
+  choice: HighscoreChoiceState,
+  onChoose: (Int) -> Unit,
+  onMore: () -> Unit,
+) {
+  val entries = choice.options + listOfNotNull(choice.more)
+  val requesters = remember(entries.size) { List(entries.size) { FocusRequester() } }
   var focused by remember { mutableStateOf(choice.chosen) }
   // the menu opens at the chosen option, once that has its place
   var placed by remember { mutableStateOf(false) }
   LaunchedEffect(placed) { if (placed) requesters[choice.chosen].requestFocus() }
-  val choose = clickingWith(onChoose)
-  choice.options.forEachIndexed { index, option ->
-    DropdownMenuItem(
-      text = { Text(option) },
-      onClick = { choose(index) },
-      modifier =
-        Modifier.focusRequester(requesters[index])
-          .onPlaced { if (index == choice.chosen) placed = true }
-          .onFocusChanged { if (it.isFocused) focused = index }
-          .onPreviewKeyEvent { event ->
-            val step =
-              when (event.key) {
-                Key.DirectionUp -> -1
-                Key.DirectionDown -> 1
-                else -> 0
-              }
-            if (step != 0 && event.type == KeyEventType.KeyDown) {
-              requesters[(focused + step).coerceIn(requesters.indices)].requestFocus()
+  entries.forEachIndexed { index, entry ->
+    val isMore = index == choice.options.size
+    if (isMore) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    MenuEntry(
+      entry,
+      Modifier.focusRequester(requesters[index])
+        .onPlaced { if (index == choice.chosen) placed = true }
+        .onFocusChanged { if (it.isFocused) focused = index }
+        .onPreviewKeyEvent { event ->
+          val step =
+            when (event.key) {
+              Key.DirectionUp -> -1
+              Key.DirectionDown -> 1
+              else -> 0
             }
-            step != 0
-          },
-    )
+          if (step != 0 && event.type == KeyEventType.KeyDown) {
+            requesters[(focused + step).coerceIn(requesters.indices)].requestFocus()
+          }
+          step != 0
+        },
+    ) {
+      if (isMore) onMore() else onChoose(index)
+    }
   }
 }

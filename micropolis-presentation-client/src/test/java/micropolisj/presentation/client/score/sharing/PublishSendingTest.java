@@ -60,6 +60,15 @@ class PublishSendingTest {
   }
 
   @Test
+  void isNotSettledWhileSending() {
+    holdTheServerBack();
+
+    model.publish();
+
+    assertThat(model.view().settled()).isFalse();
+  }
+
+  @Test
   void showsTheSendingInADialogThatIsOpenedAgain() {
     holdTheServerBack();
     model.publish();

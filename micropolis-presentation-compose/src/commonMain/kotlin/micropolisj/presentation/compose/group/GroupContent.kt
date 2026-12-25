@@ -3,9 +3,10 @@ package micropolisj.presentation.compose.group
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,17 +22,19 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import micropolisj.presentation.compose.dialog.CompactDialog
+import micropolisj.presentation.compose.dialog.CompactField
 import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.DialogButtons
+import micropolisj.presentation.compose.dialog.FixedField
+import micropolisj.presentation.compose.dialog.FoldedPart
+import micropolisj.presentation.compose.dialog.LiveText
 import micropolisj.presentation.compose.dialog.SecondaryButton
+import micropolisj.presentation.compose.focus.focusRingRoom
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val WIDTH = 560.dp
+private val WIDTH = 440.dp
 
 /**
  * The group of friends of the player: how to start or join one, or its code and how to leave it.
@@ -49,37 +52,25 @@ public fun GroupContent(
   onStay: () -> Unit,
 ) {
   val texts = state.texts
-  val copy = remember { FocusRequester() }
   var acted by remember { mutableStateOf(false) }
-  var copied by remember(state.code) { mutableStateOf(false) }
-  // the button that was pressed is gone, so the keyboard goes on with the one that passes it on
-  LaunchedEffect(state.code) { if (acted && state.code != null) copy.requestFocus() }
-  val copyButton: @Composable (String) -> Unit = { code ->
-    Box(Modifier.focusRequester(copy).focusGroup()) {
-      SecondaryButton(
-        DialogAction(texts.copy) {
-          copied = true
-          onCopy(code)
-        }
-      )
-    }
-    Text(
-      if (copied) texts.copied else "",
-      Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-      style = MicropolisTheme.type.body,
-    )
-  }
-  DialogButtons(
-    if (state.leaving) DialogAction(texts.stay, onClick = onStay)
-    else DialogAction(texts.close, onClick = onClose),
-    cancel = if (state.leaving) DialogAction(texts.confirm, true, onClick = onLeave) else null,
-    onEscape = if (state.leaving) onStay else onClose,
-    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
-    width = WIDTH,
-  ) {
-    val code = state.code
+  val leave =
     when {
-      code == null ->
+      state.leaving -> DialogAction(texts.confirm, true, onClick = onLeave)
+      state.code != null -> DialogAction(texts.leave, true, onClick = onAskToLeave)
+      else -> null
+    }
+  CompactDialog {
+    DialogButtons(
+      if (state.leaving) DialogAction(texts.stay, onClick = onStay)
+      else DialogAction(texts.close, onClick = onClose),
+      cancel = leave,
+      onEscape = if (state.leaving) onStay else onClose,
+      verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.s),
+      width = WIDTH,
+    ) {
+      if (state.leaving) Text(texts.question, style = MicropolisTheme.type.body)
+      val code = state.code
+      if (code == null) {
         Joining(
           state,
           onStart = {
@@ -91,58 +82,68 @@ public fun GroupContent(
             onJoin(it)
           },
         )
-      state.leaving -> {
-        Text(texts.question, style = MicropolisTheme.type.body)
-        Code(texts.code, code)
-        copyButton(code)
+      } else {
+        // the button that was pressed is gone, so the keyboard goes on with the one that passes
+        // the code on
+        Code(texts, code, focused = acted, onCopy)
       }
-      else -> {
-        Code(texts.code, code)
-        copyButton(code)
-        Explanation(texts)
-        SecondaryButton(DialogAction(texts.leave, onAskToLeave))
-      }
+      if (!state.leaving) Notes(texts)
     }
   }
 }
 
+/** The code of the own group with the button that copies it beside it. */
 @Composable
-private fun Explanation(texts: GroupTexts) {
-  Text(texts.intro, style = MicropolisTheme.type.body)
-  texts.notes.forEach { Text(it, style = MicropolisTheme.type.body) }
+private fun Code(texts: GroupTexts, code: String, focused: Boolean, onCopy: (String) -> Unit) {
+  val copy = remember { FocusRequester() }
+  var copied by remember(code) { mutableStateOf(false) }
+  LaunchedEffect(code) { if (focused) copy.requestFocus() }
+  Column {
+    FixedField(texts.code, code) {
+      Box(Modifier.focusRequester(copy).focusGroup()) {
+        SecondaryButton(
+          DialogAction(texts.copy) {
+            copied = true
+            onCopy(code)
+          }
+        )
+      }
+    }
+    LiveText(if (copied) texts.copied else "")
+  }
 }
 
 @Composable
-private fun Code(heading: String, code: String) {
-  Text(heading, Modifier.semantics { heading() }, style = MicropolisTheme.type.heading)
-  Text(code, style = MicropolisTheme.type.value)
+private fun Notes(texts: GroupTexts) {
+  FoldedPart(texts.fold, texts.expanded, texts.collapsed) {
+    texts.notes.forEach { Text(it, style = MicropolisTheme.type.body) }
+  }
 }
 
 @Composable
 private fun Joining(state: GroupState, onStart: () -> Unit, onJoin: (String) -> Unit) {
   val texts = state.texts
-  var typed by remember { mutableStateOf("") }
-  Explanation(texts)
-  SecondaryButton(DialogAction(texts.start, onStart))
-  OutlinedTextField(
-    typed,
-    { typed = it },
-    // Enter joins here; it must not reach the default button, which closes the dialog
-    Modifier.fillMaxWidth().onPreviewKeyEvent { event ->
-      val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
-      if (enter && event.type == KeyEventType.KeyUp) onJoin(typed)
-      enter
-    },
-    label = { Text(texts.enter) },
-    isError = state.problem != null,
-    singleLine = true,
-  )
-  // there with no text too, so that a screen reader reads out a problem that arrives
-  Text(
-    state.problem.orEmpty(),
-    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    color = MaterialTheme.colorScheme.error,
-    style = MicropolisTheme.type.body,
-  )
-  SecondaryButton(DialogAction(texts.join) { onJoin(typed) })
+  val typed = rememberTextFieldState()
+  val join = { onJoin(typed.text.toString()) }
+  Text(texts.intro, style = MicropolisTheme.type.body)
+  Column {
+    CompactField(
+      texts.enter,
+      typed,
+      // Enter joins here; it must not reach the default button, which closes the dialog
+      Modifier.onPreviewKeyEvent { event ->
+        val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+        if (enter && event.type == KeyEventType.KeyUp) join()
+        enter
+      },
+      problem = state.problem.orEmpty(),
+    ) {
+      SecondaryButton(DialogAction(texts.join, join))
+    }
+    LiveText(state.problem.orEmpty(), color = MaterialTheme.colorScheme.error)
+  }
+  // the button, not its ring, stands at the margin
+  Box(Modifier.offset(x = -focusRingRoom())) {
+    SecondaryButton(DialogAction(texts.start, onStart))
+  }
 }

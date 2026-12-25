@@ -336,9 +336,10 @@ published. A removal is only sent after a press of the player, or for a worse re
 the game, where there is one copy of them in the repository (`OnlineKeys`). Without a readable key there is no button,
 no state and no request; a damaged file counts as missing and is named in the log.
 
-**The dialog.** **Publish…** in the details of a result shows the row as others will see it, with another name by lot
-and the country (at first not stated) to choose, then what is sent besides, as in the table [Data](#data), and a link to
-the privacy policy. Nothing is sent before **Publish**, which is neither preselected nor reached by Enter or Escape.
+**The dialog.** **Publish…** in the details of a result shows the result as others will see it, with another name by lot
+and the country (at first not stated) to choose, the rest of what they see behind a button that unfolds it, then what is
+sent besides, as in the table [Data](#data), and a link to the privacy policy. Once the server has taken the result, only
+that is left in the dialog. Nothing is sent before **Publish**, which is neither preselected nor reached by Enter or Escape.
 Where a result cannot be published, a sentence says why instead of the button. A result that is waiting, listed or
 refused is not offered again, because a second publication would make a second entry.
 
@@ -374,7 +375,7 @@ after the other and at most 20 at a time, the oldest first; without any such pub
 is written down, because the server keeps a status for only 30 days: `LISTED`, `REFUSED` with its reason, or, 35 days
 after sending without either, `UNANSWERED` ("no longer known"). An unconfirmed one older than that is not asked any more.
 
-**Taking back.** **Remove From the Internet…** is offered for a result that is listed, taken and being checked, of which
+**Taking back.** **Remove From the Internet…**, in the menu **More** of a published result, is offered for a result that is listed, taken and being checked, of which
 it is not known whether it arrived, or that is "no longer known", not for a refused one. A question names the result and
 says that the local one stays. When the server answers `204`, the publication becomes `REMOVING` ("being removed"), and
 `sent` is the day of this request; on any other answer nothing changes and a sentence says why. The id and the key stay in
@@ -392,7 +393,7 @@ Results…** still reaches it. That button is in the settings next to the update
 something to remove, asks with the number, sends the requests one after the other (it stops when the server cannot be
 reached) and says how many are being removed and how many failed.
 
-**The key on paper.** **Copy the Key** copies one line with the id and the deletion key, with which the entry can still
+**The key on paper.** **Copy the Key** in the same menu copies one line with the id and the deletion key, with which the entry can still
 be removed from another computer, by writing to the address in the privacy policy. The key is never shown on the screen
 and never logged.
 
@@ -417,7 +418,7 @@ never changes the one that is published.
 Results with aids are never in the online lists. The own result is the best one without aids of the local list on the
 board.
 
-**A group of friends.** **My Group…** in that view starts, joins and leaves one group at a time, none of which sends
+**A group of friends.** **My Group…**, the last entry of the choice of a group and a button before the lists are allowed, starts, joins and leaves one group at a time, none of which sends
 anything (`GroupModel`). The game makes the code (`GroupCode`): 80 random bits and a check character in Crockford's
 Base32, written in groups of four; any other text is refused before a request. The code is kept in the settings so that
 it can be shown, and only the SHA-256 of its 17 characters, capitals without hyphens, leaves the computer: as the field

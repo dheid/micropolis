@@ -3,14 +3,12 @@ package micropolisj.presentation.client.score.listing;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.run.RunAid;
 import micropolisj.presentation.client.score.RunFacts;
-import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.text.GameFormats;
 import micropolisj.presentation.client.text.LocalizedBundle;
@@ -28,29 +26,14 @@ public final class ResultStory {
 
   static ResultDetails told(List<ScoreEntry> entries, int row) {
     ScoreEntry entry = entries.get(row);
+    RunFacts facts = entry.facts();
     return new ResultDetails(
         HighscoreLabels.cityName(entry),
-        rows(entry),
+        facts == null ? List.of() : cityRows(facts),
+        facts == null ? "" : HighscoreLabels.version(facts.gameVersion()),
         aids(entry),
         CourseCharts.drawn(entries, row),
         ChallengeMessages.challenging(entry));
-  }
-
-  private static List<DetailRow> rows(ScoreEntry entry) {
-    List<DetailRow> rows = new ArrayList<>();
-    add(rows, "highscore.column.date", HighscoreRows.days().format(entry.day()));
-    RunFacts facts = entry.facts();
-    if (facts != null) {
-      rows.addAll(cityRows(facts));
-    }
-    ScoreBoard board = entry.board();
-    add(rows, "menu.difficulty", HighscoreLabels.text("menu.difficulty." + board.level()));
-    String mode = board.mode().name().toLowerCase(Locale.ROOT);
-    add(rows, "menu.options.mode", HighscoreLabels.text("menu.options.mode." + mode));
-    if (facts != null) {
-      add(rows, "highscore.detail.version", facts.gameVersion());
-    }
-    return rows;
   }
 
   /** What the city was like when the result was reached, as far as the facts tell. */
@@ -59,11 +42,11 @@ public final class ResultStory {
     add(rows, "stats-population", written(facts.population(), LocalizedNumbers::number));
     add(rows, "highscore.detail.score", written(facts.rating(), LocalizedNumbers::number));
     add(rows, "highscore.detail.approval", written(facts.approval(), ResultStory::percent));
+    add(rows, "highscore.detail.disasters", written(facts.disasters(), ResultStory::disasters));
     add(rows, "main.funds_label", written(facts.funds(), GameFormats::funds));
     add(rows, "budgetdlg.debt", written(facts.debt(), GameFormats::funds));
     add(rows, "budgetdlg.tax_rate_hdr", written(facts.taxRate(), ResultStory::percent));
     add(rows, "highscore.detail.worst_problem", problem(facts.worstProblem()));
-    add(rows, "highscore.detail.disasters", written(facts.disasters(), ResultStory::disasters));
     return rows;
   }
 
@@ -98,19 +81,12 @@ public final class ResultStory {
         .orElse(null);
   }
 
-  /** The aids in words; a board with aids whose names are unknown still says that there were. */
+  /** The aids in words; whether there were any at all says the choice above the list. */
   private static List<String> aids(ScoreEntry entry) {
-    List<String> names =
-        Optional.ofNullable(entry.facts())
-            .map(RunFacts::aids)
-            .map(used -> used.stream().map(ResultStory::aid).toList())
-            .orElse(List.of());
-    if (!names.isEmpty()) {
-      return names;
-    }
-    return List.of(
-        HighscoreLabels.text(
-            entry.board().aided() ? "highscore.aids.with" : "highscore.aids.without"));
+    return Optional.ofNullable(entry.facts())
+        .map(RunFacts::aids)
+        .map(used -> used.stream().map(ResultStory::aid).toList())
+        .orElse(List.of());
   }
 
   private static String aid(RunAid aid) {

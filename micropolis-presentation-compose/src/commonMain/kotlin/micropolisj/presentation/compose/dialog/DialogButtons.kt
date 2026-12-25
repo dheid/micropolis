@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
@@ -32,15 +33,10 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.focus.buttonFocusRing
 import micropolisj.presentation.compose.focus.focusRingRoom
 import micropolisj.presentation.compose.sound.clicking
 import micropolisj.presentation.compose.theme.MicropolisTheme
-
-// the footer of the mockups is 14 dp high above and below its buttons, which are inset by the room
-// of their focus ring
-private val FOOTER_PADDING = 14.dp
 
 /**
  * The body of a dialog: its [content], set in by the margin of a dialog and arranged by
@@ -75,7 +71,7 @@ public fun DialogButtons(
   LaunchedEffect(primary.label) { focus.requestFocus() }
   DialogBody(
     content = {
-      ScrollingForm(verticalArrangement, MicropolisTheme.spacing.l, content)
+      ScrollingForm(verticalArrangement, LocalDialogDensity.current.margin, content)
     },
     footer = { Footer(primary, cancel, secondary, focus, footerStart) },
     width = width,
@@ -105,6 +101,7 @@ private fun Footer(
   start: (@Composable RowScope.() -> Unit)?,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val density = LocalDialogDensity.current
   Column {
     // the color of the chrome sets the footer apart; a line does where both colors are one
     if (scheme.surfaceContainer == scheme.surface) {
@@ -115,8 +112,8 @@ private fun Footer(
         .background(scheme.surfaceContainer)
         // the buttons, not their rings, keep the margin of the dialog
         .padding(
-          horizontal = MicropolisTheme.spacing.l - focusRingRoom(),
-          vertical = FOOTER_PADDING - focusRingRoom(),
+          horizontal = density.margin - focusRingRoom(),
+          vertical = density.footerPadding - focusRingRoom(),
         ),
       verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -145,7 +142,7 @@ private fun Footer(
       // the button is filled with the color of the ring, which therefore stands apart from it
       Button(
         clicking(primary.onClick),
-        Modifier.buttonFocusRing().focusRequester(focus),
+        Modifier.buttonFocusRing().focusRequester(focus).heightIn(min = density.buttonHeight),
         shape = MicropolisTheme.shapes.button,
         colors =
           if (primary.destructive)
@@ -154,6 +151,7 @@ private fun Footer(
               contentColor = MaterialTheme.colorScheme.onError,
             )
           else ButtonDefaults.buttonColors(),
+        contentPadding = density.buttonPadding,
       ) {
         Text(primary.label)
       }
@@ -169,9 +167,10 @@ private fun Footer(
 internal fun SecondaryButton(action: DialogAction) {
   val error = MaterialTheme.colorScheme.error
   val card = MaterialTheme.colorScheme.surfaceContainerLowest
+  val density = LocalDialogDensity.current
   OutlinedButton(
     clicking(action.onClick),
-    Modifier.buttonFocusRing(),
+    Modifier.buttonFocusRing().heightIn(min = density.buttonHeight),
     enabled = action.enabled,
     shape = MicropolisTheme.shapes.button,
     colors =
@@ -186,6 +185,7 @@ internal fun SecondaryButton(action: DialogAction) {
     border =
       if (action.destructive) BorderStroke(MicropolisTheme.sizes.divider, error)
       else ButtonDefaults.outlinedButtonBorder(),
+    contentPadding = density.buttonPadding,
   ) {
     Text(action.label)
   }

@@ -6,55 +6,61 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-private val CHART_HEIGHT = 150.dp
+// with the line of the years as high as four facts beside it
+private val CHART_HEIGHT = 72.dp
+
+private val SWATCH_WIDTH = 20.dp
 
 /**
  * The points of each year of a result, solid and thick, and of the best of its board, thinner and
- * dashed, so that both are told apart without color. Each line is named at its end, and the
- * sentences below say the same.
+ * dashed, so that both are told apart without color; the dashed one is named between the years. A
+ * screen reader hears the sentences that say the same.
  */
 @Composable
-internal fun HighscoreChart(state: HighscoreChartState) {
-  val measurer = rememberTextMeasurer()
-  val density = LocalDensity.current
-  val text = MicropolisTheme.type.body.copy(color = MaterialTheme.colorScheme.onSurface)
-  val muted = MicropolisTheme.type.caption
+internal fun HighscoreChart(state: HighscoreChartState, modifier: Modifier = Modifier) {
   val colors =
     ChartColors(
       own = MaterialTheme.colorScheme.primary,
       best = MaterialTheme.colorScheme.onSurface,
       grid = MaterialTheme.colorScheme.outlineVariant,
     )
-  val labels =
-    ChartLabels(
-      own = measurer.measure(state.ownName, text),
-      best = if (state.best.isEmpty()) null else measurer.measure(state.bestName, text),
-      top = measurer.measure(state.top, muted),
-    )
-  val gutter = with(density) { labels.gutter(this).toDp() }
-  Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs)) {
-    Text(state.title, style = MicropolisTheme.type.section)
-    Canvas(Modifier.fillMaxWidth().height(CHART_HEIGHT)) {
-      drawText(labels.top)
-      drawCourses(state, labels, colors)
+  Column(
+    modifier.clearAndSetSemantics {
+      contentDescription = (listOf(state.title + ".") + state.sentences).joinToString(" ")
     }
-    Row(Modifier.fillMaxWidth().padding(end = gutter)) {
+  ) {
+    Canvas(Modifier.fillMaxWidth().height(CHART_HEIGHT)) { drawCourses(state, colors) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+      val muted = MicropolisTheme.type.caption
       // a course of one year has one point, at the end of the lines
-      val first = if (state.firstYear == state.lastYear) "" else state.firstYear
-      Text(first, Modifier.weight(1f), style = muted)
+      Text(if (state.firstYear == state.lastYear) "" else state.firstYear, style = muted)
+      if (state.best.isNotEmpty()) BestName(state.bestName, colors)
       Text(state.lastYear, style = muted)
     }
-    Column { state.sentences.forEach { Text(it, style = MicropolisTheme.type.body) } }
+  }
+}
+
+/** The name of the dashed line behind a piece of it. */
+@Composable
+private fun BestName(name: String, colors: ChartColors) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Canvas(Modifier.size(SWATCH_WIDTH, MicropolisTheme.sizes.smallIcon)) {
+      drawBestSwatch(colors)
+    }
+    Text(name, style = MicropolisTheme.type.caption)
   }
 }

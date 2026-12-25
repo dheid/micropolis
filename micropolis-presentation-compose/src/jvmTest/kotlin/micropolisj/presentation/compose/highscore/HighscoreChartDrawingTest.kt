@@ -12,7 +12,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.Test
 private const val WIDTH = 300
 private const val HEIGHT = 150
 private const val COLUMNS = 12
+private const val LEFT = 20
 private const val CHART = "chart"
 private const val SMOOTHING = 0.1f
 
@@ -31,50 +31,28 @@ class HighscoreChartDrawingTest {
   fun showsTheBestAlsoWhereItRunsAlongTheResult() {
     val course = listOf(0, 50, 100)
 
-    assertThat(columnColors(course, course) { 20 }).anyMatch { it.isNearly(Color.Blue) }
-  }
-
-  @Test
-  fun hidesNoPieceOfTheResultBehindTheNameOfAShorterBest() {
-    // just right of the second of five years, where the best ends
-    val colors =
-      columnColors(listOf(10, 95, 95, 95, 40), listOf(100, 100)) { gutter ->
-        (WIDTH - gutter) / 4 + COLUMNS
-      }
-
-    assertThat(colors).anyMatch { it.isNearly(Color.Red) }
+    assertThat(columnColors(course, course)).anyMatch { it.isNearly(Color.Blue) }
   }
 
   /** The edges of a thin line are smoothed differently on each system. */
   private fun Color.isNearly(other: Color): Boolean =
     abs(red - other.red) < SMOOTHING && abs(blue - other.blue) < SMOOTHING && alpha > 1 - SMOOTHING
 
-  /** The colors of some columns of the chart, from the one that [left] chooses on. */
-  private fun columnColors(own: List<Int>, best: List<Int>, left: (Int) -> Int): List<Color> {
-    val state = HighscoreChartState("", own, best, "", "", "", "", "", emptyList())
-    var x = 0
+  /** The colors of some columns in the middle of the chart. */
+  private fun columnColors(own: List<Int>, best: List<Int>): List<Color> {
+    val state = HighscoreChartState("", own, best, "", "", "", emptyList())
     var colors = emptyList<Color>()
     runComposeUiTest {
       setContent {
-        val density = Density(1f)
-        CompositionLocalProvider(LocalDensity provides density) {
-          val measurer = rememberTextMeasurer()
-          val labels =
-            ChartLabels(
-              measurer.measure("Own"),
-              measurer.measure("Best"),
-              measurer.measure("100"),
-            )
-          x = left(labels.gutter(density).toInt())
+        CompositionLocalProvider(LocalDensity provides Density(1f)) {
           Canvas(Modifier.size(WIDTH.dp, HEIGHT.dp).testTag(CHART)) {
-            drawCourses(state, labels, ChartColors(Color.Red, Color.Blue, Color.Gray))
+            drawCourses(state, ChartColors(Color.Red, Color.Blue, Color.Gray))
           }
         }
       }
       val pixels = onNodeWithTag(CHART).captureToImage().toPixelMap()
       // every dash of a dashed line is met by one of these columns
-      colors =
-        (x until x + COLUMNS).flatMap { column -> (0 until HEIGHT).map { pixels[column, it] } }
+      colors = (LEFT until LEFT + COLUMNS).flatMap { x -> (0 until HEIGHT).map { pixels[x, it] } }
     }
     return colors
   }
