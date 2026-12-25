@@ -128,6 +128,7 @@ public final class CityFileCodec {
         Set.of(),
         LoanBalance.NONE,
         /* goals= */ List.of(),
+        /* run= */ null,
         ClassicHeader.NONE);
   }
 

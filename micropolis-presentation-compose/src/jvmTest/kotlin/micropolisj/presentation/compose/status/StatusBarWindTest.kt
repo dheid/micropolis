@@ -125,6 +125,8 @@ class StatusBarWindTest {
 private class FixedTime(private val week: Int) : SimulationTime {
   override fun getCityTime() = week
 
+  override fun getFrames() = 0L
+
   override fun getAcycle() = 0
 
   override fun isBudgetTime() = false

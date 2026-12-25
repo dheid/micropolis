@@ -16,6 +16,8 @@ import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityMemories;
+import micropolisj.presentation.client.persistence.NoSeenRuns;
+import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -55,6 +57,7 @@ class NewCityChoiceTest {
             Runnable::run,
             () -> host.city().getStorage(),
             () -> cityFile -> {},
+            () -> () -> {},
             () -> true);
     return new CityFiles(
         host,
@@ -62,10 +65,12 @@ class NewCityChoiceTest {
         pause,
         new UnsavedChanges(),
         new CityMemories(
-            new RecentCities(settings, () -> {}), new PlayedHistory(host::city, () -> true)),
+            new RecentCities(settings, () -> {}),
+            new PlayedHistory(host::city, () -> true, move -> {}),
+            new NoSeenRuns()),
         autosave,
         () -> new City(new Random(3)),
-        () -> completedStage(Optional.empty()),
+        new ScenarioStarts(() -> completedStage(Optional.empty()), () -> 1L),
         new ScenarioAnnouncer(() -> false, text -> {}));
   }
 
@@ -82,6 +87,16 @@ class NewCityChoiceTest {
     choice.play(city, "Lakeview");
 
     assertThat(settings.getOptions().difficulty()).isEqualTo(2);
+  }
+
+  @Test
+  void playingTheMapOfTheWeekKeepsTheDifficultyForNextTime() {
+    settings.rememberDifficulty(0);
+    city.getSettings().setGameLevel(2);
+
+    choice.playFixed(city, "Lakeview");
+
+    assertThat(settings.getOptions().difficulty()).isZero();
   }
 
   @Test

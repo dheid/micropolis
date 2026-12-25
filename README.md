@@ -26,7 +26,8 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
   parks, with the original tools and their costs.
 - **Keep it running:** power, water and traffic decide what grows; the evaluation tells you what the citizens
   complain about and, in the modern mode, how each problem changed since last year and what else costs the
-  city score the most.
+  city score the most. In both modes you can choose up to three measures of your own (population, crime,
+  traffic, land value, pollution or funds) that it shows first, with their trend since last year.
 - **Manage the budget:** set the tax rates and the funding of police, fire, roads and other services.
 - **Read the city:** overlays such as population density, a zone filter that shows only the zones whose values lie in
   ranges you choose, and graphs of the history of the city.
@@ -193,6 +194,36 @@ forgets one you are not playing. When you save, the moments go
 into a file of their own next to the city (`town.cty.history` for `town.cty`), which you may delete at any time; one
 this version cannot read is kept as `town.cty.history.unreadable`. Time travel
 can be switched off in the settings, under Comfort and Access.
+
+**Game → Highscores…** (Ctrl+Shift+0) shows your best results by category, game mode, difficulty and whether aids were
+used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city founded
+before the highscores existed, or by an earlier version of the game, enters no list. **How is this counted?** above the
+list explains the points, the categories and the aids. Beside the list the marked result shows its city at that time,
+the aids used and a chart of its points by year against the best of the list; **Remove From the List…** takes a result
+off after a question. Opening an older save of a city, one with fewer years than the city had when the game last saved
+it, counts as going back in time, an aid like time travel; restoring the last autosave after a crash does not.
+
+A result that is the first of its list or your new best opens a notice with the points or the time, how far that is from
+your best city before, and the next mark; its button opens the list at this board. Every result also writes a line into
+the messages, the only sign while notices are switched off or for a result that is no record. A lost scenario is not
+entered; the window that asks for the next city says what you reached.
+
+In the modern mode the evaluation compares the city you play with your best one: how many points you are ahead or behind
+at the same age. The best one is the city that reached the most points; once your city is older than that one ever got,
+the comparison disappears. At the end of every five years a line in the messages says when the points gained in them beat those of
+your other cities. Both count cities with the same start, mode, difficulty and use of aids, and **Compare With My Best
+City** in the settings switches them off.
+
+**Challenge a Friend**, beside the story of a result in the highscores, copies a short message with the result and a code;
+send it to a friend yourself, the game sends nothing. **Enter a Challenge Code…** in the start window takes the code, or
+the whole message, and shows the same map with its difficulty, mode, category and the result to beat. While you play in
+the modern mode, the evaluation shows what is still missing to the target instead of the comparison with your best city
+(**Compare With My Best City** switches it off too), and a notice tells you once when you reach it. Results with aids
+and results of scenarios or of the map of the week cannot be passed on.
+
+**Map of the Week** in the start window shows the same new map to everybody for one week, with a fixed difficulty and in
+the modern mode; your points after ten years enter the list of that week, and the window shows your best result on it
+without aids. It needs no network, because the map follows from the date.
 
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as

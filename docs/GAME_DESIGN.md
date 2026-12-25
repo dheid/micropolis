@@ -421,6 +421,10 @@ The binding rules for every change to how the game plays, looks or sounds; AGENT
   observed, because tests cannot judge fun. The headless playtest ([PLAYTESTING.md](PLAYTESTING.md))
   helps to reproduce and measure, not to judge fun.
 - **No manipulation**: no habit or pressure tricks (daily rewards, waiting timers, pull-back notifications).
+- **Highscores without pressure**: the lists record results and keep them. They have no streaks, no reminders and no
+  reward that changes the simulation, and nothing is lost when nobody looks: a result stays in its list whether the
+  player returns or not. The rules that count are stated in the window and in the manual, so that a list is honest
+  without anything that pulls the player back ([#1581](https://github.com/dheid/micropolis/issues/1581)).
 
 ## Checking classic assets
 

@@ -1,5 +1,7 @@
 package micropolisj.presentation.window;
 
+import java.nio.file.Path;
+import java.time.Clock;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
@@ -12,6 +14,8 @@ import micropolisj.presentation.client.layout.WindowViews;
 import micropolisj.presentation.client.map.TileAnimation;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
+import micropolisj.presentation.client.score.keeping.KeptScores;
+import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
@@ -45,6 +49,17 @@ final class CityViewsFixture {
   /** The same views, which forecast in the {@code played} city on {@code background}. */
   static CityViews viewsOf(
       City city, UserSettings settings, Supplier<City> played, Executor background) {
+    // nothing enters the list without a run, so the folder stays untouched
+    return viewsOf(city, settings, played, background, keptScores(Path.of("build", "test-home")));
+  }
+
+  /** The same views, which enter results into {@code scores}. */
+  static CityViews viewsOf(
+      City city,
+      UserSettings settings,
+      Supplier<City> played,
+      Executor background,
+      KeptScores scores) {
     CityMapState map = new CityMapState(city.getMapSource(), 16, new FakeScheduler());
     WindowViews shown = MiniMaps.forMap(city.getMapSource(), map);
     NotificationBoard board =
@@ -65,8 +80,14 @@ final class CityViewsFixture {
             new TileAnimation(),
             tutorial,
             Hints.watching(settings, board, messages, tutorial, CityViews.watched(city)),
-            CityViews.previews(played, settings, map, background, Runnable::run));
+            CityViews.previews(played, settings, map, background, Runnable::run),
+            new ScoreKeeper(scores, Clock.systemUTC(), result -> {}));
     views.show(city);
     return views;
+  }
+
+  /** A list in {@code folder}, written at once. */
+  static KeptScores keptScores(Path folder) {
+    return new KeptScores(folder, Clock.systemUTC(), Runnable::run);
   }
 }

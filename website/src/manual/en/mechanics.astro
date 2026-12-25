@@ -23,6 +23,7 @@ const manual = (path) => manualPath(lang, path);
       <li><a href="#economy">Economy: taxes, funding and the budget</a></li>
       <li><a href="#evaluation">Evaluation and city classes</a></li>
       <li><a href="#the-goal">The goal and the scenarios</a></li>
+      <li><a href="#highscores">Highscores</a></li>
     </ul>
   </nav>
 
@@ -232,4 +233,33 @@ const manual = (path) => manualPath(lang, path);
   </table>
   <p>
     Traffic and crime mean the averages over the whole city that the traffic and crime overlays are based on. A scenario can be saved and continued like any other city. The original announces nothing when a scenario starts; switch on <em>Show Scenario Goal</em> in the Options menu to see its name and goal in the message pane. In the modern mode the side panel also has a card with the goal, the value of today against the target and the time left until the verdict; with <em>Show Scenario Goal</em> on, a classic city has the card too.
+  </p>
+
+  <h2 id="highscores">Highscores</h2>
+  <p>
+    The highscores keep the best results of your cities on this computer, one board for each measure. The table names what each board measures.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Board</th><th>What counts</th><th>Better</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>After 10 Years</td><td>points at the end of year 10</td><td>more points</td></tr>
+      <tr><td>After 25 Years</td><td>points at the end of year 25</td><td>more points</td></tr>
+      <tr><td>After 50 Years</td><td>points at the end of year 50</td><td>more points</td></tr>
+      <tr><td>Race to 10,000 Residents</td><td>weeks until the city has 10,000 residents</td><td>fewer weeks</td></tr>
+      <tr><td>Race to 50,000 Residents</td><td>weeks until the city has 50,000 residents</td><td>fewer weeks</td></tr>
+      <tr><td>Race to 100,000 Residents</td><td>weeks until the city has 100,000 residents</td><td>fewer weeks</td></tr>
+      <tr><td>Scenario</td><td>points of a won scenario</td><td>more points</td></tr>
+      <tr><td>Map of the Week</td><td>points after 10 years on the map of the week</td><td>more points</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Your points at the end of a year are the residents times the city score, divided by 1,000: 5,000 residents with a city score of 600 make 3,000 points. The categories of years, the scenarios and the map of the week (after 10 years) count points, and more is better; a race counts weeks, and fewer is better.
+  </p>
+  <p>
+    Another mode, another difficulty and the use of aids each have lists of their own. These count as aids: Used the Money Key Word, Went Back in Time, Made the Difficulty Easier, Changed Rules, Used Mods. Changed rules means another mode, or a rule or balancing value that changes the simulation.
+  </p>
+  <p>
+    Undo, auto-bulldoze, auto-budget, pausing, any speed, switching disasters, forecasts, hints, weak points, districts and goals are no aids. Loading an older save counts as going back in time. The game cannot notice it for a player who never saves: this rule helps honest players and is no protection against cheating. A city founded before the highscores existed, or by an earlier version of the game, enters no list.
   </p>

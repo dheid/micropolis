@@ -5,3 +5,4 @@ gradlew         text eol=lf
 *.checkpoint    binary
 *.mp3           binary
 *.wav           binary
+*.moves         binary

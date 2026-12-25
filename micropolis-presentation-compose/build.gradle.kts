@@ -33,6 +33,10 @@ kotlin {
         implementation(libs.assertj.core)
         implementation(libs.compose.ui.test)
         implementation(project(":micropolis-testing"))
+        // the preference store kept in memory
+        implementation(
+          project.dependencies.testFixtures(project(":micropolis-presentation-client"))
+        )
         // the city whose budget the form shows
         implementation(project(":micropolis-gameplay"))
         // jazzer-junit is not needed here; the engine and the launcher run the tests

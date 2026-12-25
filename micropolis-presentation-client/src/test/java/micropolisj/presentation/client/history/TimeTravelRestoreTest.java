@@ -16,7 +16,7 @@ class TimeTravelRestoreTest {
   private static final int FRAMES_PER_YEAR = 48 * 16 * 2;
 
   private final City city = new City(new Random(1));
-  private final PlayedHistory history = new PlayedHistory(() -> city, () -> true);
+  private final PlayedHistory history = new PlayedHistory(() -> city, () -> true, move -> {});
   private final UnsavedChanges changes = new UnsavedChanges();
   private final Answers answers = new Answers();
 

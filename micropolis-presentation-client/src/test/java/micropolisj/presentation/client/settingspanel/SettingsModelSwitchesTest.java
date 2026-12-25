@@ -33,6 +33,7 @@ class SettingsModelSwitchesTest {
     model.setCheckpoint(false);
     model.setPauseInBackground(false);
     model.setMiniMapVehicles(false);
+    model.setCompareWithBestCity(false);
     model.setPieMenu(false);
     model.setInterfaceSounds(false);
     model.setUpdateCheck(true);
@@ -48,6 +49,7 @@ class SettingsModelSwitchesTest {
                 .withPieMenu(false)
                 .withInterfaceSounds(false)
                 .withMiniMapVehicles(false)
+                .withCompareWithBestCity(false)
                 .withZoom(32));
   }
 

@@ -29,7 +29,8 @@ class GameActionsSimulationTest {
           simulation,
           new UserSettings(new FakePreferenceStore()),
           messages::add,
-          prompts);
+          prompts,
+          move -> {});
 
   @Test
   void changingTheSpeedStopsAndStartsTheSimulation() {

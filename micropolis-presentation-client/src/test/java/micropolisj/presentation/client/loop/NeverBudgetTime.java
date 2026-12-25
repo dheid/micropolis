@@ -10,6 +10,11 @@ final class NeverBudgetTime implements SimulationTime {
   }
 
   @Override
+  public long getFrames() {
+    return 0;
+  }
+
+  @Override
   public int getAcycle() {
     return 0;
   }

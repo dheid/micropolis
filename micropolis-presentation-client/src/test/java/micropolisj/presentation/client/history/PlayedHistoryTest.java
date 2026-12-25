@@ -17,7 +17,7 @@ class PlayedHistoryTest {
 
   private final AtomicReference<City> played = new AtomicReference<>(new City(new Random(1)));
   private final AtomicBoolean enabled = new AtomicBoolean(true);
-  private final PlayedHistory history = new PlayedHistory(played::get, enabled::get);
+  private final PlayedHistory history = new PlayedHistory(played::get, enabled::get, move -> {});
 
   @TempDir private Path dir;
 
@@ -62,7 +62,7 @@ class PlayedHistoryTest {
   void theTimelineComesBackWithTheCityFile() throws IOException {
     history.stepped();
     Path file = savedCity();
-    PlayedHistory later = new PlayedHistory(played::get, enabled::get);
+    PlayedHistory later = new PlayedHistory(played::get, enabled::get, move -> {});
 
     later.opened(file);
 

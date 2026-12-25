@@ -23,6 +23,7 @@ import micropolisj.gameplay.CityListener
 import micropolisj.gameplay.event.MicropolisMessage
 import micropolisj.gameplay.event.Sound
 import micropolisj.gameplay.view.CityEventSource
+import micropolisj.presentation.client.bestcity.BestCityRow
 import micropolisj.presentation.client.evaluation.EvaluationModel
 import micropolisj.presentation.client.evaluation.ProblemRow
 import micropolisj.presentation.compose.LocalGuiLocale
@@ -43,12 +44,19 @@ private const val SHOWN_PROBLEMS = 4
  * composition.
  */
 @Composable
-internal fun EvaluationScreen(model: EvaluationModel, events: CityEventSource) {
+internal fun EvaluationScreen(
+  model: EvaluationModel,
+  events: CityEventSource,
+  measures: ShownMeasures? = null,
+  bestCity: BestCityRow? = null,
+) {
   val reading by rememberReading(model, events)
   Column(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
   ) {
+    measures?.let { YourMeasures(it) }
+    bestCity?.let { BestCityLine(it) }
     Heading(guiText("public-opinion"))
     Text(guiText("public-opinion-1"))
     OpinionBar(reading.yesShare, reading.hasOpinion)
@@ -128,7 +136,7 @@ private fun TripsEntry(trips: TripsReading) {
 }
 
 @Composable
-private fun Heading(text: String) {
+internal fun Heading(text: String) {
   // a level below the header of the section: small capitals, read out as written
   Text(
     text.uppercase(LocalGuiLocale.current),

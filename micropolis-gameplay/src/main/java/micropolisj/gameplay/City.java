@@ -114,7 +114,7 @@ public final class City {
     run = parts.getRun();
     settings = parts.getSettings();
     disasters = parts.getDisasters();
-    fundCheat = new FundCheat(parts.getFinances(), disasters)::use;
+    fundCheat = new FundCheat(parts.getFinances(), disasters, run)::use;
     cityEvents = parts.getCityEvents();
     mapEvents = parts.getMapEvents();
     cityMap = parts.getMap();

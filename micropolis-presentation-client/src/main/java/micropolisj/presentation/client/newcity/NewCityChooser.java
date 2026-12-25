@@ -3,8 +3,9 @@ package micropolisj.presentation.client.newcity;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Supplier;
-import lombok.Getter;
+import lombok.Setter;
 import micropolisj.gameplay.setting.GameLevel;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the "new city" window decides: the map shown, the maps before and after it, the difficulty
@@ -20,11 +21,16 @@ public final class NewCityChooser {
 
   private Runnable onMapMade = () -> {};
 
-  /** The map currently shown. */
-  @Getter private NewMap shownMap;
+  private NewMap generatedMap;
 
-  /** The selected difficulty. */
-  @Getter private int level;
+  private int chosenLevel;
+
+  private @Nullable FixedMap fixedMap;
+
+  /** Holds back founding until a fixed map arrives, so that no other map is founded meanwhile. */
+  @Setter private boolean awaitingFixedMap;
+
+  private boolean foundingAsked;
 
   /**
    * @param maps generates the maps to choose from; the first one is shown at once
@@ -38,8 +44,8 @@ public final class NewCityChooser {
     this.maps = maps;
     this.showCancelOption = showCancelOption;
     this.onLeave = onLeave;
-    shownMap = maps.get();
-    selectLevel(initialLevel);
+    generatedMap = maps.get();
+    setChosenLevel(initialLevel);
   }
 
   /**
@@ -51,9 +57,19 @@ public final class NewCityChooser {
     made.run();
   }
 
+  /** The map currently shown. */
+  public NewMap getShownMap() {
+    return fixedMap == null ? generatedMap : fixedMap.map();
+  }
+
+  /** The difficulty of the shown map: the selected one, or that of a fixed map. */
+  public int getLevel() {
+    return fixedMap == null ? chosenLevel : fixedMap.level();
+  }
+
   /** Selects the given difficulty, for example after the player changed it in the settings. */
-  public void selectLevel(int newLevel) {
-    level = Math.clamp(newLevel, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
+  public void setChosenLevel(int newLevel) {
+    chosenLevel = Math.clamp(newLevel, GameLevel.MIN_LEVEL, GameLevel.MAX_LEVEL);
   }
 
   /** The number of the shown map, counted from 1 for the first one of this chooser. */
@@ -79,8 +95,8 @@ public final class NewCityChooser {
     if (previousMaps.isEmpty()) {
       return;
     }
-    nextMaps.push(shownMap);
-    shownMap = previousMaps.pop();
+    nextMaps.push(generatedMap);
+    generatedMap = previousMaps.pop();
   }
 
   /** Shows the map after the shown one that was generated before; nothing if there is none. */
@@ -88,20 +104,42 @@ public final class NewCityChooser {
     if (nextMaps.isEmpty()) {
       return;
     }
-    previousMaps.push(shownMap);
-    shownMap = nextMaps.pop();
+    previousMaps.push(generatedMap);
+    generatedMap = nextMaps.pop();
   }
 
   /** Shows a map from {@link #generateMap()} after the shown one. */
   public void showGenerated(NewMap map) {
-    previousMaps.push(shownMap);
-    shownMap = map;
+    previousMaps.push(generatedMap);
+    generatedMap = map;
     onMapMade.run();
   }
 
-  /** Founds the city on the shown map with the selected difficulty. */
+  /**
+   * Shows {@code shown} instead of the generated ones, at its own difficulty, and founds it if
+   * founding was asked for while it was awaited; with {@code null} the map and the difficulty shown
+   * before are back, and nothing is awaited any more.
+   */
+  public void setFixedMap(@Nullable FixedMap shown) {
+    boolean foundNow = shown != null && foundingAsked;
+    fixedMap = shown;
+    awaitingFixedMap = false;
+    foundingAsked = false;
+    if (foundNow) {
+      found();
+    }
+  }
+
+  /**
+   * Founds the city on the shown map with the selected difficulty; while a fixed map is awaited,
+   * once it is there.
+   */
   public void found() {
-    shownMap.play().accept(level);
+    if (awaitingFixedMap) {
+      foundingAsked = true;
+    } else {
+      getShownMap().play().accept(getLevel());
+    }
   }
 
   /**

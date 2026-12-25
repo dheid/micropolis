@@ -233,6 +233,40 @@ classic mode; every other city keeps the bytes it always had. A file without the
 rejects a section that breaks off, drops goals it does not know and goals listed again, sets negative values to 0 and
 limits too large ones. It ignores a section of a newer version. Releases before the section skip it.
 
+### `RUNS`: the run of a city
+
+A city that the player founded, or a started scenario, has a run, which the highscores count
+([HIGHSCORES.md](HIGHSCORES.md)). The section keeps it, so that a run may take many evenings. It holds:
+
+|   Value    |  Size  |                                            Content                                             |
+|------------|--------|------------------------------------------------------------------------------------------------|
+| Version    | 32 bit | The version of this layout, 1                                                                  |
+| Id         | 64 bit | Tells two runs apart                                                                           |
+| Start      | 32 bit | The number of the start (`RunStart.getNumber()`): 0 new map, 1 scenario, 2 weekly, 3 challenge |
+| Seed       | 64 bit | The seed the city started with                                                                 |
+| Start week | 32 bit | The city time at the start                                                                     |
+| Level      | 32 bit | The difficulty at the start, 0 to 2                                                            |
+| Mode       | 32 bit | The code of the mode at the start, as in `MODE`                                                |
+| Rules      | 64 bit | The rules that were on at the start, with the bits of `MODE`                                   |
+| Aids       | 64 bit | Bit *n* set when the run used the aid with number *n* (`RunAid.getNumber()`)                   |
+| Years      | 32 bit | The number of years that follow                                                                |
+| Per year   | 2 × 32 | The population and the rating of the yearly evaluation, the oldest year first                  |
+
+The aids are 0 `FUNDS_KEYWORD`, 1 `WENT_BACK`, 2 `EASIER_LEVEL`, 3 `CHANGED_RULES` and 4 `MODS`. The writer writes the
+section only for a city with a run, before `CHRN`; every other city keeps the bytes it always had. A file without the
+section loads without a run. The loader keeps the bits of aids it does not know and writes them again, and such a run
+counts as one with aids. It drops rules it does not know, sets a negative start week, population or rating and a
+negative number of years to 0, limits the level to 2 and the rating to 1,000, keeps the first 100 years and ignores
+what follows the years. It drops the run if the start or the mode is unknown or a newer game wrote it in another layout,
+and rejects a section that is shorter than what it says it holds. Releases before the section skip it, so a city saved
+by one has no run any more. The file proves nothing, because anyone can edit it; a published score is checked by
+playing its moves again.
+
+A checkpoint keeps the run among the values of the city. Bringing the played city back to a moment takes the start and
+the years of the moment, or those of the played run if the moment keeps none, and drops years that had not been closed
+by then. The aids of the run played until then stay, and going back is added to them. A city that plays without a run
+gets none from a moment.
+
 ### `SCEN`: the running scenario
 
 A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster
@@ -412,6 +446,86 @@ replace it.
 
 The branches are a 32-bit count, 1 to 3, the place of the played one and for each its number, the count of its
 moments and their places among the moments.
+
+## Moves file
+
+The moves of the run of a city (`MoveFile`) let a run that was saved and closed still be replayed from its first week.
+The game names the file like the city file, with the ending `.moves` added, writes it with every save and autosave and
+deletes it when the city has no run or its log is closed. It may be deleted at any time; the city stays as it is. It
+holds no name, path or time of day.
+
+|   Size   |                                  Content                                  |
+|----------|---------------------------------------------------------------------------|
+| 4 bytes  | Signature, the ASCII text `MPMV`                                          |
+| 2 bytes  | Format version, unsigned, 1                                               |
+| 32 bytes | SHA-256 of the city file the moves belong to; another city ignores them   |
+| …        | The run as `MoveCodec` writes it, which is what a submitted run holds too |
+
+The run is compressed with DEFLATE (zlib format), at most 1 MiB compressed and 10 MiB unpacked. A *number* below is
+written in seven bits to a byte, the lowest first, with the highest bit set on all but the last byte; a *signed number*
+n is the number 2n for n ≥ 0 and -2n - 1 below. Unpacked it holds:
+
+|              Size               |                                 Content                                  |
+|---------------------------------|--------------------------------------------------------------------------|
+| 1 byte                          | Layout of the content, 1                                                 |
+| number                          | Number of the simulation (`SimulationVersion`)                           |
+| number                          | How the run started (`RunStart`)                                         |
+| 1 byte                          | Classic number of the scenario, 0 without one                            |
+| 8 + 8 bytes                     | Seed and id of the run                                                   |
+| 1 + 1 bytes                     | Difficulty and mode at the start                                         |
+| 8 bytes                         | Rules of the modern mode at the start, the bits of the `MODE` section    |
+| number                          | Frames the simulation ran after the last move                            |
+| number                          | Count of the moves, 200,000 at most                                      |
+| number, 1 byte, … for each move | Frames since the move before, the kind of the move and what the kind has |
+
+| Kind |                                      Move and what follows                                      |
+|------|-------------------------------------------------------------------------------------------------|
+| 1    | Tool: its number, start column and row and the way to the end (signed numbers), 1 byte straight |
+| 2, 3 | Undo, redo                                                                                      |
+| 4    | Options: auto bulldoze, auto budget, auto go, speed, no disasters, level, mode, rules (8 bytes) |
+| 5    | Rates: tax rate (signed number), funding of roads, police and fire (64-bit floating point)      |
+| 6    | Loan: the amount (signed number)                                                                |
+| 7    | Disaster: its number                                                                            |
+| 8    | Key word                                                                                        |
+| 9    | Checkpoint captured                                                                             |
+| 10   | Checkpoint captured before a disaster                                                           |
+| 11   | City opened again: the seed (64 bits) and the 32 bytes of the SHA-256 of the opened city        |
+
+The numbers of tools, speeds and disasters are those of the lists in `MoveCodes`; new values are added at their end,
+and no number is ever changed or used again. A file with anything else, beyond these limits or longer than the 60 years
+that a replay follows is refused as a whole.
+
+The log of a run goes on when its city is opened, if the file belongs to the city, has the number of this simulation
+and starts like the run that the city file holds. The number of the simulation rises only when old records give another
+result, so another version of the game alone closes nothing. Otherwise, and after the city went back to an earlier
+moment, by time travel or by an older file (`seenRuns` below), the run goes on for the local list, but it can no longer be replayed.
+
+## Highscore file
+
+`scores.json` in the folder of the game (`~/.micropolis`) keeps the results of the player (`ScoreFile`). It is JSON:
+`version` (1) and `entries`, each with `runId`, `board` (`category`, `subject`, `mode`, `level` as `EASY`, `MEDIUM` or
+`HARD`, `aided`), `value`, `day` (ISO 8601), `cityName`, `course` (the points of every year) and, optionally,
+`origin` (`start`, the name of how the run began, and its `seed`) and `facts`, what the city was like when the result
+was reached (`RunFacts`): `population`, `rating` (0 to 1000), `approval` (percent), `funds`, `debt`, `taxRate`
+(percent), `disasters` (those the chronicle noted since the start of the run, so at least that many), `disastersOn`,
+`worstProblem` (name, such as `TRAFFIC`), `aids` (names, such as `WENT_BACK`; unknown ones are ignored) and
+`gameVersion`. Each member of `facts` is optional.
+
+Beside `entries`, `challenges` holds the targets of the challenges of a friend that the player took up, at most for the
+last 200 runs and left out while there is none. Each has `runId`, `category`, `target` (points or weeks) and `told`
+(the player was told that it is reached). A damaged `challenges` member is dropped without losing the results.
+
+`seenRuns` holds how far the runs had come, for the last 200 runs, the one saved longest ago first, and is left out
+while there is none. Each has `runId` and `years` (1 to 100), the number of years the run had closed; it is taken down
+after each successful save and autosave and never falls. A city opened from a file, an autosave included, whose run has
+closed fewer years gets the aid `WENT_BACK`, as after time travel. It is a help for honest players, not a protection:
+a player who never saves, deletes the file or opens a file of the same year goes unnoticed. A damaged `seenRuns` member
+is dropped without losing the results.
+
+Later parts are added as further members, which must be optional, because older files do not have them; unknown
+members are ignored (and lost when an older game writes the file again). The version is raised only if an older game
+must not read the file. The file is untrusted input: more than 5 MiB are not read, and a file that is damaged, too
+large or of an unknown version is renamed to `scores.json.unreadable-<date>` and never overwritten.
 
 ## Loading and saving
 

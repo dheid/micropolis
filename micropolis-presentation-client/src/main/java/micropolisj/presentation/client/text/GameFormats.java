@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /** Localized texts for values of the game. */
 public final class GameFormats {
-  private static final int WEEKS_PER_YEAR = 48;
+  public static final int WEEKS_PER_YEAR = 48;
   private static final int WEEKS_PER_MONTH = 4;
 
   private GameFormats() {}

@@ -67,7 +67,7 @@ final class SimulationSchedule implements SimulationStep {
           () -> mapScan.scan(5 * band, 6 * band),
           () -> mapScan.scan(6 * band, 7 * band),
           () -> mapScan.scan(7 * band, width), // the last band takes the remainder
-          this::collectStatistics,
+          this::collectStatistics, // step SimulationClock.STATISTICS_STEP
           this::decayAndAdvise,
           this::distributePower,
           () -> scans.scanLand(parts.getClock().getCityTime()),

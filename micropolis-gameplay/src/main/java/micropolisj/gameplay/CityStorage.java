@@ -91,6 +91,8 @@ public final class CityStorage {
 
   /** Tells the parts and the listeners that the city has been replaced by a loaded one. */
   private void opened(CityRecord city) {
+    // after the settings were taken over, so that loading notes no aid on the run of the file
+    parts.getRun().setState(city.run());
     parts.getPowerGrid().restore();
     parts.getRecorder().restorePopulation(parts.getAdvisor());
     // the original scans when it opens a city; the center and the commerce rates are not saved
@@ -190,6 +192,7 @@ public final class CityStorage {
         options.rules(),
         parts.getFinances().getLoan().getBalance(),
         parts.getSettings().getGoals().progress(),
+        parts.getRun().getState().orElse(null),
         parts.getSettings().getFileHeader());
   }
 

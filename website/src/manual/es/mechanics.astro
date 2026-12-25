@@ -23,6 +23,7 @@ const manual = (path) => manualPath(lang, path);
       <li><a href="#economy">Economía: impuestos, financiación y presupuesto</a></li>
       <li><a href="#evaluation">Evaluación y categorías de ciudad</a></li>
       <li><a href="#the-goal">El objetivo y los escenarios</a></li>
+      <li><a href="#highscores">Mejores puntuaciones</a></li>
     </ul>
   </nav>
 
@@ -232,4 +233,33 @@ const manual = (path) => manualPath(lang, path);
   </table>
   <p>
     Tráfico y delincuencia se refieren a las medias de toda la ciudad en las que se basan las capas de tráfico y delincuencia. Un escenario se puede guardar y continuar como cualquier otra ciudad. El juego original no anuncia nada cuando empieza un escenario; activa <em>Mostrar objetivo del escenario</em> en el menú Opciones para ver su nombre y su objetivo en el panel de mensajes. En el modo moderno, el panel lateral muestra además una tarjeta con el objetivo, el valor de hoy frente a la meta y el tiempo que queda hasta el veredicto; con <em>Mostrar el objetivo del escenario</em> activado, una ciudad clásica también tiene la tarjeta.
+  </p>
+
+  <h2 id="highscores">Mejores puntuaciones</h2>
+  <p>
+    Las mejores puntuaciones guardan en este ordenador los mejores resultados de tus ciudades, con una tabla para cada medida. La tabla indica qué mide cada una.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Tabla</th><th>Qué cuenta</th><th>Mejor</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tras 10 años</td><td>puntos al final del año 10</td><td>más puntos</td></tr>
+      <tr><td>Tras 25 años</td><td>puntos al final del año 25</td><td>más puntos</td></tr>
+      <tr><td>Tras 50 años</td><td>puntos al final del año 50</td><td>más puntos</td></tr>
+      <tr><td>Carrera a 10.000 habitantes</td><td>semanas hasta tener 10.000 habitantes</td><td>menos semanas</td></tr>
+      <tr><td>Carrera a 50.000 habitantes</td><td>semanas hasta tener 50.000 habitantes</td><td>menos semanas</td></tr>
+      <tr><td>Carrera a 100.000 habitantes</td><td>semanas hasta tener 100.000 habitantes</td><td>menos semanas</td></tr>
+      <tr><td>Escenario</td><td>puntos de un escenario ganado</td><td>más puntos</td></tr>
+      <tr><td>Mapa de la semana</td><td>puntos tras 10 años en el mapa de la semana</td><td>más puntos</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Tus puntos al final de cada año son los habitantes multiplicados por la puntuación de la ciudad, divididos entre 1000: 5000 habitantes con una puntuación de la ciudad de 600 dan 3000 puntos. En los años, los escenarios y el mapa de la semana (tras 10 años) se cuentan puntos, y más es mejor; en las carreras se cuentan semanas, y menos es mejor.
+  </p>
+  <p>
+    Otro modo de juego, otra dificultad y el uso de ayudas tienen cada uno listas propias. Cuentan como ayudas: Se usó la palabra clave del dinero, Se volvió atrás en el tiempo, Se redujo la dificultad, Se cambiaron reglas, Se usaron mods. Reglas cambiadas significa otro modo de juego, o una regla o un valor de equilibrio que cambia la simulación.
+  </p>
+  <p>
+    No son ayudas: Deshacer, demolición automática, presupuesto automático, pausa, cualquier velocidad, activar o desactivar las catástrofes, previsiones, consejos, puntos débiles, barrios y objetivos. Cargar una partida anterior cuenta como volver atrás en el tiempo. El juego no puede notarlo en quien nunca guarda: esta regla ayuda a los jugadores honrados y no protege contra las trampas. Una ciudad fundada antes de que existieran las mejores puntuaciones, o con una versión anterior del juego, no entra en ninguna lista.
   </p>

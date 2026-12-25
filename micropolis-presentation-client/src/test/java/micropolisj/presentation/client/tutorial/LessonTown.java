@@ -40,7 +40,8 @@ public final class LessonTown {
                     () -> {}),
                 tutorial),
             line -> {},
-            stroke -> new DemolitionWarning(0, /* undoable= */ true));
+            stroke -> new DemolitionWarning(0, /* undoable= */ true),
+            move -> {});
   }
 
   /** The parts of a city that a lesson watches. */

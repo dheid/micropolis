@@ -8,7 +8,7 @@ public interface KeptTimeline {
 
   /** The file next to a city file that keeps its timeline. */
   static Path fileOf(Path cityFile) {
-    return cityFile.resolveSibling(cityFile.getFileName() + ".history");
+    return CompanionFile.TIMELINE.nextTo(cityFile);
   }
 
   /** Writes them next to the city file, which must hold the city of that point. */

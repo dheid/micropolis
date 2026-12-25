@@ -17,7 +17,7 @@ class NewCityChooserAnnounceTest {
   private final NewCityChooser chooser =
       new NewCityChooser(
           new GeneratedMaps(
-              () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {}),
+              () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {}, () -> 1L),
           GameLevel.MIN_LEVEL,
           /* showCancelOption= */ true,
           () -> {});

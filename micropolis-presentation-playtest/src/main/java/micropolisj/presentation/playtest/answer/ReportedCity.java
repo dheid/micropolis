@@ -11,6 +11,7 @@ import micropolisj.gameplay.economy.BudgetNumbers;
 import micropolisj.gameplay.economy.BudgetView;
 import micropolisj.gameplay.economy.LoanView;
 import micropolisj.gameplay.evaluation.EvaluationView;
+import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.gameplay.view.PowerSupply;
 import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
@@ -28,4 +29,5 @@ public record ReportedCity(
     EvaluationView evaluation,
     CensusView census,
     TileView map,
-    Supplier<Optional<ScenarioStatus>> scenario) {}
+    Supplier<Optional<ScenarioStatus>> scenario,
+    Supplier<Optional<RunState>> run) {}

@@ -1,13 +1,11 @@
 package micropolisj.presentation.window;
 
 import java.util.concurrent.Executor;
-import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.foundation.view.MapSource;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.setting.CityRule;
-import micropolisj.gameplay.simulation.SimulationTime;
 import micropolisj.presentation.client.evaluation.EvaluationModel;
 import micropolisj.presentation.client.forecast.OneCard;
 import micropolisj.presentation.client.forecast.PreviewMode;
@@ -21,6 +19,8 @@ import micropolisj.presentation.client.minimap.MiniMapModel;
 import micropolisj.presentation.client.notification.MessageLog;
 import micropolisj.presentation.client.notification.NotificationBoard;
 import micropolisj.presentation.client.scenario.ScenarioCardBoard;
+import micropolisj.presentation.client.score.keeping.ScoreKeeper;
+import micropolisj.presentation.client.score.keeping.WatchedRun;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.status.StatusBarModel;
 import micropolisj.presentation.client.text.HousingWording;
@@ -43,7 +43,8 @@ record CityViews(
     TileAnimation animation,
     Tutorial tutorial,
     Hints hints,
-    PreviewMode previews) {
+    PreviewMode previews,
+    ScoreKeeper highscores) {
 
   /**
    * Forecasts buildings before they are built, if the player wants that, and shows the forecast on
@@ -61,7 +62,7 @@ record CityViews(
     PreviewMode previews =
         new PreviewMode(
             () -> settings.getOptions().isPreviewOn(played.get().getSettings().getOptions().mode()),
-            () -> played.get().getStorage().getCheckpoints().capture(),
+            () -> played.get().getStorage().getCheckpoints().captureForCopy(),
             new ToolForecast(background),
             ui);
     OneCard.between(previews, map.getQuery());
@@ -83,13 +84,16 @@ record CityViews(
   }
 
   /**
-   * Shows the evaluation, the chronicle, the scenario and the goals of the city in the side panel
-   * and lets its small map remember how each year of the city starts and tell its months apart.
+   * Shows the evaluation, the chronicle, the scenario, the goals and the measures of the city in
+   * the side panel and lets its small map remember how each year of the city starts and tell its
+   * months apart.
    */
   static void showBeside(SidePanel panel, MiniMapModel miniMap, City city) {
-    IntSupplier cityTime = () -> city.getSimulation().time().getCityTime();
-    miniMap.getYearStart().follow(city.getMapSource(), city.getCityEvents(), cityTime);
-    miniMap.getSearches().setCityTime(cityTime);
+    miniMap
+        .getYearStart()
+        .follow(
+            city.getMapSource(), city.getCityEvents(), city.getSimulation().time()::getCityTime);
+    miniMap.getSearches().setCityTime(city.getSimulation().time()::getCityTime);
     miniMap
         .getSearches()
         .setRailsCountAsRoads(
@@ -99,7 +103,12 @@ record CityViews(
         city.getCityEvents(),
         city.getHistory().getChronicle(),
         goals(city),
-        scenarioCard(panel, city));
+        scenarioCard(panel, city),
+        Measures.partsOf(
+            city.getSimulation().time(),
+            city.getEvaluation(),
+            city.getBudget(),
+            city.getCityEvents()));
   }
 
   /** The card of the scenario of a city, for the side panel, shown as that panel shows it. */
@@ -129,6 +138,19 @@ record CityViews(
         city.getCityEvents());
   }
 
+  /** The parts of the city that its results are read from. */
+  static WatchedRun watchedRun(City city, StatusBarModel status) {
+    return WatchedRun.ofParts(
+        city.getCityEvents(),
+        city.getRun(),
+        city.getEvaluation(),
+        city.getSimulation().time(),
+        status::getCityName,
+        city.getHistory().getChronicle(),
+        city.getBudget(),
+        city.getSettings());
+  }
+
   /** Shows another city; afterwards none of the views keeps the previous one alive. */
   void show(City city) {
     tutorial.cityReplaced();
@@ -141,10 +163,10 @@ record CityViews(
     graphs.setHousingWording(HousingWording.forCity(city::getSettings));
     graphs.showCity(city.getHistory(), city.getCityEvents(), GraphBoard.modeOf(city.getSettings()));
     notification.showCity(shown);
-    SimulationTime time = city.getSimulation().time();
-    messages.startCity(time::getCityTime);
+    messages.startCity(city.getSimulation().time()::getCityTime);
     // after the notice of the city before is closed, which would delay the first hint
     hints.follow(watched(city));
+    highscores.follow(watchedRun(city, status));
     showStatus(city);
   }
 

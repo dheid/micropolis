@@ -40,10 +40,10 @@ public final class CityParts {
   private final Census census = new Census();
 
   private final History history = new History();
-  private final CitySettings settings = new CitySettings(cityEvents);
+  private final CitySettings settings;
   private final Demand demand = new Demand();
   private final Sprites sprites = new Sprites();
-  private final PowerGrid powerGrid = new PowerGrid(map, census, cityEvents, settings);
+  private final PowerGrid powerGrid;
   private final Zones zones;
   private final OverlayScans scans;
   private final CityFinances finances;
@@ -60,6 +60,8 @@ public final class CityParts {
   CityParts(RandomGenerator random) {
     this.random = checkNotNull(random, "random");
     run = new CityRun(random);
+    settings = new CitySettings(cityEvents, run);
+    powerGrid = new PowerGrid(map, census, cityEvents, settings);
     zones = new Zones(map, powerGrid);
     scans = new OverlayScans(map, mapEvents, zones, zones.getGrowthRate(), random, settings);
     finances = new CityFinances(census, settings, scans, cityEvents);

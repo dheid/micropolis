@@ -63,6 +63,7 @@ final class CityFileSections {
     TrafficHistorySection.write(out, history);
     PowerHistorySection.write(out, city.mode(), history);
     ExtendedTilesSection.write(out, map);
+    RunSection.write(out, city);
     ChronicleContent chronicle = city.chronicle();
     if (chronicle != null) {
       ChronicleSection.write(out, chronicle);
@@ -126,11 +127,9 @@ final class CityFileSections {
     if (ModeSection.hasTag(tag)) {
       return ModeSection.read(in, length, city);
     }
-    if (LoanSection.hasTag(tag)) {
-      return LoanSection.read(in, length, city);
-    }
-    if (GoalSection.hasTag(tag)) {
-      return GoalSection.read(in, length, city);
+    CityRecord played = readPlay(in, tag, length, city);
+    if (played != null) {
+      return played;
     }
     if (readHistory(in, tag, length, history)) {
       return city;
@@ -144,6 +143,20 @@ final class CityFileSections {
     }
     in.skipNBytes(length);
     return city;
+  }
+
+  /**
+   * Reads a section of what the player does with the city, or returns {@code null} for another one.
+   */
+  private static @Nullable CityRecord readPlay(
+      DataInputStream in, int tag, int length, CityRecord city) throws IOException {
+    if (LoanSection.hasTag(tag)) {
+      return LoanSection.read(in, length, city);
+    }
+    if (GoalSection.hasTag(tag)) {
+      return GoalSection.read(in, length, city);
+    }
+    return RunSection.hasTag(tag) ? RunSection.read(in, length, city) : null;
   }
 
   /** Reads the section into the history if it keeps a series of it, and tells whether it does. */

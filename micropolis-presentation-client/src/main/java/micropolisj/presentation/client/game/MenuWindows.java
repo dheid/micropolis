@@ -10,6 +10,9 @@ public interface MenuWindows extends HelpWindows {
 
   void goals();
 
+  /** Opens the list of the best cities of the player. */
+  void highscores();
+
   void budget();
 
   void exit();

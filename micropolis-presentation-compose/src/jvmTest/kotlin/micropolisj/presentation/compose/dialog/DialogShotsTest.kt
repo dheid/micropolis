@@ -32,7 +32,9 @@ import micropolisj.presentation.compose.chooseScenario
 import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
+import micropolisj.presentation.compose.newcity.challengeOffer
 import micropolisj.presentation.compose.newcity.showNewCityDialog
+import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.prompt.askPrompt
 import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
@@ -167,14 +169,14 @@ class DialogShotsTest {
   fun drawsTheNewCityChoice() {
     val chooser =
       NewCityChooser(
-        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }),
+        GeneratedMaps({ City(Random(SEED)) }, { GameMode.CLASSIC }, { _, _ -> }, { SEED }),
         0,
         true,
       ) {}
     val done = CompletableFuture.completedFuture(true)
     val actions = NewCityActions({}, {}, {}, { done }, {})
 
-    showNewCityDialog(host, THEME, 1f) {
+    showNewCityDialog(host, THEME, 1f, { "" }) {
       NewCityParts(
         chooser,
         true,
@@ -187,6 +189,8 @@ class DialogShotsTest {
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },
+        weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }

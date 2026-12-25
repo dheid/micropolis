@@ -22,7 +22,7 @@ class TextStyleTest {
   private static final Set<String> OPEN_A_DIALOG =
       Set.of("menu.game.settings", "menu.options.mode.rules", "menu.options.goals");
 
-  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX");
+  private static final Set<String> ABBREVIATIONS = Set.of("OK", "CTY", "JSON", "SPDX", "MPC");
 
   private static final Set<String> MINOR_WORDS =
       Set.of("a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to");
@@ -60,8 +60,37 @@ class TextStyleTest {
           "main.progress_reached",
           // how far a goal is, after its name
           "goals.progress",
+          // the states of the fold that shows the rules of the highscores
+          "highscore.rules.expanded",
+          "highscore.rules.collapsed",
           "goals.not_yet",
           "goals.reached",
+          // the trend of a measure, after its name and value
+          "measures.trend.BETTER",
+          "measures.trend.WORSE",
+          "measures.trend.UNCHANGED",
+          "measures.trend.UNKNOWN",
+          // what a result of the highscores means: a value and the short lines about its place
+          "highscore.points",
+          "highscore.weeks",
+          "highscore.years",
+          "highscore.next",
+          "highscore.best",
+          "highscore.share",
+          "highscore.this_city",
+          "highscore.row_this_city",
+          // the sentence of the comparison with the best city, and the message about five years
+          "highscore.lead.label",
+          "highscore.lead.ahead",
+          "highscore.lead.behind",
+          "highscore.lead.level",
+          "highscore.sector_record",
+          // the row of a challenge in the place of the comparison
+          "highscore.challenge.row.points",
+          "highscore.challenge.row.enough",
+          "highscore.challenge.row.weeks",
+          // the own best below the map of the week in the "new city" window
+          "welcome.weekly_best",
           // the lines of the card of a scenario below its goal, and the parts of the time left
           "scenarios.card.needed.FEWER_THAN",
           "scenarios.card.needed.MORE_THAN",

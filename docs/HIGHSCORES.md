@@ -96,11 +96,100 @@ public repository.
 - The game and the server know **two** public keys. The private key of the second is kept offline, apart from the
   checker. If the first is stolen or lost, the second takes over without locking out older versions of the game.
 
+## The map of the week
+
+Every week has one map that is the same on every computer, so that its results can be compared without a network. All
+of it follows from the date.
+
+- **Week**: the ISO 8601 week of the current date in UTC, written as `2027-W03` (week-based year, then the week with
+  two digits). It begins on Monday at 00:00 UTC. The first week is `2026-W52`.
+- **Seed**: take the SHA-256 digest of the UTF-8 text `micropolis-weekly-<week>-<try>`, for example
+  `micropolis-weekly-2027-W03-0`, where `<try>` is a decimal number from 0 to 19 without leading zeros. The seed is the
+  first eight bytes of the digest, read as a signed big-endian 64-bit integer.
+- **Try**: the first try, counting up from 0, whose generated map has at most 45 % water, the share rounded to a whole
+  percent (`TerrainShares`). If none of the 20 tries has, the seed of try 19 is taken. Checking this takes the map
+  generator of the game.
+- **Difficulty**: the week number modulo 3 (0 easy, 1 medium, 2 hard).
+- **Rules**: the modern mode with its starting rules; disasters are off at the founding, and the player may switch them
+  on.
+
+A run on such a map has the start `WEEKLY`. It enters one result, the points at the end of its tenth year, on the board
+of its week, also when it is finished weeks later. The city file does not store the week: the game finds it by comparing
+the seed of the run with the seeds of all tries of each week from the current one back to the first. A run whose seed
+belongs to no week, or whose difficulty or mode is not the one of its week, enters no board.
+
 ## What the replay proves
 
-It proves that these moves reach this result with this version of the game. It does **not** prove who played, or that no
-program chose the moves. That cannot be excluded without spying on players, so the rules and the page about privacy say
-it openly. Results with aids and results of different modes or levels have boards of their own or stay local.
+It proves that these moves reach this result with this simulation number (`SimulationVersion`), which most releases of
+the game keep. It does **not** prove who played, or that no program chose the moves. That cannot be excluded without
+spying on players, so the rules and the page about privacy say it openly. Results with aids and results of different
+modes or levels have boards of their own or stay local.
+
+The replay (`micropolisj.gameplay.replay`) founds the city as the game does, makes the moves at their frames and computes
+the run itself. It refuses a move that no player can make or that the city does not offer at that moment, a run of more than 60 years and a city opened again that is
+not the one the moves lead to. The hash of that city leaves out the goals, the header with a name and the run, so that a
+record holds none of them.
+
+The game writes the moves down while it is played (`MoveRecorder`, client package `score.recording`). A new way for the
+player to change a city, or to make it draw from chance, needs a move of its own or a call of an existing one, else the
+replay of such a run gives another city. The options need no call, because the recorder reads them from the city, and
+it closes the log by itself when the city goes back in time. The budget window gets the budget through
+`MoveRecorder.noting`, the key word runs through `notingKeyword`, and `TimeTravel` notes every checkpoint it captures of
+the played city, because a capture draws a new seed. The moves are kept next to
+the city file and go on when it is opened again (`KeptMoves`, [SAVE_FORMAT.md](SAVE_FORMAT.md#moves-file)); the number
+of the simulation (`SimulationVersion`), not the version of the game, decides whether they still can. Whoever only looks at a copy of the city, as the building preview
+does, uses `CityCheckpoints.captureForCopy`, which draws nothing.
+
+The stored runs of `micropolis-presentation-playtest` (`src/test/resources/runs`) guard that a change of the
+simulation does not silently change old results: `StoredRunsTest` replays a ten-year town and a won scenario with two
+reloads and compares the city and the points with `expected.properties`, and checks that the records hold the number
+of `SimulationVersion.CURRENT`. A change that gives other results fails with a message that says what to do. If the
+change was not meant, undo it. If it was, raise `SimulationVersion.CURRENT` by one and record the runs anew with
+`RECORD_RUNS=1 ./gradlew -p micropolis-presentation-playtest test --tests '*RunRecorderTest' --rerun`, which writes
+the records and the expected values into that folder and never runs in a normal build. The pull request then says that
+runs under way can no longer be published and that earlier results are not comparable.
+
+## The check of a run
+
+`micropolisj.presentation.playtest.verify.VerifyRuns` of the player JAR replays submitted runs. It needs no network, no
+display and no key, and writes only into the folder it is given:
+
+```bash
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.VerifyRuns [--max-seconds=<n>] <folder>
+```
+
+A submitted run is two files whose name is a UUID in lower case; other files, folders and symbolic links are left alone.
+
+- `<id>.json`, at most 4 KiB: `board`, written as in the score file of the game, and `value`. No other member is taken
+  and none may be missing.
+- `<id>.moves`: the run as `MoveCodec` writes it, without the header of the
+  [moves file](SAVE_FORMAT.md#moves-file), at most 1 MiB. It holds the simulation number.
+
+For each run without a verdict the program writes `<id>.verdict.json`. The value and the facts are those of the replay
+at the moment of the result, for example at the end of the tenth year, however long the run goes on; the game's own
+list keeper watches the replayed city (`RunWatcher`), so both agree. The facts leave out the version of the game,
+because the checker knows only its own. Nothing of the submission is copied.
+
+```json
+{"accepted":true,"value":1554,"facts":{"population":2280,"rating":682,"taxRate":7,"aids":[]}}
+{"accepted":false,"reason":"VALUE_DIFFERS"}
+```
+
+|      Reason       |                                                     The run                                                      |
+|-------------------|------------------------------------------------------------------------------------------------------------------|
+| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way            |
+| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                       |
+| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                       |
+| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                       |
+| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come |
+| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                         |
+| `OTHER_VERSION`   | Another simulation number than the checker's                                                                     |
+| `TIMEOUT`         | The replay took more than two minutes                                                                            |
+
+With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
+to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
+verdict is never computed again. The exit code is 0 if every run has a verdict, 2 if runs are left and 1 if the
+arguments or the folder cannot be used or the program failed. The log names only ids and reasons.
 
 ## Data
 
@@ -114,7 +203,7 @@ others, so all of it is treated as personal data.
 | `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                       |
 | `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                       |
 | Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                       |
-| `game`, version          | The replay needs the same version                        | Everybody                            | With the entry                       |
+| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                       |
 | `platform`               | List for desktop or Android                              | Everybody                            | With the entry                       |
 | `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                       |
 | Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                       |

@@ -20,9 +20,15 @@ public final class SimulationClock implements SimulationTime, Checkpointed {
   /** The step of a week in which taxes are collected. */
   private static final int TAX_STEP = 10;
 
+  /** The step of a week in which the statistics are collected and a year is closed. */
+  static final int STATISTICS_STEP = 9;
+
   /** Counts "weeks" (actually, 1/48'ths years). */
   @Setter(AccessLevel.PACKAGE)
   private int cityTime;
+
+  /** Animation frames since the city was made, not part of its state. */
+  private long frames;
 
   /** Animation cycle (mod 960). */
   private int acycle;
@@ -35,6 +41,7 @@ public final class SimulationClock implements SimulationTime, Checkpointed {
 
   /** Advances one animation frame; true if the simulation takes a step in it. */
   boolean animate() {
+    frames++;
     acycle = (acycle + 1) % ANIMATION_CYCLE;
     return acycle % FRAMES_PER_STEP == 0;
   }
@@ -48,6 +55,13 @@ public final class SimulationClock implements SimulationTime, Checkpointed {
   void beginWeek() {
     scycle = (scycle + 1) % CYCLE_LENGTH;
     cityTime++;
+  }
+
+  /**
+   * The last week whose statistics have been collected: the current one only once its step has run.
+   */
+  public int getLastCollectedWeek() {
+    return fcycle % STEPS_PER_WEEK >= STATISTICS_STEP ? cityTime : cityTime - 1;
   }
 
   @Override

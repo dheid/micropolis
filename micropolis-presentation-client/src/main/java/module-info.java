@@ -12,6 +12,7 @@ module micropolis.presentation.client {
 
   exports micropolisj.presentation.client.ambience;
   exports micropolisj.presentation.client.audio;
+  exports micropolisj.presentation.client.bestcity;
   exports micropolisj.presentation.client.budget;
   exports micropolisj.presentation.client.chalk;
   exports micropolisj.presentation.client.chronicle;
@@ -46,6 +47,16 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.rules;
   exports micropolisj.presentation.client.sample;
   exports micropolisj.presentation.client.scenario;
+  exports micropolisj.presentation.client.score;
+  exports micropolisj.presentation.client.score.accepting;
+  exports micropolisj.presentation.client.score.announcing;
+  exports micropolisj.presentation.client.score.challenge;
+  exports micropolisj.presentation.client.score.keeping;
+  exports micropolisj.presentation.client.score.listing;
+  exports micropolisj.presentation.client.score.recording;
+  exports micropolisj.presentation.client.score.sector;
+  exports micropolisj.presentation.client.score.standing;
+  exports micropolisj.presentation.client.score.weekly;
   exports micropolisj.presentation.client.secret;
   exports micropolisj.presentation.client.setting;
   exports micropolisj.presentation.client.status;
@@ -65,6 +76,10 @@ module micropolis.presentation.client {
 
   // Jackson reads the manifests of mods into records
   opens micropolisj.presentation.client.mod to
+      tools.jackson.databind;
+
+  // Jackson reads and writes the file of the local highscores
+  opens micropolisj.presentation.client.score to
       tools.jackson.databind;
 
   // Jackson reads the answer of GitHub into the records of the check

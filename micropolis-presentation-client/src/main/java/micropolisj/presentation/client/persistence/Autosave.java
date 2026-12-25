@@ -25,11 +25,13 @@ public final class Autosave {
   private final Executor writer;
   private final Supplier<CityStorage> city;
   private final Supplier<KeptTimeline> timeline;
+  private final Supplier<Runnable> written;
   private final BooleanSupplier enabled;
   private Instant savedAt;
 
   /**
    * @param writer runs the file access away from the user interface, one task after the other
+   * @param written gives what the writer runs once the city, as it is now, is written
    */
   public Autosave(
       Supplier<AutosaveFolder> folder,
@@ -37,12 +39,14 @@ public final class Autosave {
       Executor writer,
       Supplier<CityStorage> city,
       Supplier<KeptTimeline> timeline,
+      Supplier<Runnable> written,
       BooleanSupplier enabled) {
     this.folder = folder;
     this.clock = clock;
     this.writer = writer;
     this.city = city;
     this.timeline = timeline;
+    this.written = written;
     this.enabled = enabled;
     this.savedAt = clock.instant();
   }
@@ -56,8 +60,9 @@ public final class Autosave {
     savedAt = now;
     byte[] bytes = city.get().toBytes();
     KeptTimeline moments = timeline.get();
+    Runnable seen = written.get();
     AutosaveFolder target = folder.get();
-    writer.execute(() -> write(target, bytes, moments));
+    writer.execute(() -> write(target, bytes, moments, seen));
   }
 
   /** Another city is played, which gets a full interval before its first autosave. */
@@ -73,9 +78,11 @@ public final class Autosave {
     return folder.get().getDirectory();
   }
 
-  private static void write(AutosaveFolder target, byte[] bytes, KeptTimeline moments) {
+  private static void write(
+      AutosaveFolder target, byte[] bytes, KeptTimeline moments, Runnable seen) {
     try {
       target.write(bytes, moments);
+      seen.run();
     } catch (IOException e) {
       Path directory = target.getDirectory();
       LOG.warn("Cannot autosave to {}", directory, e);

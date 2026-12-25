@@ -34,8 +34,8 @@ city can be saved, loaded and shown without its rules, and a rule can change wit
 | City model          | `economy`, `statistics`, `event`, `setting`, `scenario`, `goal`, `run`, `state`, `persistence` | services, rules |
 
 All three build on the map in the foundation (`micropolisj.foundation`). The parent package `micropolisj.gameplay` is
-the hub that builds the city from all layers and is in none; `build`, `checkpoint` and `simulation` are ports that only
-front ends use.
+the hub that builds the city from all layers and is in none; `build`, `checkpoint`, `move`, `replay` and `simulation` are ports
+that only front ends use.
 
 A checkpoint (`CityCheckpoints`) restores a city exactly, which a city file does not. Every part with state that the
 file lacks implements `Checkpointed` of `state`, or has a helper in `checkpoint`; a new field of the simulation must be
@@ -203,6 +203,8 @@ micropolisj
 │   ├── simulation        Simulation: SimulationStep moves the city forward, SimulationTime reads its time
 │   ├── scenario          the scenarios of the original and how far one has come (Scenario, ScenarioProgress, ScenarioGoal, ScenarioEvent)
 │   ├── run               the run of a city for the highscores: how it started and population, rating and points of every year (CityRun, RunState, RunYear)
+│   ├── move              the moves of a player as values for the replay of a run (PlayerMove, MoveLog)
+│   ├── replay            founds the city of a recorded run again and plays its moves (RunReplayer, RunRecord, ReplayForm)
 │   ├── persistence       save format (CityFile, CityFileCodec, AtomicFile, MapSanitizer, RecordSanitizer)
 │   ├── state, checkpoint   Checkpointed and CityCheckpoints: the exact copy of a running city, which a city file is not
 │   ├── build             version and commit of the game (BuildInfo)
@@ -236,6 +238,7 @@ micropolisj
     │   ├── history       CityTimeline, TimeTravel: the earlier moments of a city the player can return to, their branches and file
     │   ├── forecast      ToolForecast: what a tool would change, from pairs of copies of the city with and without it, run side by side on an injected Executor (ForecastOutcome, Difference); PreviewMode: takes the finished stroke of a building from the ToolController (`StrokePreview`), forecasts it and builds it on demand (PreviewState, PreviewedTools: which tools); ForecastRows: the rows of its card; OneCard: the card of a query and that of a forecast close each other
     │   ├── particle      ParticleSource (ParticleField, ParticleMix): small moving dots such as snow, rain or sparks, computed without drawing them; ParticleMix adds sources up in the one layer of the map
+    │   ├── bestcity      the row of the evaluation that compares the city with the best one (BestCityRow, Lead)
     │   ├── budget, evaluation, graph, demand, status, notification, chronicle, sidepanel, settingspanel, newcity, layout
     │   │                 the panel models (see below): what each part of the window shows and takes
     │   ├── goal          GoalBoard: the goals of free play as texts, the chosen ones with their progress for the side panel (GoalRow) and all of them for the dialog (GoalChoice)
@@ -250,6 +253,14 @@ micropolisj
     │   ├── report        ProblemReport, Anonymizer, ReportEvidence, HttpReportService (sends to report-server/): a problem the player reports
     │   ├── mod           ModFolderReader, ModManifestReader: a mod folder and its manifest as checked values (ModFolder, ModManifest) or a list of ModProblem
     │   ├── update        UpdateCheck, StartupUpdates, HttpReleaseSource: the check behind Help → Check for Updates
+    │   ├── score         the highscores without network: what compares with what (ScoreBoard of a ScoreCategory), the results of the player (ScoreEntry, LocalScores), their file (ScoreFile, `scores.json`) and bytes as typed text with a check character (CheckedBase32)
+    │   ├── score.keeping puts what the run of the played city reaches into the list (ScoreKeeper, which answers an EnteredResult) and keeps the one list of the game and its file (KeptScores)
+    │   ├── score.sector  holds the run being played against the best ones (BestCityWatch): the row of the evaluation and the line about five years that beat them
+    │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
+    │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
+    │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
+    │   ├── score.standing what a result means: rank, distance and share (Standings), the rows of a board to show (BoardRows) and the sentences (StandingTexts)
+    │   ├── score.listing what the window of Game → Highscores… shows (HighscoreModel): the board it opens on, the choices above the list and its rows, the details and course of the marked result (ResultDetails) and its removal (ResultRemoval)
     │   ├── secret        surprises the player finds; their texts are the GuiStrings keys
     │   ├── maplook.terrain GroundVariation (which tiles are natural ground, how much the modern mode lets them vary), SoftBorders (how far the borders between them bend), TreeSway (which tiles sway and which way they lean), WoodEdges (which piece a tile of a wood shows beside its neighbors), Surf (which tiles are shores, how wide and strong the foam on them is), WaterDepth (which tiles are water, how deep it looks and how the sun glitters on it), ZoomOutSampling (how many points per axis the tile shader averages for tiles smaller on the screen than in their picture, and how large an averaged copy is), PixelAverage (makes a picture smaller by the mean of its light), FrameBlend and StepClock (which loops blend into their next image, and how far a map is into the step it is in) (sub-package of maplook, which is full)
     │   └── title         the title screen behind the welcome dialog: TitleCity (the sample city Berlin), TitleTour (the slow closed path of the view, `TILES_PER_SECOND` = 0.5), TitleDrift (when the view drifts: GPU, no reduced motion, no battery saving, watched)
@@ -276,6 +287,8 @@ micropolisj
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
+    │   ├── verify        `VerifyRuns`, the check of submitted runs (docs/HIGHSCORES.md), which shares only the
+    │   │                 protocol's JSON mapper with the session
     │   ├── picture       what the painter is asked to draw (`CityPainter`, `FilmStudio`), the only exported playtest package
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)

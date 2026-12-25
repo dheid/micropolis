@@ -48,6 +48,7 @@ public final class StoredOptions {
   private static final String UPDATE_CHECK_KEY = "update_check";
   private static final String CITY_CLASS_PROGRESS_KEY = "city_class_progress";
   private static final String MINI_MAP_VEHICLES_KEY = "mini_map_vehicles";
+  private static final String COMPARE_BEST_CITY_KEY = "compare_best_city";
 
   private static final String NEW_CITY_MODE_KEY = "new_city_mode";
 
@@ -97,6 +98,7 @@ public final class StoredOptions {
         preferences.getBoolean(UPDATE_CHECK_KEY, defaults.updateCheck()),
         preferences.getBoolean(CITY_CLASS_PROGRESS_KEY, defaults.cityClassProgress()),
         preferences.getBoolean(MINI_MAP_VEHICLES_KEY, defaults.miniMapVehicles()),
+        preferences.getBoolean(COMPARE_BEST_CITY_KEY, defaults.compareWithBestCity()),
         readEnum(preferences, NEW_CITY_MODE_KEY, GameMode.class, defaults.newCityMode()),
         readSwitchedOff(preferences),
         readEffectQuality(preferences),
@@ -179,6 +181,7 @@ public final class StoredOptions {
     preferences.storeBoolean(UPDATE_CHECK_KEY, options.updateCheck());
     preferences.storeBoolean(CITY_CLASS_PROGRESS_KEY, options.cityClassProgress());
     preferences.storeBoolean(MINI_MAP_VEHICLES_KEY, options.miniMapVehicles());
+    preferences.storeBoolean(COMPARE_BEST_CITY_KEY, options.compareWithBestCity());
     preferences.store(NEW_CITY_MODE_KEY, options.newCityMode().name());
     for (DisplaySwitch part : DisplaySwitch.values()) {
       preferences.storeBoolean(part.getKey(), options.isOn(part));

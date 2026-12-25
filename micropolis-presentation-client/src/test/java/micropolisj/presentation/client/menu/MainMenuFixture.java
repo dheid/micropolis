@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 import lombok.Getter;
 import micropolisj.gameplay.City;
@@ -20,6 +19,7 @@ import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.NoSeenRuns;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -56,7 +56,8 @@ final class MainMenuFixture {
             city::getCityMap,
             new SilentToolFeedback(),
             chosen::add,
-            SilentToolFeedback::nothingToWarnOf);
+            SilentToolFeedback::nothingToWarnOf,
+            move -> {});
     RecentCities recent =
         new RecentCities(settings, () -> state.showRecentCities(settings.getRecentCities()));
     Autosave autosave =
@@ -66,6 +67,7 @@ final class MainMenuFixture {
             Runnable::run,
             city::getStorage,
             () -> cityFile -> {},
+            () -> () -> {},
             () -> true);
     CityFiles files =
         new CityFiles(
@@ -73,10 +75,10 @@ final class MainMenuFixture {
             prompts,
             simulation,
             changes,
-            new CityMemories(recent, TimelineFixtures.store(host)),
+            new CityMemories(recent, TimelineFixtures.store(host), new NoSeenRuns()),
             autosave,
             () -> new City(new Random(2)),
-            () -> completedStage(Optional.empty()),
+            NoScenarios.starts(),
             new ScenarioAnnouncer(() -> true, message -> {}));
     menu =
         new MainMenu(
@@ -87,14 +89,15 @@ final class MainMenuFixture {
                 simulation,
                 settings,
                 message -> {},
-                new AlwaysConfirmed()),
+                new AlwaysConfirmed(),
+                move -> {}),
             new SettingsActions(settings, new NoSettingsSurface(), () -> {}),
             files,
             new Restores(
                 new AutosaveRestore(
                     files,
                     autosave,
-                    new CityReader(() -> new City(new Random(3))),
+                    new CityReader(() -> new City(new Random(3)), new NoSeenRuns()),
                     prompts,
                     simulation,
                     changes,

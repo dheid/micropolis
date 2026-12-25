@@ -11,6 +11,8 @@ import micropolisj.gameplay.City;
 import micropolisj.gameplay.generation.InvalidTerrainSketchException;
 import micropolisj.gameplay.generation.MapGenerator;
 import micropolisj.gameplay.generation.TerrainSketch;
+import micropolisj.gameplay.replay.RunFoundings;
+import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.gameplay.setting.GameLevel;
 import micropolisj.presentation.client.scenario.ShippedScenario;
@@ -27,7 +29,21 @@ final class CityFounding {
     new MapGenerator(founded.getCityMap(), founded.getRandom(), founded.getMapEvents())
         .generateNewCity(seed);
     setUp(founded, difficulty);
+    RunFoundings.begin(founded, RunStart.NEW_MAP, seed, seed);
     return founded;
+  }
+
+  /**
+   * Begins the run anew with the choices of now, if it is still in its first week: a city is
+   * founded in the classic mode here, so mode, rules and difficulty are chosen by commands after
+   * it.
+   */
+  static void chosenAtStart(City city) {
+    int week = city.getSimulation().time().getCityTime();
+    city.getRun()
+        .getState()
+        .filter(run -> run.start() == RunStart.NEW_MAP && run.startWeek() == week)
+        .ifPresent(run -> RunFoundings.begin(city, run.start(), run.seed(), run.id()));
   }
 
   /** An empty city on the terrain of a sketch file. */

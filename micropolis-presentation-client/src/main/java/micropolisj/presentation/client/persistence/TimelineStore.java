@@ -2,8 +2,30 @@ package micropolisj.presentation.client.persistence;
 
 import java.nio.file.Path;
 
-/** Keeps the earlier moments of a city next to its city file. */
+/**
+ * Keeps what the game knows of a city besides its city file next to that file: its earlier moments
+ * and the moves of its run.
+ */
 public interface TimelineStore {
+
+  /** Keeps nothing. */
+  TimelineStore NONE =
+      new TimelineStore() {
+        @Override
+        public KeptTimeline snapshot() {
+          return cityFile -> {};
+        }
+
+        @Override
+        public void saved(Path cityFile) {
+          // nothing to keep
+        }
+
+        @Override
+        public void opened(Path cityFile) {
+          // nothing to take up
+        }
+      };
 
   /** The moments kept of the city played now, to be written later. */
   KeptTimeline snapshot();

@@ -2,15 +2,14 @@ package micropolisj.presentation.playtest.answer;
 
 import static micropolisj.foundation.map.TileConstants.DIRT;
 import static micropolisj.foundation.map.TileConstants.RIVER;
+import static micropolisj.presentation.playtest.answer.ReportedCities.reported;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
-import micropolisj.gameplay.CensusView;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.evaluation.CityProblem;
 import micropolisj.gameplay.evaluation.EvaluationView;
@@ -64,29 +63,5 @@ class CityReportTest {
 
     assertThat(CityReport.evaluation(reported(city, city.getCensus(), evaluation)).problems())
         .containsExactly(new ProblemVotes("CRIME", 12, null));
-  }
-
-  private static ReportedCity reported(City city) {
-    return reported(city, city.getCensus());
-  }
-
-  private static ReportedCity reported(City city, CensusView census) {
-    return reported(city, census, city.getEvaluation());
-  }
-
-  private static ReportedCity reported(City city, CensusView census, EvaluationView evaluation) {
-    return new ReportedCity(
-        city.getSimulation()::time,
-        city.getSettings()::getOptions,
-        city.getBudget(),
-        city.getBudgetNumbers(),
-        city.getBudget()::getLoan,
-        city.getPopulation(),
-        city.getDemand(),
-        city.getCensus().getPowerSupply(),
-        evaluation,
-        census,
-        city.getCityMap(),
-        Optional::empty);
   }
 }

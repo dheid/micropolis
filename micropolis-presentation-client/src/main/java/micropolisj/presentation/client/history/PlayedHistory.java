@@ -6,17 +6,22 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.City;
+import micropolisj.gameplay.move.PlayerMove;
 import micropolisj.presentation.client.persistence.KeptTimeline;
 import micropolisj.presentation.client.persistence.TimelineStore;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The timeline of whichever city is being played, kept in a file next to its city file. */
+/**
+ * The timeline of whichever city is being played, kept in a file next to its city file. Whatever
+ * else is kept next to a city file is kept and taken up along with it.
+ */
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
 public final class PlayedHistory implements TimelineStore {
 
@@ -27,8 +32,20 @@ public final class PlayedHistory implements TimelineStore {
 
   private final Supplier<City> city;
   private final BooleanSupplier enabled;
+
+  /** Is told of every capture of the played city, which a replay has to repeat. */
+  private final Consumer<PlayerMove> notes;
+
+  /** What else is kept next to the city file, whether the player keeps a timeline or not. */
+  private final TimelineStore companion;
+
   private WeakReference<@Nullable City> keptCity = new WeakReference<>(null);
   private @Nullable TimeTravel kept;
+
+  /** A history with nothing else to keep next to the city file. */
+  public PlayedHistory(Supplier<City> city, BooleanSupplier enabled, Consumer<PlayerMove> notes) {
+    this(city, enabled, notes, NONE);
+  }
 
   /** The time travel of the city that is played now; another city starts with an empty one. */
   public TimeTravel travel() {
@@ -59,7 +76,11 @@ public final class PlayedHistory implements TimelineStore {
   @Override
   public KeptTimeline snapshot() {
     CityTimeline timeline = travel().getTimeline().copy();
-    return cityFile -> keep(timeline, cityFile);
+    KeptTimeline others = companion.snapshot();
+    return cityFile -> {
+      keep(timeline, cityFile);
+      others.keepNextTo(cityFile);
+    };
   }
 
   @Override
@@ -91,6 +112,7 @@ public final class PlayedHistory implements TimelineStore {
       LOG.warn("Cannot read the timeline in {}", file, e);
       setAside(file);
     }
+    companion.opened(cityFile);
   }
 
   /**
@@ -120,6 +142,7 @@ public final class PlayedHistory implements TimelineStore {
             played.getStorage().getCheckpoints(),
             played.getSimulation().time(),
             played.getPopulation(),
+            notes,
             timeline);
     keptCity = new WeakReference<>(played);
     kept = travel;

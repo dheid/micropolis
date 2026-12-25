@@ -28,7 +28,8 @@ class NewCityChooserFoundingTest {
         new GeneratedMaps(
             () -> new City(new Random(1)),
             () -> GameMode.CLASSIC,
-            (city, name) -> played.add(city));
+            (city, name) -> played.add(city),
+            () -> 1L);
     return new NewCityChooser(maps, level, showCancelOption, () -> events.add("left"));
   }
 
@@ -46,7 +47,7 @@ class NewCityChooserFoundingTest {
   void showsADifficultyChosenLater() {
     NewCityChooser chooser = fromGame(GameLevel.MIN_LEVEL);
 
-    chooser.selectLevel(GameLevel.MAX_LEVEL);
+    chooser.setChosenLevel(GameLevel.MAX_LEVEL);
 
     assertThat(chooser.getLevel()).isEqualTo(GameLevel.MAX_LEVEL);
   }
@@ -54,7 +55,7 @@ class NewCityChooserFoundingTest {
   @Test
   void foundingHandsOverTheShownMapAtTheSelectedDifficulty() {
     NewCityChooser chooser = fromGame(GameLevel.MIN_LEVEL);
-    chooser.selectLevel(2);
+    chooser.setChosenLevel(2);
 
     chooser.found();
 

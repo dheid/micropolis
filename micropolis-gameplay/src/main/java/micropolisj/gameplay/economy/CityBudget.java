@@ -25,7 +25,9 @@ public final class CityBudget implements BudgetControl, Checkpointed {
   private final List<FinancialHistory> history = new ArrayList<>();
 
   private static final int DEFAULT_TAX = 7;
-  private static final int MAX_TAX = 20;
+
+  /** The highest tax rate a mayor can choose, in percent. */
+  public static final int MAX_TAX = 20;
 
   /** How well the roads are maintained at full funding. */
   static final int FULL_ROAD_EFFECT = 32;

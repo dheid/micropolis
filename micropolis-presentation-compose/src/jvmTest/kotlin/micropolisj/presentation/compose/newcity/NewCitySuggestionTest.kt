@@ -14,7 +14,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.function.Supplier
-import kotlin.random.asJavaRandom
 import micropolisj.foundation.view.MapSource
 import micropolisj.gameplay.City
 import micropolisj.gameplay.setting.GameMode
@@ -29,7 +28,7 @@ import org.junit.jupiter.api.Test
 class NewCitySuggestionTest {
   private val started = mutableListOf<String>()
 
-  private fun city() = City(kotlin.random.Random(1).asJavaRandom())
+  private fun city() = City(java.util.Random(1))
 
   private fun lesson(key: String, map: Supplier<MapSource>) =
     NewCityLesson(key, false, map) { started.add(key) }
@@ -37,10 +36,15 @@ class NewCitySuggestionTest {
   private fun ComposeUiTest.open(
     suggested: Boolean,
     selected: Int = 0,
+    note: String = "",
     map: Supplier<MapSource> = Supplier { city().mapSource },
   ) {
     val chooser =
-      NewCityChooser(GeneratedMaps({ city() }, { GameMode.MODERN }, { _, _ -> }), 0, false) {}
+      NewCityChooser(
+        GeneratedMaps({ city() }, { GameMode.MODERN }, { _, _ -> }, { 1L }),
+        0,
+        false,
+      ) {}
     val done = CompletableFuture.completedFuture(true)
     val parts =
       NewCityParts(
@@ -55,10 +59,12 @@ class NewCitySuggestionTest {
         emptyList(),
         { done },
         { false },
+        weeklyOffer(),
+        challengeOffer(),
       ) {
         0
       }
-    setContent { NewCityScreen(parts) }
+    setContent { NewCityScreen(parts) { note } }
   }
 
   private fun ComposeUiTest.press(label: String) =
@@ -103,6 +109,13 @@ class NewCitySuggestionTest {
     waitForIdle()
 
     assertThat(reader.get(5, TimeUnit.SECONDS)).isNotEqualTo(runOnIdle { Thread.currentThread() })
+  }
+
+  @Test
+  fun saysWhatTheLostScenarioReached() = runComposeUiTest {
+    open(suggested = false, note = "Scenario: Tokyo: You finished with 350 points.")
+
+    onNode(hasText("Scenario: Tokyo: You finished with 350 points.")).assertExists()
   }
 
   @Test

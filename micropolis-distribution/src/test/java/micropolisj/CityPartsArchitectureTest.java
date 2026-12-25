@@ -56,8 +56,24 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.title.TitleCity",
           "micropolisj.presentation.client.scenario.ShippedScenario",
           "micropolisj.presentation.client.persistence.CityReader",
+          // found a city again and make the moves of its player
+          "micropolisj.gameplay.replay.MoveEffects",
+          "micropolisj.gameplay.replay.ReplayForm",
+          "micropolisj.gameplay.replay.ReplayedCity",
+          "micropolisj.gameplay.replay.RunFoundings",
+          "micropolisj.gameplay.replay.RunReplayer",
           "micropolisj.presentation.client.persistence.SampleCities",
           "micropolisj.presentation.client.persistence.ScenarioCities",
+          // founds the city of a challenge
+          "micropolisj.presentation.client.score.accepting.ChallengeCities",
+          // hand the founding of fixed maps from the window on
+          "micropolisj.presentation.client.score.accepting.FixedMapOffers",
+          // founds a city for each try of a week to measure its land
+          "micropolisj.presentation.client.score.weekly.WeeklyMap",
+          // founds the city of the map of the week
+          "micropolisj.presentation.client.score.weekly.WeeklyCities",
+          // hands the founding of the map of the week from the window to WeeklyCities
+          "micropolisj.presentation.client.score.weekly.WeeklyOffers",
           "micropolisj.presentation.painter.ComposeCityPainter",
           "micropolisj.presentation.painter.ComposeFilm",
           "micropolisj.presentation.painter.ComposeFilmStudio",
@@ -67,6 +83,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.playtest.PlayedCity",
           "micropolisj.presentation.playtest.SessionCommands",
           "micropolisj.presentation.playtest.check.SaveLoadCheck",
+          // lets the keeper of the game watch the city of a replay
+          "micropolisj.presentation.playtest.verify.RunWatcher",
           "micropolisj.presentation.playtest.picture.CityPainter",
           "micropolisj.presentation.playtest.picture.FilmStudio");
 

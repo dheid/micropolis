@@ -7,7 +7,9 @@ import androidx.compose.runtime.setValue
 import micropolisj.foundation.setting.InterfaceTheme
 import micropolisj.gameplay.statistics.Chronicle
 import micropolisj.gameplay.view.CityEventSource
+import micropolisj.presentation.client.bestcity.BestCityRow
 import micropolisj.presentation.client.evaluation.EvaluationModel
+import micropolisj.presentation.client.evaluation.MeasuredCity
 import micropolisj.presentation.client.goal.GoalBoard
 import micropolisj.presentation.client.layout.WindowViews
 import micropolisj.presentation.client.maplook.GraphicsSet
@@ -20,6 +22,8 @@ import micropolisj.presentation.client.scenario.ScenarioCardDisplay
 import micropolisj.presentation.compose.Appearance
 import micropolisj.presentation.compose.InterfaceScale
 import micropolisj.presentation.compose.MicropolisTheme
+import micropolisj.presentation.compose.evaluation.PlayerMeasures
+import micropolisj.presentation.compose.evaluation.ShownMeasures
 import micropolisj.presentation.compose.notification.NoticeCard
 
 /**
@@ -40,9 +44,13 @@ public class SidePanel(
   private val board: NotificationBoard,
   theme: InterfaceTheme,
   zoom: Float,
+  private val measures: PlayerMeasures,
 ) : Appearance {
   /** How the card of a running scenario is shown, which outlives the cities. */
   public val scenarioCard: ScenarioCardDisplay = ScenarioCardDisplay()
+
+  /** The row that compares the city with the best one, which outlives the cities. */
+  public val bestCity: BestCityRow = BestCityRow()
 
   private val state = views.sidePanel
   private val shower = PlaceShower(views.miniMap)
@@ -85,8 +93,9 @@ public class SidePanel(
   }
 
   /**
-   * Shows the evaluation, the chronicle, the scenario card and the chosen goals of another city;
-   * the views stop listening to the previous one.
+   * Shows the evaluation, the chronicle, the scenario card, the chosen goals and measures of
+   * another city, whose parts [city] the measures are read from; the views stop listening to the
+   * previous one.
    */
   public fun setCity(
     model: EvaluationModel,
@@ -94,8 +103,11 @@ public class SidePanel(
     chronicle: Chronicle,
     goals: GoalBoard,
     scenario: ScenarioCardBoard,
+    city: MeasuredCity,
   ) {
-    shown = ShownCity(model, events, chronicle, goals, scenario)
+    val section = measures.of(city)
+    val choice = ShownMeasures(section) { measures.choose(section, currentTheme, currentZoom) }
+    shown = ShownCity(model, events, chronicle, goals, scenario, choice, bestCity)
   }
 
   /** Unfolds the evaluation, if it is folded. */
@@ -120,4 +132,6 @@ internal class ShownCity(
   val chronicle: Chronicle? = null,
   val goals: GoalBoard? = null,
   val scenario: ScenarioCardBoard? = null,
+  val measures: ShownMeasures? = null,
+  val bestCity: BestCityRow? = null,
 )

@@ -1,9 +1,14 @@
 package micropolisj.presentation.client.history;
 
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import micropolisj.gameplay.checkpoint.CityCheckpoint;
 import micropolisj.gameplay.checkpoint.CityCheckpoints;
+import micropolisj.gameplay.move.CaptureMove;
+import micropolisj.gameplay.move.DisasterCaptureMove;
+import micropolisj.gameplay.move.PlayerMove;
 import micropolisj.gameplay.simulation.SimulationTime;
 
 /**
@@ -18,11 +23,16 @@ public final class TimeTravel {
   private final CityCheckpoints checkpoints;
   private final SimulationTime time;
   private final IntSupplier population;
+  private final Consumer<PlayerMove> notes;
   @Getter private final CityTimeline timeline;
   private int keptYear = -1;
 
-  public TimeTravel(CityCheckpoints checkpoints, SimulationTime time, IntSupplier population) {
-    this(checkpoints, time, population, new CityTimeline());
+  public TimeTravel(
+      CityCheckpoints checkpoints,
+      SimulationTime time,
+      IntSupplier population,
+      Consumer<PlayerMove> notes) {
+    this(checkpoints, time, population, notes, new CityTimeline());
   }
 
   /** The simulation has finished a step: a new year, and the first step, are kept. */
@@ -60,6 +70,10 @@ public final class TimeTravel {
   }
 
   private Moment now(MomentKind kind) {
-    return new Moment(kind, time.getCityTime(), population.getAsInt(), checkpoints.capture());
+    CityCheckpoint checkpoint = checkpoints.capture();
+    // a capture draws a new seed, so a replay has to make it too
+    notes.accept(
+        kind == MomentKind.BEFORE_DISASTER ? new DisasterCaptureMove() : new CaptureMove());
+    return new Moment(kind, time.getCityTime(), population.getAsInt(), checkpoint);
   }
 }

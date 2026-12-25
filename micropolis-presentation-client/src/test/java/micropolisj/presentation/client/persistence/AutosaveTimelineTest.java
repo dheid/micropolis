@@ -33,11 +33,12 @@ class AutosaveTimelineTest {
             Runnable::run,
             () -> later.getHost().city().getStorage(),
             () -> cityFile -> {},
+            () -> () -> {},
             () -> false);
     new AutosaveRestore(
             later.getFiles(),
             none,
-            new CityReader(() -> new City(new Random(4))),
+            new CityReader(() -> new City(new Random(4)), later.getSeenRuns()),
             later.getPrompts(),
             later.getPause(),
             later.getChanges(),

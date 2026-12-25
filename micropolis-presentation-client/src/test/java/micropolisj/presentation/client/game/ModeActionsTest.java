@@ -23,7 +23,8 @@ class ModeActionsTest {
           new RecordingSimulation(),
           new UserSettings(new FakePreferenceStore()),
           message -> {},
-          new FakeDestructionPrompts());
+          new FakeDestructionPrompts(),
+          move -> {});
 
   @Test
   void choosingAModeChangesTheCity() {

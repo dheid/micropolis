@@ -57,12 +57,11 @@ record Help(int protocol, List<String> notes, List<HelpEntry> commands) {
                 new SetCommand(CityOption.AUTOBUDGET, /* enabled= */ true),
                 names(CityOption.values())),
             new HelpEntry(
-                new RuleCommand(CityRule.STEADY_ZONES, /* enabled= */ false),
-                "one CityRule, modern"),
+                new RuleCommand(CityRule.STEADY_ZONES, /* enabled= */ false), "one rule, modern"),
             new HelpEntry(new DifficultyCommand(Difficulty.HARD)),
             new HelpEntry(new StatusCommand(/* full= */ false), "changes; full: all"),
             new HelpEntry(new BudgetCommand()),
-            new HelpEntry(new EvalCommand(), "score, problems"),
+            new HelpEntry(new EvalCommand(), "score, problems, run"),
             new HelpEntry(new QueryCommand(10, 10), "one tile"),
             new HelpEntry(new MapCommand(0, 0, 40, 20), "max 1600; none: all"),
             new HelpEntry(

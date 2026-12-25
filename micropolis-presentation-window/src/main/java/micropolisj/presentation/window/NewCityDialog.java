@@ -12,6 +12,7 @@ import static micropolisj.presentation.client.newcity.RecentCityOffer.recentCiti
 import static micropolisj.presentation.compose.newcity.NewCityDialogKt.showNewCityDialog;
 
 import java.net.URI;
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BooleanSupplier;
@@ -26,8 +27,8 @@ import micropolisj.presentation.client.newcity.DiskCityFileTimes;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.newcity.NewCityChooser;
-import micropolisj.presentation.client.newcity.RecentCity;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -55,6 +56,7 @@ final class NewCityDialog {
   private final BooleanSupplier batterySaving;
   private final TutorialCities tutorials;
   private final Runnable mapMade;
+  private final FixedMapOffers fixedMaps;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -62,19 +64,28 @@ final class NewCityDialog {
    */
   CompletionStage<Unit> show(boolean showCancelOption) {
     if (showCancelOption) {
-      return open(true);
+      return open(/* showCancelOption= */ true, () -> "");
     }
     // the first start: a living city shows behind the dialog and goes when the dialog closes
     title.show(
         settings.getOptions().effectsOn(),
         settings.getOptions().reducedMotion(),
         batterySaving.getAsBoolean());
-    return open(false).whenComplete((closed, error) -> title.hide());
+    return open(/* showCancelOption= */ false, () -> "")
+        .whenComplete((closed, error) -> title.hide());
   }
 
-  private CompletionStage<Unit> open(boolean showCancelOption) {
+  /**
+   * Asks what to play after a game that ended, under the {@code note} about it unless that is
+   * empty.
+   */
+  CompletionStage<Unit> showAfterGame(Supplier<String> note) {
+    return open(/* showCancelOption= */ true, note);
+  }
+
+  private CompletionStage<Unit> open(boolean showCancelOption, Supplier<String> note) {
     return showNewCityDialog(
-        host, preferences.currentTheme(), zoom, close -> parts(close, showCancelOption));
+        host, preferences.currentTheme(), zoom, note, close -> parts(close, showCancelOption));
   }
 
   private NewCityParts parts(Runnable close, boolean showCancelOption) {
@@ -94,15 +105,15 @@ final class NewCityDialog {
             !showCancelOption);
     NewCityChooser chooser =
         new NewCityChooser(
-            new GeneratedMaps(cities, () -> settings.getOptions().newCityMode(), choice::play),
+            new GeneratedMaps(
+                cities,
+                () -> settings.getOptions().newCityMode(),
+                choice::play,
+                new SecureRandom()::nextLong),
             settings.getOptions().difficulty(),
             showCancelOption,
             close);
     chooser.announceMaps(mapMade);
-    List<RecentCity> recent =
-        showCancelOption
-            ? List.of()
-            : recentCities(settings.getRecentCities(), new DiskCityFileTimes());
     return new NewCityParts(
         chooser,
         showCancelOption,
@@ -110,9 +121,13 @@ final class NewCityDialog {
             choice::load, choice::loadSample, choice::startScenario, settingsDialog, close),
         NewCityLessons.listed(
             tutorials, settings.getLessons(), lesson -> lesson.mapIn(cities), choice),
-        recent,
+        showCancelOption
+            ? List.of()
+            : recentCities(settings.getRecentCities(), new DiskCityFileTimes()),
         choice::continueCity,
         address -> new DesktopBrowser().open(URI.create(address)),
+        fixedMaps.weekly(cities, choice::playFixed, new SecureRandom()::nextLong),
+        fixedMaps.challenge(cities, choice::playFixed, new SecureRandom()::nextLong),
         () -> settings.getOptions().difficulty());
   }
 }

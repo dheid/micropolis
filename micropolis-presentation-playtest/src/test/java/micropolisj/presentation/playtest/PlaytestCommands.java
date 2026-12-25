@@ -12,6 +12,7 @@ final class PlaytestCommands {
   static final String AUTOBUDGET_ON = "{'command':'set','option':'AUTOBUDGET','enabled':true}";
   static final String STATUS = "{'command':'status'}";
   static final String FULL_STATUS = "{'command':'status','full':true}";
+  static final String EVAL = "{'command':'eval'}";
   static final String STEP_TO_BUDGET = "{'command':'step','steps':5000,'stops':['BUDGET']}";
   static final String FIRE_STATION = "{'command':'tool','tool':'FIRE','x':2,'y':2}";
   static final String UNCHANGED = "{\"changes\":{}}";

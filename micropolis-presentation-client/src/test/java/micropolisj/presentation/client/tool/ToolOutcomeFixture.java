@@ -25,7 +25,8 @@ class ToolOutcomeFixture {
           city::getCityMap,
           feedback,
           journal::add,
-          stroke -> new DemolitionWarning(18, /* undoable= */ false));
+          stroke -> new DemolitionWarning(18, /* undoable= */ false),
+          move -> {});
 
   ToolOutcomeFixture() {
     for (int x = 0; x < city.getCityMap().getWidth(); x++) {

@@ -17,7 +17,8 @@ public record EvaluationReport(
     int approvalPercent,
     int assessedValue,
     List<ProblemVotes> problems,
-    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer tripsArrivedPercent) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer tripsArrivedPercent,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunReport run) {
   // Copies the collections, so that an answer does not change after it was made.
   public EvaluationReport {
     problems = List.copyOf(problems);

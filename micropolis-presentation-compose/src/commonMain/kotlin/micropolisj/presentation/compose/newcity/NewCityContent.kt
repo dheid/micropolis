@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -45,6 +48,12 @@ import micropolisj.presentation.compose.theme.MicropolisTheme
 
 // wide enough for the name and the time a recent city was saved beside its thumbnail
 private val CHOICE_WIDTH = 300.dp
+
+// the least width that has room for the choices and, beside them, the row of the difficulty
+private val BESIDE_FROM = 700.dp
+
+// about as wide as the row of the difficulty above
+private val NOTE_WIDTH = 340.dp
 
 /** The selection of a new map instead of a recent city. */
 public const val NEW_MAP_ENTRY: Int = -1
@@ -90,6 +99,15 @@ public data class NewCityTexts(
   val tutorialNote: String,
   val lessonFinished: String,
   val startTutorial: String,
+  val weekly: String,
+  val weeklyHint: String,
+  val weeklyBack: String,
+  val weeklyBackHint: String,
+  val weeklyFixed: String,
+  val challenge: String,
+  val challengeHint: String,
+  val challengeCaption: String,
+  val challengeFixed: String,
 )
 
 /**
@@ -98,7 +116,11 @@ public data class NewCityTexts(
  * ([busy]), the [manualAddress] shown where no browser starts, whether a cancel button is offered
  * ([showCancel]), the [recent] cities to continue, newest first, and which of them is selected
  * ([selectedRecent]; none, as -1: the new map), and the [lessons] of the tutorial with the one that
- * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map.
+ * is selected ([selectedLesson]). [mapName] is the name of the city on the shown new map. A [note]
+ * that is not empty stands above the choices. While [mapFixed], the map of the week or, if
+ * [challenge], of a challenge is shown or on its way, so that there is no other map and no other
+ * difficulty to choose; its [sentence] says what is fixed, and [best] what the player reached on
+ * it.
  */
 public data class NewCityView(
   val level: Int,
@@ -113,6 +135,11 @@ public data class NewCityView(
   val lessons: List<LessonRow> = emptyList(),
   val selectedLesson: Int = 0,
   val mapName: String = "",
+  val note: String = "",
+  val mapFixed: Boolean = false,
+  val sentence: String = "",
+  val best: String = "",
+  val challenge: Boolean = false,
 )
 
 /** What the controls of the dialog do. [onOpenManual] answers whether a browser started. */
@@ -132,6 +159,8 @@ public data class NewCityHandlers(
   val onSelectRecent: (Int) -> Unit,
   val onStartTutorial: () -> Unit = {},
   val onSelectLesson: (Int) -> Unit = {},
+  val onToggleWeekly: () -> Unit = {},
+  val onToggleChallenge: () -> Unit = {},
 )
 
 /**
@@ -164,16 +193,39 @@ public fun NewCityContent(
     onEscape = handlers.onDismiss,
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
-    Row(
-      Modifier.height(IntrinsicSize.Min),
-      horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
-    ) {
-      ChoiceColumn(view, texts, handlers, thumbnail)
-      VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
+    if (view.note.isNotEmpty()) {
+      Heading(view.note, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+    Sides({ ChoiceColumn(view, texts, handlers, thumbnail) }) {
       when {
         tutorialSelected -> TutorialSide(view, texts, handlers, lessonThumbnail)
         selected == null -> NewMapSide(view, texts, handlers, preview)
         else -> CitySide(selected) { cityPreview(view.selectedRecent) }
+      }
+    }
+  }
+}
+
+/**
+ * The [choices] and what is [chosen] of them side by side, with a divider between them, or below
+ * each other where there is no room for both, as at a large interface size on a small screen.
+ */
+@Composable
+private fun Sides(choices: @Composable () -> Unit, chosen: @Composable () -> Unit) {
+  BoxWithConstraints {
+    if (maxWidth >= BESIDE_FROM) {
+      Row(
+        Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l),
+      ) {
+        choices()
+        VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant)
+        chosen()
+      }
+    } else {
+      Column(verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.l)) {
+        choices()
+        chosen()
       }
     }
   }
@@ -204,7 +256,11 @@ private fun NewMapSide(
       caption = {
         // a new number is read out after a press on an arrow
         Caption(
-          texts.mapNumber(view.mapNumber),
+          when {
+            view.challenge -> texts.challengeCaption
+            view.mapFixed -> texts.weekly
+            else -> texts.mapNumber(view.mapNumber)
+          },
           Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         view.shares?.let { MapSharesLegend(it, texts) }
@@ -216,14 +272,15 @@ private fun NewMapSide(
         ArrowButton(
           ArrowDirection.PREVIOUS,
           texts.previous,
-          texts.firstMap.takeUnless { view.canGoPrevious },
+          if (view.mapFixed) fixedReason(view, texts)
+          else texts.firstMap.takeUnless { view.canGoPrevious },
           handlers.onPrevious,
           Modifier.align(Alignment.CenterStart),
         )
         ArrowButton(
           ArrowDirection.NEXT,
           texts.next,
-          texts.generatingMap.takeIf { view.busy },
+          if (view.mapFixed) fixedReason(view, texts) else texts.generatingMap.takeIf { view.busy },
           handlers.onNext,
           Modifier.align(Alignment.CenterEnd),
         )
@@ -239,9 +296,30 @@ private fun NewMapSide(
         view.level,
         { texts.levels[it] },
         texts.difficulty,
+        enabled = !view.mapFixed,
         onChoose = handlers.onSelectLevel,
       )
     }
+    WeekNote(view.sentence, view.best)
+  }
+}
+
+private fun fixedReason(view: NewCityView, texts: NewCityTexts) =
+  if (view.challenge) texts.challengeFixed else texts.weeklyFixed
+
+/**
+ * What is fixed on the map of the week or of a challenge and what the player reached on it, below
+ * the difficulty, so that nothing above moves. It is there with no text too, because a screen
+ * reader only reads out the changes of a region that it knows.
+ */
+@Composable
+private fun WeekNote(sentence: String, best: String) {
+  Column(
+    Modifier.widthIn(max = NOTE_WIDTH),
+    verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.xs),
+  ) {
+    Caption(sentence, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    if (best.isNotEmpty()) Caption(best)
   }
 }
 
@@ -304,9 +382,15 @@ private fun ChoiceColumn(
     NewMapRow(
       texts.newMap,
       texts.newMapHint,
-      view.selectedRecent != TUTORIAL_ENTRY && view.recent.getOrNull(view.selectedRecent) == null,
+      !view.mapFixed &&
+        view.selectedRecent != TUTORIAL_ENTRY &&
+        view.recent.getOrNull(view.selectedRecent) == null,
       onSelect = { handlers.onSelectRecent(NEW_MAP_ENTRY) },
-      onFound = handlers.onFound,
+      // Enter does not select first, and founds a new map also while the week is shown
+      onFound = {
+        if (view.mapFixed) handlers.onSelectRecent(NEW_MAP_ENTRY)
+        handlers.onFound()
+      },
     )
     TutorialRow(
       texts.tutorial,
@@ -325,6 +409,19 @@ private fun ChoiceColumn(
     OpenButton(OpenIcon.FOLDER, texts.load, texts.loadHint, handlers.onLoad)
     OpenButton(OpenIcon.CITIES, texts.samples, texts.samplesHint, handlers.onSamples)
     OpenButton(OpenIcon.FLAG, texts.scenarios, texts.scenariosHint, handlers.onScenarios)
+    val weekShown = view.mapFixed && !view.challenge
+    FixedMapButton(
+      OpenIcon.CALENDAR,
+      if (weekShown) texts.weeklyBack else texts.weekly,
+      if (weekShown) texts.weeklyBackHint else texts.weeklyHint,
+      handlers.onToggleWeekly,
+    )
+    FixedMapButton(
+      OpenIcon.TARGET,
+      if (view.challenge) texts.weeklyBack else texts.challenge,
+      if (view.challenge) texts.weeklyBackHint else texts.challengeHint,
+      handlers.onToggleChallenge,
+    )
     Spacer(Modifier.weight(1f))
     Row(horizontalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m)) {
       LinkButton(
@@ -340,12 +437,37 @@ private fun ChoiceColumn(
   }
 }
 
+/**
+ * Shows a map that is played as it is, or leads back from it. It takes the focus when pressed,
+ * because the arrows and the difficulty turn disabled and one of them may have had it.
+ */
 @Composable
-private fun OpenButton(icon: OpenIcon, text: String, hint: String, onClick: () -> Unit) {
+private fun FixedMapButton(icon: OpenIcon, text: String, hint: String, onToggle: () -> Unit) {
+  val focus = remember { FocusRequester() }
+  OpenButton(
+    icon,
+    text,
+    hint,
+    {
+      focus.requestFocus()
+      onToggle()
+    },
+    Modifier.focusRequester(focus),
+  )
+}
+
+@Composable
+private fun OpenButton(
+  icon: OpenIcon,
+  text: String,
+  hint: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   OutlinedButton(
     clicking(onClick),
     // a ring on the edge, as the rows of the list have it, so that the buttons line up with them
-    Modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
+    modifier.fillMaxWidth().focusRing(MicropolisTheme.shapes.button),
     shape = MicropolisTheme.shapes.button,
     colors =
       ButtonDefaults.outlinedButtonColors(

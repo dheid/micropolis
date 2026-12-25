@@ -5,5 +5,7 @@ package micropolisj.presentation.client.persistence;
  *
  * @param recent the list of recently played cities
  * @param timelines the earlier moments of each city
+ * @param seenRuns how far each run had come
  */
-public record CityMemories(RecentCityRecorder recent, TimelineStore timelines) {}
+public record CityMemories(
+    RecentCityRecorder recent, TimelineStore timelines, SeenRunMemory seenRuns) {}

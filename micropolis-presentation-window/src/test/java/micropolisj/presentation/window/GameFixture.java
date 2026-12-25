@@ -55,6 +55,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           autosaveWrites::add,
           () -> city().getStorage(),
           () -> cityFile -> {},
+          () -> () -> {},
           () -> settings.getOptions().autosave());
   private final CityFiles files =
       CityFilesFactory.create(this, prompts, simulation, changes, settings, autosave);
@@ -62,11 +63,11 @@ public final class GameFixture implements CityHost, SimulationListener {
       new AutosaveRestore(
           files,
           autosave,
-          new CityReader(() -> new City(new Random(3))),
+          new CityReader(() -> new City(new Random(3)), new ForgottenRuns()),
           prompts,
           simulation,
           changes,
-          new PlayedHistory(this::city, () -> true));
+          new PlayedHistory(this::city, () -> true, move -> {}));
   private final GameActions actions =
       new GameActions(
           () -> city().getSettings(),
@@ -75,7 +76,8 @@ public final class GameFixture implements CityHost, SimulationListener {
           simulation,
           settings,
           messages::add,
-          destruction);
+          destruction,
+          move -> {});
 
   @Override
   public City city() {

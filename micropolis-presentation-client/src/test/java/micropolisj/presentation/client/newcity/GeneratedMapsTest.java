@@ -19,7 +19,7 @@ class GeneratedMapsTest {
   void suppliesMapOfNewCity() {
     GeneratedMaps maps =
         new GeneratedMaps(
-            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {});
+            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> {}, () -> 1L);
 
     assertThat(maps.get().map()).isNotNull();
   }
@@ -28,7 +28,7 @@ class GeneratedMapsTest {
   void countsTheTerrainOfTheGeneratedMap() {
     City city = new City(new Random(1));
     GeneratedMaps maps =
-        new GeneratedMaps(() -> city, () -> GameMode.CLASSIC, (played, name) -> {});
+        new GeneratedMaps(() -> city, () -> GameMode.CLASSIC, (played, name) -> {}, () -> 1L);
 
     TerrainShares shares = maps.get().shares();
 
@@ -42,7 +42,8 @@ class GeneratedMapsTest {
         new GeneratedMaps(
             () -> new City(new Random(1)),
             () -> GameMode.CLASSIC,
-            (city, name) -> played.add(city));
+            (city, name) -> played.add(city),
+            () -> 1L);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -56,7 +57,8 @@ class GeneratedMapsTest {
         new GeneratedMaps(
             () -> new City(new Random(1)),
             () -> GameMode.CLASSIC,
-            (city, name) -> played.add(city));
+            (city, name) -> played.add(city),
+            () -> 1L);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -68,7 +70,10 @@ class GeneratedMapsTest {
     List<City> played = new ArrayList<>();
     GeneratedMaps maps =
         new GeneratedMaps(
-            () -> new City(new Random(1)), () -> GameMode.MODERN, (city, name) -> played.add(city));
+            () -> new City(new Random(1)),
+            () -> GameMode.MODERN,
+            (city, name) -> played.add(city),
+            () -> 1L);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -82,7 +87,8 @@ class GeneratedMapsTest {
         new GeneratedMaps(
             () -> new City(new Random(1)),
             () -> GameMode.CLASSIC,
-            (city, name) -> played.add(city));
+            (city, name) -> played.add(city),
+            () -> 1L);
 
     maps.get().play().accept(HARD_LEVEL);
 
@@ -95,7 +101,10 @@ class GeneratedMapsTest {
     List<String> names = new ArrayList<>();
     GeneratedMaps maps =
         new GeneratedMaps(
-            () -> new City(new Random(1)), () -> GameMode.CLASSIC, (city, name) -> names.add(name));
+            () -> new City(new Random(1)),
+            () -> GameMode.CLASSIC,
+            (city, name) -> names.add(name),
+            () -> 1L);
     NewMap map = maps.get();
 
     map.play().accept(HARD_LEVEL);
