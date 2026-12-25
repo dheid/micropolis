@@ -734,6 +734,7 @@ a general rule, and delete it once it is fixed or no longer true.
   `MICROPOLIS_RELEASE_JSON=$PWD/tests/fixtures/release.json npm run build`; headless Chrome shows a blank page for
   `file://` – serve `dist` over HTTP.
 - 2026-12-25 – Every page of the manual must have the skeleton of the English one – add a section in all ten languages at once.
+- 2026-12-25 – Neither the build of the client nor `build` of the other modules finds a JDK call that Android 15 lacks, such as `Files.writeString`; only `:micropolis-android-check:build` does – run it with every change of foundation, gameplay or client.
 
 ## The score server and its checker
 

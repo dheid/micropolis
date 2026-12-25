@@ -36,7 +36,7 @@ record DroppedTime(Instant updated, Instant at) {
   static void keep(Path copy, Instant updated, Instant now) {
     Path dropped = file(copy);
     try {
-      Files.writeString(dropped, updated.toString());
+      Files.write(dropped, updated.toString().getBytes(US_ASCII));
       Files.setLastModifiedTime(dropped, FileTime.from(now));
     } catch (IOException e) {
       LOG.warn("Cannot keep the time of a dropped copy", e);
