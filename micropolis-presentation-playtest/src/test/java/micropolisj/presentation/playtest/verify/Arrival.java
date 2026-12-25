@@ -3,6 +3,7 @@ package micropolisj.presentation.playtest.verify;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.hash.Hashing;
+import java.util.Base64;
 import java.util.Locale;
 import lombok.With;
 import org.jspecify.annotations.Nullable;
@@ -18,7 +19,8 @@ record Arrival(
     @Nullable String country,
     @Nullable String group,
     String game,
-    String secret) {
+    String secret,
+    String moves) {
 
   static final String SECRET = "a".repeat(64);
 
@@ -38,7 +40,13 @@ record Arrival(
         /* country= */ null,
         /* group= */ null,
         "3.11.0",
-        SECRET);
+        SECRET,
+        movesOf(number));
+  }
+
+  /** A record of its own for each number. */
+  private static String movesOf(int number) {
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(idOf(number).getBytes(UTF_8));
   }
 
   static String sha256(String text) {
@@ -63,7 +71,9 @@ record Arrival(
         + member("group", group)
         + ",\"day\":\""
         + day
-        + "\",\"moves\":\"AAECAwQ\"}";
+        + "\",\"moves\":\""
+        + moves
+        + "\"}";
   }
 
   private static String member(String name, @Nullable String text) {

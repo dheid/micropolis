@@ -62,7 +62,17 @@ cycle() { courier fetch && replay && courier publish; }
 status() { local result=0; "$@" || result=$?; echo "$result"; } # <command...>
 
 value=$(cat "$record/town.value")
-moves=$(basenc --base64url -w 0 "$record/town.moves" | tr -d '=')
+encoded() { basenc --base64url -w 0 "$record/$1.moves" | tr -d '='; } # <name>
+moves=$(encoded town)
+# a record of its own for each run that the tests send, as a list takes one only once
+moves_of() { # <number>
+  local longer=$(($1 % 16))
+  if [ "$longer" = 0 ]; then
+    echo "$moves"
+  else
+    encoded "town-$longer"
+  fi
+}
 board=after-10-years/none/modern/easy
 list=$lists/$board/all/everyone
 
@@ -76,7 +86,7 @@ submit() { # <number> <game> <value> [<moves>]
   run=$(run_id "$1")
   key=$(secret_of "$(secret_of "$run")")
   printf 'protocol=1&id=%s&key=%s&game=%s&board=%s&value=%s&name=12-63-4821&platform=desktop&moves=%s' \
-    "$run" "$key" "$2" "$board" "$3" "${4:-$moves}" >"$work/body"
+    "$run" "$key" "$2" "$board" "$3" "${4:-$(moves_of "$1")}" >"$work/body"
   post submit.php "$(cat "$work/body")"
 }
 ask_removal() { # <number>

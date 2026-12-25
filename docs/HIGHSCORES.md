@@ -213,6 +213,7 @@ because the checker knows only its own. Nothing of the submission is copied.
 | `OTHER_VERSION`   | Another simulation number than the checker's; the courier also refuses a version that is no release or too old                                                 |
 | `TIMEOUT`         | The replay took more than 45 seconds                                                                                                                           |
 | `CLOSED`          | A map of the week that was sent more than seven days after its week; only `BuildLists` gives this                                                              |
+| `DUPLICATE`       | The list of this board holds the same record already; only `BuildLists` gives this                                                                             |
 
 With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
 to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
@@ -254,7 +255,9 @@ The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the na
 1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. A damaged
    submission is refused as `DAMAGED`. A run with no or a damaged verdict waits, and the courier deletes a damaged one, so that the run
    is checked again. A submission with the id of an entry is
-   finished and changes neither the entry nor its status, because ids are public.
+   finished and changes neither the entry nor its status, because ids are public. A record that an entry of its board
+   holds already is refused as `DUPLICATE`, whatever id it comes under; the checker keeps a hash of the record for that,
+   which is in no list.
 2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
    has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
    finished by a request that does not fit, because the server would delete it.
@@ -452,6 +455,7 @@ others, so all of it is treated as personal data.
 | `platform`               | List for desktop or Android                              | Everybody                            | With the entry                     |
 | `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                     |
 | Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                     |
+| Hash of the record       | One run is listed once                                   | Nobody, it stays with the checker    | With the entry                     |
 | `group`, optional        | SHA-256 of the code of a group of friends                | Whoever knows the code; the operator | With the entry                     |
 | `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                     |
 | `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days |
@@ -487,6 +491,7 @@ groups, because they would need the age of players, children included.
 |--------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | A changed value                                  | The value comes from the replay                                                                                    | Nothing known                                                                                                                                                                                                                                                                 |
 | A program that plays                             | None; the rules say it                                                                                             | Such results can be in the lists                                                                                                                                                                                                                                              |
+| One run listed many times                        | A record is listed once on its board                                                                               | A similar result can be listed again                                                                                                                                                                                                                                          |
 | A hostile run (huge, endless, damaged)           | Limits before memory is allocated, strict reading, fuzz tests, 45 seconds per run, a job without key and internet  | With a hole in the JVM: wrong verdicts and a look at the runs that wait. They would be signed until somebody notices                                                                                                                                                          |
 | Code running in the replay in the cloud          | No key, no entries, no internet; the network has no NAT                                                            | The metadata server gives it the token of the `replay` account for up to an hour: read the waiting runs, forge, change or delete verdicts. It can reach all interfaces of Google and resolve names, so it could carry runs or the token out that way                          |
 | Hundreds of runs that need the full 45 seconds   | 500 waiting runs at most; runs that were never tried come first                                                    | A replay does about eleven such runs a start, forty-four a day, so **honest runs behind them can wait for about eleven days**; a sender who fills the queue again and again can hold them up beyond the 30 days for which a run is kept, without anyone knowing who sent them |

@@ -33,6 +33,9 @@ final class Intake {
 
   private final Set<String> finished = new TreeSet<>();
 
+  /** The board and record of each entry, also of one that is removed in this run. */
+  private final Set<List<String>> listedRuns = new HashSet<>();
+
   /** The keys of the runs that came in without an entry of their id. */
   private final Map<String, String> keys = new HashMap<>();
 
@@ -44,6 +47,7 @@ final class Intake {
   Intake(CheckerState state, LocalDate today) {
     this.today = today;
     state.entries().forEach(entry -> entryById.put(entry.id(), entry));
+    state.entries().forEach(entry -> listedRuns.add(entry.runAndBoard()));
     state.statuses().stream()
         .filter(note -> today.isBefore(note.day().plusDays(STATUS_DAYS)))
         .forEach(note -> statusById.put(note.id(), note));
@@ -100,9 +104,17 @@ final class Intake {
     } else {
       Integer value = verdict.value();
       if (value != null) {
-        entryById.put(run.id(), ListedEntry.listed(run, value, verdict.facts()));
-        note(run.id(), StatusState.LISTED, /* reason= */ null);
+        list(ListedEntry.listed(run, value, verdict.facts()));
       }
+    }
+  }
+
+  private void list(ListedEntry entry) {
+    if (listedRuns.add(entry.runAndBoard())) {
+      entryById.put(entry.id(), entry);
+      note(entry.id(), StatusState.LISTED, /* reason= */ null);
+    } else {
+      decide(entry.id(), RefusalReason.DUPLICATE);
     }
   }
 

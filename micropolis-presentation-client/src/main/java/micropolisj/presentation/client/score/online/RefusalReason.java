@@ -21,7 +21,9 @@ public enum RefusalReason {
   /** The replay took more than two minutes. */
   TIMEOUT,
   /** The list of a map of the week was already closed when the run arrived. */
-  CLOSED;
+  CLOSED,
+  /** The list holds this run already. */
+  DUPLICATE;
 
   public static RefusalReason from(ReplayProblem problem) {
     return switch (problem) {
