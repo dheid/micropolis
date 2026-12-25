@@ -84,7 +84,7 @@ Workflow hygiene:
   so pass, when one of them fails or the run is cancelled, so its `if` may hold `always()` and the event it runs for, and
   it fails unless all of them succeeded (maintainer decision, 2026-12-17).
 - Secrets only as repository secrets or, for a job that deploys, as secrets of an environment that only `main` may deploy
-  to (`apt-repository`); never echoed, never available to pull requests from forks.
+  to (`apt-repository`, `score-server`); never echoed, never available to pull requests from forks.
 - release-please: the version lives in `gradle.properties`, between the `x-release-please-start-version` and
   `-end` comments, and the `generic` updater in `release-please-config.json` finds it there. After touching the
   config or those comments, check that the release PR changes `gradle.properties`.

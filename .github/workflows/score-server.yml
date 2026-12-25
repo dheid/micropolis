@@ -3,9 +3,22 @@ name: Score server
 # Tests the PHP scripts that take published highscores and the checker that replays them (score-server/README.md). Not
 # a required check, so a paths filter is fine; it runs only when one of the two changes. PHP, jq, openssl and docker are
 # part of the runner image; the tests pull images pinned by digest (score-server/tests/apache.sh to check .htaccess
-# against Apache, score-server/checker/Dockerfile).
+# against Apache, score-server/tests/deploy.sh for an FTP server, score-server/checker/Dockerfile).
+# A push to main that changes a file of the server puts it on the web space after the test (score-server/README.md,
+# "Update by GitHub Actions"). The login is in the environment score-server, which only main may use; without it the
+# job says so and does nothing. The checker in the cloud is not updated, because GitHub has no access to its project.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'score-server/public/**'
+      - 'score-server/src/**'
+      - 'score-server/config.example.php'
+      - 'score-server/scores-public*.pem'
+      - 'score-server/package.sh'
+      - 'score-server/deploy.sh'
+  workflow_dispatch:
   pull_request:
     paths:
       - 'score-server/**'
@@ -17,7 +30,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # an upload is never broken off
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -36,8 +50,40 @@ jobs:
       - name: Run the test
         run: score-server/test.sh
 
+  deploy:
+    name: Update the score server
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: score-server
+      url: https://micropolis-scores.daniel-heid.de
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Upload the files
+        id: upload
+        env:
+          MICROPOLIS_DEPLOY_HOST: ${{ secrets.MICROPOLIS_DEPLOY_HOST }}
+          MICROPOLIS_DEPLOY_USER: ${{ secrets.MICROPOLIS_DEPLOY_USER }}
+          MICROPOLIS_DEPLOY_PASSWORD: ${{ secrets.MICROPOLIS_DEPLOY_PASSWORD }}
+        run: |
+          if [ -z "$MICROPOLIS_DEPLOY_HOST$MICROPOLIS_DEPLOY_USER$MICROPOLIS_DEPLOY_PASSWORD" ]; then
+            echo "::warning::The score server was not updated: the environment score-server has no login (score-server/README.md)"
+            exit 0
+          fi
+          score-server/package.sh "$RUNNER_TEMP/score-server.zip"
+          score-server/deploy.sh "$RUNNER_TEMP/score-server.zip"
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - name: Check the server from outside
+        if: steps.upload.outputs.done == 'true'
+        run: score-server/check-installation.sh https://micropolis-scores.daniel-heid.de
+
   checker:
     name: Score checker
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
