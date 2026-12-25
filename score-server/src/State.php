@@ -10,8 +10,24 @@ namespace Micropolis\Score;
  */
 final class State
 {
-    public function __construct(private readonly string $folder)
+    // the room that a small file takes on a disk; counted so for requests for removal, which need no look
+    private const BLOCK = 4_096;
+    private const KEPT_SECONDS = 30 * 86_400;
+    // no request writes a file for an hour: a temporary name that old was left by one that was killed
+    private const LEFT_SECONDS = 3_600;
+    // how many requests for removal a sender may make within an hour and still use the last quarter
+    private const FIRST_REQUESTS = 3;
+
+    public function __construct(private readonly string $folder, private readonly Settings $settings)
     {
+    }
+
+    /** The switch: while the file state/closed is there, players can send nothing. */
+    public function refuseWhenClosed(): void
+    {
+        if (is_file("$this->folder/closed")) {
+            throw new Refusal(503);
+        }
     }
 
     /** The file of the waiting run of an id that passed Fields::ID. */
@@ -22,14 +38,25 @@ final class State
 
     /**
      * Keeps a run until the checker fetches it. One that already waits under this id stays as it is.
+     * Refuses with 503 when as many runs wait, or as many were kept today, or the folder holds as much,
+     * as there may be.
      *
      * @param array<string, int|string> $run
      */
-    public function keep(string $id, array $run): void
+    public function keep(string $id, array $run, RateLimit $limit, int $now): void
     {
-        if (!is_file($this->pending($id))) {
-            $this->write($this->pending($id), $run);
-        }
+        $this->locked(function () use ($id, $run, $limit, $now): void {
+            if (is_file($this->pending($id))) {
+                return;
+            }
+            $json = self::json($run);
+            $waiting = count($this->names('pending', '~\A' . Fields::ID . '\.json\z~'));
+            if ($waiting >= $this->settings->waitingRuns || $this->bytes() + strlen($json) > $this->settings->stateBytes) {
+                throw new Refusal(503);
+            }
+            $limit->countRun($now);
+            AtomicFile::write($this->pending($id), $json, 0600, 0700);
+        });
     }
 
     /** The hash of the deletion key of the run that waits under this id, null if none waits. */
@@ -50,12 +77,42 @@ final class State
      * Keeps a request for removal. Its name holds the secret's hash, so that no request can replace
      * one with another key: ids are public, and anybody can ask to remove any of them. A repeated
      * request stays as it is and keeps its place in the line.
+     *
+     * The requests are limited in number, and the last quarter is for senders that ask little, so that
+     * a few senders cannot fill all. One that holds the key of a waiting run is always kept: each needs a
+     * run that was taken, so the limit of a day holds for them too.
+     *
+     * @param bool $holdsKey whether the secret is the key of the run that waits under this id
+     * @param int $asked how many requests of this kind the sender made within the hour
      */
-    public function keepRemoval(string $id, #[\SensitiveParameter] string $secret): void
+    public function keepRemoval(string $id, #[\SensitiveParameter] string $secret, bool $holdsKey, int $asked): void
     {
-        $path = $this->removal($id, hash('sha256', $secret));
-        if (!is_file($path)) {
-            $this->write($path, ['id' => $id, 'secret' => $secret]);
+        $this->locked(function () use ($id, $secret, $holdsKey, $asked): void {
+            $path = $this->removal($id, hash('sha256', $secret));
+            if (is_file($path)) {
+                return;
+            }
+            $kept = count($this->names('deletions', '~\.json\z~'));
+            $most = $this->settings->removalRequests;
+            if (!$holdsKey && ($kept >= $most || ($kept * 4 >= $most * 3 && $asked > self::FIRST_REQUESTS))) {
+                throw new Refusal(503);
+            }
+            AtomicFile::write($path, self::json(['id' => $id, 'secret' => $secret]), 0600, 0700);
+        });
+    }
+
+    /** Removes runs that waited 30 days, and files left by requests that were killed. */
+    public function removeOld(int $now): void
+    {
+        foreach ($this->names('pending', '~\A' . Fields::ID . '\.json\z~') as $name) {
+            $path = "$this->folder/pending/$name";
+            $written = @filemtime($path);
+            if ($written !== false && $written < $now - self::KEPT_SECONDS) {
+                AtomicFile::delete($path);
+            }
+        }
+        foreach (['', '/pending', '/deletions'] as $folder) {
+            AtomicFile::removeLeftovers($this->folder . $folder, $now - self::LEFT_SECONDS);
         }
     }
 
@@ -119,13 +176,7 @@ final class State
      */
     public function accept(int $time): bool
     {
-        umask(0077);
-        AtomicFile::makeFolder($this->folder, 0700);
-        $lock = fopen("$this->folder/request.lock", 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            throw new \RuntimeException('Cannot lock the state');
-        }
-        try {
+        return Lock::around("$this->folder/request.lock", function () use ($time): bool {
             $path = "$this->folder/last-request";
             $last = is_file($path) ? file_get_contents($path) : '0';
             // without the last time, an old request could pass: better none at all
@@ -138,9 +189,36 @@ final class State
             AtomicFile::write($path, (string) $time, 0600, 0700);
 
             return true;
-        } finally {
-            fclose($lock);
+        });
+    }
+
+    /** Runs a task while no other request keeps a file. */
+    private function locked(\Closure $task): void
+    {
+        Lock::around("$this->folder/state.lock", $task);
+    }
+
+    /** The room that waiting runs, with those being written, and requests for removal take. */
+    private function bytes(): int
+    {
+        $bytes = self::BLOCK * count($this->names('deletions', '~\.json\z~'));
+        foreach ($this->names('pending', '~\A[^.]|\A\.new-~') as $name) {
+            $bytes += (int) @filesize("$this->folder/pending/$name");
         }
+
+        return $bytes;
+    }
+
+    /** @return list<string> the names in a folder of the state that match */
+    private function names(string $folder, string $pattern): array
+    {
+        $path = "$this->folder/$folder";
+        $names = is_dir($path) ? scandir($path) : [];
+        if ($names === false) {
+            throw new \RuntimeException('Cannot list the state');
+        }
+
+        return array_values(preg_grep($pattern, $names));
     }
 
     /** The file of a request for removal; both parts passed Fields. */
@@ -153,12 +231,8 @@ final class State
     private function oldest(string $folder, string $pattern, int $limit): array
     {
         $path = "$this->folder/$folder";
-        $names = is_dir($path) ? scandir($path) : [];
-        if ($names === false) {
-            throw new \RuntimeException('Cannot list the state');
-        }
         $ages = [];
-        foreach (preg_grep($pattern, $names) as $name) {
+        foreach ($this->names($folder, $pattern) as $name) {
             // false if a player removed the run in between
             $age = @filemtime("$path/$name");
             if ($age !== false) {
@@ -172,8 +246,8 @@ final class State
     }
 
     /** @param array<string, int|string> $content */
-    private function write(string $path, array $content): void
+    private static function json(array $content): string
     {
-        AtomicFile::write($path, json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), 0600, 0700);
+        return json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 }

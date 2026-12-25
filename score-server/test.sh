@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests the score server from outside: copies it into a temporary folder, starts it in PHP's own web
 # server on a free port of this computer, sends requests with curl and checks the status and the files.
-# Needs PHP with OpenSSL, curl, jq and openssl. The checks of each topic are in tests/.
+# Needs PHP with OpenSSL, curl, jq and openssl; the checks against Apache need docker too. The checks of
+# each topic are in tests/.
 set -euo pipefail
 cd "$(dirname "$0")"
 source_folder=$PWD
@@ -19,7 +20,10 @@ stop() {
     server=
   fi
 }
-trap 'stop; chmod -R u+w "$work"; rm -rf "$work"' EXIT
+trap 'stop; stop_apache; chmod -R u+w "$work"; rm -rf "$work"' EXIT
+
+# shellcheck source=tests/apache.sh
+. "$source_folder/tests/apache.sh"
 
 free_port() {
   php <<'PHP'
@@ -32,11 +36,14 @@ mkdir "$app"
 for folder in public src; do
   if [ -d "$folder" ]; then cp -r "$folder" "$app/"; else mkdir "$app/$folder"; fi
 done
-# at the end of each request: whether the script could still read this file outside its folder
+# Before each request: a test may name the address of its sender. At the end of it: whether the script
+# could still read this file outside its folder, and its time limit.
 cat >"$work/probe.php" <<PHP
 <?php
+\$_SERVER['REMOTE_ADDR'] = \$_SERVER['HTTP_X_TEST_ADDRESS'] ?? \$_SERVER['REMOTE_ADDR'];
 register_shutdown_function(static function () {
     file_put_contents('php://stderr', @is_readable('$work/probe.php') ? "outside open\n" : "outside closed\n");
+    file_put_contents('php://stderr', 'time limit ' . ini_get('max_execution_time') . "\n");
 });
 PHP
 # key pairs of the test alone: the checker's, the spare one and a stranger's
@@ -45,12 +52,25 @@ for name in checker spare stranger; do
 done
 openssl ec -in "$work/checker.key" -pubout -out "$app/scores-public.pem" 2>/dev/null
 openssl ec -in "$work/spare.key" -pubout -out "$app/scores-public-spare.pem" 2>/dev/null
+# limits that no test reaches unless it lowers one
+open_limits="'submissionsPerHour' => 100000, 'requestsPerHour' => 100000, 'submissionsPerDay' => 100000,
+  'waitingRuns' => 100000, 'stateBytes' => 1000000000, 'removalRequests' => 100000, 'senders' => 100000"
+limits() { # [<PHP array entries>]: writes config.php with these limits, all others out of reach
+  printf '<?php\n\nreturn [%s, %s];\n' "$open_limits" "${1:-}" >"$app/config.php"
+}
+limits
+
 port=$(free_port)
 url="http://127.0.0.1:$port"
-PHP_CLI_SERVER_WORKERS=4 php -d display_errors=0 -d post_max_size=8M -d "error_log=$work/errors.log" \
-  -d "auto_prepend_file=$work/probe.php" -S "127.0.0.1:$port" -t "$app/public" >"$work/log" 2>&1 &
-server=$!
-curl -s -o /dev/null --retry 20 --retry-connrefused --retry-delay 1 "$url/"
+
+start() { # [<command to run the server in>...]
+  PHP_CLI_SERVER_WORKERS=4 "$@" php -d display_errors=0 -d post_max_size=8M -d opcache.enable=0 \
+    -d "error_log=$work/errors.log" -d "auto_prepend_file=$work/probe.php" -S "127.0.0.1:$port" \
+    -t "$app/public" >>"$work/log" 2>&1 &
+  server=$!
+  curl -s -o /dev/null --retry 20 --retry-connrefused --retry-delay 1 "$url/"
+}
+start
 
 check() { # <name> <expected> <actual>
   if [ "$2" = "$3" ]; then
@@ -64,7 +84,7 @@ check() { # <name> <expected> <actual>
 post() { # <script> <curl arguments...>: prints the status
   local script=$1
   shift
-  curl -s -o /dev/null -w '%{http_code}' -H 'X-Micropolis-Score: 1' "$@" "$url/$script"
+  curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'X-Micropolis-Score: 1' "$@" "$url/$script"
 }
 
 # the number of files the server has written
@@ -109,13 +129,30 @@ submit() { # <body>: prints the status
 . "$source_folder/tests/remove.sh"
 # shellcheck source=tests/signing.sh
 . "$source_folder/tests/signing.sh"
+# against Apache in a container, meanwhile, as it takes a while and shares nothing with the other parts
+test_apache >"$work/apache.out" 2>&1 &
+apache=$!
+
 # shellcheck source=tests/signed.sh
 . "$source_folder/tests/signed.sh"
 # shellcheck source=tests/fetch.sh
 . "$source_folder/tests/fetch.sh"
 # shellcheck source=tests/store.sh
 . "$source_folder/tests/store.sh"
+# shellcheck source=tests/limits.sh
+. "$source_folder/tests/limits.sh"
+# shellcheck source=tests/room.sh
+. "$source_folder/tests/room.sh"
+# shellcheck source=tests/checker.sh
+. "$source_folder/tests/checker.sh"
+# shellcheck source=tests/cleaning.sh
+. "$source_folder/tests/cleaning.sh"
 # shellcheck source=tests/code.sh
 . "$source_folder/tests/code.sh"
+
+apache_status=0
+wait "$apache" || apache_status=$?
+cat "$work/apache.out"
+failures=$((failures + apache_status))
 
 [ "$failures" -eq 0 ] || { tail -n 20 "$work/log"; echo "$failures checks failed"; exit 1; }

@@ -43,6 +43,17 @@ final class AtomicFile
         }
     }
 
+    /** Deletes the temporary files of a folder that were written before a time. */
+    public static function removeLeftovers(string $folder, int $before): void
+    {
+        foreach (is_dir($folder) ? preg_grep('~\A\.new-[0-9a-f]{32}\z~', scandir($folder) ?: []) : [] as $name) {
+            $written = @filemtime("$folder/$name");
+            if ($written !== false && $written < $before) {
+                self::delete("$folder/$name");
+            }
+        }
+    }
+
     /** Deletes a file; one that is not there is no failure. */
     public static function delete(string $path): void
     {

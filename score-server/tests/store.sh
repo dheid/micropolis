@@ -138,5 +138,6 @@ store "$(changes '[]' '[]' "[$fetched]")" >/dev/null
 check 'finishes the fetched run' no "$(exists "$pending/$id.json")"
 check 'takes a run and a request that are gone already' 204 \
   "$(store "$(changes '[]' '[]' "[$fetched,$fetched]" "[$(removal "$wrong")]")")"
-check 'keeps only runs, requests and the last time in state/' 'deletions last-request pending request.lock' \
+check 'keeps only runs, requests, the last time and the counts in state/' \
+  'deletions last-request limits.json limits.lock pending request.lock state.lock' \
   "$(find "$state" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | xargs)"

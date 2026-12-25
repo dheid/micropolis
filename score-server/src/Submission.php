@@ -62,7 +62,7 @@ final class Submission
         return new self($fields);
     }
 
-    public function keepIn(State $state, int $now): void
+    public function keepIn(State $state, RateLimit $limit, int $now): void
     {
         $run = [];
         foreach (['id', 'key', 'game', 'board', 'value', 'name', 'platform', 'country', 'group'] as $name) {
@@ -74,6 +74,6 @@ final class Submission
         // the lists of a week or a quarter need the day; the time of day would say more than that
         $run['day'] = gmdate('Y-m-d', $now);
         $run['moves'] = $this->fields['moves'];
-        $state->keep($this->fields['id'], $run);
+        $state->keep($this->fields['id'], $run, $limit, $now);
     }
 }

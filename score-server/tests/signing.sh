@@ -12,7 +12,7 @@ signature() { # <key> <method> <script with query> <time> <body file>: prints th
 send() { # <method> <script with query> <time> <signature> <body file>: prints the status
   local data=()
   if [ -s "$5" ]; then data=(-H 'Content-Type: application/json' --data-binary "@$5"); fi
-  curl -s -o "$work/answer" -w '%{http_code}' -X "$1" -H "X-Scores-Time: $3" -H "X-Scores-Signature: $4" \
+  curl -s -m 10 -o "$work/answer" -w '%{http_code}' -X "$1" -H "X-Scores-Time: $3" -H "X-Scores-Signature: $4" \
     "${data[@]}" "$url/$2"
 }
 
@@ -22,5 +22,10 @@ signed() { # <method> <script with query> [<body file>]: a request of the checke
   send "$1" "$2" "$time" "$(signature "$work/checker.key" "$1" "$2" "$time" "${3:-/dev/null}")" "${3:-/dev/null}"
 }
 
-# everything the server has written
-snapshot() { find "$app/state" "$app/public/lists" -printf '%p %y %s %T@\n' 2>/dev/null | sort || true; }
+# everything the server has written, but the count of the refused requests (limits.*)
+snapshot() {
+  {
+    find "$app/state" "$app/public/lists" -type f ! -name 'limits.*' -printf '%p %s %T@\n' 2>/dev/null || true
+    find "$app/state" "$app/public/lists" ! -type f ! -name 'limits.*' -printf '%p %y\n' 2>/dev/null || true
+  } | sort
+}

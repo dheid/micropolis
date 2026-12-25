@@ -1,7 +1,8 @@
 name: Score server
 
 # Tests the PHP scripts that take published highscores (score-server/README.md). Not a required check, so a paths
-# filter is fine; it runs only when the server changes. PHP, jq and openssl are part of the runner image.
+# filter is fine; it runs only when the server changes. PHP, jq, openssl and docker are part of the runner image; the test
+# pulls one image, pinned by digest (score-server/tests/apache.sh), to check .htaccess against Apache.
 
 on:
   pull_request:

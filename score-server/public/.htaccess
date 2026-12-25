@@ -1,0 +1,37 @@
+# Refuses what no script needs to see, before PHP starts (README.md). The scripts check method,
+# header and size again, so nothing they promise depends on this file.
+
+RewriteEngine On
+
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$
+RewriteRule ^ - [R=405,L]
+
+# the five scripts and the lists, by their names; all else is not there
+RewriteRule !^((submit|delete|work|run|store)\.php$|lists/([a-z0-9-]+/)*[a-z0-9-]+\.json$) - [R=404,L]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteRule !^(submit|delete|store)\.php$ - [R=405,L]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteCond %{HTTP:X-Micropolis-Score} !=1
+RewriteRule ^(submit|delete)\.php$ - [F]
+
+RewriteCond %{REQUEST_METHOD} =POST
+RewriteCond %{HTTP:X-Scores-Signature} =""
+RewriteRule ^store\.php$ - [F]
+
+<Files "submit.php">
+    LimitRequestBody 1500000
+</Files>
+<Files "delete.php">
+    LimitRequestBody 2048
+</Files>
+<Files "store.php">
+    LimitRequestBody 6000000
+</Files>
+
+# the only *.json below this folder are the lists
+<FilesMatch "\.json$">
+    Header set Cache-Control "public, max-age=300"
+    Header set X-Content-Type-Options "nosniff"
+</FilesMatch>

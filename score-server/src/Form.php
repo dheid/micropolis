@@ -12,12 +12,8 @@ final class Form
 {
     private const TYPE = 'application/x-www-form-urlencoded';
 
-    /**
-     * @param int $maxBytes the largest body
-     * @param int $maxFields the most fields
-     * @return array<string, string> the values by name
-     */
-    public static function read(int $maxBytes, int $maxFields): array
+    /** Refuses what the headers alone tell is wrong, before anything of the body is read. */
+    public static function check(int $maxBytes): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             header('Allow: POST');
@@ -30,6 +26,15 @@ final class Form
         if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $maxBytes) {
             throw new Refusal(413);
         }
+    }
+
+    /**
+     * @param int $maxBytes the largest body
+     * @param int $maxFields the most fields
+     * @return array<string, string> the values by name
+     */
+    public static function read(int $maxBytes, int $maxFields): array
+    {
         $type = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
         if ($type !== self::TYPE || $_FILES !== []) {
             throw new Refusal(400);

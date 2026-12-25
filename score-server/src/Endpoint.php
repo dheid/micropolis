@@ -15,6 +15,8 @@ final class Endpoint
     {
         ini_set('display_errors', '0');
         header_remove('X-Powered-By');
+        // counts computing alone on Linux, not waiting: the locks give up on their own
+        set_time_limit(10);
         try {
             $json = $task();
             if ($json === null) {

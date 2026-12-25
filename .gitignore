@@ -16,6 +16,9 @@ crash-*
 # The snap built by snapcraft (snap/snapcraft.yaml) in the repository root
 /*.snap
 
+# the limits of an installed score server (score-server/config.example.php)
+/score-server/config.php
+
 # Gradle (docs/BUILD.md); anchored, because Java packages are named build too
 /build/
 /build-logic/build/

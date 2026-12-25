@@ -10,8 +10,13 @@ check 'turns no data into commands and asks no other server' '' \
     --include='*.php' . || true)"
 check 'includes no file named by a variable' '' \
   "$(grep -rnE '^[^/*]*\b(include|require)(_once)?\b[^;]*\$' --include='*.php' . || true)"
-check 'reads no address of a sender' '' \
-  "$(grep -rnE 'REMOTE_ADDR|FORWARDED|CLIENT_IP' --include='*.php' . || true)"
+check 'takes the address of a sender from the connection alone, in one place' './src/Sender.php' \
+  "$(grep -rlE 'REMOTE_ADDR' --include='*.php' . || true)"
+check 'believes no header about the address' '' \
+  "$(grep -rnE 'HTTP_X_FORWARDED|HTTP_FORWARDED|HTTP_X_REAL|CLIENT_IP|getallheaders' --include='*.php' . || true)"
+check 'gives each request 10 seconds of computing' 'time limit 10' "$(grep -o 'time limit .*' "$work/log" | sort -u)"
+check 'lets PHP read no body before the script' 'enable_post_data_reading = Off' \
+  "$(grep '^enable' public/.user.ini 2>&1 || true)"
 check 'narrows open_basedir before anything else' '' \
   "$(for script in public/*.php; do
     first=$(grep -vE '^(<\?php|//|declare\(|use |$)' "$script" | head -n 1)

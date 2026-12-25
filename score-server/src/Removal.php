@@ -27,12 +27,15 @@ final class Removal
     /**
      * Deletes the run at once if it still waits and the key fits. The request is kept in every case: the
      * checker may have fetched the run before the game sent it once more, and it checks the key itself.
+     *
+     * @param int $asked how many requests of this kind the sender made within the hour
      */
-    public function applyTo(State $state): void
+    public function applyTo(State $state, int $asked): void
     {
-        $state->keepRemoval($this->id, $this->secret);
         $key = $state->keyOfWaiting($this->id);
-        if ($key !== null && hash_equals($key, hash('sha256', $this->secret))) {
+        $holdsKey = $key !== null && hash_equals($key, hash('sha256', $this->secret));
+        $state->keepRemoval($this->id, $this->secret, $holdsKey, $asked);
+        if ($holdsKey) {
             $state->drop($this->id);
         }
     }

@@ -44,6 +44,27 @@ final class Lists
         }
     }
 
+    /** Removes the temporary files that killed requests left among the lists. */
+    public function removeLeftovers(int $before): void
+    {
+        $folder = realpath($this->folder);
+        if ($folder !== false) {
+            self::removeLeftoversBelow($folder, $before);
+        }
+    }
+
+    private static function removeLeftoversBelow(string $folder, int $before): void
+    {
+        AtomicFile::removeLeftovers($folder, $before);
+        foreach (array_diff(scandir($folder) ?: [], ['.', '..']) as $name) {
+            $path = "$folder/$name";
+            // only a folder that is found at just this place: no symbolic link is followed
+            if (@is_dir($path) && @realpath($path) === $path) {
+                self::removeLeftoversBelow($path, $before);
+            }
+        }
+    }
+
     public function store(string $path, string $text): void
     {
         AtomicFile::write("$this->folder/$path", $text, self::FILE_MODE, self::FOLDER_MODE);

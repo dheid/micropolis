@@ -5,16 +5,16 @@ checker fetches them ([#1593](https://github.com/dheid/micropolis/issues/1593)).
 what protects it is in [docs/HIGHSCORES.md](../docs/HIGHSCORES.md). It is PHP without libraries for ordinary web space
 and shares no file with the [report server](../report-server/README.md), so that a change of one cannot open the other.
 
-**It is not installed anywhere yet.** The limits against floods
-([#1602](https://github.com/dheid/micropolis/issues/1602)) and the installation
-([#1603](https://github.com/dheid/micropolis/issues/1603)) are still to come, and it must not be opened without them.
+**It is not installed anywhere yet.** The installation ([#1603](https://github.com/dheid/micropolis/issues/1603)) is
+still to come, and with it the [checks from outside](#to-check-after-the-installation).
 
 ## What it needs
 
 PHP 8.2 or newer with OpenSSL. Only the folder `public/` may be reachable from the web, over HTTPS; `src/`, `state/` and
 the [public keys](#keys) lie beside it. `post_max_size` must be at least `6M`, and PHP's `open_basedir`, if set, must
 include this folder, to which each script narrows it first. PHP writes `state/` and `public/lists/`. It needs no
-configuration.
+configuration; `config.php` beside `public/` may change the [limits](#limits). Apache reads `public/.htaccess`, which
+needs `mod_rewrite`, `mod_headers` and `AllowOverride All`, and PHP as CGI or FastCGI reads `public/.user.ini`.
 
 ## The requests of the game
 
@@ -54,9 +54,9 @@ may have fetched the run before; it checks the key against the published run.
 
 An answer has no content. `204` means taken, and `delete.php` answers it whether the id exists and the key fits or not,
 so nobody learns which ids there are. `400` is a wrong field or form, `403` a missing header, `405` another method than
-`POST`, `413` too large and `503` that the server cannot keep it now (the place in the code is in the error log of PHP,
-never anything of the request). The scripts store and log no address of a sender; the web server itself may log requests,
-as for every web page.
+`POST`, `413` too large, `429` too many requests of this sender and `503` that the server is closed or cannot keep it now
+(the place in the code is in the error log of PHP, never anything of the request). The scripts log no address of a
+sender and store it only as a [keyed hash](#limits); the web server itself may log requests, as for every web page.
 
 ## The requests of the checker
 
@@ -176,8 +176,50 @@ fetch has no file and so stays. Take these hashes before the files are deleted, 
 ### Answers to the checker
 
 `400` for a wrong query or change, `403` for a missing or wrong signature, time or repetition, and while there is no
-public key, `404` for no such run, `405` for the wrong method, `413` for a body that is too large (a `GET` has none) and
-`503` as above. Refusals have no content.
+public key, `404` for no such run, `405` for the wrong method, `413` for a body that is too large (a `GET` has none),
+`429` instead of `403` for a sender that [failed too often](#limits) and `503` as above. Refusals have no content.
+
+## Limits
+
+A flood gets quick refusals and fills no disk. `config.php`, copied from
+[config.example.php](config.example.php), may change each of these values; a wrong name or value refuses every request
+with `503`.
+
+|         Name         |     Default |                       Limit                       |     Beyond it      |
+|----------------------|------------:|---------------------------------------------------|--------------------|
+| `submissionsPerHour` |          20 | Submissions of one sender within an hour          | `429`              |
+| `requestsPerHour`    |          60 | Any other requests of one sender within an hour   | `429`              |
+| `submissionsPerDay`  |       1,000 | Runs kept within 24 hours                         | `503`              |
+| `waitingRuns`        |         500 | Runs that wait                                    | `503`              |
+| `stateBytes`         | 200,000,000 | Waiting runs and requests for removal in `state/` | `503` for runs     |
+| `removalRequests`    |       2,000 | Requests for removal that wait                    | `503`              |
+| `senders`            |      10,000 | Senders remembered within an hour                 | `503` for new ones |
+
+- A request is refused by the first reason of these: the switch, method, header, size, the limit of the day or the sender,
+  its fields, the room on the disk. The first five read nothing of the body. A request that only the limits refuse writes
+  nothing and waits for no lock.
+- A **sender** is the address of the connection, never one that a header names; with IPv6 the first 64 bits, and an IPv4
+  address that arrives as IPv6 counts as itself. `state/limits.json` holds only a hash with a random key; the next write
+  an hour later drops it, and a new key is made once nobody is remembered.
+- **The checker is never refused for what others do.** A request with a right signature passes whatever was counted. Only
+  requests without one count, for their sender. So that a stranger with a right time and a wrong signature cannot make
+  `store.php` read and hash 6 MB again and again, the body is not read for a sender that failed `requestsPerHour` times,
+  except for an address from which a signed request was accepted within the hour. The checker asks `work.php`, which
+  has no body, before it stores, so its address is such a one.
+- **Requests for removal**: the last quarter of `removalRequests` takes only the first three requests that a sender
+  makes within an hour, so that a few addresses cannot fill all of them. A request with the right key of a run that still
+  waits is always kept, and a repeated request is taken. Many addresses together can still fill the
+  room for a while; a refused player sends the request again later, and nothing already published changes.
+- A lock that is not free after two seconds gives `503`, so that requests cannot pile up. Each script may compute for 10
+  seconds; waiting does not count on Linux.
+- A disk that takes nothing gives `503` and never leaves a half file.
+- There is no scheduled task: each `work.php` removes runs that have waited 30 days and temporary files older than an
+  hour, which requests that were killed leave behind.
+
+### The switch
+
+Create the file `state/closed` (in the file manager of the web space) to close `submit.php` and `delete.php` at once
+with `503`; delete it to open them. The lists stay readable, and the checker keeps working.
 
 ## Keys
 
@@ -209,6 +251,8 @@ temporary name and renamed, so that it is there as a whole or not at all.
 | `pending/<id>.json`          | A run that waits: the fields without `protocol`, `value` as a number, `moves` as sent and `day`, the date of its arrival in UTC |
 | `deletions/<id>.<hash>.json` | A request for removal: `id` and `secret`; `<hash>` is the SHA-256 of the secret                                                 |
 | `last-request`               | The time of the last accepted request of the checker; `request.lock` guards it                                                  |
+| `limits.json`                | The [count](#limits) of the requests; `limits.lock` guards it, `state.lock` the runs and requests                               |
+| `closed`                     | Not made by the server: the [switch](#the-switch)                                                                               |
 
 A request has a file for each secret, so that somebody who only knows the id, which is public, cannot replace the request
 of the owner by one with a wrong key. A repeated request keeps the file it has.
@@ -223,4 +267,36 @@ The lists lie in `public/lists/`, which the web server reads (folders `0755`, fi
 
 The test copies the server into a temporary folder, makes its own keys there, starts the server in PHP's own web server on
 a free port of this computer and sends it requests with curl, right and hostile ones. Its parts are in `tests/`. It needs
-PHP with OpenSSL, curl, jq and openssl and reaches nothing else. `shellcheck -a test.sh` checks all of its parts.
+PHP with OpenSSL, curl, jq and openssl. `shellcheck -a test.sh` checks all of its parts.
+
+PHP's own web server reads no `.htaccess`, so the test also runs the server in Apache, in a container of an image that
+[tests/apache.sh](tests/apache.sh) pins by digest, bound to this computer alone. Without docker this part is skipped,
+and the test says so; in CI that is a failure. Nothing else is reached.
+
+### Load test
+
+```bash
+SCORE_LOAD=1 ./test.sh
+```
+
+After the other checks of Apache it sends the container 2,000 junk requests, 50 at a time (without the header, with junk
+behind it, and unsigned requests of a checker), and asks for a list again and again meanwhile. On a computer with 16
+processors (2026-12-25) the junk was answered within 0.15 s and each list within 5 ms. A first burst into a new container
+took 5 s, in which a list waited up to 4 s: Apache starts its processes one after the other, which a server in use has
+done. All junk came from one address, so it measures refusals, not a flood from many senders.
+
+## To check after the installation
+
+`.htaccess` behaves as the web space lets it, and a server in front may answer on its own. From another computer:
+
+- Each of these is refused and answers nothing of a file: `state/`, `state/limits.json`, `src/State.php`, `config.php`,
+  `scores-public.pem`, `.htaccess`, `.user.ini`, `PUT submit.php`, a `POST` without its header, and a body above the
+  limit of each script.
+- A list answers with `Cache-Control: public, max-age=300` and `X-Content-Type-Options: nosniff`. A file `x.php` and
+  one `x.php.json` put into `lists/` by hand are neither executed nor given out. Remove them afterwards.
+- **The address**: send 21 submissions from one connection, then one from another (a phone without the Wi-Fi). The 21st
+  gets `429` and the other one `204`. If the other one gets `429` too, a proxy in front hides the addresses, all players
+  share one limit, and the server must not be opened like this. A header such as `X-Forwarded-For` must not lift the limit.
+- PHP has `enable_post_data_reading` off (from `.user.ini`), so that it takes no body apart before the script runs.
+- The clock is right, and `state/closed` closes and opens the server.
+

@@ -8,8 +8,8 @@ that contradicts this document changes it first. **Nothing is online yet.** Of t
 runs and requests for removal and answers the requests of the checker
 ([score-server/README.md](../score-server/README.md)), which is not installed and has no public key yet. The game can already
 [send a run](#what-the-game-keeps-and-sends); the dialog that publishes a result
-([#191](https://github.com/dheid/micropolis/issues/191)), showing the lists, the courier and the jobs of the checker, the limits against floods and the switch
-`state/closed` are still to come. The local highscores need none of it and work offline.
+([#191](https://github.com/dheid/micropolis/issues/191)), showing the lists, and the courier and the jobs of the checker
+are still to come. The local highscores need none of it and work offline.
 
 ## Goals
 
@@ -47,6 +47,9 @@ The server is an application of its own in `score-server/` (maintainer decision 
   hashes, files of the checker always end in `.json` and stay below `lists/`, and no script is ever executed there.
 - Code that turns data into commands does not occur: no `eval`, `unserialize`, `exec`, `include` with a variable, upload
   field or request to another server. A test looks for them.
+- It refuses a flood cheaply and fills no disk: [limits](../score-server/README.md#limits) for each sender, for a day, for
+  what waits and for the size of the files, and a switch that closes publishing. Nothing that the checker signed is
+  refused by them.
 - `open_basedir` is narrowed to the folder of the server first. Other sites may share the web space and its system user,
   so this is one more wall and not the only one; that is why nothing worth stealing lies there.
 
@@ -325,23 +328,23 @@ All data belongs to a random id, not to an account. The game asks for no name, e
 free text that somebody would have to moderate. A stable public name can still tell results of one player apart from
 others, so all of it is treated as personal data.
 
-|           Data           |                         What for                         |             Who sees it              |               Deleted                |
-|--------------------------|----------------------------------------------------------|--------------------------------------|--------------------------------------|
-| `id`, random             | Finds the entry again                                    | Everybody                            | With the entry                       |
-| `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                       |
-| `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                       |
-| Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                       |
-| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                       |
-| `platform`               | List for desktop or Android                              | Everybody                            | With the entry                       |
-| `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                       |
-| Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                       |
-| `group`, optional        | SHA-256 of the code of a group of friends                | Whoever knows the code; the operator | With the entry                       |
-| `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                       |
-| `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days   |
-| `protocol`               | Form of the request                                      | Nobody, it is not kept               | At once                              |
-| State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                        |
-| `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                   |
-| Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next request |
+|           Data           |                         What for                         |             Who sees it              |              Deleted               |
+|--------------------------|----------------------------------------------------------|--------------------------------------|------------------------------------|
+| `id`, random             | Finds the entry again                                    | Everybody                            | With the entry                     |
+| `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                     |
+| `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                     |
+| Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                     |
+| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                     |
+| `platform`               | List for desktop or Android                              | Everybody                            | With the entry                     |
+| `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                     |
+| Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                     |
+| `group`, optional        | SHA-256 of the code of a group of friends                | Whoever knows the code; the operator | With the entry                     |
+| `key`                    | SHA-256 of the deletion key, proves who may delete       | The operator                         | With the entry                     |
+| `moves`                  | The moves of the run for the replay                      | The operator                         | After the verdict, at most 30 days |
+| `protocol`               | Form of the request                                      | Nobody, it is not kept               | At once                            |
+| State of the check       | "In the list" or "refused" with the reason               | Whoever knows the id                 | After 30 days                      |
+| `secret`, when deleting  | The deletion key itself                                  | The operator                         | After the deletion                 |
+| Address of the sender    | Limit against floods, only as a hash with a random key   | Nobody                               | After an hour, with the next write |
 
 The server and the lists write a **board** as a path, `<category>/<subject>/<mode>/<level>`: the names of
 `ScoreCategory`, `GameMode` and the level (`easy`, `medium`, `hard`) in small letters with `-` for `_`. The subject is
@@ -375,10 +378,10 @@ groups, because they would need the age of players, children included.
 | A hole in the scripts                            | Little code, strict patterns, no dangerous functions, a review before opening                                      | Submissions could be read or lost; other sites of the web space are at risk                                               |
 | A break-in through another site of the web space | No secret in the folder, lists are signed                                                                          | Waiting runs, deletion keys sent meanwhile and group hashes could be read; lists could vanish until they are stored again |
 | A changed or an old list                         | Signature, path and time inside the signed content                                                                 | A game that never saw a newer list cannot tell that one is old; it shows the date                                         |
-| Flood from one sender                            | 20 submissions an hour for each address, or for each /64 with IPv6                                                 | Players behind the same address share the limit                                                                           |
-| Flood from many senders                          | Refusal before PHP starts, 1,000 submissions a day, 500 waiting                                                    | **Publishing can be blocked for a while**; the lists stay readable                                                        |
+| Flood from one sender                            | 20 submissions and 60 other requests an hour for each address, or for each /64 with IPv6                           | Players behind the same address share the limit                                                                           |
+| Flood from many senders                          | Refusal before PHP starts where Apache can, 1,000 submissions a day, 500 waiting, 2,000 requests for removal       | **Publishing can be blocked for a while**, and with many addresses a removal too; the lists stay readable                 |
 | An attack on the line of the host                | None of our own                                                                                                    | Everything on the web space is away until the host reacts; the game shows the lists it read last                          |
-| A full disk                                      | 200 MB for everything that waits, then refusal                                                                     | As with a flood                                                                                                           |
+| A full disk                                      | 200 MB for everything that waits, then refusal; files appear as a whole or not at all                              | As with a flood                                                                                                           |
 | All files of the server deleted                  | The checker has all entries and stores the lists again                                                             | Runs that were waiting have to be sent again                                                                              |
 | The signing key stolen                           | Only the courier and the owner of the project can read it; the second key replaces it                              | Until an update of the game removes the first key, forged lists are possible for whoever also reaches the web space       |
 | The checker or its project lost                  | Old versions of the entries are kept for up to 14 days, a copy lies with the maintainer, the second key is offline | Entries since the last copy                                                                                               |
@@ -430,7 +433,7 @@ single improvement, costs a second contract and can follow at any time: only the
 
 ## Switching off
 
-- `state/closed` on the web space refuses submissions at once; the lists stay.
+- The file `state/closed` on the web space refuses submissions and requests for removal at once; the lists stay.
 - Pausing the timer stops the checker; runs wait for up to 30 days.
 - Switching off the subdomain ends everything online. The game shows the lists it read last, then its local list.
 - To end it for good: switch off the subdomain, delete the folder, delete the project at Google and the copies of the
