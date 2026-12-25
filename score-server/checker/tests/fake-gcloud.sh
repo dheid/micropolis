@@ -127,6 +127,12 @@ case $command in
     tr ',' '\n' <"$state/job-$last" | sed -n "s/^${label%)}=//p"
     ;;
   'run jobs deploy '*)
+    # a mount of a secret outlives its volume, and gcloud then refuses to mount the secret there again
+    if [ -f "$state/job-$last" ] && [ -n "${flag[clear-volumes]:-}" ] && [ -n "${flag[set-secrets]:-}" ] &&
+      [ -z "${flag[clear-volume-mounts]:-}" ]; then
+      echo 'ERROR: Cannot update mount [/secrets] because its mounted volume is of a different source type.' >&2
+      exit 1
+    fi
     echo "${flag[labels]}" >"$state/job-$last"
     ;;
   'run jobs '*-iam-policy*) iam "job-${words[3]}" ;;
