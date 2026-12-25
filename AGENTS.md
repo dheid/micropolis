@@ -882,7 +882,7 @@ Rules for edits:
 
 The learnings are in [docs/LEARNINGS.md](docs/LEARNINGS.md), sorted by topic, so that a session loads only what its
 task needs (section 11). Read the section of your topic before you start: Compose and its tests, coverage gates, PMD,
-SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, tools for agents. The ones
+SpotBugs and architecture tests, performance, build, CI and packaging, simulation and data, the score server, tools for agents. The ones
 every session needs:
 
 - `.claude/scripts/quick-check.sh <module> [--arch] [--tests <pattern>]` fixes the mechanical findings, prints all others of the compiler, PMD and SpotBugs in one call and
