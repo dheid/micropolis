@@ -502,7 +502,7 @@ removed entry at once.
 
 `checker/setup-cloud.sh <project>` creates in `europe-west1` what
 [docs/HIGHSCORES.md](../docs/HIGHSCORES.md#the-checker-two-jobs-in-the-cloud-without-an-address) describes: the buckets
-`<project>-runs`, `-verdicts` and `-entries`, the service accounts `courier`, `replay` and `timer`, the secret
+`<project>-runs`, `-verdicts` and `-entries`, the service accounts `courier`, `replay` and `scheduler`, the secret
 `micropolis-score-key`, a network without a way to the internet, the image, the jobs `courier` and `replay`, the timer
 `micropolis-checker` and a budget. It can be run again at any time: it creates and repairs only what is missing or
 differs, asks before the first change (`--yes` does not ask) and changes nothing when all is in place. It does not notice

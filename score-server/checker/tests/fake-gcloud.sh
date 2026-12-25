@@ -84,7 +84,14 @@ case $command in
     iam "bucket-${words[3]#gs://}"
     ;;
   'iam service-accounts describe '*) have "account-${last%%@*}" ;;
-  'iam service-accounts create '*) : >"$state/account-$last" ;;
+  'iam service-accounts create '*)
+    # the rule of Google for the id of an account
+    [[ $last =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]] || {
+      echo "INVALID_ARGUMENT: The account ID \"$last\" does not have a length between 6 and 30." >&2
+      exit 1
+    }
+    : >"$state/account-$last"
+    ;;
   'secrets describe '*) have "secret-$last" ;;
   'secrets create '*) : >"$state/secret-$last" ;;
   'secrets versions describe '*)

@@ -93,8 +93,8 @@ check 'the replay writes verdicts' storage.objectUser "$(roles "bucket-$project-
 check 'the replay has nothing on the entries' '' "$(roles "bucket-$project-entries" replay)"
 check 'the replay has no secret' '' "$(roles secret-micropolis-score-key replay)"
 check 'the replay starts no job' '' "$(roles job-replay replay)$(roles job-courier replay)"
-check 'the timer starts the courier' run.invoker "$(roles job-courier timer)"
-check 'and nothing else' '' "$(roles job-replay timer)$(roles "bucket-$project-runs" timer)"
+check 'the timer starts the courier' run.invoker "$(roles job-courier scheduler)"
+check 'and nothing else' '' "$(roles job-replay scheduler)$(roles "bucket-$project-runs" scheduler)"
 check 'no account gets a role on the project' 0 "$(count_calls 'projects add-iam-policy-binding')"
 check 'the default account loses its role' '[{"role":"roles/editor","members":["user:owner@example.org"]}]' \
   "$(jq -c .bindings "$FAKE_STATE/iam-project")"

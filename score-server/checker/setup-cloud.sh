@@ -72,7 +72,7 @@ This creates in the project $project, region $REGION, whatever of it is missing:
   - the buckets $project-runs, -verdicts and -entries, without public access; runs and verdicts are
     deleted after 30 days, except games/
   - versions of the entries: replaced ones are kept for 7 days, deleted ones can be brought back for 7 more
-  - the service accounts courier, replay and timer, with rights on single resources only
+  - the service accounts courier, replay and scheduler, with rights on single resources only
   - takes away every role on the project of these accounts and of the default account of Compute Engine
   - the secret $SECRET (without a key: you add it yourself)
   - the network $NETWORK without a way to the internet
@@ -132,14 +132,14 @@ for bucket in "$runs" "$verdicts" "$entries"; do
 done
 
 email() { echo "$1@$project.iam.gserviceaccount.com"; } # <account>
-for account in courier replay timer; do
+for account in courier replay scheduler; do
   exists iam service-accounts describe "$(email "$account")" ||
     change iam service-accounts create "$account" "--display-name=Micropolis score $account"
 done
 
 # no account of the checker, and not the default account, has a role on the whole project
 gc projects get-iam-policy "$project" --format=json >"$tmp/policy"
-for member in "$(email courier)" "$(email replay)" "$(email timer)" "$number-compute@developer.gserviceaccount.com"; do
+for member in "$(email courier)" "$(email replay)" "$(email scheduler)" "$number-compute@developer.gserviceaccount.com"; do
   for role in $(jq -r --arg member "serviceAccount:$member" \
     '.bindings[]? | select(.members | index($member)) | .role' "$tmp/policy"); do
     change projects remove-iam-policy-binding "$project" "--member=serviceAccount:$member" "--role=$role"
@@ -186,14 +186,14 @@ grant storage buckets -- "gs://$runs" replay storage.objectViewer
 grant storage buckets -- "gs://$verdicts" replay storage.objectUser
 grant storage buckets -- "gs://$entries" replay
 for bucket in "$runs" "$verdicts" "$entries"; do
-  grant storage buckets -- "gs://$bucket" timer
+  grant storage buckets -- "gs://$bucket" scheduler
 done
 
 exists secrets describe "$SECRET" ||
   change secrets create "$SECRET" --replication-policy=user-managed "--locations=$REGION"
 grant secrets -- "$SECRET" courier secretmanager.secretAccessor
 grant secrets -- "$SECRET" replay
-grant secrets -- "$SECRET" timer
+grant secrets -- "$SECRET" scheduler
 
 # the network of the replay: Private Google Access reaches the buckets, and without a NAT nothing else
 # of the internet is reachable
@@ -263,7 +263,7 @@ deploy replay '' "${common[@]}" "--service-account=$(email replay)" --memory=1Gi
   "--network=$NETWORK" "--subnet=$NETWORK" --vpc-egress=all-traffic
 grant run jobs -- replay courier run.invoker run.viewer
 grant run jobs -- replay replay
-grant run jobs -- replay timer
+grant run jobs -- replay scheduler
 
 key=
 [ -n "$key_version" ] || key_version=$(label courier key)
@@ -277,12 +277,12 @@ if exists secrets versions describe "$key_version" "--secret=$SECRET"; then
     "--set-secrets=$KEY_FILE=$SECRET:$key_version"
   # it asks whether another execution of itself runs
   grant run jobs -- courier courier run.viewer
-  grant run jobs -- courier timer run.invoker
+  grant run jobs -- courier scheduler run.invoker
   grant run jobs -- courier replay
 
   timer=("--location=$REGION" "--schedule=$SCHEDULE" --time-zone=Etc/UTC
     "--uri=https://run.googleapis.com/v2/projects/$project/locations/$REGION/jobs/courier:run"
-    --http-method=POST "--oauth-service-account-email=$(email timer)" --max-retry-attempts=0)
+    --http-method=POST "--oauth-service-account-email=$(email scheduler)" --max-retry-attempts=0)
   sum=setup-$(printf '%s\n' "${timer[@]}" | sha256sum | cut -c 1-40)
   if described=$(gc scheduler jobs describe "$TIMER" "--location=$REGION" '--format=value(description)' \
     2>/dev/null); then
