@@ -23,7 +23,9 @@ class WeeklyReplayTest {
   void theNotedMovesGiveTheSameCity() throws ReplayException {
     List<City> played = new ArrayList<>();
     new WeeklyCities(() -> new City(new Random(5)), (city, name) -> played.add(city), () -> 8L)
-        .play(WeeklyMap.onDay(LocalDate.of(2026, 12, 25)));
+        .map(WeeklyMap.onDay(LocalDate.of(2026, 12, 25)))
+        .play()
+        .accept(0);
     City city = played.getFirst();
     MoveRecorder recorder = new MoveRecorder();
     recorder.follow(

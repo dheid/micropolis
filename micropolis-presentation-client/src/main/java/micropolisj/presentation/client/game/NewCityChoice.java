@@ -45,6 +45,11 @@ public final class NewCityChoice {
   /** Plays a new city under {@code name}, which the player may change when saving it. */
   public void play(City city, String name) {
     settings.rememberDifficulty(city.getSettings().getOptions().gameLevel());
+    playWeekly(city, name);
+  }
+
+  /** Plays the city of the map of the week, whose difficulty is not the player's choice. */
+  public void playWeekly(City city, String name) {
     files.started(city, CityOrigin.ofName(name));
     declineTutorial();
     close.run();

@@ -7,6 +7,7 @@ import java.util.Locale;
 import micropolisj.gameplay.scenario.Scenario;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
+import micropolisj.presentation.client.score.weekly.WeeklyTexts;
 import micropolisj.presentation.client.text.GuiStrings;
 
 /** The names of the choices and of their options. */
@@ -59,7 +60,8 @@ public final class HighscoreLabels {
     // a scenario of a later version keeps the key it has in the file
     return switch (board.category()) {
       case SCENARIO -> text(key, scenarioName(board.subject()));
-      case WEEKLY -> text(key, board.subject());
+      case WEEKLY ->
+          text(key, new WeeklyTexts(GuiStrings.STRINGS, Locale.getDefault()).week(board.subject()));
       default -> text(key);
     };
   }

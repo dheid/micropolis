@@ -27,8 +27,8 @@ import micropolisj.presentation.client.newcity.DiskCityFileTimes;
 import micropolisj.presentation.client.newcity.GeneratedMaps;
 import micropolisj.presentation.client.newcity.NewCityActions;
 import micropolisj.presentation.client.newcity.NewCityChooser;
-import micropolisj.presentation.client.newcity.RecentCity;
 import micropolisj.presentation.client.persistence.CityFiles;
+import micropolisj.presentation.client.score.weekly.WeeklyOffers;
 import micropolisj.presentation.client.setting.SettingsActions;
 import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.client.text.GuiStrings;
@@ -56,6 +56,7 @@ final class NewCityDialog {
   private final BooleanSupplier batterySaving;
   private final TutorialCities tutorials;
   private final Runnable mapMade;
+  private final WeeklyOffers weeklyOffers;
 
   /**
    * Shows the dialog, with a cancel button if {@code showCancelOption}; completes once it is
@@ -113,10 +114,6 @@ final class NewCityDialog {
             showCancelOption,
             close);
     chooser.announceMaps(mapMade);
-    List<RecentCity> recent =
-        showCancelOption
-            ? List.of()
-            : recentCities(settings.getRecentCities(), new DiskCityFileTimes());
     return new NewCityParts(
         chooser,
         showCancelOption,
@@ -124,9 +121,12 @@ final class NewCityDialog {
             choice::load, choice::loadSample, choice::startScenario, settingsDialog, close),
         NewCityLessons.listed(
             tutorials, settings.getLessons(), lesson -> lesson.mapIn(cities), choice),
-        recent,
+        showCancelOption
+            ? List.of()
+            : recentCities(settings.getRecentCities(), new DiskCityFileTimes()),
         choice::continueCity,
         address -> new DesktopBrowser().open(URI.create(address)),
+        weeklyOffers.openNow(cities, choice::playWeekly, new SecureRandom()::nextLong),
         () -> settings.getOptions().difficulty());
   }
 }

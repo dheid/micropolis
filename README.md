@@ -206,6 +206,10 @@ your best city before, and the next mark; its button opens the list at this boar
 the messages, the only sign while notices are switched off or for a result that is no record. A lost scenario is not
 entered; the window that asks for the next city says what you reached.
 
+**Map of the Week** in the start window shows the same new map to everybody for one week, with a fixed difficulty and in
+the modern mode; your points after ten years enter the list of that week, and the window shows your best result on it
+without aids. It needs no network, because the map follows from the date.
+
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.

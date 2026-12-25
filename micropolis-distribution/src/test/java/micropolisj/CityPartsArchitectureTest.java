@@ -68,6 +68,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.client.score.weekly.WeeklyMap",
           // founds the city of the map of the week
           "micropolisj.presentation.client.score.weekly.WeeklyCities",
+          // hands the founding of the map of the week from the window to WeeklyCities
+          "micropolisj.presentation.client.score.weekly.WeeklyOffers",
           "micropolisj.presentation.painter.ComposeCityPainter",
           "micropolisj.presentation.painter.ComposeFilm",
           "micropolisj.presentation.painter.ComposeFilmStudio",

@@ -87,6 +87,16 @@ class NewCityChoiceTest {
   }
 
   @Test
+  void playingTheMapOfTheWeekKeepsTheDifficultyForNextTime() {
+    settings.rememberDifficulty(0);
+    city.getSettings().setGameLevel(2);
+
+    choice.playWeekly(city, "Lakeview");
+
+    assertThat(settings.getOptions().difficulty()).isZero();
+  }
+
+  @Test
   void openingASampleCityClosesTheDialog() {
     prompts.setSampleToOpen(Optional.of(SampleCity.RADIAL));
 

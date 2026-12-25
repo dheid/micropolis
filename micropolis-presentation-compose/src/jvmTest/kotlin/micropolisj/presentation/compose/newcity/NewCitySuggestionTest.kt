@@ -59,6 +59,7 @@ class NewCitySuggestionTest {
         emptyList(),
         { done },
         { false },
+        weeklyOffer(),
       ) {
         0
       }

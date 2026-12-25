@@ -30,7 +30,15 @@ internal enum class OpenIcon(vararg lines: FloatArray) {
   ),
 
   /** A flag on its pole: the scenarios. */
-  FLAG(floatArrayOf(5f, 21f, 5f, 4f, 16f, 4f, 14f, 8f, 16f, 12f, 5f, 12f));
+  FLAG(floatArrayOf(5f, 21f, 5f, 4f, 16f, 4f, 14f, 8f, 16f, 12f, 5f, 12f)),
+
+  /** A sheet of a calendar: the map of the week. */
+  CALENDAR(
+    floatArrayOf(4f, 6f, 20f, 6f, 20f, 20f, 4f, 20f, 4f, 6f),
+    floatArrayOf(4f, 11f, 20f, 11f),
+    floatArrayOf(8f, 3f, 8f, 8f),
+    floatArrayOf(16f, 3f, 16f, 8f),
+  );
 
   val lines: List<FloatArray> = lines.toList()
 }

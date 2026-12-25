@@ -22,6 +22,7 @@ import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
+import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.rules.showRulesDialog
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -64,6 +65,7 @@ class GameDialogFitsTest {
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },
+        weeklyOffer(),
       ) {
         0
       }

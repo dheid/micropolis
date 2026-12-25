@@ -28,6 +28,7 @@ import micropolisj.presentation.client.newcity.NewCityChooser
 import micropolisj.presentation.client.newcity.RecentCity
 import micropolisj.presentation.client.newcity.RecentCityPreview
 import micropolisj.presentation.client.newcity.SavedTimeText
+import micropolisj.presentation.client.score.weekly.WeeklyOffer
 import micropolisj.presentation.client.text.GameFormats
 import micropolisj.presentation.client.text.GuiStrings
 import micropolisj.presentation.client.text.LocalizedNumbers
@@ -80,6 +81,7 @@ public class NewCityParts(
   public val recent: List<RecentCity>,
   public val resume: Function<String, CompletionStage<Boolean>>,
   public val openManual: Predicate<String>,
+  public val weekly: WeeklyOffer,
   public val difficulty: IntSupplier,
 )
 
@@ -144,10 +146,12 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
 
   fun refresh() {
     shown = chooser.getShownMap()
+    level = chooser.getLevel()
     canGoPrevious = chooser.hasPrevious()
     mapNumber = chooser.getMapNumber()
   }
 
+  val week = remember { ShownWeek(chooser, parts.weekly, scope, ::refresh) }
   val view =
     NewCityView(
       level,
@@ -163,6 +167,9 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
       selectedLesson,
       mapName,
       note(),
+      week.asked,
+      week.sentence,
+      week.best,
     )
   val handlers =
     NewCityHandlers(
@@ -186,7 +193,7 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
         }
       },
       onSelectLevel = {
-        chooser.selectLevel(it)
+        chooser.setChosenLevel(it)
         level = chooser.getLevel()
       },
       onFound = chooser::found,
@@ -204,14 +211,25 @@ internal fun NewCityScreen(parts: NewCityParts, note: () -> String = { "" }) {
       onScenarios = parts.actions.onScenarios()::run,
       onSettings = {
         parts.actions.onSettings().get().thenRun {
-          chooser.selectLevel(parts.difficulty.asInt)
+          chooser.setChosenLevel(parts.difficulty.asInt)
           level = chooser.getLevel()
         }
       },
       onOpenManual = { parts.openManual.test(manualAddress()) },
       onCancel = parts.actions.onLeave()::run,
       onDismiss = chooser::dismiss,
-      onSelectRecent = { selectedRecent = it },
+      onSelectRecent = {
+        week.leave()
+        selectedRecent = it
+      },
+      onToggleWeekly = {
+        if (week.asked) {
+          week.leave()
+        } else {
+          selectedRecent = NEW_MAP_ENTRY
+          week.show()
+        }
+      },
       onStartTutorial = { lessons[selectedLesson].start.run() },
       onSelectLesson = { selectedLesson = it },
     )
@@ -272,6 +290,11 @@ private fun newCityTexts(): NewCityTexts {
     tutorialNote = guiText("welcome.tutorial_note"),
     lessonFinished = guiText("welcome.lesson_finished"),
     startTutorial = guiText("welcome.start_tutorial"),
+    weekly = guiText("welcome.weekly"),
+    weeklyHint = guiText("welcome.weekly_hint"),
+    weeklyBack = guiText("welcome.weekly_back"),
+    weeklyBackHint = guiText("welcome.weekly_back_hint"),
+    weeklyFixed = guiText("welcome.weekly_fixed"),
     mapNumber = { number ->
       formatGuiText(Locale.getDefault(), "welcome.map_number", arrayOf(number))
     },

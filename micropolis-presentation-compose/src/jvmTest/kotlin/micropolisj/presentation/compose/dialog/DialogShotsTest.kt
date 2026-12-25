@@ -33,6 +33,7 @@ import micropolisj.presentation.compose.newcity.NewCityLesson
 import micropolisj.presentation.compose.newcity.NewCityParts
 import micropolisj.presentation.compose.newcity.NewCityTutorial
 import micropolisj.presentation.compose.newcity.showNewCityDialog
+import micropolisj.presentation.compose.newcity.weeklyOffer
 import micropolisj.presentation.compose.prompt.askPrompt
 import micropolisj.presentation.compose.settings.showSettingsDialog
 import org.assertj.core.api.Assertions.assertThat
@@ -187,6 +188,7 @@ class DialogShotsTest {
         listOf(RecentCity("My City.cty", "My City", Instant.EPOCH)),
         { done },
         { false },
+        weeklyOffer(),
       ) {
         0
       }

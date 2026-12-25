@@ -76,6 +76,8 @@ class TextStyleTest {
           "highscore.share",
           "highscore.this_city",
           "highscore.row_this_city",
+          // the own best below the map of the week in the "new city" window
+          "welcome.weekly_best",
           // the lines of the card of a scenario below its goal, and the parts of the time left
           "scenarios.card.needed.FEWER_THAN",
           "scenarios.card.needed.MORE_THAN",
