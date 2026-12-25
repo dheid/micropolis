@@ -47,6 +47,8 @@ class MenuOrderTest {
             text("menu.game.restore_autosave"),
             text("menu.game.time_travel"),
             SEPARATOR,
+            text("menu.game.highscores"),
+            SEPARATOR,
             text("menu.game.settings"),
             SEPARATOR,
             text("menu.game.quit"));

@@ -21,6 +21,11 @@ final class RecordingMenuWindows extends RecordingHelpWindows implements MenuWin
   }
 
   @Override
+  public void highscores() {
+    getOpened().add("highscores");
+  }
+
+  @Override
   public void settings() {
     getOpened().add("settings");
   }

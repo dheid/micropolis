@@ -74,6 +74,8 @@ class TextStyleTest {
           "highscore.next",
           "highscore.best",
           "highscore.share",
+          "highscore.this_city",
+          "highscore.row_this_city",
           // the lines of the card of a scenario below its goal, and the parts of the time left
           "scenarios.card.needed.FEWER_THAN",
           "scenarios.card.needed.MORE_THAN",

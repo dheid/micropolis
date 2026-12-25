@@ -116,6 +116,8 @@ public final class MainMenu {
                 restores.timeTravel()::choose,
                 state.isTimeTravelAvailable()),
             new MenuSeparator(),
+            commands.plain("menu.game.highscores", actions.get("menu.game.highscores")),
+            new MenuSeparator(),
             commands.plain("menu.game.settings", actions.get("menu.game.settings")),
             new MenuSeparator(),
             commands.plain("menu.game.quit", actions.get("menu.game.quit"))));

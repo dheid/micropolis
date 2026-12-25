@@ -1,0 +1,58 @@
+package micropolisj.presentation.window;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.ArrayDeque;
+import java.util.Queue;
+import java.util.Random;
+import micropolisj.foundation.setting.InterfaceTheme;
+import micropolisj.gameplay.City;
+import micropolisj.presentation.client.score.keeping.KeptScores;
+import micropolisj.presentation.client.score.listing.HighscoreModel;
+import micropolisj.presentation.compose.dialog.DialogHost;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class HighscoreWindowTest {
+
+  @TempDir private Path folder;
+
+  private final Queue<Runnable> writer = new ArrayDeque<>();
+
+  private HighscoreModel modelWithUnreadList() {
+    KeptScores scores = new KeptScores(folder, Clock.systemUTC(), writer::add);
+    City city = new City(new Random(1));
+    return HighscoreWindow.modelOf(city.getRun(), city.getEvaluation(), scores, Runnable::run);
+  }
+
+  private void read() {
+    while (!writer.isEmpty()) {
+      writer.remove().run();
+    }
+  }
+
+  @Test
+  void opensWithoutWaitingForTheList() {
+    assertThat(modelWithUnreadList().view().reading()).isTrue();
+  }
+
+  @Test
+  void showsTheListOnceItIsRead() {
+    HighscoreModel model = modelWithUnreadList();
+
+    read();
+
+    assertThat(model.view().reading()).isFalse();
+  }
+
+  @Test
+  void opensItsDialog() {
+    DialogHost dialogs = new DialogHost();
+
+    HighscoreWindow.show(dialogs, InterfaceTheme.LIGHT, 1f, modelWithUnreadList());
+
+    assertThat(dialogs.dialogs()).hasSize(1);
+  }
+}

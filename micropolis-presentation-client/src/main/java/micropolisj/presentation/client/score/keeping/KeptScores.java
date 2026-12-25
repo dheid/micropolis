@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.ScoreFile;
 import org.slf4j.Logger;
@@ -44,6 +45,19 @@ public final class KeptScores {
   /** The results of the player; waits for the file if it is not read yet. */
   public LocalScores list() {
     return read.join();
+  }
+
+  /**
+   * Hands the list to the task once the file is read, without waiting for it.
+   *
+   * @param ui the thread of the user interface, which runs the task
+   */
+  public void whenRead(Consumer<LocalScores> task, Executor ui) {
+    read.thenAcceptAsync(task, ui)
+        .exceptionally(e -> {
+          LOG.warn("Cannot show the highscores", e);
+          return null;
+        });
   }
 
   /** Writes the list as it is now, later. */

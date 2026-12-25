@@ -1007,6 +1007,20 @@ public final class MainWindow implements CityListener, EarthquakeListener {
       }
 
       @Override
+      public void highscores() {
+        simulation.pausedUntil(() ->
+            HighscoreWindow.show(
+                application.getDialogs(),
+                preferences.currentTheme(),
+                interfaceZoom,
+                HighscoreWindow.modelOf(
+                    getPlayed().getRun(),
+                    getPlayed().getEvaluation(),
+                    scores,
+                    EventQueue::invokeLater)));
+      }
+
+      @Override
       public void manual() {
         simulation.pausedUntil(
             () -> openManual(new DesktopBrowser()::open, prompts, Locale.getDefault()));

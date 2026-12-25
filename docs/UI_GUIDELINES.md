@@ -383,6 +383,7 @@ Never give one of these keys another meaning. Shortcuts are defined in the resou
 | Zone and overlay maps      | Alt+1…5, Alt+Shift+1…0, V, I, P, D |
 | Music                      | Ctrl+Shift+F9                      |
 | Music in the classic mode  | Ctrl+Shift+F8                      |
+| Highscores                 | Ctrl+Shift+0 (no letter left)      |
 | Every other item           | Ctrl+Shift+letter, see the menus   |
 | Lessons after the first    | Ctrl+Shift+7…9 (no letter left)    |
 | Undo, redo                 | Ctrl+Z, Ctrl+Y                     |

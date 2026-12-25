@@ -195,6 +195,10 @@ into a file of their own next to the city (`town.cty.history` for `town.cty`), w
 this version cannot read is kept as `town.cty.history.unreadable`. Time travel
 can be switched off in the settings, under Comfort and Access.
 
+**Game → Highscores…** (Ctrl+Shift+0) shows your best results by category, game mode, difficulty and whether aids were
+used, and marks those of the city you are playing. The list is kept on your computer and works offline. A city saved by
+an earlier version of the game has no run and enters no list; the window says so when you play one.
+
 **Sample Cities…** in the Game menu and in the start window opens one of 24 cities, 23 of the original and Berlin, such as
 Kowloon or Happy Isle, with a preview of its map. Saving such a city asks for a new name, so the shipped one stays as
 it is.

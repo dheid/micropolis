@@ -62,6 +62,7 @@ final class MenuActions {
         "menu.view.smooth_scaling", () -> preferences.setSmoothScaling(!state.isSmoothScaling()));
     actions.put("menu.game.new", windows::newCity);
     actions.put("menu.game.quit", windows::exit);
+    actions.put("menu.game.highscores", windows::highscores);
     actions.put("menu.game.settings", windows::settings);
     actions.put("menu.help.manual", windows::manual);
     actions.put("menu.help.updates", windows::checkForUpdates);

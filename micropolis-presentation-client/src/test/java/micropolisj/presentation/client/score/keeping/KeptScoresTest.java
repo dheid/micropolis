@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
@@ -90,6 +91,18 @@ class KeptScoresTest {
     KeptScores scores = new KeptScores(blocked, Clock.systemUTC(), Runnable::run);
 
     assertThatCode(scores::save).doesNotThrowAnyException();
+  }
+
+  @Test
+  void handsOverTheListOnceItIsReadWithoutWaiting() throws IOException {
+    write(entry(1));
+    KeptScores scores = new KeptScores(folder, Clock.systemUTC(), writer::add);
+    List<ScoreEntry> shown = new ArrayList<>();
+    scores.whenRead(list -> shown.addAll(list.entries(BOARD)), Runnable::run);
+
+    runWrites();
+
+    assertThat(shown).containsExactly(entry(1));
   }
 
   @Test
