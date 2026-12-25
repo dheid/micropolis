@@ -49,4 +49,7 @@ module micropolis.presentation.playtest {
       tools.jackson.databind;
   opens micropolisj.presentation.playtest.sweep to
       tools.jackson.databind;
+  opens micropolisj.presentation.playtest.verify to
+      info.picocli,
+      tools.jackson.databind;
 }

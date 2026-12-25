@@ -284,6 +284,8 @@ micropolisj
     │   ├── forecast      what an action changes: the city with and without it, a number of steps later
     │   ├── check         checks that watch the city, and their findings
     │   ├── report        the report folder and its replay
+    │   ├── verify        `VerifyRuns`, the check of submitted runs (docs/HIGHSCORES.md), which shares only the
+    │   │                 protocol's JSON mapper with the session
     │   ├── picture       what the painter is asked to draw (`CityPainter`, `FilmStudio`), the only exported playtest package
     │   └── protocol      the JSON mapper and `CommandException`
     └── painter           micropolis-presentation-painter: draws the pictures and films of the playtest (`CityPainter`, `FilmStudio`)

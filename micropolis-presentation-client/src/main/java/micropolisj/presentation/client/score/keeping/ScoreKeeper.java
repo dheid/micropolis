@@ -20,7 +20,6 @@ import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.run.RunYear;
 import micropolisj.gameplay.scenario.Scenario;
-import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.RunOrigin;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreCategory;
@@ -53,7 +52,7 @@ public final class ScoreKeeper implements CityListener {
           MicropolisMessage.POP_50K_REACHED, ScoreCategory.RACE_TO_50_000,
           MicropolisMessage.POP_100K_REACHED, ScoreCategory.RACE_TO_100_000);
 
-  private final KeptScores scores;
+  private final ScoreList scores;
 
   /** Dates the results. */
   private final Clock clock;
@@ -177,10 +176,9 @@ public final class ScoreKeeper implements CityListener {
             years.stream().map(year -> Ints.saturatedCast(year.points())).toList(),
             new RunOrigin(run.start(), run.seed()),
             watched == null ? null : watched.facts().apply(run));
-    LocalScores list = scores.list();
-    List<ScoreEntry> before = list.entries(board);
-    list.add(entry);
-    int place = list.entries(board).indexOf(entry);
+    List<ScoreEntry> before = scores.entries(board);
+    scores.add(entry);
+    int place = scores.entries(board).indexOf(entry);
     if (place < 0 || before.contains(entry)) {
       return;
     }

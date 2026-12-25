@@ -120,9 +120,10 @@ belongs to no week, or whose difficulty or mode is not the one of its week, ente
 
 ## What the replay proves
 
-It proves that these moves reach this result with this version of the game. It does **not** prove who played, or that no
-program chose the moves. That cannot be excluded without spying on players, so the rules and the page about privacy say
-it openly. Results with aids and results of different modes or levels have boards of their own or stay local.
+It proves that these moves reach this result with this simulation number (`SimulationVersion`), which most releases of
+the game keep. It does **not** prove who played, or that no program chose the moves. That cannot be excluded without
+spying on players, so the rules and the page about privacy say it openly. Results with aids and results of different
+modes or levels have boards of their own or stay local.
 
 The replay (`micropolisj.gameplay.replay`) founds the city as the game does, makes the moves at their frames and computes
 the run itself. It refuses a move that no player can make or that the city does not offer at that moment, a run of more than 60 years and a city opened again that is
@@ -139,6 +140,48 @@ the city file and go on when it is opened again (`KeptMoves`, [SAVE_FORMAT.md](S
 of the simulation (`SimulationVersion`), not the version of the game, decides whether they still can. Whoever only looks at a copy of the city, as the building preview
 does, uses `CityCheckpoints.captureForCopy`, which draws nothing.
 
+## The check of a run
+
+`micropolisj.presentation.playtest.verify.VerifyRuns` of the player JAR replays submitted runs. It needs no network, no
+display and no key, and writes only into the folder it is given:
+
+```bash
+java -cp micropolis.jar micropolisj.presentation.playtest.verify.VerifyRuns [--max-seconds=<n>] <folder>
+```
+
+A submitted run is two files whose name is a UUID in lower case; other files, folders and symbolic links are left alone.
+
+- `<id>.json`, at most 4 KiB: `board`, written as in the score file of the game, and `value`. No other member is taken
+  and none may be missing.
+- `<id>.moves`: the run as `MoveCodec` writes it, without the header of the
+  [moves file](SAVE_FORMAT.md#moves-file), at most 1 MiB. It holds the simulation number.
+
+For each run without a verdict the program writes `<id>.verdict.json`. The value and the facts are those of the replay
+at the moment of the result, for example at the end of the tenth year, however long the run goes on; the game's own
+list keeper watches the replayed city (`RunWatcher`), so both agree. The facts leave out the version of the game,
+because the checker knows only its own. Nothing of the submission is copied.
+
+```json
+{"accepted":true,"value":1554,"facts":{"population":2280,"rating":682,"taxRate":7,"aids":[]}}
+{"accepted":false,"reason":"VALUE_DIFFERS"}
+```
+
+|      Reason       |                                                     The run                                                      |
+|-------------------|------------------------------------------------------------------------------------------------------------------|
+| `DAMAGED`         | A file is missing, too large (`.json`) or cannot be decoded, or its check failed in an unexpected way            |
+| `TOO_LONG`        | The moves are larger than 1 MiB or last more than 60 years                                                       |
+| `IMPOSSIBLE_MOVE` | A move that no player can make, or moves that do not lead to what the record says happened                       |
+| `VALUE_DIFFERS`   | The replay gives another value, or never reaches the board                                                       |
+| `WRONG_START`     | The start does not fit the board: scenario, difficulty, mode, starting rules, map of the week, or a week to come |
+| `AIDED`           | The result used an aid, or the board asks for aided results, which the lists do not take                         |
+| `OTHER_VERSION`   | Another simulation number than the checker's                                                                     |
+| `TIMEOUT`         | The replay took more than two minutes                                                                            |
+
+With `--max-seconds` no new run starts after that time and a run that is being replayed then stops without a verdict,
+to be tried at the next start; so does a run whose files cannot be read or whose verdict cannot be written. An existing
+verdict is never computed again. The exit code is 0 if every run has a verdict, 2 if runs are left and 1 if the
+arguments or the folder cannot be used or the program failed. The log names only ids and reasons.
+
 ## Data
 
 All data belongs to a random id, not to an account. The game asks for no name, email address or age, and there is no
@@ -151,7 +194,7 @@ others, so all of it is treated as personal data.
 | `name`, three numbers    | The public name from words of the game, chosen by lot    | Everybody                            | With the entry                       |
 | `board` and `value`      | The result; the value in the list comes from the replay  | Everybody                            | With the entry                       |
 | Day of the submission    | Lists of a week or quarter                               | Everybody                            | With the entry                       |
-| `game`, version          | The replay needs the same version                        | Everybody                            | With the entry                       |
+| `game`, version          | Tells which release sent it                              | Everybody                            | With the entry                       |
 | `platform`               | List for desktop or Android                              | Everybody                            | With the entry                       |
 | `country`, optional      | List of a country; empty until the player chooses one    | Everybody                            | With the entry                       |
 | Facts of the run (#1579) | Shows how the result was reached; computed by the replay | Everybody                            | With the entry                       |

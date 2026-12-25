@@ -4,7 +4,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.InputStream;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import micropolisj.gameplay.City;
 import micropolisj.gameplay.scenario.Scenario;
 
 /**
@@ -34,14 +36,31 @@ public final class RunReplayer {
    * @throws ReplayException if the record cannot be replayed
    */
   public ReplayResult replay(RunRecord record, BooleanSupplier stop) throws ReplayException {
-    return play(record, stop).result();
+    return replay(record, stop, city -> {});
+  }
+
+  /**
+   * Like {@link #replay(RunRecord, BooleanSupplier)}, and lets the caller watch the city that is
+   * played. Watching must only read the city, or the replay is no longer the one of the record.
+   *
+   * @param watcher gets the city once it is founded, before its first frame, and every city that a
+   *     move opens again in its place
+   */
+  public ReplayResult replay(RunRecord record, BooleanSupplier stop, Consumer<City> watcher)
+      throws ReplayException {
+    return play(record, stop, watcher).result();
   }
 
   /** The city as the record leaves it. */
   ReplayedCity play(RunRecord record, BooleanSupplier stop) throws ReplayException {
+    return play(record, stop, city -> {});
+  }
+
+  private ReplayedCity play(RunRecord record, BooleanSupplier stop, Consumer<City> watcher)
+      throws ReplayException {
     MoveChecks.check(record);
     MoveQueue moves = new MoveQueue(record);
-    ReplayedCity city = new ReplayedCity(RunFoundings.found(record, scenarioFiles), moves);
+    ReplayedCity city = new ReplayedCity(RunFoundings.found(record, scenarioFiles), moves, watcher);
     while (moves.hasNext() || city.getFrame() < moves.endFrame()) {
       if (stop.getAsBoolean()) {
         throw new ReplayException(ReplayProblem.STOPPED, "stopped at frame " + city.getFrame());

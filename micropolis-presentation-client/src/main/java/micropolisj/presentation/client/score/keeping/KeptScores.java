@@ -3,11 +3,13 @@ package micropolisj.presentation.client.score.keeping;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import micropolisj.presentation.client.score.LocalScores;
+import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.ScoreFile;
 import org.slf4j.Logger;
@@ -17,7 +19,7 @@ import org.slf4j.LoggerFactory;
  * The list of the player, one for the whole game, and its file. Only the thread of the user
  * interface may use it; the file is read and written on the writer.
  */
-public final class KeptScores {
+public final class KeptScores implements ScoreList {
 
   private static final Logger LOG = LoggerFactory.getLogger(KeptScores.class);
 
@@ -48,6 +50,16 @@ public final class KeptScores {
     return read.join();
   }
 
+  @Override
+  public List<ScoreEntry> entries(ScoreBoard board) {
+    return list().entries(board);
+  }
+
+  @Override
+  public void add(ScoreEntry entry) {
+    list().add(entry);
+  }
+
   /**
    * Hands the list to the task once the file is read, without waiting for it.
    *
@@ -62,6 +74,7 @@ public final class KeptScores {
   }
 
   /** Writes the list as it is now, later. */
+  @Override
   public void save() {
     LocalScores snapshot = list().copy();
     writer.execute(() -> write(snapshot));

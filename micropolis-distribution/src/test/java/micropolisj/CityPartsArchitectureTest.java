@@ -77,6 +77,8 @@ class CityPartsArchitectureTest {
           "micropolisj.presentation.playtest.PlayedCity",
           "micropolisj.presentation.playtest.SessionCommands",
           "micropolisj.presentation.playtest.check.SaveLoadCheck",
+          // lets the keeper of the game watch the city of a replay
+          "micropolisj.presentation.playtest.verify.RunWatcher",
           "micropolisj.presentation.playtest.picture.CityPainter",
           "micropolisj.presentation.playtest.picture.FilmStudio");
 

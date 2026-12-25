@@ -3,6 +3,7 @@ package micropolisj.gameplay.replay;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Random;
+import java.util.function.Consumer;
 import lombok.Getter;
 import micropolisj.gameplay.City;
 import micropolisj.gameplay.evaluation.CityEval;
@@ -28,6 +29,9 @@ final class ReplayedCity {
 
   private final MoveQueue moves;
 
+  /** Hears of the city of the replay, also of one opened again. */
+  private final Consumer<City> watcher;
+
   @Getter private City city;
 
   /** The frames run since the start, through every reload. */
@@ -37,9 +41,10 @@ final class ReplayedCity {
 
   private ToolHistory strokes = new ToolHistory(ToolHistory.UNDO_LIMIT);
 
-  ReplayedCity(City city, MoveQueue moves) {
+  ReplayedCity(City city, MoveQueue moves, Consumer<City> watcher) {
     this.city = city;
     this.moves = moves;
+    this.watcher = watcher;
     watch();
   }
 
@@ -101,6 +106,7 @@ final class ReplayedCity {
 
   private void watch() {
     city.getCityEvents().subscribe(new ReplayWatch(this::captureBeforeDisaster, this::noteMessage));
+    watcher.accept(city);
   }
 
   /** A capture before a disaster happens while the disaster comes, so it is made then. */
