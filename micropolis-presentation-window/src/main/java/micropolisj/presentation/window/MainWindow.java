@@ -135,6 +135,7 @@ import micropolisj.presentation.client.scenario.ScenarioVerdict;
 import micropolisj.presentation.client.score.accepting.FixedMapOffers;
 import micropolisj.presentation.client.score.announcing.ResultAnnouncer;
 import micropolisj.presentation.client.score.keeping.KeptScores;
+import micropolisj.presentation.client.score.keeping.KeptSeenRuns;
 import micropolisj.presentation.client.score.keeping.ScoreKeeper;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
 import micropolisj.presentation.client.score.recording.KeptMoves;
@@ -253,6 +254,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
   private final KeptScores scores =
       new KeptScores(
           PlayerFolder.find(System.getProperties()), Clock.system(ZoneId.systemDefault()), writer);
+
+  private final KeptSeenRuns seenRuns = new KeptSeenRuns(scores, EventQueue::invokeLater);
 
   private final PlayedHistory history;
   private final PlayedCity played;
@@ -373,6 +376,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             writer,
             () -> getPlayed().getStorage(),
             history::snapshot,
+            () -> seenRuns.savingElsewhere(getPlayed().getRun()),
             () -> settings.getOptions().autosave());
     idle =
         new IdlePause(
@@ -517,7 +521,7 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             prompts,
             simulation,
             changes,
-            new CityMemories(recent, history),
+            new CityMemories(recent, history, seenRuns),
             autosave,
             cities,
             new ScenarioStarts(
@@ -537,7 +541,13 @@ public final class MainWindow implements CityListener, EarthquakeListener {
             files,
             new Restores(
                 new AutosaveRestore(
-                    files, autosave, new CityReader(cities), prompts, simulation, changes, history),
+                    files,
+                    autosave,
+                    new CityReader(cities, seenRuns),
+                    prompts,
+                    simulation,
+                    changes,
+                    history),
                 new TimeTravelRestore(
                     history,
                     played,

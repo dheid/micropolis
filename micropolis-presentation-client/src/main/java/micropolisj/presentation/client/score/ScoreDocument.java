@@ -14,12 +14,17 @@ import org.jspecify.annotations.Nullable;
  * @param entries the results of the player
  * @param challenges the targets of accepted challenges, which {@link ChallengeDocument} reads, so
  *     that a damaged one costs no result
+ * @param seenRuns how far the runs had come, which {@link SeenRunDocument} reads, for the same
+ *     reason
  */
-@JsonIgnoreProperties(value = "challenges", allowGetters = true)
+@JsonIgnoreProperties(
+    value = {"challenges", "seenRuns"},
+    allowGetters = true)
 record ScoreDocument(
     @Nullable Integer version,
     @Nullable List<ScoreEntry> entries,
-    @JsonInclude(JsonInclude.Include.NON_EMPTY) @Nullable List<ChallengeTarget> challenges) {
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) @Nullable List<ChallengeTarget> challenges,
+    @JsonInclude(JsonInclude.Include.NON_EMPTY) @Nullable List<SeenRun> seenRuns) {
 
   /**
    * The entries, if a game that knows the formats up to the given version can read them.

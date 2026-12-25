@@ -26,6 +26,7 @@ class AutosaveTest {
           writes::add,
           city::getStorage,
           () -> timelineFor::add,
+          () -> () -> {},
           () -> enabled);
 
   @Test

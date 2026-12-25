@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import micropolisj.gameplay.persistence.AtomicFile;
@@ -68,7 +69,10 @@ public final class ScoreFile {
     try {
       byte[] content = contentOf(file);
       entriesOf(content).forEach(scores::add);
-      targetsOf(content).forEach(scores.getChallenges()::keep);
+      partOf(content, ChallengeDocument.class, ChallengeDocument::targets)
+          .forEach(scores.getChallenges()::keep);
+      partOf(content, SeenRunDocument.class, SeenRunDocument::runs)
+          .forEach(run -> scores.getSeenRuns().keep(run.runId(), run.years()));
     } catch (IOException | JacksonException e) {
       LOG.warn("Cannot read the highscores in {}", file, e);
       setAside(file);
@@ -90,7 +94,9 @@ public final class ScoreFile {
     List<ScoreEntry> entries =
         scores.boards().stream().flatMap(board -> scores.entries(board).stream()).toList();
     byte[] content =
-        JSON.writeValueAsBytes(new ScoreDocument(VERSION, entries, scores.getChallenges().all()));
+        JSON.writeValueAsBytes(
+            new ScoreDocument(
+                VERSION, entries, scores.getChallenges().all(), scores.getSeenRuns().all()));
     if (content.length > MAX_BYTES) {
       throw new IOException("Too many results for the file: " + file);
     }
@@ -117,12 +123,13 @@ public final class ScoreFile {
     return document.entriesUpTo(VERSION);
   }
 
-  /** The targets of the file, none if they cannot be read. */
-  private static List<ChallengeTarget> targetsOf(byte[] content) {
+  /** A further part of the file, none if it cannot be read. */
+  private static <D, T> List<T> partOf(
+      byte[] content, Class<D> document, Function<D, List<T>> part) {
     try {
-      return JSON.readValue(content, ChallengeDocument.class).targets();
+      return part.apply(JSON.readValue(content, document));
     } catch (JacksonException e) {
-      LOG.warn("Cannot read the targets of the challenges", e);
+      LOG.warn("Cannot read a part of the highscores: {}", document, e);
       return List.of();
     }
   }

@@ -55,6 +55,7 @@ public final class GameFixture implements CityHost, SimulationListener {
           autosaveWrites::add,
           () -> city().getStorage(),
           () -> cityFile -> {},
+          () -> () -> {},
           () -> settings.getOptions().autosave());
   private final CityFiles files =
       CityFilesFactory.create(this, prompts, simulation, changes, settings, autosave);
@@ -62,7 +63,7 @@ public final class GameFixture implements CityHost, SimulationListener {
       new AutosaveRestore(
           files,
           autosave,
-          new CityReader(() -> new City(new Random(3))),
+          new CityReader(() -> new City(new Random(3)), new ForgottenRuns()),
           prompts,
           simulation,
           changes,

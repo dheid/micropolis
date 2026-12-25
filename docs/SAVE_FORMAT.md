@@ -498,7 +498,7 @@ that a replay follows is refused as a whole.
 The log of a run goes on when its city is opened, if the file belongs to the city, has the number of this simulation
 and starts like the run that the city file holds. The number of the simulation rises only when old records give another
 result, so another version of the game alone closes nothing. Otherwise, and after the city went back to an earlier
-moment, the run goes on for the local list, but it can no longer be replayed.
+moment, by time travel or by an older file (`seenRuns` below), the run goes on for the local list, but it can no longer be replayed.
 
 ## Highscore file
 
@@ -514,6 +514,13 @@ was reached (`RunFacts`): `population`, `rating` (0 to 1000), `approval` (percen
 Beside `entries`, `challenges` holds the targets of the challenges of a friend that the player took up, at most for the
 last 200 runs and left out while there is none. Each has `runId`, `category`, `target` (points or weeks) and `told`
 (the player was told that it is reached). A damaged `challenges` member is dropped without losing the results.
+
+`seenRuns` holds how far the runs had come, for the last 200 runs, the one saved longest ago first, and is left out
+while there is none. Each has `runId` and `years` (1 to 100), the number of years the run had closed; it is taken down
+after each successful save and autosave and never falls. A city opened from a file, an autosave included, whose run has
+closed fewer years gets the aid `WENT_BACK`, as after time travel. It is a help for honest players, not a protection:
+a player who never saves, deletes the file or opens a file of the same year goes unnoticed. A damaged `seenRuns` member
+is dropped without losing the results.
 
 Later parts are added as further members, which must be optional, because older files do not have them; unknown
 members are ignored (and lost when an older game writes the file again). The version is raised only if an older game

@@ -99,6 +99,11 @@ public final class CityRun implements AidWatch {
     }
   }
 
+  /** Notes that the city was opened from a file that is older than what the run had reached. */
+  public void openedOlderSave() {
+    note(RunAid.WENT_BACK);
+  }
+
   /**
    * Sets the seed of the generator of the city, so that the seed alone gives everything that
    * follows. Only a {@link Random} takes a seed.

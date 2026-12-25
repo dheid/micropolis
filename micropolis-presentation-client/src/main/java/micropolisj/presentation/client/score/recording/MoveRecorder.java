@@ -18,7 +18,6 @@ import micropolisj.gameplay.replay.Reopening;
 import micropolisj.gameplay.replay.RunRecord;
 import micropolisj.gameplay.replay.RunReplayer;
 import micropolisj.gameplay.run.CityRun;
-import micropolisj.gameplay.run.RunAid;
 import micropolisj.gameplay.run.RunStart;
 import micropolisj.gameplay.run.RunState;
 import micropolisj.gameplay.setting.Tuning;
@@ -146,6 +145,10 @@ public final class MoveRecorder implements CityListener {
     if (kept.getTotalFrames() > RunReplayer.MAX_FRAMES) {
       kept.close(CloseReason.TOO_LONG);
     }
+    // the aid can come from an older file, which changes no funds
+    if (city.run().getState().filter(RunState::hasGoneBack).isPresent()) {
+      kept.close(CloseReason.WENT_BACK);
+    }
     if (kept.getCloseReason().isPresent()) {
       return Optional.empty();
     }
@@ -199,11 +202,7 @@ public final class MoveRecorder implements CityListener {
   public void fundsChanged() {
     if (followed != null
         && log != null
-        && followed
-            .run()
-            .getState()
-            .filter(run -> run.aids().contains(RunAid.WENT_BACK))
-            .isPresent()) {
+        && followed.run().getState().filter(RunState::hasGoneBack).isPresent()) {
       log.close(CloseReason.WENT_BACK);
     }
   }

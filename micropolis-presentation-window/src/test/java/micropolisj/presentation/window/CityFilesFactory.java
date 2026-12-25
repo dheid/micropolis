@@ -41,7 +41,8 @@ final class CityFilesFactory {
         changes,
         new CityMemories(
             new RecentCities(settings, () -> {}),
-            new PlayedHistory(host::city, () -> true, move -> {})),
+            new PlayedHistory(host::city, () -> true, move -> {}),
+            new ForgottenRuns()),
         autosave,
         () ->
             new City(

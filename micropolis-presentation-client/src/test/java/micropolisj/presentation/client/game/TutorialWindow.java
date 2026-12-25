@@ -21,8 +21,8 @@ import micropolisj.presentation.client.persistence.Autosave;
 import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
-import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityOrigin;
+import micropolisj.presentation.client.persistence.NoSeenRuns;
 import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
@@ -58,6 +58,7 @@ final class TutorialWindow {
             Runnable::run,
             () -> host.city().getStorage(),
             () -> cityFile -> {},
+            () -> () -> {},
             () -> true);
     files =
         new CityFiles(
@@ -65,7 +66,7 @@ final class TutorialWindow {
             prompts,
             pause,
             new UnsavedChanges(),
-            new CityMemories(
+            NoSeenRuns.memories(
                 new RecentCities(settings, () -> {}),
                 new PlayedHistory(host::city, () -> true, move -> {})),
             autosave,

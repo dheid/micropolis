@@ -4,6 +4,7 @@ import static java.util.concurrent.CompletableFuture.completedStage;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Random;
@@ -23,6 +24,8 @@ import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.FakePrompts;
 import micropolisj.presentation.client.scenario.ScenarioAnnouncer;
+import micropolisj.presentation.client.score.keeping.KeptScores;
+import micropolisj.presentation.client.score.keeping.KeptSeenRuns;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
 import micropolisj.presentation.client.setting.RecentCities;
 import micropolisj.presentation.client.setting.UserSettings;
@@ -46,6 +49,7 @@ final class TownFiles {
             Runnable::run,
             () -> town.city().getStorage(),
             kept::snapshot,
+            () -> () -> {},
             () -> true);
     cityFiles =
         new CityFiles(
@@ -54,7 +58,10 @@ final class TownFiles {
             new ImmediateSimulation(),
             new UnsavedChanges(),
             new CityMemories(
-                new RecentCities(new UserSettings(new FakePreferenceStore()), () -> {}), kept),
+                new RecentCities(new UserSettings(new FakePreferenceStore()), () -> {}),
+                kept,
+                new KeptSeenRuns(
+                    new KeptScores(dir, Clock.systemUTC(), Runnable::run), Runnable::run)),
             autosave,
             () -> new City(new Random(3)),
             new ScenarioStarts(

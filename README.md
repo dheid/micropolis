@@ -200,7 +200,8 @@ used, and marks those of the city you are playing. The list is kept on your comp
 before the highscores existed, or by an earlier version of the game, enters no list. **How is this counted?** above the
 list explains the points, the categories and the aids. Beside the list the marked result shows its city at that time,
 the aids used and a chart of its points by year against the best of the list; **Remove From the List…** takes a result
-off after a question.
+off after a question. Opening an older save of a city, one with fewer years than the city had when the game last saved
+it, counts as going back in time, an aid like time travel; restoring the last autosave after a crash does not.
 
 A result that is the first of its list or your new best opens a notice with the points or the time, how far that is from
 your best city before, and the next mark; its button opens the list at this board. Every result also writes a line into

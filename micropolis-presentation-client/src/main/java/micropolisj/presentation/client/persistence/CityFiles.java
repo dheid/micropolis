@@ -26,6 +26,7 @@ public final class CityFiles {
   private final Autosave autosave;
   private final CityReader reader;
   private final TimelineStore timelines;
+  private final SeenRunMemory seenRuns;
 
   @Getter(AccessLevel.PUBLIC)
   private final SampleCities samples;
@@ -54,7 +55,8 @@ public final class CityFiles {
     this.recent = memories.recent();
     this.autosave = autosave;
     this.timelines = memories.timelines();
-    this.reader = new CityReader(cities);
+    this.seenRuns = memories.seenRuns();
+    this.reader = new CityReader(cities, seenRuns);
     this.samples =
         new SampleCities(
             cities,
@@ -125,6 +127,7 @@ public final class CityFiles {
     }
     try {
       AtomicFile.write(currentFile.toPath(), game.city().getStorage()::save);
+      seenRuns.saving(game.city().getRun()).run();
       timelines.saved(currentFile.toPath());
       markSaved();
       return completedStage(true);
@@ -225,6 +228,7 @@ public final class CityFiles {
           .showError(CityFileNames.message("main.error_save_city", file))
           .thenApply(closed -> false);
     }
+    seenRuns.saving(game.city().getRun()).run();
     timelines.saved(file.toPath());
     markSaved();
     recent.remember(file.getPath());

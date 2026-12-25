@@ -19,6 +19,7 @@ import micropolisj.presentation.client.persistence.AutosaveRestore;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityMemories;
 import micropolisj.presentation.client.persistence.CityReader;
+import micropolisj.presentation.client.persistence.NoSeenRuns;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
 import micropolisj.presentation.client.prompt.ErrorReporter;
 import micropolisj.presentation.client.prompt.FakePrompts;
@@ -66,6 +67,7 @@ final class MainMenuFixture {
             Runnable::run,
             city::getStorage,
             () -> cityFile -> {},
+            () -> () -> {},
             () -> true);
     CityFiles files =
         new CityFiles(
@@ -73,7 +75,7 @@ final class MainMenuFixture {
             prompts,
             simulation,
             changes,
-            new CityMemories(recent, TimelineFixtures.store(host)),
+            new CityMemories(recent, TimelineFixtures.store(host), new NoSeenRuns()),
             autosave,
             () -> new City(new Random(2)),
             NoScenarios.starts(),
@@ -95,7 +97,7 @@ final class MainMenuFixture {
                 new AutosaveRestore(
                     files,
                     autosave,
-                    new CityReader(() -> new City(new Random(3))),
+                    new CityReader(() -> new City(new Random(3)), new NoSeenRuns()),
                     prompts,
                     simulation,
                     changes,

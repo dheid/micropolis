@@ -16,6 +16,7 @@ import micropolisj.presentation.client.persistence.AutosaveFolder;
 import micropolisj.presentation.client.persistence.CityFiles;
 import micropolisj.presentation.client.persistence.CityHost;
 import micropolisj.presentation.client.persistence.CityMemories;
+import micropolisj.presentation.client.persistence.NoSeenRuns;
 import micropolisj.presentation.client.persistence.ScenarioStarts;
 import micropolisj.presentation.client.persistence.SimulationPause;
 import micropolisj.presentation.client.persistence.UnsavedChanges;
@@ -56,6 +57,7 @@ class NewCityChoiceTest {
             Runnable::run,
             () -> host.city().getStorage(),
             () -> cityFile -> {},
+            () -> () -> {},
             () -> true);
     return new CityFiles(
         host,
@@ -64,7 +66,8 @@ class NewCityChoiceTest {
         new UnsavedChanges(),
         new CityMemories(
             new RecentCities(settings, () -> {}),
-            new PlayedHistory(host::city, () -> true, move -> {})),
+            new PlayedHistory(host::city, () -> true, move -> {}),
+            new NoSeenRuns()),
         autosave,
         () -> new City(new Random(3)),
         new ScenarioStarts(() -> completedStage(Optional.empty()), () -> 1L),

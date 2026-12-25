@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
@@ -16,12 +15,17 @@ import micropolisj.presentation.client.prompt.UserPrompts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Reads saved cities and tells the player why a file cannot be opened. */
+/**
+ * Reads saved cities, lets the run of an older file count as gone back, and tells the player why a
+ * file cannot be opened.
+ */
 @RequiredArgsConstructor
 public final class CityReader {
   private static final Logger LOG = LoggerFactory.getLogger(CityReader.class);
 
   private final Supplier<City> cities;
+
+  private final SeenRunMemory seenRuns;
 
   /**
    * Reads the city in {@code file}.
@@ -36,7 +40,8 @@ public final class CityReader {
       try (InputStream in = Files.newInputStream(file.toPath())) {
         city.getStorage().open(in);
       }
-      return CompletableFuture.completedStage(Optional.of(city));
+      // before anything reads the run of the city
+      return seenRuns.opened(city.getRun()).thenApply(compared -> Optional.of(city));
     } catch (CityFileFormatException | RuntimeException e) {
       LOG.error("Damaged or foreign city file {}", file, e);
       return refused(errors, CityFileNames.message("main.error_not_a_city", file));

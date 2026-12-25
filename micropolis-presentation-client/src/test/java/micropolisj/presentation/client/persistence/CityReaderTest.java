@@ -27,7 +27,7 @@ class CityReaderTest {
 
   private final FakePrompts prompts = new FakePrompts();
   private final City played = new City(new Random(1));
-  private final CityReader reader = new CityReader(() -> new City(new Random(2)));
+  private final CityReader reader = new CityReader(() -> new City(new Random(2)), new NoSeenRuns());
 
   @TempDir private Path dir;
 

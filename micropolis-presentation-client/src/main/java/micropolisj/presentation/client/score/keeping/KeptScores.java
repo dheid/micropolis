@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -12,6 +13,7 @@ import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
 import micropolisj.presentation.client.score.ScoreFile;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,6 +73,28 @@ public final class KeptScores implements ScoreList {
           LOG.warn("Cannot show the highscores", e);
           return null;
         });
+  }
+
+  /**
+   * Hands the list to the task at once if the file is read, and otherwise once it is, on the thread
+   * of the user interface, without waiting for it.
+   *
+   * @return completes after the task, also after one that failed
+   */
+  CompletionStage<@Nullable Void> onceRead(Consumer<LocalScores> task, Executor ui) {
+    CompletionStage<@Nullable Void> done =
+        read.isDone()
+            ? read.<@Nullable Void>thenApply(list -> run(task, list))
+            : read.<@Nullable Void>thenApplyAsync(list -> run(task, list), ui);
+    return done.exceptionally(e -> {
+      LOG.warn("Cannot use the highscores", e);
+      return null;
+    });
+  }
+
+  private static @Nullable Void run(Consumer<LocalScores> task, LocalScores list) {
+    task.accept(list);
+    return null;
   }
 
   /** Writes the list as it is now, later. */

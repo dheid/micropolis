@@ -80,6 +80,11 @@ public record RunState(
     return !aids.isEmpty() || laterAids != 0;
   }
 
+  /** Whether the run was brought back to an earlier moment, in the city or by an older file. */
+  public boolean hasGoneBack() {
+    return aids.contains(RunAid.WENT_BACK);
+  }
+
   /** This run after another year, or unchanged once it has all the years it can have. */
   RunState afterYear(RunYear year) {
     if (years.size() == MAX_YEARS) {
