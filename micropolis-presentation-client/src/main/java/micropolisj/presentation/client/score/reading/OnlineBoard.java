@@ -24,7 +24,7 @@ import micropolisj.presentation.client.score.publishing.OnlineKeys;
  * setting is off, and nothing by itself.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public final class OnlineBoard {
+public final class OnlineBoard implements ListReader {
 
   /** The room of the copies of the lists. */
   private static final long CACHE_BYTES = 5 * 1024 * 1024;
@@ -91,6 +91,7 @@ public final class OnlineBoard {
    * off, and otherwise on the thread of the user interface: first what the game has, and then, if
    * the server had to be asked, what it answered.
    */
+  @Override
   public void show(BoardRequest request, Consumer<BoardView> listener) {
     int number = shown.incrementAndGet();
     if (online.getAsBoolean()) {
@@ -100,7 +101,14 @@ public final class OnlineBoard {
     }
   }
 
+  /** Drops what is on its way, as no list is in sight. */
+  @Override
+  public void drop() {
+    shown.incrementAndGet();
+  }
+
   /** Drops what is on its way and asks nothing more, as the window closes. */
+  @Override
   public void close() {
     closed.set(true);
   }

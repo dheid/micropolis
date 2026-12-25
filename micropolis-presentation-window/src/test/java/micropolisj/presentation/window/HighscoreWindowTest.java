@@ -1,17 +1,24 @@
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.window.WindowsWithoutLists.WITHOUT_LISTS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import micropolisj.foundation.setting.InterfaceTheme;
 import micropolisj.gameplay.City;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.listing.HighscoreModel;
+import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,7 +32,7 @@ class HighscoreWindowTest {
   private HighscoreModel modelWithUnreadList() {
     KeptScores scores = new KeptScores(folder, Clock.systemUTC(), writer::add);
     City city = new City(new Random(1));
-    return new HighscoreWindow(scores, /* shared= */ null)
+    return new HighscoreWindow(scores, /* shared= */ null, WITHOUT_LISTS)
         .modelOf(city.getRun(), city.getEvaluation(), Runnable::run);
   }
 
@@ -55,7 +62,7 @@ class HighscoreWindowTest {
     City city = new City(new Random(1));
 
     HighscoreModel model =
-        new HighscoreWindow(scores, /* shared= */ null)
+        new HighscoreWindow(scores, /* shared= */ null, WITHOUT_LISTS)
             .modelOf(city.getRun(), city.getEvaluation(), writer::add);
 
     assertThat(model.view().reading()).isFalse();
@@ -65,14 +72,44 @@ class HighscoreWindowTest {
   void opensItsDialog() {
     DialogHost dialogs = new DialogHost();
 
-    new HighscoreWindow(new KeptScores(folder, Clock.systemUTC(), writer::add), /* shared= */ null)
+    new HighscoreWindow(
+            new KeptScores(folder, Clock.systemUTC(), writer::add),
+            /* shared= */ null,
+            WITHOUT_LISTS)
         .show(
             dialogs,
             InterfaceTheme.LIGHT,
             1f,
             modelWithUnreadList(),
-            spec -> CompletableFuture.completedStage(0));
+            spec -> CompletableFuture.completedStage(0),
+            new UserSettings(new FakePreferenceStore()));
 
     assertThat(dialogs.dialogs()).hasSize(1);
+  }
+
+  @Test
+  void makesAReaderForTheOnlineListsOfItsDialog() {
+    List<BooleanSupplier> readers = new ArrayList<>();
+    OnlineViews views =
+        new OnlineViews(
+            online -> {
+              readers.add(online);
+              return Optional.of(new SilentReader());
+            },
+            new FakePreferenceStore(),
+            Optional::empty,
+            Clock.systemUTC());
+
+    new HighscoreWindow(
+            new KeptScores(folder, Clock.systemUTC(), writer::add), /* shared= */ null, views)
+        .show(
+            new DialogHost(),
+            InterfaceTheme.LIGHT,
+            1f,
+            modelWithUnreadList(),
+            spec -> CompletableFuture.completedStage(0),
+            new UserSettings(new FakePreferenceStore()));
+
+    assertThat(readers).hasSize(1);
   }
 }

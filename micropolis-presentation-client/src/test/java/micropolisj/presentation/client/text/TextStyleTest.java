@@ -81,6 +81,16 @@ class TextStyleTest {
           "measures.trend.WORSE",
           "measures.trend.UNCHANGED",
           "measures.trend.UNKNOWN",
+          // the short lines and names of the online lists
+          "highscore.online.entries",
+          "highscore.online.gap",
+          "highscore.online.loading",
+          "highscore.online.next",
+          "highscore.online.place.top",
+          "highscore.online.would",
+          "highscore.online.would.top",
+          "highscore.online.you.absent",
+          "highscore.online.you.unpublished",
           // what a result of the highscores means: a value and the short lines about its place
           "highscore.points",
           "highscore.weeks",

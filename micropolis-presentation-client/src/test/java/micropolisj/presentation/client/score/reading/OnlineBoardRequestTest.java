@@ -75,6 +75,17 @@ class OnlineBoardRequestTest {
   }
 
   @Test
+  void asksNothingThatWasDropped() {
+    boards.setHolding(true);
+    OnlineBoard board = boards.open();
+    board.show(Boards.request(null), boards.getViews()::add);
+    board.drop();
+    boards.getHeld().forEach(Runnable::run);
+
+    assertThat(boards.getServer().getAsked()).isEmpty();
+  }
+
+  @Test
   void asksNothingAfterItIsClosed() {
     boards.setHolding(true);
     OnlineBoard board = boards.open();

@@ -13,6 +13,7 @@ import micropolisj.gameplay.evaluation.CityEval;
 import micropolisj.gameplay.run.CityRun;
 import micropolisj.presentation.client.prompt.PromptDialog;
 import micropolisj.presentation.client.score.ScoreEntry;
+import micropolisj.presentation.client.score.comparing.SettingsSwitch;
 import micropolisj.presentation.client.score.keeping.KeptScores;
 import micropolisj.presentation.client.score.listing.ConfirmedRemoval;
 import micropolisj.presentation.client.score.listing.ConfirmedWithdrawal;
@@ -21,6 +22,7 @@ import micropolisj.presentation.client.score.listing.NoOnlineResults;
 import micropolisj.presentation.client.score.listing.RunningCity;
 import micropolisj.presentation.client.score.sharing.RemoveAllModel;
 import micropolisj.presentation.client.score.sharing.SharedResults;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import micropolisj.presentation.compose.highscore.HighscoreDialogKt;
 import micropolisj.presentation.compose.publish.PublishDialogKt;
@@ -37,6 +39,8 @@ final class HighscoreWindow {
   private final KeptScores scores;
 
   private final @Nullable SharedResults shared;
+
+  private final OnlineViews views;
 
   /**
    * What the window shows for the city being played. The list follows once it is read, so that the
@@ -63,13 +67,15 @@ final class HighscoreWindow {
    * Opens the window and asks for the state of the published results.
    *
    * @param prompts asks before a result is removed
+   * @param settings say whether the online lists may be loaded
    */
   CompletionStage<Unit> show(
       DialogHost dialogs,
       InterfaceTheme theme,
       float zoom,
       HighscoreModel model,
-      PromptDialog prompts) {
+      PromptDialog prompts,
+      UserSettings settings) {
     if (shared != null) {
       // the window shows each state as it arrives, so nothing waits for the end of the round
       shared.refresh();
@@ -85,7 +91,12 @@ final class HighscoreWindow {
         model,
         removal,
         entry -> publish(dialogs, theme, zoom, entry),
-        shared == null ? null : new ConfirmedWithdrawal(prompts, shared.getUnpublishing()));
+        shared == null ? null : new ConfirmedWithdrawal(prompts, shared.getUnpublishing()),
+        views
+            .open(
+                new SettingsSwitch(settings),
+                () -> model.view().reading() ? Optional.empty() : Optional.of(scores.list()))
+            .orElse(null));
   }
 
   /** Opens the dialog that publishes a result; only a game with the online part offers it. */

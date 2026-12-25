@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,12 +26,12 @@ import micropolisj.presentation.compose.dialog.DialogAction
 import micropolisj.presentation.compose.dialog.SecondaryButton
 import micropolisj.presentation.compose.theme.MicropolisTheme
 
-/** The story of the marked result on a card: its facts, aids, course and what can be done. */
+/** A card with a heading, which the story of a row stands on. */
 @Composable
-internal fun HighscoreDetails(
-  state: HighscoreDetailsState,
-  actions: DetailsActions,
+internal fun DetailsCard(
+  title: String,
   modifier: Modifier = Modifier,
+  content: @Composable ColumnScope.() -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
   val shape = MicropolisTheme.shapes.surface
@@ -41,7 +42,19 @@ internal fun HighscoreDetails(
       .padding(MicropolisTheme.spacing.m),
     verticalArrangement = Arrangement.spacedBy(MicropolisTheme.spacing.m),
   ) {
-    Text(state.city, Modifier.semantics { heading() }, style = MicropolisTheme.type.heading)
+    Text(title, Modifier.semantics { heading() }, style = MicropolisTheme.type.heading)
+    content()
+  }
+}
+
+/** The story of the marked result on a card: its facts, aids, course and what can be done. */
+@Composable
+internal fun HighscoreDetails(
+  state: HighscoreDetailsState,
+  actions: DetailsActions,
+  modifier: Modifier = Modifier,
+) {
+  DetailsCard(state.city, modifier) {
     Facts(state.rows)
     Column {
       Text(state.aidsHeading, style = MicropolisTheme.type.section)
@@ -106,7 +119,7 @@ private fun DetailsButtons(state: HighscoreDetailsState, actions: DetailsActions
 
 /** One line for each fact, which a screen reader reads as one. */
 @Composable
-private fun Facts(rows: List<HighscoreDetailState>) {
+internal fun Facts(rows: List<HighscoreDetailState>) {
   Column {
     rows.forEach { row ->
       Row(

@@ -160,7 +160,14 @@ private fun GameRows(
     change { setPauseInBackground(it) }
   }
   SwitchRow("settings.update_check", options.updateCheck()) { change { setUpdateCheck(it) } }
-  removeAll?.let { RemoveAllRow(it) }
+  // only a game that can publish has the key of the server, which reading the lists needs too
+  removeAll?.let {
+    SwitchRow("settings.online_scores", options.onlineScores(), "settings.online_scores.hint") { on
+      ->
+      change { setOnlineScores(on) }
+    }
+    RemoveAllRow(it)
+  }
 }
 
 @Composable

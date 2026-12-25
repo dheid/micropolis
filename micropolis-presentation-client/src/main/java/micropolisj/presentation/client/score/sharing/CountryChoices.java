@@ -32,7 +32,8 @@ public final class CountryChoices {
         .toList();
   }
 
-  static String name(String code, Locale locale) {
+  /** The name of the country with this ISO 3166 code in the language of the locale. */
+  public static String name(String code, Locale locale) {
     return new Locale.Builder().setRegion(code).build().getDisplayCountry(locale);
   }
 }

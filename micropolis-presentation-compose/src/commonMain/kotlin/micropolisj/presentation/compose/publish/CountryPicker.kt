@@ -42,13 +42,21 @@ private const val CHOSEN = "✓ "
  * that the keyboard need not walk through every country; a click chooses one too.
  */
 @Composable
-internal fun CountryPicker(state: PublishState, onChoose: (String) -> Unit) {
+internal fun CountryPicker(
+  countries: List<PublishCountry>,
+  matching: (String) -> List<PublishCountry>,
+  country: String,
+  searchLabel: String,
+  noMatch: String,
+  editable: Boolean = true,
+  onChoose: (String) -> Unit,
+) {
   var query by remember { mutableStateOf("") }
-  val matches = remember(query, state.countries) { state.matching(query) }
+  val matches = remember(query, countries) { matching(query) }
   val list = rememberLazyListState()
   val field = remember { FocusRequester() }
   LaunchedEffect(Unit) { field.requestFocus() }
-  val chosen = matches.indexOfFirst { it.code == state.country }
+  val chosen = matches.indexOfFirst { it.code == country }
   LaunchedEffect(chosen, matches) { if (chosen >= 0) list.scrollToItem(chosen) }
   fun step(by: Int) {
     if (matches.isNotEmpty()) {
@@ -65,18 +73,18 @@ internal fun CountryPicker(state: PublishState, onChoose: (String) -> Unit) {
         if (arrow && event.type == KeyEventType.KeyDown) step(if (down) 1 else -1)
         arrow
       },
-      enabled = state.editable,
-      label = { Text(state.texts.searchCountry) },
+      enabled = editable,
+      label = { Text(searchLabel) },
       singleLine = true,
     )
     if (matches.isEmpty()) {
-      Text(state.texts.noCountry, style = MicropolisTheme.type.body)
+      Text(noMatch, style = MicropolisTheme.type.body)
     }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = LIST_HEIGHT), list) {
-      items(matches, key = { it.code }) { country ->
-        val selected = country.code == state.country
+      items(matches, key = { it.code }) { offered ->
+        val selected = offered.code == country
         Text(
-          (if (selected) CHOSEN else "") + country.name,
+          (if (selected) CHOSEN else "") + offered.name,
           Modifier.fillMaxWidth()
             .defaultMinSize(minHeight = MicropolisTheme.sizes.target)
             .background(
@@ -85,7 +93,7 @@ internal fun CountryPicker(state: PublishState, onChoose: (String) -> Unit) {
             )
             // the arrow keys of the search field choose; 250 tab stops would help nobody
             .focusProperties { canFocus = false }
-            .selectable(selected, enabled = state.editable) { onChoose(country.code) }
+            .selectable(selected, enabled = editable) { onChoose(offered.code) }
             .padding(MicropolisTheme.spacing.s),
           fontWeight = if (selected) FontWeight.Bold else null,
           style = MicropolisTheme.type.body,

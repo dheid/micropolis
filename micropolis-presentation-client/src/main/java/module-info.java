@@ -51,6 +51,7 @@ module micropolis.presentation.client {
   exports micropolisj.presentation.client.score.accepting;
   exports micropolisj.presentation.client.score.announcing;
   exports micropolisj.presentation.client.score.challenge;
+  exports micropolisj.presentation.client.score.comparing;
   exports micropolisj.presentation.client.score.keeping;
   exports micropolisj.presentation.client.score.listing;
   exports micropolisj.presentation.client.score.online;

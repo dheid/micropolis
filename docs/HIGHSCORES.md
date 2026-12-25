@@ -8,8 +8,8 @@ that contradicts this document changes it first. **Nothing is online yet.** Of t
 runs and requests for removal and answers the requests of the checker, and the scripts of the checker, which run on a
 computer with Docker or [in the cloud](../score-server/README.md#the-checker-in-the-cloud). Neither is installed, and
 there is no public key yet. The game can [publish a result](#what-the-game-keeps-and-sends) once it is built with such a
-key, and shows nothing of it without one. It can also [read the lists](#what-the-game-reads), but no window shows them
-yet; that window is still to come. The local highscores need none of it and work offline.
+key, and shows nothing of it without one. It also [reads the lists](#what-the-game-reads) and shows them in the window
+of the highscores. The local highscores need none of it and work offline.
 
 ## Goals
 
@@ -393,6 +393,14 @@ again nor counted as the listed one.
 The client package `score.reading` reads the lists for one window at a time (`OnlineBoard`); it draws nothing. It asks
 only while the setting `online_scores` is on and the window is open, and while the setting is off it shows no copy
 either. A game built without a key has no lists.
+
+**The window** of the highscores has a second view, **All Players** (`score.comparing`), and opens with the own results.
+The setting is off at first: until then the view says what is loaded from where and offers the button that switches it
+on; the settings have the same switch. Nothing is asked while the own results are shown or by a timer, and a change of a
+choice asks for one list. The player chooses the time span (quarter, week, all time) and the group (everybody, desktop,
+Android, a country), which the game keeps; the country chosen for reading never changes the one that is published.
+Results with aids are never in the online lists. The own result is the best one without aids of the local list on the
+board.
 
 **The request** is a `GET` of `lists/<board>/<span>/<group>/<file>` without parameters, cookies or anything that tells
 players apart; redirects are not followed. It waits 5 seconds for the connection and 10 seconds for the file, and reads

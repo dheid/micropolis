@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 import micropolisj.presentation.client.score.LocalScores;
 import micropolisj.presentation.client.score.ScoreBoard;
 import micropolisj.presentation.client.score.ScoreEntry;
@@ -70,6 +71,30 @@ public final class HighscoreModel {
     if (scores != null && board != null) {
       open(BoardChoices.choose(scores.boards(), board, filter, option));
     }
+  }
+
+  /** The board shown, empty before the list is read and without results. */
+  public Optional<ScoreBoard> getBoard() {
+    return Optional.ofNullable(board);
+  }
+
+  /**
+   * Shows the results of this board, or those of the same board with or without aids if there are
+   * only such; without any, the shown board stays.
+   */
+  public void setBoard(ScoreBoard other) {
+    if (scores == null) {
+      return;
+    }
+    List<ScoreBoard> boards = scores.boards();
+    ScoreBoard twin =
+        new ScoreBoard(
+            other.category(), other.subject(), other.mode(), other.level(), !other.aided());
+    Stream.of(other, twin)
+        .filter(boards::contains)
+        .findFirst()
+        .filter(next -> !next.equals(board))
+        .ifPresent(this::open);
   }
 
   /** Marks the row with this index. */
@@ -149,25 +174,21 @@ public final class HighscoreModel {
     return removal
         .remove(marked)
         .<@Nullable Void>thenApply(removed -> {
-          answered(marked, removed);
+          // stays on the board of the removed result while it has others, else opens another one
+          questionsAnswered++;
+          LocalScores list = checkNotNull(scores);
+          if (removed) {
+            list.remove(marked);
+            int left = list.entries(marked.board()).size();
+            if (left == 0) {
+              open(OpeningBoard.pick(list, city, Optional.empty()).orElse(null));
+              return null;
+            }
+            selected = Math.min(selected, left - 1);
+          }
+          listeners.forEach(Runnable::run);
           return null;
         });
-  }
-
-  /** Stays on the board of the removed result while it has others, else opens another one. */
-  private void answered(ScoreEntry entry, boolean removed) {
-    questionsAnswered++;
-    LocalScores list = checkNotNull(scores);
-    if (removed) {
-      list.remove(entry);
-      int left = list.entries(entry.board()).size();
-      if (left == 0) {
-        open(OpeningBoard.pick(list, city, Optional.empty()).orElse(null));
-        return;
-      }
-      selected = Math.min(selected, left - 1);
-    }
-    listeners.forEach(Runnable::run);
   }
 
   /** Shows the board with the row of the city being played marked, or else its first. */

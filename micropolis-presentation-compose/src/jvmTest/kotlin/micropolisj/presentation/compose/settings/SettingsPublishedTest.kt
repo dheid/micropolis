@@ -124,4 +124,21 @@ class SettingsPublishedTest {
 
     onNodeWithText("Your published result is being removed.", substring = true).assertExists()
   }
+
+  @Test
+  fun offersTheSwitchOfTheOnlineListsBesideIt() = runComposeUiTest {
+    val removeAll = model(published = false)
+    setContent {
+      SettingsContent(GameOptions.defaults(), {}, {}, removeAll = removeAll)
+    }
+
+    onNodeWithText("Online Highscore Lists").assertExists()
+  }
+
+  @Test
+  fun offersNoSwitchInAGameWithoutOnlineLists() = runComposeUiTest {
+    setContent { SettingsContent(GameOptions.defaults(), {}, {}) }
+
+    onAllNodesWithText("Online Highscore Lists").assertCountEquals(0)
+  }
 }

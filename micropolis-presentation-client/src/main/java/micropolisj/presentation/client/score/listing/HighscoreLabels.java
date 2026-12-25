@@ -1,6 +1,7 @@
 package micropolisj.presentation.client.score.listing;
 
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,11 @@ public final class HighscoreLabels {
     }
     List<String> names = options.stream().map(option -> name(filter, option)).toList();
     return new HighscoreChoice(filter, label(filter), names, index);
+  }
+
+  /** A day as the lists and the details of the highscores write it. */
+  public static String day(LocalDate day) {
+    return HighscoreRows.days().format(day);
   }
 
   static String cityName(ScoreEntry entry) {

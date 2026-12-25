@@ -39,7 +39,8 @@ private val LIST_HEIGHT = 320.dp
 
 /**
  * The table of the results. It is one stop of the Tab key, at the marked row; the arrow keys, Home
- * and End move the mark, and the focus follows it.
+ * and End move the mark, and the focus follows it. With [follows] the window scrolls to the marked
+ * row.
  */
 @Composable
 internal fun HighscoreList(
@@ -48,6 +49,7 @@ internal fun HighscoreList(
   selected: Int,
   questionsAnswered: Int,
   onSelect: (Int) -> Unit,
+  follows: Boolean = true,
 ) {
   val columns = highscoreColumns(texts, rows)
   val requesters = remember(rows.size) { List(rows.size) { FocusRequester() } }
@@ -70,7 +72,7 @@ internal fun HighscoreList(
         .selectableGroup()
         .semantics { contentDescription = texts.list }
         .onPreviewKeyEvent { event ->
-          val target = target(event.key, selected, rows.lastIndex)
+          val target = target(event.key, selected, rows)
           if (target != null && event.type == KeyEventType.KeyDown && target != selected) {
             movedByKey = true
             select(target)
@@ -85,6 +87,7 @@ internal fun HighscoreList(
           columns,
           selected = index == selected,
           requesters[index],
+          follows,
         ) {
           select(index)
         }
@@ -94,14 +97,16 @@ internal fun HighscoreList(
 }
 
 /** The row a key leads to from the row [selected], or null for any other key. */
-private fun target(key: Key, selected: Int, last: Int): Int? =
-  when (key) {
-    Key.DirectionUp -> maxOf(selected - 1, 0)
-    Key.DirectionDown -> minOf(selected + 1, last)
-    Key.MoveHome -> 0
-    Key.MoveEnd -> last
+private fun target(key: Key, selected: Int, rows: List<HighscoreRowState>): Int? {
+  val marked = rows.indices.filterNot { rows[it].gap }
+  return when (key) {
+    Key.DirectionUp -> marked.lastOrNull { it < selected } ?: selected
+    Key.DirectionDown -> marked.firstOrNull { it > selected } ?: selected
+    Key.MoveHome -> marked.firstOrNull() ?: selected
+    Key.MoveEnd -> marked.lastOrNull() ?: selected
     else -> null
   }
+}
 
 /** The names of the columns, which every row says itself to a screen reader. */
 @Composable

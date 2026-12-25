@@ -1,5 +1,6 @@
 package micropolisj.presentation.window;
 
+import static micropolisj.presentation.window.WindowsWithoutLists.WITHOUT_LISTS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
@@ -20,6 +21,7 @@ import micropolisj.presentation.client.score.publishing.Sender;
 import micropolisj.presentation.client.score.sharing.RemoveAllModel;
 import micropolisj.presentation.client.score.sharing.SharedResults;
 import micropolisj.presentation.client.setting.FakePreferenceStore;
+import micropolisj.presentation.client.setting.UserSettings;
 import micropolisj.presentation.compose.dialog.DialogHost;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,7 +48,8 @@ class HighscoreWindowSharingTest {
             profile,
             new Sender(profile, "3.1.0", Platform.DESKTOP),
             CLOCK,
-            Runnable::run));
+            Runnable::run),
+        WITHOUT_LISTS);
   }
 
   private static HighscoreModel modelOf(HighscoreWindow window) {
@@ -77,7 +80,8 @@ class HighscoreWindowSharingTest {
         InterfaceTheme.LIGHT,
         1f,
         modelOf(window),
-        spec -> CompletableFuture.completedStage(0));
+        spec -> CompletableFuture.completedStage(0),
+        new UserSettings(new FakePreferenceStore()));
 
     assertThat(requests).containsExactly("status");
   }

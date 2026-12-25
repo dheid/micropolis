@@ -258,7 +258,9 @@ public final class MainWindow implements CityListener, EarthquakeListener {
 
   private final HighscoreWindow highscoreWindow =
       new HighscoreWindow(
-          scores, OnlineLists.ofGame(scores, backgroundThread(), Clock.systemUTC()));
+          scores,
+          OnlineLists.ofGame(scores, backgroundThread(), Clock.systemUTC()),
+          OnlineViews.ofGame(Clock.system(ZoneId.systemDefault())));
 
   private final KeptSeenRuns seenRuns = new KeptSeenRuns(scores, EventQueue::invokeLater);
 
@@ -775,7 +777,8 @@ public final class MainWindow implements CityListener, EarthquakeListener {
                 preferences.currentTheme(),
                 interfaceZoom,
                 model,
-                promptDialog));
+                promptDialog,
+                settings));
   }
 
   /** Shows the dialog to start a new city or load a saved one. */

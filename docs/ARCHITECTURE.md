@@ -259,6 +259,7 @@ micropolisj
     │   ├── score.recording writes down what the player does to the played city, so that its run can be replayed (MoveRecorder, which keeps its MoveLog)
     │   ├── score.challenge a challenge to a friend as a short code without network: the start of a run and the result to beat (ChallengeCode)
     │   ├── score.accepting takes a challenge up in the start window: what became of the entered text (ChallengeReading), its city and sentence (ChallengeOffer) and, with the map of the week, what is offered on a fixed map (FixedMapOffers)
+    │   ├── score.comparing the view of all players in that window: its choices, rows, sentences and facts (OnlineModel) and the switch between it and the own results (HighscoreViews)
     │   ├── score.online  the files of the online lists, their signature and their folders (ListSignature, ListKeys, ListFiles, ListSpan, ListGroup, the records of a list and of a run's status)
     │   ├── score.profile what a player shows of themselves in the online lists: the name by lot, as words of the language (PublicName), and the country, both in the settings (ScoreProfile)
     │   ├── score.publishing sends a result to the score server: what is sent or why not (ScoreParcel, NotSent), the deletion key kept before the request (Publisher) and HTTP with the signed status of a run (HttpScoreService)

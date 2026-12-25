@@ -3,6 +3,7 @@ package micropolisj.presentation.client.setting;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
@@ -25,18 +26,27 @@ public class UserSettings {
   // the language "System" returns to, after the player chose another and the default changed
   private final Locale systemLocale = Locale.getDefault();
 
-  @Getter @Setter private GameOptions options;
+  // atomic, because the threads that load the online lists read the options too
+  private final AtomicReference<GameOptions> options = new AtomicReference<>();
 
   @Getter @Setter private @Nullable WindowBounds windowBounds;
 
   public UserSettings(PreferenceStore preferences) {
     this.preferences = preferences;
-    this.options = StoredOptions.read(preferences);
+    options.set(StoredOptions.read(preferences));
     this.windowBounds = WindowBounds.loadFrom(preferences).orElse(null);
     this.recentCities = RecentCityList.read(preferences);
     this.foundSecrets = FoundSecretList.read(preferences);
     this.seenHints = StoredNames.read(preferences, "hints.seen");
     this.lessons = new LessonList(preferences);
+  }
+
+  public GameOptions getOptions() {
+    return options.get();
+  }
+
+  public void setOptions(GameOptions changed) {
+    options.set(changed);
   }
 
   /**
@@ -49,11 +59,11 @@ public class UserSettings {
   }
 
   Locale locale(Locale system) {
-    Locale chosen = Locale.forLanguageTag(options.language());
+    Locale chosen = Locale.forLanguageTag(getOptions().language());
     boolean sameLanguage = chosen.getLanguage().equals(system.getLanguage());
     boolean sameCountry =
         chosen.getCountry().isEmpty() || chosen.getCountry().equals(system.getCountry());
-    if (options.language().isEmpty() || (sameLanguage && sameCountry)) {
+    if (getOptions().language().isEmpty() || (sameLanguage && sameCountry)) {
       return system;
     }
     return chosen;
@@ -64,7 +74,7 @@ public class UserSettings {
     if (windowBounds != null) {
       windowBounds.saveTo(preferences);
     }
-    StoredOptions.write(preferences, options);
+    StoredOptions.write(preferences, getOptions());
     recentCities.write(preferences);
     foundSecrets.write(preferences);
     seenHints.write(preferences);
@@ -78,7 +88,7 @@ public class UserSettings {
 
   /** Stores the difficulty as the preselection for the next city. */
   public void rememberDifficulty(int difficulty) {
-    setOptions(options.withDifficultyAndZoom(difficulty, options.zoom()));
+    setOptions(getOptions().withDifficultyAndZoom(difficulty, getOptions().zoom()));
     store();
   }
 

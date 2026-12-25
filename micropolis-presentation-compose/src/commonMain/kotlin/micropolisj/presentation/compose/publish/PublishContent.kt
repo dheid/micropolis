@@ -82,7 +82,15 @@ public fun PublishContent(
           PublishControl.COUNTRY ->
             if (state.editable) {
               FoldedPart(texts.changeCountry, texts.expanded, texts.collapsed) {
-                CountryPicker(state, onChooseCountry)
+                CountryPicker(
+                  state.countries,
+                  state.matching,
+                  state.country,
+                  state.texts.searchCountry,
+                  state.texts.noCountry,
+                  state.editable,
+                  onChooseCountry,
+                )
               }
             }
           PublishControl.NONE -> {}
