@@ -73,6 +73,7 @@ final class OptionCommands implements CityDecisions {
     CitySettings settings = played.current().settings();
     if (isOn(settings.getOptions(), option) != on) {
       flip(settings, option);
+      CityFounding.chosenAtStart(played.wholeCity());
     }
     return new SettingChange(option, on);
   }
@@ -118,12 +119,14 @@ final class OptionCommands implements CityDecisions {
       throw new CommandException("The rules need the modern mode");
     }
     settings.switchRule(rule, on);
+    CityFounding.chosenAtStart(played.wholeCity());
     return new RuleChange(rule, on);
   }
 
   @Override
   public DifficultyChange difficulty(Difficulty difficulty) throws CommandException {
     played.current().settings().setGameLevel(difficulty.getLevel());
+    CityFounding.chosenAtStart(played.wholeCity());
     return new DifficultyChange(difficulty);
   }
 }

@@ -1,5 +1,6 @@
 package micropolisj.presentation.playtest.answer;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import micropolisj.gameplay.setting.GameMode;
 import micropolisj.presentation.playtest.gamescenario.ScenarioStatus;
@@ -25,7 +26,8 @@ public record StatusReport(
     boolean disasters,
     GameMode mode,
     String mapDigest,
-    @Nullable ScenarioStatus scenario) {
+    @Nullable ScenarioStatus scenario,
+    @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable RunReport run) {
   // Copies the collections, so that an answer does not change after it was made.
   public StatusReport {
     problems = List.copyOf(problems);

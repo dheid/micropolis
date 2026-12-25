@@ -82,10 +82,13 @@ class PlaytestSessionTest {
                 FULL_STATUS))
         // a city file does not keep what holds the demand back
         .isEqualTo(
-            saved.replaceAll(
-                "\"demandBrakes\":\\{[^}]*}",
-                "\"demandBrakes\":"
-                    + "{\"residential\":\"NONE\",\"commercial\":\"NONE\",\"industrial\":\"NONE\"}"));
+            saved
+                .replaceAll(
+                    "\"demandBrakes\":\\{[^}]*}",
+                    "\"demandBrakes\":"
+                        + "{\"residential\":\"NONE\",\"commercial\":\"NONE\",\"industrial\":\"NONE\"}")
+                // a city file keeps no run, so a loaded city has none
+                .replaceAll(",\"run\":\\{[^}]*}", ""));
   }
 
   @Test

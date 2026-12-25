@@ -65,7 +65,8 @@ public final class CityReport {
                     evaluation.getProblemVotes().getOrDefault(problem, 0),
                     evaluation.getProblemVoteChanges().get(problem)))
             .toList(),
-        city.census().getTrips().getArrivedPercent().stream().boxed().findFirst().orElse(null));
+        city.census().getTrips().getArrivedPercent().stream().boxed().findFirst().orElse(null),
+        RunReports.reportOf(city));
   }
 
   public static StatusReport status(ReportedCity city) {
@@ -88,7 +89,8 @@ public final class CityReport {
         !city.options().get().noDisasters(),
         city.options().get().mode(),
         String.format(Locale.ROOT, "%08x", hash(city.map())),
-        city.scenario().get().orElse(null));
+        city.scenario().get().orElse(null),
+        RunReports.reportOf(city));
   }
 
   /** The hash of the tiles with their power bit, as hashing the rows of the raw map gives it. */

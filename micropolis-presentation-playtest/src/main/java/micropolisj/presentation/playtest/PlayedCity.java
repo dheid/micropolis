@@ -126,7 +126,8 @@ final class PlayedCity {
             city.getCityMap(),
             () ->
                 ScenarioStatus.describe(
-                    city.getEvaluation().getScenario().getProgress(), events.getJudgement())),
+                    city.getEvaluation().getScenario().getProgress(), events.getJudgement()),
+            city.getRun()::getState),
         new InspectedCity(
             city.getSimulation()::time,
             city.getBudget(),
