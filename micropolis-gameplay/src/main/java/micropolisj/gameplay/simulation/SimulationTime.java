@@ -6,6 +6,12 @@ public interface SimulationTime {
   /** Counts "weeks" (actually, 1/48'ths years). */
   int getCityTime();
 
+  /**
+   * The animation frames of this city object so far. No city file and no checkpoint keeps them, so
+   * they only ever grow; a run dates the moves of its player with them.
+   */
+  long getFrames();
+
   /** Animation cycle (mod 960). */
   int getAcycle();
 

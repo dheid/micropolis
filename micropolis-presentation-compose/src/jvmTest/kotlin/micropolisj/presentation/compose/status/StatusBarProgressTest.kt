@@ -31,6 +31,8 @@ class StatusBarProgressTest {
       object : SimulationTime {
         override fun getCityTime() = 0
 
+        override fun getFrames() = 0L
+
         override fun getAcycle() = 0
 
         override fun isBudgetTime() = false

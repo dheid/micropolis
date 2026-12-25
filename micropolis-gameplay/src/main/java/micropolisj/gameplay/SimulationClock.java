@@ -27,6 +27,9 @@ public final class SimulationClock implements SimulationTime, Checkpointed {
   @Setter(AccessLevel.PACKAGE)
   private int cityTime;
 
+  /** Animation frames since the city was made, not part of its state. */
+  private long frames;
+
   /** Animation cycle (mod 960). */
   private int acycle;
 
@@ -38,6 +41,7 @@ public final class SimulationClock implements SimulationTime, Checkpointed {
 
   /** Advances one animation frame; true if the simulation takes a step in it. */
   boolean animate() {
+    frames++;
     acycle = (acycle + 1) % ANIMATION_CYCLE;
     return acycle % FRAMES_PER_STEP == 0;
   }

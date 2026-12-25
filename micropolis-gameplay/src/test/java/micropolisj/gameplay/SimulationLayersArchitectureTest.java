@@ -23,10 +23,10 @@ class SimulationLayersArchitectureTest {
   private static final String RULES_LAYER = "Simulation rules";
 
   /**
-   * The parent package is the hub that wires the layers, and {@code build}, {@code checkpoint} and
-   * {@code simulation} are ports that only front ends use, so they belong to no layer; every other
-   * package of the engine must join one. The foundation lies below all of them, and {@code
-   * ArchitectureTest} keeps it free of the simulation.
+   * The parent package is the hub that wires the layers, and {@code build}, {@code checkpoint},
+   * {@code move} and {@code simulation} are ports that only front ends use, so they belong to no
+   * layer; every other package of the engine must join one. The foundation lies below all of them,
+   * and {@code ArchitectureTest} keeps it free of the simulation.
    */
   private static final ArchRule SIMULATION_IS_LAYERED =
       layeredArchitecture()
@@ -36,6 +36,7 @@ class SimulationLayersArchitectureTest {
               "micropolisj.gameplay",
               "micropolisj.gameplay.build..",
               "micropolisj.gameplay.checkpoint..",
+              "micropolisj.gameplay.move..",
               "micropolisj.gameplay.simulation..")
           .layer(CITY_MODEL_LAYER)
           .definedBy(CITY_MODEL.toArray(String[]::new))
