@@ -108,7 +108,7 @@ check_waiting_runs() {
   check 'a fresh one is good' '0 good' "$(daily right.test) $(said)"
   waiting_run 49
   echo '{"accepted":true}' >"$verdict"
-  check 'and an old one with a verdict' '0 good' "$(daily right.test) $(said)"
+  check 'a verdict does not hide an old run that is still not in the lists' '0 bad' "$(daily right.test) $(said)"
   rm "${verdict:?}" "${run:?}.submission.json" "${run:?}.fetched"
 }
 

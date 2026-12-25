@@ -14,10 +14,13 @@ plain_file() { [ -f "$1" ] && [ ! -L "$1" ]; }
 
 is_run_name() { [[ $1 =~ ^($ID)\.submission\.json$ ]]; }
 
-# a verdict in $verdicts that was written as a whole
+# A verdict in $verdicts that was written as a whole. Whether it can be used, only BuildLists says: the
+# courier drops one that it did not take. The size is asked first, as nothing larger is read.
 settled() { # <id>
   local verdict=${verdicts:?}/$1.verdict.json
-  plain_file "$verdict" && jq -e 'has("accepted")' "$verdict" >/dev/null 2>&1
+  # the largest verdict that BuildLists takes (Verdict.MAX_BYTES)
+  plain_file "$verdict" && [ "$(wc -c <"$verdict")" -le 4096 ] &&
+    jq -e '.accepted | type == "boolean"' "$verdict" >/dev/null 2>&1
 }
 
 # the version of the game that a submission names, or nothing

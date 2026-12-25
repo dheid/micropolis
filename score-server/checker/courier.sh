@@ -243,7 +243,7 @@ fetch_games() {
     name=${file##*/}
     { is_run_name "$name" && plain_file "$file"; } || continue
     id=${name%.submission.json}
-    ! plain_file "$verdicts/$id.verdict.json" || continue
+    ! settled "$id" || continue
     version=$(game_of "$file")
     # a submission without a usable version is damaged, which the lists say themselves
     [ -n "$version" ] || continue
@@ -503,6 +503,26 @@ finish() { # <done.json>
   step done-sent
 }
 
+# the ids that have something in the place of a verdict
+list_verdicts() { # <file>
+  local file name
+  for file in "$verdicts"/*.verdict.json; do
+    name=${file##*/}
+    if [[ $name =~ ^($ID)\.verdict\.json$ ]]; then echo "${BASH_REMATCH[1]}"; fi
+  done >"$1"
+}
+
+# A run that is still here after publishing has no verdict that the lists take. What was there when they
+# were built goes, so that the run is checked again; the count of the tries stays.
+drop_unused_verdicts() { # <ids that had a verdict>
+  local id
+  while read -r id; do
+    plain_file "$runs/$id.submission.json" || continue
+    rm -rf "${verdicts:?}/${id:?}.verdict.json"
+    say "$id: no usable verdict, the run is checked again"
+  done <"$1"
+}
+
 publish() {
   local game options
   # without any run, for example after the runs were lost, the game has to be fetched for --all
@@ -522,6 +542,7 @@ publish() {
   [ -z "$INPUT" ] || options+=("--entries=$INPUT")
   # read at once: a mounted bucket is slow to read in small pieces
   cp "$(game_jar "$runs" "$game")" "$tmp/game.jar" || die 'the game cannot be read'
+  list_verdicts "$tmp/judged"
   java -XX:+UseSerialGC -XX:-UsePerfData -cp "$tmp/game.jar" \
     micropolisj.presentation.playtest.verify.BuildLists "${options[@]}" || die 'the lists cannot be built'
   step built
@@ -534,6 +555,7 @@ publish() {
   step saved
   drop_removed
   finish "$tmp/out/done.json"
+  drop_unused_verdicts "$tmp/judged"
 }
 
 # whether the file of $tmp/listed is a list of this path that the key of the checker signed
@@ -586,7 +608,8 @@ check_installation() {
   timeout "$CHECK_SECONDS" bash "$script" "${arguments[@]}" >&2
 }
 
-# The replay may start and fail every time: then runs pile up without a verdict. Costs no request, so every
+# The replay may start and fail every time, or give what the lists do not take: then runs pile up. A run
+# that is still here after publishing is not decided, whatever lies beside it. Costs no request, so every
 # start looks.
 check_waiting() {
   local file name id fetched now oldest count=0
@@ -596,7 +619,6 @@ check_waiting() {
     name=${file##*/}
     { is_run_name "$name" && plain_file "$file"; } || continue
     id=${name%.submission.json}
-    ! settled "$id" || continue
     fetched=
     ! plain_file "$runs/$id.fetched" || read -r fetched <"$runs/$id.fetched" || true
     { [[ $fetched =~ ^[1-9][0-9]{0,11}$ ]] && [ $((now - fetched)) -gt $((WAITING_HOURS * 3600)) ]; } || continue

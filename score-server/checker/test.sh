@@ -43,6 +43,8 @@ trap cleanup EXIT
 . "$here/tests/replay.sh"
 # shellcheck source=tests/hostile.sh
 . "$here/tests/hostile.sh"
+# shellcheck source=tests/verdicts.sh
+. "$here/tests/verdicts.sh"
 # shellcheck source=tests/container.sh
 . "$here/tests/container.sh"
 

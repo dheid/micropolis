@@ -605,7 +605,8 @@ and `good` or `bad`. It does not if the replay job cannot be started. The word i
 - the check of the server: [`check-installation.sh`](#check-it-from-outside), and the signature of ten published lists
   chosen by chance. The first start of a day (UTC) makes it. One that said `bad` is made again at each later start until
   it says `good`, so that a short failure of the network does not last for the day.
-- every start: a run without a verdict that was fetched more than 48 hours ago, so the replay fails or cannot keep up.
+- every start: a run that was fetched more than 48 hours ago and is neither listed nor refused, so the replay fails or
+  cannot keep up.
   The courier notes the time in `runs/<id>.fetched`.
 
 What was found is in the log of the courier only, lines `FINDING`, and nowhere public. A finding stops no publishing.

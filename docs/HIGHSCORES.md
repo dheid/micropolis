@@ -252,7 +252,8 @@ The **path of a board** is `<category>/<subject or none>/<mode>/<level>`: the na
 ### What BuildLists does
 
 1. Takes each submission with a verdict. Value and facts come from the verdict, the rest from the submission. A damaged
-   submission is refused as `DAMAGED`. A run with no or a damaged verdict waits. A submission with the id of an entry is
+   submission is refused as `DAMAGED`. A run with no or a damaged verdict waits, and the courier deletes a damaged one, so that the run
+   is checked again. A submission with the id of an entry is
    finished and changes neither the entry nor its status, because ids are public.
 2. Then applies the requests for removal: an entry, or a run that just came in, goes if one of the requests for its id
    has its key. Wrong ones are ignored. All are finished, except that a run that still waits is not reported as
