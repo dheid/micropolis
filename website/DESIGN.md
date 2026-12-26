@@ -138,7 +138,7 @@ list, and the cards have text labels.
 7. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
 8. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
-9. **Community band** in yellow: source code, good first issues, report a problem.
+9. **Community band** in yellow: a star and the source code on GitHub, good first issues, report a problem.
 10. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
     the game's own tiles.
 

@@ -3,13 +3,15 @@
 //
 // Usage: node scripts/generate-clips.mjs [path/to/micropolis.jar] [--only name,name] [--publish]
 // Without a JAR it takes the newest build/libs/micropolis-*.jar of the repository. The videos go to build/clips.
-// With --publish the clips that the website and the README show are written to website/src/clips too.
+// With --publish the clips that the website and the README show are written to website/src/clips too, and the banner of
+// the README with the social preview of the repository to docs/images.
 // Films are drawn without a graphics card and take minutes; the clips are filmed side by side.
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drawSocialPreview } from './social-preview.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outputFolder = path.join(repository, 'build', 'clips');
@@ -17,6 +19,9 @@ const SAMPLE_CITIES = 'micropolis-presentation-client/src/main/resources/cities'
 const publishFolder = path.join(repository, 'website', 'src', 'clips');
 /** The clips of the start page and the README. */
 const PUBLISHED = ['water', 'fire', 'nature', 'industry'];
+/** The clip at the top of the README, which is also the background of the social preview. */
+const BANNER = 'downtown';
+const bannerFolder = path.join(repository, 'docs', 'images');
 
 /** 24 simulation steps are 6 seconds of film at normal speed. */
 const STEPS = 24;
@@ -38,6 +43,7 @@ const CLIPS = [
   { name: 'nature', city: 'kowloon', x: 34, y: 22, width: 30, height: 20, zoom: 24, effects: ['SWAYING_TREES', 'WILDLIFE', 'CLOUD_SHADOWS', 'GROUND_VARIATION'] },
   { name: 'industry', city: 'kobe', x: 4, y: 70, width: 30, height: 20, zoom: 24, effects: ['CHIMNEY_SMOKE', 'SMOG', 'HEAT_HAZE'] },
   { name: 'night', city: 'kowloon', x: 34, y: 40, width: 30, height: 20, zoom: 24, effects: ['NIGHT_LOOK', 'NIGHT_LIGHTS', 'GLOW', 'DARK_WITHOUT_POWER'] },
+  { name: BANNER, city: 'kobe', x: 40, y: 48, width: 40, height: 20, zoom: 32, effects: ['NIGHT_LOOK', 'NIGHT_LIGHTS', 'GLOW', 'DRIVING_CARS', 'SMOOTH_SPRITES', 'SOFT_BORDERS'], before: [{ command: 'step', steps: 200, stops: [] }] },
   { name: 'fire', city: 'kobe', x: 40, y: 30, width: 30, height: 20, zoom: 24, effects: ['FIRE_LIGHT', 'DISASTER_EFFECTS', 'NIGHT_LOOK', 'SMOG'], before: [{ command: 'disaster', disaster: 'EARTHQUAKE' }, { command: 'step', steps: 60, stops: [] }] },
   { name: 'flood', city: 'kobe', seed: 3, x: 14, y: 86, width: 22, height: 14, zoom: 32, effects: ['FLOOD_ANIMATION', 'WATER_SHIMMER', 'DISASTER_EFFECTS'], before: [{ command: 'disaster', disaster: 'FLOOD' }, { command: 'step', steps: 30, stops: [] }] },
   { name: 'building', city: 'kobe', x: 52, y: 17, width: 30, height: 20, zoom: 24, effects: ['BUILD_FEEDBACK', 'GROWTH_SPARKLES'], tool: { command: 'tool', tool: 'RESIDENTIAL', x: 66, y: 27 } },
@@ -78,6 +84,18 @@ function publishClip(name, video) {
   ffmpeg(animation, `${name}.webp`);
 }
 
+/** Writes the banner of the README, a still of it for readers who want less motion, and the social preview. */
+async function publishBanner(video) {
+  const scale = 'scale=960:-1:flags=lanczos';
+  const still = path.join(bannerFolder, 'banner-still.webp');
+  const ffmpeg = (options, file) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...options, file]);
+  ffmpeg(['-i', video, '-vf', `fps=12,${scale}`, '-c:v', 'libwebp_anim', '-quality', '60', '-compression_level', '6', '-loop', '0'], path.join(bannerFolder, 'banner.webp'));
+  ffmpeg(['-ss', '3', '-i', video, '-vf', scale, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '90'], still);
+  const scene = path.join(outputFolder, `${BANNER}-scene.png`);
+  ffmpeg(['-ss', '3', '-i', video, '-frames:v', '1'], scene);
+  await drawSocialPreview(scene, path.join(bannerFolder, 'social-preview.png'));
+}
+
 /** Films one clip in a report folder of its own and keeps the video. */
 function filmClip(jar, clip) {
   const folder = mkdtempSync(path.join(tmpdir(), 'micropolis-clip-'));
@@ -91,7 +109,7 @@ function filmClip(jar, clip) {
   playtest.stdin.end(commandsFor(clip).map((command) => JSON.stringify(command)).join('\n') + '\n');
   return new Promise((resolve, reject) => {
     playtest.on('error', reject);
-    playtest.on('close', () => {
+    playtest.on('close', async () => {
       const error = answers.split('\n').find((line) => line.includes('"title"'));
       try {
         if (error) {
@@ -102,6 +120,9 @@ function filmClip(jar, clip) {
         console.log(video);
         if (publish && PUBLISHED.includes(clip.name)) {
           publishClip(clip.name, video);
+        }
+        if (publish && clip.name === BANNER) {
+          await publishBanner(video);
         }
         resolve();
       } catch (failure) {
