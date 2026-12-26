@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
+import { REPOSITORY_URL, TRAILER_URL, sitePath } from '../../site.config.mjs';
 import { readmeParagraph } from '../lib/readme.mjs';
 import { latestRelease } from '../lib/release.mjs';
 import { footerStrip } from '../lib/pictures.mjs';
@@ -13,6 +13,7 @@ const columns = [
     links: [
       { label: 'Download', href: sitePath('/#download') },
       { label: 'Features', href: sitePath('/#discover') },
+      { label: 'Trailer', href: TRAILER_URL },
       { label: 'News', href: sitePath('/news/') },
       { label: 'Release notes', href: release.url },
       { label: 'Versions of Micropolis', href: sitePath('/versions/') },

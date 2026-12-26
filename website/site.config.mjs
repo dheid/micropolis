@@ -12,4 +12,7 @@ export function sitePath(path) {
 
 export const REPOSITORY = 'dheid/micropolis';
 export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
+/** The trailer on YouTube. The pages only link to it, because an embedded player would contact YouTube (privacy page). */
+export const TRAILER_ID = 'RXcokwQtdDw';
+export const TRAILER_URL = `https://youtu.be/${TRAILER_ID}`;
 export const OPERATOR_URL = 'https://www.daniel-heid.de';

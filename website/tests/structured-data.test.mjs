@@ -34,3 +34,7 @@ test('names the repository as the same project', () => {
 test('names the free release it is based on', () => {
   assert.equal(DATA.isBasedOn, 'https://github.com/SimHacker/micropolis');
 });
+
+test('shows the trailer with the address of its player', () => {
+  assert.equal(DATA.trailer.embedUrl, 'https://www.youtube-nocookie.com/embed/RXcokwQtdDw');
+});
