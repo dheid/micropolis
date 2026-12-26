@@ -69,7 +69,7 @@ Required for every new or changed piece of UI, so that more people can play; thr
 ### Store quality rules
 
 The desktop game is published in the Snap Store, from which the Ubuntu App Center installs it (maintainer
-decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`). Flathub is its second store
+decision, [#677](https://github.com/dheid/micropolis/issues/677); `snap/snapcraft.yaml`), and on [itch.io](https://dheid.itch.io/micropolis). Flathub is its second Linux store
 ([#712](https://github.com/dheid/micropolis/issues/712); `packaging/flatpak/`), where it is not published yet
 ([#692](https://github.com/dheid/micropolis/issues/692)); where the Android app is
 published is open ([#586](https://github.com/dheid/micropolis/issues/586)). The quality requirements of stores and console
@@ -589,7 +589,7 @@ stay within the palette, resolution and style of the original; the modern mode h
 
 ## Quality requirements from stores
 
-So far Micropolis is published only in the Snap Store; the Flatpak for Flathub is prepared. The rules of the other stores are a useful checklist of what players may
+So far Micropolis is published in the Snap Store and on itch.io; the Flatpak for Flathub is prepared. The rules of the other stores are a useful checklist of what players may
 expect from a program. The binding list is in [Store quality rules](#store-quality-rules); this is where it comes from.
 
 |                                                       Source                                                        |                                                           Taken over                                                            |

@@ -77,6 +77,9 @@ Grab the file for your system from the **[latest release](https://github.com/dhe
 You can [verify a download](SECURITY.md#verifying-a-download) or build the game yourself; how we plan to sign the Windows
 files is in the [code signing policy](#-code-signing-policy).
 
+The portable versions for Windows, macOS and Linux are also on **[itch.io](https://dheid.itch.io/micropolis)**, whose
+[app](https://itch.io/app) installs the game and keeps it up to date.
+
 **New here?** The game offers a tutorial of about ten minutes at the first start. The
 [player manual](https://micropolis.daniel-heid.de/manual/) explains the rest, and the
 [reference](docs/PLAYING.md) lists every key, option and rule.

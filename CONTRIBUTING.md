@@ -291,7 +291,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    release notes, and the **Package** workflow builds the installers for Windows, macOS and Linux
    and attaches them too. It then adds `SHA256SUMS`, a [Sigstore](https://www.sigstore.dev) signature
    (`*.sigstore.json`) of every file and the SLSA provenance (`multiple.intoto.jsonl`), and publishes the release.
-   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store, pushes the new version to the AUR and submits it to winget and Chocolatey.
+   Then the **Release** workflow uploads the snap of the release to the `stable` channel of the Snap Store and the portable archives to itch.io, pushes the new version to the AUR and submits it to winget and Chocolatey.
 4. **Where do users get it?** On the [Releases page](https://github.com/dheid/micropolis/releases). The README
    links to `releases/latest`. Nothing is published to a Maven repository (yet). The website deployment after the release
    adds the deb package to the APT repository ([the website](#the-website)), and the Homebrew tap
@@ -353,6 +353,28 @@ current user.
 
 Without the secret the release is published without the store upload and the run shows a warning. The credentials
 expire (one year by default); renew them in time.
+
+**itch.io** ([dheid.itch.io/micropolis](https://dheid.itch.io/micropolis)). The job `publish-itch` unpacks the portable
+archives of the release and uploads each with [butler](https://itch.io/docs/butler/), itch.io's upload tool, to the
+channel `windows`, `macos` or `linux`. The top level of the archives (`Micropolis/`, `Micropolis.app/`) stays as it is,
+because the install instructions on the page name it. Setup, once:
+
+- Create the environment `itch-io` (*Settings → Environments*, deployment branches limited to `main`).
+- Create the key: [install butler](https://itch.io/docs/butler/installing.html) and log in with the account that owns
+  the page; the browser opens, and butler writes the key to the file:
+
+  ```bash
+  butler --identity itch-key.txt login
+  ```
+
+  Paste the content of `itch-key.txt` into the secret `BUTLER_API_KEY` of the environment and delete the file. The key
+  is not limited to this game, so revoke it at once on the [API keys page](https://itch.io/user/settings/api-keys)
+  (source `wharf`) if it ever leaks.
+
+Without the secret the release is published without the upload and the run shows a warning. If an upload fails, *Re-run
+failed jobs* skips the channels that already have the build. Dependabot does not see butler, so raise `BUTLER_VERSION`
+and `BUTLER_SHA256` (of the downloaded ZIP) in `release.yml` by hand. The text and the pictures of the page are edited
+on itch.io; no job changes them.
 
 **Flathub** ([`packaging/flatpak`](packaging/flatpak), [#712](https://github.com/dheid/micropolis/issues/712); not
 submitted yet, [#692](https://github.com/dheid/micropolis/issues/692)). The manifest installs the release JAR with the
