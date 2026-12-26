@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 💬 Ask a question or show your city
+    url: https://github.com/dheid/micropolis/discussions
+    about: Questions, screenshots and ideas you want to talk about first belong in the discussions.
   - name: 🔒 Report a security vulnerability
     url: https://github.com/dheid/micropolis/security/policy
     about: Please do not open a public issue – follow the security policy instead.

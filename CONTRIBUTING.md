@@ -13,6 +13,8 @@ This page is the whole manual. Players: you want the [README](README.md) instead
   contributors who know which code has to change use the task form, which asks for steps, acceptance criteria and the
   checking command, so that anyone – a newcomer or a small AI model with low effort – can finish it without asking
   back.
+- **Have a question, or an idea you want to talk about first?** Use the
+  [discussions](https://github.com/dheid/micropolis/discussions); issues are for work that can be done.
 - **Want to code something?** Take an existing issue. The [milestones](https://github.com/dheid/micropolis/milestones) group all
   planned work. Every open issue belongs to a milestone and carries labels:
   `priority: P0–P3` (P0 = users are blocked), `size: XXS–XXL` (T-shirt size of the effort) and `area: …`. Maintainers set them during triage (rules below).

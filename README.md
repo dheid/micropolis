@@ -515,6 +515,12 @@ helps more than a duplicate. Ideas are welcome too, the [milestones](https://git
 show what is already planned. Found a **security problem**? Please don't post it publicly,
 see [SECURITY.md](SECURITY.md).
 
+## 💬 Questions and cities to show
+
+Ask in the [discussions](https://github.com/dheid/micropolis/discussions/categories/q-a) how something works, or
+[show the city you are proud of](https://github.com/dheid/micropolis/discussions/categories/show-and-tell). An idea you want to talk
+about before it becomes an issue fits there too. You need a GitHub account, and everything there is public.
+
 ## 🛠️ Hack on it
 
 You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git; the Gradle wrapper in the repository
