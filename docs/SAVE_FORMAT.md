@@ -269,7 +269,7 @@ gets none from a moment.
 
 ### `SCEN`: the running scenario
 
-A city that plays one of the [scenarios](../README.md#scenarios) has to remember which one, when its disaster
+A city that plays one of the [scenarios](PLAYING.md#scenarios) has to remember which one, when its disaster
 strikes and when it is judged, because a player may save in the middle of it and continue later. The section holds
 four 32-bit integers:
 

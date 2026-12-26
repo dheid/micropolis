@@ -228,7 +228,8 @@ A change is done only when **all** of the following hold:
    and mark it with a `# TODO translate` comment above the key.
 6. No home-grown code or boilerplate where the JDK or a mature library does the job (5.7). Every new
    dependency, at runtime too, is welcome if it does such a job, and has a written justification in the PR.
-7. Docs are updated: `README.md` for user-facing behavior, `CONTRIBUTING.md` for the developer workflow, `docs/` for
+7. Docs are updated: `docs/PLAYING.md` for what players see and use (`README.md` stays a short entry: what the game is, how to
+   get it, where to read on), `CONTRIBUTING.md` for the developer workflow, `docs/` for
    topic guides, this file for new rules or learnings. **Existing documentation must be updated, not only new
    documentation added**: search the docs for every statement your change makes wrong or incomplete (grep for the
    changed behavior, option, command or file name, in the Markdown files and in `.github/`, whose pull request template
