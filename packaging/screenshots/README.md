@@ -20,5 +20,11 @@ Xwayland has it and shows the window without a title bar, on no real screen: sta
 `WAYLAND_DISPLAY=wayland-0 Xwayland :178 -geometry 1280x720 -ac` with the same `XDG_RUNTIME_DIR`, and then the game with
 `DISPLAY=:178`. The log of the game must say `Renderer: OPENGL`.
 
+`banner.png` is the *Featured banner* of the Snap Store (3:1, 720 × 240 to 4320 × 1440 pixels, at most 2 MB), without text
+because the store writes the name beside it. It is a frame of a film of the headless playtest
+([Films](../../docs/PLAYTESTING.md#films)): the sample city Yokohama after 60 steps, then
+`{"command":"film","steps":2,"name":"banner","x":58,"y":54,"width":45,"height":15,"zoom":48,"fps":4,"time":"15:30"}`, and
+the second frame taken out of the MP4 with `ffmpeg`.
+
 The Snap Store (and so the Ubuntu App Center) does not read these files: after retaking them, upload the five pictures
-again on the listing page on snapcraft.io, which takes five at most ([CONTRIBUTING.md](../../CONTRIBUTING.md), releases).
+and the banner again on the listing page on snapcraft.io, which takes five screenshots at most ([CONTRIBUTING.md](../../CONTRIBUTING.md), releases).
