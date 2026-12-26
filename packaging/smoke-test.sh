@@ -3,6 +3,8 @@
 # starts and keeps running, so a broken bundled runtime or a missing module is caught before a
 # release. JAVA_HOME is unset so a system Java cannot mask a broken bundled runtime.
 #
+# On macOS, it also checks the portable archive: its programs are executable and its signature is intact.
+#
 # On Linux, it installs the deb package from an APT repository built from it, after an earlier
 # version of the package under its old name, and starts the AppImage if there is one.
 #
@@ -118,6 +120,21 @@ check_compose_title() {
     exit 1
   fi
   echo "OK: the About dialog drew its Compose title, Skiko wrote only to $1"
+}
+
+# check_portable_app <archive>: unpacks the portable archive of macOS and fails if the launcher or the program with
+# which Java starts others is not executable, or if packing broke the signature, because macOS starts neither
+check_portable_app() {
+  local unpacked program
+  unpacked="$(mktemp -d)"
+  unzip -q "$1" -d "$unpacked"
+  for program in MacOS/Micropolis runtime/Contents/Home/lib/jspawnhelper; do
+    [[ -x "$unpacked/Micropolis.app/Contents/$program" ]] \
+      || { echo "Not executable after unpacking $1: Micropolis.app/Contents/$program" >&2; exit 1; }
+  done
+  codesign --verify --strict "$unpacked/Micropolis.app"
+  rm -rf "$unpacked"
+  echo "OK: the programs in $1 are executable and its signature is intact"
 }
 
 # Fails if a process started from the installation directory is still alive after the game was
@@ -317,6 +334,7 @@ case "$(uname -s)" in
     fi
     ;;
   Darwin*)
+    check_portable_app "$(echo "$dist"/micropolis-*-macos-portable.zip)"
     mount_point="$(mktemp -d)"
     # the DMG embeds the license (package.sh --license-file) and asks to agree on stdin
     echo Y | hdiutil attach -nobrowse -readonly -mountpoint "$mount_point" "$(echo "$dist"/Micropolis-*.dmg)"

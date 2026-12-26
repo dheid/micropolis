@@ -33,6 +33,8 @@ publishes it), after a placeholder of the old package name `micropolis`, and als
 - the package registers no auto-start entry (XDG autostart, systemd unit, cron job),
 - uninstalling removes every file of the package.
 
+On macOS it also unpacks the portable archive and checks that its programs are executable and its signature is intact.
+
 If the AppImage was built too, the smoke test starts it without FUSE and checks that it carries its update information.
 
 **Windows update.** jpackage derives the MSI's upgrade code from the application name, so it never changed: the MSIs of
