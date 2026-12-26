@@ -1,7 +1,8 @@
 # 🤝 Contributing to Micropolis
 
 Welcome, Mayor! Whether you fix a typo, translate a menu or rebuild the traffic simulation – thank you.
-This page is the whole manual. Players: you want the [README](README.md) instead.
+This page is the whole manual. Players: you want the [README](README.md) or the
+[reference of the game](docs/PLAYING.md) instead.
 
 > **Short version:** [open or pick an issue](#1-start-with-an-issue) → [branch](#3-work-on-it) → code + tests →
 > build, test and check it → [pull request](#4-open-a-pull-request) with a Conventional-Commits title → review → squash merge.
@@ -492,7 +493,7 @@ One-time repository settings these workflows rely on: *Settings → Actions → 
 - The save format is described in [docs/SAVE_FORMAT.md](docs/SAVE_FORMAT.md).
 - Privacy and security of the planned online highscores: [docs/HIGHSCORES.md](docs/HIGHSCORES.md).
 - Changing behavior, options, commands or file formats? Update the existing documentation that describes them
-  (`README.md`, `docs/`, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change
+  (`README.md`, `docs/`, above all [docs/PLAYING.md](docs/PLAYING.md) for the behavior of the game, this file, `AGENTS.md`) in the same pull request – search the docs for statements your change
   makes outdated, don't only add new text. Each fact lives in one place; link to it instead of repeating it.
 - Using an AI coding assistant? It reads [AGENTS.md](AGENTS.md); for Claude Code, add a local, ignored `CLAUDE.md` containing `@AGENTS.md`. You are responsible for what it
   writes – read the diff before you push.

@@ -65,8 +65,8 @@ const release = await latestRelease();
 
   <h2 id="why-does-windows-or-macos-warn-me">Why does Windows or macOS warn me?</h2>
   <p>
-    The installers are not code-signed yet. Windows SmartScreen ("More info" → "Run anyway") and macOS Gatekeeper (right-click the app →
-    "Open") ask once whether you trust them. You can check a download against its checksum and signature, see the
+    The installers are not code-signed yet. Windows SmartScreen ("More info" → "Run anyway") and macOS Gatekeeper (macOS 15 or
+    newer: "Open Anyway" under System Settings → Privacy &amp; Security; macOS 14: right-click the app → "Open") ask once whether you trust them. You can check a download against its checksum and signature, see the
     <a href={sitePath('/code-signing-policy/')}>code signing policy</a>.
   </p>
 </Page>
