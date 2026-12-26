@@ -116,9 +116,12 @@ case "$os" in
   macos)   archive="micropolis-$version-macos-portable.zip" ;;
   linux)   archive="micropolis-$version-linux-portable.tar.gz" ;;
 esac
-case "$archive" in
-  *.zip)    (cd build/app-image-out && jar --create --file "../../$dist/$archive" --no-manifest Micropolis* ) ;;
-  *.tar.gz) tar -C build/app-image-out -czf "$dist/$archive" Micropolis ;;
+case "$os" in
+  windows) (cd build/app-image-out && jar --create --file "../../$dist/$archive" --no-manifest Micropolis* ) ;;
+  # jar stores no permissions, so the launcher would not be executable after unpacking; ditto keeps them, the symbolic
+  # links and the signature, and --sequesterRsrc puts extended attributes next to the app instead of into it
+  macos)   ditto -c -k --sequesterRsrc --keepParent build/app-image-out/Micropolis.app "$dist/$archive" ;;
+  linux)   tar -C build/app-image-out -czf "$dist/$archive" Micropolis ;;
 esac
 
 for type in "${types[@]}"; do
