@@ -1,7 +1,7 @@
 ---
 import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { REPOSITORY_URL, sitePath } from '../../site.config.mjs';
+import { REPOSITORY_URL, TRAILER_URL, sitePath } from '../../site.config.mjs';
 import { readmeSection } from '../lib/readme.mjs';
 import { latestNews } from '../lib/news.mjs';
 import { latestRelease } from '../lib/release.mjs';
@@ -186,6 +186,7 @@ const structuredData = gameData({ description, release, languages: LANGUAGES, sc
             <span data-download-label>Download Micropolis</span> <span aria-hidden="true">›</span>
           </a>
           <a class="link-arrow" href="#download">All downloads <span aria-hidden="true">›</span></a>
+          <a class="link-arrow" href={TRAILER_URL}>Watch the trailer <span aria-hidden="true">›</span></a>
         </p>
         <p class="hero-meta">Version {release.version} · GPL-3.0 · No Java needed · No tracking</p>
       </div>
@@ -488,6 +489,7 @@ const structuredData = gameData({ description, release, languages: LANGUAGES, sc
         <button type="button" class="icon-button" aria-label="Next pictures" data-gallery-step="1"><span aria-hidden="true">›</span></button>
       </div>
     </div>
+    <p class="container"><a class="button button-accent" href={TRAILER_URL}>Watch the trailer on YouTube <span aria-hidden="true">›</span></a></p>
     <ul class="gallery" tabindex="0" aria-labelledby="gallery-title" data-gallery>
       {
         gallery.map((item) => (

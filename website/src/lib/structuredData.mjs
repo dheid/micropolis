@@ -1,9 +1,19 @@
-import { REPOSITORY_URL, SITE_ORIGIN, SITE_URL, sitePath } from '../../site.config.mjs';
+import { REPOSITORY_URL, SITE_ORIGIN, SITE_URL, TRAILER_ID, sitePath } from '../../site.config.mjs';
 
 /** The release of the original source that every version of Micropolis comes from. */
 const FREE_RELEASE_URL = 'https://github.com/SimHacker/micropolis';
 /** Pages elsewhere about exactly this version, not about Micropolis in general. */
 const SAME_PROJECT = [REPOSITORY_URL, 'https://snapcraft.io/micropolis-java', 'https://openhub.net/p/micropolis-java'];
+
+const TRAILER = {
+  '@type': 'VideoObject',
+  name: 'Micropolis – Free Open Source City Building Game (Official Trailer)',
+  description: 'The city simulation Micropolis in 55 seconds',
+  thumbnailUrl: `https://i.ytimg.com/vi/${TRAILER_ID}/maxresdefault.jpg`,
+  uploadDate: '2026-12-26T01:52:05-08:00',
+  duration: 'PT55S',
+  embedUrl: `https://www.youtube-nocookie.com/embed/${TRAILER_ID}`,
+};
 
 function absoluteUrl(path) {
   return new URL(path, SITE_ORIGIN).href;
@@ -31,6 +41,7 @@ export function gameData({ description, release, languages, screenshot }) {
     downloadUrl: absoluteUrl(sitePath('/#download')),
     image: absoluteUrl(sitePath('/preview.png')),
     screenshot: absoluteUrl(screenshot),
+    trailer: TRAILER,
     sameAs: SAME_PROJECT,
     isBasedOn: FREE_RELEASE_URL,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },

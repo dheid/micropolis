@@ -67,7 +67,7 @@ the view.
 |                       ![A burning block among homes and roads with a warm glow and sparks around the flames](website/src/screenshots/effect-fire.webp)                        |                    ![A whole city seen from far away with a thin haze and a few clouds](website/src/screenshots/effect-far-out.webp)                     |
 |                                                                     *A fire that glows and throws sparks*                                                                     |                                                     *Zoomed far out: haze and clouds over the city*                                                      |
 
-And in motion:
+And in motion (or all of it in the [trailer of 55 seconds](https://youtu.be/RXcokwQtdDw)):
 
 | ![Water shimmering in a river with surf at its banks](website/src/clips/water.webp) | ![A burning block whose flames light up the houses around it](website/src/clips/fire.webp) |
 |:-----------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------:|

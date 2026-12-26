@@ -122,7 +122,8 @@ list, and the cards have text labels.
 1. **Sticky header**: logo and name, *Play*, *Features*, *Guide*, *Community*, and an outlined *Download* button; below
    52 rem the navigation is a `<details>` menu. The code signing policy is no menu item.
 2. **Hero**: full-width city picture (crop for narrow screens), a solid box at the lower left with the pitch, the
-   primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript) and *All downloads*.
+   primary button *Download for <system>* (a plain *Download Micropolis* without JavaScript), *All downloads* and
+   *Watch the trailer* (a plain link to YouTube, never an embedded player, because the site contacts no other host).
 3. **New graphics**: a near-black band that shows the redrawn pictures of the modern mode: one place in the classic and in
    the modern look side by side (stacked below 52 rem; no slider, so that both are visible without JavaScript, keyboard or
    pointer), a wide picture of a harbor, four close views, a row of the new tool buttons and a button to the manual, which
@@ -137,7 +138,7 @@ list, and the cards have text labels.
    picture.
 7. **Downloads**: one card per system with file types, size and requirement, the detected system first; notes on Java,
    SmartScreen and Gatekeeper and on verifying a download; below them the *Code signing policy*, rendered from the README.
-8. **Gallery**: six generated pictures in a scroll-snap strip instead of a video.
+8. **Gallery**: six generated pictures in a scroll-snap strip and a button to the trailer on YouTube.
 9. **Community band** in yellow: a star and the source code on GitHub, good first issues, report a problem.
 10. **Footer**: trademark attribution, link columns (*Game*, *Help*, *Project*, *Legal*), the latest version and a strip of
     the game's own tiles.
