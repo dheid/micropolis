@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.13.0](https://github.com/dheid/micropolis/compare/v3.12.0...v3.13.0) (2026-12-26)
+
+
+### Features
+
+* add a Flatpak manifest and an RPM spec for OBS ([#1635](https://github.com/dheid/micropolis/issues/1635)) ([d613ad5](https://github.com/dheid/micropolis/commit/d613ad5f9fef9a5af29ef1a8472a0cd63215a2df))
+
+
+### Bug Fixes
+
+* allow the snap to reach the network ([#1633](https://github.com/dheid/micropolis/issues/1633)) ([2f6c4c9](https://github.com/dheid/micropolis/commit/2f6c4c993fb7af8bf78d8b44c6afd5c731cbf366))
+* keep the macOS launcher executable in the portable ZIP ([#1641](https://github.com/dheid/micropolis/issues/1641)) ([35cfe87](https://github.com/dheid/micropolis/commit/35cfe87a9de27d5b3b412cd1c0ec1fe788135bc7))
+
 ## [3.12.0](https://github.com/dheid/micropolis/compare/v3.11.0...v3.12.0) (2026-12-25)
 
 
