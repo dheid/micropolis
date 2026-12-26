@@ -6,7 +6,7 @@
 
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp">
-<img src="docs/images/banner.webp" alt="A city at night seen from above: lit windows, cars on winding roads and a train on its way through the shopping streets" width="960" height="480">
+<img src="docs/images/banner.webp" alt="A city at night seen from above: lit windows, cars on winding roads and a train on its way through the shopping streets" width="960">
 </picture>
 
 Micropolis is a free, actively maintained city simulation for Windows, macOS and Linux, based on the GPL release
