@@ -1,25 +1,27 @@
-<img src="packaging/icons/micropolis.svg" alt="Micropolis logo" width="128" height="128">
+<img src="packaging/icons/micropolis.svg" alt="Micropolis logo" width="96" height="96">
 
 # Micropolis
 
-[![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fmicropolis%2Fbadges%2Fcoverage.json)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
-[![Snap Store](https://img.shields.io/snapcraft/v/micropolis-java/latest/stable?label=Snap%20Store)](https://snapcraft.io/micropolis-java)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18223/badge)](https://www.bestpractices.dev/projects/18223)
-[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-
 **Build a city. Keep the lights on. Survive the monster.**
 
-🌐 **[micropolis.daniel-heid.de](https://micropolis.daniel-heid.de)** – the project homepage with downloads, screenshots and the latest news, and the [player manual](https://micropolis.daniel-heid.de/manual/).
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp">
+<img src="docs/images/banner.webp" alt="A city at night seen from above: lit windows, cars on winding roads and a train on its way through the shopping streets" width="960" height="480">
+</picture>
 
-Micropolis is a free, actively maintained city simulation for Windows, macOS and Linux, written in Java and based on the GPL release
+Micropolis is a free, actively maintained city simulation for Windows, macOS and Linux, based on the GPL release
 of the classic city-building game of 1989 ([how it compares with other versions](https://micropolis.daniel-heid.de/versions/)). Zone land, lay roads and
 power lines, balance the budget – and hope the taxpayers forgive you for the nuclear plant next to
 the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all part of the service.
 
-![Happy Isle, a city of towers, power plants and fire stations, seen in the main window](docs/images/screenshot-happy-isle.png)
+**[⬇️ Download](#-play)** · **[🎬 Watch the trailer](https://youtu.be/RXcokwQtdDw)** · [📖 Player manual](https://micropolis.daniel-heid.de/manual/) · [🌐 Homepage](https://micropolis.daniel-heid.de) · [💬 Discussions](https://github.com/dheid/micropolis/discussions)
+
+[![Latest release](https://img.shields.io/github/v/release/dheid/micropolis?sort=semver)](https://github.com/dheid/micropolis/releases/latest)
+[![Snap Store](https://img.shields.io/snapcraft/v/micropolis-java/latest/stable?label=Snap%20Store)](https://snapcraft.io/micropolis-java)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
+⭐ **Do you like the game? Give it a star at the top of this page.** Stars help other players find it, and some package
+managers only accept projects that have enough of them.
 
 ## ✨ Features
 
@@ -40,16 +42,18 @@ the suburbs. Fire, flood, earthquake, tornado and a very large lizard are all pa
 - **Start anywhere:** 24 sample cities, seven scenarios of the original plus Berlin, and your own saves.
 - **Stay safe:** autosave every 5 minutes, with the last three autosaves kept and restorable, and time travel
   back to a new year or to just before a disaster.
-- **Light it up:** the optional modern mode adds night and dusk light, shadows, water, smoke, fireworks and other map
+- **Light it up:** the modern mode, on from the start, adds night and dusk light, shadows, water, smoke, fireworks and other map
   effects (see [below](#-the-modern-mode)), each with a switch of its own.
 - **Speak your language:** ten languages, and the menus can be reached by keyboard; the settings add a larger interface.
 
+![Happy Isle, a city of towers, power plants and fire stations, seen in the main window](docs/images/screenshot-happy-isle.png)
+
 ## 🌆 The modern mode
 
-Switch on the modern mode and the same city comes alive: night with street lamps and lights mirrored in the water,
+New cities start in the modern mode, where the city comes alive: night with street lamps and lights mirrored in the water,
 the warm light of dusk, shimmering water and surf, fires that glow, smoke, fireworks and more –
-[more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own, and the classic
-mode and its look stay as they were. The modern mode also builds what the original does not have, starting with a
+[more than forty effects](https://micropolis.daniel-heid.de/manual/modern-mode/), each with a switch of its own. The classic
+mode with the look and the rules of the original is one setting away. The modern mode also builds what the original does not have, starting with a
 small wind power plant, a solar power plant, a museum, an open-air stage, a large park, a train station, a city hall (query it to open the city evaluation), wide roads and five free landmarks, one for each city class from town to megalopolis.
 Every tool sounds like what it builds, steel on a sleeper for rails or a small tree set into earth for a park, and new
 explosions, horns and a monster that yawns replace the old sounds. News, wishes, warnings and emergencies are variations of one
@@ -522,6 +526,13 @@ Ask in the [discussions](https://github.com/dheid/micropolis/discussions/categor
 about before it becomes an issue fits there too. You need a GitHub account, and everything there is public.
 
 ## 🛠️ Hack on it
+
+[![Java CI](https://github.com/dheid/micropolis/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fmicropolis%2Fbadges%2Fcoverage.json)](https://github.com/dheid/micropolis/actions/workflows/build.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/micropolis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/dheid/micropolis)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18223/badge)](https://www.bestpractices.dev/projects/18223)
+
+Micropolis is written in Java, with an interface in Compose Multiplatform.
 
 You need a **JDK 25+** (for example [Temurin](https://adoptium.net/)) and Git; the Gradle wrapper in the repository
 fetches Gradle itself (details: [CONTRIBUTING.md](CONTRIBUTING.md#2-set-up-your-machine)).
