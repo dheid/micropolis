@@ -651,7 +651,7 @@ Information is placed by the four-level model and UI changes are reviewed agains
 ### 6.6 Quality requirements from stores and platforms
 
 The desktop game is published in the Snap Store for the Ubuntu App Center (maintainer decision, #677:
-`snap/snapcraft.yaml`, uploaded by `release.yml`), and Flathub is its second store (maintainer decision, #712:
+`snap/snapcraft.yaml`) and on itch.io, both uploaded by `release.yml`, and Flathub is its second Linux store (maintainer decision, #712:
 `packaging/flatpak/`, prepared, the submission is #692); where the Android app is published is open (#586). The store
 requirements that make sense for the game apply to every change: start, stability, saves, exit, system, errors,
 honesty, languages, display and privacy ([store quality rules](docs/UI_GUIDELINES.md#store-quality-rules); what is

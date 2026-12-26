@@ -4,7 +4,8 @@ name: Release
 # CHANGELOG.md). Merging that pull request tags the release and creates it as a draft; the jobs
 # below attach the JAR, its CycloneDX SBOM, the native installers and the snap, sign everything and
 # only then publish it, because an immutable release accepts no files after publication; then the
-# snap goes to the Snap Store, the package to the AUR and the version to winget.
+# snap goes to the Snap Store, the portable archives to itch.io, the package to the AUR and the version to
+# winget and Chocolatey.
 
 on:
   push:
@@ -120,6 +121,55 @@ jobs:
         with:
           snap: ${{ steps.download.outputs.snap }}
           release: stable
+
+  publish-itch:
+    # After the release is published, so that itch.io never offers a version without its release. butler, the upload
+    # tool of itch.io, comes only from their server; it is pinned by version and checksum.
+    needs: [release-please, publish-installers]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: itch-io # holds the secret BUTLER_API_KEY (CONTRIBUTING.md, releases)
+    permissions:
+      contents: read
+    env:
+      BUTLER_VERSION: 15.32.0
+      BUTLER_SHA256: 2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5
+    steps:
+      - name: Download and unpack the portable archives of the release
+        id: download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning::The environment itch-io has no secret BUTLER_API_KEY, so the release was not uploaded to itch.io"
+            exit 0
+          fi
+          gh release download "$TAG_NAME" --pattern '*-portable.zip' --pattern '*-portable.tar.gz'
+          mkdir windows macos linux
+          unzip -q ./*-windows-portable.zip -d windows
+          unzip -q ./*-macos-portable.zip -d macos
+          tar -xzf ./*-linux-portable.tar.gz -C linux
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+      - name: Install butler
+        if: steps.download.outputs.publish == 'true'
+        run: |
+          curl -fsSL --retry 3 -o butler.zip "https://broth.itch.zone/butler/linux-amd64/$BUTLER_VERSION/archive/default"
+          echo "$BUTLER_SHA256  butler.zip" | sha256sum --check --strict
+          unzip -q butler.zip -d butler
+      - name: Upload to itch.io
+        # --if-changed: a re-run after a failure skips the channels that already have this build
+        if: steps.download.outputs.publish == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          for channel in windows macos linux; do
+            ./butler/butler push --fix-permissions --if-changed --userversion="${TAG_NAME#v}" "$channel" "dheid/micropolis:$channel"
+          done
 
   publish-aur:
     # after the release is published; updpkgsums downloads the source archive of its tag
