@@ -98,9 +98,7 @@ runs:
     - name: Restore the Gradle home
       # Falls back to the newest Gradle home of main when the build files changed, so that such a
       # pull request only downloads what is new instead of starting cold. Only cache-warm.yml saves.
-      # The MacBook runner keeps the Gradle home and the JDK on the machine (docs/BUILD.md, "Own
-      # runner"), so it needs no download of the GitHub cache.
-      if: inputs.fresh-gradle-home != 'true' && runner.environment != 'self-hosted'
+      if: inputs.fresh-gradle-home != 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.home.outputs.paths }}
@@ -109,7 +107,7 @@ runs:
     - name: Restore the game cache of main
       # The newest entry of the same job on main; a pull request can read the caches of its base
       # branch but saves none, so only a successful run on main decides what is reused.
-      if: inputs.game-cache == 'read' && runner.environment != 'self-hosted'
+      if: inputs.game-cache == 'read'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.home.outputs.game-cache-path }}
@@ -144,7 +142,7 @@ runs:
         GRADLE_HOME_DIR: ${{ steps.home.outputs.home }}
       run: |
         mkdir -p "$GRADLE_HOME_DIR"
-        # The file outlives the job on the own runner, so the line is replaced instead of appended again.
+        # The lines are replaced instead of appended, so that a file already in the Gradle home stays valid.
         touch "$GRADLE_HOME_DIR/gradle.properties"
         # A backup suffix after -i, because the sed of macOS (BSD) requires one.
         sed -i.bak '/^micropolis\.cacheOnlyBuildLogic=/d;/^org\.gradle\.caching=/d;/^systemProp\.org\.gradle\.internal\.repository\./d' "$GRADLE_HOME_DIR/gradle.properties"

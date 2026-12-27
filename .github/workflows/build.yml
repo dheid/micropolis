@@ -1,7 +1,6 @@
 name: Java CI
 
-# Pull requests run on Linux, Windows and macOS (GitHub's macOS runners are hardly available, so the maintainer's MacBook
-# takes the macOS build while it is online; see docs/BUILD.md, "Own runner"). Pushes to main run on Linux and Windows, one job
+# Pull requests run on Linux, Windows and macOS, all on GitHub's runners. Pushes to main run on Linux and Windows, one job
 # each that saves its outputs, which the next push and the Linux and Windows jobs of pull requests restore, so that
 # they only run what a change affects; a nightly run builds everything anew (docs/BUILD.md, "Gradle CI caches"). The Linux and Windows builds of pull requests
 # run in two parts each at the same time, and "Build (ubuntu-latest)" and "Build (windows-latest)" report for both.
@@ -29,20 +28,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  pick-runner:
-    # The maintainer's MacBook for the macOS build while it is online, otherwise GitHub's runner (docs/BUILD.md,
-    # "Own runner").
-    permissions: {}
-    uses: ./.github/workflows/pick-runner.yml
-    secrets:
-      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
   build:
     name: Build (${{ matrix.os }})
     outputs:
       code: ${{ steps.scope.outputs.code }}
-    needs: pick-runner
-    # matrix.os stays in the name of the required checks, whichever runner the job gets.
-    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.pick-runner.outputs.macos) || matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     permissions:
       actions: read # find the last green run on main (detect-code-change)
@@ -65,8 +55,7 @@ jobs:
         uses: ./.github/actions/setup-java-gradle
         with:
           build-logic-cache: true
-          # macOS: the MacBook keeps the build cache on its disk; on GitHub's runner there is no entry to
-          # restore, because main does not build on macOS, so it runs every task.
+          # macOS finds no entry to restore, because main does not build on macOS, so it runs every task.
           game-cache: ${{ github.event_name == 'schedule' && 'fresh' || 'read' }}
           game-cache-name: build
       - name: Build, test and check coverage

@@ -216,10 +216,8 @@ why the tests run as they do.
   (`micropolis.test-tasks`), without which the tests of gameplay and of all modules above it never came from the cache
   (2026-12-20). Part 1 of the Linux build of a pull request and the Linux build of `main` run their build a second time
   as another commit and fail if a test runs again; `jarTest` does, because it checks the manifest that names the commit.
-  Part 2 leaves its modules to `main`, because the second build took it 16–18 s (four runs, 2026-12-20). macOS uses the cache too (maintainer decision 2026-12-22): the MacBook keeps the build cache in its Gradle
-  home between the jobs, which pull requests from forks never reach, and Gradle deletes entries unused for 7 days. On
-  GitHub's macOS runner every task runs, because `main` does not build on macOS and so saves no entry; `cache-warm.yml`
-  runs every task on macOS twice a week. The Linux
+  Part 2 leaves its modules to `main`, because the second build took it 16–18 s (four runs, 2026-12-20). On macOS every task runs, because `main` does not build on
+  macOS and so saves no entry; `cache-warm.yml` runs every task on macOS twice a week. The Linux
   build of a pull request also runs in two parts at the same time (job `linux-part`, collected by
   `Build (ubuntu-latest)`); only `main` writes the aggregated coverage report, which needs both parts. Part 2 builds and
   tests compose, painter and window, part 1 builds everything and tests the rest, so a new module lands in part 1. Until
@@ -281,44 +279,13 @@ run, because only `main` saves the Gradle home.
 - Rejected: excluding the workspace and the Gradle home from the Defender scan, because real-time protection is
   already off on the runners (`Get-MpComputerStatus`, 2026-12-17).
 
-## Own runner
+## Runners
 
-Only the macOS build and the macOS package run on a machine of the maintainer: the MacBook (Apple Silicon), as long as
-it is online, even when it is busy (the job queues on it); only when the MacBook is offline do they run on
-`macos-latest`. Linux and Windows always run on GitHub's runners (`ubuntu-latest`, `windows-latest`); the Docker runners
-on the desktop machine and the Windows virtual machines were removed on 2026-12-17 (maintainer decision). GitHub has no fallback for `self-hosted`, so the reusable workflow `pick-runner.yml`,
-called by `build.yml` and `package.yml`, asks the API for an online runner with the labels `micropolis` and `macOS` and
-passes the answer to `runs-on` of the job. The job summary of `Pick runner` lists the choice and the reason (no token,
-no runner online), which shows at once why a job ran on GitHub.
-
-The MacBook runs two slots (`run-all.sh`, one runner per slot, each in its own folder), so two macOS jobs run at the same
-time; the Mac has 8 GB of memory, so more slots would start to swap during Gradle builds. The macOS package
-of `package.yml` uses the same labels, for releases too (maintainer decision of 2026-12-24): GitHub has so few macOS runners
-that it cancels a job after 15 minutes in the queue ("The job was not acquired by Runner of type hosted"), which stopped
-4 of 7 attempts to build a release on 2026-12-23 and 24. All other jobs of a release and `cache-warm.yml`, which fills
-the GitHub cache for GitHub's runners (macOS included, for the days the MacBook is offline), always run on GitHub's runners.
-
-- The package job on the MacBook starts with an empty Gradle home in `RUNNER_TEMP`, so that no release file contains
-  cached outputs of a pull request, nor a setting that a build in the other slot writes to the shared
-  `gradle.properties`. It downloads all dependencies again for that. The JDK still comes from the shared tool cache.
-- *Re-run failed jobs* keeps the choice of the first attempt, because `Pick runner` succeeded and does not run again. To
-  move a waiting macOS job to the MacBook, cancel the run and re-run the job **Pick runner** by itself: GitHub then runs
-  it and all jobs that need it again.
-- The query needs the secret `RUNNER_STATUS_TOKEN`: a fine-grained token for this repository with the permission
-  Administration: read, because `GITHUB_TOKEN` cannot list runners. Without the secret (pull requests from forks,
-  a missing or expired token) the job picks `macos-latest`, so foreign code never reaches the machine.
-- The MacBook has no Docker: its runner is the plain runner program in `~/micropolis-runner-macos` on the machine,
-  started by the LaunchAgent `de.daniel-heid.micropolis-runner` (`run-all.sh`). Each job is a fresh just-in-time
-  registration. `run-runner.sh` loops: it asks the GitHub CLI (`gh`, signed in as the maintainer) for the registration,
-  runs one job with `caffeinate -is` (the Mac stays awake on mains power, so a runner GitHub lists as online really is)
-  and deletes `_work`. Without network the loop waits, the runner is offline and `pick-runner` takes `macos-latest`.
-- `runner/.env` points `GRADLE_USER_HOME` and `RUNNER_TOOLSDIRECTORY` to `gradle-home` and `toolcache` beside it, which
-  the two slots share (a first JDK install in both slots at once is not tested yet), so the dependencies, the wrapper
-  and the JDK stay on the disk between jobs and are separate from the Gradle home of the maintainer; `rm -rf` of the two
-  folders resets them. `setup-java-gradle` does not restore the GitHub cache on a self-hosted runner, so dependencies
-  come from the local Gradle home and the JDK from the local tool cache; only the first job downloads them.
-  `launchctl bootout gui/$(id -u)/de.daniel-heid.micropolis-runner` stops the runner. The macOS build
-  and the macOS package use it.
+Every job runs on GitHub's runners (`ubuntu-latest`, `windows-latest`, `macos-latest`). The maintainer's own runners
+were removed: the Docker runners on the desktop machine and the Windows virtual machines on 2026-12-17, the MacBook that
+took the macOS build and the macOS package on 2026-12-27 (maintainer decisions). GitHub has few macOS runners, so a
+macOS job may wait in the queue, and GitHub cancels one that finds no runner within 15 minutes ("The job was not
+acquired by Runner of type hosted"); then re-run the failed jobs.
 
 ## Settings that look removable but are not
 
