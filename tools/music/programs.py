@@ -5,10 +5,25 @@ The tests put fakes there.
 
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
-SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
+SOUNDFONT_NAME = "FluidR3_GM.sf2"
+SOUNDFONT_FOLDERS = (
+    Path("/usr/share/sounds/sf2"),  # the package of Debian and Ubuntu
+    # the sound banks of a user on macOS, whose /usr/share nobody can write to
+    Path.home() / "Library/Audio/Sounds/Banks",
+)
 SHOWN = 2000  # characters of each output of a failed program
+
+
+def find_soundfont(folders: Sequence[Path]) -> Path:
+    """The soundfont in the first folder that has it, otherwise its usual place."""
+    places = [folder / SOUNDFONT_NAME for folder in folders]
+    return next((place for place in places if place.is_file()), places[0])
+
+
+SOUNDFONT = find_soundfont(SOUNDFONT_FOLDERS)
 
 
 def run(*command: object, timeout: float = 120) -> subprocess.CompletedProcess[bytes]:

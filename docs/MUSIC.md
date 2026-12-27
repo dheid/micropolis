@@ -25,6 +25,11 @@ On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
 sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg
 ```
 
+On macOS `brew install ffmpeg fluid-synth` installs the programs, and
+[`tools/prepare-offline.sh`](../CONTRIBUTING.md#working-offline) puts the soundfont into `~/Library/Audio/Sounds/Banks/`,
+because nobody can write to `/usr/share` there. That is enough for every piece with a `MIX`; only a piece with
+`INSTRUMENTS` (`metropolis-night`) needs Ardour, which Homebrew does not have.
+
 The Python packages come with [uv](PYTHON.md#commands). Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
 ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
 
