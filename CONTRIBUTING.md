@@ -83,12 +83,18 @@ While online, and again after pulling `main`, run:
 tools/prepare-offline.sh
 ```
 
-It builds (which downloads Gradle, the dependencies and the analysis tools), installs the website packages and, with a
-signed-in GitHub CLI, saves the open issues to `build/offline/issues.json` and the coverage of `main` to
-`build/main-coverage`. Afterwards `./gradlew` and the game work without network and need no `--offline`. The website
-reads the latest release from GitHub, so build it with the made-up one:
-`MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build`. The Android check is not covered; it needs an
-Android SDK.
+It builds (which downloads Gradle, the dependencies and the analysis tools), with an Android SDK
+([BUILD.md](docs/BUILD.md#how-the-build-is-organized)) also runs the Android checks of CI, and installs the packages of
+the website and of the [Python scripts](docs/PYTHON.md), `pxl` for the modern pictures in `build/pxl` and, on macOS, the
+soundfont. With a signed-in GitHub CLI it saves the open issues to `build/offline/issues.json` and the coverage of `main`
+to `build/main-coverage`. It names the programs that some scripts of `tools/` need and that are missing; on macOS
+`brew install uv node ffmpeg fluid-synth` installs them. Ardour is not covered ([MUSIC.md](docs/MUSIC.md#setup)).
+
+Afterwards `./gradlew`, the game and the scripts work without network and need no `--offline`, in other worktrees too.
+`pxl` lies only in the checkout that ran the script, so name it in a worktree:
+`PXL_HOME=<checkout>/build/pxl`. The website reads the latest release from GitHub, so build it with the made-up one, after
+`npm run pictures` has drawn its pictures with the player JAR:
+`MICROPOLIS_RELEASE_JSON=tests/fixtures/release.json npm run build`.
 
 Useful commands:
 

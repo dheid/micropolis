@@ -4,7 +4,7 @@
 The art files are in tools/art/ (docs/ART_DIRECTION.md). Each tile picture gets a height
 picture (relief.py) in the same run, so run this after every change of an art file.
 
-Setup, once:
+Setup, once (tools/prepare-offline.sh does it, too):
 
     git clone https://github.com/uilianks/pxl.git build/pxl
     git -C build/pxl checkout c1bea5c20e8ed6c0dadaf59a9a1dee3797afce8e

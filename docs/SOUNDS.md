@@ -14,7 +14,8 @@ the [musical signals](SOUND_DIRECTION.md#the-musical-signals). Until then it sta
 - [uv](https://docs.astral.sh/uv/), which installs Python and the packages of [`uv.lock`](../uv.lock): `numpy`, `scipy`,
   `numba`, `pedalboard` and `mido`
 - `ffmpeg` (with `libmp3lame`)
-- `fluidsynth` and the soundfont FluidR3 GM in `/usr/share/sounds/sf2/`, for tonal sounds
+- `fluidsynth` and the soundfont FluidR3 GM in `/usr/share/sounds/sf2/`, on macOS in
+  `~/Library/Audio/Sounds/Banks/` ([setup](MUSIC.md#setup)), for tonal sounds
 
 Neither a display nor a sound card is needed. CI makes no sounds; it only checks the scripts and runs their tests.
 
