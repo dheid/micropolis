@@ -7,8 +7,8 @@ request is pending; the process is in [CONTRIBUTING.md](../../../CONTRIBUTING.md
 ## 1. Read the release
 
 ```bash
-gh pr list -R dheid/micropolis --search 'chore(main): release in:title' --state open --json number,title,headRefName
-gh pr diff <number> -R dheid/micropolis -- CHANGELOG.md | rg '^\+'      # what the release contains
+gh pr list -R dheid/micropolis --search 'release in:title' --state open --json number,title,headRefName
+gh pr diff <number> -R dheid/micropolis | rg '^\+'      # what the release contains
 head -20 website/src/news.json                                           # format and tone of the earlier entries
 ```
 
