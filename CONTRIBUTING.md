@@ -557,7 +557,7 @@ npm test                # the manual translations match, the release fixture has
 npm run preview         # serves dist/ at http://localhost:4321
 ```
 
-`.github/workflows/website.yml` checks pull requests that change the site (a build with placeholder pictures and the link check, no game needed) and deploys it when a merge to `main` changes the site, the README
+`.github/workflows/website.yml` checks pull requests that change the site (a build with placeholder pictures and the link check, no game needed; only the test of the news if nothing of the site but `news.json` changes) and deploys it when a merge to `main` changes the site, the README
 or the logo, and after every release (`release.yml` starts it, because the site shows the latest release); *Actions → Website → Run workflow*
 starts it by hand, for example for the first deployment (it has no input). Maintainers: *Settings → Pages → Source* is *GitHub Actions*; the custom domain
 `micropolis.daniel-heid.de` needs a `CNAME` record to GitHub Pages at the DNS provider and is entered in the same

@@ -3,7 +3,8 @@ name: Website
 # Builds the homepage (website/, Astro) and publishes it with GitHub Pages.
 # - pull requests that change the site or what it renders (the README, the logo): a short check that builds the site with
 #   placeholder pictures (so no game is needed) and checks its links; the build fails on a syntax error. The check is not
-#   required, so a paths filter is fine
+#   required, so a paths filter is fine. If the news for players are the only part of the site that changes, only their
+#   test runs, because the pages print them as plain text
 # - pushes to main with such a change: build and deploy, so the site changes when it changes, not with every merge
 # - after every release: the site shows the latest release (files, notes) and pictures of its game, so release.yml
 #   starts this workflow with workflow_dispatch after publishing (a release published with GITHUB_TOKEN does not trigger
@@ -45,30 +46,64 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # list the changed files
     steps:
+      - name: Detect a change of only the news
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # Looks only at the files the site is built from (the paths above). A rename counts with its old and new name.
+        # When the lookup fails, the whole check runs.
+        run: |
+          site='^(website/|README\.md$|packaging/icons/micropolis\.svg$|\.github/workflows/website\.yml$)'
+          news_only=false
+          if files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate \
+              --jq '.[] | .filename, (.previous_filename // empty)') \
+              && [ "$(grep -E "$site" <<< "$files" | sort -u)" = website/src/news.json ]; then
+            news_only=true
+          fi
+          echo "news_only=$news_only" >> "$GITHUB_OUTPUT"
+          echo "Only the news change: $news_only"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # empty checks out everything
+          sparse-checkout: ${{ steps.scope.outputs.news_only == 'true' && 'website' || '' }}
+      - name: Check the news
+        # needs no packages and no build; otherwise `npm test` below runs it with the other tests
+        if: steps.scope.outputs.news_only == 'true'
+        working-directory: website
+        run: node --test tests/news.test.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.scope.outputs.news_only != 'true'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: website/package-lock.json
       - name: Install the site's dependencies
+        if: steps.scope.outputs.news_only != 'true'
         working-directory: website
         run: npm ci
       - name: Write placeholder pictures
+        if: steps.scope.outputs.news_only != 'true'
         working-directory: website
         run: npm run pictures -- --placeholders
       - name: Build the site
+        if: steps.scope.outputs.news_only != 'true'
         working-directory: website
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # only lifts the rate limit of the release API
         run: npm run build
       - name: Check the links
+        if: steps.scope.outputs.news_only != 'true'
         working-directory: website
         run: npm run check-links
       - name: Check the manual translations
+        if: steps.scope.outputs.news_only != 'true'
         working-directory: website
         run: npm test
 
