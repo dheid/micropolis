@@ -31,7 +31,7 @@ def test_the_same_seed_gives_the_same_piece(tmp_path: Path) -> None:
     piece = importlib.import_module("pieces.metropolis_night")
     files = [tmp_path / "first.mid", tmp_path / "second.mid"]
     for file in files:
-        piece.compose().write(file, piece.INSTRUMENTS)
+        piece.compose().write(file, piece.MIX.recorded())
     assert mido.MidiFile(files[0]).tracks == mido.MidiFile(files[1]).tracks
 
 
@@ -53,16 +53,6 @@ def test_sorts_sounding_notes_from_low_to_high_and_leaves_parts_out() -> None:
     for part, note in (("flute", "G4"), ("bass", "Bb2"), ("drums", "C2")):
         piece.line(part, 0, f"{note} 4", 60, score.Touch(jitter=0))
     assert piece.sounding(0, 1, without=["drums"]) == ["A#2", "G4"]
-
-
-def test_strikes_the_soft_keys_of_a_part_harder() -> None:
-    velocities = []
-    for keys in ((), (score.SoftKeys(67, 69, 1.5),)):
-        piece = a_piece("G")
-        piece.strike_harder("piano", keys)
-        piece.note("piano", score.Stroke(0, 1, 67, 60), jitter=0)
-        velocities.append(piece.notes("piano")[0].velocity)
-    assert velocities[1] - velocities[0] == 30
 
 
 def test_bends_a_part(tmp_path: Path) -> None:

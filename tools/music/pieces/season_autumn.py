@@ -26,7 +26,7 @@ from typing import NamedTuple
 from arrange import LEADING, Band, Fills, Hit, Patterns, close_voice, drums
 from bending import Saxophone
 from palette import sampled
-from score import BEATS, Instrument, Score, SoftKeys, Stroke, Touch, octaves, pitch
+from score import BEATS, Instrument, Score, Stroke, Touch, octaves, pitch
 from studio import Mix, Track
 
 TITLE = "Low Adhesion"
@@ -223,8 +223,6 @@ PRESSED = Touch(0.97, 2, 0, 0.007)
 SWUNG = Touch(0.92, 4, 0.01, 0.008)
 SUNG = Touch(0.98, 2, -0.04, 0.01)
 SOFTER = 9  # how much less the lower voices of the organ are struck
-# Some samples of the piano are up to 8 dB softer than their neighbors
-PIANO_KEYS = (SoftKeys(63, 66, 1.25), SoftKeys(71, 74, 1.1), SoftKeys(75, 84, 1.18))
 
 Rhythm = list[Hit]
 
@@ -368,8 +366,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=1935)
-    for part in ("piano", "chords"):
-        score.strike_harder(part, PIANO_KEYS)
     for part, section, text, velocity, voices in PLAYED:
         bar = score.sections[section]
         touch = SWUNG if part == "piano" else PRESSED

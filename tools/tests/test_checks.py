@@ -22,7 +22,6 @@ def good(changed: dict[str, Any]) -> checks.Measured:
         "silence": 0.5,
         "end_level": -90.0,
         "passage": [1, 17],
-        "deviation": 1.5,
     }
     return checks.Measured(**(values | changed))
 
@@ -57,7 +56,6 @@ def test_passes(changed: dict[str, Any], seconds: tuple[int, int] | None) -> Non
         ({"mono_loss": 4.0}, "loses 4.0 dB in mono"),
         ({"bass_mono_loss": 5.0}, "below 200 Hz loses 5.0 dB"),
         ({"end_level": -30.0}, "still sounds at the end"),
-        ({"deviation": 20.0}, "wrong instrument"),
     ],
 )
 def test_names_the_failure(changed: dict[str, Any], message: str) -> None:
@@ -104,10 +102,6 @@ def test_finds_the_loudest_section() -> None:
     audio = np.concatenate([tone(1, level=0.1), tone(1)])
     level, name = checks.loudest_section(audio, RATE, [("intro", 0, 1), ("A", 1, 2)])
     assert (round(level), name) == (-9, "A")
-
-
-def test_compares_a_signal_shorter_than_a_window() -> None:
-    assert len(checks.deviation(tone(1), tone(1), RATE)) == 1
 
 
 def test_measures_the_melody_range_of_each_section() -> None:

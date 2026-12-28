@@ -27,7 +27,7 @@ from typing import NamedTuple
 from arrange import Band, Fills, Hit, Patterns, drums
 from fm import Envelope, FmVoice, Operator
 from palette import MARIMBA, sampled
-from score import BEATS, Instrument, Score, SoftKeys, Stroke, Touch, lowest, octaves
+from score import BEATS, Instrument, Score, Stroke, Touch, lowest, octaves
 from studio import Mix, Track
 
 TITLE = "Catch Basin"
@@ -185,11 +185,9 @@ PLAYED = [
     ("second piano", "last goes on", FALLING_GOES_ON, 76, KEYED, False),
     ("marimba", "end", END, 64, STRUCK, False),
 ]
-# The marimba of the soundfont has no overtones, so an FM voice adds the partial two
+# The recorded marimba has few overtones, so an FM voice adds the partial two
 # octaves above the note, which the bars of a real one have
 BARS = {"marimba": "bars", "answers": "bars"}
-# Some samples are up to 5 dB softer than their neighbors
-PIANO_KEYS = (SoftKeys(63, 66, 1.25), SoftKeys(71, 74, 1.1), SoftKeys(75, 84, 1.18))
 
 # The montuno of the piano: eighths over the notes of the chord, see Band.gears()
 MONTUNO = ["3...1.2...1...3.", "..2...1...2...3."]
@@ -340,8 +338,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=112)
-    for part in ("piano", "second piano", "montuno", "chords"):
-        score.strike_harder(part, PIANO_KEYS)
     for part, section, text, velocity, touch, doubled in PLAYED:
         bar = score.sections[section]
         score.line(part, bar, text, velocity, touch)
@@ -391,7 +387,7 @@ def _bass(score: Score, bar: int, line: list[Tone]) -> None:
 
 
 def mallets(sound: Instrument | FmVoice, level: float, pan: float) -> Track:
-    """The marimba, or the partial that its samples lack."""
+    """The marimba, or the partial that its recordings lack."""
     return Track(sound, level, room=0.28, low=120, pan=pan, width=0.6)
 
 

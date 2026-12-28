@@ -29,7 +29,6 @@ from score import (
     BEATS,
     Instrument,
     Score,
-    SoftKeys,
     Touch,
 )
 from studio import Mix, Track
@@ -262,15 +261,6 @@ PLAYED = [
     ("left", "end", "|".join(["r 4"] * 11) + "|B3 4", 60, SUNG, 1),
     ("left", "end", "|".join(["r 4"] * 11) + "|G4 4", 60, SUNG, 1),
 ]
-# Some samples are up to 8 dB softer than their neighbors
-PIANO_KEYS = (SoftKeys(63, 66, 1.25), SoftKeys(71, 74, 1.1), SoftKeys(75, 84, 1.18))
-TENOR_KEYS = (SoftKeys(64, 65, 1.12), SoftKeys(66, 67, 1.2))
-EVEN = {
-    "piano": PIANO_KEYS,
-    "left": (SoftKeys(63, 66, 1.4), SoftKeys(71, 74, 1.1)),
-    "saxophone": TENOR_KEYS,
-    "saxophones": TENOR_KEYS,
-}
 
 Rhythm = list[Hit]
 # The left hand of the piano, by section, for bars that come in turn: few words
@@ -416,8 +406,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=1937)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
     for part, section, text, velocity, touch, voices in PLAYED:
         bar = score.sections[section]
         score.line(part, bar, text, velocity, touch)

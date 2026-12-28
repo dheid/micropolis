@@ -1,7 +1,7 @@
-"""Plays and mixes a piece with the sounds of synth.py, without Ardour.
+"""Plays and mixes a piece with the sounds of synth.py and recorded instruments.
 
 A piece describes its sound as a Mix: one Track for each part, with a digital sound or
-an instrument of the soundfont. It is data only, so that the fingerprint of an approved
+an instrument of orchestra.py. It is data only, so that the fingerprint of an approved
 piece covers it. render.py calls mix_down() and does the rest as for every other piece.
 """
 
@@ -59,8 +59,8 @@ class Mix(NamedTuple):
     kick: str = "kick"  # the part the others make way for
     ring: float = 2.6  # seconds after the last bar
 
-    def soundfont(self) -> list[Instrument]:
-        """The instruments of the parts that the soundfont plays."""
+    def recorded(self) -> list[Instrument]:
+        """The instruments of the parts that recordings play."""
         return [
             track.sound
             for track in self.tracks.values()
@@ -71,14 +71,13 @@ class Mix(NamedTuple):
 def mix_down[Found](
     score: Score,
     mix: Mix,
-    soundfont: Callable[[str], Audio],
+    recorded: Callable[[str], Audio],
     measure: Callable[[str, Audio], Found],
 ) -> tuple[Audio, dict[str, Found]]:
     """The whole piece, and what was measured in each part as it is in the mix.
 
-    soundfont plays a part whose sound is an Instrument, measure gets the name of a part
-    and its sound. The first beat comes after
-    START, as in the file of Ardour.
+    recorded plays a part whose sound is an Instrument, measure gets the name of a part
+    and its sound. The first beat comes after START, as in the MIDI file.
     """
     seconds = START + score.seconds(len(score.bars) * BEATS) + mix.ring
     size = round(seconds * RATE)
@@ -88,7 +87,7 @@ def mix_down[Found](
     def play(part: str) -> tuple[Audio, Found]:
         track = mix.tracks[part]
         if isinstance(track.sound, Instrument):
-            audio = _fitted(soundfont(part), size)
+            audio = _fitted(recorded(part), size)
         else:
             audio = _strike(score, score.notes(part), track, track.sound, size)
         audio = _treat(audio, track)
@@ -165,15 +164,16 @@ def _faded(audio: Audio) -> Audio:
     return np.concatenate([audio[:-RATE], audio[-RATE:] * way**2])
 
 
+def ear(frequencies: Audio) -> Audio:
+    """The gain of each frequency in the ear, roughly."""
+    above = (frequencies / 1200) ** 2
+    rumble = np.sqrt(1 + (60 / frequencies) ** 4)
+    return np.asarray(np.sqrt((1 + 2.5 * above) / (1 + above)) / rumble)
+
+
 def loud(audio: Audio) -> float:
     """The level in dB where the track plays, weighted roughly as the ear does."""
-
-    def weight(frequencies: Audio) -> Audio:
-        above = (frequencies / 1200) ** 2
-        rumble = np.sqrt(1 + (60 / frequencies) ** 4)
-        return np.asarray(np.sqrt((1 + 2.5 * above) / (1 + above)) / rumble)
-
-    weighted = filters.shaped(audio, weight)
+    weighted = filters.shaped(audio, ear)
     block = RATE * 4 // 10
     blocks = weighted[: len(audio) // block * block].reshape(-1, block, 2)
     power = np.einsum("bsc,bsc->b", blocks, blocks) / block

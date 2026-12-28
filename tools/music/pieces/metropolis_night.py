@@ -8,6 +8,7 @@ leitmotif G A B D opens the theme over other harmonies.
 import itertools
 from collections.abc import Sequence
 
+from palette import VIBRAPHONE, sampled
 from score import (
     BEATS,
     EXPRESSION,
@@ -22,20 +23,17 @@ from score import (
     closest,
     lowest,
 )
+from studio import Mix, Track
 
 TITLE = "Metropolis by Night"
-# General MIDI programs; the volumes fit the instruments of FluidR3 GM to each other
-INSTRUMENTS = [
-    Instrument("epiano", 4, 72, 56),
-    Instrument("pad", 89, 81, 64),
-    Instrument("bass", 33, 81, 63),
-    Instrument("pulse", 88, 72, 88),
-    Instrument("sax", 64, 84, 70),
-    Instrument("vibraphone", 11, 127, 46),
-    Instrument("guitar", 28, 86, 96),
-    Instrument("brass", 61, 73, 36),
-    Instrument("drums", 32, 108, 60, drums=True),
-]
+ELECTRIC_PIANO = 4
+FINGER_BASS = 33
+SOPRANO = 64
+SOFT_LEAD = 88  # the pulse of the opening
+MUTED_GUITAR = 28
+SOFT_BRASS = 61
+WARM_PAD = 89
+JAZZ_KIT = 32
 KICK, SNARE, HAT, OPEN_HAT = 36, 38, 42, 46
 
 FORM = [
@@ -457,7 +455,7 @@ def drums(score: Score) -> None:
         softer = -7 if section == "coda" or bar < score.sections["A"] + 4 else 0
         for beat, velocity in KICKS[bar % 2]:
             score.note(
-                "drums", Stroke(start + beat, 0.3, KICK, velocity + softer), 0.004
+                "kick", Stroke(start + beat, 0.3, KICK, velocity + softer), 0.004
             )
         for beat, velocity in [
             (1, 50),
@@ -466,15 +464,49 @@ def drums(score: Score) -> None:
             (3.75, 20),
         ]:
             score.note(
-                "drums", Stroke(start + beat, 0.3, SNARE, velocity + softer), 0.005
+                "snare", Stroke(start + beat, 0.3, SNARE, velocity + softer), 0.005
             )
         for sixteenth in range(16):
             if bar % 4 == PHRASE_END and sixteenth == FILL:
                 score.note(
-                    "drums", Stroke(start + 3.5, 0.4, OPEN_HAT, 34 + softer), 0.004
+                    "hats", Stroke(start + 3.5, 0.4, OPEN_HAT, 34 + softer), 0.004
                 )
             elif bar % 4 != PHRASE_END or sixteenth != FILL + 1:
                 velocity = [38, 18, 28, 20][sixteenth % 4] + softer
                 score.note(
-                    "drums", Stroke(start + sixteenth / 4, 0.1, HAT, velocity), 0.004
+                    "hats", Stroke(start + sixteenth / 4, 0.1, HAT, velocity), 0.004
                 )
+
+
+def drum(part: str) -> Instrument:
+    """A drum of the soft kit."""
+    return Instrument(part, JAZZ_KIT, 110, 64, drums=True)
+
+
+MIX = Mix(
+    tracks={
+        "epiano": Track(
+            sampled("epiano", ELECTRIC_PIANO), -24.6, room=0.2, low=60, pan=-0.06
+        ),
+        "pad": Track(sampled("pad", WARM_PAD), -26.1, room=0.2, low=100, pan=0.05),
+        "bass": Track(sampled("bass", FINGER_BASS), -28, low=35, width=0.3),
+        "pulse": Track(sampled("pulse", SOFT_LEAD), -33.3, room=0.25, low=150, pan=0.3),
+        "sax": Track(
+            sampled("sax", SOPRANO), -19.5, room=0.25, low=150, high=9000, pan=0.04
+        ),
+        "vibraphone": Track(
+            sampled("vibraphone", VIBRAPHONE), -22.2, room=0.25, low=120, pan=-0.11
+        ),
+        "guitar": Track(
+            sampled("guitar", MUTED_GUITAR), -33, room=0.15, low=150, pan=0.4
+        ),
+        "brass": Track(
+            sampled("brass", SOFT_BRASS), -26.7, room=0.25, low=120, pan=-0.2
+        ),
+        "kick": Track(drum("kick"), -30.5, room=0.02, low=35),
+        "snare": Track(drum("snare"), -28.5, room=0.2, low=120, pan=-0.04),
+        "hats": Track(drum("hats"), -34, room=0.1, low=300, high=12000, pan=0.15),
+    },
+    gains=((0, 0), (100, 0), (102, -2.5), (104, -6)),
+    room=1.2,
+)

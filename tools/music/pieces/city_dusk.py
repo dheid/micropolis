@@ -28,7 +28,7 @@ each bar of the strings, in bars 109-112 (6).
 from arrange import LEADING, Band, Fills, Hit, Patterns, drums
 from fm import Envelope, FmVoice, Operator
 from palette import BASS, VIBRAPHONE, echo, sampled
-from score import Instrument, Score, SoftKeys, Touch
+from score import Instrument, Score, Touch
 from studio import Mix, Track
 from synth import Clap, Hat, Kick
 
@@ -213,11 +213,9 @@ PLAYED = [
     ("vibraphone", "end", END, 55, STRUCK),
     ("vibraphone", "stop", STOP, 51, STRUCK),
 ]
-# The vibraphone of the soundfont has no overtones, so an FM voice adds the partial two
+# The recorded vibraphone has few overtones, so an FM voice adds the partial two
 # octaves above the note, which the bars of a real one have
 BARS = {"vibraphone": "bars", "answers": "bars"}
-# Its samples from E4 to F#4 are 4 dB softer than their neighbors, high ones 2 dB
-SOFT_KEYS = (SoftKeys(64, 66, 1.25), SoftKeys(75, 78, 1.12))
 
 # The organ strikes chords between the kicks, by section, for bars that come in turn
 Rhythm = list[Hit]
@@ -406,8 +404,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=1987)
-    for part in BARS:
-        score.strike_harder(part, SOFT_KEYS)
     for part, section, text, velocity, touch in PLAYED:
         score.line(part, score.sections[section], text, velocity, touch)
         if part in BARS:
@@ -451,7 +447,7 @@ def organ(part: str, level: float, pan: float, high: float) -> Track:
 
 
 def bars(sound: Instrument | FmVoice, level: float, pan: float) -> Track:
-    """The vibraphone, or the partial that its samples lack."""
+    """The vibraphone, or the partial that its recordings lack."""
     ringing = echo(TEMPO, 0.35, 0.22)
     return Track(sound, level, room=0.35, low=170, pan=pan, width=0.6, echo=ringing)
 
@@ -463,7 +459,7 @@ def bowed(part: str, level: float, pan: float, high: float) -> Track:
 
 
 def machine(part: str, level: float, high: float, pan: float) -> Track:
-    """A drum of the drum machine of the soundfont."""
+    """A drum of the drum machine."""
     sound = Instrument(part, DRUM_MACHINE, 110, 64, drums=True)
     return Track(sound, level, room=0.2, low=300, high=high, pan=pan)
 

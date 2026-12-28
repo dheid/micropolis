@@ -30,7 +30,7 @@ def test_keeps_the_peak_of_a_relay_below_the_kick() -> None:
     assert peaks["relay"] < peaks["kick"]
 
 
-def test_names_a_part_of_the_soundfont() -> None:
+def test_names_a_part_with_a_recorded_instrument() -> None:
     assert palette.sampled("keys", palette.FM_PIANO).program == 5
 
 

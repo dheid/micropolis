@@ -591,7 +591,7 @@ def accompany(score: Score) -> None:
 
 
 def drum(part: str, kit: int) -> Instrument:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     return Instrument(part, kit, 110, 64, drums=True)
 
 

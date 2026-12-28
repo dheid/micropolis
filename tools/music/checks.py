@@ -1,14 +1,12 @@
 """What render.py measures in a piece and when it fails.
 
-All of it works on samples and notes, without Ardour.
+All of it works on samples and notes.
 """
 
-import itertools
 from collections.abc import Iterator, Sequence
 from typing import NamedTuple
 
 import numpy as np
-import numpy.typing as npt
 
 from measure import BASS, MAX_MONO_LOSS, MAX_PEAK, Audio, decibels, spectrum
 
@@ -21,9 +19,6 @@ MAX_SILENCE = 2  # seconds inside a piece
 END = 0.2  # seconds at the end that have to be silent, so that the reverb has rung out
 PASSAGE = 8  # bars
 MAX_RETURNS = 2  # of a passage, after it was heard for the first time
-MAX_DEVIATION = (
-    4  # dB, the good renders stayed below 2, one with a wrong instrument was above 20
-)
 
 
 class Measured(NamedTuple):
@@ -37,7 +32,6 @@ class Measured(NamedTuple):
     silence: float  # the longest inside, in seconds
     end_level: float  # dBFS
     passage: list[int]  # the first bar of each time the most repeated passage is heard
-    deviation: float  # dB, highest, between Ardour and FluidSynth
 
 
 def failures(measured: Measured, seconds: tuple[float, float] | None) -> Iterator[str]:
@@ -74,8 +68,6 @@ def _level_failures(measured: Measured) -> Iterator[str]:
     if measured.bass_mono_loss > MAX_MONO_LOSS:
         loss = measured.bass_mono_loss
         yield f"the range below {BASS} Hz loses {loss:.1f} dB in mono"
-    if measured.deviation > MAX_DEVIATION:
-        yield "a part is missing or has a wrong instrument in the render of Ardour"
 
 
 def clock(seconds: float) -> str:
@@ -166,35 +158,3 @@ def loudest_section(
         if len(part):
             levels.append((float(decibels((part**2).mean())), name))
     return max(levels, default=(float(decibels(0)), "-"))
-
-
-def deviation(ardour: Audio, direct: Audio, rate: int) -> list[float]:
-    """By how many dB the spectra differ.
-
-    One value for a window of two seconds in every four, one window for a short signal.
-
-    A wrong instrument shows in no other check: Ardour loses the program of a part or
-    leaves the part out.
-    """
-    length = min(len(ardour), len(direct))
-    size = min(2 * rate, length)
-    frequencies = np.fft.rfftfreq(size, 1 / rate)
-    edges = [80 * 2 ** (third / 3) for third in range(22)]
-    window = np.hanning(size)
-
-    def bands(audio: Audio, start: int) -> npt.NDArray[np.float64]:
-        """The levels of third-octave bands."""
-        power = np.abs(np.fft.rfft(audio[start : start + size].mean(1) * window)) ** 2
-        sums = [
-            power[(frequencies >= a) & (frequencies < b)].sum()
-            for a, b in itertools.pairwise(edges)
-        ]
-        levels: npt.NDArray[np.float64] = 10 * np.log10(np.array(sums) + 1e-9)
-        return levels
-
-    result = []
-    for start in range(size, length - 4 * size, 2 * size) or [0]:
-        first, second = bands(ardour, start), bands(direct, start)
-        audible = second > second.max() - 35
-        result.append(float(np.std((first - second)[audible])))
-    return result

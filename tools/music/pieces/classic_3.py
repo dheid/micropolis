@@ -189,7 +189,7 @@ PLAYED = [
     ("vibraphone", "end", 0, END, 48, RINGING),
 ]
 
-# The soundfont plays both nearly without the overtones that a small speaker needs.
+# The recordings of both have few of the overtones that a small speaker needs.
 # A soft FM voice adds them: to the bars of the vibraphone the partial two octaves above
 # the note, which real ones have, and to the electric piano its tines.
 OVERTONES = {"vibraphone": "bars", "electric piano": "tines"}
@@ -482,7 +482,7 @@ def finish(score: Score) -> None:
 
 
 def drum(part: str, kit: int = STANDARD_KIT) -> Instrument:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     return Instrument(part, kit, 110, 64, drums=True)
 
 

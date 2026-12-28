@@ -324,7 +324,7 @@ def winds(part: str, program: int, level: float, pan: float, high: float) -> Tra
 
 
 def drum(part: str, sound: Sound | None, level: float, program: int = 0) -> Track:
-    """A drum in the middle, one of the soundfont if it has no sound."""
+    """A drum in the middle, a recorded one if it has no sound."""
     found = sound or sampled(part, program)
     return Track(found, level, room=0.2, low=32, high=7500, width=0.5)
 

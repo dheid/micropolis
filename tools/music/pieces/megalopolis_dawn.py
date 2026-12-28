@@ -534,7 +534,7 @@ MIX = Mix(
             sampled("timpani", TIMPANI), -25, room=0.4, low=45, high=3000, width=0.5
         ),
     },
-    gains=((0, 0), (96, 0), (104, -1), (108, -3)),
+    gains=((0, 0), (96, 0), (104, -2.5), (108, -7)),
     room=2.8,
     ring=3,
 )

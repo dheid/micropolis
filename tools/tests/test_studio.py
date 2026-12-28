@@ -1,4 +1,4 @@
-"""The mixer of the pieces that Ardour does not play."""
+"""The mixer of the pieces."""
 
 from collections.abc import Callable
 
@@ -28,10 +28,10 @@ def silent(_part: str) -> Audio:
 
 
 def mixed(
-    score: Score, mix: Mix, soundfont: Callable[[str], Audio] = silent
+    score: Score, mix: Mix, recorded: Callable[[str], Audio] = silent
 ) -> tuple[Audio, dict[str, float]]:
     return studio.mix_down(
-        score, mix, soundfont, lambda _part, audio: studio.loud(audio)
+        score, mix, recorded, lambda _part, audio: studio.loud(audio)
     )
 
 
@@ -50,7 +50,7 @@ def test_brings_every_track_to_its_level(score: Score) -> None:
     assert levels == pytest.approx({"pad": -20, "kick": -30}, abs=0.01)
 
 
-def test_plays_a_part_of_the_soundfont(score: Score) -> None:
+def test_plays_a_part_with_a_recorded_instrument(score: Score) -> None:
     wave = np.sin(2 * np.pi * 392 * np.arange(8 * RATE) / RATE)
     track = Track(Instrument("pad", 89, 100, 64), -20)
     audio, _ = mixed(

@@ -1,4 +1,4 @@
-"""What every piece needs to become a MIDI file for Ardour.
+"""What every piece needs to become a MIDI file.
 
 Chords, and notes with swing and small deviations.
 
@@ -99,14 +99,6 @@ class Stroke(NamedTuple):
     length: float  # beats
     pitch: int
     velocity: float
-
-
-class SoftKeys(NamedTuple):
-    """Neighboring keys whose sample in the soundfont is softer than the others."""
-
-    first: int
-    last: int
-    harder: float  # factor of the velocity
 
 
 class Span(NamedTuple):
@@ -355,7 +347,6 @@ class Score:
         self._random = random.Random(seed)  # noqa: S311
         self._notes: dict[str, list[Note]] = {}
         self._controls: dict[str, list[Event]] = {}
-        self._soft_keys: dict[str, Sequence[SoftKeys]] = {}
         self._written: list[tuple[str, float, float, int]] = []
         self._grid = [0.0]  # the time of each sixteenth
         for sixteenth in range(len(self.bars) * 16 + 64):
@@ -413,14 +404,6 @@ class Score:
             beat * 4 - index
         )
 
-    def strike_harder(self, part: str, keys: Sequence[SoftKeys]) -> None:
-        """Plays some keys of a part harder from now on.
-
-        The samples of an instrument differ by up to 5 dB from one key to the next, and
-        a melody would get its accents from them.
-        """
-        self._soft_keys[part] = keys
-
     def note(
         self, part: str, stroke: Stroke, jitter: float, *, entry: bool = False
     ) -> None:
@@ -433,9 +416,6 @@ class Score:
         self._written.append((part, beat, round(length, 3), number))
         start = max(0, self.seconds(beat) + self._random.gauss(0, jitter))
         length = max(0.06, self.seconds(beat + length) - self.seconds(beat))
-        for first, last, harder in self._soft_keys.get(part, ()):
-            if first <= number <= last:
-                velocity *= harder
         velocity = max(1, min(127, round(velocity + self._random.gauss(0, 2.5))))
         self._notes.setdefault(part, []).append(
             Note(start, length, number, velocity, entry)
@@ -597,8 +577,8 @@ def _tick(seconds: float) -> int:
 def _setup(instrument: Instrument) -> list[Event]:
     """Program and controllers, again in every second of the lead-in.
 
-    Ardour loads the soundfont while the export already runs and loses what it receives
-    before that.
+    A player that still loads its instruments loses what it receives before that. The
+    fingerprints of the approved pieces cover these messages, so they stay.
     """
     events = []
     for second in range(LEAD_IN):

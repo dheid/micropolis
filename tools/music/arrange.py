@@ -220,7 +220,7 @@ def drums(
 ) -> None:
     """Every bar of the drums.
 
-    The keys say which note of its kit a drum of the soundfont is.
+    The keys say which note of its kit a recorded drum is.
     """
     for bar in range(len(score.bars)):
         section = score.section(bar)

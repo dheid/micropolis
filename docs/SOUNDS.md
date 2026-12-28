@@ -14,8 +14,9 @@ the [musical signals](SOUND_DIRECTION.md#the-musical-signals). Until then it sta
 - [uv](https://docs.astral.sh/uv/), which installs Python and the packages of [`uv.lock`](../uv.lock): `numpy`, `scipy`,
   `numba`, `pedalboard` and `mido`
 - `ffmpeg` (with `libmp3lame`)
-- `fluidsynth` and the soundfont FluidR3 GM in `/usr/share/sounds/sf2/`, on macOS in
-  `~/Library/Audio/Sounds/Banks/` ([setup](MUSIC.md#setup)), for tonal sounds
+- for tonal sounds `fluidsynth` and the soundfont FluidR3 GM (on Ubuntu the packages `fluidsynth` and
+  `fluid-soundfont-gm`, on macOS `brew install fluid-synth` and [`tools/prepare-offline.sh`](../CONTRIBUTING.md#working-offline),
+  which puts the soundfont into `~/Library/Audio/Sounds/Banks/`)
 
 Neither a display nor a sound card is needed. CI makes no sounds; it only checks the scripts and runs their tests.
 
@@ -86,7 +87,7 @@ A second concept of a sound for a listening round goes into `effects/drafts.py`,
 | [`people.py`](../tools/sounds/people.py)           | small toy figures: a `Figure` (pitch, size of the mouth, hoarseness) makes a `Call` (cheer, boo, sigh, mumble), `said` by its mouth; clapping hands                                                     |
 | [`crowds.py`](../tools/sounds/crowds.py)           | the citizens together: single ones with their places, the mass of a square, applause, a wooden rattle                                                                                                   |
 | [`babble.py`](../tools/sounds/babble.py)           | many people who talk at once: phrases of syllables without a word                                                                                                                                       |
-| [`instruments.py`](../tools/sounds/instruments.py) | notes of the soundfont of the music, so that a chime sounds like its glockenspiel; `synthetic` plays the bell and the pluck of its synthesizer                                                          |
+| [`instruments.py`](../tools/sounds/instruments.py) | notes of the soundfont FluidR3 GM, such as its glockenspiel; `synthetic` plays the bell and the pluck of its synthesizer                                                                                |
 | [`finish.py`](../tools/sounds/finish.py)           | the common room (`ROOM`, the only place with its settings), effects of pedalboard, the step down to 48 kHz                                                                                              |
 | [`tools/music/synth.py`](../tools/music/synth.py)  | `noise`, `band` and instruments such as `Steam`, `Press`, `Boom`, `Transformer` and `Relay`; give them `synth.RATE` as their rate                                                                       |
 
