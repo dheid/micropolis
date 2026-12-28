@@ -4,7 +4,7 @@ uv run python tools/music/leitmotif_sketches.py
 
 Writes one MP3 file with the plain motif first and prints when each sketch begins. The
 sketches are no pieces of the game; docs/MUSIC_DIRECTION.md says where each disguise is
-used. FluidSynth plays them alone, without Ardour.
+used. FluidSynth plays them alone, with its soundfont.
 """
 
 from pathlib import Path

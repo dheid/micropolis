@@ -28,7 +28,7 @@ trombone in bars 97-100 (2).
 from arrange import LEADING, Band, Fills, Hit, Patterns, drums
 from bending import Saxophone
 from palette import sampled
-from score import Instrument, Score, SoftKeys, Touch
+from score import Instrument, Score, Touch
 from studio import Mix, Track
 
 TITLE = "Ribbon Cutting"
@@ -263,13 +263,6 @@ BREATHED = [
         (),
     ),
 ]
-# The samples jump by up to 5 dB between neighboring keys
-EVEN = {
-    "trombone": (SoftKeys(59, 60, 0.88),),
-    "solo": (SoftKeys(59, 60, 0.88),),
-    "bass": (SoftKeys(45, 49, 0.85), SoftKeys(33, 34, 1.12)),
-    "saxophone": (SoftKeys(43, 49, 1.1), SoftKeys(53, 56, 0.93)),
-}
 
 Rhythm = list[Hit]
 # The strokes of the brass, by section, for bars that come in turn
@@ -433,8 +426,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=1861)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
     for part, section, text, velocity, touch in PLAYED:
         score.line(part, score.sections[section], text, velocity, touch)
     for part, section, text, velocity, falls in BREATHED:
@@ -470,7 +461,7 @@ def winds(part: str, program: int, level: float, pan: float, high: float) -> Tra
 
 
 def drum(part: str, kit: int, level: float, pan: float, high: float) -> Track:
-    """A drum of the soundfont."""
+    """A recorded drum."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.2, low=150, high=high, pan=pan)
 

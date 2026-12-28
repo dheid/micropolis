@@ -248,7 +248,7 @@ STRUCK = [
     ("shared", 0, SHARED_PIANO, 65),
     ("end", 0, END_PIANO, 57),
 ]
-# Sections in which it leads. The soundfont plays it without overtones, so a soft FM
+# Sections in which it leads. The recording has few overtones, so a soft FM
 # voice adds the tines that a small speaker needs.
 RINGING = {"strain", "change", "half time", "piano solo", "other hands", "shared"}
 SHADOW = Touch(legato=1, late=0.02)  # struck with the saxophone, whose tone it carries
@@ -552,7 +552,7 @@ def finish(score: Score) -> None:
 
 
 def drum(part: str, kit: int = STANDARD_KIT) -> Instrument:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     return Instrument(part, kit, 110, 64, drums=True)
 
 

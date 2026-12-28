@@ -82,14 +82,14 @@ KIT = {
     "thud": Track(Press(), -31, room=0.3, low=70, pan=-0.1),
 }
 
-# Programs of the soundfont that go with them, for sampled()
+# Programs of General MIDI that go with them, for sampled()
 FM_PIANO = 5
 VIBRAPHONE = 11
 MARIMBA = 12
 
 
 def sampled(part: str, program: int) -> Instrument:
-    """A part of the soundfont; its track sets the level and the place."""
+    """A part with a recorded instrument; its track sets the level and the place."""
     return Instrument(part, program, 100, 64)
 
 

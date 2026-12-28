@@ -348,7 +348,7 @@ def electric_piano(part: str, level: float, pan: float) -> Track:
 
 
 def drum(part: str, kit: int, level: float, low: float, high: float) -> Track:
-    """A drum of a kit of the soundfont, far behind the others."""
+    """A drum of a recorded kit, far behind the others."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.35, low=low, high=high)
 

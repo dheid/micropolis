@@ -23,7 +23,7 @@ bars 5-8 (disguise 2) and divided between the low and the high piano in bars 49-
 from arrange import LEADING, Band, Hit, voicing
 from bending import slide_bass
 from palette import sampled
-from score import BEATS, EXPRESSION, Score, SoftKeys, Stroke, Touch
+from score import BEATS, EXPRESSION, Score, Stroke, Touch
 from studio import Mix, Track
 
 TITLE = "Alternate Side"
@@ -158,21 +158,6 @@ PLAYED = [
     ("left", "end", "r 4|r 4|r 4|r 4|r 4|r 4|r 4|A3 4", 52, RINGING),
     ("drops", "end", "r 4|r 4|r 4|r 4|r 4|r 4|r 4|r 1 D5 3", 50, RINGING),
 ]
-# The samples of cello, contrabass and piano are uneven
-CELLO_KEYS = (
-    SoftKeys(52, 54, 0.85),
-    SoftKeys(55, 57, 1.1),
-    SoftKeys(61, 63, 1.22),
-    SoftKeys(67, 69, 1.15),
-)
-PIANO_KEYS = (SoftKeys(63, 66, 1.3), SoftKeys(71, 74, 1.1), SoftKeys(75, 84, 1.18))
-EVEN = {
-    "cello": CELLO_KEYS,
-    "low cello": CELLO_KEYS,
-    "bass": (SoftKeys(33, 35, 1.2), SoftKeys(45, 48, 1.3)),
-    "piano": PIANO_KEYS,
-    "left": PIANO_KEYS,
-}
 
 Rhythm = list[Hit]
 # The left hand of the piano, by section, for bars that come in turn
@@ -256,8 +241,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, 0.02, seed=1917)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
     for part, section, text, velocity, touch in PLAYED:
         score.line(part, score.sections[section], text, velocity, touch)
     accompany(score)

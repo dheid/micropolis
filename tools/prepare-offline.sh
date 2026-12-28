@@ -25,7 +25,7 @@ if command -v npm >/dev/null; then
   (cd website && npm ci)
 fi
 
-# the Python scripts of tools/: their packages, pxl for the modern pictures and the soundfont for music and sounds
+# the Python scripts of tools/: their packages, pxl for the modern pictures and the soundfont for the sounds
 if command -v uv >/dev/null; then
   uv sync --locked
 fi
@@ -35,7 +35,7 @@ pxl_commit=$(sed -n 's/.*checkout \([0-9a-f]\{40\}\)$/\1/p' tools/draw_modern.py
 git -C build/pxl cat-file -e "$pxl_commit^{commit}" 2>/dev/null || git -C build/pxl fetch origin
 git -C build/pxl checkout --quiet "$pxl_commit"
 
-# Linux has a package of the soundfont (docs/MUSIC.md), macOS has none, so its file comes from the one of Debian
+# Linux has a package of the soundfont (docs/SOUNDS.md), macOS has none, so its file comes from the one of Debian
 soundfont="$HOME/Library/Audio/Sounds/Banks/FluidR3_GM.sf2"
 if [[ $(uname) == Darwin && ! -f $soundfont ]]; then
   package=https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-5.3_all.deb

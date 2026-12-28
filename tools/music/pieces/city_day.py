@@ -544,7 +544,7 @@ def piano(part: str, level: float, pan: float, high: float) -> Track:
 
 
 def machine(part: str, kit: int, level: float, pan: float) -> Track:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.2, low=250, high=6500, pan=pan)
 
@@ -556,7 +556,7 @@ MIX = Mix(
             -19.5,
             room=0.2,
             low=250,
-            high=7000,
+            high=2600,
             pan=0.08,
         ),
         "trombone": Track(

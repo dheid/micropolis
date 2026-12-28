@@ -1,4 +1,4 @@
-"""Every piece composes, fits into Ardour and keeps its notes.
+"""Every piece composes and keeps its notes.
 
 An approved piece must not change by accident, so approved_pieces.txt holds a
 fingerprint of the MIDI messages and the mix of each one. A new piece adds its line
@@ -13,7 +13,7 @@ from types import ModuleType
 import mido
 import pytest
 
-import session
+import orchestra
 from score import Instrument, Score
 from studio import HIGHEST, Mix, Track
 from synth import Timbre
@@ -25,11 +25,6 @@ APPROVED = dict(
     for line in (Path(__file__).parent / "approved_pieces.txt").read_text().splitlines()
     if line and not line.startswith("#")
 )
-CHANNELS = 16
-DRUM_CHANNEL = 9
-# the parts that keep a track of their own, and a channel each for those sharing the
-# last one
-MAX_PARTS = session.MAX_TRACKS - 1 + CHANNELS - 1
 
 
 @pytest.fixture(params=NAMES)
@@ -44,22 +39,19 @@ def composed(piece: ModuleType, folder: Path) -> mido.MidiFile:
 
 
 def instruments(piece: ModuleType) -> list[Instrument]:
-    """Those of the piece, or one for each part of a mix, so that MIDI has them all."""
-    if hasattr(piece, "MIX"):
-        return [Instrument(part, 0, 1, 1) for part in piece.MIX.tracks]
-    return list(piece.INSTRUMENTS)
+    """One for each part of the mix, so that MIDI has them all."""
+    return [Instrument(part, 0, 1, 1) for part in piece.MIX.tracks]
 
 
 def fingerprint(piece: ModuleType, folder: Path) -> str:
-    """Of all notes, and of every setting of a mix.
+    """Of all notes, and of every setting of the mix.
 
     How the sounds of synth.py are made is pinned by test_synth.py and test_studio.py.
     """
     file = composed(piece, folder)
     text = "\n".join(str(message) for track in file.tracks for message in [*track, "-"])
-    if hasattr(piece, "MIX"):
-        # the approved pieces are older than this setting
-        text += repr(piece.MIX).replace(f", high={HIGHEST}", "")
+    # the approved pieces are older than this setting
+    text += repr(piece.MIX).replace(f", high={HIGHEST}", "")
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -74,16 +66,26 @@ def test_gives_every_written_part_an_instrument(piece: ModuleType) -> None:
     assert written <= {instrument.part for instrument in instruments(piece)}
 
 
-def test_has_no_more_parts_than_the_session_holds(piece: ModuleType) -> None:
-    assert len(getattr(piece, "INSTRUMENTS", [])) <= MAX_PARTS
+def test_has_recordings_for_every_instrument(piece: ModuleType) -> None:
+    missing = [
+        instrument
+        for instrument in piece.MIX.recorded()
+        if instrument.program
+        not in (orchestra.KITS if instrument.drums else orchestra.MELODIC)
+    ]
+    assert missing == []
 
 
-def test_leaves_the_drum_channel_to_drums_on_the_shared_track(
-    piece: ModuleType,
-) -> None:
-    shared = getattr(piece, "INSTRUMENTS", [])[session.MAX_TRACKS - 1 :]
-    channel_of_drums = shared[DRUM_CHANNEL : DRUM_CHANNEL + 1]
-    assert all(instrument.drums for instrument in channel_of_drums)
+def test_has_a_recording_for_every_struck_drum(piece: ModuleType) -> None:
+    score = piece.compose()
+    missing = {
+        (instrument.part, note.pitch)
+        for instrument in piece.MIX.recorded()
+        if instrument.drums
+        for note in score.notes(instrument.part)
+        if note.pitch not in orchestra.KITS[instrument.program]
+    }
+    assert missing == set()
 
 
 def test_notices_a_changed_sound(tmp_path: Path) -> None:

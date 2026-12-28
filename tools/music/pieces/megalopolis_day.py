@@ -439,7 +439,7 @@ def mallets(part: str, program: int, level: float, pan: float) -> Track:
 
 
 def drum(part: str, kit: int, level: float, low: float, high: float) -> Track:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.15, low=low, high=high)
 
@@ -482,9 +482,9 @@ MIX = Mix(
         (6, 1.5),
         (8, 0),
         (116, 0),
-        (121, 2.2),
-        (124, 1.6),
-        (128, 0.2),
+        (121, 0.7),
+        (124, 0),
+        (128, -2),
     ),
     room=1.7,
 )

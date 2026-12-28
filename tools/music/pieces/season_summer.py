@@ -24,7 +24,7 @@ opens the solo in bar 49, where it is the seventh, root, ninth and eleventh (3).
 from arrange import LEADING, Band, Fills, Hit, Patterns, drums
 from fm import Envelope, FmVoice, Operator
 from palette import VIBRAPHONE, echo, sampled
-from score import BEATS, Instrument, Score, SoftKeys, Stroke, Touch, octaves
+from score import BEATS, Instrument, Score, Stroke, Touch, octaves
 from studio import Mix, Track
 
 TITLE = "Cross Ventilation"
@@ -195,10 +195,9 @@ PLAYED = [
     ("answers", "top", TOP_ANSWERS, 60, STRUCK),
     ("vibraphone", "end", END, 57, STRUCK),
 ]
-# The vibraphone and the electric piano of the soundfont have no overtones, so FM voices
+# The recorded vibraphone and electric piano have few overtones, so FM voices
 # add a quiet partial
 BARS = {"vibraphone": "bars", "answers": "bars", "electric piano": "tines"}
-SOFT_KEYS = (SoftKeys(64, 66, 1.25), SoftKeys(75, 78, 1.12))
 
 # The fan: how many sixteenths lie between two strokes, bar by bar
 SIXTEENTHS = 16  # per bar
@@ -402,8 +401,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=108)
-    for part in ("vibraphone", "answers"):
-        score.strike_harder(part, SOFT_KEYS)
     for part, section, text, velocity, touch in PLAYED:
         bar = score.sections[section]
         score.line(part, bar, text, velocity, touch)
@@ -457,7 +454,7 @@ def accompany(score: Score, band: Band) -> None:
 
 
 def bars(sound: Instrument | FmVoice, level: float, pan: float) -> Track:
-    """The vibraphone, or the partial that its samples lack."""
+    """The vibraphone, or the partial that its recordings lack."""
     ringing = echo(TEMPO, 0.3, 0.15)
     return Track(sound, level, room=0.3, low=170, pan=pan, width=0.6, echo=ringing)
 
@@ -513,8 +510,8 @@ MIX = Mix(
         (87, 1),
         (88, 0),
         (114, 0),
-        (118, -1.5),
-        (120, -3),
+        (118, -2.5),
+        (120, -4),
     ),
     room=1.7,
 )

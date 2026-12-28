@@ -362,7 +362,7 @@ MIX = Mix(
         "broken": piano("broken", -26, -0.12),
         "trumpet": Track(
             sampled("trumpet", MUTED_TRUMPET),
-            -20,
+            -18.5,
             room=0.45,
             low=180,
             high=6500,

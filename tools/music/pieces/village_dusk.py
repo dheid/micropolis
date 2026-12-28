@@ -409,7 +409,7 @@ def trombone(part: str, level: float, echo: Echo | None) -> Track:
 
 
 def drum(part: str, kit: int, level: float, low: float, high: float) -> Track:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.25, low=low, high=high)
 

@@ -27,7 +27,7 @@ and divided between two low and two high notes in bars 69-70 (8).
 
 from arrange import Band, Hit
 from palette import sampled
-from score import BEATS, Score, SoftKeys, Touch, octaves
+from score import BEATS, Score, Touch, octaves
 from studio import Mix, Track
 
 TITLE = "Passing Loop"
@@ -253,11 +253,6 @@ LOWEST_STRUCK = 52
 ROLLED = 0.06  # beats between the notes of a struck chord
 
 
-# The samples of the piano differ by up to 4 dB from one key to the next, so the softer
-# ones are struck harder
-SOFT_KEYS = (SoftKeys(63, 66, 1.22), SoftKeys(71, 74, 1.08), SoftKeys(75, 84, 1.2))
-
-
 def tempo(bar: float, bars: int) -> float:
     """Beats per minute at a bar: steady until the last bars."""
     slowed = max(0, min(1, (bar - bars + SLOWING) / SLOWING))
@@ -267,9 +262,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, swing=0, seed=1890)
-    for part, track in MIX.tracks.items():
-        if track.sound == sampled(part, PIANO):
-            score.strike_harder(part, SOFT_KEYS)
     for part, section, text, velocity, touch in PLAYED:
         score.line(part, score.sections[section], text, velocity, touch)
     accompany(score)

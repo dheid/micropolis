@@ -24,7 +24,7 @@ from typing import NamedTuple
 
 from arrange import Band, Hit, close_voice
 from palette import sampled
-from score import BEATS, Score, SoftKeys, Stroke, Touch, pitch
+from score import BEATS, Score, Stroke, Touch, pitch
 from studio import Mix, Track
 
 TITLE = "Runoff"
@@ -183,23 +183,6 @@ PLAYED = [
     Played("drops", "end", LAST_DROPS, 58, RINGING),
 ]
 SOFTER = 12  # how much less the lower voices of the hymn are struck
-# The samples of cello and piano are uneven
-CELLO_KEYS = (
-    SoftKeys(52, 54, 0.85),
-    SoftKeys(55, 57, 1.1),
-    SoftKeys(61, 63, 1.22),
-    SoftKeys(67, 69, 1.15),
-)
-PIANO_KEYS = (SoftKeys(63, 66, 1.3), SoftKeys(71, 74, 1.1), SoftKeys(75, 84, 1.18))
-EVEN = {
-    "cello": CELLO_KEYS,
-    "low cello": CELLO_KEYS,
-    "piano": PIANO_KEYS,
-    "drops": PIANO_KEYS,
-    "inner": PIANO_KEYS,
-    "left": PIANO_KEYS,
-    "rain": PIANO_KEYS,
-}
 
 # The rain, for bars that come in turn, see Band.gears(): fewer drops in each part.
 # The first three of four steps are the three parts of a beat.
@@ -276,8 +259,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, SWING, seed=1889)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
     for part, section, text, velocity, touch, voices in PLAYED:
         bar = score.sections[section]
         score.line(part, bar, text, velocity, touch)
@@ -337,7 +318,7 @@ MIX = Mix(
         "left": piano("left", -26, 0.06, 0.35),
         "bass": piano("bass", -24, 0, 0.25),
     },
-    gains=((0, -1.5), (4, -1), (8, 0), (84, 0), (88, -1.5)),
+    gains=((0, -1.5), (4, -1), (8, 0), (84, -1.5), (88, -7)),
     room=2.8,
     ring=3.5,
 )

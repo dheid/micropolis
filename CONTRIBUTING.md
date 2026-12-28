@@ -88,7 +88,8 @@ It builds (which downloads Gradle, the dependencies and the analysis tools), wit
 the website and of the [Python scripts](docs/PYTHON.md), `pxl` for the modern pictures in `build/pxl` and, on macOS, the
 soundfont. With a signed-in GitHub CLI it saves the open issues to `build/offline/issues.json` and the coverage of `main`
 to `build/main-coverage`. It names the programs that some scripts of `tools/` need and that are missing; on macOS
-`brew install uv node ffmpeg fluid-synth` installs them. Ardour is not covered ([MUSIC.md](docs/MUSIC.md#setup)).
+`brew install uv node ffmpeg fluid-synth` installs them. The recorded instruments of
+the music are not covered, because they take 8 GB ([MUSIC.md](docs/MUSIC.md#setup)).
 
 Afterwards `./gradlew`, the game and the scripts work without network and need no `--offline`, in other worktrees too.
 `pxl` lies only in the checkout that ran the script, so name it in a worktree:

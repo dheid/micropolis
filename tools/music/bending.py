@@ -1,6 +1,6 @@
-"""Players of the soundfont who bend their notes: a saxophone and a fretless bass.
+"""Recorded players who bend their notes: a saxophone and a fretless bass.
 
-Every note that the soundfont strikes begins alike, which sounds like a keyboard in a
+Every note of a recorded instrument begins alike, which sounds like a keyboard in a
 long line. So the saxophone slurs neighbors on one stroke, slides into a phrase, lets
 a long note swell and tremble, and may drop off at its end; the bass slides into some of
 its long notes.

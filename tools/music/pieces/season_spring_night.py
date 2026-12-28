@@ -27,7 +27,7 @@ from arrange import Band, Hit
 from fm import Envelope, FmVoice, Operator
 from palette import VIBRAPHONE, sampled
 from pieces.season_spring import MIDDLE
-from score import BEATS, Instrument, Score, SoftKeys, Stroke, Touch, lowest, octaves
+from score import BEATS, Instrument, Score, Stroke, Touch, lowest, octaves
 from studio import Mix, Track
 
 TITLE = "Leak Detection"
@@ -140,10 +140,9 @@ PLAYED = [
     ("vibraphone", "end", END, 54, RINGING),
     ("inner choir", "end", LEITMOTIF_BACKWARDS, 56, SUNG),
 ]
-# The vibraphone of the soundfont has no overtones, so an FM voice adds the partial two
+# The recorded vibraphone has few overtones, so an FM voice adds the partial two
 # octaves above the note, which the bars of a real one have
 BARS = {"vibraphone": "bars", "breaking": "bars"}
-SOFT_KEYS = (SoftKeys(64, 66, 1.25), SoftKeys(75, 78, 1.12), SoftKeys(79, 83, 1.5))
 
 
 class Drops(NamedTuple):
@@ -205,8 +204,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, 0, seed=80)
-    for part in BARS:
-        score.strike_harder(part, SOFT_KEYS)
     for part, section, text, velocity, touch in PLAYED:
         bar = score.sections[section]
         score.line(part, bar, text, velocity, touch)
@@ -273,7 +270,7 @@ def voices(part: str, level: float, pan: float, low: float, high: float) -> Trac
 
 
 def bars(sound: Instrument | FmVoice, level: float, pan: float) -> Track:
-    """The vibraphone, or the partial that its samples lack."""
+    """The vibraphone, or the partial that its recordings lack."""
     return Track(sound, level, room=0.55, low=150, pan=pan, width=0.6)
 
 
@@ -296,7 +293,7 @@ MIX = Mix(
         "inner choir": voices("inner choir", -25, 0.12, 120, 4000),
         "low choir": voices("low choir", -25.5, 0, 60, 2500),
     },
-    gains=((0, 0), (80, 0), (85, -0.5), (88, -2)),
+    gains=((0, 0), (80, 0), (85, -1), (88, -4)),
     room=3,
     ring=3.5,
 )

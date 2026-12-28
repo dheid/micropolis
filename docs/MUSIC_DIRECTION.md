@@ -8,11 +8,13 @@ piece. How a piece is written, rendered and checked is in [MUSIC.md](MUSIC.md); 
 **In one sentence**: every piece has a genre and an ensemble of its own, and all of them belong to one city: optimistic,
 clever, with a wink, a melody one remembers and nothing that disturbs hours of thinking.
 
-**What was heard and what was not.** The maintainer approved every piece that the tables call approved, the soundfont and the
+**What was heard and what was not.** The maintainer approved every piece that the tables call approved and the
 leitmotif with its disguises by ear, and chose the genres of these pieces from sketches, after three pieces in a row had the same
 genre and nearly the same instruments. The pieces marked `accepted unheard` were accepted by the maintainer on 2026-12-24
 before hearing them, and nobody has judged them by ear: their notes were reviewed and their sound was only measured.
 Four of them were rejected when the maintainer heard them on the same day and were composed anew. The new ones are approved by ear.
+These judgments were made with the soundfont FluidR3 GM. On 2026-12-28 the maintainer had the same notes played by [recorded
+instruments](MUSIC.md#the-recorded-instruments).
 Keys, tempos, players, ideas and limits come from measuring and from reasoning too. The playtest
 ([#1485](https://github.com/dheid/micropolis/issues/1485)) decides about these pieces and corrects the rest.
 
@@ -58,9 +60,8 @@ and a dreamy lilt, were rejected as too funny and too playful.
 - **Instruments**: winds, above all the saxophone, smooth or with a cheeky accent; electric piano, FM keys, synthesizer pads,
   now and then a piano; a fretless bass or one close to slap; tight MIDI drum kits, hi-hats and light percussion,
   dry rather than massive. No guitars here either.
-- **The saxophone of the soundfont** is the alto between A♭3 and C♯5, measured as the most even one; the tenor jumps from dark to
-  bright between neighboring notes. Up to velocity 64 only its level changes, not its tone. Every struck note has the same attack, so
-  neighboring notes are slurred by pitch bend.
+- **The saxophone** is the alto between A♭3 and C♯5, chosen when the soundfont still played it. Its tone does not change with the
+  velocity, only its level does, so neighboring notes are slurred by pitch bend.
 - **Mix**: tidy, with the weight in the middle, little below 60 Hz and little in the highest range, so that clicks and
   messages stay clear.
 - **Groove**: mostly a medium tempo, an even, rolling motion with a slight pull forward that suits zoning and drawing roads,
@@ -325,7 +326,7 @@ curiosity, an energetic beat, and a bit digital and modern.
   not hold here.
 - **122 beats per minute, four kicks in a bar**, a bass between the kicks and an arpeggio in sixteenths.
 - **The players**: a detuned synthesizer lead with a vibraphone, a digital bell (verses), a soft lead (middle part),
-  synthesizer bass, arpeggio and pad, an electronic drum kit, and from the soundfont piano, electric piano 1, muted
+  synthesizer bass, arpeggio and pad, an electronic drum kit, and from recorded instruments piano, electric piano 1, muted
   guitar (before the decision against guitars), fast strings, French horn and brass. The limits of the number of players do not hold, because the sections need contrast;
   the lead stays at least 2 dB above the rest in its range.
 - **The form**: hook at once 2, hook 8, verse 8, lift 4, chorus 8, break 2, second verse 8, second lift 4, second chorus 8,
@@ -338,7 +339,7 @@ curiosity, an energetic beat, and a bit digital and modern.
 
 ## Instruments
 
-New pieces have a `MIX` ([MUSIC.md](MUSIC.md#pieces-with-digital-sounds)). The digital sounds for the electronic pieces are in
+New pieces have a `MIX` ([MUSIC.md](MUSIC.md#the-mix-of-a-piece)). The digital sounds for the electronic pieces are in
 [`palette.py`](../tools/music/palette.py), the players of chords, gears, bass and drums for all pieces in
 [`arrange.py`](../tools/music/arrange.py). A new sound that a second piece needs moves to the palette.
 
@@ -355,49 +356,44 @@ New pieces have a `MIX` ([MUSIC.md](MUSIC.md#pieces-with-digital-sounds)). The d
 | Kick, rim, hat     | `KIT`   | 0, 3, 2 %   | 0, 2, 98 %  | the soft beat                                        |
 | Relay, steam, thud | `KIT`   | 96, 63, 0 % | 3, 28, 0 %  | [machines](#machines)                                |
 
-The instruments of the soundfont are programs of FluidR3 GM, counted from 0. The table was measured with FluidSynth alone
-at the velocity 64 and the volume 100, the digital one with the same phrase. The level is relative to the grand piano; in a
-`MIX` the track sets it.
+The recorded instruments are named by their programs of General MIDI, counted from 0; `orchestra.py` says which
+[library](../tools/music/SOURCES.md) plays each. The table was measured at the velocity 64. Their levels are even, and the
+track of a part sets the level in the mix.
 
-|     Instrument     | Program | Register | Level (LU) | 1–4 kHz | Above 4 kHz |                                           Use                                           |
-|--------------------|---------|----------|------------|---------|-------------|-----------------------------------------------------------------------------------------|
-| Grand piano        | 0       | E4–E5    | 0          | 14 %    | 1.5 %       | town, city, capital; chords and leads                                                   |
-| Electric piano 1   | 4       | E4–E5    | +6.8       | 2 %     | 0.0 %       | city, metropolis; called electric piano                                                 |
-| Electric piano 2   | 5       | E4–E5    | +1.6       | 16 %    | 0.0 %       | village, megalopolis, seasons; called FM piano, the most digital sound of the soundfont |
-| Vibraphone         | 11      | E4–E5    | −2.8       | 0 %     | 0.0 %       | the easiest lead beside sound effects; everywhere                                       |
-| Marimba            | 12      | E4–E5    | +2.2       | 2 %     | 0.0 %       | gears; lead of some pieces                                                              |
-| Organ (percussive) | 17      | E4–E5    | +7.9       | 40 %    | 0.1 %       | town; 1–4 kHz is high, so 3 dB softer than another lead                                 |
-| Fretless bass      | 35      | E2–E3    | +7.5       | 0 %     | 0.0 %       | metropolis at dusk, megalopolis                                                         |
-| Cello              | 42      | E3–E4    | +4.1       | 16 %    | 0.2 %       | autumn                                                                                  |
-| Timpani            | 47      | E2–E3    | −3.6       | 1 %     | 0.0 %       | disasters                                                                               |
-| Fast strings       | 48      | E4–E5    | +4.8       | 28 %    | 0.3 %       | city, capital, megalopolis, seasons; chords below C5                                    |
-| Choir (oohs)       | 53      | E4–E5    | +5.6       | 5 %     | 0.1 %       | megalopolis                                                                             |
-| Trumpet            | 56      | E3–E4    | +0.9       | 46 %    | 0.0 %       | capital; below E5                                                                       |
-| Trombone           | 57      | E3–E4    | +8.1       | 10 %    | 0.0 %       | capital, disasters; the warm brass lead                                                 |
-| Tuba               | 58      | E2–E3    | +6.9       | 0 %     | 0.0 %       | capital, disasters                                                                      |
-| Muted trumpet      | 59      | E4–E5    | +2.9       | 19 %    | 0.8 %       | metropolis at dusk; never above the velocity 64                                         |
-| French horn        | 60      | E3–E4    | +5.8       | 1 %     | 0.0 %       | capital, megalopolis, disasters                                                         |
-| Brass              | 61      | E4–E5    | +3.7       | 43 %    | 0.1 %       | short, soft answers                                                                     |
-| Soprano saxophone  | 64      | E4–E5    | +5.5       | 47 %    | 0.0 %       | megalopolis, solo only                                                                  |
-| Alto saxophone     | 65      | E4–E5    | +6.4       | 26 %    | 0.0 %       | metropolis                                                                              |
-| Tenor saxophone    | 66      | E3–E4    | +5.5       | 24 %    | 0.0 %       | capital, autumn; an octave higher it has 61 % at 1–4 kHz                                |
+|     Instrument     | Program | Register | 1–4 kHz | Above 4 kHz |                                               Use                                                |
+|--------------------|---------|----------|---------|-------------|--------------------------------------------------------------------------------------------------|
+| Grand piano        | 0       | E4–E5    | 12 %    | 0.0 %       | town, city, capital; chords and leads                                                            |
+| Electric piano 1   | 4       | E4–E5    | 1 %     | 0.0 %       | city, metropolis; called electric piano                                                          |
+| Electric piano 2   | 5       | E4–E5    | 11 %    | 0.0 %       | village, megalopolis, seasons; called FM piano, the most digital one                             |
+| Vibraphone         | 11      | E4–E5    | 0 %     | 0.0 %       | the easiest lead beside sound effects; everywhere                                                |
+| Marimba            | 12      | E4–E5    | 0 %     | 0.0 %       | gears; lead of some pieces                                                                       |
+| Organ (percussive) | 17      | E4–E5    | 24 %    | 0.7 %       | town                                                                                             |
+| Fretless bass      | 35      | E2–E3    | 0 %     | 0.0 %       | metropolis at dusk, megalopolis                                                                  |
+| Cello              | 42      | E3–E4    | 20 %    | 0.6 %       | autumn                                                                                           |
+| Timpani            | 47      | E2–E3    | 0 %     | 0.0 %       | disasters                                                                                        |
+| Fast strings       | 48      | E4–E5    | 36 %    | 1.5 %       | city, capital, megalopolis, seasons; chords below C5                                             |
+| Choir (oohs)       | 53      | E4–E5    | 4 %     | 0.0 %       | megalopolis                                                                                      |
+| Trombone           | 57      | E3–E4    | 11 %    | 0.0 %       | capital, disasters; the warm brass lead                                                          |
+| Tuba               | 58      | E2–E3    | 0 %     | 0.0 %       | capital, disasters                                                                               |
+| Muted trumpet      | 59      | E4–E5    | 42 %    | 1.1 %       | town at night, metropolis at dusk; the brightest one, so nothing else plays at 1–4 kHz beside it |
+| French horn        | 60      | E3–E4    | 0 %     | 0.0 %       | capital, megalopolis, disasters                                                                  |
+| Brass              | 61      | E4–E5    | 32 %    | 0.4 %       | short, soft answers                                                                              |
+| Soprano saxophone  | 64      | E4–E5    | 18 %    | 0.0 %       | megalopolis, solo only                                                                           |
+| Alto saxophone     | 65      | E4–E5    | 24 %    | 0.1 %       | metropolis                                                                                       |
+| Tenor saxophone    | 66      | E3–E4    | 10 %    | 0.1 %       | capital, autumn                                                                                  |
 
-- **The vibraphone, trumpets, brass and saxophones turn sharper when struck harder than 64**: the muted trumpet goes from
-  0.8 % above 4 kHz at 64 to 3 % at 72 and 20 % at 90. Write their lines with a velocity of about 55, because `Score.line()`
-  adds up to 10 to high and accented notes, and raise the track instead.
+- **Piano, trombone and cello turn sharper when struck harder than 64**: the piano goes from 12 % to 18 % at 1–4 kHz at 90.
+  Write lead lines with a velocity of about 55, because `Score.line()` adds up to 10 to high and accented notes, and raise the
+  track instead.
 - **Hats and cymbals lie almost entirely above 4 kHz**, so they are filtered (`highest`) and stay at least 15 dB below the
   leads.
-- Measured for the genres in the same way (1–4 kHz, above 4 kHz): clavinet, program 7, 11 % and 1.7 %; celesta, 8, 4 %
-  and 0.2 %; xylophone, 13, 18 % and 0.3 %; drawbar organ, 16, 0 %; choir (aahs), 52, 14 %; bassoon, 70, 2 %; baritone
-  saxophone, 67, 16 %; tremolo strings, 44, 28 % and 0.4 %. The basses (acoustic 32, finger 33, fretless 35, slap 36,
-  contrabass 43, tuba 58) have next to nothing above 1 kHz, so the melody or the chords must carry a small speaker.
-- **Cello, horn, trombone and strings speak late**: they reach their full level after 0.3 to 0.5 seconds, so write long
-  notes and start them earlier (`Touch.late` below 0).
-- **Weak in this soundfont**: long solos of trumpet and saxophone, whose every note begins alike. Use them for riffs, in
-  sections, muted, or doubled by another lead.
-- **The drum kits of the soundfont** (standard 0, room 8, 808 25, jazz 32, brushes 40) are split into one track for each
-  drum, because their hats and cymbals lie almost entirely above 4 kHz: hats at about −36 dB, everything but the kick cut
-  above 6 to 9 kHz.
+- Measured in the same way (1–4 kHz, above 4 kHz): clavinet, program 7, 41 %; celesta, 8, 0 % and 0.3 %; xylophone,
+  13, 36 % and 1.1 %; drawbar organ, 16, 5 %; choir (aahs), 52, 25 %; bassoon, 70, 2 %; baritone saxophone, 67, 13 %;
+  tremolo strings, 44, 42 % and 1.3 %. The basses (acoustic 32, finger 33, fretless 35, slap 36, contrabass 43, tuba 58) have
+  next to nothing above 1 kHz, so the melody or the chords must carry a small speaker.
+- **Cello, slow strings and choir speak late**, so write long notes and start them earlier (`Touch.late` below 0).
+- **The drum kits** (standard 0, room 8, 808 25, jazz 32, brushes 40) are split into one track for each drum, because their
+  hats and cymbals lie almost entirely above 4 kHz: hats at about −36 dB, everything but the kick cut above 6 to 9 kHz.
 - Never: guitars, flute, clarinet, pizzicato, harp, accordion and harmonica (country idyll). Not used so far: glockenspiel,
   violin, oboe and tubular bells (too bright or too prominent).
 - At most 8 players at once, 10 in the fullest passage, the kit counted as one, and at most 12 in a piece ([the start music](#the-start-music) has more).
@@ -432,6 +428,6 @@ Relays, steam and the press (`thud`) make the city heard in the electronic piece
 
 ## Licence
 
-The soundfont is FluidR3 GM (MIT) for all pieces ([`tools/music/SOURCES.md`](../tools/music/SOURCES.md)). The pieces are
-original works of this project under GPL-3.0. Each shipped file has a row with author, tools, soundfont, licence and script
+The recorded instruments come from free libraries under CC0 or CC BY 4.0
+([`tools/music/SOURCES.md`](../tools/music/SOURCES.md)). The pieces are original works of this project under GPL-3.0. Each shipped file has a row with author, tools, instruments, licence and script
 in the `SOURCES.md` beside it ([MUSIC.md](MUSIC.md#the-music-in-the-game)).

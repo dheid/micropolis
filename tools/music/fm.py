@@ -1,7 +1,7 @@
 """The FM voices of a sound card of the 1990s, for the music of the classic mode.
 
 On such a card one sine wave bends another, which makes electric pianos, bells and leads
-that no sample of the soundfont has. They play next to the instruments of the soundfont,
+that no recording has. They play next to the recorded instruments,
 as in the MIDI files of that time.
 """
 

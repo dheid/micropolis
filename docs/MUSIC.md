@@ -6,37 +6,35 @@ pieces are composed; what is left to do is in [milestone 13](https://github.com/
 scripts in [`tools/music/`](../tools/music) are the starting point for another piece.
 
 ```text
-                         ┌→  Ardour with FluidR3 GM (INSTRUMENTS)  ─┐
-pieces/<piece>.py  →  MIDI file                                     ├→  loudness, MP3  →  checks
-                         └→  our own synthesizer (MIX)             ─┘
+                   ┌→  sfizz with recorded instruments (orchestra.py)  ─┐
+pieces/<piece>.py  ┤                                                    ├→  mix (studio.py)  →  loudness, MP3  →  checks
+                   └→  our own synthesizer (synth.py)                  ─┘
 ```
 
-A piece with `INSTRUMENTS` is played by Ardour, one with a `MIX` by
-[our own synthesizer](#pieces-with-digital-sounds). MIDI is only a step on the way; the game never plays it.
+A piece names a sound for each of its parts: an instrument that [sfizz](https://sfz.tools/sfizz/) plays from recordings in
+the open SFZ format, or a sound of [our own synthesizer](#the-mix-of-a-piece). MIDI is only a step on the way; the game
+never plays it.
 
 **The script of every shipped piece and sound stays in the repository** (maintainer decision), so that each can be made
 again and changed later. An audio file without its script is not committed.
 
 ## Setup
 
-On Ubuntu 26.04, where this was tried with Ardour 9.0.0:
-
 ```bash
-sudo apt install ardour ardour-lv2-plugins fluidsynth fluid-soundfont-gm ffmpeg
+sudo apt install ffmpeg git        # on macOS: brew install ffmpeg
+uv run python tools/music/libraries.py   # once: the recorded instruments, about 8 GB
 ```
 
-On macOS `brew install ffmpeg fluid-synth` installs the programs, and
-[`tools/prepare-offline.sh`](../CONTRIBUTING.md#working-offline) puts the soundfont into `~/Library/Audio/Sounds/Banks/`,
-because nobody can write to `/usr/share` there. That is enough for every piece with a `MIX`; only a piece with
-`INSTRUMENTS` (`metropolis-night`) needs Ardour, which Homebrew does not have.
-
-The Python packages come with [uv](PYTHON.md#commands). Neither a display nor a sound card is needed. The soundfont is FluidR3 GM for all pieces (maintainer decision, chosen by
-ear); its licence is in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md).
+The Python packages come with [uv](PYTHON.md#commands), sfizz among them (`pysfizz`). Neither a display nor a sound card
+is needed. `libraries.py` fetches free libraries of recorded instruments in fixed versions into
+`~/.local/share/micropolis/sfz`, which all checkouts share, or into the folder that `MICROPOLIS_SFZ` names. Their
+authors and licences are in [`tools/music/SOURCES.md`](../tools/music/SOURCES.md). They replaced the soundfont FluidR3 GM
+for the music (maintainer decision of 2026-12-28); the [sound effects](SOUNDS.md) and `leitmotif_sketches.py` still use it.
 
 ## Commands
 
 ```bash
-uv run python tools/music/render.py metropolis-night          # about 30 seconds, with a MIX about 40 seconds
+uv run python tools/music/render.py metropolis-night          # about 80 seconds
 uv run python tools/music/render.py village-day --tracks      # also keeps the sound of each part
 uv run python tools/music/transition.py start metropolis-night
 uv run python tools/music/effects.py                          # no stroke may sound like an effect of the game
@@ -44,7 +42,7 @@ uv run pytest                                                 # docs/PYTHON.md
 ```
 
 `render.py` writes the MIDI file, a WAV file with 24 bits and the MP3 file (192 kbit/s, 48 kHz) to
-`tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has neither Ardour nor the soundfont.
+`tools/music/out/<piece>/`, which git ignores. CI renders nothing, because it has no recorded instruments.
 
 **Do not play a piece a second time to measure it**, because this doubles the time. The report of `render.py` already
 names the level of each part and, for each section, the shares of the parts in the range of the melodies (350 to 2500 Hz):
@@ -60,9 +58,7 @@ within 4 seconds while the second one fades in.
 
 **192 kbit/s** is a maintainer decision (2026-12-24), because the music is most of the download: at 320 kbit/s it had 430 MB.
 `test_music_sources.py` fails for a shipped file with another bit rate. To change it, change `BIT_RATE` in `render.py` and
-render the pieces again; an MP3 file made from another one loses quality twice. A piece with a `MIX` comes out the same, but
-Ardour plays `metropolis-night` differently each time, so encode the WAV file of the approved render instead, if it still
-exists.
+render the pieces again; an MP3 file made from another one loses quality twice. A piece comes out the same each time.
 
 ## The checks
 
@@ -73,15 +69,13 @@ exists.
 - no 8 bars are heard more than three times (the first time and two returns). This compares the notes of all parts as the
   script wrote them, so another instrument or one other note makes a variation;
 - the loudness is −17 LUFS ± 1 and the true peak at most −1 dBTP;
-- no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz;
-- no instrument is missing or wrong (pieces of Ardour only, see [What Ardour needs](#what-ardour-needs)).
+- no more than 3 dB are lost in mono, in the whole mix and in the range below 200 Hz.
 
 It also reports, without failing: the loudness and the notes of the first and last 8 seconds, in which another piece is
 heard too, the share of energy between 1 and 4 kHz (where the sound effects lie) and above 4 kHz of the mix and of each
 section ([limits](MUSIC_DIRECTION.md#rules-for-game-music)), and for each part the share above 4 kHz and the level of its
-loudest section. The parts of an Ardour piece are measured as FluidSynth alone plays them, without the mix, those of a
-piece with a `MIX` after their effects but before the reverb and the compressor, so their levels are for comparing them
-with each other.
+loudest section. The parts are measured after their effects but before the reverb and the compressor, so their
+levels are for comparing them with each other.
 
 **Short signals** set `SIGNAL = True` in their script: they are written as `out/<piece>/<piece>.wav` (48 kHz, 16 bit)
 without the silence before the first note, and have no limits of length or repetition.
@@ -189,18 +183,25 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
 - [`score.py`](../tools/music/score.py): chords, melodies as text, swing, small deviations, motifs and the MIDI file.
 - [`synth.py`](../tools/music/synth.py): the digital instruments, from the synthesizer tone to the hi-hat.
 - [`fm.py`](../tools/music/fm.py): the FM voices of a sound card of the 1990s, for the pieces of the classic mode, which play
-  them next to the soundfont.
-- [`studio.py`](../tools/music/studio.py): plays and mixes a piece with a `MIX`: echoes, chorus, reverb, compressor.
+  them next to the recordings.
+- [`studio.py`](../tools/music/studio.py): mixes the parts of a piece: echoes, chorus, reverb, compressor.
 - [`filters.py`](../tools/music/filters.py): filters long sounds in blocks.
 - [`palette.py`](../tools/music/palette.py): the sounds that the pieces of the city share.
 - [`arrange.py`](../tools/music/arrange.py): the players of these pieces: chords, gears, bass, drums, timpani,
   swells and motors, the figures that run through a disaster piece.
-- [`bending.py`](../tools/music/bending.py): players of the soundfont who bend their notes, the saxophone and the fretless
+- [`bending.py`](../tools/music/bending.py): players who bend their notes, the saxophone and the fretless
   bass, for the pieces of the classic mode.
 - [`tags.py`](../tools/music/tags.py): the [tags](#the-tags-of-the-files) of the MP3 files.
 - [`effects.py`](../tools/music/effects.py): compares the strokes of the palette with the sound effects of the game
   ([rule](MUSIC_DIRECTION.md#machines)).
-- [`programs.py`](../tools/music/programs.py): starts Ardour, FluidSynth and ffmpeg; the tests replace it.
+- [`libraries.py`](../tools/music/libraries.py): fetches the recorded instruments.
+- [`sfz.py`](../tools/music/sfz.py): reads the SFZ files of the libraries and writes the regions that an instrument needs
+  into one flat file.
+- [`samples.py`](../tools/music/samples.py): measures each recording, so that all are equally loud, begin at once and are
+  in tune, and finds the loop of a long note.
+- [`orchestra.py`](../tools/music/orchestra.py): which recordings play a program and a drum of General MIDI.
+- [`sampler.py`](../tools/music/sampler.py): plays a part of the MIDI file with sfizz.
+- [`programs.py`](../tools/music/programs.py): starts ffmpeg, Git and FluidSynth; the tests replace it.
 - [`pieces/`](../tools/music/pieces): one script per piece with its form, melodies, parts and instruments. The name of the
   file is the name of the piece.
   - `metropolis_night.py`: approved by the maintainer, the reference for the big city.
@@ -208,18 +209,18 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   - `village_day.py`: *Blueprint*, approved by the maintainer, the reference for the sound of the city's pieces.
   - `village_day_2.py`: *Mast to Mast*, approved by the maintainer.
   - `village_dawn.py`: *Cold Start*, accepted unheard, an organ prelude without a beat.
-  - `village_dusk.py`: *Off-Peak*, accepted unheard, dub played by the soundfont alone.
-  - `village_night.py`: *Low Voltage*, approved by the maintainer, a nocturne played by the soundfont alone.
-  - `village_night_2.py`: *Standing Order*, approved by the maintainer, calm mallet minimalism played by the soundfont alone.
-  - `town_dawn.py`: *Shutters Up*, accepted unheard, choral minimalism played by the soundfont alone.
-  - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by the soundfont alone.
+  - `village_dusk.py`: *Off-Peak*, accepted unheard, dub played by recorded instruments alone.
+  - `village_night.py`: *Low Voltage*, approved by the maintainer, a nocturne played by recorded instruments alone.
+  - `village_night_2.py`: *Standing Order*, approved by the maintainer, calm mallet minimalism played by recorded instruments alone.
+  - `town_dawn.py`: *Shutters Up*, accepted unheard, choral minimalism played by recorded instruments alone.
+  - `town_day.py`: *Open for Business*, approved by the maintainer, soul jazz and funk played by recorded instruments alone.
   - `town_dusk.py`: *Neon Permit*, accepted unheard, synthwave with digital sounds alone.
-  - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by the soundfont alone.
+  - `town_night.py`: *Night Line*, approved by the maintainer, a late piano trio played by recorded instruments alone.
   - `city_dawn.py`: *Passing Loop*, accepted unheard, two pianos and a contrabass without a beat.
   - `city_day.py`: *Green Wave*, approved by the maintainer, electro swing.
   - `city_dusk.py`: *Outbound*, accepted unheard, warm deep house over a bass that hardly ever stops.
   - `city_night.py`: *One Window Left*, approved by the maintainer, calm trip-hop.
-  - `capital_dawn.py`: *Sight Lines*, accepted unheard, an impressionist orchestra played by the soundfont alone.
+  - `capital_dawn.py`: *Sight Lines*, accepted unheard, an impressionist orchestra played by recorded instruments alone.
   - `capital_day.py`: *Ribbon Cutting*, accepted unheard, a brass band on parade that plays on top of a machine.
   - `capital_dusk.py`: *Quorum*, accepted unheard, warm big band swing whose sections answer the piano.
   - `capital_night.py`: *Alternate Side*, accepted unheard, a slow chamber tango without drums, with strings like brooms.
@@ -246,8 +247,6 @@ the player, and `CityDanger` reads from the city whether it goes on; the engine 
   - `classic_3.py`: *Tracing Paper*, approved by the maintainer, lounge for the classic mode.
 - [`leitmotif_sketches.py`](../tools/music/leitmotif_sketches.py): the disguises of the leitmotif as short phrases for
   piano, written to `out/leitmotif/` with FluidSynth alone.
-- [`session.lua`](../tools/music/session.lua) and [`session.py`](../tools/music/session.py): build the Ardour session, with
-  one track per part, a gentle equalizer and one reverb for all.
 - [`checks.py`](../tools/music/checks.py): the measurements and their limits.
 - [`render.py`](../tools/music/render.py): the whole way from the script to the checked file.
 - [`measure.py`](../tools/music/measure.py): loudness, peak, mono loss and spectrum of a file, which the
@@ -272,17 +271,15 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
 
 ## Writing a piece
 
-- **Start from the newest piece with a `MIX`** and keep its structure: form and melodies at the top, patterns as data, the
+- **Start from the newest piece** and keep its structure: form and melodies at the top, patterns as data, the
   sounds of [`palette.py`](../tools/music/palette.py) and the players of [`arrange.py`](../tools/music/arrange.py).
-- **Balance the instruments by measuring.** Those of the soundfont differ in loudness by up to 20 dB. Measure each part
-  alone in its loudest section, then set the volumes in `INSTRUMENTS`; a `MIX` does this with the level of the track.
-- **Measure single keys of an instrument, too**, because the samples of the soundfont are uneven: D#4 to F#4 of the piano and E4 to
-  F#4 of the vibraphone are about 4 dB softer than their neighbors (`Score.strike_harder()` evens them out), the vibraphone
-  loses 8 dB more from G5 on, and the contrabass is thin from C#3 on and silent above A3.
+- **Balance the instruments by measuring.** Measure each part alone in its loudest section, then set the level of its track.
+- **The keys of an instrument are even**, because `samples.py` measures each recording. So write the velocity you want to
+  hear and do not correct single keys. How hard a note is struck still changes its tone where a library has recordings of
+  soft and hard strokes.
 - **Let the accompaniment leave out a tone a semitone below a long melody note**, because the two would rub
   (`Harmony` in `score.py`).
-- **Avoid piercing samples, and strike the others softly.** The energy of the muted trumpet above 4 kHz grows from 0.8 % at
-  the velocity 64 to 20 % at 90. The measured instruments are in
+- **Avoid piercing instruments, and strike the others softly.** The measured instruments are in
   [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md#instruments).
 - **Written-out solos need rests, swing and approach notes**, or they sound like an exercise.
 - **Look for clashes in the notes before the first render**: semitones and minor ninths held for 0.3 beats or more, between all
@@ -297,13 +294,11 @@ score.line("clarinet", bar, octaves(MOTIF, -1), 60)  # an octave lower, given to
 - **Run `test_variety.py` before you change a row** of the tables in [MUSIC_DIRECTION.md](MUSIC_DIRECTION.md), because few tempos
   are free between the neighbors, and the basses and the piano are close to their limits.
 
-## Pieces with digital sounds
+## The mix of a piece
 
-Ardour plays the soundfont, which has no modern synthesizer. A piece that needs one defines `MIX` instead of
-`INSTRUMENTS`: one `Track` for each part with a sound of `synth.py` or an `Instrument` of the soundfont, which
-FluidSynth then plays. `render.py` mixes it with numpy in `studio.py`; loudness, encoding, checks and `SOURCES.md` are
-the same as for Ardour. Only the comparison with FluidSynth is missing, because there is no second program to compare.
-A piece with digital sounds alone needs neither Ardour nor the soundfont, only ffmpeg.
+A piece defines `MIX`: one `Track` for each part, with a sound of `synth.py` or an `Instrument`, whose number is a program
+of General MIDI. `render.py` lets sfizz play the instruments and mixes everything with numpy in `studio.py`. A piece with
+digital sounds alone needs no recorded instruments, only ffmpeg.
 
 ```python
 MIX = Mix(
@@ -321,36 +316,35 @@ MIX = Mix(
 - **That level is an average over the bars where the part plays**, so a rare part is as loud as a constant one, and softer notes in one
   section make the same part louder in the others. An instrument that both leads and accompanies needs two tracks.
 - **Measure a lead only while it has notes**, or rests and long notes distort the result.
-- **The electric piano and the vibraphone of the soundfont have almost no overtones**, however hard they are struck below 65. A quiet FM
-  partial ([`fm.py`](../tools/music/fm.py)) 5 to 12 dB below them makes them audible on small speakers.
+- **The vibraphone and the marimba have few overtones.** A quiet FM partial ([`fm.py`](../tools/music/fm.py)) 5 to 12 dB
+  below them makes them audible on small speakers.
 - **`duck`** lets a track make way for the kick, **`opening`** moves the filter of a tone over the bars, **`gains`** moves
   the whole mix.
 - **Everything is data**, so the fingerprint of an approved piece in
   [`approved_pieces.txt`](../tools/tests/approved_pieces.txt) covers the notes of all parts and every setting. The code of
-  the sounds and effects is not in it: `test_synth.py` and `test_studio.py` compare their levels within 0.2 dB, so a
-  change that keeps these levels passes. Listen to the pieces with a `MIX` again after changing that code.
+  the sounds and effects and the choice of recordings in `orchestra.py` are not in it: `test_synth.py` and `test_studio.py`
+  compare the levels of the digital ones within 0.2 dB, so a change that keeps these levels passes. Listen to the pieces
+  again after changing that code.
 - **Every noise has a fixed seed**, so a piece always sounds the same.
 - **Long sounds are filtered in blocks** ([`filters.py`](../tools/music/filters.py)), because six tracks at once are four
-  times as fast this way. The pieces with a `MIX` approved on 2026-12-23 were rendered without blocks: a new render differs from
-  them by less than −180 dB, which nobody hears, but is not the same file.
+  times as fast this way.
 - **Filter hats, claps and cymbals** (`highest` of a digital sound, `high` of the track of a sampled one) instead of turning them down, to stay below the limit above 4 kHz.
 
-## What Ardour needs
+## The recorded instruments
 
-Each of these cost a wrong render:
+`orchestra.py` maps the programs and drum keys of General MIDI, by which the pieces name their instruments, to the
+recordings. So a better library can replace another one without a change to a piece. What to know before changing it:
 
-- **It loses instrument settings at the start**, because it loads the soundfont while the export already runs; the part
-  then sounds as a piano. So every file begins with 60 silent seconds that repeat the settings each second, and
-  `render.py` cuts them off.
-- **At most seven tracks.** With nine, the first two stayed silent. `session.py` puts further parts on the last track,
-  each on a MIDI channel of its own.
-- **Drum kits need bank 128**: controller 0 with the value 1 before the program change, otherwise a violin plays the
-  brushes.
-- **The export sometimes blocks for good.** `render.py` stops it after 40 seconds and tries again, three times at most.
-- **Low rumble**: some samples contain an offset or sound below 20 Hz, which costs headroom, so the mix is filtered below
-  25 Hz.
-- `DummyMidiBuffer: it's too late for this event` and an error about `fluid_synth_set_sample_rate()` are harmless.
+- **Libraries do not fit each other**: levels, controllers, key switches and the silence before a note differ. So `sfz.py`
+  takes only the regions that play while the controllers of the library stand where it puts them, and `samples.py` gives
+  each recording the same level. `COMMON` in `orchestra.py` holds what is the same for all of them, such as how the
+  velocity changes the level.
+- **Expression and modulation have controllers of their own** (14 and 15), because the libraries use the usual ones for
+  other things, and sfizz takes only 0 to 127 from Python.
+- **`silent` of a source decides how early a note speaks.** The pieces begin the notes of slow instruments a little early, so
+  an instrument that got slower or faster than before plays beside the beat.
+- **Recordings that are drawn by lot take turns instead**, or no render would be like another.
+- **A library is fetched byte for byte** (`* -text` in `libraries.py`), because the `.gitattributes` of one of them told Git to
+  change line ends in its recordings, which broke hundreds of them.
+- **Only licences that allow it**: CC0, or CC BY with the author in `SOURCES.md`.
 
-To find such errors, `render.py` also plays each part with FluidSynth alone and compares the sum with the render of
-Ardour. Good renders differ by at most 2 dB, one with a silent part by more than 20 dB; more than
-4 dB fails.

@@ -161,7 +161,7 @@ PLAYED = [
     ("electric piano", "end", END, 54, LAZY),
     ("far trumpet", "end", LAST_CALL, 50, BLOWN),
 ]
-# The electric piano of the soundfont has no overtones, so an FM voice adds a quiet one
+# The recorded electric piano has few overtones, so an FM voice adds a quiet one
 TINED = {"electric piano", "answers"}
 
 # The fan: how many sixteenths lie between two strokes, bar by bar

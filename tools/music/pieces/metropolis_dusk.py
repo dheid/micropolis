@@ -442,12 +442,12 @@ def trumpet(part: str, level: float, room: float, high: float, pan: float) -> Tr
 
 
 def drum(part: str, kit: int, level: float, low: float, high: float) -> Track:
-    """A drum of a kit of the soundfont."""
+    """A drum of a recorded kit."""
     sound = Instrument(part, kit, 110, 64, drums=True)
     return Track(sound, level, room=0.18, low=low, high=high)
 
 
-# the soundfont has the vibraphone without its overtone two octaves above the note
+# the recorded vibraphone lacks its overtone two octaves above the note
 BARS = FmVoice(Operator(4, 1, Envelope(0.003, 0.18, 0.12, 0.2)), Operator(1, 0))
 MIX = Mix(
     tracks={

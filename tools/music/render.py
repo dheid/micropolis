@@ -3,15 +3,14 @@
 Run it as uv run python tools/music/render.py metropolis-night.
 
 A piece becomes an MP3 file, a signal (SIGNAL = True) a WAV file. Python writes the MIDI
-file, then Ardour plays and mixes a piece with INSTRUMENTS without its window, and our
-own synthesizer (studio.py) one with a MIX. ffmpeg sets the loudness and encodes it. The
-files are in tools/music/out/<piece>/. docs/MUSIC.md names what has to be installed.
+file, sfizz plays the recorded instruments (orchestra.py) and our own synthesizer the
+others, and studio.py mixes them. ffmpeg sets the loudness and encodes it. The files are
+in tools/music/out/<piece>/. docs/MUSIC.md names what has to be installed.
 """
 
 import argparse
 import importlib
 import shutil
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -22,9 +21,11 @@ import mido
 import numpy as np
 
 import checks
+import libraries
 import measure
+import orchestra
 import programs
-import session
+import sampler
 import studio
 import synth
 import tags
@@ -40,54 +41,12 @@ SECONDS = (240, 300)  # length of a piece; a script can name other limits as SEC
 # seconds at both ends of a piece, in which another one is heard too (transition.py)
 EDGE = 8
 HEARD = 0.03  # the smallest share of a part that the report of the balance names
-EXPORT_SECONDS, EXPORT_ATTEMPTS = (
-    40,
-    3,
-)  # the export takes about 10 seconds, but sometimes blocks for good
 
 
-def export(folder: Path, file: mido.MidiFile) -> Path:
-    """Lets Ardour play the MIDI file and returns the WAV file with the lead-in."""
-    work, wav = folder / "session", folder / "ardour.wav"
-    shutil.rmtree(work, ignore_errors=True)
-    tracks = len(session.tracks_for_ardour(file))
-    programs.run(
-        "ardour9-lua",
-        HERE / "session.lua",
-        work,
-        programs.SOUNDFONT,
-        tracks,
-        timeout=60,
-    )
-    session.add_notes(work, file)
-    for _ in range(EXPORT_ATTEMPTS):
-        wav.unlink(missing_ok=True)
-        if _exported(work, wav):
-            return wav
-        print("The export blocked, trying again")
-    message = "ardour9-export blocked in every attempt"
-    raise SystemExit(message)
-
-
-def _exported(work: Path, wav: Path) -> bool:
-    command = ("ardour9-export", "-b", "float", "-o", wav, work, "session")
-    try:
-        programs.run(*command, timeout=EXPORT_SECONDS)
-    except subprocess.TimeoutExpired:
-        return False
-    return True
-
-
-def encode(
-    wav: Path,
-    folder: Path,
-    name: str,
-    options: tuple[object, ...] = ("-ss", LEAD_IN),
-) -> Path:
+def encode(wav: Path, folder: Path, name: str, options: tuple[object, ...]) -> Path:
     """Changes the loudness by a constant gain.
 
-    Only the highest peaks are limited. The options tell ffmpeg how to read the sound;
-    without them the lead-in of Ardour is cut off.
+    Only the highest peaks are limited. The options tell ffmpeg how to read the sound.
     """
     filters = mix_filters(wav, options)
     source = (
@@ -112,9 +71,7 @@ def encode(
     return mp3
 
 
-def encode_signal(
-    wav: Path, target: Path, options: tuple[object, ...] = ("-ss", LEAD_IN + START)
-) -> Path:
+def encode_signal(wav: Path, target: Path, options: tuple[object, ...]) -> Path:
     """A short signal as WAV with 16 bits.
 
     It has no silence before its first note, because it has to start at once.
@@ -148,23 +105,6 @@ def mix_filters(wav: Path, skip: tuple[object, ...]) -> str:
     )
 
 
-def play_directly(folder: Path, file: mido.MidiFile, number: int, skip: float) -> Audio:
-    """Plays one part with FluidSynth alone, without Ardour."""
-    single = mido.MidiFile(ticks_per_beat=file.ticks_per_beat)
-    single.tracks += [
-        mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(120))]),
-        file.tracks[number],
-    ]
-    midi, wav = folder / f"part{number}.mid", folder / f"part{number}.wav"
-    single.save(midi)
-    options = ("-ni", "-R", "0", "-C", "0", "-g", "0.35", "-r", RATE, "-O", "float")
-    programs.run("fluidsynth", *options, "-F", wav, programs.SOUNDFONT, midi)
-    audio = measure.samples(wav, "-ss", skip)
-    midi.unlink()
-    wav.unlink()
-    return audio
-
-
 class Part(NamedTuple):
     """What stands out in a part."""
 
@@ -181,7 +121,6 @@ class Take(NamedTuple):
     options: tuple[object, ...]  # how ffmpeg reads it from the first note
     parts: dict[str, Part]
     drums: list[str]
-    difference: list[float]  # dB, between Ardour and FluidSynth alone
 
 
 class Work(NamedTuple):
@@ -205,48 +144,27 @@ class Work(NamedTuple):
         return Part(above, level, section, melody)
 
 
-def by_ardour(work: Work) -> Take:
-    """Ardour plays the piece, and FluidSynth each part alone for comparison."""
-    instruments: list[Instrument] = work.piece.INSTRUMENTS
-    work.score.write(work.midi, instruments)
-    file = mido.MidiFile(work.midi)
-    wav = export(work.folder, file)
-    shutil.rmtree(work.folder / "session")
-    skip = LEAD_IN + START - work.before
-
-    def part(number: int) -> tuple[Audio, Part]:
-        audio = play_directly(work.folder, file, number, skip)
-        return audio, work.part(instruments[number].part, audio)
-
-    with ThreadPoolExecutor(3) as pool:
-        parts = list(pool.map(part, range(len(file.tracks))))
-    direct = np.zeros((max(len(audio) for audio, _ in parts), 2), np.float32)
-    for audio, _ in parts:
-        direct[: len(audio)] += audio
-    return Take(
-        wav,
-        ("-ss", skip),
-        {
-            instrument.part: found
-            for instrument, (_, found) in zip(instruments, parts, strict=True)
-        },
-        [instrument.part for instrument in instruments if instrument.drums],
-        checks.deviation(measure.samples(wav, "-ss", skip), direct, RATE),
-    )
-
-
-def by_studio(work: Work) -> Take:
-    """Our own synthesizer plays the piece, FluidSynth the parts of the soundfont."""
+def play(work: Work) -> Take:
+    """Our own synthesizer plays the piece, sfizz the parts with recordings."""
     mix: studio.Mix = work.piece.MIX
-    instruments = mix.soundfont()
+    instruments = mix.recorded()
     work.score.write(work.midi, instruments)
     file = mido.MidiFile(work.midi)
     numbers = {instrument.part: at for at, instrument in enumerate(instruments)}
     skip = START - work.before
+
+    def recorded(part: str) -> Audio:
+        at = numbers[part]
+        path = work.folder / f"instrument{at}.sfz"
+        path.write_text(orchestra.text(instruments[at], libraries.FOLDER))
+        audio = sampler.play(file.tracks[at], path, LEAD_IN)
+        path.unlink()
+        return audio
+
     audio, parts = studio.mix_down(
         work.score,
         mix,
-        lambda part: play_directly(work.folder, file, numbers[part], LEAD_IN),
+        recorded,
         lambda part, audio: work.part(part, audio[round(skip * RATE) :]),
     )
     raw = work.folder / "mix.f32"
@@ -258,7 +176,7 @@ def by_studio(work: Work) -> Take:
         or (isinstance(track.sound, Instrument) and track.sound.drums)
     ]
     options = ("-f", "f32le", "-ac", 2, "-ar", RATE, "-ss", skip)
-    return Take(raw, options, parts, drums, [])
+    return Take(raw, options, parts, drums)
 
 
 def check(
@@ -276,7 +194,6 @@ def check(
         silence=checks.longest_silence(audio, RATE),
         end_level=checks.end_level(audio, RATE),
         passage=checks.repeated_bars(work.score.written()),
-        deviation=max(take.difference, default=0),
     )
     effects, above = checks.shares(audio, RATE)
     print(f"  {measured.seconds:.0f} s, {level} LUFS, true peak {peak} dBTP")
@@ -306,12 +223,6 @@ def check(
         )
     if seconds:
         report_balance(take.parts, work.spans)
-    if take.difference:
-        median, highest = np.median(take.difference), max(take.difference)
-        print(
-            f"  Ardour against FluidSynth alone: median {median:.1f} dB, "
-            f"highest {highest:.1f} dB"
-        )
     return list(checks.failures(measured, seconds))
 
 
@@ -381,7 +292,7 @@ def render(name: str, *, tracks: bool = False) -> bool:
     ]
     midi = folder / f"{name}.mid"
     work = Work(piece, score, folder, midi, spans, before, kept if tracks else None)
-    take = by_studio(work) if hasattr(piece, "MIX") else by_ardour(work)
+    take = play(work)
     if signal:
         output = encode_signal(take.raw, folder / f"{name}.wav", take.options)
     else:

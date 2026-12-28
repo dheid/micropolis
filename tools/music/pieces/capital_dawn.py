@@ -27,7 +27,7 @@ import math
 
 from arrange import voicing
 from palette import sampled
-from score import BEATS, EXPRESSION, Score, SoftKeys, Stroke, Touch, lowest
+from score import BEATS, EXPRESSION, Score, Stroke, Touch, lowest
 from studio import Mix, Track
 
 TITLE = "Sight Lines"
@@ -300,19 +300,6 @@ PLAYED = [
     ),
 ]
 
-# The bassoon and the horn jump by up to 7 dB between neighboring samples
-BASSOON_KEYS = (
-    SoftKeys(47, 49, 1.08),
-    SoftKeys(50, 52, 0.85),
-    SoftKeys(53, 55, 1.27),
-    SoftKeys(56, 58, 0.92),
-    SoftKeys(62, 64, 1.17),
-)
-EVEN = {
-    "bassoon": BASSOON_KEYS,
-    "walking": BASSOON_KEYS,
-    "horn": (SoftKeys(56, 58, 1.08), SoftKeys(65, 70, 0.95), SoftKeys(71, 76, 1.13)),
-}
 
 # The velocity of the chords of the strings
 HELD = {
@@ -348,8 +335,6 @@ def tempo(bar: float, bars: int) -> float:
 def compose() -> Score:
     """The notes of the piece."""
     score = Score(FORM, tempo, 0, seed=1909)
-    for part, keys in EVEN.items():
-        score.strike_harder(part, keys)
     for part, section, text, velocity, touch in PLAYED:
         score.line(part, score.sections[section], text, velocity, touch)
     accompany(score)
