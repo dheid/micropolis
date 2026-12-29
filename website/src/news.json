@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.13.0",
+    "title": "Real instruments play for your city",
+    "points": [
+      { "benefit": "Enjoy a richer soundtrack", "text": "nearly every piece is played anew with recordings of real instruments, from the piano to the strings." },
+      { "benefit": "Compete from the Snap Store", "text": "the game from there now reaches the online highscores and can check for updates." },
+      { "benefit": "Take it along on your Mac", "text": "a mistake that could keep the portable version for macOS from starting is fixed." }
+    ]
+  },
+  {
     "version": "3.12.0",
     "title": "Beat your best city, or a friend",
     "points": [
